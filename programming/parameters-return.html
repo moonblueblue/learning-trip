@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="함수에 값을 주고 결과를 돌려받으려면 어떻게 할까요?">
+<title>함수에 값을 넘기고 결과를 돌려받는 인자와 반환 값</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=81709b56a9ecb09d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8c524ea510746bf1"></script>
+<script defer blocking="render" src="./parameters-return.en.js?v=b4ff4dd39415b6ef"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 함수</p>
+    <h1>함수에 값을 넘기고 결과를 돌려받는 인자와 반환 값</h1>
+    <p>함수에 값을 주고 결과를 돌려받으려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 함수 상자와 매개변수 칸, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">인터프리터가 함수 상자에 값을 넘기고, 함수가 결과를 돌려주는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 늘 3 의 두 배만 내는 함수에서 시작해, 괄호 안 이름(매개변수)에 부를 때 넘긴 값(인자)이 들어가고 return 으로 결과(반환 값)가 돌아온다.
+// 장면 값: lines 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 값, call 은 함수로 넘기는 인자,
+// back 은 돌아오는 반환 값, par · val 은 매개변수 칸과 그 값, show 는 출력 종이로 가는 값, term 은 출력 종이의 줄.
+const A = ["def 두배():    ​", "└ print(3 * 2)", "두배()      ​"];
+const B = ["def 두배(수):   ​", "└ print(수 * 2)"];
+const C = ["def 두배(수):   ​", "└ print(수 * 2)", "두배(3)      ​"];
+const D = ["def 두배(수):   ​", "└ return 수 * 2", "print(두배(5)) ​"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "함수에 값을 주고 결과를 돌려받으려면 어떻게 할까요?",
+  terms: [
+    {term: "매개변수", meaning: "함수를 정의할 때 괄호 안에 적는 이름. 부를 때 넘긴 값이 이 이름의 칸에 들어간다. 여기서는 수", step: 3},
+    {term: "인자", meaning: "함수를 부를 때 괄호 안에 넣어 넘기는 값. 여기서는 두배(3) 의 3 과 두배(5) 의 5", step: 4},
+    {term: "반환 값", meaning: "함수가 return 으로 부른 자리에 돌려주는 값. 여기서는 10", step: 7}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "늘 3", role: "문제",
+    title: "이 함수는 늘 3 의 두 배만 냅니다",
+    body: "6.1 에서 본 함수처럼 두배() 는 이름으로 부를 수 있습니다. 그런데 안에 3 * 2 가 박혀 있어서, 몇 번을 불러도 늘 6 만 냅니다. 5 의 두 배가 필요하면 함수를 하나 더 만들어야 할까요? 함수에 값을 주고, 함수가 만든 결과를 돌려받으려면 어떻게 할까요?",
+    takeaway: "코드 종이의 print(3 * 2) 에 박힌 3 을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: A},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 'def 두배():', \"└ print(3 * 2)\", '두배()' 세 줄이 있습니다. 가운데 인터프리터, 그 왼쪽 위에 작은 상자(이름표 '두배 · 함수'), 오른쪽 위에 빈 출력 종이(탭 '출력')가 있고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "괄호 안 이름", role: "해 보기",
+    title: "def 의 괄호 안에 이름 수를 적습니다",
+    body: "3 대신 받을 값에 이름을 붙입니다. def 두배(수): 처럼 괄호 안에 수를 적고, 안의 줄도 print(수 * 2) 로 바꿉니다. 이제 함수 안에서는 3 이 아니라 수라는 이름을 씁니다. 아직 아무도 부르지 않아서 출력은 비어 있습니다.",
+    takeaway: "코드 종이 첫 줄 괄호 안의 수와, 3 이 수로 바뀐 둘째 줄을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: B},
+    description: "코드 종이가 'def 두배(수):', \"└ print(수 * 2)\" 두 줄로 바뀝니다. 나머지는 1단계와 같고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "매개변수", role: "해 보기",
+    title: "괄호 안의 이름은 함수 안의 빈 칸이 됩니다",
+    body: "괄호 안에 적은 수는 함수가 값을 받아 둘 칸의 이름입니다. 그림에서는 두배 상자 옆에 이름이 수인 빈 칸이 생깁니다. 함수를 정의할 때 괄호 안에 적는 이 이름을 매개변수라고 합니다. 칸은 아직 비어 있습니다.",
+    takeaway: "두배 상자 옆의 빈 칸 '수'와 그 아래 청록 '매개변수'를 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: B, par: true},
+    description: "2단계와 같은 코드입니다. 두배 상자 오른쪽 위에 빈 칸 하나(이름 '수', 그 아래 청록 '매개변수')가 새로 생기고, 회색 선이 상자와 칸을 잇습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "인자", role: "해 보기",
+    title: "두배(3) 으로 부르면 3 이 칸에 들어갑니다",
+    body: "코드 맨 아래에 두배(3) 을 더합니다. 인터프리터가 이 줄을 읽고 함수를 부르면서 괄호 안의 3 을 넘기고, 3 은 매개변수 칸 수에 들어갑니다. 함수를 부를 때 괄호 안에 넣어 넘기는 값을 인자라고 합니다.",
+    takeaway: "청록 '인자 3'이 붙은 선의 주황 3 과, 3 이 든 칸 '수'를 보세요.",
+    chips: [['읽은 줄', "두배(3)"], ['출력', "없음"]],
+    scene: {lines: C, hot: [3], read: '두배(3)', call: '3', par: true, val: '3'},
+    description: "코드 종이 셋째 줄 '두배(3)'이 주황이고, 주황 '두배(3)'이 인터프리터로 갑니다. 인터프리터에서 두배 상자로 가는 선에 주황 '3'과 청록 '인자 3'이 있고, 상자에서 칸 '수'로 주황 '3'이 가서 칸에 3 이 들어 있습니다. 출력 종이는 비어 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "수 * 2", role: "해 보기",
+    title: "함수 안에서 수 자리에 3 이 쓰입니다",
+    body: "함수 안의 print(수 * 2) 가 실행됩니다. 수 칸에 3 이 들어 있으니 3 * 2, 곧 6 이 출력됩니다. 같은 함수에 다른 인자를 넘기면 다른 값이 나옵니다. 다만 print 는 결과를 화면에 보일 뿐, 부른 쪽에 돌려주지는 않습니다.",
+    takeaway: "주황인 print(수 * 2) 줄과 출력 종이의 6 을 보세요.",
+    chips: [['읽은 줄', "두배(3)"], ['출력', "6"]],
+    scene: {lines: C, hot: [2], read: '두배(3)', call: '3', par: true, val: '3', show: '6', term: ['6']},
+    description: "4단계와 같은 그림에서 코드 종이 둘째 줄 \"└ print(수 * 2)\"가 주황으로 바뀌고, 인터프리터에서 출력 종이로 초록 '6'이 가서 출력 종이에 6 이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "return", role: "해 보기",
+    title: "return 으로 바꾸고 두배(5) 를 부릅니다",
+    body: "함수 안의 줄을 return 수 * 2 로 바꿉니다. return 은 결과를 화면에 찍지 않고, 부른 자리로 돌려주라는 뜻입니다. 마지막 줄은 print(두배(5)) 입니다. 인터프리터가 두배를 부르며 인자 5 를 넘기고, 5 가 칸 수에 들어갑니다. 출력 종이에는 5단계의 6 이 남아 있습니다.",
+    takeaway: "코드 종이의 return 줄과, 칸 '수'에 새로 든 5 를 보세요.",
+    chips: [['읽은 줄', "print(두배(5))"], ['출력', "6"]],
+    scene: {lines: D, hot: [3], read: 'print(두배(5))', call: '5', par: true, val: '5', show: '6', term: ['6']},
+    description: "코드 종이가 'def 두배(수):', \"└ return 수 * 2\", 'print(두배(5))'로 바뀌고 셋째 줄이 주황입니다. 주황 'print(두배(5))'가 인터프리터로, 청록 '인자 5' 선을 따라 주황 '5'가 두배 상자로, 상자에서 칸 '수'로 가서 칸에 5 가 들어 있습니다. 출력 종이로 가는 초록 '6'과 출력 종이의 6 은 5단계 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "반환 값", role: "답",
+    title: "함수가 결과 10 을 돌려줍니다",
+    body: "함수는 칸 수의 5 로 5 * 2 를 계산하고, return 으로 10 을 부른 자리에 돌려줍니다. 함수가 return 으로 돌려주는 값을 반환 값이라고 합니다. 돌아온 10 은 두배(5) 자리에 들어가 print 가 출력합니다. 인자로 값을 넘기고 반환 값으로 결과를 돌려받았습니다.",
+    takeaway: "청록 '반환 값 10'이 붙은 선의 초록 10 과 출력 종이의 10 을 보세요.",
+    chips: [['읽은 줄', "print(두배(5))"], ['출력', "10"]],
+    scene: {lines: D, hot: [2], back: '10', par: true, val: '5', show: '10', term: ['6', '10']},
+    description: "코드 종이 둘째 줄 \"└ return 수 * 2\"가 주황입니다. 선이 거꾸로 바뀌어 칸 '수'에서 두배 상자로 주황 '5'가 가고, 상자에서 인터프리터로 가는 선에 초록 '10'과 청록 '반환 값 10'이 있습니다. 인터프리터에서 출력 종이로 초록 '10'이 가서 출력 종이에 6 아래 10 이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "인자를 넘기고 반환 값을 돌려받습니다",
+    body: "함수를 정의할 때 괄호 안에 매개변수 이름을 적어 두면, 부를 때 넘긴 인자가 그 칸에 들어갑니다. 함수는 그 값으로 일하고 return 으로 결과를 돌려줍니다. 같은 함수가 인자에 따라 다른 반환 값을 냅니다.",
+    takeaway: "메모의 세 줄을 '인자' 선, 칸 '수', '반환 값' 선에 짝지어 보세요.",
+    chips: [['읽은 줄', "print(두배(5))"], ['출력', "10"]],
+    scene: {lines: D, hot: [2], back: '10', par: true, val: '5', show: '10', term: ['6', '10'], memo: {title: '인자를 넘기고 반환 값을 돌려받는다', lines: ['인자는 매개변수 칸에 들어간다', 'return 이 결과를 부른 자리로 돌려준다']}},
+    description: "7단계 그림 그대로입니다. 메모는 '인자를 넘기고 반환 값을 돌려받는다 / 인자는 매개변수 칸에 들어간다 / return 이 결과를 부른 자리로 돌려준다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 둘 사이의 주고받기 · 물체 장면: 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이(6.1 의 자리 그대로).
+// 함수(짝 표 '함수': 작은 장치 상자, 아이콘 square-function)는 인터프리터 왼쪽 위 옆(-x 쪽), 매개변수는 그 상자 오른쪽 위(+y 쪽)의
+// 변수 칸(짝 표 '매개변수': 칸 값, 칸은 3.1 의 변수 칸 slots-row)이다. 인자는 부르는 선의 이름과 그 값, 반환 값은 돌아오는 선의
+// 이름과 그 값이다. 인터프리터와 함수 상자는 한 단계에 한 방향만 주고받는다: 부르기(인자)는 인터프리터 → 함수 → 칸, 돌려주기(반환 값)는
+// 칸 → 함수 → 인터프리터.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, row: Stage.objects['slots-row'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -20], interp: [0, 0], out: [0, 20], fn: [-20, 0], par: [-20, 17]};
+const CODE_W = 164;
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3, 4].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 14, 14), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1, 2, 3].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  ents.fn = {type: 'device', size: 'small', x: SPOT.fn[0], y: SPOT.fn[1], icon: 'square-function'};
+  // 이름표는 상자 왼쪽 모서리 옆.
+  const SH = Stage.objects.size.device.small.half;
+  ents.fname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.fn[0] - SH, SPOT.fn[1] - SH, 0), -10, 10), text: '두배', sub: '함수', align: 'right'};
+  if (s.par) {
+    // 매개변수 칸: 함수 안의 이름 '수'가 붙은 변수 칸 하나, 이름 아래 청록 '매개변수'.
+    ents.par = {type: 'row', x: SPOT.par[0], y: SPOT.par[1], cells: [s.val ?? ''], icon: 'variable'};
+    ents.pname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.par[0] + 3, SPOT.par[1] + 1, 0), 2, -2), text: '수', sub: '매개변수', tone: 'teal', align: 'left'};
+    // 이름표는 칸의 먼 끝(+y) 옆: 칸 판의 앞끝 이름 자리는 함수 상자 쪽이라 상자 이름표와 겹친다.
+  }
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  const arg = {label: `인자 ${s.call}`, labelTone: 'teal'};
+  if (s.back) links.fnline = {from: 'fn', to: 'interp', carry: {value: s.back, tone: 'green'}, phase: 1, label: `반환 값 ${s.back}`, labelTone: 'teal'};
+  else if (s.call) links.fnline = {from: 'interp', to: 'fn', carry: {value: s.call, tone: 'amber'}, phase: 1, ...arg};
+  else links.fnline = {from: 'interp', to: 'fn', reference: true};
+  if (s.par) {
+    if (s.back) links.pline = {from: 'par', to: 'fn', carry: {value: s.val, tone: 'amber'}, phase: 0};
+    else if (s.call) links.pline = {from: 'fn', to: 'par', carry: {value: s.call, tone: 'amber'}, phase: 2};
+    else links.pline = {from: 'fn', to: 'par', reference: true};
+  }
+  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: 'green'}, phase: s.back ? 2 : 3} : {from: 'interp', to: 'out', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

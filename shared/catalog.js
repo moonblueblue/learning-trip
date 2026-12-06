@@ -400,6 +400,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "programming/functions"
+            },
+            {
+              "id": "16",
+              "ref": "programming/parameters-return"
             }
           ]
         }
@@ -1139,6 +1143,17 @@ const courseCatalog = {
             "programming/accumulate"
           ],
           "page": "programming/functions.html"
+        },
+        {
+          "id": "parameters-return",
+          "title": "함수에 값을 넘기고 결과를 돌려받는 인자와 반환 값",
+          "titleEn": "Arguments and return values: passing a value to a function and getting a result back",
+          "question": "함수에 값을 주고 결과를 돌려받으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/functions"
+          ],
+          "page": "programming/parameters-return.html"
         }
       ]
     },
@@ -1299,6 +1314,7 @@ const courseCatalog = {
     "programming/loops": "programming-basics",
     "programming/loop-termination": "programming-basics",
     "programming/accumulate": "programming-basics",
-    "programming/functions": "programming-basics"
+    "programming/functions": "programming-basics",
+    "programming/parameters-return": "programming-basics"
   }
 };
