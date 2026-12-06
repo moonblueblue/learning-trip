@@ -375,6 +375,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "programming/multi-branch"
+            },
+            {
+              "id": "12",
+              "ref": "programming/loops"
             }
           ]
         }
@@ -1070,6 +1074,17 @@ const courseCatalog = {
             "programming/conditionals"
           ],
           "page": "programming/multi-branch.html"
+        },
+        {
+          "id": "loops",
+          "title": "정한 횟수만큼, 조건이 참인 동안 되풀이하는 반복문",
+          "titleEn": "Loops: repeating a set number of times, or while a condition is true",
+          "question": "같은 일을 열 번 시키려면 문장을 열 줄 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/multi-branch"
+          ],
+          "page": "programming/loops.html"
         }
       ]
     },
@@ -1226,6 +1241,7 @@ const courseCatalog = {
     "programming/state-trace": "programming-basics",
     "programming/input-output": "programming-basics",
     "programming/conditionals": "programming-basics",
-    "programming/multi-branch": "programming-basics"
+    "programming/multi-branch": "programming-basics",
+    "programming/loops": "programming-basics"
   }
 };
