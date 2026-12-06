@@ -321,6 +321,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "programming/interpreter-run"
+            },
+            {
+              "id": "3",
+              "ref": "programming/syntax-errors"
             }
           ]
         }
@@ -917,6 +921,17 @@ const courseCatalog = {
             "programming/programming-languages"
           ],
           "page": "programming/interpreter-run.html"
+        },
+        {
+          "id": "syntax-errors",
+          "title": "규칙을 어긴 코드는 실행 전에 멈추는 구문 오류",
+          "titleEn": "Code that breaks the rules stops before it runs: syntax errors",
+          "question": "괄호 하나를 빼먹으면 프로그램은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/interpreter-run"
+          ],
+          "page": "programming/syntax-errors.html"
         }
       ]
     },
@@ -1064,6 +1079,7 @@ const courseCatalog = {
     "computing-basics/intellectual-property": "computing-intro",
     "computing-basics/crowdsourcing": "computing-intro",
     "programming/programming-languages": "programming-basics",
-    "programming/interpreter-run": "programming-basics"
+    "programming/interpreter-run": "programming-basics",
+    "programming/syntax-errors": "programming-basics"
   }
 };
