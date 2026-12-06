@@ -1417,8 +1417,14 @@ Stage.objects = (() => {
     if (e.nameSide === 'left' && align === 'left') pill(g, -at[0], at[1], name, {align: 'right'});
     else pill(g, ...at, name, {align});
   }
+  // role: what the thing is to the others (D3: '클라이언트'), a paper plate where the tag would stand, the tag above it
+  // (docs/stage-objects.md 2.3: the role under, the job or value over), as on the computer.
   function thingTag(g, e, at) {
-    if (e.tag) pill(e.reveal ? Stage.result(g) : g, ...at, e.tag, {tone: e.tagTone ?? 'gray'});
+    // A tag over a role moves with it when a picture slides its plates clear of its body (stackOn, clearPlates).
+    const role = e.role ? pill(g, ...at, e.role) : null;
+    if (!e.tag) return;
+    const tag = pill(e.reveal ? Stage.result(g) : g, at[0], at[1] - (role ? 31 : 0), e.tag, {tone: e.tagTone ?? 'gray'});
+    if (role) tag.stackOn = role;
   }
   // A flat shape on a front face (faceMatrix plane): ink outline, then fill.
   const onFace = (x, y, z, parent) => make('g', {class: 'cg-solid', transform: faceMatrix(x, y, z)}, parent);
@@ -2162,7 +2168,9 @@ Stage.objects = (() => {
     const cols = columns(p);
     if (!cols.length) return;
     const cx = cols.reduce((t, c) => t + c.x + 2, 0) / cols.length, cy = cols.reduce((t, c) => t + (c.top + c.bottom) / 2, 0) / cols.length;
+    const stacked = [];
     for (const plate of g.querySelectorAll('.cg-pill')) {
+      if (plate.stackOn) { stacked.push(plate); continue; }
       // The plate's box on the picture's grid: a plate may sit in a moved group the code drawing made.
       const box = plate.querySelector('.cg-pill-box');
       let [x, y, w, h] = ['x', 'y', 'width', 'height'].map(k => +box.getAttribute(k));
@@ -2184,6 +2192,8 @@ Stage.objects = (() => {
       }
       if (best) plate.setAttribute('transform', `translate(${(best[0] * best[2]).toFixed(1)} ${(best[1] * best[2]).toFixed(1)})`);
     }
+    // A plate stacked on another (a tag over a role pill) slides as that one did, keeping its place over it.
+    for (const plate of stacked) { const t = plate.stackOn.getAttribute('transform'); if (t) plate.setAttribute('transform', t); }
   }
   function pictured(name, type) {
     return {...type, draw(g, e) {
@@ -2943,7 +2953,7 @@ Stage.objects = (() => {
 
     // A smartphone: a slim phone standing upright on a small stand, its glass showing the home screen's grid of apps,
     // the camera dot at the top, the home bar at the bottom. Smaller and slimmer than the tablet, which shows a plain
-    // glass. name ('휴대폰'), tag, tagTone, reveal. broken: a dark, cracked glass (a phone that no longer works).
+    // glass. name ('휴대폰'), tag, tagTone, reveal, role (a paper plate under the tag, as on the computer). broken: a dark, cracked glass (a phone that no longer works).
     smartphone: {
       footprint: 3.6,
       outlines: e => [boxOutline(e.x, e.y + PHONE.lean / 2, PHONE.w, PHONE.d + PHONE.lean, PHONE.h), boxOutline(e.x + PHONE.w / 2 - .3, e.y + PHONE.leg / 2, .3, PHONE.leg, PHONE.h * .55)],
