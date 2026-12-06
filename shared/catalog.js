@@ -551,6 +551,17 @@ const courseCatalog = {
             "computing-basics/intellectual-property"
           ],
           "page": "computing-basics/crowdsourcing.html"
+        },
+        {
+          "id": "sustainability",
+          "title": "컴퓨터가 쓰는 전기와 버려지는 기기",
+          "titleEn": "The electricity computers use and the devices thrown away",
+          "question": "컴퓨터를 쓰는 데 드는 전기와 버려지는 기기는 얼마나 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/crowdsourcing"
+          ],
+          "page": "computing-basics/sustainability.html"
         }
       ]
     },
@@ -655,6 +666,7 @@ const courseCatalog = {
     "computing-basics/computer-tasks": "computing-intro",
     "computing-basics/computing-devices": "computing-intro",
     "computing-basics/computing-history": "computing-intro",
+    "computing-basics/sustainability": "computing-intro",
     "computing-basics/repeatable-instructions": "computing-intro",
     "computing-basics/control-structures": "computing-intro",
     "computing-basics/programs": "computing-intro",

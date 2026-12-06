@@ -996,9 +996,12 @@ Stage.objects = (() => {
         continue;
       }
       if (s.kind === 'bar') {
-        const width = (X(x.min + step) - X(x.min)) * .72 / bars.length, k = bars.indexOf(s);
+        // Bars share a slot only with the bar series that have a value at that x: a series that fills one slot alone
+        // (a new bar added beside the bars of earlier steps, each waiting for its own value) stands full width.
         points.forEach(([v, h]) => {
-          const bx = X(v) - width * bars.length / 2 + width * k, barTop = Math.min(Y(h), Y(base)), height = Math.abs(Y(h) - Y(base));
+          const at = bars.filter(b => seriesPoints(b, x).some(([u]) => u === v)), k = at.indexOf(s);
+          const width = (X(x.min + step) - X(x.min)) * .72 / at.length;
+          const bx = X(v) - width * at.length / 2 + width * k, barTop = Math.min(Y(h), Y(base)), height = Math.abs(Y(h) - Y(base));
           make('rect', {x: bx.toFixed(1), y: barTop.toFixed(1), width: width.toFixed(1), height: height.toFixed(1), rx: 2, fill: stroke, stroke: INK, 'stroke-width': 1.2, 'data-answer': 'bar'}, holder);
           if (s.label) words(holder, bx + width / 2, barTop - 6, plain(number(h), 'bar'), {weight: 800, fill: stroke});
         });
@@ -1970,6 +1973,25 @@ Stage.objects = (() => {
     return t;
   };
   const OVERLAYS = {
+    // broken: the phone's glass goes dark and cracks from a point near its top (a phone that no longer works, e-waste).
+    // The glass is a parallelogram on the picture (left edge x −15.3, right edge x 12.7, rising 0.5 to the left).
+    smartphone(g, e) {
+      if (!e.broken) return;
+      const top = x => -81 - (12.7 - x) * .5, glass = [[-15.6, top(-15.6) - 1], [13, top(13) - 1], [13, 5], [-15.6, -9]];
+      make('polygon', {points: glass.map(c => c.join(',')).join(' '), fill: '#2c3135', opacity: .85}, g);
+      make('path', {d: 'M-13 -84L-2 -70L10 -74M-2 -70L-4 -50L10 -38M-4 -50L-13 -40M-4 -50L2 -26', fill: 'none', stroke: '#f2f5f4',
+        'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-answer': 'broken'}, g);
+    },
+    // holds: 'phone', a thrown-away phone with a cracked glass standing up out of the bin (what was just thrown in).
+    'trash-bin'(g, e) {
+      if (!e.holds) return;
+      if (e.holds !== 'phone') throw new Error(`Stage.objects['trash-bin']: no holds "${e.holds}". Use 'phone', or leave it out.`);
+      // Leaning out to the right of the rim, clear of the bin's pill above the middle.
+      const phone = make('g', {transform: 'translate(2 7) rotate(52 14 -66)', 'data-answer': 'holds'}, g);
+      make('rect', {x: 6, y: -94, width: 17, height: 30, rx: 3, fill: '#2c3135', stroke: INK, 'stroke-width': 1.6}, phone);
+      make('path', {d: 'M9 -89L15 -80L12 -72M15 -80L20 -76', fill: 'none', stroke: '#e9eef0', 'stroke-width': 1.3, 'stroke-linecap': 'round'}, phone);
+      make('path', {d: 'M-24 -66Q0 -58 24 -66', fill: 'none', stroke: INK, 'stroke-width': 1.8}, g);
+    },
     // A rough sound (sound: 'rough'): three jagged red lines out of the woofer's side, away from the cabinet.
     speaker(g, e) {
       if (e.sound !== 'rough') return;
@@ -2900,7 +2922,7 @@ Stage.objects = (() => {
 
     // A smartphone: a slim phone standing upright on a small stand, its glass showing the home screen's grid of apps,
     // the camera dot at the top, the home bar at the bottom. Smaller and slimmer than the tablet, which shows a plain
-    // glass. name ('휴대폰'), tag, tagTone, reveal.
+    // glass. name ('휴대폰'), tag, tagTone, reveal. broken: a dark, cracked glass (a phone that no longer works).
     smartphone: {
       footprint: 3.6,
       outlines: e => [boxOutline(e.x, e.y + PHONE.lean / 2, PHONE.w, PHONE.d + PHONE.lean, PHONE.h), boxOutline(e.x + PHONE.w / 2 - .3, e.y + PHONE.leg / 2, .3, PHONE.leg, PHONE.h * .55)],
@@ -3210,7 +3232,7 @@ Stage.objects = (() => {
     },
 
     // A trash bin: an open round bin, wider at the top, with ribs down its side, its rim, and crumpled paper inside.
-    // name ('쓰레기통'), tag, tagTone, reveal.
+    // name ('쓰레기통'), tag, tagTone, reveal. holds: 'phone' stands a thrown-away phone up out of it.
     'trash-bin': {
       footprint: 4,
       outlines: e => [boxOutline(e.x, e.y, 3, 3, 52)],
