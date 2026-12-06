@@ -371,6 +371,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "programming/conditionals"
+            },
+            {
+              "id": "11",
+              "ref": "programming/multi-branch"
             }
           ]
         }
@@ -1055,6 +1059,17 @@ const courseCatalog = {
             "programming/input-output"
           ],
           "page": "programming/conditionals.html"
+        },
+        {
+          "id": "multi-branch",
+          "title": "처음 참인 갈래 하나만 실행하는 다중 선택과 중첩 조건",
+          "titleEn": "Multi-way branches and nested conditionals: only the first true branch runs",
+          "question": "점수를 네 등급으로 빠짐없이 나누려면 조건을 어떻게 이어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/conditionals"
+          ],
+          "page": "programming/multi-branch.html"
         }
       ]
     },
@@ -1210,6 +1225,7 @@ const courseCatalog = {
     "programming/variables": "programming-basics",
     "programming/state-trace": "programming-basics",
     "programming/input-output": "programming-basics",
-    "programming/conditionals": "programming-basics"
+    "programming/conditionals": "programming-basics",
+    "programming/multi-branch": "programming-basics"
   }
 };

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="점수를 네 등급으로 빠짐없이 나누려면 조건을 어떻게 이어야 할까요?">
+<title>처음 참인 갈래 하나만 실행하는 다중 선택과 중첩 조건</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=81709b56a9ecb09d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9931e26045fe6aa5"></script>
+<script defer blocking="render" src="./multi-branch.en.js?v=34e9c22e14272546"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 조건</p>
+    <h1>처음 참인 갈래 하나만 실행하는 다중 선택과 중첩 조건</h1>
+    <p>점수를 네 등급으로 빠짐없이 나누려면 조건을 어떻게 이어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 결과 표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">코드 종이에서 인터프리터를 거쳐 결과 표로 가는 한 줄 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 다중 선택 네 줄(if, elif, elif, else)을 점수가 다른 네 실행에 준다. 사례는 중첩 조건(점수와 출석). 장면 값: lines 는 코드 종이의 줄, names 는 네 화면의
+// 이름(네 실행), runs 는 지금까지 더한 실행(to 화면, row 실행한 줄, out 화면에 뜬 말, cond 갈래 선 이름), latest 는 줄을 주황으로 칠할 마지막 실행 수, named 는 용어 이름표.
+const CODE = ["if 점수 > 89: print(\"A\")  ​", "elif 점수 > 79: print(\"B\")  ​", "elif 점수 > 69: print(\"C\")", "else: print(\"D\")       ​"];
+const CASE = ["if 점수 > 59:           ​", "└ if 출석 > 9: print(\"통과\")", "└ else: print(\"보충\")     ​", "else: print(\"탈락\")      ​"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "점수를 네 등급으로 빠짐없이 나누려면 조건을 어떻게 이어야 할까요?",
+  terms: [
+    {term: "다중 선택", meaning: "조건을 차례로 따져 처음 참이 되는 갈래 하나만 실행하도록, 갈래를 셋 이상으로 나눈 조건문. 여기서는 if, elif, elif, else 네 줄", step: 5},
+    {term: "중첩 조건", meaning: "조건문 안에 다시 조건문을 넣은 것으로, 바깥 조건이 맞을 때만 안쪽 조건을 따진다. 여기서는 └ 가 붙은 두 줄", step: 6}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "네 등급", role: "문제",
+    title: "점수를 A, B, C, D 넷으로 겹치지 않게 나눌 수 있을까요?",
+    body: "점수가 89 보다 높으면 A, 79 보다 높으면 B, 69 보다 높으면 C, 그 아래는 D 를 보이고 싶습니다. if 를 네 번 따로 쓰면 95 는 > 89, > 79, > 69 가 모두 참이라 A, B, C 가 다 나옵니다. 그림의 코드 종이는 if 다음 줄들을 elif 로 이은 네 줄입니다. elif 는 \"아니면 만약\"으로, 앞 조건이 거짓일 때만 따지는 조건입니다. 점수 95, 85, 75, 50 인 네 실행에 같은 코드를 줍니다.",
+    takeaway: "코드 종이의 if, elif, elif, else 네 줄과 빈 결과 표를 보세요.",
+    chips: [['조건', "없음"], ['등급', "없음"]],
+    scene: {lines: CODE, head: ['점수', '줄', '등급']},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 'if 점수 > 89: print(\"A\")', 'elif 점수 > 79: print(\"B\")', 'elif 점수 > 69: print(\"C\")', 'else: print(\"D\")' 네 줄이 있습니다. 가운데 인터프리터를 거쳐 오른쪽 위 결과 표(탭 '결과', 왼쪽 열 점수 · 줄 · 등급)로 회색 선이 이어지고, 표의 네 열은 비었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "95점", role: "해 보기",
+    title: "첫 조건 95 > 89 가 참이라 A 만 보입니다",
+    body: "점수가 95 인 실행입니다. 인터프리터는 위에서부터 조건을 따집니다. 첫 줄 95 > 89 가 참이므로 그 줄의 print(\"A\") 를 실행하고, 나머지 elif 와 else 줄은 따지지도 않고 건너뜁니다. 95 > 79 도 참이지만 B 는 나오지 않습니다.",
+    takeaway: "주황이 된 첫 줄과, 결과 표 첫 열의 95 · 1 · A 를 보세요.",
+    chips: [['조건', "95 > 89 참"], ['등급', "A"]],
+    scene: {lines: CODE, head: ['점수', '줄', '등급'], recs: [['95', '1', 'A']], fresh: [0], hot: [1], read: '95', put: 'A'},
+    description: "코드 종이에서 인터프리터로 주황 '95'가 가고, 코드 종이의 첫 줄이 주황 글씨입니다. 인터프리터에서 결과 표로 초록 'A'가 가서 표 첫 열에 95 · 1 · A 가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "85·75점", role: "해 보기",
+    title: "85 는 둘째, 75 는 셋째 조건에서 처음 참이 됩니다",
+    body: "점수가 85 인 실행은 첫 조건 85 > 89 가 거짓이라 다음 줄 elif 85 > 79 를 따지고, 참이라 B 를 보입니다. 점수가 75 인 실행은 > 89 와 > 79 가 거짓이고 셋째 조건 75 > 69 가 처음 참이라 C 를 보입니다. 처음 참이 된 줄 하나만 실행됩니다.",
+    takeaway: "주황이 된 둘째·셋째 줄과, 표의 85 · 2 · B, 75 · 3 · C 를 보세요.",
+    chips: [['조건', "85 > 79 · 75 > 69"], ['등급', "B · C"]],
+    scene: {lines: CODE, head: ['점수', '줄', '등급'], recs: [['95', '1', 'A'], ['85', '2', 'B'], ['75', '3', 'C']], fresh: [1, 2], hot: [2, 3], read: '85 · 75', put: 'B · C'},
+    description: "2단계 그림에서 코드 종이의 주황 글씨가 둘째 줄과 셋째 줄로 옮겨 갑니다. 주황 '85 · 75'가 인터프리터로, 초록 'B · C'가 표로 가서 둘째 열 85 · 2 · B, 셋째 열 75 · 3 · C 가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "50점", role: "해 보기",
+    title: "조건이 모두 거짓이면 else 줄이 실행됩니다",
+    body: "점수가 50 인 실행은 > 89, > 79, > 69 가 모두 거짓입니다. 그러면 마지막 else 줄의 print(\"D\") 가 실행됩니다. 이렇게 네 실행이 네 갈래로 하나씩 나뉘었고, 어느 점수든 네 갈래 가운데 꼭 하나로만 갑니다.",
+    takeaway: "주황이 된 else 줄과, 표 넷째 열의 50 · 4 · D 를 보세요.",
+    chips: [['조건', "모두 거짓"], ['등급', "D"]],
+    scene: {lines: CODE, head: ['점수', '줄', '등급'], recs: [['95', '1', 'A'], ['85', '2', 'B'], ['75', '3', 'C'], ['50', '4', 'D']], fresh: [3], hot: [4], read: '50', put: 'D'},
+    description: "3단계 그림에서 코드 종이의 주황 글씨가 넷째 줄 else 로 옮겨 갑니다. 주황 '50'이 인터프리터로, 초록 'D'가 표로 가서 넷째 열에 50 · 4 · D 가 적힙니다. 표의 등급이 A, B, C, D 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "여러 갈래", role: "답",
+    title: "갈래를 셋 이상으로 나눈 조건문이 다중 선택입니다",
+    body: "조건을 차례로 따져 처음 참이 되는 갈래 하나만 실행하도록, 갈래를 셋 이상으로 나눈 조건문을 다중 선택이라고 합니다. if 다음 조건들을 elif 로 잇고, 마지막에 else 를 둡니다. 앞 조건이 참이면 뒤 조건은 따지지 않으므로 갈래가 겹치지 않고, else 가 나머지를 모두 받아 빠지는 점수도 없습니다.",
+    takeaway: "코드 종이 아래 청록 '다중 선택 · elif'를 네 줄과, 표의 줄 1 · 2 · 3 · 4 에 맞춰 보세요.",
+    chips: [['조건', "모두 거짓"], ['등급', "D"]],
+    scene: {lines: CODE, head: ['점수', '줄', '등급'], recs: [['95', '1', 'A'], ['85', '2', 'B'], ['75', '3', 'C'], ['50', '4', 'D']], fresh: [3], hot: [4], read: '50', put: 'D', named: {row: 2, text: '다중 선택', sub: 'elif'}},
+    description: "4단계 그림에 코드 종이 밑변 아래에 청록 이름표 '다중 선택 · elif'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "점수와 출석", role: "사례",
+    title: "점수가 넘은 사람만 출석을 다시 따지는 중첩 조건",
+    body: "수업이 점수가 59 를 넘고 출석도 9 번을 넘어야 통과입니다. 바깥 if 점수 > 59 안에 다시 if 출석 > 9 와 else 를 넣습니다. 줄 앞의 └ 는 그 줄이 바깥 if 안에 들어 있다는 표시입니다(언어마다 들여쓰기나 괄호로 적습니다). 이렇게 조건문 안에 다시 넣은 조건문을 중첩 조건이라고 합니다. 90점·출석 12 는 바깥도 안쪽도 참이라 통과, 90점·출석 5 는 안쪽이 거짓이라 보충, 40점·출석 12 는 바깥이 거짓이라 출석은 따지지도 않고 탈락입니다.",
+    takeaway: "코드 종이 아래 청록 '중첩 조건', └ 가 붙은 두 줄과, 표의 통과 · 보충 · 탈락을 보세요.",
+    chips: [['조건', "점수 · 출석"], ['등급', "통과 · 보충 · 탈락"]],
+    scene: {lines: CASE, head: ['점수', '출석', '결과'], recs: [['90', '12', '통과'], ['90', '5', '보충'], ['40', '12', '탈락']], fresh: [0, 1, 2], read: '세 실행', put: '셋', named: {row: 2, text: '중첩 조건', sub: 'if 안의 if'}},
+    description: "코드 종이가 'if 점수 > 59:', '└ if 출석 > 9: print(\"통과\")', '└ else: print(\"보충\")', 'else: print(\"탈락\")'로 바뀌고, 아래 이름표가 청록 '중첩 조건 · if 안의 if'입니다. 주황 '세 실행'이 인터프리터로, 초록 '셋'이 표로 갑니다. 표의 왼쪽 열은 점수 · 출석 · 결과이고, 세 열이 90 · 12 · 통과, 90 · 5 · 보충, 40 · 12 · 탈락이며 넷째 열은 비었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "elif 로 이어 처음 참인 갈래 하나만, 안쪽 조건은 바깥이 참일 때만",
+    body: "다중 선택은 if 뒤에 elif 로 조건을 이어 위에서부터 따지고, 처음 참인 갈래 하나만 실행하며, 모두 거짓이면 else 를 실행합니다. 그래서 모든 경우가 겹치지 않고 빠짐없이 나뉩니다. 중첩 조건은 조건문 안에 조건문을 넣어, 바깥 조건이 참일 때만 안쪽 조건을 따집니다.",
+    takeaway: "메모 세 줄을 코드 종이의 줄과 결과 표에 맞춰 보세요.",
+    chips: [['조건', "점수 · 출석"], ['등급', "통과 · 보충 · 탈락"]],
+    scene: {lines: CASE, head: ['점수', '출석', '결과'], recs: [['90', '12', '통과'], ['90', '5', '보충'], ['40', '12', '탈락']], fresh: [0, 1, 2], read: '세 실행', put: '셋', named: {row: 2, text: '중첩 조건', sub: 'if 안의 if'}, memo: {title: 'elif: 앞 조건이 거짓일 때 다음 조건', lines: ['처음 참인 갈래 하나만 실행', '중첩 조건: 바깥이 참일 때만 안쪽']}},
+    description: "6단계 그림 그대로입니다. 메모는 'elif: 앞 조건이 거짓일 때 다음 조건 / 처음 참인 갈래 하나만 실행 / 중첩 조건: 바깥이 참일 때만 안쪽'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교(한 줄 흐름) · 세운 종이·표: 왼쪽 아래 코드 종이(다중 선택 네 줄) → 가운데 인터프리터 → 오른쪽 위 결과 표.
+// 같은 코드를 점수가 다른 네 번의 실행에 준다. 실행마다 표에 한 열(점수, 실행한 줄 번호, 보인 등급)을 적는다. 마지막에 더한 실행이
+// 실행한 줄은 코드 종이에서 주황 글씨다. 네 실행이 코드의 네 갈래로 하나씩 나뉘는 것이 다중 선택이다(짝 표 '다중 선택': 선,
+// 코드 종이에서 인터프리터를 거쳐 표로 가는 길). 다중 선택·중첩 조건은 코드 종이 옆 이름표다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -24], interp: [0, -3], table: [0, 17]};
+const CODE_W = 186, TABLE_W = 150;  // 표 폭은 두 언어 모두 글이 필요한 폭보다 넓게(표 모양이 단계마다 같다)
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const recs = s.recs ?? [];
+  const fresh = s.fresh ?? [];  // 이번 단계에 더한 실행(표의 열 번호, 0부터)
+  const n = s.lines.length;
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...s.lines], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] + HALF, 0), 14, 0), text: '인터프리터', align: 'left'};
+  const rows = [0, 1, 2, 3].map(i => recs[i] ?? ['', '', '']);
+  ents.table = {type: 'sheet', x: SPOT.table[0], y: SPOT.table[1], w: TABLE_W, dx: 0, head: s.head, rows, icon: 'table', tab: '결과', reveal: fresh};
+  if (s.named) {
+    // 코드 종이 밑변 바로 밑의 빈 바닥, 오른쪽 끝을 맞춘다: 종이 위는 탭과 읽는 선과 상자에 닿고, 왼쪽은 장면을 넓힌다.
+    // 밑변이 오른쪽으로 내려가므로 이름표의 오른쪽 위 꼭짓점이 밑변에 가장 가깝다.
+    ents.what = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.code[0] + CODE_W / 14 * .2, SPOT.code[1] - .25, 0), 0, 24),
+      text: s.named.text, sub: s.named.sub, tone: 'teal', align: 'right'};
+  }
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  links.write = s.put ? {from: 'interp', to: 'table', carry: {value: s.put, tone: 'green'}, phase: 1} : {from: 'interp', to: 'table', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
