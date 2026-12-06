@@ -354,6 +354,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "programming/state-trace"
+            },
+            {
+              "id": "9",
+              "ref": "programming/input-output"
             }
           ]
         }
@@ -1016,6 +1020,17 @@ const courseCatalog = {
             "programming/variables"
           ],
           "page": "programming/state-trace.html"
+        },
+        {
+          "id": "input-output",
+          "title": "묻고 받아 보여 주는 입력과 출력",
+          "titleEn": "Input and output: asking, receiving, and showing",
+          "question": "프로그램이 사람에게 값을 묻고 결과를 알려 주려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/state-trace"
+          ],
+          "page": "programming/input-output.html"
         }
       ]
     },
@@ -1169,6 +1184,7 @@ const courseCatalog = {
     "programming/expressions": "programming-basics",
     "programming/booleans": "programming-basics",
     "programming/variables": "programming-basics",
-    "programming/state-trace": "programming-basics"
+    "programming/state-trace": "programming-basics",
+    "programming/input-output": "programming-basics"
   }
 };
