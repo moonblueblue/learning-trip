@@ -47,7 +47,7 @@ window.lessonText = {
   "빠진 값은 빼고 틀린 값은 고칩니다, 데이터 정제": "Leave out the missing value and fix the wrong one: data cleaning",
   "빈칸인 화요일은 지어내 채우지 않고 표에서 뺍니다. 목요일 130 은 소수점이 빠진 13.0 이므로 13.0° 로 고칩니다. 이렇게 빠지거나 잘못 적힌 값을 찾아, 뜻은 바꾸지 않고 고치거나 빼는 일을 데이터 정제라고 합니다. 표는 네 줄이 되고, 고친 줄은 초록 글자입니다.": "Tuesday's blank is not filled with a made-up value; it is taken out of the table. Thursday's 130 is 13.0 without its decimal point, so it is fixed to 13.0°. Finding values that are missing or written wrongly and fixing or leaving them out without changing what they mean is called data cleaning. The table now has four lines, and the fixed line is green.",
   "표 이름표에 '데이터 정제' 가 붙고, 화요일 줄이 빠지고, '목 13.0°' 가 초록 글자가 된 것을 보세요.": "See 'Data cleaning' added to the table's name plate, Tuesday's line gone and 'Thu 13.0°' in green.",
-  "표의 이름표가 '이번 주 기온 · 데이터 정제' 로 바뀌고, 화요일 줄이 빠져 네 줄이 되며, 목요일 줄이 초록 글자 '목 13.0°' 로 바뀝니다.": "The table's name plate becomes 'This week · Data cleaning'; Tuesday's line is taken out, leaving four lines, and Thursday's line becomes 'Thu 13.0°' in green.",
+  "표의 이름표가 '이번 주 기온 · 데이터 정제' 로 바뀌고, 화요일 줄이 회색 '화 (빈칸) · 뺌' 으로 바뀌어 계산에서 빠지며, 목요일 줄이 초록 글자 '목 13.0°' 로 바뀝니다.": "The table's name plate becomes 'This week · Data cleaning'; Tuesday's line turns gray as 'Tue (blank) · out' and is left out of the count, and Thursday's line becomes 'Thu 13.0°' in green.",
   "맞는 결과": "Right result",
   "고친 표로 찾으면 맞는 답이 나옵니다": "With the cleaned table the answer is right",
   "컴퓨터가 고친 표(값 4개)로 다시 가장 더운 날을 찾으면 '수 14°' 가 나옵니다. 같은 표, 같은 컴퓨터, 같은 방법인데 결과가 다릅니다. 빈칸과 잘못 적힌 값을 그대로 쓰면 컴퓨터는 틀린 답을 그대로 내놓습니다. 빠지거나 틀린 값을 먼저 찾아 고쳐야 결과가 맞습니다.": "When the computer looks for the hottest day again in the cleaned table (4 values), it gives 'Wed 14°'. Same table, same computer, same method, different result. Given blanks and wrong values as they are, the computer passes on a wrong answer just as it is. The missing or wrong values must be found and fixed first for the result to be right.",
@@ -61,5 +61,6 @@ window.lessonText = {
   "표에서 빠진 줄과 초록 줄, 두 카드, 메모를 짝지어 보세요.": "Match the line taken out of the table and the green line with the two cards and the memo.",
   "5단계 그림 그대로입니다. 메모는 '데이터 정제: 빠진 값·틀린 값 찾기 / 뜻은 그대로 고치거나 빼기' 입니다.": "The same picture as step 5. The memo reads 'Data cleaning: Find missing and wrong values / Fix or leave out, meaning unchanged'.",
   "빠진 값·틀린 값 찾기": "Find missing and wrong values",
-  "뜻은 그대로 고치거나 빼기": "Fix or leave out, meaning unchanged"
+  "뜻은 그대로 고치거나 빼기": "Fix or leave out, meaning unchanged",
+  "화 (빈칸) · 뺌": "Tue (blank) · out"
 };
