@@ -346,6 +346,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "programming/booleans"
+            },
+            {
+              "id": "7",
+              "ref": "programming/variables"
             }
           ]
         }
@@ -986,6 +990,17 @@ const courseCatalog = {
             "programming/expressions"
           ],
           "page": "programming/booleans.html"
+        },
+        {
+          "id": "variables",
+          "title": "이름에 값을 넣고 바꾸는 변수",
+          "titleEn": "Variables: putting a value under a name, and changing it",
+          "question": "같은 이름표에 새 값을 붙이면 앞의 값은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/booleans"
+          ],
+          "page": "programming/variables.html"
         }
       ]
     },
@@ -1137,6 +1152,7 @@ const courseCatalog = {
     "programming/syntax-errors": "programming-basics",
     "programming/values-types": "programming-basics",
     "programming/expressions": "programming-basics",
-    "programming/booleans": "programming-basics"
+    "programming/booleans": "programming-basics",
+    "programming/variables": "programming-basics"
   }
 };
