@@ -327,6 +327,19 @@ const courseCatalog = {
               "ref": "programming/syntax-errors"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "값과 변수",
+          "titleEn": "Values & variables",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "4",
+              "ref": "programming/values-types"
+            }
+          ]
         }
       ]
     }
@@ -932,6 +945,17 @@ const courseCatalog = {
             "programming/interpreter-run"
           ],
           "page": "programming/syntax-errors.html"
+        },
+        {
+          "id": "values-types",
+          "title": "값마다 종류가 있다, 자료형",
+          "titleEn": "Every value has a kind: data types",
+          "question": "3, 3.5, \"3\" 은 컴퓨터에게 같은 값일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/syntax-errors"
+          ],
+          "page": "programming/values-types.html"
         }
       ]
     },
@@ -1080,6 +1104,7 @@ const courseCatalog = {
     "computing-basics/crowdsourcing": "computing-intro",
     "programming/programming-languages": "programming-basics",
     "programming/interpreter-run": "programming-basics",
-    "programming/syntax-errors": "programming-basics"
+    "programming/syntax-errors": "programming-basics",
+    "programming/values-types": "programming-basics"
   }
 };
