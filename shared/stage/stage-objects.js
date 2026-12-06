@@ -2020,10 +2020,11 @@ Stage.objects = (() => {
     },
     // The digits 1 to 6 on the back row's keys; a typed key is green and framed (guide 5.3: it reads without colour).
     // The green is multiplied over the picture, so the key keeps its own shading; the frame is 15 units a side at
-    // least, as the code drawing's (a 14.5 px digit with room round it).
+    // least, as the code drawing's (a 14.5 px digit with room round it); 17 since the final review of computing-basics/cpu-io
+    // (F: on the slanted key top the green 3 and 5 nearly touched a 15 frame).
     keyboard(g, e, spots) {
       for (let n = 1; n <= 6; n++) {
-        const s = spots[`key${n}`], typed = (e.typed ?? []).includes(n), cap = onSpot(g, s), m = Math.max(15, s.w * .98);
+        const s = spots[`key${n}`], typed = (e.typed ?? []).includes(n), cap = onSpot(g, s), m = Math.max(17, s.w * 1.1);
         if (typed) {
           make('rect', {x: -s.w / 2 - 1.2, y: -s.h / 2 - 1.2, width: s.w + 2.4, height: s.h + 2.4, rx: 3, fill: Stage.palette.keyOn[1][0], style: 'mix-blend-mode: multiply'}, cap);
           make('rect', {x: -m / 2, y: -m / 2, width: m, height: m, rx: 3, fill: 'none', stroke: '#24521c', 'stroke-width': 1.8, class: 'cg-mark', 'data-answer': 'key'}, cap);
@@ -2081,7 +2082,7 @@ Stage.objects = (() => {
       if (e.picture) showPicture(onSpot(waits(e, 'picture') ? Stage.result(g) : g, screen), e.picture, Math.min(screen.w, screen.h) * .3);
     },
     'digital-thermometer'(g, e, {lcd}) {
-      spotText(g, lcd, String(e.value ?? '23.5'), {size: 14.5, fill: '#1f2b27', answer: 'value'});
+      spotText(g, lcd, String(e.value ?? '23.5'), {size: 13, fill: '#1f2b27', answer: 'value'});
     },
     'lottery-ticket'(g, e, {number}) {
       spotText(g, number, String(e.number ?? '024'), {size: 13.5, weight: 750});
