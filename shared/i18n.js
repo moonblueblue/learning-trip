@@ -22,6 +22,8 @@
     '레슨 열기': 'Open lesson', '공개 레슨': 'Available lessons', '공개된 레슨이 아직 없습니다.': 'Lessons are in preparation.',
     '심화 노선': 'Specialist lines', '선택한 노선': 'Selected line',
     // Course shell (dist/shared/course.js, engine.js)
+    'Option+L: 한국어와 English 전환': 'Option+L: switch between Korean and English', 'Alt+L: 한국어와 English 전환': 'Alt+L: switch between Korean and English',
+    'Option(Alt) + L: 한국어/English 전환': 'Option(Alt) + L: switch Korean/English', 'Alt + L: 한국어/English 전환': 'Alt + L: switch Korean/English',
     '레슨 메뉴': 'Lessons', '목차': 'Contents', '코스 목차': 'Course contents', '닫기': 'Close',
     '레슨': 'Lesson', '실습': 'Practice', '직접 해 보기': 'Try it', '단계 설명': 'Step guide',
     '생각해 보기': 'Think about it', '폴더·기록': 'Files and log', '레슨 화면 선택': 'Lesson view',

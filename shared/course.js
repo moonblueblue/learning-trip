@@ -324,7 +324,19 @@
   // Language switch (Korean default, English second); CSS keeps it at the right end of the bar.
   const langSwitch = element('div');
   window.courseI18n?.buildSwitch(langSwitch);
-  bar.append(langSwitch);
+  // The language key beside the switch, as on the map (2026-12-06 user decision): Option + L on a Mac, Alt + L elsewhere.
+  const langEnd = element('div', 'course-lang');
+  const langKey = window.courseI18n?.langKey;
+  if (langKey) {
+    const hint = element('span', 'lang-key');
+    const shown = element('span', '', `${langKey} + L`);
+    shown.setAttribute('aria-hidden', 'true');
+    hint.append(shown, element('span', 'visually-hidden', `${langKey}+L: 한국어와 English 전환`));
+    hint.title = `${langKey === 'Option' ? 'Option(Alt)' : 'Alt'} + L: 한국어/English 전환`;
+    langEnd.append(hint);
+  }
+  langEnd.append(langSwitch);
+  bar.append(langEnd);
   // A reflection or file tree can use the whole detail panel without resetting its state.
   const detail = canvas.querySelector('.think, .side');
   const detailAnchor = document.createComment('lesson detail');
@@ -383,13 +395,12 @@
 
   const fitted = matchMedia('(min-width: 960px) and (min-height: 550px)');
   if (lessonHeader) {
+    // No lesson number before the title (2026-12-06 user decision); the AI eyebrow still names it.
     const lessonNumber = nav.querySelector('[aria-current="page"] .course-number')?.textContent;
-    const number = element('span', 'course-lesson-id', lessonNumber);
     if (aiTitle) {
       const eyebrow = lessonHeader.querySelector('.eyebrow');
       if (eyebrow) eyebrow.replaceChildren(labelInLanguage(element('span'), aiTitle, aiTitleEn), ' · ', element('span', '', lessonNumber));
     }
-    lessonHeader.prepend(number);
     bar.append(lessonHeader);
     const lead = lessonHeader.querySelector('p:not(.eyebrow)');
     function placeHeader() {
@@ -844,8 +855,8 @@
       if (pages.has(pageKey(link.href))) continue;
       link.removeAttribute('href');
       link.setAttribute('aria-disabled', 'true');
+      // No '준비 중' tag: an unpublished lesson is only greyed out (2026-12-06 user decision).
       link.classList.add('is-unpublished');
-      link.append(element('span', 'course-unpublished', '준비 중'));
     }
   });
 })();
