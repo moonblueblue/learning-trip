@@ -338,6 +338,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "programming/values-types"
+            },
+            {
+              "id": "5",
+              "ref": "programming/expressions"
             }
           ]
         }
@@ -956,6 +960,17 @@ const courseCatalog = {
             "programming/syntax-errors"
           ],
           "page": "programming/values-types.html"
+        },
+        {
+          "id": "expressions",
+          "title": "한 단계씩 값 하나로 줄이는 식 계산",
+          "titleEn": "Working out an expression one step at a time, down to one value",
+          "question": "3 + 4 × 2 는 어떤 순서로 계산될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/values-types"
+          ],
+          "page": "programming/expressions.html"
         }
       ]
     },
@@ -1105,6 +1120,7 @@ const courseCatalog = {
     "programming/programming-languages": "programming-basics",
     "programming/interpreter-run": "programming-basics",
     "programming/syntax-errors": "programming-basics",
-    "programming/values-types": "programming-basics"
+    "programming/values-types": "programming-basics",
+    "programming/expressions": "programming-basics"
   }
 };
