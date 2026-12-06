@@ -1975,7 +1975,13 @@ Stage.objects = (() => {
   const OVERLAYS = {
     // broken: the phone's glass goes dark and cracks from a point near its top (a phone that no longer works, e-waste).
     // The glass is a parallelogram on the picture (left edge x −15.3, right edge x 12.7, rising 0.5 to the left).
+    // shows: an icon name, the app the phone has open, drawn on the glass in ink and leaning with it (the glass's top
+    // and bottom edges fall 0.5 to the right), so the job the phone does reads on the phone itself (guide 5.3).
     smartphone(g, e) {
+      if (e.shows && !e.broken) {
+        const app = make('g', {transform: 'matrix(.9 .45 0 .9 -1.3 -46)', stroke: '#22323b', fill: 'none', 'stroke-linecap': 'round', 'data-answer': 'shows'}, g);
+        iconOf(e.shows, 'smartphone')(app);
+      }
       if (!e.broken) return;
       const top = x => -81 - (12.7 - x) * .5, glass = [[-15.6, top(-15.6) - 1], [13, top(13) - 1], [13, 5], [-15.6, -9]];
       make('polygon', {points: glass.map(c => c.join(',')).join(' '), fill: '#2c3135', opacity: .85}, g);
