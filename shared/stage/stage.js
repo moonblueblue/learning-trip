@@ -480,7 +480,9 @@ const Stage = (() => {
         drawBody(entity.body, entity.cur);
         entity.sig = sig;
       }
-      const {x, y, z = 0, opacity = 1, lift = 0} = entity.cur;
+      // A plate placed by its own screen point (at) has no floor point: it stands at the origin, as before, without a
+      // NaN transform (console error; final review of computing-basics/files-folders and others).
+      const {z = 0, opacity = 1, lift = 0} = entity.cur, x = Number.isFinite(entity.cur.x) ? entity.cur.x : 0, y = Number.isFinite(entity.cur.y) ? entity.cur.y : 0;
       const [X, Y] = P(x, y, z);
       entity.el.setAttribute('transform', `translate(${X.toFixed(2)} ${(Y - lift).toFixed(2)})`);
       entity.el.setAttribute('opacity', opacity.toFixed(3));
