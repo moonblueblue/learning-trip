@@ -383,6 +383,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "programming/loop-termination"
+            },
+            {
+              "id": "14",
+              "ref": "programming/accumulate"
             }
           ]
         }
@@ -1100,6 +1104,17 @@ const courseCatalog = {
             "programming/loops"
           ],
           "page": "programming/loop-termination.html"
+        },
+        {
+          "id": "accumulate",
+          "title": "반복하며 값을 쌓아 합계와 개수를 구하는 누적",
+          "titleEn": "Accumulation: building up a sum and a count in a loop",
+          "question": "1부터 100까지 더한 값을 반복으로 어떻게 구할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/loop-termination"
+          ],
+          "page": "programming/accumulate.html"
         }
       ]
     },
@@ -1258,6 +1273,7 @@ const courseCatalog = {
     "programming/conditionals": "programming-basics",
     "programming/multi-branch": "programming-basics",
     "programming/loops": "programming-basics",
-    "programming/loop-termination": "programming-basics"
+    "programming/loop-termination": "programming-basics",
+    "programming/accumulate": "programming-basics"
   }
 };
