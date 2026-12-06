@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="코드를 한 줄씩 실행할 때마다 변수의 값은 어떻게 바뀔까요?">
+<title>줄마다 변수 값을 표로 적는 추적</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=81709b56a9ecb09d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ce99bb813bf7b900"></script>
+<script defer blocking="render" src="./state-trace.en.js?v=6f28aa4e5a583470"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 변수와 상태</p>
+    <h1>줄마다 변수 값을 표로 적는 추적</h1>
+    <p>코드를 한 줄씩 실행할 때마다 변수의 값은 어떻게 바뀔까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 줄마다 적는 표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">코드 종이에서 인터프리터가 한 줄씩 실행하며 표에 줄마다 변수 값을 한 열씩 적는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 코드 종이의 세 줄을 한 줄씩 실행하며 표에 줄마다 변수 값을 한 열씩 적는다. 사례는 친구가 쓴 돈 계산. 장면 값: lines 는 종이의 줄,
+// head 는 표 왼쪽 열(줄, 변수 이름), recs 는 지금까지 적은 열, now 는 이번에 실행한 줄, put 은 표로 가는 값, traced·state 는 추적·상태 이름을 보이는 단계부터.
+const CODE = ["점수 = 10", "보너스 = 점수 + 5", "점수 = 보너스 × 2"];
+const CASE = ["돈 = 50", "값 = 20", "돈 = 돈 - 값"];
+const HEAD = ["줄", "점수", "보너스"];
+const HEADC = ["줄", "돈", "값"];
+const R1 = ["1", "10", "–"], R2 = ["2", "10", "15"], R3 = ["3", "30", "15"];
+const C1 = ["1", "50", "–"], C2 = ["2", "50", "20"], C3 = ["3", "30", "20"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "코드를 한 줄씩 실행할 때마다 변수의 값은 어떻게 바뀔까요?",
+  terms: [
+    {term: "추적", meaning: "코드를 실행 순서대로 한 줄씩 따라가며 줄마다 변수 값을 적는 일. 여기서는 표에 줄마다 한 열씩 적는 것", step: 3},
+    {term: "상태", meaning: "어느 순간에 모든 변수가 가진 값을 한데 묶은 것. 여기서는 표의 마지막 열, 점수 30 · 보너스 15", step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "세 줄", role: "문제",
+    title: "세 줄을 실행하면 점수는 어떻게 바뀔까요?",
+    body: "코드 종이에 세 줄이 있습니다. 점수 = 10, 보너스 = 점수 + 5, 점수 = 보너스 × 2. 인터프리터는 위에서부터 한 줄씩 실행합니다. 줄마다 점수와 보너스에 무엇이 들어 있는지 머리로만 따라가면 헷갈립니다. 오른쪽 위 표에 한 줄을 실행할 때마다 그 뒤의 값을 적어 봅니다. 아직 값이 없는 변수는 – 로 적습니다.",
+    takeaway: "코드 종이의 세 줄과, 왼쪽 열에 줄 · 점수 · 보너스만 있는 빈 표를 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['적은 값', "없음"]],
+    scene: {lines: CODE, head: HEAD},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 '점수 = 10', '보너스 = 점수 + 5', '점수 = 보너스 × 2'가 있습니다. 종이에서 가운데 인터프리터(이름표 '인터프리터', 알약 없음)로, 인터프리터에서 오른쪽 위 표(탭 '표', 왼쪽 열 '줄', '점수', '보너스', 나머지 칸은 빔)로 회색 선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "1번 줄", role: "해 보기",
+    title: "1번 줄 뒤: 점수 10, 보너스 없음",
+    body: "1번 줄 점수 = 10 을 실행합니다. 점수에 10 이 들어갑니다. 보너스는 아직 만들어지지 않았습니다. 표의 첫 열에 줄 1, 점수 10, 보너스 – 를 적습니다.",
+    takeaway: "주황 '1번 줄'이 인터프리터로, 초록 '10'이 표로 가서 첫 열에 1 · 10 · – 가 적힌 것을 보세요.",
+    chips: [['읽은 줄', "1번 줄"], ['적은 값', "점수 10"]],
+    scene: {lines: CODE, head: HEAD, now: 1, recs: [R1], put: '10'},
+    description: "코드 종이 1번 줄이 주황이고, 주황 '1번 줄'이 인터프리터(알약 주황 '실행')로 갑니다. 인터프리터에서 표로 초록 '점수 10'이 가서 표의 첫 열에 1, 10, – 가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "2번 줄", role: "해 보기",
+    title: "2번 줄 뒤: 보너스 15",
+    body: "2번 줄 보너스 = 점수 + 5 를 실행합니다. 점수의 지금 값 10 에 5 를 더한 15 가 보너스에 들어갑니다. 점수는 그대로 10 입니다. 둘째 열에 2, 10, 15 를 적습니다. 이렇게 코드를 실행 순서대로 한 줄씩 따라가며 줄마다 변수 값을 적는 일을 추적이라고 합니다.",
+    takeaway: "둘째 열의 2 · 10 · 15 와 표 이름이 청록 '추적'으로 바뀐 것을 보세요.",
+    chips: [['읽은 줄', "2번 줄"], ['적은 값', "보너스 15"]],
+    scene: {lines: CODE, head: HEAD, now: 2, recs: [R1, R2], put: '15', traced: true},
+    description: "코드 종이 2번 줄이 주황이고, 주황 '2번 줄'이 인터프리터로 갑니다. 인터프리터에서 표로 초록 '15'가 가서 둘째 열에 2, 10, 15 가 적히고, 표의 탭이 청록 '추적'(추적 아이콘)이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "3번 줄", role: "답",
+    title: "줄마다 바뀐 값이 표의 열에 남습니다",
+    body: "3번 줄 점수 = 보너스 × 2 를 실행합니다. 보너스 15 에 2 를 곱한 30 이 점수에 들어가, 점수가 10 에서 30 이 됩니다. 셋째 열에 3, 30, 15 를 적습니다. 어느 순간에 모든 변수가 가진 값을 묶은 것을 상태라고 합니다. 줄을 하나 실행할 때마다 상태가 바뀌고, 표의 열을 왼쪽에서 오른쪽으로 읽으면 점수는 10 → 10 → 30, 보너스는 – → 15 → 15 로 바뀐 것이 보입니다.",
+    takeaway: "셋째 열의 3 · 30 · 15 와 표 오른쪽 청록 '상태 · 점수 30 · 보너스 15'를 보세요.",
+    chips: [['읽은 줄', "3번 줄"], ['적은 값', "점수 30"]],
+    scene: {lines: CODE, head: HEAD, now: 3, recs: [R1, R2, R3], put: '30', traced: true, state: '점수 30 · 보너스 15'},
+    description: "코드 종이 3번 줄이 주황이고, 주황 '3번 줄'이 인터프리터로 갑니다. 인터프리터에서 표로 초록 '30'이 가서 셋째 열에 3, 30, 15 가 적히고, 표 오른쪽에 청록 '상태 · 점수 30 · 보너스 15'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "남의 코드", role: "사례",
+    title: "표를 적으면 남이 쓴 코드가 하는 일이 보입니다",
+    body: "친구가 쓴 세 줄 돈 = 50, 값 = 20, 돈 = 돈 - 값 이 무엇을 하는지 추적해 봅니다. 1번 줄 뒤 돈 50, 2번 줄 뒤 값 20, 3번 줄 뒤 돈 30 입니다. 표를 보면 이 코드는 가진 돈 50 에서 물건 값 20 을 내고 남은 돈 30 을 구한다는 것을 알 수 있습니다.",
+    takeaway: "표의 세 열 1 · 50 · –, 2 · 50 · 20, 3 · 30 · 20 과 '상태 · 돈 30 · 값 20'을 보세요.",
+    chips: [['읽은 줄', "세 줄"], ['적은 값', "돈 30"]],
+    scene: {lines: CASE, head: HEADC, all: true, recs: [C1, C2, C3], put: '30', traced: true, state: '돈 30 · 값 20'},
+    description: "코드 종이가 '돈 = 50', '값 = 20', '돈 = 돈 - 값'으로, 표의 왼쪽 열이 '줄', '돈', '값'으로 바뀝니다. 주황 '세 줄'이 인터프리터로, 초록 '30'이 표로 가고, 표의 세 열이 1 · 50 · –, 2 · 50 · 20, 3 · 30 · 20, 오른쪽 이름표가 '상태 · 돈 30 · 값 20'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "한 줄 실행마다 상태가 바뀌고, 추적표가 그것을 남깁니다",
+    body: "코드는 위에서부터 한 줄씩 실행되고, 줄마다 변수 값이 바뀔 수 있습니다. 한순간의 모든 변수 값이 상태이고, 줄마다 상태를 표에 적어 따라가는 것이 추적입니다. 추적표를 읽으면 남이 쓴 짧은 코드가 무엇을 하는지 설명할 수 있습니다.",
+    takeaway: "메모의 세 줄을 표의 열과 '상태' 이름표에 짝지어 보세요.",
+    chips: [['읽은 줄', "세 줄"], ['적은 값', "돈 30"]],
+    scene: {lines: CASE, head: HEADC, all: true, recs: [C1, C2, C3], put: '30', traced: true, state: '돈 30 · 값 20', memo: {title: '한 줄 실행 = 표에 한 열', lines: ['열마다 그 줄 뒤의 상태', '표를 읽으면 코드가 하는 일이 보인다']}},
+    description: "5단계 그림 그대로입니다. 메모는 '한 줄 실행 = 표에 한 열: 열마다 그 줄 뒤의 상태 / 표를 읽으면 코드가 하는 일이 보인다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 세운 종이·표: 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 표(짝 표 '추적표': sheet table).
+// 인터프리터가 한 줄을 실행할 때마다 표에 그 줄 뒤의 변수 값을 한 칸(세로 한 줄) 적는다. 같은 동작이 줄마다 되풀이된다.
+// 표는 머리(줄, 변수 이름)가 왼쪽 열이고, 실행한 줄마다 오른쪽으로 한 열씩 채워진다. 기록 열 셋 자리를 처음부터 둔다(항목 C).
+// 추적은 표의 이름(짝 표 '추적': sheet trace), 상태는 마지막 열의 값(짝 표: 칸 값)을 가리키는 표 오른쪽 이름표다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -19], interp: [0, -3], table: [0, 12]};
+const CODE_W = 160, TABLE_W = 184;  // 표 폭은 두 언어 모두 글이 필요한 폭보다 넓게(표 모양이 단계마다 같다)
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const recs = s.recs ?? [];
+  const tw = TABLE_W;
+  const done = recs.length;
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...s.lines], icon: 'code', tab: '코드',
+    rowTone: s.now ? {[s.now]: 'amber'} : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play',
+    ...(done ? {tag: '실행', tagTone: 'amber'} : {})};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] + HALF, 0), 14, 0), text: '인터프리터', align: 'left'};
+  const rows = [0, 1, 2].map(i => recs[i] ?? ['', '', '']);
+  ents.table = {type: 'sheet', x: SPOT.table[0], y: SPOT.table[1], w: tw, dx: 0, head: s.head, rows,
+    icon: s.traced ? 'trace' : 'table', tab: s.traced ? '추적' : '표', reveal: done ? [done - 1] : []};
+  if (s.state) {
+    // 표 오른쪽 끝 바로 밖, 가운데 줄 높이: 마지막 열(지금 상태)을 가리킨다. 표 높이는 줄 수 × 27 + 10.
+    const h = 3 * 27 + 10;
+    ents.state = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.table[0] + tw / 2 / 14 + .3, SPOT.table[1] - .25, h / 2 - 10), 22, 9),
+      text: '상태', sub: s.state, tone: 'teal', align: 'left'};
+  }
+  links.read = done ? {from: 'code', to: 'interp', carry: {value: s.all ? '세 줄' : `${done}번 줄`, tone: 'amber'}, phase: 0}
+    : {from: 'code', to: 'interp', reference: true};
+  links.write = done ? {from: 'interp', to: 'table', carry: {value: s.put, tone: 'green'}, phase: 1}
+    : {from: 'interp', to: 'table', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

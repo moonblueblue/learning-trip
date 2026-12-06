@@ -350,6 +350,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "programming/variables"
+            },
+            {
+              "id": "8",
+              "ref": "programming/state-trace"
             }
           ]
         }
@@ -1001,6 +1005,17 @@ const courseCatalog = {
             "programming/booleans"
           ],
           "page": "programming/variables.html"
+        },
+        {
+          "id": "state-trace",
+          "title": "줄마다 변수 값을 표로 적는 추적",
+          "titleEn": "Tracing: writing down the variables line by line in a table",
+          "question": "코드를 한 줄씩 실행할 때마다 변수의 값은 어떻게 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/variables"
+          ],
+          "page": "programming/state-trace.html"
         }
       ]
     },
@@ -1153,6 +1168,7 @@ const courseCatalog = {
     "programming/values-types": "programming-basics",
     "programming/expressions": "programming-basics",
     "programming/booleans": "programming-basics",
-    "programming/variables": "programming-basics"
+    "programming/variables": "programming-basics",
+    "programming/state-trace": "programming-basics"
   }
 };
