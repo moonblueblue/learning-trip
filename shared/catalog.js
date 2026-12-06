@@ -301,6 +301,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "programming-basics",
+      "title": "프로그래밍 기초",
+      "titleEn": "Programming basics",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "프로그램 실행",
+          "titleEn": "Running code",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "programming/programming-languages"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -868,6 +888,24 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "programming",
+      "title": "프로그래밍",
+      "titleEn": "Programming",
+      "lessons": [
+        {
+          "id": "programming-languages",
+          "title": "뜻이 하나로 읽히는 말, 프로그래밍 언어",
+          "titleEn": "Words with one meaning: programming languages",
+          "question": "같은 지시를 사람 말로 적을 때와 프로그램 말로 적을 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/programs"
+          ],
+          "page": "programming/programming-languages.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -925,12 +963,6 @@ const courseCatalog = {
       "id": "platforms",
       "title": "웹·모바일 앱",
       "titleEn": "Web and mobile apps",
-      "lessons": []
-    },
-    {
-      "id": "programming",
-      "title": "프로그래밍",
-      "titleEn": "Programming",
       "lessons": []
     },
     {
@@ -1015,6 +1047,7 @@ const courseCatalog = {
     "computing-basics/digital-divide": "computing-intro",
     "computing-basics/algorithmic-bias": "computing-intro",
     "computing-basics/intellectual-property": "computing-intro",
-    "computing-basics/crowdsourcing": "computing-intro"
+    "computing-basics/crowdsourcing": "computing-intro",
+    "programming/programming-languages": "programming-basics"
   }
 };

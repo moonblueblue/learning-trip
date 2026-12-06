@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 지시를 사람 말로 적을 때와 프로그램 말로 적을 때 무엇이 달라질까요?">
+<title>뜻이 하나로 읽히는 말, 프로그래밍 언어</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=841dd29a3ef2c93d"></script>
+<script src="../shared/stage/stage-objects.js?v=c08385a49d6b0100"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b8d14e33d4872043"></script>
+<script defer blocking="render" src="./programming-languages.en.js?v=6430dc983718046e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">1장 프로그램을 왜 쓰나, 어떻게 실행되나</p>
+    <h1>뜻이 하나로 읽히는 말, 프로그래밍 언어</h1>
+    <p>같은 지시를 사람 말로 적을 때와 프로그램 말로 적을 때 무엇이 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">빈 판, 지시 종이, 규칙 카드, 두 무늬</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">빈 판에서 지시 종이를 거쳐 갈라지는 두 무늬와, 종이를 적는 규칙 카드</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 지시 종이의 줄(사람 말, 코드), 두 무늬의 칸 색(파랑 blue, 빨강 red, 빈 칸 ''), 무늬로 가는 값(flow).
+const HUMAN = ["1번 칸 파랑", "가운데 칸 빨강", ""];
+const CODE2 = ["paint(1, blue)", "paint(3, red)", ""];
+const CODE3 = ["paint(1, blue)", "paint(3, red)", "paint(3, blue)"];
+const SWAP = ["paint(1, blue)", "paint(3, blue)", "paint(3, red)"];
+const MINE_HUMAN = ['blue', 'red', '', ''];   // 나는 가운데 칸을 2번으로 읽음
+const SAME = ['blue', '', 'red', ''];         // 3번 칸 빨강
+const BLUE3 = ['blue', '', 'blue', ''];       // 3번 칸을 빨강으로 칠한 뒤 파랑으로 다시 칠함
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "같은 지시를 사람 말로 적을 때와 프로그램 말로 적을 때 무엇이 달라질까요?",
+  terms: [
+    {term: "프로그래밍 언어", meaning: "프로그램을 적는 데 쓰도록 낱말과 규칙을 정해 둔 언어. 적은 것이 한 가지 뜻으로만 읽힌다. 여기서는 칸은 숫자로, 칠하기는 paint(칸, 색) 꼴로만 적게 정한 규칙 카드", step: 3},
+    {term: "문장", meaning: "프로그램에서 동작 하나를 나타내는 코드의 한 단위. 적힌 차례대로 위에서 아래로 하나씩 실행된다. 여기서는 paint(…) 한 줄", step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "사람 말로 주기", role: "문제",
+    title: "같은 지시인데 두 무늬가 다릅니다",
+    body: "칸 네 개가 한 줄로 놓인 빈 판이 있고, 왼쪽에는 아직 쓰지 않은 규칙 카드가 있습니다. 지시 종이에 '1번 칸 파랑', '가운데 칸 빨강'을 사람 말로 적어 나와 친구에게 주었습니다. 나는 가운데 칸을 2번 칸으로 읽었고, 친구는 3번 칸으로 읽었습니다. 같은 지시를 사람 말로 적을 때와 프로그램 말로 적을 때 무엇이 달라질까요?",
+    takeaway: "지시 종이의 '가운데 칸'을 본 뒤, 두 무늬의 2번 칸과 3번 칸을 견주어 보세요.",
+    chips: [['적은 말', "사람 말"], ['3번 칸', "친구만 빨강"], ['결과', "다른 무늬"]],
+    scene: {lines: HUMAN, mine: MINE_HUMAN, friend: SAME, flow: '2줄'},
+    description: "왼쪽 아래 빈 판에서 가운데 지시 종이로 주황 '빈칸'이 갑니다. 종이에는 '1번 칸 파랑', '가운데 칸 빨강' 두 줄이 있습니다. 왼쪽 규칙 카드(탭 '규칙')에서 종이로는 회색 점선만 있습니다. 종이에서 길이 갈라져 위쪽 내 무늬는 1번 칸 파랑, 2번 칸 빨강이고, 오른쪽 친구 무늬는 1번 칸 파랑, 3번 칸 빨강입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "규칙대로 적기", role: "해 보기",
+    title: "정해 둔 규칙대로 적으니 두 무늬가 같습니다",
+    body: "이번에는 왼쪽 규칙 카드대로 다시 적었습니다. 칸은 1부터 4까지 숫자로만, 칠하기는 paint(칸, 색) 꼴로만 적습니다. paint 는 칠하기, blue 는 파랑, red 는 빨강입니다. 규칙에 '가운데'라는 말이 없어 칸 번호 3을 적었고, 이제 나와 친구가 똑같이 3번 칸을 칠합니다.",
+    takeaway: "규칙 카드에서 종이로 가는 선을 따라 '코드' 종이의 두 줄을 읽고, 두 무늬의 3번 칸을 견주어 보세요.",
+    chips: [['적은 말', "규칙대로"], ['3번 칸', "빨강"], ['결과', "같은 무늬"]],
+    scene: {lines: CODE2, rules: true, mine: SAME, friend: SAME, flow: '2줄'},
+    description: "왼쪽 규칙 카드(머리 'paint(칸, 색)', 가운데 '칸: 1 ~ 4')에서 종이로 가는 선이 회색 실선이 됩니다. 종이 탭이 '코드'가 되고 두 줄은 'paint(1, blue)', 'paint(3, red)'입니다. 두 무늬가 똑같이 1번 칸 파랑, 3번 칸 빨강입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "이름 붙이기", role: "해 보기",
+    title: "규칙을 정해 둔 말이 프로그래밍 언어입니다",
+    body: "프로그램을 적는 데 쓰도록 낱말과 규칙을 정해 둔 말을 프로그래밍 언어라고 합니다. 규칙대로 적은 것은 한 가지 뜻으로만 읽혀서, 누가 읽어도 같은 일을 합니다. 컴퓨터가 따르는 코드도 이렇게 프로그래밍 언어로 적습니다.",
+    takeaway: "규칙 카드의 탭이 청록 '프로그래밍 언어'로 바뀐 것을 보고, 두 무늬가 같은 것을 다시 견주어 보세요.",
+    chips: [['적은 말', "프로그래밍 언어"], ['3번 칸', "빨강"], ['결과', "같은 무늬"]],
+    scene: {lines: CODE2, rules: true, named: true, mine: SAME, friend: SAME, flow: '2줄'},
+    description: "2단계 그림 그대로이고, 규칙 카드의 탭이 청록 '프로그래밍 언어'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "한 줄씩", role: "해 보기",
+    title: "코드의 한 줄 한 줄이 문장입니다",
+    body: "코드 종이의 paint(…) 한 줄은 칠하기라는 동작 하나를 나타냅니다. 이렇게 동작 하나를 나타내는 코드의 한 단위를 문장이라고 합니다. 이 종이에는 문장이 두 개 있습니다.",
+    takeaway: "종이 왼쪽의 청록 '문장'과 청록 글씨가 된 첫 줄을 짝지은 뒤, 두 무늬로 가는 '2문장'을 세어 보세요.",
+    chips: [['적은 말', "프로그래밍 언어"], ['3번 칸', "빨강"], ['결과', "같은 무늬"]],
+    scene: {lines: CODE2, rules: true, named: true, statement: true, mine: SAME, friend: SAME, flow: '2문장'},
+    description: "3단계 그림에서 코드 종이 첫 줄 'paint(1, blue)'가 청록 글씨가 되고 종이 왼쪽에 청록 '문장'이 붙습니다. 두 무늬로 가는 초록 값이 '2문장'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "위에서 아래로", role: "답",
+    title: "뜻이 하나인 문장을 위에서 아래로 차례로 실행합니다",
+    body: "셋째 문장 paint(3, blue)를 더했습니다. 문장은 적힌 차례대로 위에서 아래로 하나씩 실행됩니다. 그래서 3번 칸은 둘째 문장에서 빨강이 되고, 셋째 문장에서 파랑으로 다시 칠해집니다. 프로그래밍 언어로 적으면 뜻이 하나라 누가 따라 해도 같은 무늬가 나옵니다.",
+    takeaway: "코드 종이의 셋째 줄과 두 무늬로 가는 '3문장'을 본 뒤, 두 무늬의 3번 칸이 파랑인 것을 보세요.",
+    chips: [['적은 말', "프로그래밍 언어"], ['3번 칸', "빨강 → 파랑"], ['결과', "같은 무늬"]],
+    scene: {lines: CODE3, rules: true, named: true, statement: true, mine: BLUE3, friend: BLUE3, flow: '3문장'},
+    description: "코드 종이에 셋째 줄 'paint(3, blue)'가 더해지고, 두 무늬로 가는 초록 값이 '3문장'입니다. 두 무늬가 똑같이 1번 칸 파랑, 3번 칸 파랑입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "차례 바꾸기", role: "사례",
+    title: "같은 문장도 차례를 바꾸면 결과가 바뀝니다",
+    body: "둘째와 셋째 문장의 차례만 바꾸었습니다. 이번에는 3번 칸을 파랑으로 칠한 뒤 마지막 문장에서 빨강으로 칠합니다. 문장은 같아도 위에서 아래로 실행되는 차례가 바뀌어 3번 칸이 빨강이 됩니다.",
+    takeaway: "코드 종이의 둘째·셋째 줄을 5단계와 견준 뒤, 두 무늬의 3번 칸이 빨강인 것을 보세요.",
+    chips: [['적은 말', "프로그래밍 언어"], ['3번 칸', "파랑 → 빨강"], ['결과', "같은 무늬"]],
+    scene: {lines: SWAP, rules: true, named: true, statement: true, mine: SAME, friend: SAME, flow: '3문장'},
+    description: "코드 종이의 줄이 'paint(1, blue)', 'paint(3, blue)', 'paint(3, red)'입니다. 두 무늬가 똑같이 1번 칸 파랑, 3번 칸 빨강입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "달라진 것", role: "정리",
+    title: "프로그래밍 언어의 문장은 뜻이 하나이고 위에서 아래로 실행됩니다",
+    body: "사람 말로 적은 지시는 '가운데 칸'처럼 여러 뜻으로 읽힐 수 있습니다. 프로그래밍 언어는 낱말과 규칙을 정해 두어 한 가지 뜻으로만 읽힙니다. 그 코드는 문장 하나하나가 위에서 아래로 차례대로 실행됩니다.",
+    takeaway: "메모의 세 줄을 규칙 카드, 코드 종이의 '문장', 두 무늬와 짝지어 보세요.",
+    chips: [['적은 말', "프로그래밍 언어"], ['3번 칸', "빨강 → 파랑"], ['결과', "같은 무늬"]],
+    scene: {lines: CODE3, rules: true, named: true, statement: true, mine: BLUE3, friend: BLUE3, flow: '3문장', memo: {title: '사람 말과 프로그래밍 언어', lines: ['사람 말: 뜻이 여럿', '프로그래밍 언어: 뜻이 하나', '문장은 위에서 아래로']}},
+    description: "5단계 그림 그대로입니다. 메모는 '사람 말과 프로그래밍 언어: 사람 말: 뜻이 여럿 / 프로그래밍 언어: 뜻이 하나 / 문장은 위에서 아래로'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표(본보기 2.1 repeatable-instructions 의 배치): 왼쪽 아래 빈 판 → 가운데 지시 종이 → 위쪽 내 무늬와
+// 오른쪽 친구 무늬. 종이 왼쪽에 규칙 카드(짝 표 '프로그래밍 언어': 세운 종이 card, braces)가 서 있고, 2단계부터 카드에서 종이로 대응선이 간다.
+// '문장' 은 코드 종이의 줄 옆 이름표다(짝 표: 물체 아님(이름표)). 위에서 아래로 실행(짝 표: 물체 아님(선))은 문장의 차례가
+// 바뀌면 3번 칸 색이 바뀌는 것(5·6단계)으로 보인다.
+const {sheet, card, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, card, grid: Stage.objects['slots-grid'], name: label};
+const SPOT = {start: [0, -12.8], sheet: [0, 0], rules: [-14.5, -7.5], mine: [0, 16.5], friend: [12, 9.5]};
+const SHEET_DX = -165 / 2 + 4 * 14;
+const SHEET_W = 165;
+// 칸 넷을 한 줄로: '가운데 칸' 이 2번인지 3번인지 갈리게.
+const cellsOf = colours => [[0, 1, 2, 3].map(i => ({colour: colours[i] || null, value: i + 1}))];
+// 규칙 카드에서 종이로 가는 대응선: 카드 뒷면에서 y 로 나가 종이 높이에서 꺾여 종이 왼쪽 끝으로 들어간다(앞면에는 빈 판의 길이 들어온다).
+const down = (a, b) => [[a.x, b.y]];
+const elbow = (a, b) => Math.abs(b.x - a.x) < .02 || Math.abs(b.y - a.y) < .02 ? [] : [[b.x, a.y]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  ents.start = {type: 'grid', x: SPOT.start[0], y: SPOT.start[1], cells: cellsOf(['', '', '', '']), name: '빈 판'};
+  const code = !!s.rules;
+  ents.instr = {type: 'sheet', x: SPOT.sheet[0], y: SPOT.sheet[1], w: SHEET_W, dx: SHEET_DX, rows: ['', ...s.lines],
+    icon: code ? 'code' : 'list', tab: code ? '코드' : '지시',
+    rowTone: s.statement ? {1: 'teal'} : undefined};   // 이름표 '문장' 이 가리키는 첫 줄을 같은 청록 글씨로
+  // 규칙 카드는 1단계부터 서 있다(그림이 단계마다 같은 크기). 1단계에는 카드에서 종이로 쓰지 않은 회색 점선(waiting), 종이를 카드대로 적은 2단계부터 대응선이다.
+  ents.rules = {type: 'card', x: SPOT.rules[0], y: SPOT.rules[1], icon: 'braces', tab: s.named ? '프로그래밍 언어' : '규칙',
+    head: 'paint(칸, 색)', value: '칸: 1 ~ 4'};
+  links.rules = code ? {from: 'rules', to: 'instr', via: down, reference: true} : {from: 'rules', to: 'instr', via: down, waiting: true};
+  if (s.statement) {
+    // 코드 종이 첫 줄(행 1) 높이, 종이 왼쪽 끝 바로 밖(오른쪽 끝에서는 두 무늬로 가는 길이 나간다). 종이 줄은 24 간격, 종이 높이는 줄 수 × 24 + 10.
+    const h = 4 * 24 + 10, z = h / 2 - (-h / 2 + 18 + 1 * 24 - 5) + 8;
+    ents.stmt = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.sheet[0] + (SHEET_DX - SHEET_W / 2) / 14 - .3, SPOT.sheet[1] - .25, z), -3, 9), text: '문장', align: 'right'};
+  }
+  links.given = {from: 'start', to: 'instr', carry: {value: '빈칸', tone: 'amber'}, phase: 0};
+  for (const who of ['mine', 'friend']) {
+    const [x, y] = SPOT[who];
+    ents[who] = {type: 'grid', x, y, cells: cellsOf(s[who]), reveal: true, name: who === 'mine' ? '내 무늬' : '친구 무늬'};
+    links[who] = {from: 'instr', to: who, via: elbow, carry: {value: s.flow, tone: 'green'}, phase: 1};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
