@@ -379,6 +379,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "programming/loops"
+            },
+            {
+              "id": "13",
+              "ref": "programming/loop-termination"
             }
           ]
         }
@@ -1085,6 +1089,17 @@ const courseCatalog = {
             "programming/multi-branch"
           ],
           "page": "programming/loops.html"
+        },
+        {
+          "id": "loop-termination",
+          "title": "반복을 멈추게 하는 종료 조건과 끝나지 않는 무한 반복",
+          "titleEn": "Ending loops: the stopping condition, and loops that never end",
+          "question": "반복이 끝나지 않으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/loops"
+          ],
+          "page": "programming/loop-termination.html"
         }
       ]
     },
@@ -1242,6 +1257,7 @@ const courseCatalog = {
     "programming/input-output": "programming-basics",
     "programming/conditionals": "programming-basics",
     "programming/multi-branch": "programming-basics",
-    "programming/loops": "programming-basics"
+    "programming/loops": "programming-basics",
+    "programming/loop-termination": "programming-basics"
   }
 };
