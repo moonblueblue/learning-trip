@@ -2014,6 +2014,9 @@ Stage.objects = (() => {
     // What the screen shows, on its glass: a photo or a result, scaled from the code drawing's 60 by 32 glass.
     screen(g, e, {glass}) {
       const face = make('g', {transform: `scale(${Math.min(glass.w / 60, glass.h / 32).toFixed(3)})`}, onSpot(g, glass));
+      // off: the glass is dark, a screen that shows nothing (final review of computing-basics/troubleshooting, B: a blank
+      // light-blue glass read as a screen that is on).
+      if (e.off) make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 2, fill: '#2c3135', opacity: .88, 'data-answer': 'off'}, face);
       const result = e.revealOnArrival === false ? face : Stage.result(face);
       if (e.photo) picture(result, 23 * e.photo.scale, {gray: e.photo.gray});
       else if (e.result !== undefined && e.result !== null) make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;

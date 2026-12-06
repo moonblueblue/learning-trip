@@ -317,6 +317,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "programming/programming-languages"
+            },
+            {
+              "id": "2",
+              "ref": "programming/interpreter-run"
             }
           ]
         }
@@ -902,6 +906,17 @@ const courseCatalog = {
             "computing-basics/programs"
           ],
           "page": "programming/programming-languages.html"
+        },
+        {
+          "id": "interpreter-run",
+          "title": "코드를 한 문장씩 읽어 실행하는 인터프리터",
+          "titleEn": "Reading code one statement at a time: the interpreter",
+          "question": "적어 둔 코드는 누가 읽고 실행할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/programming-languages"
+          ],
+          "page": "programming/interpreter-run.html"
         }
       ]
     },
@@ -1048,6 +1063,7 @@ const courseCatalog = {
     "computing-basics/algorithmic-bias": "computing-intro",
     "computing-basics/intellectual-property": "computing-intro",
     "computing-basics/crowdsourcing": "computing-intro",
-    "programming/programming-languages": "programming-basics"
+    "programming/programming-languages": "programming-basics",
+    "programming/interpreter-run": "programming-basics"
   }
 };
