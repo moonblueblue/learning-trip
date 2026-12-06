@@ -342,6 +342,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "programming/expressions"
+            },
+            {
+              "id": "6",
+              "ref": "programming/booleans"
             }
           ]
         }
@@ -971,6 +975,17 @@ const courseCatalog = {
             "programming/values-types"
           ],
           "page": "programming/expressions.html"
+        },
+        {
+          "id": "booleans",
+          "title": "참과 거짓을 내는 비교, 엮는 논리 연산자",
+          "titleEn": "Comparisons that give true or false, and logical operators that join them",
+          "question": "'13살 이상이고 키가 120 이상'은 언제 참일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/expressions"
+          ],
+          "page": "programming/booleans.html"
         }
       ]
     },
@@ -1121,6 +1136,7 @@ const courseCatalog = {
     "programming/interpreter-run": "programming-basics",
     "programming/syntax-errors": "programming-basics",
     "programming/values-types": "programming-basics",
-    "programming/expressions": "programming-basics"
+    "programming/expressions": "programming-basics",
+    "programming/booleans": "programming-basics"
   }
 };

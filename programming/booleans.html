@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'13살 이상이고 키가 120 이상'은 언제 참일까요?">
+<title>참과 거짓을 내는 비교, 엮는 논리 연산자</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=81709b56a9ecb09d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b172c035dc294968"></script>
+<script defer blocking="render" src="./booleans.en.js?v=fd623727a84e2a59"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 값과 식</p>
+    <h1>참과 거짓을 내는 비교, 엮는 논리 연산자</h1>
+    <p>'13살 이상이고 키가 120 이상'은 언제 참일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 결과 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">견주는 줄 셋이 적힌 코드 종이에서 인터프리터를 거쳐 결과 종이에 줄마다 참·거짓이 적히는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 코드 종이의 세 줄: 놀이기구 조건(14살, 키 115)을 나이·키 비교와 그리고로, 사례는 또는과 아니다. 장면 값: lines 는 종이의 줄,
+// done 은 이번에 계산한 줄(1·2·3, 'all'), vals 는 줄마다 칸에 든 논릿값, compare·logic 은 비교 연산자·논리 연산자 이름표의 둘째 줄.
+const CODE = ["14 > 12", "115 > 119", "14 > 12 그리고 115 > 119"];
+const CASE = ["14 > 12 또는 115 > 119", "아니다 115 > 119", "아니다 14 > 12"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "'13살 이상이고 키가 120 이상'은 언제 참일까요?",
+  terms: [
+    {term: "논릿값", meaning: "참과 거짓 둘 가운데 하나인 값. 여기서는 결과 종이에 적힌 참과 거짓", step: 2},
+    {term: "비교 연산자", meaning: "두 값을 견주어 같다, 다르다, 크다, 작다는 말이 맞으면 참을, 틀리면 거짓을 내는 연산자. 여기서는 > (크다)", step: 3},
+    {term: "논리 연산자", meaning: "참·거짓 값을 그리고, 또는, 아니다로 엮어 새 참·거짓 값을 내는 연산자. 여기서는 3번 줄의 그리고", step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "놀이기구 조건", role: "문제",
+    title: "14살, 키 115 는 놀이기구를 탈 수 있을까요?",
+    body: "놀이기구 앞에 \"13살 이상이고 키가 120 이상\"이라고 적혀 있습니다. 14살에 키 115 인 지우가 왔습니다. 코드 종이에 이 조건을 셋으로 나눠 적었습니다. 14 > 12 은 14 가 13 보다 크거나 같은지, 115 > 119 은 115 가 120 보다 크거나 같은지 묻습니다. 인터프리터는 한 줄씩 계산해 결과를 오른쪽 위 결과 종이의 같은 줄에 적습니다.",
+    takeaway: "코드 종이의 세 줄과 줄 셋이 빈 결과 종이를 보세요.",
+    chips: [['견준 줄', "아직 없음"], ['결과', "없음"]],
+    scene: {lines: CODE},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 '14 > 12', '115 > 119', '14 > 12 그리고 115 > 119'이 있습니다. 종이에서 가운데 인터프리터(알약 없음)로, 인터프리터에서 오른쪽 위 결과 종이(탭 '결과', 줄 셋이 빔)로 회색 선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "14 > 12", role: "해 보기",
+    title: "14 > 12 은 참입니다",
+    body: "1번 줄 14 > 12 을 계산합니다. 14 는 12 보다 크므로 결과는 수가 아니라 참입니다. 참과 거짓 둘 가운데 하나인 값을 논릿값이라고 합니다.",
+    takeaway: "주황 '1번 줄'이 인터프리터로, 초록 '참'이 결과 종이로 간 것과 결과 종이 첫 줄의 참, 청록 '논릿값'을 보세요.",
+    chips: [['견준 줄', "1번 줄"], ['결과', "참"]],
+    scene: {lines: CODE, done: 1, vals: ['참']},
+    description: "코드 종이 1번 줄이 주황이고, 주황 '1번 줄'이 인터프리터(알약 '견주기')로 갑니다. 인터프리터에서 결과 종이로 초록 '참'이 가서 첫 줄에 참이 초록으로 적히고, 결과 종이 왼쪽에 청록 이름표 '논릿값', 둘째 줄 '참 · 거짓'이 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "115 > 119", role: "해 보기",
+    title: "115 > 119 은 거짓입니다",
+    body: "2번 줄 115 > 119 을 계산합니다. 115 는 119 보다 크지 않으므로 결과는 거짓입니다. > 처럼 두 값을 견주어 맞으면 참, 틀리면 거짓을 내는 연산자를 비교 연산자라고 합니다. < 는 작은지를 견줍니다.",
+    takeaway: "결과 종이 둘째 줄의 거짓을 첫 줄의 참과 견주고, 코드 종이 옆 청록 '비교 연산자 · >'를 보세요.",
+    chips: [['견준 줄', "2번 줄"], ['결과', "거짓"]],
+    scene: {lines: CODE, done: 2, vals: ['참', '거짓'], compare: '>'},
+    description: "주황 '2번 줄'이 인터프리터로 가고, 인터프리터에서 결과 종이로 초록 '거짓'이 가서 둘째 줄에 거짓이 적힙니다. 코드 종이 1번 줄 왼쪽에 청록 이름표 '비교 연산자', 둘째 줄 '>'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "그리고", role: "답",
+    title: "둘 다 참일 때만 참: 지우는 탈 수 없습니다",
+    body: "3번 줄은 1번 줄과 2번 줄을 그리고로 이었습니다. 그리고는 양쪽이 모두 참일 때만 참을 냅니다. 14 > 12 은 참이지만 115 > 119 이 거짓이라, 3번 줄은 거짓입니다. 이렇게 참·거짓 값을 그리고, 또는, 아니다로 엮어 새 참·거짓 값을 내는 연산자를 논리 연산자라고 합니다. 그래서 \"13살 이상이고 키가 120 이상\"은 나이와 키를 견준 두 결과가 모두 참일 때만 참입니다.",
+    takeaway: "결과 종이 셋째 줄의 거짓을 첫 줄의 참, 둘째 줄의 거짓과 견주고, 청록 '논리 연산자 · 그리고'를 보세요.",
+    chips: [['견준 줄', "3번 줄"], ['결과', "거짓"]],
+    scene: {lines: CODE, done: 3, vals: ['참', '거짓', '거짓'], compare: '>', logic: '그리고'},
+    description: "주황 '3번 줄'이 인터프리터로 가고, 인터프리터에서 결과 종이로 초록 '거짓'이 가서 셋째 줄에 거짓이 적힙니다. 코드 종이 3번 줄 왼쪽에 청록 이름표 '논리 연산자', 둘째 줄 '그리고'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "또는 · 아니다", role: "사례",
+    title: "다른 놀이기구: 또는과 아니다",
+    body: "옆 놀이기구는 \"13살 이상이거나 키가 120 이상\"이면 탈 수 있습니다. 또는은 한쪽만 참이어도 참이라, 14 > 12 또는 115 > 119 은 참입니다. 키가 120 에 못 미치면 안전띠를 하나 더 맵니다: 아니다는 참과 거짓을 뒤집어, 아니다 115 > 119 은 참입니다. 아니다 14 > 12 은 거짓입니다. 같은지는 ==, 다른지는 != 로 견줍니다.",
+    takeaway: "결과 종이의 참, 참, 거짓을 코드 종이의 또는, 아니다와 짝지어 보세요.",
+    chips: [['견준 줄', "세 줄"], ['결과', "참 · 참 · 거짓"]],
+    scene: {lines: CASE, done: 'all', vals: ['참', '참', '거짓'], compare: '>', logic: '또는 · 아니다'},
+    description: "코드 종이가 '14 > 12 또는 115 > 119', '아니다 115 > 119', '아니다 14 > 12'으로 바뀝니다. 주황 '세 줄'이 인터프리터로 가고, 결과 종이로 초록 '세 줄'이 가서 세 줄에 참, 참, 거짓이 적힙니다. 3번 줄 옆 이름표 둘째 줄이 '또는 · 아니다'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "비교는 참·거짓을 내고, 논리 연산자가 그것을 엮습니다",
+    body: "비교 연산자로 두 값을 견주면 논릿값 참이나 거짓이 나옵니다. 논리 연산자 그리고는 둘 다 참일 때만, 또는은 하나만 참이어도 참을 내고, 아니다는 참과 거짓을 뒤집습니다. 조건이 여럿이면 하나씩 견준 다음 엮어 계산합니다.",
+    takeaway: "메모의 세 줄을 결과 종이의 참·거짓과 짝지어 보세요.",
+    chips: [['견준 줄', "세 줄"], ['결과', "참 · 참 · 거짓"]],
+    scene: {lines: CASE, done: 'all', vals: ['참', '참', '거짓'], compare: '>', logic: '또는 · 아니다', memo: {title: '견주면 참이나 거짓이 나온다', lines: ['그리고: 둘 다 참일 때만 참', '또는: 하나만 참이어도 참, 아니다: 뒤집기']}},
+    description: "5단계 그림 그대로입니다. 메모는 '견주면 참이나 거짓이 나온다: 그리고: 둘 다 참일 때만 참 / 또는: 하나만 참이어도 참, 아니다: 뒤집기'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 왼쪽 아래 코드 종이(견주는 줄 셋) → 가운데 인터프리터 → 오른쪽 위 결과 종이(줄마다 논릿값 하나).
+// 2.2 expressions 와 같은 자리다. 결과 종이의 n번째 줄이 코드 종이 n번 줄의 결과이고, 그 줄의 글(참·거짓)이 논릿값이다
+// (짝 표 '논릿값': 칸 값). 비교 연산자·논리 연산자는 코드 종이 줄 옆, 논릿값은 결과 종이 옆 이름표다(짝 표: 이름표).
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -19], interp: [0, 0], result: [0, 13]};
+const CODE_W = 174, RESULT_W = 110;
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const done = s.done === 'all' ? [1, 2, 3] : s.done ? [s.done] : [];
+  const rows = ['', ...s.lines];
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows, icon: 'code', tab: '코드',
+    rowTone: s.done && s.done !== 'all' ? {[s.done]: 'amber'} : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play',
+    ...(done.length ? {tag: '견주기', tagTone: 'amber'} : {})};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] + HALF, 0), 14, 0), text: '인터프리터', align: 'left'};
+  const vals = s.vals ?? [];
+  // 결과 종이는 줄 셋 자리를 처음부터 둔다(줄이 채워져도 종이 모양은 그대로). 이번에 적힌 줄은 초록 글씨.
+  ents.result = {type: 'sheet', x: SPOT.result[0], y: SPOT.result[1], w: RESULT_W, dx: 0, rows: ['', ...[0, 1, 2].map(i => vals[i] ?? '')],
+    icon: 'table', tab: '결과', rowTone: done.length === 1 ? {[done[0]]: 'green'} : undefined};
+  // 종이 줄 옆 이름표: 종이 왼쪽 끝 바로 밖, 그 줄의 높이(종이 줄은 24 간격, 종이 높이는 줄 수 × 24 + 10).
+  const beside = (spot, w, n, row, text, sub, right) => {
+    const h = n * 24 + 10, z = h / 2 - (-h / 2 + 18 + row * 24 - 5) - 14;
+    return right
+      ? {type: 'name', x: 0, y: 0, at: plus(P(spot[0] + w / 2 / 14 + .3, spot[1] - .25, z), 10, 9), text, sub, tone: 'teal', align: 'left'}
+      : {type: 'name', x: 0, y: 0, at: plus(P(spot[0] - w / 2 / 14 - .3, spot[1] - .25, z), -10, 9), text, sub, tone: 'teal', align: 'right'};
+  };
+  if (s.compare) ents.cmp = beside(SPOT.code, CODE_W, 4, 1, '비교 연산자', s.compare);
+  if (s.logic) ents.logic = beside(SPOT.code, CODE_W, 4, 3, '논리 연산자', s.logic);
+  if (vals.length) ents.bool = beside(SPOT.result, RESULT_W, 4, 1, '논릿값', '참 · 거짓');
+  links.read = done.length ? {from: 'code', to: 'interp', carry: {value: s.done === 'all' ? '세 줄' : `${s.done}번 줄`, tone: 'amber'}, phase: 0}
+    : {from: 'code', to: 'interp', reference: true};
+  links.write = done.length ? {from: 'interp', to: 'result', carry: {value: s.done === 'all' ? '세 줄' : vals[s.done - 1], tone: 'green'}, phase: 1}
+    : {from: 'interp', to: 'result', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
