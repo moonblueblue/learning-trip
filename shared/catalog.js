@@ -360,6 +360,19 @@ const courseCatalog = {
               "ref": "programming/input-output"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "조건과 반복",
+          "titleEn": "Branches & loops",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "10",
+              "ref": "programming/conditionals"
+            }
+          ]
         }
       ]
     }
@@ -1031,6 +1044,17 @@ const courseCatalog = {
             "programming/state-trace"
           ],
           "page": "programming/input-output.html"
+        },
+        {
+          "id": "conditionals",
+          "title": "참이면 이 줄, 거짓이면 저 줄을 실행하는 조건문",
+          "titleEn": "Conditionals: one line if true, another if false",
+          "question": "입력한 점수에 따라 다른 말을 보여 주려면 코드를 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/input-output"
+          ],
+          "page": "programming/conditionals.html"
         }
       ]
     },
@@ -1185,6 +1209,7 @@ const courseCatalog = {
     "programming/booleans": "programming-basics",
     "programming/variables": "programming-basics",
     "programming/state-trace": "programming-basics",
-    "programming/input-output": "programming-basics"
+    "programming/input-output": "programming-basics",
+    "programming/conditionals": "programming-basics"
   }
 };
