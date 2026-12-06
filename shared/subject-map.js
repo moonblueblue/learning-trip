@@ -564,8 +564,9 @@ const subjectMapScript = document.currentScript?.src;
     // Only the marks this map uses.
     const used = [subject.stations.some(station => station.kind === 'lesson'), subject.stations.some(station => station.kind === 'planned'), subject.stations.some(station => station.capsule),
       subject.stations.some(station => station.transfers)];
-    // Transfer comes before planned, so both sit on one row. The pin needs no entry: the map already labels it (2026-12-03).
-    const order = [0, 3, 1, 2];
+    // Open and planned stations need no entry (2026-12-06 user decision: the map shows them itself), nor does the pin (it
+    // is labelled on the map, 2026-12-03). Only the transfer and the branching station are explained.
+    const order = [3, 2];
     let items = order.filter(i => used[i]).map(i => legend[i]).map(([shapes, words, box]) => html('span', {}, icon(shapes, box), words));
     // This subject's total and its reset, a full row under the symbols.
     const mine = finishedRefs(subject.stations);
