@@ -1972,6 +1972,7 @@ Stage.objects = (() => {
     t.textContent = text;
     return t;
   };
+  const EWASTE_HOLD = [22, -50];   // where the e-waste bin's held phone stands, from its floor point (1x picture units)
   const OVERLAYS = {
     // broken: the phone's glass goes dark and cracks from a point near its top (a phone that no longer works, e-waste).
     // The glass is a parallelogram on the picture (left edge x −15.3, right edge x 12.7, rising 0.5 to the left).
@@ -1997,6 +1998,16 @@ Stage.objects = (() => {
       make('rect', {x: 6, y: -94, width: 17, height: 30, rx: 3, fill: '#2c3135', stroke: INK, 'stroke-width': 1.6}, phone);
       make('path', {d: 'M9 -89L15 -80L12 -72M15 -80L20 -76', fill: 'none', stroke: '#e9eef0', 'stroke-width': 1.3, 'stroke-linecap': 'round'}, phone);
       make('path', {d: 'M-24 -66Q0 -58 24 -66', fill: 'none', stroke: INK, 'stroke-width': 1.8}, g);
+    },
+    // holds: 'phone', the phone just put in: a cracked phone leaning out over the bin's right rim, in front of the heap
+    // (what was just brought; final review of computing-basics/sustainability, round 1 B 6: the heap alone was the same
+    // as before). Like the trash bin's.
+    'e-waste'(g, e) {
+      if (!e.holds) return;
+      if (e.holds !== 'phone') throw new Error(`Stage.objects['e-waste']: no holds "${e.holds}". Use 'phone', or leave it out.`);
+      const phone = make('g', {transform: `translate(${EWASTE_HOLD[0]} ${EWASTE_HOLD[1]}) rotate(24)`, 'data-answer': 'holds'}, g);
+      make('rect', {x: -8.5, y: -30, width: 17, height: 30, rx: 3, fill: '#2c3135', stroke: INK, 'stroke-width': 1.6}, phone);
+      make('path', {d: 'M-5 -25L1 -16L-2 -8M1 -16L6 -12', fill: 'none', stroke: '#e9eef0', 'stroke-width': 1.3, 'stroke-linecap': 'round'}, phone);
     },
     // A rough sound (sound: 'rough'): three jagged red lines out of the woofer's side, away from the cabinet.
     speaker(g, e) {
