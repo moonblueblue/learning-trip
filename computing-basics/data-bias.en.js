@@ -61,5 +61,7 @@ window.lessonText = {
   "두 설문 카드, 화면의 세 막대, 메모를 짝지어 보세요.": "Match the two survey cards, the screen's three bars and the memo.",
   "5단계 그림 그대로입니다. 메모는 '데이터 편향: 모은 곳이 치우치면 결과도 치우친다 / 많이 모아도 사라지지 않는다' 입니다.": "The same picture as step 5. The memo reads 'Data bias: Gathered from one side, the result leans / Gathering more does not remove it'.",
   "모은 곳이 치우치면 결과도 치우친다": "Gathered from one side, the result leans",
-  "많이 모아도 사라지지 않는다": "Gathering more does not remove it"
+  "많이 모아도 사라지지 않는다": "Gathering more does not remove it",
+  "바닷가 동네 설문 · 100명": "Seaside poll · 100 people",
+  "바닷가 동네 설문 · 1000명": "Seaside poll · 1000 people"
 };
