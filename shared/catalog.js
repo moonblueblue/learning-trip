@@ -389,6 +389,19 @@ const courseCatalog = {
               "ref": "programming/accumulate"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "함수",
+          "titleEn": "Functions",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "programming/functions"
+            }
+          ]
         }
       ]
     }
@@ -1115,6 +1128,17 @@ const courseCatalog = {
             "programming/loop-termination"
           ],
           "page": "programming/accumulate.html"
+        },
+        {
+          "id": "functions",
+          "title": "문장 묶음에 이름을 붙여 정의하고 부르는 함수",
+          "titleEn": "Functions: naming a group of statements, defining it and calling it",
+          "question": "자주 쓰는 문장 묶음에 이름을 붙이면 무엇이 좋아질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/accumulate"
+          ],
+          "page": "programming/functions.html"
         }
       ]
     },
@@ -1274,6 +1298,7 @@ const courseCatalog = {
     "programming/multi-branch": "programming-basics",
     "programming/loops": "programming-basics",
     "programming/loop-termination": "programming-basics",
-    "programming/accumulate": "programming-basics"
+    "programming/accumulate": "programming-basics",
+    "programming/functions": "programming-basics"
   }
 };
