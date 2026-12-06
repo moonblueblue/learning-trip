@@ -184,7 +184,7 @@
       if (!lesson) continue;
       const link = element('a', 'course-pager-link ' + className);
       link.href = lesson.page;
-      const title = lesson.capstone ? `${lesson.id} · ${lesson.title}` : `${lesson.id} ${lesson.title}`;
+      const title = lesson.capstone ? `${lesson.id} · ${lesson.title}` : chapters.some(chapter => chapter.color) ? lesson.title : `${lesson.id} ${lesson.title}`;
       const titleEn = lesson.capstone ? `Capstone · ${lesson.titleEn}` : undefined;
       // The title attribute and the visible title both follow the same capstone label.
       if (lesson.capstone) link.title = window.courseI18n?.lang === 'en' ? titleEn : title;
@@ -266,19 +266,44 @@
     queueMicrotask(showOutput);
   }
 
-  function lessonLink(lesson) {
+  // Lessons a reader finished (lesson-frame.js keeps them), for the check marks of a map's folders.
+  let finished = new Set();
+  try { finished = new Set(JSON.parse(localStorage.getItem('learning-subway:done') || '[]')); } catch { /* storage unavailable */ }
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function shape(name, attributes, parent) {
+    const node = document.createElementNS(SVG_NS, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    parent?.append(node);
+    return node;
+  }
+  // A lesson in a map folder shows its state instead of a number: a check once finished, an empty ring otherwise.
+  function lessonMark(lesson) {
+    const done = finished.has(lesson.ref);
+    const mark = shape('svg', {class: 'course-mark' + (done ? ' is-done' : ''), viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true'});
+    shape('circle', {cx: 8, cy: 8, r: 6.6, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5}, mark);
+    if (done) shape('path', {d: 'M5 8.2l2 2 4-4.2', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, mark);
+    return mark;
+  }
+  function folderIcon() {
+    const icon = shape('svg', {class: 'course-folder', viewBox: '0 0 20 16', width: 20, height: 16, 'aria-hidden': 'true'});
+    shape('path', {d: 'M1.5 3.2a1.7 1.7 0 0 1 1.7-1.7h4.2l1.8 2h7.6a1.7 1.7 0 0 1 1.7 1.7v8.1a1.7 1.7 0 0 1-1.7 1.7H3.2a1.7 1.7 0 0 1-1.7-1.7z'}, icon);
+    return icon;
+  }
+
+  function lessonLink(lesson, inFolder = false) {
     const link = element('a', lesson.capstone ? 'course-lesson course-capstone' : 'course-lesson');
     link.href = lesson.page;
-    link.append(element('span', 'course-number', lesson.id), labelInLanguage(element('span'), lesson.title, lesson.titleEn));
+    link.append(inFolder ? lessonMark(lesson) : element('span', 'course-number', lesson.id), labelInLanguage(element('span'), lesson.title, lesson.titleEn));
+    if (inFolder && finished.has(lesson.ref)) link.append(labelInLanguage(element('span', 'visually-hidden'), ' · 완료', ' · done'));
     if (lesson.ref === pageRef) link.setAttribute('aria-current', 'page');
     return link;
   }
 
-  function lessonList(lessons, mapLinks = []) {
+  function lessonList(lessons, mapLinks = [], inFolder = false) {
     const list = element('ul', 'course-lessons');
     for (const lesson of lessons) {
       const item = element('li');
-      item.append(lessonLink(lesson));
+      item.append(lessonLink(lesson, inFolder));
       list.append(item);
     }
     for (const destination of mapLinks) {
@@ -298,13 +323,22 @@
     const details = element('details', isTrack ? 'course-track' : 'course-chapter');
     if (!isTrack) details.setAttribute('name', 'course-chapters');
     const summary = element('summary', 'course-summary');
-    const prefix = isTrack || !group.id ? group.id : group.id + '장';
+    // A subject map's line (2026-12-06 user decision): a folder in the line's colour, its number, and how many of its
+    // lessons are finished.
+    const folder = Boolean(group.color);
+    const prefix = folder ? group.id + '.' : isTrack || !group.id ? group.id : group.id + '장';
     const count = group.lessons.filter(lesson => lesson.ref !== group.projectRef).length
       + (group.tracks ?? []).reduce((total, track) => total + track.lessons.length, 0);
-    summary.append(element('span', 'course-number', prefix), labelInLanguage(element('span'), group.title, aiLine && group.titleEn),
-      element('span', 'course-count', String(count)));
+    const doneCount = group.lessons.filter(lesson => finished.has(lesson.ref)).length;
+    if (folder) {
+      details.classList.add('course-folder-line');
+      details.style.setProperty('--line', group.color);
+      summary.append(folderIcon());
+    }
+    summary.append(element('span', 'course-number', prefix), labelInLanguage(element('span'), group.title, (aiLine || folder) && group.titleEn),
+      element('span', 'course-count', folder ? `${doneCount}/${count}` : String(count)));
     details.append(summary);
-    if (group.lessons.length || group.mapLinks?.length) details.append(lessonList(group.lessons, group.mapLinks));
+    if (group.lessons.length || group.mapLinks?.length) details.append(lessonList(group.lessons, group.mapLinks, folder));
     for (const track of group.tracks ?? []) details.append(section(track, true));
     details.open = details.querySelector('[aria-current="page"]') !== null;
     return details;
@@ -318,7 +352,8 @@
   menu.setAttribute('aria-expanded', 'false');
   // Return through the first page so the transition is preserved.
   const brand = element('a', 'course-brand', 'Learning Trip');
-  const subject = sharedSubjects?.[roadmap?.id] ?? homeSubject;
+  // The map the reader came through (a roadmap is a subject map since 2026-12-06), else the lesson's own map.
+  const subject = roadmap?.id ?? sharedSubjects?.[roadmap?.id] ?? homeSubject;
   brand.href = '../index.html' + (subject ? '?' + new URLSearchParams({subject}) : '');
   bar.append(menu, brand);
   // Language switch (Korean default, English second); CSS keeps it at the right end of the bar.
@@ -386,8 +421,9 @@
   nav.setAttribute('aria-label', '코스 목차');
   const total = ordered.length - (capstone ? 1 : 0);
   const label = element('div', 'course-nav-heading');
-  label.append(labelInLanguage(element('strong'), aiTitle ?? roadmap?.title ?? current.topic.title, aiTitleEn),
-    element('span', 'course-count', total + '개 레슨'));
+  const folders = chapters.some(chapter => chapter.color);
+  label.append(labelInLanguage(element('strong'), aiTitle ?? roadmap?.title ?? current.topic.title, aiTitleEn ?? (folders ? roadmap?.titleEn : undefined)),
+    element('span', 'course-count', folders ? `${ordered.filter(lesson => finished.has(lesson.ref)).length}/${total}` : total + '개 레슨'));
   nav.append(label, ...chapters.map(chapter => section(chapter)));
   if (capstone) nav.append(lessonLink(capstone));
   document.body.classList.add('course-shell');
