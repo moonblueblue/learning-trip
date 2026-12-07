@@ -418,6 +418,19 @@ const courseCatalog = {
               "ref": "programming/higher-order"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "리스트와 사전",
+          "titleEn": "Lists & dicts",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "programming/lists"
+            }
+          ]
         }
       ]
     }
@@ -1199,6 +1212,17 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "programming/higher-order.html"
+        },
+        {
+          "id": "lists",
+          "title": "값 여럿을 순서대로 한 이름에 담는 리스트",
+          "titleEn": "Lists: several values kept in order under one name",
+          "question": "값 여럿을 한 이름으로 다루려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/higher-order"
+          ],
+          "page": "programming/lists.html"
         }
       ]
     },
@@ -1363,6 +1387,7 @@ const courseCatalog = {
     "programming/parameters-return": "programming-basics",
     "programming/scope": "programming-basics",
     "programming/stack": "programming-basics",
-    "programming/higher-order": "programming-basics"
+    "programming/higher-order": "programming-basics",
+    "programming/lists": "programming-basics"
   }
 };
