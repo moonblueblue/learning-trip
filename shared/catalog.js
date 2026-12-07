@@ -484,6 +484,19 @@ const courseCatalog = {
               "ref": "programming/random"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "오류와 테스트",
+          "titleEn": "Errors & tests",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "32",
+              "ref": "programming/error-kinds"
+            }
+          ]
         }
       ]
     }
@@ -1397,6 +1410,17 @@ const courseCatalog = {
             "programming/api"
           ],
           "page": "programming/random.html"
+        },
+        {
+          "id": "error-kinds",
+          "title": "멈추는 때로 가르는 오류의 종류",
+          "titleEn": "Kinds of errors: told apart by when they stop the program",
+          "question": "실행은 되는데 답이 틀린 것과 실행 중에 멈추는 것은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/random"
+          ],
+          "page": "programming/error-kinds.html"
         }
       ]
     },
@@ -1573,6 +1597,7 @@ const courseCatalog = {
     "programming/libraries": "programming-basics",
     "programming/file-io": "programming-basics",
     "programming/api": "programming-basics",
-    "programming/random": "programming-basics"
+    "programming/random": "programming-basics",
+    "programming/error-kinds": "programming-basics"
   }
 };
