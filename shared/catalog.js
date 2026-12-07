@@ -499,6 +499,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "programming/exceptions"
+            },
+            {
+              "id": "34",
+              "ref": "programming/input-validation"
             }
           ]
         }
@@ -1436,6 +1440,17 @@ const courseCatalog = {
             "programming/error-kinds"
           ],
           "page": "programming/exceptions.html"
+        },
+        {
+          "id": "input-validation",
+          "title": "쓰기 전에 입력 확인하기",
+          "titleEn": "Checking input before using it",
+          "question": "숫자를 물었는데 글자를 넣으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/exceptions"
+          ],
+          "page": "programming/input-validation.html"
         }
       ]
     },
@@ -1614,6 +1629,7 @@ const courseCatalog = {
     "programming/api": "programming-basics",
     "programming/random": "programming-basics",
     "programming/error-kinds": "programming-basics",
-    "programming/exceptions": "programming-basics"
+    "programming/exceptions": "programming-basics",
+    "programming/input-validation": "programming-basics"
   }
 };
