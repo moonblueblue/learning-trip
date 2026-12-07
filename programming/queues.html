@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="먼저 줄 선 사람부터 처리하려면 어떤 묶음을 쓸까요?">
+<title>먼저 넣은 것부터 꺼내는 큐</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=19d6f2f8b3bcc40c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bc00f6cf41e7c4a6"></script>
+<script defer blocking="render" src="./queues.en.js?v=e74cad77ce2d97a3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 이름으로 찾는 묶음과 고르기</p>
+    <h1>먼저 넣은 것부터 꺼내는 큐</h1>
+    <p>먼저 줄 선 사람부터 처리하려면 어떤 묶음을 쓸까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 출력 종이, 스택, 큐</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 번호표를 담은 스택과 큐에서 하나씩 꺼내 부르는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 손님 셋이 차례로 받은 번호표 1, 2, 3 을 리스트 대기와 스택 더미에 똑같이 담는다. 더미.pop() 은 맨 위의 3(가장 늦게 온 손님)을,
+// 대기.pop(0) 은 0 번 칸의 1(가장 먼저 온 손님)을 꺼낸다. 먼저 넣은 것부터 꺼내는 대기가 큐다. 새 손님 4 는 append 로 맨 끝에 선다.
+// 장면 값: lines 는 코드 종이의 줄, hot 은 주황 줄, read 는 인터프리터로 가는 줄, q 는 대기 칸의 값, st 는 더미 칸의 값(아래부터),
+// qget·sget 은 대기·더미에서 인터프리터로 오는 값, qput 은 인터프리터에서 대기로 가는 값, show 는 출력 종이로 가는 값, term 은 출력 종이의 줄,
+// qterm 은 대기 이름표가 '큐'가 된 뒤.
+const L = ["대기 = [1, 2, 3]    ​", "더미 = [1, 2, 3]    ​", "print(더미.pop()) ​", "print(대기.pop(0))​", "print(대기.pop(0))​", "대기.append(4)       ​"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "먼저 줄 선 사람부터 처리하려면 어떤 묶음을 쓸까요?",
+  terms: [
+    {term: "큐", meaning: "먼저 넣은 것부터 먼저 꺼내는 묶음으로, 줄을 서는 것과 같다. 여기서는 번호표를 담은 대기", step: 3}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "번호표", role: "문제",
+    title: "먼저 온 손님부터 부르려면 번호표를 어떻게 담을까요?",
+    body: "은행 창구에서 손님 셋이 차례로 번호표 1, 2, 3 을 받았습니다. 같은 번호표를 두 묶음에 담았습니다. 하나는 리스트 대기이고, 하나는 6.4 의 스택처럼 위로 쌓은 더미입니다. 먼저 온 1 번 손님부터 불러야 합니다.",
+    takeaway: "대기의 0 번 칸과 더미의 맨 아래 칸에 똑같이 1 이 있는 것을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: L.slice(0, 2), q: ['1', '2', '3'], st: ['1', '2', '3']},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 '대기 = [1, 2, 3]', '더미 = [1, 2, 3]'이 있습니다. 가운데 인터프리터, 그 왼쪽 위에 위로 쌓은 칸 셋의 더미(이름표 '더미 · 스택')가 있고 아래부터 1, 2, 3 이 든 초록 칸입니다. 오른쪽 아래에 칸 셋의 판(이름표 '대기 · 리스트')이 있고 칸에 1, 2, 3, 칸 앞에 0, 1, 2 가 있습니다. 오른쪽 위 출력 종이는 비어 있고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "더미에서", role: "해 보기",
+    title: "더미의 pop() 은 맨 위의 3 을 먼저 꺼냅니다",
+    body: "print(더미.pop()) 은 더미의 맨 끝, 맨 위에 쌓인 3 을 꺼내 출력합니다. 가장 늦게 온 3 번 손님이 먼저 불렸습니다. 나중에 넣은 것부터 꺼내는 스택으로는 먼저 온 손님을 먼저 부를 수 없습니다.",
+    takeaway: "더미의 맨 위 칸이 비고 출력 종이에 3 이 나온 것을 보세요.",
+    chips: [['읽은 줄', "print(더미.pop())"], ['출력', "3"]],
+    scene: {lines: L.slice(0, 3), hot: [3], read: 'print(더미.pop())', q: ['1', '2', '3'], st: ['1', '2', ''], sget: '3', show: '3', term: ['3']},
+    description: "코드 종이 셋째 줄 'print(더미.pop())'이 주황이고, 주황 'print(더미.pop())'이 인터프리터로 갑니다. 더미에서 인터프리터로 초록 '3'이 가고 더미의 맨 위 칸이 초록이 아닌 빈 칸이 되며, 그 왼쪽에 회색 '✕ 3 · 빠짐'이 붙습니다. 인터프리터에서 출력 종이로 초록 '3'이 가서 출력 종이 첫 줄에 3 이 나옵니다."
+  },
+  {
+    figure: {custom: true},
+    label: "대기에서", role: "해 보기",
+    title: "대기의 pop(0) 은 0 번 칸의 1 을 꺼냅니다",
+    body: "print(대기.pop(0)) 은 리스트 대기의 0 번 칸, 맨 앞의 1 을 꺼내 출력합니다. 남은 2, 3 은 한 칸씩 앞으로 당겨집니다. 이렇게 먼저 넣은 것부터 꺼내는 묶음을 큐라고 합니다.",
+    takeaway: "대기의 0 번 칸에 2 가 오고 출력 종이에 1 이 더해진 것을 보세요.",
+    chips: [['읽은 줄', "print(대기.pop(0))"], ['출력', "3, 1"]],
+    scene: {lines: L.slice(0, 4), hot: [4], read: 'print(대기.pop(0))', q: ['2', '3', ''], st: ['1', '2', ''], qget: '1', show: '1', term: ['3', '1'], qterm: true},
+    description: "코드 종이 넷째 줄 'print(대기.pop(0))'이 주황이고, 주황 'print(대기.pop(0))'이 인터프리터로 갑니다. 대기 판에서 인터프리터로 초록 '1'이 가고 판의 칸이 2, 3, 빈 칸이 됩니다. 인터프리터에서 출력 종이로 초록 '1'이 가서 둘째 줄에 1 이 나오고, 판 이름표가 청록 '대기 · 큐'로 바뀝니다. 더미에서 오는 선은 회색으로 돌아갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "또 pop(0)", role: "답",
+    title: "먼저 넣은 것부터 꺼내는 큐로 먼저 온 손님부터 부릅니다",
+    body: "print(대기.pop(0)) 을 한 번 더 하면 이번에는 2 가 나옵니다. 큐는 넣은 차례대로 1, 2 를 꺼내 먼저 줄 선 손님부터 부릅니다. 나중에 넣은 것부터 꺼내는 스택과 다른 점입니다.",
+    takeaway: "출력 종이의 1, 2 차례와 더미에서 먼저 나온 3 을 견줘 보세요.",
+    chips: [['읽은 줄', "print(대기.pop(0))"], ['출력', "3, 1, 2"]],
+    scene: {lines: L.slice(0, 5), hot: [5], read: 'print(대기.pop(0))', q: ['3', '', ''], st: ['1', '2', ''], qget: '2', show: '2', term: ['3', '1', '2'], qterm: true},
+    description: "코드 종이 다섯째 줄 'print(대기.pop(0))'이 주황이고, 주황 'print(대기.pop(0))'이 인터프리터로 갑니다. 대기 판에서 인터프리터로 초록 '2'가 가고 판의 칸이 3, 빈 칸, 빈 칸이 됩니다. 인터프리터에서 출력 종이로 초록 '2'가 가서 셋째 줄에 2 가 나옵니다."
+  },
+  {
+    figure: {custom: true},
+    label: "새 손님", role: "사례",
+    title: "새로 온 4 번 손님은 큐의 맨 뒤에 섭니다",
+    body: "4 번 손님이 새로 왔습니다. 대기.append(4) 는 4 를 대기의 맨 끝, 3 뒤에 넣습니다. 큐는 끝에 넣고 앞에서 꺼내므로 4 번 손님은 3 번 다음에 불립니다.",
+    takeaway: "대기의 3 뒤 칸에 들어간 4 를 보세요.",
+    chips: [['읽은 줄', "대기.append(4)"], ['출력', "3, 1, 2"]],
+    scene: {lines: L, hot: [6], read: '대기.append(4)', q: ['3', '4', ''], st: ['1', '2', ''], qput: '4', term: ['3', '1', '2'], qterm: true},
+    description: "코드 종이 여섯째 줄 '대기.append(4)'가 주황이고, 주황 '대기.append(4)'가 인터프리터로 갑니다. 인터프리터에서 대기 판으로 초록 '4'가 가서 1 번 칸, 3 뒤에 4 가 들어갑니다. 출력 종이로 가는 선은 회색으로 돌아가고 출력은 3, 1, 2 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "먼저 넣은 것부터 꺼내려면 큐, 나중 것부터 꺼내려면 스택을 씁니다",
+    body: "큐는 끝에 넣고 앞에서 꺼내 먼저 넣은 것부터 나옵니다. 스택은 위에 쌓고 위에서 꺼내 나중에 넣은 것부터 나옵니다. 줄 선 차례대로 처리하려면 큐를 씁니다.",
+    takeaway: "메모의 두 줄을 대기와 더미에서 꺼낸 차례에 짝지어 보세요.",
+    chips: [['읽은 줄', "대기.append(4)"], ['출력', "3, 1, 2"]],
+    scene: {lines: L, hot: [6], read: '대기.append(4)', q: ['3', '4', ''], st: ['1', '2', ''], qput: '4', term: ['3', '1', '2'], qterm: true, memo: {title: '먼저 넣은 것부터 꺼내려면 큐', lines: ['나중에 넣은 것부터 꺼내려면 스택']}},
+    description: "5단계 그림 그대로입니다. 메모는 '먼저 넣은 것부터 꺼내려면 큐 / 나중에 넣은 것부터 꺼내려면 스택'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 칸 판: 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이(6·7장의 자리). 인터프리터 왼쪽 위에
+// 더미(짝 표 '스택': 위로 쌓은 칸 slots-stack, 아이콘 layers, 6.4 의 자리), 오른쪽 아래에 대기(짝 표 '큐': 칸 판 slots-row, 아이콘
+// arrow-right-left, 칸 앞 번호)가 선다. 같은 번호표를 담은 두 묶음에서 꺼내는 차례를 견준다. 꺼내기는 판 → 인터프리터 → 출력 종이,
+// 넣기는 인터프리터 → 대기. 회색 선은 모두 인터프리터 쪽 끝으로 둔다: 선이 회색으로 돌아가는 것을 그 단계의 변화와 한 변화로 묶는다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, stack: Stage.objects['slots-stack'], row: Stage.objects['slots-row'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SZ = Stage.objects.size.stack.z, SFACE_X = Stage.objects.size.stack.w / 2;
+const SPOT = {code: [0, -20], interp: [0, 0], out: [0, 20], stack: [-20, 5], queue: [12, 7]};
+const CODE_W = 161;
+// 더미로 오는 선: 6.4 처럼 인터프리터에서 x 축을 따라 더미 앞까지 가서 꺾여 앞면 밑에 닿는다.
+const climbAt = e => [[e.x, 0]];
+const climb = () => (a, b) => climbAt(b.type === 'stack' ? b : a);
+const climbBack = () => (a, b) => climbAt(a.type === 'stack' ? a : b).reverse();
+// 대기로 오는 선: 인터프리터에서 +x 로 가다 +y 로 꺾여 판 옆면으로 든다.
+const QVIA = [[5, 0], [5, 7]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3, 4, 5].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 0, 22), text: '인터프리터', align: 'center'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1, 2].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  ents.stack = {type: 'stack', x: SPOT.stack[0], y: SPOT.stack[1], cells: s.st, marked: s.st.flatMap((v, i) => v ? [i] : []), icon: 'layers', name: '더미', sub: '스택'};
+  // 더미에서 꺼내 빈 맨 위 칸 왼쪽 면에 닿게 회색 '✕ 3 · 빠짐'(6.4 처럼). 첫 검수 B·D: 찬 칸만 초록(marked)이어도 왜 비었는지 짚이도록.
+  if (!s.st[2]) ents.gone = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.stack[0] - SFACE_X, SPOT.stack[1] - Stage.objects.size.stack.d / 2, SZ(2)), -5, 4), text: '✕ 3', sub: '빠짐', tone: 'gray', align: 'right'};
+  ents.queue = {type: 'row', x: SPOT.queue[0], y: SPOT.queue[1], cells: s.q, labels: true, icon: 'arrow-right-left', name: '대기',
+    ...(s.qterm ? {sub: '큐', tone: 'teal'} : {sub: '리스트'})};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  links.sline = s.sget ? {from: 'stack', to: 'interp', carry: {value: s.sget, tone: 'green'}, phase: 0, via: climbBack()}
+    : {from: 'stack', to: 'interp', reference: true, via: climbBack()};
+  links.qline = s.qget ? {from: 'queue', to: 'interp', carry: {value: s.qget, tone: 'green'}, phase: 0, via: [...QVIA].reverse()}
+    : s.qput ? {from: 'interp', to: 'queue', carry: {value: s.qput, tone: 'green'}, phase: 1, via: QVIA}
+    : {from: 'queue', to: 'interp', reference: true, via: [...QVIA].reverse()};
+  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: 'green'}, phase: 1} : {from: 'out', to: 'interp', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

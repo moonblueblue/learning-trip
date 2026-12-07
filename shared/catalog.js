@@ -445,6 +445,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "programming/sets-tuples"
+            },
+            {
+              "id": "25",
+              "ref": "programming/queues"
             }
           ]
         }
@@ -1283,6 +1287,17 @@ const courseCatalog = {
             "programming/dictionaries"
           ],
           "page": "programming/sets-tuples.html"
+        },
+        {
+          "id": "queues",
+          "title": "먼저 넣은 것부터 꺼내는 큐",
+          "titleEn": "Queues: taking out first what went in first",
+          "question": "먼저 줄 선 사람부터 처리하려면 어떤 묶음을 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/sets-tuples"
+          ],
+          "page": "programming/queues.html"
         }
       ]
     },
@@ -1452,6 +1467,7 @@ const courseCatalog = {
     "programming/traversal": "programming-basics",
     "programming/strings": "programming-basics",
     "programming/dictionaries": "programming-basics",
-    "programming/sets-tuples": "programming-basics"
+    "programming/sets-tuples": "programming-basics",
+    "programming/queues": "programming-basics"
   }
 };
