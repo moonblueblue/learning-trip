@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="함수 안에서 또 함수를 부르면 돌아갈 곳을 어떻게 기억할까요?">
+<title>부른 함수를 쌓았다가 나중에 부른 것부터 돌아오는 호출 스택</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=81709b56a9ecb09d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d9640728e3fd187a"></script>
+<script defer blocking="render" src="./stack.en.js?v=7e7b13823945e5e9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 함수</p>
+    <h1>부른 함수를 쌓았다가 나중에 부른 것부터 돌아오는 호출 스택</h1>
+    <p>함수 안에서 또 함수를 부르면 돌아갈 곳을 어떻게 기억할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 부른 함수를 쌓는 칸, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">함수를 부를 때마다 칸이 위로 쌓이고, 함수가 끝나면 맨 위 칸부터 비는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 아침이 세수를 부르면 부른 함수가 판에 위로 쌓이고, 끝날 때는 맨 위 칸부터 비며 그 아래 함수로 돌아간다.
+// 장면 값: lines 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 줄, push 는 판에 넣는 함수 이름,
+// pop 은 판에서 빠지며 인터프리터로 오는 값, cell 은 그 칸, stack 은 판의 칸(아래부터), term1 · call 은 판 이름표의 용어,
+// show 는 출력 종이로 가는 값, term 은 출력 종이의 줄.
+const A = ["def 세수():     ​", "└ print('세수')", "def 아침():     ​", "└ 세수()    ​", "└ print('출발')", "아침()          ​"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "함수 안에서 또 함수를 부르면 돌아갈 곳을 어떻게 기억할까요?",
+  terms: [
+    {term: "스택", meaning: "위로 쌓는 칸 묶음. 넣을 때는 맨 위에 넣고, 꺼낼 때는 맨 위부터 꺼낸다. 나중에 넣은 것이 먼저 나온다", step: 3},
+    {term: "호출 스택", meaning: "부른 함수를 부른 순서대로 쌓아 두는 스택. 함수가 끝나면 맨 위 칸이 비고, 그 아래 칸의 함수로 돌아간다", step: 5}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "돌아갈 곳", role: "문제",
+    title: "아침 안에서 세수를 부르면 끝난 뒤 어디로 갈까요",
+    body: "함수 아침 안에서 또 다른 함수 세수를 부릅니다. 세수가 할 일을 마치면 인터프리터는 아침의 다음 줄 print('출발') 로 돌아가야 합니다. 함수가 함수를 부르고 그 함수가 또 다른 함수를 부를 때, 돌아갈 곳을 어떻게 기억할까요?",
+    takeaway: "코드 종이의 └ 세수() 아래 줄 └ print('출발') 을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: A},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 'def 세수():', \"└ print('세수')\", 'def 아침():', \"└ 세수()\", \"└ print('출발')\", '아침()' 여섯 줄이 있습니다. 가운데 인터프리터, 그 왼쪽 위에 빈 칸 셋을 위로 쌓은 판(이름표 '부른 함수'), 오른쪽 위에 빈 출력 종이(탭 '출력')가 있고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "아침()", role: "해 보기",
+    title: "아침을 부르면 맨 아래 칸에 아침이 들어갑니다",
+    body: "인터프리터가 마지막 줄 아침() 을 읽고 함수 아침을 부릅니다. 부른 함수의 이름을 판의 맨 아래 빈 칸에 적어 둡니다. 지금 실행 중인 함수는 아침입니다.",
+    takeaway: "판의 맨 아래 칸에 든 아침을 보세요.",
+    chips: [['읽은 줄', "아침()"], ['출력', "없음"]],
+    scene: {lines: A, hot: [6], read: '아침()', push: '아침', cell: 0, stack: ['아침']},
+    description: "코드 종이 여섯째 줄 '아침()'이 주황이고, 주황 '아침()'이 인터프리터로 갑니다. 인터프리터에서 판으로 가는 선이 맨 아래 칸 높이로 올라가 주황 '아침'을 넣고, 맨 아래 칸이 초록으로 차며 아침이 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "세수()", role: "해 보기",
+    title: "아침 안에서 세수를 부르면 그 위 칸에 쌓입니다",
+    body: "아침의 첫 줄 세수() 가 함수 세수를 부릅니다. 세수는 아침 위의 칸에 쌓입니다. 지금 실행 중인 함수는 맨 위의 세수입니다. 아침은 아직 끝나지 않았고, 그 아래 칸에서 기다립니다. 이렇게 위로 쌓아 두고 꺼낼 때는 맨 위부터 꺼내는 칸 묶음을 스택이라고 합니다.",
+    takeaway: "아침 위 칸에 쌓인 세수와 청록 '스택'을 보세요.",
+    chips: [['읽은 줄', "세수()"], ['출력', "없음"]],
+    scene: {lines: A, hot: [4], read: '세수()', push: '세수', cell: 1, stack: ['아침', '세수'], term1: true},
+    description: "코드 종이 넷째 줄 \"└ 세수()\"가 주황이고, 주황 '세수()'가 인터프리터로 갑니다. 인터프리터에서 판으로 가는 선이 둘째 칸 높이로 올라가 주황 '세수'를 넣고, 아침 위 칸이 초록으로 차며 세수가 적힙니다. 판의 이름표 아래에 청록 '스택'이 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "print('세수')", role: "해 보기",
+    title: "맨 위의 세수가 실행되어 세수를 출력합니다",
+    body: "인터프리터는 맨 위 칸의 함수 세수의 몸통을 실행합니다. 세수 안의 print('세수') 가 세수를 출력합니다. 판의 두 칸은 그대로이고, 아침은 아래 칸에서 계속 기다립니다.",
+    takeaway: "출력 종이의 세수와 그대로인 두 칸을 보세요.",
+    chips: [['읽은 줄', "print('세수')"], ['출력', "세수"]],
+    scene: {lines: A, hot: [2], read: "print('세수')", push: '세수', cell: 1, stack: ['아침', '세수'], term1: true, show: '세수', term: ['세수']},
+    description: "코드 종이 둘째 줄 \"└ print('세수')\"가 주황이고, 주황 \"print('세수')\"가 인터프리터로, 초록 '세수'가 출력 종이로 가서 출력 종이에 세수가 찍힙니다. 판의 두 칸(아침, 세수)과 청록 '스택'은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "세수 끝", role: "답",
+    title: "세수가 끝나면 맨 위 칸이 비고 아침의 다음 줄로 돌아갑니다",
+    body: "세수가 끝나면 판의 맨 위 칸에서 빠집니다. 이제 맨 위에 남은 것은 아침이므로, 인터프리터는 아침의 멈춘 자리로 돌아가 다음 줄 print('출발') 을 실행합니다. 부른 함수를 부른 순서대로 쌓아 두는 이 스택을 호출 스택이라고 합니다. 나중에 부른 세수가 먼저 끝나 빠졌고, 아침이 끝나면 아침 칸도 빠져 판이 빕니다.",
+    takeaway: "회색 '✕ 세수'가 붙은 빈 둘째 칸, 판에서 인터프리터로 가는 초록 '세수 끝', 판의 청록 '호출 스택', 출력 종이의 출발을 보세요.",
+    chips: [['읽은 줄', "print('출발')"], ['출력', "출발"]],
+    scene: {lines: A, hot: [5], read: "print('출발')", show: '출발', term: ['세수', '출발'], pop: '세수 끝', gone: '세수', cell: 1, stack: ['아침'], call: true},
+    description: "판의 둘째 칸이 초록이 빠진 빈 칸으로 돌아가고 그 옆에 회색 '✕ 세수 · 빠짐'이 붙으며, 그 칸 높이에서 인터프리터로 초록 '세수 끝'이 내려옵니다. 코드 종이 다섯째 줄 \"└ print('출발')\"이 주황이고, 주황 \"print('출발')\"이 인터프리터로, 초록 '출발'이 출력 종이로 가서 세수 아래에 출발이 찍힙니다. 판의 이름표가 청록 '호출 스택 · 스택'이 되고 맨 아래 칸의 아침은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "나중에 부른 함수부터 끝나고 돌아갑니다",
+    body: "함수를 부를 때마다 그 이름이 호출 스택 맨 위에 쌓이고, 함수가 끝나면 맨 위 칸이 빕니다. 그러면 그 아래 칸의 함수가 맨 위가 되어 인터프리터가 그 함수의 멈춘 자리로 돌아갑니다. 호출 스택이 돌아갈 곳을 기억합니다.",
+    takeaway: "메모의 세 줄을 2·3단계의 쌓기와 5단계의 비우기에 짝지어 보세요.",
+    chips: [['읽은 줄', "print('출발')"], ['출력', "출발"]],
+    scene: {lines: A, hot: [5], read: "print('출발')", show: '출발', term: ['세수', '출발'], pop: '세수 끝', gone: '세수', cell: 1, stack: ['아침'], call: true, memo: {title: '함수를 부를 때마다 호출 스택 맨 위에 쌓인다', lines: ['함수가 끝나면 맨 위 칸이 빈다', '그 아래 칸의 함수로 돌아간다']}},
+    description: "5단계 그림 그대로입니다. 메모는 '함수를 부를 때마다 호출 스택 맨 위에 쌓인다 / 함수가 끝나면 맨 위 칸이 빈다 / 그 아래 칸의 함수로 돌아간다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 층 쌓기: 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이(6.1~6.3 의 자리). 인터프리터 왼쪽 위(-x)에
+// 호출 스택(짝 표 '호출 스택': 위로 쌓은 칸 slots-stack, 아이콘 layers-2)이 선다. 함수를 부르면 그 이름이 맨 위 빈 칸에 쌓이고, 함수가
+// 끝나면 맨 위 칸이 비며 인터프리터는 그 아래 칸의 함수로 돌아간다. 인터프리터와 스택 사이 선은 하나이고 한 단계에 한 방향이다:
+// 부르기는 인터프리터 → 스택(넣는 칸의 높이로), 끝나기는 스택 → 인터프리터(비는 칸의 높이에서).
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, stack: Stage.objects['slots-stack'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const Z = Stage.objects.size.stack.z, FACE_X = Stage.objects.size.stack.w / 2;
+const SPOT = {code: [0, -20], interp: [0, 0], out: [0, 20], stack: [-20, 4]};
+const CODE_W = 150;
+// 스택의 오른쪽 면(+x)으로 x 축을 따라 오는 선: 스택 앞 9 칸에서 올라가 칸 높이로 들어간다.
+const [SX, SY] = SPOT.stack;
+// 스택이 놓인 실제 자리(e.x, e.y)에서 잰다: 마지막 점이 스택 상자 위에 있어야 선이 칸 높이에서 끝난다.
+// 면 가운데에서 뒤로(+y) 1.2 비켜 들어간다: 가운데로 들어가면 화살촉이 받침 모서리와 겹쳐 가려진다.
+const climbAt = (e, cell, y = e.y + 1.2) => cell == null ? [[e.x + 10, 0], [e.x + 10, y], [e.x + FACE_X, y, 4]]
+  : [[e.x + 10, 0], [e.x + 10, y], [e.x + 10, y, Z(cell)], [e.x + FACE_X, y, Z(cell)]];
+const climb = cell => (a, b) => climbAt(b.type === 'stack' ? b : a, cell);
+const climbBack = cell => (a, b) => climbAt(a.type === 'stack' ? a : b, cell).reverse();
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3, 4, 5].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 14, 14), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  const cells = [0, 1, 2].map(i => (s.stack ?? [])[i] ?? '');
+  // 찬 칸은 초록 바탕(marked), 빈 칸은 그대로다. 끝나서 빈 칸 옆에는 회색 '✕ 세수 · 빠짐'을 둔다.
+  ents.stack = {type: 'stack', x: SPOT.stack[0], y: SPOT.stack[1], cells, marked: cells.flatMap((v, i) => v ? [i] : []), icon: 'layers-2', nameSide: 'below',
+    ...(s.call ? {name: '호출 스택', sub: '스택', tone: 'teal'} : s.term1 ? {name: '부른 함수', sub: '스택', tone: 'teal'} : {name: '부른 함수'})};
+  if (s.pop) ents.gone = {type: 'name', x: 0, y: 0, at: plus(P(SX - FACE_X, SY - Stage.objects.size.stack.d / 2, Z(s.cell)), -14, 4), text: `✕ ${s.gone}`, sub: '빠짐', tone: 'gray', align: 'right'};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  if (s.push) links.sline = {from: 'interp', to: 'stack', carry: {value: s.push, tone: 'amber'}, phase: 1, via: climb(s.cell)};
+  else if (s.pop) links.sline = {from: 'stack', to: 'interp', carry: {value: s.pop, tone: 'green'}, phase: 0, via: climbBack(s.cell)};
+  else links.sline = {from: 'interp', to: 'stack', reference: true, via: climb(null)};
+  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: 'green'}, phase: s.pop ? 1 : 2} : {from: 'interp', to: 'out', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

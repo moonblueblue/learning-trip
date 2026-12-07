@@ -408,6 +408,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "programming/scope"
+            },
+            {
+              "id": "18",
+              "ref": "programming/stack"
             }
           ]
         }
@@ -1169,6 +1173,17 @@ const courseCatalog = {
             "programming/parameters-return"
           ],
           "page": "programming/scope.html"
+        },
+        {
+          "id": "stack",
+          "title": "부른 함수를 쌓았다가 나중에 부른 것부터 돌아오는 호출 스택",
+          "titleEn": "The call stack: calls pile up and the last one called returns first",
+          "question": "함수 안에서 또 함수를 부르면 돌아갈 곳을 어떻게 기억할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/scope"
+          ],
+          "page": "programming/stack.html"
         }
       ]
     },
@@ -1331,6 +1346,7 @@ const courseCatalog = {
     "programming/accumulate": "programming-basics",
     "programming/functions": "programming-basics",
     "programming/parameters-return": "programming-basics",
-    "programming/scope": "programming-basics"
+    "programming/scope": "programming-basics",
+    "programming/stack": "programming-basics"
   }
 };
