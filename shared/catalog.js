@@ -470,6 +470,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "programming/libraries"
+            },
+            {
+              "id": "29",
+              "ref": "programming/file-io"
             }
           ]
         }
@@ -1352,6 +1356,17 @@ const courseCatalog = {
             "programming/functions"
           ],
           "page": "programming/libraries.html"
+        },
+        {
+          "id": "file-io",
+          "title": "실행이 끝나도 남는 데이터, 파일 입출력",
+          "titleEn": "File input and output: data that outlasts a run",
+          "question": "프로그램이 끝나도 데이터를 남기려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/libraries"
+          ],
+          "page": "programming/file-io.html"
         }
       ]
     },
@@ -1525,6 +1540,7 @@ const courseCatalog = {
     "programming/queues": "programming-basics",
     "programming/choose-structure": "programming-basics",
     "programming/nested-data": "programming-basics",
-    "programming/libraries": "programming-basics"
+    "programming/libraries": "programming-basics",
+    "programming/file-io": "programming-basics"
   }
 };

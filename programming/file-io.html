@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="프로그램이 끝나도 데이터를 남기려면 어떻게 할까요?">
+<title>실행이 끝나도 남는 데이터, 파일 입출력</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=15a8e2645770996d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=cc80887917554051"></script>
+<script defer blocking="render" src="./file-io.en.js?v=b5d6cbbd179b944a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 라이브러리와 외부 데이터</p>
+    <h1>실행이 끝나도 남는 데이터, 파일 입출력</h1>
+    <p>프로그램이 끝나도 데이터를 남기려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드, 인터프리터, 파일 기록, 출력</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">인터프리터가 점수를 파일 기록에 써 두고 다음 실행에서 그 파일을 읽어 출력 종이에 찍는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 게임 점수 90 을 변수에 담아도 프로그램이 끝나면 사라져, 다음 실행에서 print(점수) 는 오류가 난다. 파일 기록에 써 두면
+// 실행이 끝나도 남고, 다음 실행에서 읽어 이어 쓴다. "w" 로 다시 쓰면 앞 내용이 새 내용으로 바뀐다.
+// 장면 값: run 은 몇 번째 실행인지(칩), lines 는 코드 종이의 줄, hot 은 주황 줄(1 부터), read 는 인터프리터로 가는 것,
+// put 은 인터프리터 → 파일로 가는 값, take 는 파일 → 인터프리터로 오는 값, file 은 파일 종이의 줄, io 는 용어 이름표를 둘지,
+// show 는 출력 종이로 가는 값(err 면 빨강), term 은 출력 종이의 줄.
+const PRINT = 'print(점수)';
+const W90 = 'open("기록", "w").write("90")';
+const W95 = 'open("기록", "w").write("95")';
+const R = '점수 = open("기록").read()';
+// 코드 종이의 줄: 그려진 너비가 같도록 끝을 채운 줄(왼쪽 맞춤으로 보이게)
+const C = {saved: "print(\"저장\")              ​", print: "print(점수)                ​", s90: "점수 = 90                    ​", w90: "open(\"기록\", \"w\").write(\"90\")​", w95: "open(\"기록\", \"w\").write(\"95\")​", r: "점수 = open(\"기록\").read()       ​"};
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "프로그램이 끝나도 데이터를 남기려면 어떻게 할까요?",
+  terms: [
+    {term: "파일 입출력", meaning: "프로그램이 파일에 데이터를 쓰거나 파일에서 읽어 들이는 일. 프로그램이 끝나도 데이터를 남길 수 있다. 여기서는 인터프리터와 파일 기록을 잇는 선", step: 2}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "점수가 없다", role: "문제",
+    title: "다시 실행하니 앞 실행에서 담은 점수 90 이 없습니다",
+    body: "첫 실행에서 점수 = 90 으로 게임 점수를 변수에 담았습니다. 프로그램이 끝나면 변수에 담은 값은 함께 사라집니다. 그래서 두 번째 실행에서 print(점수) 를 하면 점수라는 변수가 없다는 오류가 납니다. 오른쪽 위 파일 기록 는 아직 비어 있습니다.",
+    takeaway: "두 번째 실행의 출력 종이에 찍힌 빨간 오류와 비어 있는 파일 기록을 보세요.",
+    chips: [['실행', "두 번째"], ['읽은 줄', "print(점수)"]],
+    scene: {lines: [C.print], hot: [1], read: '점수', show: '오류', err: true, term: ['오류: 점수 없음']},
+    description: "아래 코드 종이에 'print(점수)' 한 줄이 주황이고, 주황 '점수' 가 코드 종이에서 가운데 인터프리터로 갑니다. 인터프리터에서 오른쪽 출력 종이로 빨강 '오류' 가 가서 출력 종이에 빨간 '오류: 점수 없음' 이 찍힙니다. 인터프리터 오른쪽 위에 빈 종이 '기록' 가 회색 선으로 인터프리터와 이어져 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "파일에 쓰기", role: "해 보기",
+    title: "점수를 파일 기록에 써 둡니다",
+    body: "첫 실행의 코드에 open(\"기록\", \"w\").write(\"90\") 을 더합니다. open 은 파일을 열고, \"w\" 는 쓰려고 연다는 뜻이며, write 는 연 파일에 글을 적습니다. 인터프리터가 이 줄을 실행하면 90 이 파일 기록에 적히고, 마지막 줄이 저장을 찍습니다. 이렇게 프로그램이 파일에 쓰거나 파일에서 읽는 일을 파일 입출력이라고 합니다.",
+    takeaway: "인터프리터에서 파일로 가는 초록 '90' 과 파일 종이에 적힌 90, 선 옆 이름표 '파일 입출력'을 보세요.",
+    chips: [['실행', "첫 번째"], ['읽은 줄', W90]],
+    scene: {lines: [C.s90, C.w90, C.saved], hot: [2], read: 'write("90")', put: '90', show: '저장', file: ['90'], io: true, term: ['저장']},
+    description: "코드 종이가 '점수 = 90', 'open(\"기록\", \"w\").write(\"90\")', 'print(\"저장\")' 세 줄이 되고 둘째 줄이 주황입니다. 주황 'write(\"90\")' 이 인터프리터로 가고, 인터프리터에서 파일 기록으로 초록 '90' 이 가서 파일 종이에 90 이 적힙니다. 선 옆에 청록 이름표 '파일 입출력' 이 붙습니다. 인터프리터에서 출력 종이로 초록 '저장' 이 가서 출력 종이에 저장이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "파일에서 읽기", role: "답",
+    title: "다음 실행에서 파일을 읽어 90 을 이어 씁니다",
+    body: "두 번째 실행의 첫 줄을 점수 = open(\"기록\").read() 로 바꿉니다. \"w\" 없이 열면 읽으려고 여는 것이고, read 는 파일에 적힌 글을 모두 읽어 옵니다. 첫 실행이 끝났어도 파일에 적힌 90 은 남아 있어, 인터프리터가 읽어 와 출력 종이에 90 을 찍습니다.",
+    takeaway: "파일에서 인터프리터로 오는 초록 '90' 과 출력 종이의 90 을 보세요.",
+    chips: [['실행', "두 번째"], ['읽은 줄', R]],
+    scene: {lines: [C.r, C.print], hot: [1], read: 'read()', take: '90', show: '90', file: ['90'], io: true, term: ['90']},
+    description: "코드 종이가 'open(\"기록\").read()' 로 점수를 읽는 줄과 'print(점수)' 두 줄이 되고 첫 줄이 주황입니다. 주황 'read()' 가 인터프리터로 가고, 파일 기록에서 인터프리터로 초록 '90' 이 옵니다. 인터프리터에서 출력 종이로 초록 '90' 이 가서 출력 종이에 90 이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 쓰기", role: "사례",
+    title: "새 점수를 \"w\" 로 쓰면 파일의 앞 내용이 바뀝니다",
+    body: "세 번째 실행은 파일의 90 을 읽어 찍은 뒤, 마지막 줄에서 새 점수 95 를 open(\"기록\", \"w\").write(\"95\") 로 씁니다. \"w\" 로 열면 파일의 앞 내용을 지우고 새로 적으므로, 파일에는 90 대신 95 가 남습니다. 다음 실행에서 파일을 읽으면 95 를 이어 씁니다.",
+    takeaway: "인터프리터에서 파일로 가는 초록 '95' 와 90 에서 95 로 바뀐 파일 종이를 보세요.",
+    chips: [['실행', "세 번째"], ['읽은 줄', W95]],
+    scene: {lines: [C.r, C.print, C.w95], hot: [3], read: 'write("95")', put: '95', file: ['95'], io: true, term: ['90']},
+    description: "코드 종이에 셋째 줄 'open(\"기록\", \"w\").write(\"95\")' 가 더해져 주황입니다. 출력 종이에는 이 실행이 읽어 찍은 90 이 있습니다. 주황 'write(\"95\")' 가 인터프리터로 가고, 인터프리터에서 파일 기록으로 초록 '95' 가 가서 파일 종이의 90 이 95 로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "파일에 써 두면 실행이 끝나도 남고, 다음 실행에서 읽습니다",
+    body: "변수에 담은 값은 프로그램이 끝나면 사라집니다. 남겨야 할 데이터는 open 과 write 로 파일에 써 두고, 다음 실행에서 open 과 read 로 읽어 이어 씁니다. 이렇게 파일에 쓰고 읽는 일이 파일 입출력입니다.",
+    takeaway: "메모의 두 줄을 인터프리터와 파일 사이의 선, 파일 종이의 95 에 짝지어 보세요.",
+    chips: [['실행', "세 번째"], ['읽은 줄', W95]],
+    scene: {lines: [C.r, C.print, C.w95], hot: [3], read: 'write("95")', put: '95', file: ['95'], io: true, term: ['90'], memo: {title: '파일에 쓰면 실행이 끝나도 남고', lines: ['다음 실행에서 읽어 이어 쓴다']}},
+    description: "4단계 그림에 메모 '파일에 쓰면 실행이 끝나도 남고 / 다음 실행에서 읽어 이어 쓴다' 가 더해집니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 한 줄 흐름 · 물체 장면: 9.1 의 자리(아래 코드 종이 → 가운데 인터프리터 → 오른쪽 출력 종이). 인터프리터 왼쪽 위에 파일 기록
+// 종이를 바닥 x 축 한 줄로 둔다. 파일 입출력은 인터프리터와 파일을 잇는 선이고, 그 선 옆 이름표로 단다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [-2, -26], interp: [0, 0], out: [24, 0], file: [0, 23]};
+const CODE_W = 216;
+const CODE_DX = 40;
+const FILE_W = 90;
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';  // hot 은 1 부터 세는 줄 번호(0 번 줄은 탭 아래 빈 줄)
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: CODE_DX, rows: ['', ...[0, 1, 2].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] - HALF, SPOT.interp[1] - HALF, 0), -14, -8), text: '인터프리터', align: 'right'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 120, dx: -30, rows: ['', (s.term ?? [])[0] ?? ''], icon: 'terminal', tab: '출력',
+    rowTone: s.err ? {1: 'red'} : undefined};
+  ents.file = {type: 'sheet', x: SPOT.file[0], y: SPOT.file[1], w: FILE_W, dx: 0, rows: ['', (s.file ?? [])[0] ?? ''], icon: 'file', tab: '기록'};
+  if (s.io) ents.ioname = {type: 'name', x: 0, y: 0, at: plus(P(0, SPOT.file[1] * 0.8, 0), 30, 14), text: '파일 입출력', align: 'left'};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  links.io = s.put ? {from: 'interp', to: 'file', carry: {value: s.put, tone: 'green'}, phase: 1}
+    : s.take ? {from: 'file', to: 'interp', carry: {value: s.take, tone: 'green'}, phase: 0}
+    : {from: 'file', to: 'interp', reference: true};
+  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: s.err ? 'red' : 'green'}, phase: 1} : {from: 'out', to: 'interp', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
