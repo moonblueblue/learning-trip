@@ -10,7 +10,7 @@ Stage.objects = (() => {
   // Where cell i of a switch row of n cells stands along y, in floor units from the row's middle: 2.3 apart, with a
   // small gap between groups of four counted from the right (the 1 end), as bytes are written ('0000 1001').
   const switchSlot = (i, n = 8) => (i - (n - 1) / 2) * 2.3 + ((Math.ceil(n / 4) - 1) / 2 - Math.floor((n - 1 - i) / 4)) * .5;
-  const LAYER_STEP = 126;
+  const LAYER_STEP = 157;
   // Sizes in floor units (heights in screen units), for lessons that place labels beside these objects.
   // switches: the board (w, h), a switch on it (key: x across the board, w, d, h), where the place values are printed
   // across the board (print), slot(i, n) as above and length(n), the board's length along y (from the first switch's
@@ -38,7 +38,7 @@ Stage.objects = (() => {
     // at a lesson's size (786 by 562), over the 20 px every two objects keep (check-measure gap_min). h holds two lines
     // at one corner 15 apart, 14 px on the screen, over the 12 px two line ends keep (Stage.vertical: enter .82,
     // leave .18).
-    layer: {w: 8, d: 5, h: 24, step: LAYER_STEP, z: i => i * LAYER_STEP},
+    layer: {w: 12, d: 7.2, h: 24, step: LAYER_STEP, z: i => i * LAYER_STEP},
     // node: a disc of radius r floor units (42 by 21 on the screen), as low as a coin (h), so it reads as the circle of
     // a textbook graph and not as a cylinder (a database, a disk).
     node: {r: 1.06, h: 3},
@@ -71,7 +71,9 @@ Stage.objects = (() => {
   // slants with the board, so its cells read as one line. The face group is marked .cg-face for the checks.
   // w is the board's width on the screen; one floor unit along x is 14 screen units, so the board is w / 14 units long.
   Stage.palette.paper = [['#fffdf8', '#f6efe2'], ['#fffcf5', '#f4ecdd']];
-  const SHEET = {title: 30, row: 24, field: 27, pad: 10, depth: .5, cellPad: 10, edge: 3, picture: 64};
+  // field: a table row's height. 31 (was 27) so a cell's words keep about 7 px to the rules over and under them on
+  // the slanted face (final review of programming/loop-termination F 2~8: '참' met a row's rule).
+  const SHEET = {title: 30, row: 24, field: 31, pad: 10, depth: .5, cellPad: 10, edge: 3, picture: 64};
   // A table on a board along x leans with it: a word half a board to the right stands a quarter of the board lower, more
   // than a row (blind gate of 2026-12-02: the header '물' read as a row below '시간'). Upright the board keeps its lines,
   // so a table is laid out with each of its rows as a column: the header runs down the left column and each row of the
@@ -793,6 +795,32 @@ Stage.objects = (() => {
     }
     return hit;
   };
+  // Invisible marks for the checks (check-stage.py, seats): the top a value card stands on (cg-seat) and each card's
+  // top (cg-seated), and a card's foot on the board (cg-foot, a slot row's cards against each other), as floor boxes at a height, so the gap between a card and the edge of what it stands on is
+  // measured on the screen (final review of programming input-output, parameters-return, higher-order F).
+  const seatMark = (g, cls, x, y, w, d, z) => make('polygon', {class: cls, fill: 'none', stroke: 'none',
+    points: [P(x - w / 2, y - d / 2, z), P(x + w / 2, y - d / 2, z), P(x + w / 2, y + d / 2, z), P(x - w / 2, y + d / 2, z)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}, g);
+  // Screen distance from a point to a polygon's nearest edge.
+  const edgeGap = ([px, py], polygon) => Math.min(...polygon.map((a, i) => {
+    const b = polygon[(i + 1) % polygon.length], dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy);
+  }));
+  // Where a plate (width × height, centred) lies on a top face with room px to every edge, nearest the point it would
+  // take (prefer), clear of a point to avoid (an icon, by clear px). The top's floor box is w × d at height h. null
+  // when no place on the top keeps that room.
+  const plateOnTop = ({w, d, h}, top, prefer, width, height, room, avoid, clear) => {
+    let best = null;
+    for (let i = 0; i <= 24; i++) for (let j = 0; j <= 12; j++) {
+      const [x, y] = P(-w / 2 + w * i / 24, -d / 2 + d * j / 12, h);
+      const corners = [[x - width / 2, y - height / 2], [x + width / 2, y - height / 2], [x + width / 2, y + height / 2 + 2], [x - width / 2, y + height / 2 + 2]];
+      if (!corners.every(c => inPolygon(c, top) && edgeGap(c, top) >= room)) continue;
+      if (avoid && Math.max(Math.abs(avoid[0] - x) - width / 2, Math.abs(avoid[1] - y) - height / 2) < clear) continue;
+      const far = Math.hypot(x - prefer[0], y - prefer[1]);
+      if (!best || far < best.far) best = {x, y, far};
+    }
+    return best && [best.x, best.y];
+  };
   // The node's silhouette on the screen around (0, 0): the far half of its top rim and the near half of its foot.
   const NODE_RX = NODE.r * 14 * Math.SQRT2, NODE_RY = NODE.r * 7 * Math.SQRT2;
   // The notation for ER shapes (D13) gives each vertex its edge geometry, drawn with the
@@ -1357,6 +1385,17 @@ Stage.objects = (() => {
       'data-answer': fixed ? 'gap-fixed' : 'gap'}, face);
   }
 
+  // A device's run state (guide 5.3: a colour and a mark): its face colour, and a round mark on its front face (-y),
+  // a play triangle while it runs, a stop square once it has stopped.
+  Stage.palette.stopped = [['#eceeee', '#dfe3e3'], ['#c9cfcf', '#b7bebe']];
+  const RUN = {running: {color: 'green', tone: 'green'}, stopped: {color: 'stopped', tone: 'gray'}};
+  function runMark(g, run, half, h) {
+    const face = onFace(0, -half, h / 2, g), [fill, ink] = Stage.tones[RUN[run].tone], r = Math.min(11, h * .3);
+    make('circle', {cx: 0, cy: 0, r, fill, stroke: ink, 'stroke-width': 1.8, class: 'cg-mark', 'data-answer': run}, face);
+    if (run === 'running') make('path', {d: `M${-r * .3} ${-r * .45} L${r * .5} 0 L${-r * .3} ${r * .45} Z`, fill: ink}, face);
+    else make('rect', {x: -r * .38, y: -r * .38, width: r * .76, height: r * .76, rx: 1.5, fill: ink}, face);
+  }
+
   // The plates over a device box (the computer's too), at y: its role in the name plates' paper colour (D3: a role is
   // a name, docs/stage-objects.md 2.3), and over that its tag in a tone of guide 5.3 (a task amber, a state gray,
   // green or red). A tag alone stands where the role would.
@@ -1371,7 +1410,20 @@ Stage.objects = (() => {
   // level at the board's front end (the lower left), on a cap of the board; its name is a plate past that end, as the
   // switch row's.
   const STACK = {w: 7, d: 3.6, base: 8, pitch: 45};
-  const SLOT = {w: 2.6, d: 2.4, h: 7, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75};
+  // cell: the white card's size on the board. Its top stands SLOT.h over the board, so on the back (-x) and far (+y)
+  // sides it rose to the board's edge with the front's margin (final review of programming input-output,
+  // parameters-return, higher-order F: the white card met the board's border). The card is smaller than its seat
+  // (SLOT.w by SLOT.d) by cell.inset and keeps the seat's front and near edges, so the board keeps its size (the
+  // lessons' labels beside it stay clear) and its back and far edges stay about 6 px clear of the cards' tops.
+  const SLOT = {w: 2.6, d: 2.4, h: 4.5, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75, cell: {inset: .4}};
+  // The board of a slot row in floor units: its middle (x, y) from the row's floor point and its size (w, d).
+  const slotBoard = e => {
+    const n = e.cells.length, B = SLOT.board, cap = (e.icon || e.locked) ? B.cap : 0;
+    const w = SLOT.w + B.pad * 2 + (e.labels ? SLOT.label : 0), d = n * SLOT.pitch + B.pad * 2 + cap;
+    return {cap, w, d, x: 0, y: -cap / 2};
+  };
+  // A card on its seat at (x, y): its middle and size.
+  const slotCard = (x, y) => { const k = SLOT.cell.inset; return {x: x + k / 2, y: y - k / 2, w: SLOT.w - k, d: SLOT.d - k}; };
   // A grid whose cells carry written values (a pixel's number) has wider cells (wide), so three digits fit.
   const GRID = {pitch: 2.1, tile: 1.85, wide: {pitch: 2.9, tile: 2.6}, board: {h: 7, pad: .45, cap: 2.4}};
   const gridCells = e => e.cells.some(row => row.some(cell => cell && typeof cell === 'object' && cell.value != null)) ? GRID.wide : GRID;
@@ -2447,10 +2499,10 @@ Stage.objects = (() => {
             else if (c.record % 2) make('rect', {x: c.left, y: y + 1, width: c.width, height: body + 2, fill: '#efe3cb', class: 'cg-band'}, face);
           }
           const data = placed.find(c => !c.head)?.left ?? -half;
-          for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#dccbaa', class: 'cg-band'}, face);
+          for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#dccbaa', class: 'cg-band cg-rule'}, face);
           for (const c of placed) c.cells.forEach((cell, k) => {
             const holder = !c.head && hidden(c.record, k) ? Stage.result(words) : words;
-            faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + 18.5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#6d4a0c' : INK);
+            faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#6d4a0c' : INK);
           });
         }
         if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'sheet');
@@ -2718,11 +2770,20 @@ Stage.objects = (() => {
         // A name on a plate is wider than the name in letters: the icon moves toward the top's upper-left end, so the
         // two stay clear (2026-12-05, os-layers: the plate 'Operating system' over the cog).
         const plated = !!e.name && !fits && !e.nameSide;
-        if (e.icon) icon(g, ...P(-w * (plated ? .38 : .28), 0, h), iconOf(e.icon, 'layer'), .72);
+        const iconAt = P(-w * (plated ? .38 : .28), 0, h);
+        if (e.icon) icon(g, ...iconAt, iconOf(e.icon, 'layer'), .72);
         if (!e.name) return;
         // sub: a second line on the name (what the layer does or holds, as on a card's plate, guide 3.3); the name is
         // then a plate on the top, teal when the name or the sub is a lesson term.
         const look = e.sub ? {sub: e.sub, tone: Stage.nameTone(e.name, e.sub)} : {};
+        // A plate on the top stands where it keeps 6 px to the top's edges and clear of the icon, nearest the middle
+        // (final review of computing-basics/os-layers F 1~5: the two-line plate in the middle met the top's edge).
+        if (plated) {
+          const width = Math.max(Stage.textWidth(e.name, 13.5, 750), e.sub ? Stage.textWidth(e.sub, 13.5, 600) : 0) + 22, height = e.sub ? 38 : 23;
+          const at = plateOnTop({w, d, h}, top, [nx, ny], width, height, 6, e.icon ? iconAt : null, 14)
+            ?? plateOnTop({w, d, h}, top, [nx, ny], width, height, 3, e.icon ? iconAt : null, 8);
+          if (at) return pill(g, ...at, e.name, look);
+        }
         if (fits) make('text', {x: nx.toFixed(1), y: base.toFixed(1), 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
         else if (e.nameSide === 'left') pill(g, ...plus(P(-w / 2, -d / 2, h / 2), -12, 0), e.name, {align: 'right', ...look});
         else if (e.nameSide === 'right') pill(g, ...plus(P(w / 2, d / 2, h / 2), 12, 0), e.name, {align: 'left', ...look});
@@ -2783,15 +2844,38 @@ Stage.objects = (() => {
     // plate of what it is to the others (D3: '클라이언트', '서버 역할'), in the name plates' paper colour over it; tag:
     // a plate of its task or state over that (guide 5.3: '더하기' amber, '고장' red), tagTone (amber by default, as the
     // computer's). Two of the same device look the same, and only their role or tag differs (guide 5.2).
+    // cells: what it holds, one cell on its top (a list of one value) in the shape of the memory's cells (slots-row: a white cell with
+    // its value, '' an empty cell), so the same work looks the same in the memory and in storage (final review of
+    // computing-basics/computer C 2~5: A was a cell in the memory and a green plate on the storage box). The icon then
+    // stands on its front face and the name on a plate; reveal: true makes the values wait for the flowing value.
+    // run: 'running' (it is carrying out the code: a green box with a play mark on its front face) or 'stopped' (it has
+    // stopped: a gray box with a stop mark), the state in colour and a mark (guide 5.3; final review of programming
+    // syntax-errors, state-trace, functions, loop-termination B: the interpreter's state showed only in the chips).
+    // Left out, the box is as before.
     device: {
       footprint: e => deviceSize(e).half * 2 + 1.2,
       outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, D.h)]; },
       draw(g, e) {
         const D = deviceSize(e), half = D.half;
-        const {top: [cx, cy]} = block(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : 'computer', r: D.r});  // done, harmed: as the computer's
+        if (e.run != null && !RUN[e.run]) throw new Error(`Stage.objects.device: no run "${e.run}". Use 'running' or 'stopped', or leave it out.`);
+        const {top: [cx, cy]} = block(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : 'computer', r: D.r});  // done, harmed: as the computer's
+        if (e.run) runMark(g, e.run, half, D.h);
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
-        const base = cy + (e.icon ? D.base : 5), onTop = e.name && !e.size && fitsOn(top, cx, base, e.name);
-        if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');
+        const held = e.cells ? [].concat(e.cells) : null;
+        if (held && held.length !== 1) throw new Error('Stage.objects.device: cells holds one value (a cell on its top).');
+        const base = cy + (e.icon ? D.base : 5), onTop = e.name && !e.size && !held && fitsOn(top, cx, base, e.name);
+        if (held) {
+          // The cell keeps a wide margin behind it and on the far side (its top stands SLOT.h over the box), a
+          // little in front, so its top stays clear of the box top's edges.
+          const back = 2.1, front = .3, side = Math.min(SLOT.w, half * 2 - back - front), shift = (back - front) / 2, value = held[0];
+          block(g, shift, -shift, {w: side, d: side, h: SLOT.h, z: D.h, r: 4, color: 'key', shadow: false});
+          seatMark(g, 'cg-seat', 0, 0, half * 2, half * 2, D.h);
+          seatMark(g, 'cg-seated', shift, -shift, side, side, D.h + SLOT.h);
+          const face = make('g', {transform: topMatrix(shift, -shift, D.h + SLOT.h)}, e.reveal ? Stage.result(g) : g);
+          if (value !== '' && value != null) make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, face).textContent = String(value);
+          if (e.icon) icon(g, ...P(0, -half, D.h * .5), iconOf(e.icon, 'device'), D.icon * .7).classList.add('cg-icon');
+        }
+        else if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');
         if (onTop) make('text', {x: cx, y: base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
         else if (e.name) pill(g, ...plus(P(half, half, D.h * .5), 10, 0), e.name, {align: 'left'});
         gapMark(g, e, half, D.h);
@@ -2806,51 +2890,64 @@ Stage.objects = (() => {
     // read or written, guide 5.3); labels: true numbers the cells 0, 1, 2 … in front of them (their place, an address),
     // or a list of the words to print there; reveal: the indexes of cells whose value waits for the flowing value; icon,
     // name: its icon on the board's front end and its name plate past that end; sub, tone: the plate's second line and
-    // tone, as for a person. locked puts a lock on the cap (D4). head is the zero-based tape cell; headLabel names the reader above it (D19). window: [first, last] marks the enclosed cells (inclusive and zero-based, D15).
+    // tone, as for a person. locked puts a lock on the cap (D4). head is the zero-based tape cell; headLabel names the reader above it (D19). window: [first, last] marks the enclosed cells (inclusive and zero-based, D15) with a frame on the board round them; dropped: the indexes of cells cut off or left out (a value that did not fit the window), drawn smaller, lower and gray with the value in gray (guide 5.3).
     'slots-row': {
       footprint: 7,
       outlines: e => {
-        const n = e.cells.length, cap = (e.icon || e.locked) ? SLOT.board.cap : 0, length = n * SLOT.pitch + SLOT.board.pad * 2 + cap;
-        const bw = SLOT.w + SLOT.board.pad * 2 + (e.labels ? SLOT.label : 0);
-        return [boxOutline(e.x, e.y - cap / 2, bw, length, SLOT.board.h),
-          boxOutline(e.x - (e.labels ? SLOT.label / 2 : 0), e.y, SLOT.w, n * SLOT.pitch, SLOT.board.h + SLOT.h)];
+        const n = e.cells.length, B = slotBoard(e);
+        return [boxOutline(e.x + B.x, e.y + B.y, B.w, B.d, SLOT.board.h),
+          (C => boxOutline(e.x + C.x, e.y + C.y, C.w, n * SLOT.pitch - SLOT.cell.inset, SLOT.board.h + SLOT.h))(slotCard(e.labels ? -SLOT.label / 2 : 0, 0))];
       },
       draw(g, e) {
         const n = e.cells.length;
         if (!n || n > 12) throw new Error(`Stage.objects.slots-row: ${n} cells. Give 1 to 12.`);
-        const cap = (e.icon || e.locked) ? SLOT.board.cap : 0, length = n * SLOT.pitch + SLOT.board.pad * 2 + cap;
-        const bw = SLOT.w + SLOT.board.pad * 2 + (e.labels ? SLOT.label : 0), cx = e.labels ? -SLOT.label / 2 : 0;
-        block(g, 0, -cap / 2, {w: bw, d: length, h: SLOT.board.h, color: 'frame', r: 6});
+        const B = slotBoard(e), cap = B.cap, length = B.d, bw = B.w, cx = e.labels ? -SLOT.label / 2 : 0;
+        block(g, B.x, B.y, {w: B.w, d: B.d, h: SLOT.board.h, color: 'frame', r: 6});
+        seatMark(g, 'cg-seat', B.x, B.y, B.w, B.d, SLOT.board.h);
         const at = i => (i - (n - 1) / 2) * SLOT.pitch;
-        const marked = [].concat(e.marked ?? []), waits = [].concat(e.reveal ?? []);
+        // window: a frame on the board round the cells it encloses, drawn under them so a cell stands inside it and
+        // the frame keeps clear of every cell's top (final review of computing-basics/overflow F 5~6: the frame on the
+        // cells' tops crossed their corners).
+        if (e.window) {
+          const [first, last] = e.window;
+          if (!Number.isInteger(first) || !Number.isInteger(last) || first < 0 || last < first || last >= n)
+            throw new Error('Stage.objects.slots-row: window must enclose cell indexes in the row.');
+          const plane = floorFace(g, cx, (at(first) + at(last)) / 2, SLOT.board.h);
+          const width = SLOT.w * 14 + 12, height = ((last - first) * SLOT.pitch + SLOT.d) * 14 + 8;
+          make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 6, fill: 'none',
+            stroke: '#356a67', 'stroke-width': 2.6}, plane);
+        }
+        const marked = [].concat(e.marked ?? []), waits = [].concat(e.reveal ?? []), dropped = [].concat(e.dropped ?? []);
         for (let i = n - 1; i >= 0; i--) {
           const value = e.cells[i], y = at(i);
           if (value === null) {
             const hole = make('g', {class: 'cg-solid', transform: topMatrix(cx, y, SLOT.board.h)}, g);
             tile(hole, 0, 0, SLOT.w * 14 * .82, {fill: '#f7f1e4', stroke: Stage.tones.gray[1], 'stroke-width': 1.6, 'stroke-dasharray': '4 3', 'data-answer': 'missing'});
+          } else if (dropped.includes(i)) {
+            // A dropped cell (cut off, left out of the window: guide 5.3 gray, as a box dropped without a look): a
+            // smaller, lower gray cell with its value in gray, so it reads apart from the cells kept.
+            const H = SLOT.h * .5;
+            block(g, cx, y, {w: SLOT.w * .8, d: SLOT.d * .8, h: H, z: SLOT.board.h, r: 4, color: 'dropped', shadow: false});
+            const top = make('g', {transform: topMatrix(cx, y, SLOT.board.h + H)}, waits.includes(i) ? Stage.result(g) : g);
+            const size = Math.min(16, 16 * 1.15 * Stage.textWidth('88', 16, 850) / Stage.textWidth(String(value), 16, 850));
+            if (value !== '') make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: '#4f5b63', 'data-answer': 'dropped'}, top).textContent = String(value);
           } else {
             const on = marked.includes(i);
-            block(g, cx, y, {w: SLOT.w, d: SLOT.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'keyOn' : 'key', shadow: false});
-            const top = make('g', {transform: topMatrix(cx, y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
+            const C = slotCard(cx, y);
+            block(g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'keyOn' : 'key', shadow: false});
+            seatMark(g, 'cg-seated', C.x, C.y, C.w, C.d, SLOT.board.h + SLOT.h);
+            seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
+            const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
             // A value wider than about two and a half digits (a byte such as 234) is set smaller so it keeps clear of its cell's edges.
-            const size = value === '' ? 18 : Math.min(18, 18 * 1.15 * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
+            const size = value === '' ? 18 : Math.min(18, 18 * 1.07 * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
             if (value !== '') make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
-            if (on) make('rect', {x: -15, y: -14, width: 30, height: 28, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
+            if (on) make('rect', {x: -14, y: -13, width: 28, height: 26, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           }
           if (e.labels) {
             const word = e.labels === true ? String(i) : e.labels[i];
             const print = make('g', {transform: topMatrix(cx + SLOT.w / 2 + SLOT.label / 2 + .05, y, SLOT.board.h)}, g);
             if (word != null) make('text', {x: 0, y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: Stage.tones.gray[1]}, print).textContent = word;
           }
-        }
-        if (e.window) {
-          const [first, last] = e.window;
-          if (!Number.isInteger(first) || !Number.isInteger(last) || first < 0 || last < first || last >= n)
-            throw new Error('Stage.objects.slots-row: window must enclose cell indexes in the row.');
-          const plane = floorFace(g, cx, (at(first) + at(last)) / 2, SLOT.board.h + SLOT.h);
-          const width = SLOT.w * 14 + 3, height = ((last - first) * SLOT.pitch + SLOT.d) * 14 + 4;
-          make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 6, fill: 'none',
-            stroke: '#356a67', 'stroke-width': 3.1}, plane);
         }
         if (e.head != null) {
           if (!Number.isInteger(e.head) || e.head < 0 || e.head >= n)
