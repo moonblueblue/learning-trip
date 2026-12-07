@@ -459,6 +459,19 @@ const courseCatalog = {
               "ref": "programming/nested-data"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "라이브러리",
+          "titleEn": "Libraries",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "28",
+              "ref": "programming/libraries"
+            }
+          ]
         }
       ]
     }
@@ -1328,6 +1341,17 @@ const courseCatalog = {
             "programming/dictionaries"
           ],
           "page": "programming/nested-data.html"
+        },
+        {
+          "id": "libraries",
+          "title": "남이 만든 코드를 가져와 쓰는 라이브러리와 모듈",
+          "titleEn": "Libraries and modules: using code someone else wrote",
+          "question": "남이 만든 코드를 내 프로그램에서 쓰려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/functions"
+          ],
+          "page": "programming/libraries.html"
         }
       ]
     },
@@ -1500,6 +1524,7 @@ const courseCatalog = {
     "programming/sets-tuples": "programming-basics",
     "programming/queues": "programming-basics",
     "programming/choose-structure": "programming-basics",
-    "programming/nested-data": "programming-basics"
+    "programming/nested-data": "programming-basics",
+    "programming/libraries": "programming-basics"
   }
 };
