@@ -20,7 +20,7 @@ window.lessonText = {
   "없음": "None",
   "소수 세 자리": "3 decimal places",
   "넘침 · 256 → 0": "Overflow · 256 → 0",
-  "반올림 오차 · 0.333": "Round-off error · 0.333",
+  "반올림 오차 · ×3 = 0.999": "Round-off error · 0.999",
   "담을 값이 정해진 칸 수보다 커서 제대로 담기지 못하는 잘못. 여기서는 256 이 스위치 8개에 0 으로 담긴 것": "The error when a value is too big for the fixed number of cells and cannot be held properly. Here, 256 held as 0 in eight switches",
   "값을 정해진 자리까지만 줄여 적어서 생기는 작은 차이. 여기서는 1 ÷ 3 을 0.333 으로 적어 세 번 더하면 1 이 아니라 0.999 가 되는 것": "The small difference that comes from cutting a value down to a fixed number of places. Here, writing 1 ÷ 3 as 0.333, so adding it three times gives 0.999, not 1",
   "255 + 1": "255 + 1",
@@ -61,7 +61,7 @@ window.lessonText = {
   "255 + 1 = 256": "255 + 1 = 256",
   "스위치 8개에는 0": "8 switches hold 0",
   "그림은 3단계와 같고, 스위치 8개 이름표의 둘째 줄이 청록 '넘침 · 256 → 0' 입니다. 메모는 '255 + 1 = 256, 스위치 8개에는 0' 입니다.": "The picture is the same as step 3, and the second line of the eight switches' plate is a teal 'Overflow · 256 → 0'. The memo reads '255 + 1 = 256, 8 switches hold 0'.",
-  "칸 판의 굵은 테두리 안 0 . 3 3 3 과, 테두리 밖에 남은 넷째 3 을 보세요.": "Look at 0 . 3 3 3 inside the slot row's bold frame, and the fourth 3 left outside it.",
-  "아래쪽에 '1 ÷ 3' 이 적힌 계산 카드와 '소수 세 자리' 칸 판이 놓이고, 카드에서 칸 판으로 주황 '0.333' 이 갑니다. 칸 판에는 0, 소수점, 3, 3, 3, 3 이 놓였는데, 굵은 테두리는 앞의 0 . 3 3 3 다섯 칸만 묶고 넷째 3 은 테두리 밖에 있습니다. 이름표 둘째 줄은 청록 '반올림 오차 · 0.333' 입니다. 메모는 '1 ÷ 3 = 0.3333…, 세 자리까지: 0.333, 0.333 × 3 = 0.999' 입니다.": "Below, a calculation card reading '1 ÷ 3' and a '3 decimal places' slot row appear, and an amber '0.333' goes from the card to the slot row. The slot row holds 0, the decimal point, 3, 3, 3, 3, but its bold frame encloses only the first five cells, 0 . 3 3 3; the fourth 3 lies outside it. Its plate's second line is a teal 'Round-off error · 0.333'. The memo reads '1 ÷ 3 = 0.3333…, Three places: 0.333, 0.333 × 3 = 0.999'.",
+  "칸 판의 굵은 테두리 안 0 . 3 3 3 과, 테두리 밖으로 버린 작은 회색 3 을 보세요.": "Look at 0 . 3 3 3 inside the slot row's bold frame, and the small gray 3 dropped outside it.",
+  "아래쪽에 '1 ÷ 3' 이 적힌 계산 카드와 '소수 세 자리' 칸 판이 놓이고, 카드에서 칸 판으로 주황 '0.333' 이 갑니다. 칸 판에는 0, 소수점, 3, 3, 3 과 그 뒤로 작고 낮은 회색 칸 3 이 놓였는데, 굵은 테두리는 앞의 0 . 3 3 3 다섯 칸만 묶고 회색 칸은 테두리 밖에 버려졌습니다. 이름표 둘째 줄은 청록 '반올림 오차 · ×3 = 0.999' 입니다. 메모는 '1 ÷ 3 = 0.3333…, 세 자리까지: 0.333, 0.333 × 3 = 0.999' 입니다.": "Below, a calculation card reading '1 ÷ 3' and a '3 decimal places' slot row appear, and an amber '0.333' goes from the card to the slot row. The slot row holds 0, the decimal point, 3, 3, 3 and after them a small, low gray cell 3; its bold frame encloses only the first five cells, 0 . 3 3 3, and the gray cell is dropped outside it. Its plate's second line is a teal 'Round-off error · 0.999'. The memo reads '1 ÷ 3 = 0.3333…, Three places: 0.333, 0.333 × 3 = 0.999'.",
   "5단계 그림 그대로입니다. 오른쪽 아래 메모는 '칸 수가 정해져 있으면 넘으면: 넘침, 다 못 담으면: 반올림 오차' 입니다.": "The picture is the same as step 5. The memo at the lower right reads 'Fixed cells, Too big: overflow, Cut short: round-off'."
 };
