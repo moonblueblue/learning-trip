@@ -404,6 +404,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "programming/parameters-return"
+            },
+            {
+              "id": "17",
+              "ref": "programming/scope"
             }
           ]
         }
@@ -1154,6 +1158,17 @@ const courseCatalog = {
             "programming/functions"
           ],
           "page": "programming/parameters-return.html"
+        },
+        {
+          "id": "scope",
+          "title": "변수 이름이 보이는 범위를 가르는 지역 변수와 전역 변수",
+          "titleEn": "Local and global variables: where a variable name can be seen",
+          "question": "함수 안에서 만든 변수를 함수 밖에서 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/parameters-return"
+          ],
+          "page": "programming/scope.html"
         }
       ]
     },
@@ -1315,6 +1330,7 @@ const courseCatalog = {
     "programming/loop-termination": "programming-basics",
     "programming/accumulate": "programming-basics",
     "programming/functions": "programming-basics",
-    "programming/parameters-return": "programming-basics"
+    "programming/parameters-return": "programming-basics",
+    "programming/scope": "programming-basics"
   }
 };

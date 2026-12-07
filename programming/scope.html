@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="함수 안에서 만든 변수를 함수 밖에서 쓸 수 있을까요?">
+<title>변수 이름이 보이는 범위를 가르는 지역 변수와 전역 변수</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=81709b56a9ecb09d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7792719e69ac9051"></script>
+<script defer blocking="render" src="./scope.en.js?v=58fa4523d333fd07"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 함수</p>
+    <h1>변수 이름이 보이는 범위를 가르는 지역 변수와 전역 변수</h1>
+    <p>함수 안에서 만든 변수를 함수 밖에서 쓸 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 함수 상자, 변수 칸 둘, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이름이 같은 변수 칸 둘 가운데 함수 밖의 줄과 함수 안의 줄이 각각 어느 칸을 읽는지 견주는 그림</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 함수 밖에서 만든 점수(전역 변수)와 함수 안에서 만든 점수(지역 변수)가 다른 칸이고, 줄이 유효 범위 안에 있는지에 따라 같은 이름이 가리키는 칸이 갈린다.
+// 장면 값: lines 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 줄, call 은 함수를 부르는 값,
+// glob · loc 은 전역 · 지역 변수 칸의 값, put · get 은 전역 칸에 넣고 읽는 값, up 은 지역 칸에서 상자를 거쳐 올라오는 값,
+// zone 은 유효 범위 테두리, show 는 출력 종이로 가는 값, term 은 출력 종이의 줄.
+const B = ["점수 = 10  ​", "def 게임():  ​", "└ 점수 = 99", "게임()      ​", "print(점수)  ​"];
+const C = ["점수 = 10   ​", "def 게임():   ​", "└ 점수 = 99   ​", "└ print(점수)", "게임()       ​"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "함수 안에서 만든 변수를 함수 밖에서 쓸 수 있을까요?",
+  terms: [
+    {term: "전역 변수", meaning: "함수 밖에서 만든 변수. 함수 밖의 줄이 이 칸을 읽는다. 여기서는 점수 = 10 의 점수", step: 2},
+    {term: "지역 변수", meaning: "함수 안에서 만든 변수. 그 함수 안에서만 쓸 수 있다. 여기서는 게임 안의 점수 = 99 의 점수", step: 3},
+    {term: "유효 범위", meaning: "이름을 쓸 수 있는 코드의 범위. 지역 변수의 유효 범위는 그 함수 안이다", step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "10 일까 99 일까", role: "문제",
+    title: "마지막 print(점수) 는 무엇을 찍을까요",
+    body: "점수 = 10 으로 함수 밖에서 점수를 만들고, 함수 게임 안에서도 점수 = 99 를 합니다. 게임() 을 부른 뒤 함수 밖에서 print(점수) 를 하면 10 과 99 가운데 무엇이 찍힐까요? 함수 안에서 만든 변수를 함수 밖에서 쓸 수 있을까요?",
+    takeaway: "코드 종이의 점수 = 10 과 함수 안의 └ 점수 = 99 를 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: B},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 '점수 = 10', 'def 게임():', \"└ 점수 = 99\", '게임()', 'print(점수)' 다섯 줄이 있습니다. 가운데 인터프리터, 그 왼쪽 위에 작은 상자(이름표 '게임 · 함수'), 오른쪽 위에 빈 출력 종이(탭 '출력')가 있습니다. 이름이 '점수'인 빈 칸이 둘 있습니다: 하나는 인터프리터 오른쪽(꺾인 선으로 이어짐), 하나는 게임 상자 오른쪽 위이고, 게임 상자와 그 칸을 바닥의 점선 테두리(이름 '게임 함수 안')가 두릅니다. 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "점수 = 10", role: "해 보기",
+    title: "함수 밖에서 만든 점수 칸에 10 이 들어갑니다",
+    body: "인터프리터가 첫 줄 점수 = 10 을 읽고, 인터프리터 옆에 이름이 점수인 칸을 만들어 10 을 넣습니다. 이 줄은 어느 함수 안에도 있지 않습니다. 함수 밖에서 만든 변수를 전역 변수라고 합니다.",
+    takeaway: "인터프리터 오른쪽의 칸 '점수'에 든 10 과 청록 '전역 변수'를 보세요.",
+    chips: [['읽은 줄', "점수 = 10"], ['출력', "없음"]],
+    scene: {lines: B, hot: [1], read: '점수 = 10', put: '10', glob: '10', gsub: true},
+    description: "코드 종이 첫 줄 '점수 = 10'이 주황이고, 주황 '점수 = 10'이 인터프리터로 갑니다. 인터프리터 오른쪽의 칸 '점수'로 초록 '10'이 가서 칸에 10 이 들어 있고, 칸 이름 아래에 청록 '전역 변수'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "게임()", role: "해 보기",
+    title: "함수 안의 점수 = 99 는 함수 옆에 새 칸을 만듭니다",
+    body: "게임() 을 부르면 함수 안의 점수 = 99 가 실행됩니다. 이름은 같은 점수지만, 인터프리터 옆의 칸을 바꾸지 않고 게임 상자 옆에 새 칸을 만들어 99 를 넣습니다. 함수 안에서 만든 변수를 지역 변수라고 합니다. 인터프리터 옆 칸의 10 은 그대로입니다.",
+    takeaway: "게임 상자 옆의 새 칸 '점수'에 든 99 와, 그대로인 인터프리터 옆 칸의 10 을 보세요.",
+    chips: [['읽은 줄', "게임()"], ['출력', "없음"]],
+    scene: {lines: B, hot: [3, 4], read: '게임()', call: '게임()', put: '10', glob: '10', gsub: true, loc: '99', lsub: true},
+    description: "코드 종이 셋째·넷째 줄 \"└ 점수 = 99\"와 '게임()'이 주황입니다. 주황 '게임()'이 인터프리터로, 인터프리터에서 게임 상자로 갑니다. 상자에서 테두리 안의 칸 '점수'로 초록 '99'가 가서 칸에 99 가 들어 있고, 칸 이름 아래에 청록 '지역 변수'가 붙습니다. 인터프리터 옆 칸 '점수'로 가는 초록 '10'과 칸의 10 은 2단계 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "유효 범위", role: "해 보기",
+    title: "지역 변수는 함수 안에서만 보입니다",
+    body: "지역 변수 점수는 게임 함수 안의 줄만 쓸 수 있습니다. 그림에서 게임 상자와 그 칸을 두른 점선 테두리가 그 범위입니다. 이름을 쓸 수 있는 코드의 범위를 유효 범위라고 합니다. 지역 변수의 유효 범위는 그 함수 안이고, 함수 밖의 줄은 이 테두리 안의 칸을 보지 못합니다.",
+    takeaway: "게임 상자와 그 칸을 두른 점선 테두리와 그 이름 아래의 청록 '유효 범위'를 보세요.",
+    chips: [['읽은 줄', "게임()"], ['출력', "없음"]],
+    scene: {lines: B, hot: [3, 4], read: '게임()', call: '게임()', put: '10', glob: '10', gsub: true, loc: '99', lsub: true, zterm: true},
+    description: "3단계 그림 그대로에, 게임 상자와 칸 '점수'(99)를 두른 점선 테두리의 이름 '게임 함수 안' 바로 아래에 청록 '유효 범위'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "print(점수)", role: "답",
+    title: "함수 밖의 print(점수) 는 10 을 찍습니다",
+    body: "마지막 줄 print(점수) 는 함수 밖에 있습니다. 그래서 인터프리터는 테두리 밖의 점수, 곧 전역 변수 칸의 10 을 읽어 찍습니다. 테두리 안의 99 는 함수 밖에서 보이지 않습니다. 함수 안에서 만든 변수는 함수 밖에서 쓸 수 없습니다.",
+    takeaway: "전역 변수 칸에서 인터프리터로 가는 초록 10 과 출력 종이의 10 을 보세요.",
+    chips: [['읽은 줄', "print(점수)"], ['출력', "10"]],
+    scene: {lines: B, hot: [5], read: 'print(점수)', get: '10', glob: '10', gsub: true, loc: '99', lsub: true, zterm: true, show: '10', term: ['10']},
+    description: "코드 종이 다섯째 줄 'print(점수)'가 주황이고, 주황 'print(점수)'가 인터프리터로 갑니다. 인터프리터 옆 칸 '점수'에서 인터프리터로 초록 '10'이 오고, 인터프리터에서 출력 종이로 초록 '10'이 가서 출력 종이에 10 이 찍힙니다. 테두리 안의 칸(99)으로 가는 선은 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "안에서 print", role: "사례",
+    title: "함수 안의 print(점수) 는 99 를 찍습니다",
+    body: "이번에는 print(점수) 를 함수 안으로 옮겨 └ print(점수) 로 씁니다. 이 줄은 유효 범위 안에 있어서, 같은 이름 점수로 지역 변수 칸의 99 를 읽습니다. 같은 이름이라도 줄이 어디에 있느냐에 따라 가리키는 칸이 다릅니다.",
+    takeaway: "지역 변수 칸에서 상자, 인터프리터를 거쳐 출력으로 가는 초록 99 를 보세요.",
+    chips: [['읽은 줄', "print(점수)"], ['출력', "99"]],
+    scene: {lines: C, hot: [4], read: 'print(점수)', up: '99', glob: '10', gsub: true, loc: '99', lsub: true, zterm: true, show: '99', term: ['99']},
+    description: "코드 종이가 '점수 = 10', 'def 게임():', \"└ 점수 = 99\", \"└ print(점수)\", '게임()'으로 바뀌고 넷째 줄이 주황입니다. 테두리 안의 칸 '점수'에서 게임 상자로, 상자에서 인터프리터로, 인터프리터에서 출력 종이로 초록 '99'가 가서 출력 종이에 99 가 찍힙니다. 인터프리터 옆 칸으로 가는 선은 회색이고 그 칸은 10 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "이름은 자기 유효 범위 안에서만 보입니다",
+    body: "함수 안에서 만든 지역 변수는 그 함수의 유효 범위 안에서만 쓸 수 있고, 함수 밖의 줄은 전역 변수를 읽습니다. 그래서 이름이 같은 점수도 함수 밖에서는 10, 함수 안에서는 99 를 가리킵니다.",
+    takeaway: "메모의 세 줄을 점선 테두리, 전역 변수 칸의 10, 지역 변수 칸의 99 에 짝지어 보세요.",
+    chips: [['읽은 줄', "print(점수)"], ['출력', "99"]],
+    scene: {lines: C, hot: [4], read: 'print(점수)', up: '99', glob: '10', gsub: true, loc: '99', lsub: true, zterm: true, show: '99', term: ['99'], memo: {title: '이름은 자기 유효 범위 안에서만 보인다', lines: ['함수 밖의 print(점수) 는 전역 변수 10', '함수 안의 print(점수) 는 지역 변수 99']}},
+    description: "6단계 그림 그대로입니다. 메모는 '이름은 자기 유효 범위 안에서만 보인다 / 함수 밖의 print(점수) 는 전역 변수 10 / 함수 안의 print(점수) 는 지역 변수 99'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이(6.1·6.2 의 자리 그대로). 인터프리터에서 두 갈래로
+// 이름이 같은 변수 칸(3.1 의 변수 칸 slots-row) 둘이 선다: 함수 밖에서 만든 칸은 인터프리터 오른쪽 아래 옆(+x 쪽, 전역 변수), 함수
+// 안에서 만든 칸은 함수 상자(짝 표 '함수': 작은 장치 상자) 오른쪽 위(+y 쪽, 지역 변수). 유효 범위는 짝 표대로 함수 상자와 그 칸을 두른
+// 바닥 구역(zone)이다. 같은 이름 점수가 어느 칸을 가리키는지는 그 줄이 구역 안에서 읽히는지 밖에서 읽히는지로 갈린다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, row: Stage.objects['slots-row'], name: label, zone: Stage.objects.zone};
+const HALF = Stage.objects.size.device.normal.half;
+const SH = Stage.objects.size.device.small.half;
+const SPOT = {code: [0, -20], interp: [0, 0], out: [0, 20], fn: [-20, 0], loc: [-20, 17], glob: [11, 9.5]};
+const ZONE = {x: -18, y: 10.5, w: 14, d: 27};
+const FNAME = [-16, 36], LNAME = [2, -2], ZNAME = [-72, 44];
+const CODE_W = 150;
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  // 함수 게임의 자리(테두리)와 이름이 같은 두 칸은 1단계부터 서 있다: 칸에 값이 들어가고 이름표에 용어가 붙는 것이 단계의 변화다.
+  ents.scope = {type: 'zone', ...ZONE, name: '게임 함수 안', icon: 'square-function'};
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3, 4].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 0, 26), text: '인터프리터'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  ents.fn = {type: 'device', size: 'small', x: SPOT.fn[0], y: SPOT.fn[1], icon: 'square-function'};
+  ents.fname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.fn[0] - SH, SPOT.fn[1] - SH, 0), FNAME[0], FNAME[1]), text: '게임', sub: '함수', align: 'right'};
+  ents.glob = {type: 'row', x: SPOT.glob[0], y: SPOT.glob[1], cells: [s.glob ?? ''], icon: 'variable'};
+  ents.gname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.glob[0] + 3, SPOT.glob[1] - 1, 0), 0, 36), text: '점수',
+    ...(s.gsub ? {sub: '전역 변수', tone: 'teal'} : {})};
+  ents.loc = {type: 'row', x: SPOT.loc[0], y: SPOT.loc[1], cells: [s.loc ?? ''], icon: 'variable'};
+  ents.lname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.loc[0] + 3, SPOT.loc[1] + 1, 0), LNAME[0], LNAME[1]), text: '점수', align: 'left',
+    ...(s.lsub ? {sub: '지역 변수', tone: 'teal'} : {})};
+  // 유효 범위의 이름은 지역 칸 이름표 옆의 청록 이름표(구역의 이름 알약은 공용 모양이 종이색이다).
+  if (s.zterm) ents.zname = {type: 'name', x: 0, y: 0, at: plus(P(ZONE.x + ZONE.w / 2, ZONE.y, 0), 14, 36), text: '유효 범위', tone: 'teal', align: 'left'};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  // 인터프리터와 함수 상자: 부르기는 인터프리터 → 상자 → 칸, 안의 print 가 보이는 값은 칸 → 상자 → 인터프리터. 한 단계에 한 방향.
+  if (s.call) links.fnline = {from: 'interp', to: 'fn', carry: {value: s.call, tone: 'amber'}, phase: 1};
+  else if (s.up) links.fnline = {from: 'fn', to: 'interp', carry: {value: s.up, tone: 'green'}, phase: 1};
+  else links.fnline = {from: 'interp', to: 'fn', reference: true};
+  if (s.call) links.lline = {from: 'fn', to: 'loc', carry: {value: s.loc, tone: 'green'}, phase: 2};
+  else if (s.up) links.lline = {from: 'loc', to: 'fn', carry: {value: s.loc, tone: 'green'}, phase: 0};
+  else links.lline = {from: 'fn', to: 'loc', reference: true};
+  // 전역 칸으로 가는 선은 인터프리터 오른쪽 아래(+x)로 나가 꺾여 칸에 닿는다(오른쪽 아래 모서리는 메모 자리).
+  const bend = {via: [[SPOT.glob[0], 0]]}, back = {via: [[SPOT.glob[0], 0]]};
+  if (s.put) links.gline = {from: 'interp', to: 'glob', carry: {value: s.put, tone: 'green'}, phase: 1, ...bend};
+  else if (s.get) links.gline = {from: 'glob', to: 'interp', carry: {value: s.get, tone: 'green'}, phase: 0, ...back};
+  else links.gline = {from: 'interp', to: 'glob', reference: true, ...bend};
+  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: 'green'}, phase: 3} : {from: 'interp', to: 'out', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
