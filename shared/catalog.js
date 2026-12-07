@@ -478,6 +478,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "programming/api"
+            },
+            {
+              "id": "31",
+              "ref": "programming/random"
             }
           ]
         }
@@ -1382,6 +1386,17 @@ const courseCatalog = {
             "programming/libraries"
           ],
           "page": "programming/api.html"
+        },
+        {
+          "id": "random",
+          "title": "정해진 범위에서 미리 모르는 수를 얻는 난수",
+          "titleEn": "Random numbers: a number you cannot know in advance, from a set range",
+          "question": "주사위 굴리기를 프로그램으로 흉내 내려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/api"
+          ],
+          "page": "programming/random.html"
         }
       ]
     },
@@ -1557,6 +1572,7 @@ const courseCatalog = {
     "programming/nested-data": "programming-basics",
     "programming/libraries": "programming-basics",
     "programming/file-io": "programming-basics",
-    "programming/api": "programming-basics"
+    "programming/api": "programming-basics",
+    "programming/random": "programming-basics"
   }
 };
