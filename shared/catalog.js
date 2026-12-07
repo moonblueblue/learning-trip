@@ -412,6 +412,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "programming/stack"
+            },
+            {
+              "id": "19",
+              "ref": "programming/higher-order"
             }
           ]
         }
@@ -1184,6 +1188,17 @@ const courseCatalog = {
             "programming/scope"
           ],
           "page": "programming/stack.html"
+        },
+        {
+          "id": "higher-order",
+          "title": "함수를 인자로 넘겨 하는 일을 바꾸는 고차 함수",
+          "titleEn": "Higher-order functions: passing a function as an argument changes what is done",
+          "question": "함수를 다른 함수에 값처럼 넘길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/stack"
+          ],
+          "page": "programming/higher-order.html"
         }
       ]
     },
@@ -1347,6 +1362,7 @@ const courseCatalog = {
     "programming/functions": "programming-basics",
     "programming/parameters-return": "programming-basics",
     "programming/scope": "programming-basics",
-    "programming/stack": "programming-basics"
+    "programming/stack": "programming-basics",
+    "programming/higher-order": "programming-basics"
   }
 };
