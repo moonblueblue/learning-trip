@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="반 학생마다 과목별 점수를 담으려면 묶음을 어떻게 짤까요?">
+<title>묶음 안에 묶음을 넣는 중첩 데이터</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=19d6f2f8b3bcc40c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c1bac326afc47304"></script>
+<script defer blocking="render" src="./nested-data.en.js?v=dd21d67fe1f86137"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 이름으로 찾는 묶음과 고르기</p>
+    <h1>묶음 안에 묶음을 넣는 중첩 데이터</h1>
+    <p>반 학생마다 과목별 점수를 담으려면 묶음을 어떻게 짤까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 리스트 칸, 사전 표, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사전의 값으로 넣은 리스트를 이름으로 꺼내고, 그 리스트에서 번호로 점수를 꺼내 출력 종이에 찍는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 8.1 의 사전 성적 = {"민수": 90, "지아": 75} 은 학생마다 점수 하나만 담는다. 값 자리에 리스트 [국어, 수학] 을 넣으면
+// 사전 안에 리스트가 든 중첩 데이터가 된다. 성적["지아"] 로 지아의 리스트를 꺼내 점수에 담고, 점수[1] 로 수학 점수를 꺼낸다.
+// 성적["민수"][0] 처럼 두 번 꺼내기를 한 줄에 이을 수도 있다.
+// 장면 값: lines 는 코드 종이의 줄, hot 은 주황 줄, read 는 인터프리터로 가는 것, dict 는 사전 표의 짝들, nest 는 표 이름표의
+// '중첩 데이터', put 은 인터프리터에서 사전으로 가는 값, look 은 사전에서 오는 값, list 는 리스트 점수의 칸(없으면 빈 판),
+// lput 은 인터프리터에서 리스트로 가는 값, mark 는 리스트에서 꺼낸 칸, get 은 리스트에서 오는 값, show 는 출력 종이로 가는 값,
+// term 은 출력 종이의 줄.
+const L = ["성적 = {\"민수\": [90, 80],", "            \"지아\": [75, 95]}", "점수 = 성적[\"지아\"]", "print(점수[1])", "print(성적[\"민수\"][0])"];
+const ONE = [['민수', '90'], ['지아', '75']];
+const TWO = [['민수', '[90, 80]'], ['지아', '[75, 95]']];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "반 학생마다 과목별 점수를 담으려면 묶음을 어떻게 짤까요?",
+  terms: [
+    {term: "중첩 데이터", meaning: "묶음 안에 다시 묶음을 넣어 표 모양으로 짠 데이터. 여기서는 이름마다 [국어, 수학] 점수 리스트를 값으로 둔 사전 성적", step: 2}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "점수 하나", role: "문제",
+    title: "학생마다 국어, 수학 점수 둘을 담으려면?",
+    body: "8.1 의 사전 성적은 이름마다 점수 하나만 짝지어 민수 90, 지아 75 를 담았습니다. 이번에는 학생마다 국어와 수학 점수 둘이 있습니다. 한 키에 값이 하나뿐인 사전에 점수 둘을 어떻게 담을까요?",
+    takeaway: "사전 표의 값 줄에 점수가 하나씩만 있는 것을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: [], dict: ONE},
+    description: "왼쪽 아래 코드 종이(탭 '코드')는 아직 비었습니다. 인터프리터 오른쪽 아래에 머리가 '키', '값'인 표(이름표 '성적 · 사전')가 서 있고 민수 90, 지아 75 가 적혀 있습니다. 인터프리터 왼쪽 위에는 칸 둘의 빈 판(이름표 '점수 · 아직 없음', 칸 앞 0, 1)이 있습니다. 오른쪽 위 출력 종이는 비었고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "값에 리스트", role: "해 보기",
+    title: "값 자리에 리스트를 넣어 점수 둘을 한 키에 담습니다",
+    body: "성적 = {\"민수\": [90, 80], \"지아\": [75, 95]} 는 값 자리에 7.1 의 리스트 [국어, 수학] 을 넣습니다. 한 짝은 너무 길어 두 줄에 나눠 적었습니다. 이제 사전의 값 하나하나가 리스트입니다. 이렇게 묶음 안에 다시 묶음을 넣어 표 모양으로 짠 데이터를 중첩 데이터라고 합니다.",
+    takeaway: "표의 값 줄에 든 [90, 80], [75, 95] 와 청록 이름표 '중첩 데이터'를 보세요.",
+    chips: [['읽은 줄', "사전 다시 만들기"], ['출력', "없음"]],
+    scene: {lines: L.slice(0, 2), hot: [1, 2], read: '사전 다시 만들기', dict: TWO, nest: true, put: '두 짝'},
+    description: "코드 종이 첫째·둘째 줄 '성적 = {\"민수\": [90, 80],', '\"지아\": [75, 95]}'가 주황이고, 주황 '사전 다시 만들기'가 인터프리터로 갑니다. 인터프리터에서 표로 초록 '두 짝'이 가서 값 줄이 [90, 80], [75, 95] 로 바뀌고, 표 이름표가 청록 '성적 · 중첩 데이터'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "지아의 리스트", role: "해 보기",
+    title: "키 \"지아\" 로 꺼내면 점수 둘이 든 리스트가 나옵니다",
+    body: "점수 = 성적[\"지아\"] 는 8.1 처럼 키로 값을 꺼냅니다. 이번에 꺼낸 값은 숫자가 아니라 리스트 [75, 95] 라서, 점수는 0 번 칸에 국어 75, 1 번 칸에 수학 95 가 든 리스트가 됩니다.",
+    takeaway: "표에서 오는 초록 '지아 → [75, 95]'와 판 점수의 75, 95 를 보세요.",
+    chips: [['읽은 줄', "점수 = 성적[\"지아\"]"], ['출력', "없음"]],
+    scene: {lines: L.slice(0, 3), hot: [3], read: '키 지아', dict: TWO, nest: true, look: '지아 → [75, 95]', list: ['75', '95'], lput: '[75, 95]'},
+    description: "코드 종이 셋째 줄 '점수 = 성적[\"지아\"]'가 주황이고, 주황 '키 지아'가 인터프리터로 갑니다. 표에서 인터프리터로 초록 '지아 → [75, 95]'가 오고, 인터프리터에서 왼쪽 위 판으로 초록 '[75, 95]'가 가서 판의 칸에 75, 95 가 들어가며 이름표가 '점수 · 리스트'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "번호로 한 번 더", role: "답",
+    title: "꺼낸 리스트에서 번호 1 로 수학 점수 95 를 꺼냅니다",
+    body: "print(점수[1]) 은 리스트 점수의 1 번 칸, 수학 95 를 출력합니다. 사전에서 이름으로 리스트를 꺼내고, 그 리스트에서 번호로 점수를 꺼낸 것입니다. 꺼내기를 두 번 해서 학생 한 명의 과목 점수 하나에 닿았습니다.",
+    takeaway: "판에서 오는 초록 '1 번 → 95'와 출력 종이의 95 를 보세요.",
+    chips: [['읽은 줄', "print(점수[1])"], ['출력', "95"]],
+    scene: {lines: L.slice(0, 4), hot: [4], read: '번호 1', dict: TWO, nest: true, list: ['75', '95'], get: '1 번 → 95', show: '95', term: ['95']},
+    description: "코드 종이 넷째 줄 'print(점수[1])'이 주황이고, 주황 '번호 1'이 인터프리터로 갑니다. 판 점수에서 인터프리터로 초록 '1 번 → 95'가 오고(첫 차례), 인터프리터에서 출력 종이로 초록 '95'가 가서(둘째 차례) 출력 종이 첫 줄에 95 가 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "한 줄로", role: "사례",
+    title: "두 번 꺼내기를 한 줄에 이어 쓸 수 있습니다",
+    body: "print(성적[\"민수\"][0]) 은 3·4단계의 두 번 꺼내기를 한 줄에 잇습니다. 먼저 성적[\"민수\"] 가 민수의 리스트 [90, 80] 을 꺼내고, 이어서 그 리스트의 [0] 이 0 번 칸의 국어 점수 90 을 꺼냅니다. 이름으로 학생을, 번호로 과목을 고르면 표의 어느 점수든 꺼낼 수 있습니다.",
+    takeaway: "출력 종이 둘째 줄의 90 을 보세요.",
+    chips: [['읽은 줄', "print(성적[\"민수\"][0])"], ['출력', "90"]],
+    scene: {lines: L, hot: [5], read: '민수 국어', dict: TWO, nest: true, list: ['75', '95'], look: '민수 → [90, 80]', show: '0 번 → 90', term: ['95', '90']},
+    description: "코드 종이 다섯째 줄 'print(성적[\"민수\"][0])'이 주황이고, 주황 '민수 국어'가 인터프리터로 갑니다. 표에서 인터프리터로 초록 '민수 → [90, 80]'이 오고(첫 차례), 인터프리터에서 출력 종이로 초록 '0 번 → 90'이 가서(둘째 차례) 출력 종이 둘째 줄에 90 이 찍힙니다. 판 점수로 가는 선은 회색으로 돌아가고 판은 4단계 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "사전 안에 리스트를 넣어 학생마다 과목별 점수를 담습니다",
+    body: "사전의 값 자리에 리스트를 넣으면, 이름으로 그 학생의 리스트를 찾고 번호로 과목 점수를 꺼냅니다. 묶음 안에 묶음을 넣은 중첩 데이터는 학생과 과목 두 방향으로 짠 표 모양의 데이터를 한 이름에 담습니다.",
+    takeaway: "메모의 두 줄을 표의 값 줄과 판 점수의 칸에 짝지어 보세요.",
+    chips: [['읽은 줄', "print(성적[\"민수\"][0])"], ['출력', "90"]],
+    scene: {lines: L, hot: [5], read: '민수 국어', dict: TWO, nest: true, list: ['75', '95'], look: '민수 → [90, 80]', show: '0 번 → 90', term: ['95', '90'], memo: {title: '사전의 값으로 리스트를 넣는다', lines: ['성적[이름][번호] 로 꺼낸다']}},
+    description: "5단계 그림 그대로입니다. 메모는 '사전의 값으로 리스트를 넣는다 / 성적[이름][번호] 로 꺼낸다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 8.1 의 자리(왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이, 리스트 칸 판은
+// 인터프리터 왼쪽 위, 사전 표는 오른쪽 아래)를 그대로 쓴다. 사전 표의 값 줄에 리스트가 들고, 꺼낸 리스트는 칸 판에 담긴다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, row: Stage.objects['slots-row'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -16], interp: [0, 0], out: [-8, 18], list: [-17, 11], dict: [9, 10]};
+const CODE_W = 178;
+const DICT_W = 160;
+const SVIA = [[0, 17.5]];
+const JOG = [[-8, 0], [-8, 11]];
+const DVIA = [[9, 0]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3, 4].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] + HALF, 0), 14, 0), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1, 2].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  // 리스트 점수는 1단계부터 빈 판으로 서 있고(8.2 의 튜플 판처럼 이름표 '아직 없음'), 3단계에 꺼낸 리스트가 들어온다.
+  ents.list = {type: 'row', x: SPOT.list[0], y: SPOT.list[1], cells: s.list ?? ['', ''], icon: 'list', labels: ['0', '1'], marked: s.mark ?? [], name: '점수', sub: s.list ? '리스트' : '아직 없음'};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  links.lline = s.lput ? {from: 'interp', to: 'list', carry: {value: s.lput, tone: 'green'}, phase: 1, via: JOG}
+    : s.get ? {from: 'list', to: 'interp', carry: {value: s.get, tone: 'green'}, phase: 0, via: [...JOG].reverse()}
+    : {from: 'list', to: 'interp', reference: true, via: [...JOG].reverse()};
+  ents.dict = {type: 'sheet', x: SPOT.dict[0], y: SPOT.dict[1], w: DICT_W, dx: DICT_W / 2, head: ['키', '값'], rows: s.dict, icon: 'book', name: '성적', sub: s.nest ? '중첩 데이터' : '사전'};
+  links.dline = s.put ? {from: 'interp', to: 'dict', via: DVIA, carry: {value: s.put, tone: 'green'}, phase: 1}
+    : s.look ? {from: 'dict', to: 'interp', via: DVIA, carry: {value: s.look, tone: 'green'}, phase: 0}
+    : {from: 'dict', to: 'interp', via: DVIA, reference: true};
+  links.show = s.show ? {from: 'interp', to: 'out', via: SVIA, carry: {value: s.show, tone: 'green'}, phase: 1} : {from: 'out', to: 'interp', via: SVIA, reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

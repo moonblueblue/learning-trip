@@ -449,6 +449,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "programming/queues"
+            },
+            {
+              "id": "26",
+              "ref": "programming/nested-data"
             }
           ]
         }
@@ -1298,6 +1302,17 @@ const courseCatalog = {
             "programming/sets-tuples"
           ],
           "page": "programming/queues.html"
+        },
+        {
+          "id": "nested-data",
+          "title": "묶음 안에 묶음을 넣는 중첩 데이터",
+          "titleEn": "Nested data: collections inside a collection",
+          "question": "반 학생마다 과목별 점수를 담으려면 묶음을 어떻게 짤까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/dictionaries"
+          ],
+          "page": "programming/nested-data.html"
         }
       ]
     },
@@ -1468,6 +1483,7 @@ const courseCatalog = {
     "programming/strings": "programming-basics",
     "programming/dictionaries": "programming-basics",
     "programming/sets-tuples": "programming-basics",
-    "programming/queues": "programming-basics"
+    "programming/queues": "programming-basics",
+    "programming/nested-data": "programming-basics"
   }
 };
