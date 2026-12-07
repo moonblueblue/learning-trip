@@ -437,6 +437,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "programming/strings"
+            },
+            {
+              "id": "23",
+              "ref": "programming/dictionaries"
             }
           ]
         }
@@ -1253,6 +1257,17 @@ const courseCatalog = {
             "programming/traversal"
           ],
           "page": "programming/strings.html"
+        },
+        {
+          "id": "dictionaries",
+          "title": "키와 값을 짝지어 담고 키로 찾는 사전",
+          "titleEn": "Dictionaries: pairing keys with values and finding by key",
+          "question": "번호 대신 이름으로 값을 찾으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/lists"
+          ],
+          "page": "programming/dictionaries.html"
         }
       ]
     },
@@ -1420,6 +1435,7 @@ const courseCatalog = {
     "programming/higher-order": "programming-basics",
     "programming/lists": "programming-basics",
     "programming/traversal": "programming-basics",
-    "programming/strings": "programming-basics"
+    "programming/strings": "programming-basics",
+    "programming/dictionaries": "programming-basics"
   }
 };

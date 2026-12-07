@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="번호 대신 이름으로 값을 찾으려면 어떻게 할까요?">
+<title>키와 값을 짝지어 담고 키로 찾는 사전</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=19d6f2f8b3bcc40c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=739a785adc1a7bb8"></script>
+<script defer blocking="render" src="./dictionaries.en.js?v=93671efb49712e4f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 이름으로 찾는 묶음과 고르기</p>
+    <h1>키와 값을 짝지어 담고 키로 찾는 사전</h1>
+    <p>번호 대신 이름으로 값을 찾으려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 리스트 칸, 사전 표, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">리스트는 번호로, 사전은 이름(키)으로 값을 찾아 출력 종이에 찍는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 점수 리스트에서 지아의 점수를 찾으려면 번호 1 을 기억해야 한다. 사전 성적 = {"민수": 90, "지아": 75} 은 이름(키)과 값을
+// 짝지어 담고, 성적["지아"] 처럼 키로 값을 찾는다. 새 짝은 성적["현우"] = 82 로 넣는다.
+// 장면 값: lines 는 코드 종이의 줄, hot 은 주황 줄, read 는 인터프리터로 가는 줄, get 은 리스트에서 오는 값,
+// dict 는 사전 표의 짝들(없으면 빈 표), put 은 인터프리터에서 사전으로 가는 값, look 은 사전에서 인터프리터로 오는 값,
+// key 는 '키' 이름표를 보이는 단계부터, show 는 출력 종이로 가는 값(showTone 회색은 출력 없음), term 은 출력 종이의 줄.
+const L = ["점수 = [90, 75]               ​", "print(점수[1])                 ​", "성적 = {\"민수\": 90, \"지아\": 75}​", "print(성적[\"지아\"])        ​", "성적[\"현우\"] = 82         ​"];
+const TWO = [['민수', '90'], ['지아', '75'], ['', '']];
+const THREE = [['민수', '90'], ['지아', '75'], ['현우', '82']];
+const EMPTY = [['', ''], ['', ''], ['', '']];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "번호 대신 이름으로 값을 찾으려면 어떻게 할까요?",
+  terms: [
+    {term: "사전", meaning: "키와 값을 짝지어 담아 두고, 키로 그 짝인 값을 찾는 묶음. 여기서는 이름과 점수를 짝지은 성적", step: 3},
+    {term: "키", meaning: "사전에서 값을 찾아낼 때 쓰는 값으로, 한 사전 안에서 서로 겹치지 않는다. 여기서는 점수를 찾을 때의 이름 \"지아\"", step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "점수 리스트", role: "문제",
+    title: "지아의 점수는 몇 번 칸일까요?",
+    body: "민수, 지아 차례로 점수 90, 75 를 리스트 점수에 넣었습니다. 칸에는 번호 0, 1 만 있고 이름은 없습니다. 지아의 점수를 찾으려면 지아가 1 번이었다는 것을 따로 기억해야 합니다.",
+    takeaway: "리스트 칸의 90, 75 와 칸 앞 번호 0, 1 을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: L.slice(0, 1)},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 '점수 = [90, 75]'가 있습니다. 인터프리터 왼쪽 위에 칸 둘의 판(이름표 '점수 · 리스트')이 있고 칸에 90, 75, 칸 앞에 0, 1 이 있습니다. 인터프리터 오른쪽 아래에는 머리가 '이름', '값'인 빈 표(이름표 '빈 표')가 서 있습니다. 오른쪽 위 출력 종이는 비었고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "번호로", role: "해 보기",
+    title: "번호 1 로 찾으면 75 가 나옵니다",
+    body: "print(점수[1]) 은 1 번 칸을 읽어 75 를 출력합니다. 하지만 코드만 봐서는 1 번이 누구의 점수인지 알 수 없습니다. 사람이 늘면 번호와 이름을 맞춰 기억하기가 더 어렵습니다.",
+    takeaway: "판에서 오는 초록 '1 번 → 75'와 출력 종이의 75 를 보세요.",
+    chips: [['읽은 줄', "print(점수[1])"], ['출력', "75"]],
+    scene: {lines: L.slice(0, 2), hot: [2], read: '번호 1', get: '1 번 → 75', show: '75', term: ['75']},
+    description: "코드 종이 둘째 줄 'print(점수[1])'이 주황이고, 주황 '번호 1'이 인터프리터로 갑니다. 판에서 인터프리터로 초록 '1 번 → 75'가, 출력 종이로 초록 '75'가 가서 출력 종이에 75 가 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "이름과 짝", role: "해 보기",
+    title: "이름과 점수를 짝지어 사전에 담습니다",
+    body: "성적 = {\"민수\": 90, \"지아\": 75} 는 중괄호 { } 안에 이름: 점수 짝을 적어 만듭니다. 이렇게 짝을 지어 담아 두고 이름 쪽으로 그 짝인 값을 찾는 묶음을 사전이라고 합니다. 표에는 이름 줄과 값 줄에 민수 90, 지아 75 가 짝으로 적히고, 셋째 칸은 비어 있습니다.",
+    takeaway: "인터프리터에서 사전 표로 가는 초록 '두 짝'과 표의 민수 90, 지아 75 를 보세요.",
+    chips: [['읽은 줄', "사전 만들기"], ['출력', "75"]],
+    scene: {lines: L.slice(0, 3), hot: [3], read: '사전 만들기', dict: TWO, put: '두 짝', term: ['75']},
+    description: "코드 종이 셋째 줄 '성적 = {\"민수\": 90, \"지아\": 75}'가 주황이고, 주황 '사전 만들기'가 인터프리터로 갑니다. 인터프리터에서 오른쪽 아래 표로 초록 '두 짝'이 가서 표의 이름표가 '성적 · 사전'으로 바뀌고, 이름 줄에 민수, 지아, 값 줄에 90, 75 가 적히며 셋째 칸은 비어 있습니다. 출력하지 않으므로 출력 종이로 가는 선은 회색으로 돌아가고, 출력 종이의 75 는 2단계 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "이름으로", role: "답",
+    title: "이름 \"지아\" 로 찾으면 번호 없이 75 가 나옵니다",
+    body: "print(성적[\"지아\"]) 는 대괄호 안에 번호 대신 이름을 씁니다. 사전에서 값을 찾을 때 쓰는 이 이름을 키라고 합니다. 키 \"지아\" 와 짝인 75 가 출력되어, 몇 번째인지 기억하지 않아도 됩니다.",
+    takeaway: "표 이름 줄 옆 청록 '키'와 표에서 인터프리터로 가는 초록 '지아 → 75'를 보세요.",
+    chips: [['읽은 줄', "print(성적[\"지아\"])"], ['출력', "75"]],
+    scene: {lines: L.slice(0, 4), hot: [4], read: '키 지아', dict: TWO, key: true, look: '지아 → 75', show: '75', term: ['75', '75']},
+    description: "코드 종이 넷째 줄 'print(성적[\"지아\"])'가 주황이고, 주황 '키 지아'가 인터프리터로 갑니다. 표의 이름 줄 옆에 청록 '키'가 붙고, 표에서 인터프리터로 초록 '지아 → 75'가, 출력 종이로 초록 '75'가 가서 출력 종이 둘째 줄에 75 가 하나 더 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "짝 넣기", role: "사례",
+    title: "새 이름과 점수는 키로 바로 넣습니다",
+    body: "반에 현우가 새로 오면 성적[\"현우\"] = 82 로 새 짝을 넣습니다. 표에 현우 82 가 더해지고, 나중에 성적[\"현우\"] 로 82 를 찾습니다. 키는 한 사전 안에서 겹치지 않아 이름 하나가 점수 하나를 가리킵니다.",
+    takeaway: "표에 더해진 현우 82 를 보세요.",
+    chips: [['읽은 줄', "성적[\"현우\"] = 82"], ['출력', "75"]],
+    scene: {lines: L, hot: [5], read: '현우 넣기', dict: THREE, key: true, put: '현우 82', term: ['75', '75']},
+    description: "코드 종이 다섯째 줄 '성적[\"현우\"] = 82'가 주황이고, 주황 '현우 넣기'가 인터프리터로 갑니다. 인터프리터에서 표로 초록 '현우 82'가 가서 표의 빈 셋째 칸에 현우, 82 가 적힙니다. 출력하지 않으므로 출력 종이로 가는 선은 회색으로 돌아가고, 출력 종이의 두 줄 75 는 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "사전은 키와 값을 짝지어 담고 키로 찾습니다",
+    body: "리스트는 번호로 값을 찾고, 사전은 키로 값을 찾습니다. { } 안에 키: 값 짝을 적어 만들고, 사전[키] 로 찾거나 새 짝을 넣습니다. 번호를 기억하지 않고 이름처럼 뜻 있는 키로 값을 다룰 수 있습니다.",
+    takeaway: "메모의 두 줄을 리스트 칸 번호, 표의 키, 출력 종이의 75 에 짝지어 보세요.",
+    chips: [['읽은 줄', "성적[\"현우\"] = 82"], ['출력', "75"]],
+    scene: {lines: L, hot: [5], read: '현우 넣기', dict: THREE, key: true, put: '현우 82', term: ['75', '75'], memo: {title: '리스트는 번호로, 사전은 키로 찾는다', lines: ['사전[키] 로 값을 찾고 새 짝을 넣는다']}},
+    description: "5단계 그림 그대로입니다. 메모는 '리스트는 번호로, 사전은 키로 찾는다 / 사전[키] 로 값을 찾고 새 짝을 넣는다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 7장의 자리(왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이, 리스트 칸 판은 인터프리터
+// 왼쪽 위)에 사전 표를 인터프리터 오른쪽 아래에 세운다. 번호로 찾는 리스트와 키로 찾는 사전을 한 장면에서 견준다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, row: Stage.objects['slots-row'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -18], interp: [0, 0], out: [-8, 18], list: [-17, 9], dict: [10, 9]};
+const CODE_W = 198;
+const DICT_W = 186;
+const SVIA = [[0, 17.5]];
+const JOG = [[-8, 0], [-8, 9]];
+const DVIA = [[10, 0]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3, 4].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] + HALF, 0), 14, 0), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1, 2].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  const cells = ['90', '75'];
+  ents.list = {type: 'row', x: SPOT.list[0], y: SPOT.list[1], cells, icon: 'list', labels: ['0', '1'], ...(s.mark ? {marked: s.mark} : {})};
+  const bw = 2.6 + 1 + 1.75, length = cells.length * 2.9 + 1 + 2.6;
+  ents.lname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.list[0] - bw / 2, SPOT.list[1] - length / 2 - 1.3, 0), -6, 30), text: '점수', sub: '리스트', align: 'right'};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  links.lline = s.get ? {from: 'list', to: 'interp', carry: {value: s.get, tone: 'green'}, phase: 0, via: [...JOG].reverse()}
+    : {from: 'list', to: 'interp', reference: true, via: [...JOG].reverse()};
+  // 사전 표는 1단계부터 빈 표로 서 있고(lists 의 빈 판처럼), 3단계에 짝이 들어오며 이름표 '성적 · 사전'이 붙는다.
+  ents.dict = {type: 'sheet', x: SPOT.dict[0], y: SPOT.dict[1], w: DICT_W, dx: DICT_W / 2, head: ['이름', '값'], rows: s.dict ?? EMPTY, icon: 'book', ...(s.dict ? {name: '성적', sub: '사전'} : {name: '빈 표'})};
+  {
+    // '키': 표 왼쪽 끝 이름 칸(첫 줄) 높이, 표 바로 왼쪽 밖(lists 의 '원소'처럼 그 칸을 가리키는 청록 이름표).
+    if (s.key) ents.kterm = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.dict[0], SPOT.dict[1], 2 * 31 + 10 - 17), -14, 0), text: '키', tone: 'teal', align: 'right'};
+    links.dline = s.put ? {from: 'interp', to: 'dict', via: DVIA, carry: {value: s.put, tone: 'green'}, phase: 1}
+      : s.look ? {from: 'dict', to: 'interp', via: DVIA, carry: {value: s.look, tone: 'green'}, phase: 0}
+      : {from: 'interp', to: 'dict', via: DVIA, reference: true};
+  }
+  links.show = s.show ? {from: 'interp', to: 'out', via: SVIA, carry: {value: s.show, tone: s.showTone ?? 'green'}, phase: s.put ? 2 : 1} : {from: 'out', to: 'interp', via: SVIA, reference: true};  // 회색 선의 방향은 그림에 보이지 않는다(머리 없음). 출력 끝을 인터프리터 쪽에 두어 check-changes 가 이 선이 회색으로 돌아가는 것을 같은 단계의 표 변화와 한 변화로 묶는다.
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
