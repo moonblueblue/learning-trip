@@ -452,6 +452,10 @@ const courseCatalog = {
             },
             {
               "id": "26",
+              "ref": "programming/choose-structure"
+            },
+            {
+              "id": "27",
               "ref": "programming/nested-data"
             }
           ]
@@ -1304,6 +1308,17 @@ const courseCatalog = {
           "page": "programming/queues.html"
         },
         {
+          "id": "choose-structure",
+          "title": "하려는 일에 맞는 자료 구조 고르기",
+          "titleEn": "Choosing a data structure that fits the job",
+          "question": "같은 일을 리스트로 할 때와 사전으로 할 때 무엇이 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/queues"
+          ],
+          "page": "programming/choose-structure.html"
+        },
+        {
           "id": "nested-data",
           "title": "묶음 안에 묶음을 넣는 중첩 데이터",
           "titleEn": "Nested data: collections inside a collection",
@@ -1484,6 +1499,7 @@ const courseCatalog = {
     "programming/dictionaries": "programming-basics",
     "programming/sets-tuples": "programming-basics",
     "programming/queues": "programming-basics",
+    "programming/choose-structure": "programming-basics",
     "programming/nested-data": "programming-basics"
   }
 };

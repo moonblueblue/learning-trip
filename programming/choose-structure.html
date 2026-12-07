@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 일을 리스트로 할 때와 사전으로 할 때 무엇이 빨라질까요?">
+<title>하려는 일에 맞는 자료 구조 고르기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=15a8e2645770996d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=658470aeb5e77ade"></script>
+<script defer blocking="render" src="./choose-structure.en.js?v=f42e06dbd5351c12"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 이름으로 찾는 묶음과 고르기</p>
+    <h1>하려는 일에 맞는 자료 구조 고르기</h1>
+    <p>같은 일을 리스트로 할 때와 사전으로 할 때 무엇이 빨라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 리스트 칸, 사전 표, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 이름을 리스트는 칸마다 견주어, 사전은 키로 바로 찾아 출력 종이에 찍는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 같은 세 이름을 리스트 명단과 사전 성적에 담고 서연을 찾는다. 리스트는 for 와 if 로 0 번 칸부터 견주어 세 번째에 찾고(찾는
+// 횟수 3), 사전은 키 "서연" 으로 바로 찾는다(1). 몇 번째인지로 찾을 때는 리스트가 번호로 바로 찾는다(1). 정리에서 두 묶음을
+// 둘러싼 구역에 '자료 구조'라는 이름을 붙인다.
+// 장면 값: lines 는 코드 종이의 줄, hot 은 주황 줄, read 는 인터프리터로 가는 것, mark 는 리스트에서 들여다본 칸,
+// ask 는 인터프리터가 리스트로 보내는 들여다보기, get 은 리스트에서 오는 값, lcount 는 리스트 선의 찾는 횟수, look 은 사전에서 오는 값, dcount 는 사전 선의 찾는 횟수,
+// show 는 출력 종이로 가는 값, term 은 출력 종이의 줄, zone 은 정리의 '자료 구조' 구역.
+const L = ["명단 = [\"민수\", \"지아\", \"서연\"]  ​", "성적 = {\"민수\": 90, \"지아\": 75,​", "            \"서연\": 68}        ​", "for x in 명단:                  ​", "└ if x == \"서연\": print(x)      ​", "print(성적[\"서연\"])         ​", "print(명단[1])                ​"];
+// 5단계부터는 마지막 줄 print(성적["서연"]) 을 print(명단[1]) 로 바꾼 프로그램이다.
+const L5 = [...L.slice(0, 5), L[6]];
+const THREE = [['민수', '90'], ['지아', '75'], ['서연', '68']];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "같은 일을 리스트로 할 때와 사전으로 할 때 무엇이 빨라질까요?",
+  terms: [
+    {term: "자료 구조", meaning: "값을 담고 찾는 방식. 리스트, 사전, 집합, 튜플, 큐처럼 저마다 빨리 되는 일이 다르다. 여기서는 리스트 명단과 사전 성적", step: 6}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "서연 찾기", role: "문제",
+    title: "같은 세 이름에서 서연을 찾아야 합니다",
+    body: "반 학생 민수, 지아, 서연의 이름을 리스트 명단에 차례로 담고, 이름과 점수 짝을 사전 성적에 담았습니다. 이번에 할 일은 서연을 찾는 것입니다. 리스트와 사전은 각각 몇 번 들여다보아야 서연을 찾을까요?",
+    takeaway: "리스트 칸의 민수, 지아, 서연과 사전 표의 같은 세 이름을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: L.slice(0, 3)},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 '명단 = [\"민수\", \"지아\", \"서연\"]'과 두 줄에 나눠 적은 '성적 = {\"민수\": 90, \"지아\": 75, \"서연\": 68}'이 있습니다. 인터프리터 왼쪽 위에 칸 셋의 판(이름표 '명단 · 리스트')이 있고 칸에 민수, 지아, 서연, 칸 옆에 0, 1, 2 가 있습니다. 인터프리터 오른쪽 위에 머리가 '키', '값'인 표(이름표 '성적 · 사전')가 서 있고 민수 90, 지아 75, 서연 68 이 적혀 있습니다. 오른쪽 아래 출력 종이는 비었고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "첫 칸 견주기", role: "해 보기",
+    title: "리스트는 0 번 칸 민수부터 서연과 견줍니다",
+    body: "for x in 명단: 은 0 번 칸부터 하나씩 꺼내고, if x == \"서연\" 은 꺼낸 이름이 서연인지 견줍니다. 첫 칸 민수는 서연이 아니어서 다음 칸으로 갑니다. 칸 하나를 들여다보았으니 찾는 횟수는 1 입니다.",
+    takeaway: "초록이 된 0 번 칸과 판 옆 '찾는 횟수 1'을 보세요.",
+    chips: [['읽은 줄', "for x in 명단:"], ['출력', "없음"]],
+    scene: {lines: L.slice(0, 5), hot: [4, 5], read: '서연과 견주기', mark: [0], ask: '0 번 칸 보기', lcount: '찾는 횟수 1'},
+    description: "코드 종이 넷째·다섯째 줄 'for x in 명단:', '└ if x == \"서연\": print(x)'이 주황이고, 주황 '서연과 견주기'가 인터프리터로 갑니다. 이어서 인터프리터에서 리스트 판으로 '0 번 칸 보기'가 가고 0 번 칸이 초록이 되며, 판 왼쪽 위에 '찾는 횟수 1'이 붙습니다. 출력 종이는 그대로 비어 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "세 번째에", role: "해 보기",
+    title: "세 번째 칸에서 서연을 찾아 찾는 횟수는 3 입니다",
+    body: "다음 칸 지아도 서연이 아니고, 세 번째 칸에서야 서연과 같아 print(x) 가 서연을 출력합니다. 리스트는 앞에서부터 하나씩 견주므로, 찾는 이름이 뒤에 있을수록 들여다보는 칸이 늘어납니다.",
+    takeaway: "초록이 된 칸 셋과 판 옆 '찾는 횟수 3'을 보세요.",
+    chips: [['읽은 줄', "for x in 명단:"], ['출력', "서연"]],
+    scene: {lines: L.slice(0, 5), hot: [4, 5], read: '서연과 견주기', mark: [0, 1, 2], get: '지아, 서연', lcount: '찾는 횟수 3', show: '서연', term: ['서연']},
+    description: "코드 종이 넷째·다섯째 줄이 그대로 주황입니다. 리스트 판에서 인터프리터로 초록 '지아, 서연'이 가고 1, 2 번 칸도 초록이 되어 초록 칸이 셋이 되며, 판 옆 글이 '찾는 횟수 3'이 됩니다. 인터프리터에서 출력 종이로 초록 '서연'이 가서 출력 종이 첫 줄에 서연이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "키로 바로", role: "답",
+    title: "사전은 키 \"서연\" 으로 바로 찾아 찾는 횟수가 1 입니다",
+    body: "print(성적[\"서연\"]) 은 8.1 처럼 키 \"서연\" 으로 그 짝인 값을 바로 찾습니다. 앞의 민수, 지아를 견주지 않으므로 찾는 횟수는 1 이고, 68 이 출력됩니다. 이름으로 찾는 일이면 리스트보다 사전이 빠릅니다.",
+    takeaway: "리스트 판 옆 '찾는 횟수 3'과 사전 표 옆 '찾는 횟수 1'을 견주어 보세요.",
+    chips: [['읽은 줄', "print(성적[\"서연\"])"], ['출력', "서연, 68"]],
+    scene: {lines: L.slice(0, 6), hot: [6], read: '키 서연', mark: [0, 1, 2], lcount: '찾는 횟수 3', look: '서연 → 68', dcount: '찾는 횟수 1', show: '68', term: ['서연', '68']},
+    description: "코드 종이 여섯째 줄 'print(성적[\"서연\"])'이 주황이고, 주황 '키 서연'이 인터프리터로 갑니다. 표에서 인터프리터로 초록 '서연 → 68'이 가고 표의 서연 열이 초록이 되며, 표 오른쪽 끝 위에 '찾는 횟수 1'이 붙습니다. 인터프리터에서 출력 종이로 초록 '68'이 가서 둘째 줄에 68 이 찍힙니다. 리스트 선은 회색으로 돌아가지만 초록 칸 셋과 '찾는 횟수 3'은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "자리로", role: "사례",
+    title: "몇 번째인지로 찾을 때는 리스트가 한 번에 찾습니다",
+    body: "두 번째로 이름을 올린 학생을 찾는 일이면 마지막 줄을 print(명단[1]) 로 바꿉니다. 리스트가 번호 1 로 그 칸을 바로 읽어 찾는 횟수가 1 입니다. 사전 성적에는 칸 번호가 없어 성적[1] 로는 찾을 수 없습니다. 무엇으로 찾느냐에 따라 빠른 묶음이 다릅니다.",
+    takeaway: "리스트에서 초록인 1 번 칸 하나와 판 옆 '찾는 횟수 1'을 보세요.",
+    chips: [['읽은 줄', "print(명단[1])"], ['출력', "서연, 지아"]],
+    scene: {lines: L5, hot: [6], read: '번호 1', mark: [1], get: '1 번 → 지아', lcount: '찾는 횟수 1', dcount: '찾는 횟수 1', show: '지아', term: ['서연', '지아']},
+    description: "코드 종이 마지막 줄이 'print(명단[1])'로 바뀌어 주황이고, 주황 '번호 1'이 인터프리터로 갑니다. 리스트 판에서 인터프리터로 초록 '1 번 → 지아'가 가고 초록 칸은 1 번 칸 하나가 되며, 판 옆 글이 '찾는 횟수 1'이 됩니다. 인터프리터에서 출력 종이로 초록 '지아'가 가서 출력 종이 둘째 줄이 지아가 됩니다. 사전 선은 회색으로 돌아가고 표의 초록 서연 열과 표 옆 '찾는 횟수 1'은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "하려는 일에 맞는 자료 구조를 고르면 찾는 횟수가 줄어듭니다",
+    body: "리스트와 사전처럼 값을 담고 찾는 방식을 자료 구조라고 합니다. 이름으로 찾는 일은 사전이, 몇 번째인지로 찾는 일은 리스트가 한 번에 찾습니다. 같은 값을 담아도 하려는 일에 따라 어느 자료 구조를 고르느냐로 찾는 횟수가 달라집니다.",
+    takeaway: "두 묶음을 둘러싼 구역 '자료 구조'와 메모의 두 줄을 판 옆과 표 옆의 찾는 횟수에 짝지어 보세요.",
+    chips: [['읽은 줄', "print(명단[1])"], ['출력', "서연, 지아"]],
+    scene: {lines: L5, hot: [6], read: '번호 1', mark: [1], get: '1 번 → 지아', lcount: '찾는 횟수 1', dcount: '찾는 횟수 1', show: '지아', term: ['서연', '지아'], zone: true, memo: {title: '이름으로 찾으면 사전이 한 번', lines: ['몇 번째인지로 찾으면 리스트가 한 번']}},
+    description: "5단계 그림에 리스트 판과 사전 표를 함께 둘러싼 점선 구역(이름표 '자료 구조')이 더해집니다. 메모는 '이름으로 찾으면 사전이 한 번 / 몇 번째인지로 찾으면 리스트가 한 번'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 8.1 의 자리(왼쪽 아래 코드 종이 → 가운데 인터프리터 → 출력 종이, 리스트 칸 판은 인터프리터 왼쪽 위,
+// 사전 표는 오른쪽 아래)에 같은 세 이름을 담고 서연을 찾는다. 들여다본 칸은 초록(marked), 찾는 횟수는 두 선 위 글이다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, row: Stage.objects['slots-row'], name: label, zone: Stage.objects.zone};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [-0.5, -21.5], interp: [0, 0], out: [22, 1], list: [-18, 15.5], dict: [0.6, 16]};
+const CODE_W = 200;
+const CODE_DX = 40;  // 코드 종이를 선이 닿는 자리보다 오른쪽(바닥 x 축)으로 밀어 그림 폭을 줄인다(글자 11.5px)
+const DICT_W = 150;
+const ZONE = {x: -8, y: 14.2, w: 29.2, d: 13.6};
+const SVIA = [];
+const JOG = [[-12.5, 0], [-12.5, 15.5]];
+const DVIA = [];
+const DCX = 35, DCY = -80;  // 찾는 횟수 글: 사전 표 오른쪽 끝 위(화면 단위). 아래는 구역 테두리, 왼쪽 아래는 사전 선
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';  // hot 은 1 부터 세는 줄 번호(0 번 줄은 탭 아래 빈 줄)
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: CODE_DX, rows: ['', ...[0, 1, 2, 3, 4, 5].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] + HALF, 0), 14, 0), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 84, dx: 0, rows: ['', ...[0, 1].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  // 정리: 리스트 판과 사전 표를 함께 두른 구역 '자료 구조'(가이드 5.2: 여러 물체를 묶어 부르는 이름은 구역의 이름).
+  if (s.zone) ents.ds = {type: 'zone', ...ZONE, icon: 'boxes', name: '자료 구조'};
+  ents.list = {type: 'row', x: SPOT.list[0], y: SPOT.list[1], cells: ['민수', '지아', '서연'], wide: true, icon: 'list', labels: ['0', '1', '2'], marked: s.mark ?? [], name: '명단', sub: '리스트'};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  // 리스트 선: 칸을 들여다보러 갈 때(ask)는 인터프리터 → 리스트, 꺼낸 값이 올 때(get)는 리스트 → 인터프리터.
+  links.lline = s.ask ? {from: 'interp', to: 'list', carry: {value: s.ask}, phase: 1, via: JOG}
+    : s.get ? {from: 'list', to: 'interp', carry: {value: s.get, tone: 'green'}, phase: 0, via: [...JOG].reverse()}
+    : {from: 'list', to: 'interp', reference: true, via: [...JOG].reverse()};
+  // 찾는 횟수: 판 왼쪽 뒤 모서리 가운데 옆의 글. 들여다본 칸이 초록이 되는 것과 한 변화로 묶인다(그 판의 말).
+  if (s.lcount) ents.lcount = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.list[0] - 3.1, SPOT.list[1] + 1, 0), -14, -42), text: s.lcount, align: 'right'};
+  ents.dict = {type: 'sheet', x: SPOT.dict[0], y: SPOT.dict[1], w: DICT_W, dx: 0, head: ['키', '값'], rows: THREE, marked: s.dcount ? [2] : [], icon: 'book', nameSide: 'left', name: '성적', sub: '사전'};
+  if (s.dcount) ents.dcount = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.dict[0], SPOT.dict[1], 0), DCX, DCY), text: s.dcount, align: 'left'};
+  links.dline = s.look ? {from: 'dict', to: 'interp', via: DVIA, carry: {value: s.look, tone: 'green'}, phase: 0}
+    : {from: 'dict', to: 'interp', via: DVIA, reference: true};
+  links.show = s.show ? {from: 'interp', to: 'out', via: SVIA, carry: {value: s.show, tone: 'green'}, phase: 1} : {from: 'out', to: 'interp', via: [...SVIA].reverse(), reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
