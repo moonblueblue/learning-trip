@@ -433,6 +433,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "programming/traversal"
+            },
+            {
+              "id": "22",
+              "ref": "programming/strings"
             }
           ]
         }
@@ -1238,6 +1242,17 @@ const courseCatalog = {
             "programming/lists"
           ],
           "page": "programming/traversal.html"
+        },
+        {
+          "id": "strings",
+          "title": "문자열을 자리 번호로 자르고 잇고 찾기",
+          "titleEn": "Strings: cutting, joining and finding by position",
+          "question": "문장에서 한 낱말만 잘라 내려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/traversal"
+          ],
+          "page": "programming/strings.html"
         }
       ]
     },
@@ -1404,6 +1419,7 @@ const courseCatalog = {
     "programming/stack": "programming-basics",
     "programming/higher-order": "programming-basics",
     "programming/lists": "programming-basics",
-    "programming/traversal": "programming-basics"
+    "programming/traversal": "programming-basics",
+    "programming/strings": "programming-basics"
   }
 };
