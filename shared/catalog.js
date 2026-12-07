@@ -441,6 +441,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "programming/dictionaries"
+            },
+            {
+              "id": "24",
+              "ref": "programming/sets-tuples"
             }
           ]
         }
@@ -1268,6 +1272,17 @@ const courseCatalog = {
             "programming/lists"
           ],
           "page": "programming/dictionaries.html"
+        },
+        {
+          "id": "sets-tuples",
+          "title": "같은 값을 한 번만 담는 집합과 바꿀 수 없는 튜플",
+          "titleEn": "Sets and tuples: one of each value, and values that cannot change",
+          "question": "같은 값이 두 번 들어가면 안 되는 묶음과 바뀌면 안 되는 묶음은 어떻게 담을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/dictionaries"
+          ],
+          "page": "programming/sets-tuples.html"
         }
       ]
     },
@@ -1436,6 +1451,7 @@ const courseCatalog = {
     "programming/lists": "programming-basics",
     "programming/traversal": "programming-basics",
     "programming/strings": "programming-basics",
-    "programming/dictionaries": "programming-basics"
+    "programming/dictionaries": "programming-basics",
+    "programming/sets-tuples": "programming-basics"
   }
 };
