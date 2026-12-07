@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다른 프로그램이 가진 데이터를 가져다 쓰려면 어떻게 할까요?">
+<title>정해 둔 창구로 데이터를 받아 쓰는 API</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=15a8e2645770996d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4301049e1487502f"></script>
+<script defer blocking="render" src="./api.en.js?v=65de8d35856d25d6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 라이브러리와 외부 데이터</p>
+    <h1>정해 둔 창구로 데이터를 받아 쓰는 API</h1>
+    <p>다른 프로그램이 가진 데이터를 가져다 쓰려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드, 내 컴퓨터, 날씨 API, 날씨 서버, 출력</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">내 컴퓨터의 프로그램이 날씨 API 로 날씨 서버에 요청하고, 응답으로 받은 기온을 출력 종이에 찍는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 서울의 지금 기온은 날씨 서버(다른 프로그램)가 가지고 있다. 서버는 정해 둔 창구, 날씨 API 를 열어 두었다: 도시를 주면
+// 그 도시의 날씨를 준다. 내 프로그램은 requests.get 으로 그 창구에 요청하고, 응답 {"기온": 3, "날씨": "맑음"} 에서 키로
+// 값을 꺼내 찍는다.
+// 장면 값: lines 는 코드 종이의 줄, hot 은 주황 줄(1 부터), read 는 코드에서 내 컴퓨터로 가는 것, api 는 API 카드가
+// 놓였는지, wait 는 점선 '?' 가 가는 곳, ask 는 내 컴퓨터 → API 로 가는 요청,
+// back 은 API → 내 컴퓨터로 오는 응답(answered 면 지난 응답이 회색 선으로 남음), show 는 출력 종이로 가는 값,
+// term 은 출력 종이의 줄.
+const GET = '응답 = requests.get(주소)';
+const PT = 'print(응답.json()["기온"])';
+const PW = 'print(응답.json()["날씨"])';
+// 코드 종이의 줄: 그려진 너비가 같도록 끝을 채운 줄(왼쪽 맞춤으로 보이게)
+const C = {i: "import requests            ​", u: "주소 = \"날씨.kr/서울\"      ​", g: "응답 = requests.get(주소)​", t: "print(응답.json()[\"기온\"]) ​", w: "print(응답.json()[\"날씨\"]) ​"};
+const REPLY = '{"기온": 3, "날씨": "맑음"}';
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "다른 프로그램이 가진 데이터를 가져다 쓰려면 어떻게 할까요?",
+  terms: [
+    {term: "응용 프로그래밍 인터페이스", meaning: "라이브러리나 다른 프로그램의 기능을 내 프로그램에서 어떻게 불러 쓰는지 정해 둔 약속. 줄여서 API. 여기서는 날씨 서버 앞의 카드 '도시 → 날씨'", step: 2}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "기온이 없다", role: "문제",
+    title: "서울의 지금 기온은 날씨 서버가 가지고 있습니다",
+    body: "내 프로그램에서 서울의 지금 기온을 찍고 싶습니다. 기온은 계속 바뀌어 코드에 적어 둘 수 없고, 날씨를 모으는 다른 프로그램인 날씨 서버가 가지고 있습니다. 내 컴퓨터는 클라이언트로서 서버에 물어야 하는데, 무엇을 어떻게 물어야 하는지 아직 모릅니다.",
+    takeaway: "내 컴퓨터에서 날씨 서버로 가는 점선과 그 위의 '?' 를 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: [], wait: 'server'},
+    description: "왼쪽 아래 빈 코드 종이가 회색 선으로 가운데 '내 컴퓨터 · 클라이언트' 에 이어지고, 내 컴퓨터는 오른쪽 아래 빈 출력 종이와 회색 선으로 이어집니다. 내 컴퓨터에서 오른쪽 '날씨 서버' 로 점선이 꺾여 가고, 그 위에 '?' 가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "창구 보기", role: "해 보기",
+    title: "날씨 서버는 정해 둔 창구, API 를 열어 둡니다",
+    body: "날씨 서버는 다른 프로그램이 쓰도록 창구를 열어 두었습니다. 날씨.kr/도시이름 으로 요청하면 그 도시의 날씨를 돌려준다는 약속입니다. 이렇게 다른 프로그램의 기능을 어떻게 불러 쓰는지 정해 둔 약속을 응용 프로그래밍 인터페이스, 줄여서 API 라고 합니다. 9.1 의 문서처럼, 약속에 적힌 대로 부르면 됩니다.",
+    takeaway: "날씨 서버 앞에 놓인 카드 '도시 → 날씨' 와 이름표 '날씨 API', 내 컴퓨터의 점선이 이제 그 카드로 가는 것을 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: [], api: true, wait: 'api'},
+    description: "날씨 서버 앞에 탭 'API' 가 달린 카드 '도시 → 날씨' 가 놓이고(카드 위 머리 칸은 '요청: ?'), 회색 선으로 서버와 이어집니다. 카드 옆 이름표는 '날씨 API · 응용 프로그래밍 인터페이스' 입니다. 내 컴퓨터에서 가는 점선 '?' 가 이제 서버가 아니라 이 카드로 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "요청하기", role: "해 보기",
+    title: "약속대로 날씨.kr/서울 을 API 에 요청합니다",
+    body: "requests 는 요청을 보내 주는 라이브러리입니다. API 의 약속대로 주소를 날씨.kr/서울 로 적고 requests.get(주소) 를 하면, 내 컴퓨터가 날씨 API 로 서울의 날씨를 묻는 요청을 보냅니다. 요청은 API 카드에 닿습니다.",
+    takeaway: "내 컴퓨터에서 API 카드로 가는 주황 '서울' 과 카드에 남은 '요청: 서울' 을 보세요.",
+    chips: [['읽은 줄', GET], ['출력', "없음"]],
+    scene: {lines: [C.i, C.u, C.g], hot: [2, 3], read: 'get', api: true, ask: '서울', asked: '서울'},
+    description: "코드 종이에 'import requests', '주소 = \"날씨.kr/서울\"', '응답 = requests.get(주소)' 세 줄이 있고 둘째·셋째 줄이 주황입니다. 주황 'get' 이 코드 종이에서 내 컴퓨터로 가고, 내 컴퓨터에서 API 카드로 주황 '서울' 이 가서 카드 머리 칸이 '요청: 서울' 로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "응답 받기", role: "답",
+    title: "응답으로 온 서울의 날씨에서 기온 3 을 꺼내 찍습니다",
+    body: "날씨 서버가 API 를 거쳐 서울의 날씨 {\"기온\": 3, \"날씨\": \"맑음\"} 을 돌려줍니다. 이것이 응답이고, 받은 응답은 내 컴퓨터에 남습니다. 프로그램은 응답.json() 으로 응답을 사전으로 바꾸고, 키 \"기온\" 의 값 3 을 꺼내 출력 종이에 찍습니다. 다른 프로그램이 가진 데이터를 가져다 썼습니다.",
+    takeaway: "날씨 서버에서 API 를 거쳐 내 컴퓨터로 오는 초록 응답, 컴퓨터 위에 남은 응답, 출력 종이의 3 을 보세요.",
+    chips: [['읽은 줄', PT], ['출력', "3"]],
+    scene: {lines: [C.i, C.u, C.g, C.t], hot: [4], read: 'print', api: true, asked: '서울', back: REPLY, got: REPLY, show: '3', term: ['3']},
+    description: "코드 종이에 넷째 줄 'print(응답.json()[\"기온\"])' 이 더해져 주황입니다. 날씨 서버에서 API 카드로, API 카드에서 내 컴퓨터로 초록 '{\"기온\": 3, \"날씨\": \"맑음\"}' 이 와서 컴퓨터 위 초록 알약으로 남고, 내 컴퓨터에서 출력 종이로 초록 '3' 이 가서 출력 종이에 3 이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다른 값 꺼내기", role: "사례",
+    title: "같은 응답에서 키 \"날씨\" 로 맑음을 꺼냅니다",
+    body: "응답에는 기온 말고 날씨도 들어 있습니다. 마지막 줄의 키를 \"날씨\" 로 바꾸면 같은 응답에서 맑음을 꺼내 찍습니다. API 가 무엇을 돌려주는지 알면, 필요한 값을 골라 씁니다.",
+    takeaway: "내 컴퓨터 위에 남은 같은 응답과, 거기서 출력 종이로 가는 초록 '맑음' 을 보세요.",
+    chips: [['읽은 줄', PW], ['출력', "맑음"]],
+    scene: {lines: [C.i, C.u, C.g, C.w], hot: [4], read: 'print', api: true, asked: '서울', answered: true, got: REPLY, show: '맑음', term: ['맑음']},
+    description: "코드 종이 마지막 줄이 'print(응답.json()[\"날씨\"])' 로 바뀌어 주황입니다. 응답이 왔던 선은 회색이 되고, 내 컴퓨터 위의 초록 응답은 그대로 남고, 내 컴퓨터에서 출력 종이로 초록 '맑음' 이 가서 출력 종이가 맑음이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "다른 프로그램의 데이터는 그 프로그램의 API 로 요청해 받습니다",
+    body: "데이터를 가진 다른 프로그램은 API 라는 정해 둔 창구를 엽니다. 내 프로그램은 그 약속대로 요청을 보내고, 돌아온 응답에서 필요한 값을 꺼내 씁니다.",
+    takeaway: "메모의 두 줄을 API 카드의 '요청: 서울' 과 응답이 왔던 선, 출력 종이의 맑음에 짝지어 보세요.",
+    chips: [['읽은 줄', PW], ['출력', "맑음"]],
+    scene: {lines: [C.i, C.u, C.g, C.w], hot: [4], read: 'print', api: true, asked: '서울', answered: true, got: REPLY, show: '맑음', term: ['맑음'], memo: {title: 'API 에 약속대로 요청하고', lines: ['응답에서 값을 꺼내 쓴다']}},
+    description: "5단계 그림에 메모 'API 에 약속대로 요청하고 / 응답에서 값을 꺼내 쓴다' 가 더해집니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 둘 사이의 주고받기 · 물체 장면: computing-basics/client-server 의 자리(내 컴퓨터와 서버가 바닥 y 축 한 줄). 내 컴퓨터
+// 왼쪽에 코드 종이, 오른쪽에 출력 종이(바닥 x 축). 서버 앞(-y 쪽)에 API 카드를 두고, 요청과 응답은 내 컴퓨터와 카드 사이를
+// 오간다.
+const {sheet, card, computer, device, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, card, computer, device, name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [-0.5, -30], client: [0, -11], out: [14, -11], api: [0, 3], server: [17, 3]};
+const CODE_W = 190;
+const API_W = 140;
+const API = {type: 'card', icon: 'plug', tab: 'API', value: '도시 → 날씨', w: API_W};
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';  // hot 은 1 부터 세는 줄 번호(0 번 줄은 탭 아래 빈 줄)
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 75, rows: ['', ...[0, 1, 2, 3].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.client = {type: 'computer', x: SPOT.client[0], y: SPOT.client[1], role: '클라이언트', ...(s.got ? {tag: s.got, tagTone: 'green'} : {})};
+  ents.cname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.client[0] - HALF, SPOT.client[1] - HALF, 0), -14, -44), text: '내 컴퓨터', align: 'right'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 84, dx: 0, rows: ['', (s.term ?? [])[0] ?? ''], icon: 'terminal', tab: '출력'};
+  ents.server = {type: 'device', icon: 'server', x: SPOT.server[0], y: SPOT.server[1], role: '날씨 서버'};
+  links.read = s.read ? {from: 'code', to: 'client', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'client', reference: true};
+  links.show = s.show ? {from: 'client', to: 'out', carry: {value: s.show, tone: 'green'}, phase: s.back ? 2 : 1} : {from: 'client', to: 'out', reference: true};
+  if (s.api) {
+    ents.api = {...API, x: SPOT.api[0], y: SPOT.api[1], head: s.asked ? '요청: 서울' : '요청: ?'};
+    ents.aname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.api[0], SPOT.api[1], 0), 18, -114), text: '날씨 API', sub: '응용 프로그래밍 인터페이스', align: 'left'};
+    // 응답: 데이터를 가진 서버 → API → 내 컴퓨터(초록). 받은 응답은 내 컴퓨터 위 초록 알약으로 남는다.
+    links.serve = s.back ? {from: 'server', to: 'api', carry: {value: s.back, tone: 'green'}, phase: 0} : {from: 'server', to: 'api', reference: true};
+  }
+  if (s.wait) links.ask = {from: 'client', to: s.wait, waiting: true, label: '?', ...(s.wait === 'server' ? {via: [[0, SPOT.server[1]]]} : {})};
+  // 요청: 내 컴퓨터 → API(주황). 응답: 가는 선을 지우고 같은 자리의 선을 거꾸로 그린다(가이드 5.4).
+  if (s.ask) links.ask = {from: 'client', to: 'api', carry: {value: s.ask, tone: 'amber'}, phase: 1};
+  if (s.back) links.back = {from: 'api', to: 'client', carry: {value: s.back, tone: 'green'}, phase: 1};
+  if (s.answered) links.back = {from: 'api', to: 'client', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

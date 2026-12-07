@@ -474,6 +474,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "programming/file-io"
+            },
+            {
+              "id": "30",
+              "ref": "programming/api"
             }
           ]
         }
@@ -1367,6 +1371,17 @@ const courseCatalog = {
             "programming/libraries"
           ],
           "page": "programming/file-io.html"
+        },
+        {
+          "id": "api",
+          "title": "정해 둔 창구로 데이터를 받아 쓰는 API",
+          "titleEn": "APIs: getting data through an agreed window",
+          "question": "다른 프로그램이 가진 데이터를 가져다 쓰려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/libraries"
+          ],
+          "page": "programming/api.html"
         }
       ]
     },
@@ -1541,6 +1556,7 @@ const courseCatalog = {
     "programming/choose-structure": "programming-basics",
     "programming/nested-data": "programming-basics",
     "programming/libraries": "programming-basics",
-    "programming/file-io": "programming-basics"
+    "programming/file-io": "programming-basics",
+    "programming/api": "programming-basics"
   }
 };
