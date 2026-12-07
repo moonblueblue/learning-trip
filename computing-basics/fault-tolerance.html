@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
 <script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
-<script src="../shared/stage/stage-objects.js?v=542a5c4fd1458e71"></script>
+<script src="../shared/stage/stage-objects.js?v=19d6f2f8b3bcc40c"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
@@ -18,8 +18,8 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=88d280e457090822"></script>
-<script defer blocking="render" src="./fault-tolerance.en.js?v=596ff8060ec1923d"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=68b43daf41ae29c1"></script>
+<script defer blocking="render" src="./fault-tolerance.en.js?v=d3768af8c2f82d64"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
 <script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
 </head>
@@ -96,7 +96,7 @@ const lesson = {
     takeaway: "주황 '203.0.113.7' 이 ① 라우터 1 에 닿고, 라우터 1 에서 반대편 컴퓨터까지 회색 점선이 라우터 2 쪽과 라우터 3 쪽 두 갈래인 것을 보세요.",
     chips: [['끊긴 길', "0개"], ['반대편 컴퓨터', "?"]],
     scene: {stage: 0},
-    description: "아래 내 컴퓨터에서 주황 '203.0.113.7' 이 ① 라우터 1 로 갑니다. 라우터 1 에서 왼쪽 위 라우터 2 와 오른쪽 위 라우터 3 으로 갈라지고, 두 길이 맨 위 반대편 컴퓨터(위 알약 '203.0.113.7')에서 만납니다. 라우터 1 에서 갈라지는 선은 모두 회색 점선입니다."
+    description: "왼쪽 위 내 컴퓨터에서 주황 '203.0.113.7' 이 ① 라우터 1 로 갑니다. 라우터 1 에서 오른쪽 아래 라우터 2 와 왼쪽 아래 라우터 3 으로 갈라지고, 두 길이 맨 앞(아래) 반대편 컴퓨터(위 알약 '203.0.113.7')에서 만납니다. 라우터 1 에서 갈라지는 선은 모두 회색 점선입니다."
   },
   {
     figure: {custom: true},
@@ -126,7 +126,7 @@ const lesson = {
     takeaway: "주황 '203.0.113.7' 이 ③ 라우터 3 에서 반대편 컴퓨터로 가고, 반대편 위 알약 '203.0.113.7' 이 초록으로 바뀌는 것(받음)을 보세요.",
     chips: [['끊긴 길', "1개"], ['반대편 컴퓨터', "받음"]],
     scene: {stage: 3},
-    description: "주황 '203.0.113.7' 이 ① 라우터 1, ② 라우터 3, ③ 반대편 컴퓨터로 갑니다. 반대편 위 알약 '203.0.113.7' 이 초록이 됩니다. 라우터 2 → 반대편은 끊긴 채입니다."
+    description: "주황 '203.0.113.7' 이 ① 라우터 1, ② 라우터 3, ③ 반대편 컴퓨터로 갑니다. 반대편 컴퓨터 상자와 위 알약 '203.0.113.7' 이 초록이 됩니다. 라우터 2 → 반대편은 끊긴 채입니다."
   },
   {
     figure: {custom: true},
@@ -168,25 +168,35 @@ const lesson = {
 // 물체 아님이라, 두 길이 이루는 네모를 두른 공용 구역(짝 표 '네트워크', 아이콘 network)의 이름이다.
 const types = {computer: Stage.objects.computer, router: Stage.objects.router, label: Stage.objects.label, zone: Stage.objects.zone};
 const NAMES = ['라우터 1', '라우터 2', '라우터 3'];
-const K = 13;
-const AT = {me: [0, -0.3 * K], r1: [0, K], r2: [-1.3 * K, K], r3: [0, 2.3 * K], far: [-1.3 * K, 2.3 * K]};
-const NAME = [58, -4], NAME_ALIGN = 'left';
+// x 쪽 선(라우터 1 → 2, 라우터 3 → 반대편)은 물체 폭의 0.73 배 이상, y 쪽 선은 글 '다른 길' 이 들어갈 만큼 길다.
+const KX = 15.2, KY = 17.4;
+// 네모를 앞으로 눕혀 반대편 컴퓨터가 가장 앞(아래) 꼭짓점에 선다: 반대편 위의 알약이 구역 안쪽으로 서고 구역의 뒤 꼭짓점은
+// 라우터 1 뒤라, 구역 테두리가 어느 물체·이름표 뒤로도 지나지 않는다(최종 검수 2회 F 5~7: 위 꼭짓점이 반대편 컴퓨터와 그
+// 이름표 밑으로 들어갔다).
+const AT = {me: [-0.95 * KX, 0], r1: [0, 0], r2: [KX, 0], r3: [0, -KY], far: [KX, -KY]};
+// 라우터 2·3 이름표는 안테나 위 가운데에 선다: 옆 꼭짓점 쪽은 구역이 좁아 옆에 두면 테두리에 걸린다.
+const NAME = {r1: [[58, -4], 'left'], r2: [[0, -95], 'center'], r3: [[0, -95], 'center']};
+// 구역은 앞쪽(+x, −y)으로 ZONE_PAD, 뒤쪽(−x, +y)으로는 안테나와 그 위 이름표가 서는 만큼 ZONE_BACK 떨어진다.
+const ZONE_PAD = 3, ZONE_BACK = 9.4;
 const at = key => ({x: AT[key][0], y: AT[key][1]});
 function sceneOf(step) {
   const s = step.scene, n = s.stage;
   const ents = {
     me: {type: 'computer', ...at('me'), role: '내 컴퓨터'},
-    far: {type: 'computer', ...at('far'), role: '반대편 컴퓨터', tag: '203.0.113.7', ...(n >= 3 ? {tagTone: 'green'} : {})},
+    far: {type: 'computer', ...at('far'), role: '반대편 컴퓨터', tag: '203.0.113.7', ...(n >= 3 ? {tagTone: 'green', done: true} : {})},
   };
   // 라우터 이름은 공용 라우터의 이름 알약(왼쪽 위, −x 선과 겹침) 대신 오른쪽 가로 옆 공용 이름표다(8.4 와 같다).
   ['r1', 'r2', 'r3'].forEach((key, i) => {
     ents[key] = {type: 'router', ...at(key), name: false};
-    const [X, Y] = Stage.P(AT[key][0], AT[key][1]);
-    ents[key + 'n'] = {type: 'label', at: [X + NAME[0], Y + NAME[1]], text: NAMES[i], align: NAME_ALIGN};
+    const [X, Y] = Stage.P(AT[key][0], AT[key][1]), [[dx, dy], align] = NAME[key];
+    ents[key + 'n'] = {type: 'label', at: [X + dx, Y + dy], text: NAMES[i], align};
   });
   // 결함 허용성은 두 길 전체(라우터 1 에서 갈라져 반대편에서 다시 만나는 네모)의 성질이라, 그 네모를 두른 구역의 이름이다
   // (최종 검수 D: 컴퓨터나 라우터 하나 옆 이름표는 그 물체의 성질로 읽혔다).
-  if (n >= 4) ents.term = {type: 'zone', x: (AT.far[0] - 5 + AT.r1[0] + 7) / 2, y: (AT.r1[1] - 5 + AT.far[1] + 7) / 2, w: AT.r1[0] - AT.far[0] + 12, d: AT.far[1] - AT.r1[1] + 12, icon: 'network', name: '결함 허용성'};  // 오른쪽(+x)과 위(+y)로 더 넓혀 라우터 이름표가 안에 들게
+  if (n >= 4) {
+    const x0 = AT.r1[0] - ZONE_BACK, x1 = AT.far[0] + ZONE_PAD, y0 = AT.far[1] - ZONE_PAD, y1 = AT.r1[1] + ZONE_BACK;
+    ents.term = {type: 'zone', x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0, icon: 'network', name: '결함 허용성'};
+  }
   // 1단계부터 패킷이 라우터 1 에 닿아 있다(①). 2단계에 라우터 2 → 반대편이 끊긴다. 3단계에 패킷이 라우터 1 에서 라우터 3 쪽(선 글 '다른 길')으로, 4단계에 반대편으로 간다(① ② ③).
   const ADDR = {value: '203.0.113.7', tone: 'amber'};
   const go = (from, to, phase, extra = {}) => ({from, to, carry: ADDR, phase, ...extra});
