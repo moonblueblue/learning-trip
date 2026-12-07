@@ -429,6 +429,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "programming/lists"
+            },
+            {
+              "id": "21",
+              "ref": "programming/traversal"
             }
           ]
         }
@@ -1223,6 +1227,17 @@ const courseCatalog = {
             "programming/higher-order"
           ],
           "page": "programming/lists.html"
+        },
+        {
+          "id": "traversal",
+          "title": "리스트의 원소를 처음부터 하나씩 꺼내 보는 순회",
+          "titleEn": "Traversal: taking a list's elements out one at a time from the start",
+          "question": "리스트의 모든 값을 차례로 보려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/lists"
+          ],
+          "page": "programming/traversal.html"
         }
       ]
     },
@@ -1388,6 +1403,7 @@ const courseCatalog = {
     "programming/scope": "programming-basics",
     "programming/stack": "programming-basics",
     "programming/higher-order": "programming-basics",
-    "programming/lists": "programming-basics"
+    "programming/lists": "programming-basics",
+    "programming/traversal": "programming-basics"
   }
 };

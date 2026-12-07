@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="리스트의 모든 값을 차례로 보려면 어떻게 할까요?">
+<title>리스트의 원소를 처음부터 하나씩 꺼내 보는 순회</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=19d6f2f8b3bcc40c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=53747415a98188af"></script>
+<script defer blocking="render" src="./traversal.en.js?v=2e88df9ae914299a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 순서 있는 묶음</p>
+    <h1>리스트의 원소를 처음부터 하나씩 꺼내 보는 순회</h1>
+    <p>리스트의 모든 값을 차례로 보려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 리스트 칸, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">리스트 칸의 원소가 하나씩 인터프리터로 가서 출력 종이에 차례로 찍히는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 원소마다 print 를 한 줄씩 쓴 코드를 for 원소 in 리스트 두 줄로 바꾸고(순회), 꺼낸 원소로 계산하고, 이름 명단으로 인사를 찍는다.
+// 장면 값: lines 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 줄, name 은 리스트 이름,
+// cells 는 리스트 칸의 값, get 은 리스트에서 인터프리터로 가는 원소들, trav 는 순회 이름을 보이는 단계부터, show 는 출력 종이로 가는 값,
+// term 은 출력 종이의 줄.
+const A = ["별점 = [3, 5, 4]​", "print(별점[0])   ​", "print(별점[1])   ​", "print(별점[2]) ​"];
+const B = ["별점 = [3, 5, 4]​", "for x in 별점:   ​", "└ print(x)         ​"];
+const C = ["별점 = [3, 5, 4]​", "for x in 별점:   ​", "└ print(x * 2)  ​"];
+const D = ["명단 = [\"민수\", \"지아\", \"현우\"]​", "for x in 명단:            ​", "└ print(\"안녕 \" + x)           ​"];
+const STARS = ['3', '5', '4'];
+const NAMES = ['민수', '지아', '현우'];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "리스트의 모든 값을 차례로 보려면 어떻게 할까요?",
+  terms: [
+    {term: "순회", meaning: "묶음의 원소를 처음부터 하나씩 차례로 꺼내 보는 일. 여기서는 for x in 별점: 이 3, 5, 4 를 차례로 x 에 넣는 것", step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "세 줄", role: "문제",
+    title: "원소마다 print 를 한 줄씩 써야 할까요?",
+    body: "첫 줄로 리스트 별점의 칸 셋에 3, 5, 4 가 들어 있습니다. 그 아래 print(별점[0]), print(별점[1]), print(별점[2]) 는 첨자로 원소를 하나씩 읽어 출력하는 줄입니다. 원소가 셋이면 세 줄이지만, 원소가 100 개면 이런 줄이 100 개 필요합니다.",
+    takeaway: "코드 종이의 print 세 줄과, 칸 셋에 든 3, 5, 4 를 보세요.",
+    chips: [['읽은 줄', "아직 없음"], ['출력', "없음"]],
+    scene: {lines: A, name: '별점', cells: STARS},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 '별점 = [3, 5, 4]', 'print(별점[0])', 'print(별점[1])', 'print(별점[2])'가 있습니다. 인터프리터 왼쪽 위에 칸 셋의 판(이름표 '별점 · 리스트')이 있고 칸에 3, 5, 4, 칸 앞에 0, 1, 2 가 있습니다. 오른쪽 위 출력 종이는 비었고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "print 세 줄", role: "해 보기",
+    title: "세 줄을 실행하면 3, 5, 4 가 차례로 찍힙니다",
+    body: "인터프리터가 print 세 줄을 위에서부터 실행합니다. 별점[0] 의 3, 별점[1] 의 5, 별점[2] 의 4 를 차례로 읽어 출력합니다. 원소 하나에 줄 하나가 들었습니다.",
+    takeaway: "판에서 인터프리터로 가는 초록 '3 · 5 · 4'와 출력 종이의 세 줄을 보세요.",
+    chips: [['읽은 줄', "print 세 줄"], ['출력', "3 · 5 · 4"]],
+    scene: {lines: A, hot: [2, 3, 4], read: 'print 세 줄', name: '별점', cells: STARS, get: '3 · 5 · 4', show: '3 · 5 · 4', term: ['3', '5', '4']},
+    description: "코드 종이의 print 세 줄이 주황이고, 주황 'print 세 줄'이 인터프리터로 갑니다. 판에서 인터프리터로 초록 '3 · 5 · 4'가 가고, 인터프리터에서 출력 종이로 초록 '3 · 5 · 4'가 가서 출력 종이에 3, 5, 4 세 줄이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "for 두 줄", role: "해 보기",
+    title: "for 두 줄이 같은 3, 5, 4 를 찍습니다",
+    body: "print 세 줄을 for x in 별점: 과 └ print(x) 두 줄로 바꿉니다. for 줄은 5.1 의 range 대신 리스트 별점을 받아, 원소를 앞에서부터 하나씩 x 에 넣고 └ 줄을 실행합니다. x 는 3, 5, 4 가 되고 출력은 2단계와 같습니다.",
+    takeaway: "판에서 인터프리터로 가는 초록 'x = 3 · 5 · 4'와, 2단계와 같은 출력 세 줄을 보세요.",
+    chips: [['읽은 줄', "for 두 줄"], ['출력', "3 · 5 · 4"]],
+    scene: {lines: B, hot: [2, 3], read: 'for 두 줄', name: '별점', cells: STARS, get: 'x = 3 · 5 · 4', show: '3 · 5 · 4', term: ['3', '5', '4']},
+    description: "코드 종이가 '별점 = [3, 5, 4]', 'for x in 별점:', '└ print(x)' 세 줄로 바뀌고 아래 두 줄이 주황입니다. 주황 'for 두 줄'이 인터프리터로, 판에서 인터프리터로 초록 'x = 3 · 5 · 4'가 가고, 출력 종이로 초록 '3 · 5 · 4'가 가서 출력 종이에 3, 5, 4 가 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "x 에 넣기", role: "답",
+    title: "원소를 처음부터 하나씩 차례로 꺼내 보는 것이 순회입니다",
+    body: "for x in 별점: 은 리스트의 원소를 처음부터 하나씩 차례로 꺼내 x 에 넣습니다. 이렇게 묶음의 원소를 처음부터 하나씩 차례로 꺼내 보는 일을 순회라고 합니다. 원소가 100 개여도 코드는 이 두 줄 그대로입니다.",
+    takeaway: "판에서 인터프리터로 가는 선의 청록 '순회'를 보세요.",
+    chips: [['읽은 줄', "for 두 줄"], ['출력', "3 · 5 · 4"]],
+    scene: {lines: B, hot: [2, 3], read: 'for 두 줄', name: '별점', cells: STARS, get: 'x = 3 · 5 · 4', trav: true, show: '3 · 5 · 4', term: ['3', '5', '4']},
+    description: "3단계 그림에 판에서 인터프리터로 가는 선(초록 'x = 3 · 5 · 4')에 청록 '순회'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "두 배로", role: "해 보기",
+    title: "꺼낸 원소로 계산도 합니다",
+    body: "└ 줄을 2.2 의 곱하기 식 print(x * 2) 로 바꿉니다. 순회하며 꺼낸 원소 x 마다 두 배를 계산하므로 6, 10, 8 이 찍힙니다. 리스트의 칸은 3, 5, 4 그대로이고, 순회는 원소를 꺼내 볼 뿐 바꾸지 않습니다.",
+    takeaway: "출력 종이의 6, 10, 8 과 그대로인 칸의 3, 5, 4 를 보세요.",
+    chips: [['읽은 줄', "for 두 줄"], ['출력', "6 · 10 · 8"]],
+    scene: {lines: C, hot: [2, 3], read: 'for 두 줄', name: '별점', cells: STARS, get: 'x = 3 · 5 · 4', trav: true, show: '6 · 10 · 8', term: ['6', '10', '8']},
+    description: "코드 종이 셋째 줄이 '└ print(x * 2)'로 바뀝니다. 판에서 인터프리터로 초록 'x = 3 · 5 · 4'(청록 '순회')가 가고, 인터프리터에서 출력 종이로 초록 '6 · 10 · 8'이 가서 출력 종이에 6, 10, 8 이 찍힙니다. 칸은 3, 5, 4 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "인사 문자", role: "사례",
+    title: "명단의 이름마다 인사를 찍습니다",
+    body: "모임 명단에 있는 사람마다 같은 인사 문자를 보내는 일과 같습니다. 명단 = [\"민수\", \"지아\", \"현우\"] 를 순회하며 이름마다 \"안녕 \" + x 를 출력합니다(+ 는 2.1 의 문자열 이어 붙이기). 명단에 이름이 몇 명이 더 붙어도 for 두 줄은 그대로입니다.",
+    takeaway: "판의 이름 셋과 출력 종이의 인사 세 줄을 보세요.",
+    chips: [['읽은 줄', "for 두 줄"], ['출력', "인사 세 줄"]],
+    scene: {lines: D, hot: [2, 3], read: 'for 두 줄', name: '명단', cells: NAMES, get: 'x = 민수 · 지아 · 현우', trav: true, show: '인사 세 줄', term: ['안녕 민수', '안녕 지아', '안녕 현우']},
+    description: "코드 종이가 '명단 = [\"민수\", \"지아\", \"현우\"]', 'for x in 명단:', '└ print(\"안녕 \" + x)'로 바뀝니다. 판 이름표가 '명단 · 리스트'이고 칸에 민수, 지아, 현우가 있습니다. 판에서 인터프리터로 초록 'x = 민수 · 지아 · 현우'(청록 '순회')가 가고, 출력 종이로 초록 '인사 세 줄'이 가서 출력 종이에 안녕 민수, 안녕 지아, 안녕 현우가 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "for 로 리스트를 순회하면 원소마다 같은 일을 합니다",
+    body: "for x in 리스트: 는 원소를 처음부터 하나씩 차례로 x 에 넣고 └ 줄을 실행하며, 이것이 순회입니다. 원소가 몇 개든 코드는 두 줄입니다. 꺼낸 원소로 출력하거나 계산할 수 있습니다.",
+    takeaway: "메모의 세 줄을 '순회' 선과 출력 종이의 세 줄에 짝지어 보세요.",
+    chips: [['읽은 줄', "for 두 줄"], ['출력', "인사 세 줄"]],
+    scene: {lines: D, hot: [2, 3], read: 'for 두 줄', name: '명단', cells: NAMES, get: 'x = 민수 · 지아 · 현우', trav: true, show: '인사 세 줄', term: ['안녕 민수', '안녕 지아', '안녕 현우'], memo: {title: '순회: 원소를 처음부터 하나씩 꺼내 본다', lines: ['for x in 리스트: 가 원소를 차례로 x 에 넣는다', '원소가 몇 개든 코드는 두 줄이다']}},
+    description: "6단계 그림 그대로입니다. 메모는 '순회: 원소를 처음부터 하나씩 꺼내 본다 / for x in 리스트: 가 원소를 차례로 x 에 넣는다 / 원소가 몇 개든 코드는 두 줄이다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 칸 판: 7.1 lists 의 자리 그대로(왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이, 인터프리터 왼쪽 위
+// 리스트 칸 판). 순회는 판에서 인터프리터로 원소가 차례로 가는 선(짝 표 '순회': 선)이라 그 선의 이름이다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, row: Stage.objects['slots-row'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [-1, -19], interp: [0, 0], out: [-8, 20], list: [-21, 7]};
+const CODE_W = 200;
+const SVIA = [[0, 19.5]];
+const JOG = [[-10, 0], [-10, 7]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 14, 14), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1, 2].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  const cells = s.cells;
+  ents.list = {type: 'row', x: SPOT.list[0], y: SPOT.list[1], cells, icon: 'list', labels: cells.map((c, i) => String(i))};
+  const bw = 2.6 + 1 + 1.75, length = cells.length * 2.9 + 1 + 2.6;
+  ents.lname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.list[0] - bw / 2, SPOT.list[1] - length / 2 - 1.3, 0), -6, 30), text: s.name, sub: '리스트', align: 'right'};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  links.lline = s.get ? {from: 'list', to: 'interp', carry: {value: s.get, tone: 'green'}, phase: 0, via: [...JOG].reverse(),
+    ...(s.trav ? {label: '순회', labelTone: 'teal'} : {})}
+    : {from: 'list', to: 'interp', reference: true, via: [...JOG].reverse()};
+  links.show = s.show ? {from: 'interp', to: 'out', via: SVIA, carry: {value: s.show, tone: 'green'}, phase: 1} : {from: 'interp', to: 'out', via: SVIA, reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
