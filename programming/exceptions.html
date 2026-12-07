@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="0으로 나누는 순간에도 프로그램이 멈추지 않게 하려면 어떻게 할까요?">
+<title>예외를 붙잡아 다른 길로 처리하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=15a8e2645770996d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fa974ff7cb33923a"></script>
+<script defer blocking="render" src="./exceptions.en.js?v=05e31f34305f9db4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 오류와 예외</p>
+    <h1>예외를 붙잡아 다른 길로 처리하기</h1>
+    <p>0으로 나누는 순간에도 프로그램이 멈추지 않게 하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드, 인터프리터, 출력, 오류 메시지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">코드 종이에서 인터프리터를 거쳐 오류 메시지로 가거나, 다른 길로 출력 종이에 닿는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 10.1 의 실행 시간 오류(0 으로 나눔)에서 출발한다: 180 을 개수 0 으로 나눈다. 아무 손도 쓰지 않으면 2번 줄에서 멈추고 뒤의 print("정리") 도
+// 실행되지 않는다. 실행 중에 생긴 이 오류가 예외다. try 로 감싸고 except 로 붙잡으면, 예외가 오류 메시지로 가서 멈추는 대신
+// 다른 길(예외 처리)로 '나눌 수 없음' 을 찍고 끝까지 간다. finally 에 둔 정리는 예외가 생겨도 마지막에 꼭 실행된다.
+// 장면 값: lines 는 코드 종이의 줄(늘 4 줄 자리), bad 는 빨강 줄(1 부터), exc 이면 그 줄 왼쪽 이름표 '예외', run 은 인터프리터 알약,
+// stop 이면 멈춘 인터프리터, out 은 출력 종이의 줄, handled 는 예외 처리 길로 가는 값, show 는 출력으로 바로 가는 값, err·caption 은 오류 메시지.
+const C = {s0: "개수 = 0                ​", avg: "print(180 / 개수)        ​", clean: "print(\"끝\")                 ​", t: "try: print(180 / 개수)          ​", e: "except: print(\"나눌 수 없음\")​", f: "finally: print(\"끝\")       ​"};
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "0으로 나누는 순간에도 프로그램이 멈추지 않게 하려면 어떻게 할까요?",
+  terms: [
+    {term: "예외", meaning: "프로그램이 실행되는 도중에 생겨, 아무 손도 쓰지 않으면 프로그램을 멈추게 하는 오류. 여기서는 0 으로 나눈 줄", step: 2},
+    {term: "예외 처리", meaning: "예외가 생길 수 있는 줄을 try 로 감싸고 except 로 붙잡아, 멈추는 대신 정해 둔 다른 길로 이어 가게 하는 것", step: 3}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "멈춘 프로그램", role: "문제",
+    title: "개수가 0 이면 2번 줄에서 멈춥니다",
+    body: "180 을 개수로 나누어 찍고 마지막에 '끝' 을 찍는 세 줄입니다. 개수가 0 이라 2번 줄이 0 으로 나누는 순간, 10.1 의 실행 시간 오류처럼 인터프리터가 멈춥니다. 3번 줄은 실행되지 않아 '끝' 도 찍히지 않고, 출력 종이는 비어 있습니다. 0 으로 나누는 순간에도 멈추지 않고 이어 가려면 어떻게 할까요?",
+    takeaway: "멈춘 인터프리터와 비어 있는 출력 종이, 오류 메시지의 '2번 줄' 을 보세요.",
+    chips: [['실행', "2번 줄에서 멈춤"], ['찍힌 것', "없음"]],
+    scene: {lines: [C.s0, C.avg, C.clean], bad: 2, run: '실행 중 멈춤', stop: true, out: ['', ''], err: '2번 줄', caption: '0 으로 나눔'},
+    description: "아래 코드 종이에 '개수 = 0', 'print(180 / 개수)', 'print(\"끝\")' 세 줄이 있고 2번 줄이 빨강 글씨입니다. 주황 '코드' 가 가운데 인터프리터로 갑니다. 인터프리터는 짙은 회색으로 멈추고 위 알약은 빨강 '실행 중 멈춤' 입니다. 출력 종이로는 회색 '없음' 이 가서 종이가 비어 있고, 오른쪽 아래 오류 메시지로 빨강 '2번 줄' 이 가서 카드에 0 으로 나눔, 2번 줄이 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "예외", role: "해 보기",
+    title: "실행 중에 생겨 프로그램을 멈추는 오류가 예외입니다",
+    body: "2번 줄은 규칙에 맞아 실행이 시작되었지만, 실행하는 도중에 0 으로 나누게 되어 멈췄습니다. 이렇게 실행 중에 생기는 오류를 파이썬에서는 예외라고 부릅니다. 예외가 생겼는데 아무 손도 쓰지 않으면, 인터프리터는 오류 메시지를 내고 프로그램을 멈춥니다. 그래서 뒤의 줄은 실행되지 않습니다.",
+    takeaway: "인터프리터에서 오류 메시지로 가는 선 옆의 이름표 '예외' 를 보세요. 2번 줄에서 생긴 예외가 그 선으로 가서 프로그램이 멈췄습니다.",
+    chips: [['실행', "2번 줄에서 멈춤"], ['찍힌 것', "없음"]],
+    scene: {lines: [C.s0, C.avg, C.clean], bad: 2, exc: true, run: '실행 중 멈춤', stop: true, out: ['', ''], err: '2번 줄', caption: '0 으로 나눔'},
+    description: "1단계 그림에서 인터프리터에서 오른쪽 아래 오류 메시지로 가는 선 옆에 이름표 '예외' 가 붙습니다. 인터프리터는 멈춰 있고 알약은 빨강 '실행 중 멈춤', 출력 종이는 비어 있고, 오류 메시지 카드는 0 으로 나눔, 2번 줄입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "붙잡기", role: "답",
+    title: "try 와 except 로 예외를 붙잡아 다른 길로 보냅니다",
+    body: "예외가 생길 수 있는 줄을 try: 뒤에 두고, except: 뒤에 그 예외가 생기면 할 일을 적습니다. 이제 2번 줄에서 예외가 생기면 인터프리터는 멈추지 않고 except: 의 줄로 갑니다. 출력에는 '나눌 수 없음' 이 찍히고, 오류 메시지는 나오지 않습니다. 이렇게 예외를 붙잡아 다른 길로 이어 가게 하는 것을 예외 처리라고 합니다.",
+    takeaway: "'예외' 가 붙은 새 선으로 출력 종이에 간 '나눌 수 없음' 과, except 줄 옆의 '예외 처리' 를 보세요.",
+    chips: [['실행', "끝까지"], ['찍힌 것', "나눌 수 없음"]],
+    scene: {lines: [C.s0, C.t, C.e], bad: 2, exc: true, run: '끝까지 실행', out: ['나눌 수 없음', ''], handled: '나눌 수 없음'},
+    description: "코드 종이가 '개수 = 0', 'try: print(180 / 개수)', 'except: print(\"나눌 수 없음\")' 세 줄로 바뀝니다. 인터프리터는 파랑으로 돌아오고 알약은 '끝까지 실행' 입니다. 인터프리터에서 출력 종이로 가는 새 선이 하나 생기고, 이름표 '예외' 는 오류 메시지로 가는 선 옆에서 이 새 선 옆으로 옮겨 갑니다. 그 선으로 초록 '나눌 수 없음' 이 가서 출력 종이에 나눌 수 없음이 찍힙니다. 코드 종이의 except 줄 오른쪽 끝에는 이름표 '예외 처리' 가 붙습니다. 원래 출력 종이로 가는 선과 오류 메시지로 가는 선에는 회색 '없음' 이 가고, 오류 메시지 카드는 없음입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "finally", role: "사례",
+    title: "finally 에 둔 정리는 마지막에 꼭 실행됩니다",
+    body: "1단계에서 실행되지 못한 print(\"끝\") 을 finally: 뒤에 둡니다. finally: 의 줄은 try: 의 줄이 예외 없이 끝나도, 예외가 생겨 except: 로 갔어도, 마지막에 꼭 실행됩니다. 파일을 닫는 일처럼 무슨 일이 있어도 해야 하는 정리를 여기에 둡니다. 출력에는 '나눌 수 없음' 다음에 '끝' 이 찍힙니다.",
+    takeaway: "출력 종이의 두 줄, '예외' 선으로 온 '나눌 수 없음' 과 그 뒤 바로 온 '끝' 을 보세요.",
+    chips: [['실행', "끝까지"], ['찍힌 것', "나눌 수 없음, 끝"]],
+    scene: {lines: [C.s0, C.t, C.e, C.f], bad: 2, exc: true, run: '끝까지 실행', out: ['나눌 수 없음', '끝'], handled: '나눌 수 없음', show: '끝'},
+    description: "코드 종이에 'finally: print(\"끝\")' 한 줄이 더해져 네 줄이 됩니다. '예외' 선으로 초록 '나눌 수 없음' 이 간 뒤, 원래 출력 종이로 가는 선으로 초록 '끝' 이 가서 출력 종이에 나눌 수 없음, 끝이 찍힙니다. 오류 메시지 카드는 없음입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "예외는 멈추는 대신 붙잡아 처리할 수 있습니다",
+    body: "실행 중에 생기는 오류가 예외입니다. 그대로 두면 프로그램이 멈추지만, try 로 감싸고 except 로 붙잡으면 정해 둔 다른 길로 이어 갑니다. finally 에 둔 줄은 예외가 생겨도 생기지 않아도 마지막에 꼭 실행됩니다.",
+    takeaway: "메모의 두 줄을 3단계 except 줄 옆의 '예외 처리' 와 4단계의 '끝' 에 짝지어 보세요.",
+    chips: [['실행', "끝까지"], ['찍힌 것', "나눌 수 없음, 끝"]],
+    scene: {lines: [C.s0, C.t, C.e, C.f], bad: 2, exc: true, run: '끝까지 실행', out: ['나눌 수 없음', '끝'], handled: '나눌 수 없음', show: '끝', memo: {title: '예외는 except 가 붙잡는다', lines: ['finally 는 마지막에 꼭 실행']}},
+    description: "4단계 그림에 메모 '예외는 except 가 붙잡는다 / finally 는 마지막에 꼭 실행' 이 더해집니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표(10.1 error-kinds 의 갈라짐): 왼쪽 아래 코드 종이 → 가운데 인터프리터에서 오른쪽 위 출력 종이와
+// 오른쪽 아래 오류 메시지(짝 표 '오류 메시지': card)로 갈라진다. 예외는 그 예외가 가는 선의 글자(짝 표 '예외': 물체 아님(이름표)):
+// 붙잡지 않으면 오류 메시지로 가는 선, 붙잡으면 출력으로 가는 두 번째 선. 예외 처리는 except 줄 왼쪽 이름표(짝 표: 물체 아님(이름표)).
+const {sheet, card, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, card, device: Stage.objects.device, name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -19], interp: [0, 0], out: [-13, 14], error: [16, 4]};
+const SHEET_W = 200;
+const OUT_W = 110;
+const CODE_DX = 30;  // 종이를 선이 닿는 자리보다 바닥 x 축으로 밀어 그림 폭을 줄인다(10.1 과 같은 dx)
+const ROWS = 4;      // 코드 종이는 늘 네 줄 자리라 모양이 같다
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const rows = ['', ...Array.from({length: ROWS}, (_, i) => s.lines[i] ?? '')];
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: SHEET_W, dx: CODE_DX, rows, icon: 'code', tab: '코드',
+    rowTone: s.bad ? {[s.bad]: 'red'} : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play',
+    tag: s.run, tagTone: s.stop ? 'red' : 'gray', ...(s.stop ? {run: 'stopped'} : {})};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 0, 18), text: '인터프리터', align: 'center'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: OUT_W, dx: 0, rows: ['', ...s.out], icon: 'terminal', tab: '출력'};
+  ents.error = {type: 'card', x: SPOT.error[0], y: SPOT.error[1], icon: 'triangle-alert', tab: '오류 메시지', w: 112, head: s.caption || ' ', value: s.err ?? '없음', reveal: true};
+  links.read = {from: 'code', to: 'interp', carry: {value: '코드', tone: 'amber'}, phase: 0};
+  // 두 갈래에는 늘 무엇이 간다: 찍힌 값(초록)이나 오류(빨강), 아무것도 없으면 회색 '없음'.
+  links.show = {from: 'interp', to: 'out', via: [[SPOT.out[0], SPOT.interp[1]]], carry: s.show ? {value: s.show, tone: 'green'} : {value: '없음', tone: 'gray'}, phase: s.handled ? 2 : 1};
+  const turn = (a, b) => [[b.x, a.y]];
+  links.report = {from: 'interp', to: 'error', via: turn, carry: s.err ? {value: s.err, tone: 'red'} : {value: '없음', tone: 'gray'}, phase: 1,
+    ...(s.exc && !s.handled ? {label: '예외'} : {})};
+  if (s.handled) {
+    // 붙잡은 예외가 가는 다른 길: 바로 가는 선(-x 로 나가 +y 로 꺾임)과 반대로, 인터프리터에서 +y 로 나가 꺾여 -x 로 출력 종이에 닿는다.
+    // 선의 글자는 그 선으로 가는 것, 예외(짝 표: 이름표). 그 길을 정한 except 줄 오른쪽에 이름표 '예외 처리'(짝 표: 이름표).
+    links.handle = {from: 'interp', to: 'out', via: [[SPOT.interp[0], SPOT.out[1]]], label: '예외',
+      carry: {value: s.handled, tone: 'green'}, phase: 1};
+    // except 줄(행 3) 높이, 종이 오른쪽 끝 바로 밖(10.1 의 오류 이름표를 오른쪽으로 옮긴 셈: 왼쪽에 두면 영어 이름표가 그림을 넓혀 글자가 작아졌다). 종이 줄은 24 간격, 종이 높이는 줄 수 × 24 + 10.
+    const h = rows.length * 24 + 10, z = h / 2 - (-h / 2 + 18 + 3 * 24 - 5) - 14;
+    ents.handler = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.code[0] + (CODE_DX + SHEET_W / 2) / 14 + .3, SPOT.code[1] - .25, z), 7, 9), text: '예외 처리', align: 'left'};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

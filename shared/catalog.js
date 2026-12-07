@@ -495,6 +495,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "programming/error-kinds"
+            },
+            {
+              "id": "33",
+              "ref": "programming/exceptions"
             }
           ]
         }
@@ -1421,6 +1425,17 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "programming/error-kinds.html"
+        },
+        {
+          "id": "exceptions",
+          "title": "예외를 붙잡아 다른 길로 처리하기",
+          "titleEn": "Catching an exception and handling it another way",
+          "question": "0으로 나누는 순간에도 프로그램이 멈추지 않게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/error-kinds"
+          ],
+          "page": "programming/exceptions.html"
         }
       ]
     },
@@ -1598,6 +1613,7 @@ const courseCatalog = {
     "programming/file-io": "programming-basics",
     "programming/api": "programming-basics",
     "programming/random": "programming-basics",
-    "programming/error-kinds": "programming-basics"
+    "programming/error-kinds": "programming-basics",
+    "programming/exceptions": "programming-basics"
   }
 };
