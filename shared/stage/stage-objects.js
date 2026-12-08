@@ -1419,7 +1419,7 @@ Stage.objects = (() => {
   // The board of a slot row in floor units: its middle (x, y) from the row's floor point and its size (w, d).
   const slotBoard = e => {
     const n = e.cells.length, B = SLOT.board, cap = (e.icon || e.locked) ? B.cap : 0;
-    const w = slotW(e) + B.pad * 2 + (e.labels ? SLOT.label : 0), d = n * SLOT.pitch + B.pad * 2 + cap;
+    const w = slotW(e) + B.pad * 2 + slotLabel(e), d = n * SLOT.pitch + B.pad * 2 + cap;
     return {cap, w, d, x: 0, y: -cap / 2};
   };
   // A card on its seat at (x, y): its middle and size.
@@ -1430,6 +1430,15 @@ Stage.objects = (() => {
   // the narrow cells.
   const slotLong = e => (e.cells ?? []).some(v => v != null && v !== '' && Stage.textWidth(String(v), 18, 850) > 1.15 * Stage.textWidth('88', 18, 850));
   const slotW = e => (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
+  // The column of words printed in front of the cells (labels): as wide as SLOT.label, or wider when a word is wider than
+  // that column (a slot's name such as 이름 or score), so the word keeps 4 px of the board's top on each side (guide 5.2,
+  // 2026-12-08). Numbers such as 0 and 10 fit the column and keep it.
+  const slotLabel = e => {
+    if (!e.labels) return 0;
+    const words = e.labels === true ? [] : e.labels.filter(w => w != null).map(String);
+    const widest = Math.max(0, ...words.map(w => Stage.textWidth(w, 15, 800)));
+    return widest > SLOT.label * 14 ? (widest + 8) / 14 : SLOT.label;
+  };
   // A grid whose cells carry written values (a pixel's number) has wider cells (wide), so three digits fit.
   const GRID = {pitch: 2.1, tile: 1.85, wide: {pitch: 2.9, tile: 2.6}, board: {h: 7, pad: .45, cap: 2.4}};
   const gridCells = e => e.cells.some(row => row.some(cell => cell && typeof cell === 'object' && cell.value != null)) ? GRID.wide : GRID;
@@ -2905,12 +2914,12 @@ Stage.objects = (() => {
       outlines: e => {
         const n = e.cells.length, B = slotBoard(e);
         return [boxOutline(e.x + B.x, e.y + B.y, B.w, B.d, SLOT.board.h),
-          (C => boxOutline(e.x + C.x, e.y + C.y, C.w, n * SLOT.pitch - SLOT.cell.inset, SLOT.board.h + SLOT.h))(slotCard(e.labels ? -SLOT.label / 2 : 0, 0, slotW(e)))];
+          (C => boxOutline(e.x + C.x, e.y + C.y, C.w, n * SLOT.pitch - SLOT.cell.inset, SLOT.board.h + SLOT.h))(slotCard(-slotLabel(e) / 2, 0, slotW(e)))];
       },
       draw(g, e) {
         const n = e.cells.length;
         if (!n || n > 12) throw new Error(`Stage.objects.slots-row: ${n} cells. Give 1 to 12.`);
-        const B = slotBoard(e), cap = B.cap, length = B.d, bw = B.w, cx = e.labels ? -SLOT.label / 2 : 0, cw = slotW(e);
+        const B = slotBoard(e), cap = B.cap, length = B.d, bw = B.w, cx = -slotLabel(e) / 2, cw = slotW(e);
         block(g, B.x, B.y, {w: B.w, d: B.d, h: SLOT.board.h, color: 'frame', r: 6});
         seatMark(g, 'cg-seat', B.x, B.y, B.w, B.d, SLOT.board.h);
         const at = i => (i - (n - 1) / 2) * SLOT.pitch;
@@ -2957,7 +2966,7 @@ Stage.objects = (() => {
           }
           if (e.labels) {
             const word = e.labels === true ? String(i) : e.labels[i];
-            const print = make('g', {transform: topMatrix(cx + cw / 2 + SLOT.label / 2 + .05, y, SLOT.board.h)}, g);
+            const print = make('g', {transform: topMatrix(cx + cw / 2 + slotLabel(e) / 2 + .05, y, SLOT.board.h)}, g);
             if (word != null) make('text', {x: 0, y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: Stage.tones.gray[1]}, print).textContent = word;
           }
         }

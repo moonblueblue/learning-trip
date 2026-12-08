@@ -563,6 +563,19 @@ const courseCatalog = {
               "ref": "programming/accumulator"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "객체·효율·책임",
+          "titleEn": "Objects & ethics",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "45",
+              "ref": "programming/objects"
+            }
+          ]
         }
       ]
     }
@@ -1619,6 +1632,17 @@ const courseCatalog = {
             "programming/recursion-vs-loop"
           ],
           "page": "programming/accumulator.html"
+        },
+        {
+          "id": "objects",
+          "title": "이름과 점수를 한 틀로 묶는 클래스와 객체",
+          "titleEn": "Classes and objects: one template that keeps a name and a score together",
+          "question": "학생의 이름과 점수를 늘 함께 다루려면 어떻게 묶을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/accumulator"
+          ],
+          "page": "programming/objects.html"
         }
       ]
     },
@@ -1808,6 +1832,7 @@ const courseCatalog = {
     "programming/recursion": "programming-basics",
     "programming/recursive-data": "programming-basics",
     "programming/recursion-vs-loop": "programming-basics",
-    "programming/accumulator": "programming-basics"
+    "programming/accumulator": "programming-basics",
+    "programming/objects": "programming-basics"
   }
 };
