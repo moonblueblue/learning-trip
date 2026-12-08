@@ -643,6 +643,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "math/normal-forms"
+            },
+            {
+              "id": "7",
+              "ref": "math/quantifiers"
             }
           ]
         }
@@ -1841,6 +1845,18 @@ const courseCatalog = {
             "math/equivalence"
           ],
           "page": "math/normal-forms.html"
+        },
+        {
+          "id": "quantifiers",
+          "title": "'모든'의 부정은 '어떤', 전칭 기호와 존재 기호",
+          "titleEn": "The negation of 'all' is 'some': universal and existential quantifiers",
+          "question": "'모든 학생이 안경을 쓴다'를 부정하면 어떤 문장이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/predicates",
+            "math/equivalence"
+          ],
+          "page": "math/quantifiers.html"
         }
       ]
     },
@@ -2036,6 +2052,7 @@ const courseCatalog = {
     "math/definitions-axioms": "discrete-math",
     "math/implication": "discrete-math",
     "math/equivalence": "discrete-math",
-    "math/normal-forms": "discrete-math"
+    "math/normal-forms": "discrete-math",
+    "math/quantifiers": "discrete-math"
   }
 };
