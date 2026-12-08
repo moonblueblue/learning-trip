@@ -1425,7 +1425,11 @@ Stage.objects = (() => {
   // A card on its seat at (x, y): its middle and size.
   const slotCard = (x, y, w = SLOT.w) => { const k = SLOT.cell.inset; return {x: x + k / 2, y: y - k / 2, w: w - k, d: SLOT.d - k}; };
   // wide: true gives wider cells for a word of two letters or more (a name such as 서연), so it keeps clear of its green frame.
-  const slotW = e => e.wide ? SLOT.wide : SLOT.w;
+  // A row whose values are wider than '88' and a little more (a byte such as 234, a name such as 민수) has the wide
+  // cells by itself, so the value keeps 11.5 px and 4 px of the card's top round it (guide 5.2, v2.28); wide: false keeps
+  // the narrow cells.
+  const slotLong = e => (e.cells ?? []).some(v => v != null && v !== '' && Stage.textWidth(String(v), 18, 850) > 1.15 * Stage.textWidth('88', 18, 850));
+  const slotW = e => (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
   // A grid whose cells carry written values (a pixel's number) has wider cells (wide), so three digits fit.
   const GRID = {pitch: 2.1, tile: 1.85, wide: {pitch: 2.9, tile: 2.6}, board: {h: 7, pad: .45, cap: 2.4}};
   const gridCells = e => e.cells.some(row => row.some(cell => cell && typeof cell === 'object' && cell.value != null)) ? GRID.wide : GRID;
@@ -2097,13 +2101,14 @@ Stage.objects = (() => {
     // least, as the code drawing's (a 14.5 px digit with room round it); 17 since the final review of computing-basics/cpu-io
     // (F: on the slanted key top the green 3 and 5 nearly touched a 15 frame).
     keyboard(g, e, spots) {
+      const TINT = 21, MID = 1.4;
       for (let n = 1; n <= 6; n++) {
         const s = spots[`key${n}`], typed = (e.typed ?? []).includes(n), cap = onSpot(g, s), m = Math.max(17, s.w * 1.1);
         if (typed) {
-          make('rect', {x: -s.w / 2 - 1.2, y: -s.h / 2 - 1.2, width: s.w + 2.4, height: s.h + 2.4, rx: 3, fill: Stage.palette.keyOn[1][0], style: 'mix-blend-mode: multiply'}, cap);
-          make('rect', {x: -m / 2, y: -m / 2, width: m, height: m, rx: 3, fill: 'none', stroke: '#24521c', 'stroke-width': 1.8, class: 'cg-mark', 'data-answer': 'key'}, cap);
+          make('rect', {x: -TINT / 2, y: MID - TINT / 2, width: TINT, height: TINT, rx: 3, fill: Stage.palette.keyOn[1][0], style: 'mix-blend-mode: multiply'}, cap);
+          make('rect', {x: -m / 2, y: MID - m / 2, width: m, height: m, rx: 3, fill: 'none', stroke: '#24521c', 'stroke-width': 1.8, class: 'cg-mark', 'data-answer': 'key'}, cap);
         }
-        make('text', {x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, cap).textContent = n;
+        make('text', {x: 0, y: 5.8, 'text-anchor': 'middle', 'font-size': 12.4, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, cap).textContent = n;
       }
     },
     // On the picture's blank face (its ticks run from -20 to 40 over 240 degrees from lower left): the numbers of
@@ -2188,9 +2193,9 @@ Stage.objects = (() => {
     // little more, like pool balls. A short one read as a bar beside a lone 9 on the slanted lid (gate, 2026-12-03).
     const needsUnderline = /^[69]+$/.test(value);
     const digits = Stage.textWidth(value, font, 850), line = Math.max(digits + 6, font * 1.3);
-    const labelWidth = Math.min(half * 2 - 3, Math.max(digits + 8, needsUnderline ? line + 6 : 0));
+    const labelWidth = Math.min(half * 2 - 3, Math.max(digits + 12, needsUnderline ? line + 6 : 0));
     const label = make('g', {class: 'cg-face'}, lid);
-    make('rect', {x: -labelWidth / 2, y: -font / 2 - 4, width: labelWidth, height: font + 8, rx: 1.8, fill: '#fffdf6'}, label);
+    make('rect', {x: -labelWidth / 2, y: -font / 2 - 5.5, width: labelWidth, height: font + 11, rx: 1.8, fill: '#fffdf6'}, label);
     make('text', {x: 0, y: font * (needsUnderline ? .24 : .35), 'text-anchor': 'middle', 'font-size': font, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, label).textContent = value;
     if (needsUnderline) {
       make('path', {d: `M${-line / 2} ${font * .47} h${line}`, fill: 'none', stroke: INK, 'stroke-width': Math.max(1.4, font * .07), 'stroke-linecap': 'round'}, label);
@@ -2593,14 +2598,14 @@ Stage.objects = (() => {
           block(g, K.x, y, {w: K.w, d: K.d, h: K.h, z: SWITCH.h, r: 4, color: on ? 'keyOn' : 'key', shadow: false});
           // The switch's state is printed on its top: 1 framed when on, 0 when off (guide 5.3: colour and a mark).
           const top = make('g', {transform: topMatrix(K.x, y, SWITCH.h + K.h)}, g);
-          make('text', {x: 0, y: 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 850, fill: on ? Stage.tones.green[1] : Stage.tones.gray[1], 'data-answer': 'bit'}, top).textContent = on ? '1' : '0';
+          make('text', {x: 0, y: 6.3, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: on ? Stage.tones.green[1] : Stage.tones.gray[1], 'data-answer': 'bit'}, top).textContent = on ? '1' : '0';
           if (on) make('rect', {x: -11, y: -11, width: 22, height: 22, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           // The place value lies on the board in front of the switch: gray '?' while hidden.
           const place = e.places === true ? 2 ** (n - 1 - i) : Array.isArray(e.places) ? e.places[i] : '?';
           const print = make('g', {transform: topMatrix(SWITCH.print, y, SWITCH.h)}, g);
           // A place value wider than '128' (256, 512 on a longer row) is set smaller to keep clear of the board's end.
-          const printSize = Math.min(18, 18 * Stage.textWidth('128', 18, 850) / Stage.textWidth(String(place), 18, 850));
-          make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': printSize, 'font-weight': 850, fill: e.places ? Stage.tones.amber[1] : Stage.tones.gray[1], 'data-answer': 'place'}, print).textContent = place;
+          const printSize = Math.min(16, 16 * Stage.textWidth('128', 16, 850) / Stage.textWidth(String(place), 16, 850));
+          make('text', {x: 0, y: 5.7, 'text-anchor': 'middle', 'font-size': printSize, 'font-weight': 850, fill: e.places ? Stage.tones.amber[1] : Stage.tones.gray[1], 'data-answer': 'place'}, print).textContent = place;
         }
         const name = e.name ?? '스위치 줄';
         if (name) pill(g, ...plus(P(-SWITCH.w / 2, -length / 2), -6, e.sub ? 30 : 22), name, {align: 'right', sub: e.sub, tone: e.tone ?? 'paper'});
@@ -2931,8 +2936,11 @@ Stage.objects = (() => {
             // A dropped cell (cut off, left out of the window: guide 5.3 gray, as a box dropped without a look): a
             // smaller, lower gray cell with its value in gray, so it reads apart from the cells kept.
             const H = SLOT.h * .5;
-            block(g, cx, y, {w: cw * .8, d: SLOT.d * .8, h: H, z: SLOT.board.h, r: 4, color: 'dropped', shadow: false});
-            const top = make('g', {transform: topMatrix(cx, y, SLOT.board.h + H)}, waits.includes(i) ? Stage.result(g) : g);
+            // A dropped cell next to the window stands a little off it, so the window's frame keeps clear of its corner
+            // (rereview of computing-basics/overflow, 2026-12-08, F 5~6).
+            const off = e.window ? (i === e.window[1] + 1 ? .3 : i === e.window[0] - 1 ? -.3 : 0) : 0, dy = y + off;
+            block(g, cx, dy, {w: cw * .8, d: SLOT.d * .8, h: H, z: SLOT.board.h, r: 4, color: 'dropped', shadow: false});
+            const top = make('g', {transform: topMatrix(cx, dy, SLOT.board.h + H)}, waits.includes(i) ? Stage.result(g) : g);
             const size = Math.min(16, 16 * 1.15 * Stage.textWidth('88', 16, 850) / Stage.textWidth(String(value), 16, 850));
             if (value !== '') make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: '#4f5b63', 'data-answer': 'dropped'}, top).textContent = String(value);
           } else {
@@ -2943,8 +2951,8 @@ Stage.objects = (() => {
             seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
             const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
             // A value wider than about two and a half digits (a byte such as 234) is set smaller so it keeps clear of its cell's edges.
-            const size = value === '' ? 18 : Math.min(e.wide ? 16 : 18, 18 * 1.07 * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
-            if (value !== '') make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
+            const size = value === '' ? 18 : Math.min(cw === SLOT.wide ? 16 : 18, 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
+            if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
             if (on) make('rect', {x: -14 - (room - 1) * 15, y: -13, width: 28 + (room - 1) * 30, height: 26, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           }
           if (e.labels) {
@@ -3004,7 +3012,8 @@ Stage.objects = (() => {
           if (colour) tile(paint, u(c), v(r), side * 14, {fill: PIXEL[colour], stroke: INK, 'stroke-width': 1.1, 'data-answer': 'pixel'});
           if (value != null) {
             const dark = ['black', 'blue', 'purple', 'brown', 'gray'].includes(colour);
-            make('text', {x: u(c).toFixed(1), y: (v(r) + 5).toFixed(1), 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 850, fill: dark ? '#fff' : INK, 'data-answer': 'value'}, paint).textContent = String(value);
+            const small = String(value).length > 2;
+            make('text', {x: u(c).toFixed(1), y: (v(r) + (small ? 4.55 : 4.7)).toFixed(1), 'text-anchor': 'middle', 'font-size': small ? 13 : 13.5, 'font-weight': 850, fill: dark ? '#fff' : INK, 'data-answer': 'value'}, paint).textContent = String(value);
           }
           if (marked.includes(`${r},${c}`)) {
             const s = side * 14 + 7;
