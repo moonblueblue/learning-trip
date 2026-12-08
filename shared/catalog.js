@@ -553,6 +553,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "programming/recursive-data"
+            },
+            {
+              "id": "43",
+              "ref": "programming/recursion-vs-loop"
             }
           ]
         }
@@ -1589,6 +1593,17 @@ const courseCatalog = {
             "programming/recursion"
           ],
           "page": "programming/recursive-data.html"
+        },
+        {
+          "id": "recursion-vs-loop",
+          "title": "같은 합을 반복문과 재귀로 써서 쓰는 칸 견주기",
+          "titleEn": "Recursion vs loop: the same sum written both ways, and the slots each uses",
+          "question": "같은 일을 반복문과 재귀로 각각 쓰면 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/recursive-data"
+          ],
+          "page": "programming/recursion-vs-loop.html"
         }
       ]
     },
@@ -1776,6 +1791,7 @@ const courseCatalog = {
     "programming/design-recipe": "programming-basics",
     "programming/dev-tools": "programming-basics",
     "programming/recursion": "programming-basics",
-    "programming/recursive-data": "programming-basics"
+    "programming/recursive-data": "programming-basics",
+    "programming/recursion-vs-loop": "programming-basics"
   }
 };

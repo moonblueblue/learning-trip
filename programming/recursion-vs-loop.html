@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 일을 반복문과 재귀로 각각 쓰면 무엇이 다를까요?">
+<title>같은 합을 반복문과 재귀로 써서 쓰는 칸 견주기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=cd2a7dba5cafa5ce"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a335a0403c899bee"></script>
+<script defer blocking="render" src="./recursion-vs-loop.en.js?v=5be3e70c37bfc8ed"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 재귀</p>
+    <h1>같은 합을 반복문과 재귀로 써서 쓰는 칸 견주기</h1>
+    <p>같은 일을 반복문과 재귀로 각각 쓰면 무엇이 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 부른 함수를 쌓는 칸, 합계 칸, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">인터프리터에서 반복문은 합계 칸 하나로, 재귀는 부른 함수를 쌓는 칸 여럿으로 갈라지는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 0 부터 2 까지 더하는 같은 일을 반복문과 재귀로 각각 실행해, 반복문은 합계 칸 하나를 고쳐 쓰고 재귀는 부를 때마다 칸을 하나씩
+// 쌓는 것을 견준다. 두 코드는 한 코드 종이에 위 네 줄, 아래 네 줄로 있고, 3단계부터 두 흐름을 한 장면에 함께 둔다(가이드 5.1 견주기는 한 장면).
+// n 이 하나 커지면 반복문은 그대로 한 칸, 재귀는 한 칸 더 쓴다.
+// 장면 값: lines 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 값, box 는 합계 칸의 값,
+// put 은 합계 칸으로 가는 값, stack 은 부른 함수 칸, push 는 칸으로 가는 값, show 는 출력 종이로 가는 값, term 은 출력 줄.
+const L = ["합계 = 0             ​", "for i in range(3):     ​", "└ 합계 = 합계 + i            ​", "print(합계)            ​"];
+const L4 = ["합계 = 0             ​", "for i in range(4):     ​", "└ 합계 = 합계 + i            ​", "print(합계)            ​"];
+const R = ["def 합(n):          ​", "└ if n == 0: return 0    ​", "└ return n + 합(n - 1)​", "print(합(2))             ​"];
+const R3 = [...R.slice(0, 3), "print(합(3))            ​"];
+const C = [...L, ...R];
+const C4 = [...L4, ...R3];
+const S3 = ['합(2)', '합(1)', '합(0)'];
+const S4 = ['합(3)', '합(2)', '합(1)', '합(0)'];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "같은 일을 반복문과 재귀로 각각 쓰면 무엇이 다를까요?",
+  terms: [],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "두 방식", role: "문제",
+    title: "0 부터 2 까지 더하는 일을 두 방식으로 써 봅니다",
+    body: "0 + 1 + 2 = 3 을 구하는 같은 일을 5.3 의 반복문(위 네 줄)과 13.1 의 재귀(아래 네 줄)로 각각 썼습니다. 답은 둘 다 3 입니다. 실행하는 동안 무엇을 얼마나 기억해 두는지가 다를까요?",
+    takeaway: "빈 합계 칸 하나와 빈 칸 넷인 판을 보세요.",
+    chips: [["반복이 쓴 칸", "아직 없음"], ["재귀가 쓴 칸", "아직 없음"], ["출력", "없음"]],
+    scene: {lines: C},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 위 네 줄 '합계 = 0', 'for i in range(3):', '└ 합계 = 합계 + i', 'print(합계)'와 아래 네 줄 'def 합(n):', '└ if n == 0: return 0', '└ return n + 합(n - 1)', 'print(합(2))'가 있습니다. 가운데 인터프리터, 그 아래쪽에 빈 칸 하나(이름표 '합계 · 변수'), 왼쪽 위에 빈 칸 넷을 위로 쌓은 판(이름표 '부른 함수'), 오른쪽 위에 빈 출력 종이가 있고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "반복문", role: "해 보기",
+    title: "반복문은 합계 칸 하나를 고쳐 쓰며 3 을 냅니다",
+    body: "for 줄이 세 바퀴 도는 동안 └ 줄이 합계 칸의 값을 0, 1, 3 으로 고쳐 씁니다. 바퀴가 몇 번이든 칸은 하나입니다. 넷째 줄이 3 을 찍습니다.",
+    takeaway: "합계 칸 하나로 가는 초록 '0 · 1 · 3'과 출력 종이의 3 을 보세요.",
+    chips: [["반복이 쓴 칸", "1 개"], ["재귀가 쓴 칸", "아직 없음"], ["출력", "3"]],
+    scene: {lines: C, hot: [2, 3], read: 'for 세 바퀴', box: '3', put: '0 · 1 · 3', show: '3', term: ['3']},
+    description: "코드 종이 둘째·셋째 줄이 주황이고, 첫 차례로 주황 'for 세 바퀴'가 인터프리터로 갑니다. 둘째 차례로 인터프리터에서 합계 칸으로 초록 '0 · 1 · 3'이 가서 칸에 3 이 남고, 셋째 차례로 출력 종이로 초록 '3'이 가서 3 이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "재귀", role: "해 보기",
+    title: "재귀는 부를 때마다 칸을 하나씩 쌓습니다",
+    body: "이번에는 아래 네 줄의 재귀를 실행합니다. 합(2) 가 합(1) 을, 합(1) 이 합(0) 을 부르며 판에 쌓이고, 합(0) 이 0 을 돌려주기 전까지 칸 셋이 모두 차 있습니다. 돌아오며 더해 같은 3 이 나옵니다.",
+    takeaway: "판에 쌓인 초록 칸 셋과 한 칸뿐인 합계 칸을 견주어 보세요.",
+    chips: [["반복이 쓴 칸", "1 개"], ["재귀가 쓴 칸", "3 개"], ["출력", "3"]],
+    scene: {lines: C, hot: [2, 3, 7], read: 'n + 합(n - 1)', box: '3', put: '0 · 1 · 3', stack: S3, push: '합(2) … 합(0)', show: '3', term: ['3']},
+    description: "코드 종이 아래 넷 가운데 '└ return n + 합(n - 1)'도 주황이 됩니다. 첫 차례로 주황 'n + 합(n - 1)'이 인터프리터로, 둘째 차례로 인터프리터에서 판으로 주황 '합(2) … 합(0)'이 가서 판의 아래 세 칸이 초록 합(2), 합(1), 합(0) 으로 찹니다. 반복문 쪽 '0 · 1 · 3'과 합계 칸의 3 은 그대로이고, 셋째 차례로 출력 종이로 초록 '3'이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "칸 견주기", role: "답",
+    title: "반복문은 칸 하나, 재귀는 부른 만큼 칸을 씁니다",
+    body: "같은 3 을 내지만 반복문은 합계 칸 하나만 고쳐 씁니다. 재귀는 합(2) 부터 합(0) 까지 n + 1 번 부르고, 부른 함수가 끝나기 전까지 그 칸을 모두 붙들고 있습니다. 그래서 재귀가 기억 공간을 더 씁니다.",
+    takeaway: "계산 카드의 두 줄을 합계 칸 하나와 판의 초록 칸 셋에 짝지어 보세요.",
+    chips: [["반복이 쓴 칸", "1 개"], ["재귀가 쓴 칸", "3 개"], ["출력", "3"]],
+    scene: {lines: C, hot: [2, 3, 7], read: 'n + 합(n - 1)', box: '3', put: '0 · 1 · 3', stack: S3, push: '합(2) … 합(0)', show: '3', term: ['3'], memo: {title: '쓴 칸 견주기', lines: ['반복문: 합계 칸 1 개', '재귀: 부른 함수 칸 3 개(n + 1)']}},
+    description: "3단계 그림 그대로이고 오른쪽 아래에 계산 카드 '쓴 칸 견주기 / 반복문: 합계 칸 1 개 / 재귀: 부른 함수 칸 3 개(n + 1)'가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "n 이 3", role: "사례",
+    title: "n 이 하나 커지면 재귀만 칸이 하나 늘어납니다",
+    body: "0 부터 3 까지 더하면 반복문은 range(4) 로 바퀴만 하나 늘고 칸은 여전히 하나입니다. 재귀는 합(3) 부터 합(0) 까지 칸 넷을 씁니다. n 이 아주 크면 13.1 의 스택 넘침으로 멈출 수 있습니다.",
+    takeaway: "네 칸이 모두 찬 판과 여전히 하나인 합계 칸을 보세요.",
+    chips: [["반복이 쓴 칸", "1 개"], ["재귀가 쓴 칸", "4 개"], ["출력", "6"]],
+    scene: {lines: C4, hot: [2, 3, 7], read: 'n + 합(n - 1)', box: '6', put: '0 · 1 · 3 · 6', stack: S4, push: '합(3) … 합(0)', show: '6', term: ['6']},
+    description: "코드 종이의 'for i in range(4):'와 'print(합(3))'이 바뀝니다. 판의 네 칸이 모두 초록 합(3), 합(2), 합(1), 합(0) 이고, 합계 칸은 하나인 채 6 입니다. 주황 'n + 합(n - 1)', 초록 '0 · 1 · 3 · 6'과 주황 '합(3) … 합(0)', 초록 '6'이 차례로 가서 출력 종이에 6 이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "반복문은 칸 하나를 고쳐 쓰고, 재귀는 부른 만큼 쌓습니다",
+    body: "같은 계산을 반복문과 재귀로 쓸 수 있고 답도 같습니다. 반복문은 변수 하나를 고쳐 쓰니 n 이 커져도 칸이 하나입니다. 재귀는 부를 때마다 칸이 쌓이니 n 이 커지면 기억 공간을 더 쓰고, 아주 크면 스택 넘침이 납니다.",
+    takeaway: "메모의 두 줄을 합계 칸과 판에 짝지어 보세요.",
+    chips: [["반복이 쓴 칸", "1 개"], ["재귀가 쓴 칸", "4 개"], ["출력", "6"]],
+    scene: {lines: C4, hot: [2, 3, 7], read: 'n + 합(n - 1)', box: '6', put: '0 · 1 · 3 · 6', stack: S4, push: '합(3) … 합(0)', show: '6', term: ['6'], memo: {title: '같은 계산, 다른 기억 공간', lines: ['반복문: n 이 커져도 칸 하나', '재귀: n 이 커지면 칸이 늘어남']}},
+    description: "5단계 그림 그대로입니다. 메모는 '같은 계산, 다른 기억 공간 / 반복문: n 이 커져도 칸 하나 / 재귀: n 이 커지면 칸이 늘어남'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 13.1 recursion 의 자리(왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이, 인터프리터 왼쪽
+// 위 -x 에 부른 함수를 쌓는 판)에 인터프리터 오른쪽 아래 +x 로 합계 칸(짝 표 '변수': 칸 하나 slots-row, 아이콘 variable)을 더해,
+// 인터프리터에서 두 기억 자리로 갈라진다. 판은 칸 넷이다: n 이 2 이면 셋이 차고, 사례(n 이 3)에서 넷이 찬다.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, stack: Stage.objects['slots-stack'], row: Stage.objects['slots-row'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -21], interp: [0, 0], out: [0, 21], stack: [-12.8, 4.6], box: [10, -9]};
+const BVIA = [[10, 0]];
+const CODE_W = 156;
+const [SX, SY] = SPOT.stack;
+const climbAt = e => [[e.x, 0]];
+const climb = () => (a, b) => climbAt(b.type === 'stack' ? b : a);
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...s.lines], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] + HALF, 0), 10, -8), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  const cells = [0, 1, 2, 3].map(i => (s.stack ?? [])[i] ?? '');
+  ents.stack = {type: 'stack', x: SX, y: SY, cells, marked: cells.flatMap((v, i) => v ? [i] : []), icon: 'layers-2', name: '부른 함수'};
+  const box = s.box ?? '';
+  ents.box = {type: 'row', x: SPOT.box[0], y: SPOT.box[1], cells: [box], icon: 'variable', name: '합계', sub: '변수', wide: true, marked: box ? [0] : undefined, reveal: [0]};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  links.bline = s.put ? {from: 'interp', to: 'box', via: BVIA, carry: {value: s.put, tone: 'green'}, phase: 1} : {from: 'interp', to: 'box', via: BVIA, reference: true};
+  links.sline = s.push ? {from: 'interp', to: 'stack', carry: {value: s.push, tone: 'amber'}, phase: 1, via: climb()} : {from: 'interp', to: 'stack', reference: true, via: climb()};
+  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: 'green'}, phase: 2} : {from: 'interp', to: 'out', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
