@@ -672,6 +672,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "math/contrapositive"
+            },
+            {
+              "id": "12",
+              "ref": "math/proof-by-cases"
             }
           ]
         }
@@ -1928,6 +1932,17 @@ const courseCatalog = {
             "math/equivalence"
           ],
           "page": "math/contrapositive.html"
+        },
+        {
+          "id": "proof-by-cases",
+          "title": "빠짐없이 나눠 하나씩 보이기, 경우 나누기",
+          "titleEn": "Proof by cases: split with no gaps, prove each",
+          "question": "모든 정수에 대해 보이려면 경우를 어떻게 나눌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/direct-proof"
+          ],
+          "page": "math/proof-by-cases.html"
         }
       ]
     },
@@ -2128,6 +2143,7 @@ const courseCatalog = {
     "math/inference": "discrete-math",
     "math/satisfiability": "discrete-math",
     "math/direct-proof": "discrete-math",
-    "math/contrapositive": "discrete-math"
+    "math/contrapositive": "discrete-math",
+    "math/proof-by-cases": "discrete-math"
   }
 };

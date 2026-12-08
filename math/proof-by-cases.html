@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="모든 정수에 대해 보이려면 경우를 어떻게 나눌까요?">
+<title>빠짐없이 나눠 하나씩 보이기, 경우 나누기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=aebbdd2d5bdbeb90"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1d3faf2c9609513a"></script>
+<script defer blocking="render" src="./proof-by-cases.en.js?v=4f0cb89a641e008d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 증명</p>
+    <h1>빠짐없이 나눠 하나씩 보이기, 경우 나누기</h1>
+    <p>모든 정수에 대해 보이려면 경우를 어떻게 나눌까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">문장 카드, 정수 판, 두 경우 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">보일 문장에서 정수 판을 거쳐 빠짐없는 두 경우로 갈라지고, 경우마다 증명한 결론이 판으로 돌아와 문장으로 가는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// '모든 정수 n 에 대해 n×(n+1) 은 짝수'는 n 하나로 곧장 가면 n 이 짝수인지 홀수인지 몰라 정의를 쓸 수 없다. 정수는
+// 짝수 아니면 홀수이니 빠짐없는 두 경우로 나눠 하나씩 증명하고(경우 나누기), 두 경우가 모두 같은 결론이면 모든 n 에
+// 대해 참이다(갈라지는 비교 · 세운 종이·표). 사례는 'n×n 은 0 이상'을 부호로 나눈다. 정리는 좋은 증명의 조건.
+// 장면 값: tab 은 두 종이의 탭(0 '경우', 1 경우 이름), term 은 카드의 청록 탭 '경우 나누기', a·b 는 두 종이
+// (0 빔, 1 증명 끝), ok 는 두 선이 거꾸로 결론을 나르고 카드의 탭이 초록 '참 · 두 경우 모두', cls 는 사례, memo 는 메모.
+const CFG = {"spot": {"claim": [13, -12], "ints": [0, 0], "a": [-8, 10], "b": [10, 10]}, "claimW": 0, "sheetW": 160, "cgVia": [[0, -12]], "gaVia": [[-8, 0]], "gbVia": [[10, 0]], "claimSide": "right"};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'ints',
+  question: "모든 정수에 대해 보이려면 경우를 어떻게 나눌까요?",
+  terms: [
+    {term: "경우 나누기", step: 3, meaning: "보일 대상을 빠짐없는 몇 가지 경우로 나눠, 경우마다 따로 증명하는 방법. 모든 경우에서 같은 결론이 나오면 전체에 대해 참이다."},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "어떻게?", role: "문제",
+    title: "모든 정수 n 에 대해 n×(n+1) 이 짝수임을 어떻게 보일까요",
+    body: "n = 1, 2, 3 이면 n×(n+1) 은 2, 6, 12 로 모두 짝수입니다. 그러나 정수는 끝없이 많아 하나씩 해 볼 수 없습니다. 3.1 처럼 곧장 가려 해도, n 이 짝수인지 홀수인지 모르니 짝수의 정의 2k 도 홀수의 정의 2k + 1 도 쓸 수 없습니다. 가운데 정수 판에는 정수를 왼쪽 줄 -2, 0, 2 와 오른쪽 줄 -1, 1, 3 으로 놓았습니다.",
+    takeaway: "아래 문장 카드 'n×(n+1) 은 짝수', 가운데 정수 판, 탭이 '경우'인 빈 종이 둘을 보세요.",
+    chips: [['경우 1', "?"], ['경우 2', "?"]],
+    scene: {tab: 0, a: 0, b: 0},
+    description: "아래 문장 카드('n×(n+1) 은 짝수', 이름표 '보일 문장')에서 가운데 정수 판(이름 '정수', 왼쪽 줄 -2, 0, 2, 오른쪽 줄 -1, 1, 3)으로 실선이 가고, 판의 양 끝에서 위 두 종이로 회색 점선이 갑니다. 두 종이 모두 탭이 '경우'이고 맨 아래에 '?'가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "나누기", role: "해 보기",
+    title: "정수는 짝수 아니면 홀수이니, 두 경우로 빠짐없이 나눕니다",
+    body: "어떤 정수든 짝수(2k)이거나 홀수(2k + 1)이고, 둘 다인 정수도 둘 다 아닌 정수도 없습니다. 판에서도 짝수는 모두 왼쪽 줄, 홀수는 모두 오른쪽 줄에 들어, 어느 줄에도 들지 않거나 두 줄에 다 드는 정수가 없습니다. 그러니 'n 이 짝수인 경우'와 'n 이 홀수인 경우' 둘이면 모든 정수를 빠짐없이 덮습니다.",
+    takeaway: "판의 왼쪽 줄(짝수) 끝에서 가는 종이의 탭 '경우: n 짝수'와 오른쪽 줄(홀수) 끝에서 가는 종이의 탭 '경우: n 홀수'를 보세요.",
+    chips: [['경우 1', "?"], ['경우 2', "?"]],
+    scene: {tab: 1, a: 0, b: 0},
+    description: "1단계 그림에서 왼쪽 위 종이의 탭이 보라 '경우: n 짝수', 오른쪽 위 종이의 탭이 노랑 '경우: n 홀수'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "경우 나누기", role: "해 보기",
+    title: "이렇게 나눠 하나씩 증명하는 방법을 경우 나누기라고 합니다",
+    body: "보일 대상을 빠짐없는 경우로 나누고, 경우마다 따로 증명하는 방법이 경우 나누기입니다. 정수 판의 짝수 칸은 모두 보라(짝수 경우 종이의 탭 색), 홀수 칸은 모두 노랑(홀수 경우 종이의 탭 색)이 되어, 칸마다 꼭 한 경우에 듭니다. 빈 칸도 두 색인 칸도 없는 것이 빠짐없는 나누기입니다. 경우가 하나라도 빠지면 그 경우의 n 에 대해서는 아무것도 보이지 못한 것이 됩니다.",
+    takeaway: "보라와 노랑으로 나뉜 판의 칸과, 판 이름표의 청록 '정수 · 경우 나누기'를 보세요.",
+    chips: [['경우 1', "?"], ['경우 2', "?"]],
+    scene: {tab: 1, term: true, a: 0, b: 0},
+    description: "2단계 그림에서 정수 판의 짝수 칸 -2, 0, 2 가 보라, 홀수 칸 -1, 1, 3 이 노랑이 되고, 판의 이름표 '정수'가 청록 '정수 · 경우 나누기'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "짝수 경우", role: "해 보기",
+    title: "n 이 짝수인 경우, n×(n+1) 은 2 의 배수입니다",
+    body: "n 이 짝수이면 정의대로 n = 2k 입니다. 그러면 n×(n+1) = 2k×(n+1) = 2 × (k×(n+1)) 이고, k×(n+1) 은 정수이니 짝수의 정의대로 짝수입니다.",
+    takeaway: "왼쪽 위 종이의 줄과 초록 '짝수'를 보세요.",
+    chips: [['경우 1', "증명됨"], ['경우 2', "?"]],
+    scene: {tab: 1, term: true, a: 1, b: 0},
+    description: "판에서 왼쪽 위 종이로 가는 점선이 실선이 되고, 종이에 'n = 2k', 'n×(n+1) = 2k×(n+1)', 초록 '짝수'가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "홀수 경우", role: "해 보기",
+    title: "n 이 홀수인 경우, 이번에는 n + 1 이 짝수입니다",
+    body: "n 이 홀수이면 n = 2k + 1 이고 n + 1 = 2k + 2 입니다. 그러면 n×(n+1) = n×(2k+2) = 2 × (n×(k+1)) 이고, n×(k+1) 은 정수이니 짝수입니다. 두 경우의 셈은 다르지만 결론은 같습니다.",
+    takeaway: "오른쪽 위 종이의 줄과 초록 '짝수'를 보세요.",
+    chips: [['경우 1', "증명됨"], ['경우 2', "증명됨"]],
+    scene: {tab: 1, term: true, a: 1, b: 1},
+    description: "판에서 오른쪽 위 종이로 가는 점선이 실선이 되고, 종이에 'n + 1 = 2k + 2', 'n×(n+1) = n×(2k+2)', 초록 '짝수'가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "모든 경우", role: "해 보기",
+    title: "빠짐없는 두 경우가 모두 짝수이니, 모든 정수 n 에 대해 참입니다",
+    body: "두 종이의 결론 '짝수'가 판으로 돌아오면 판의 칸이 모두 초록이 됩니다. 판의 어느 정수든 두 경우 가운데 하나에 들고, 그 경우에서 n×(n+1) 이 짝수로 증명되었다는 뜻입니다. 그래서 판에서 문장 카드로 '참'이 갑니다. 어떤 정수 n 을 가져와도 n×(n+1) 은 짝수입니다.",
+    takeaway: "칸이 모두 초록이 된 판과, 카드의 초록 이름표 '참 · 모든 정수'를 보세요.",
+    chips: [['경우 1', "증명됨"], ['경우 2', "증명됨"]],
+    scene: {tab: 1, a: 1, b: 1, ok: true},
+    description: "5단계 그림에서 두 종이에서 판으로 초록 '짝수'가 가고 판의 칸이 모두 초록이 됩니다. 이어 판에서 문장 카드로 초록 '참'이 가고, 카드 오른쪽 아래 이름표가 초록 '참 · 모든 정수'로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "경우마다", role: "답",
+    title: "짝수인 경우와 홀수인 경우로 빠짐없이 나눠 각각 증명합니다",
+    body: "모든 정수에 대해 보이려면, 모든 정수를 덮는 경우로 나눕니다. 여기서는 짝수와 홀수 두 경우입니다. 경우마다 정의로 n 의 꼴을 정해 증명하고, 모든 경우가 같은 결론이면 원래 문장이 참입니다.",
+    takeaway: "메모의 줄을 두 종이와 초록이 된 판에 짝지어 보세요.",
+    chips: [['경우 1', "증명됨"], ['경우 2', "증명됨"]],
+    scene: {tab: 1, a: 1, b: 1, ok: true, memo: {title: '경우 나누어 보이기', lines: ['n 짝수: 2k×(n+1) 은 짝수', 'n 홀수: n×(2k+2) 는 짝수', '빠짐없는 두 경우 모두 짝수']}},
+    description: "6단계 그림에 오른쪽 아래 메모 '경우 나누어 보이기: n 짝수: 2k×(n+1) 은 짝수 / n 홀수: n×(2k+2) 는 짝수 / 빠짐없는 두 경우 모두 짝수'가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "부호", role: "사례",
+    title: "'n×n 은 0 이상'은 n 의 부호로 나눕니다",
+    body: "이번 문장은 '모든 정수 n 에 대해 n×n 은 0 이상'입니다. 짝수·홀수로 나눠도 도움이 되지 않으니, 판의 정수를 'n ≥ 0'인 왼쪽 줄 0, 1, 2 와 'n < 0'인 오른쪽 줄 -1, -2, -3 으로 빠짐없이 나눕니다. n ≥ 0 이면 0 이상끼리 곱해 0 이상, n < 0 이면 n×n = (-n)×(-n) 이고 -n 은 양수라 0 보다 큽니다. 무엇으로 나눌지는 보일 문장에 따라 고릅니다.",
+    takeaway: "보라(0 이상)와 노랑(음수)으로 나뉜 판의 칸과 두 종이의 새 탭과 줄을 보세요.",
+    chips: [['경우 1', "증명됨"], ['경우 2', "증명됨"]],
+    scene: {tab: 1, a: 1, b: 1, ok: true, cls: true},
+    description: "6단계 그림에서 문장 카드가 'n×n 은 0 이상', 판의 칸이 보라 0, 1, 2 와 노랑 -1, -2, -3 이 됩니다. 왼쪽 위 종이는 탭 '경우: n ≥ 0', 줄 'n ≥ 0', '0 이상끼리 곱', 초록 'n×n ≥ 0', 오른쪽 위 종이는 탭 '경우: n < 0', 줄 'n < 0', 'n×n = (-n)×(-n)', 초록 'n×n > 0'이 되고, 두 종이에서 판으로 초록 '0 이상', 판에서 카드로 초록 '참'이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "좋은 증명은 빠짐없이 나누고, 줄마다 근거가 있습니다",
+    body: "경우 나누기는 보일 대상을 빠짐없는 경우로 나눠 경우마다 증명하는 방법입니다. 좋은 증명은 경우를 빠뜨리지 않고(판의 모든 정수가 한 줄에 든다), 줄마다 정의나 앞 줄에서 끌어내며(종이의 줄), 모든 경우에서 보일 결론에 닿습니다(초록 판과 카드). 하나라도 어기면 증명에 구멍이 생깁니다.",
+    takeaway: "메모의 세 줄을 판의 두 줄, 종이의 줄, 초록이 된 판과 카드에 짝지어 보세요.",
+    chips: [['경우 1', "증명됨"], ['경우 2', "증명됨"]],
+    scene: {tab: 1, a: 1, b: 1, ok: true, memo: {title: '좋은 증명', lines: ['경우는 빠짐없이', '줄마다 정의나 앞 줄에서', '모든 경우가 같은 결론']}},
+    description: "6단계 그림에 오른쪽 아래 메모 '좋은 증명: 경우는 빠짐없이 / 줄마다 정의나 앞 줄에서 / 모든 경우가 같은 결론'이 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 문장 카드(공용 card, 짝 표 '명제')에서 정수 판(공용 slots-grid, 짝 표 '판', 주인공:
+// 왼쪽 열 짝수, 오른쪽 열 홀수)으로, 판에서 짝수 경우 종이와 홀수 경우 종이(공용 sheet 줄 종이, 짝 표 '증명'·'문서')로
+// 길이 갈라진다. 경우 나누기는 짝 표 '물체 아님(이름표)': 정수 판의 청록 이름(3단계). 6단계부터 두 종이의 결론이
+// 같은 선을 거꾸로 타고 판으로 돌아와 판의 칸이 모두 초록이 되고, 판에서 카드로 '모두 짝수'가 간다.
+const {sheet, card} = Stage.objects;
+const types = {sheet, card, 'slots-grid': Stage.objects['slots-grid']};
+const SPOT = CFG.spot;
+const T = {
+  base: {claim: 'n×(n+1) 은 짝수', ta: '경우: n 짝수', tb: '경우: n 홀수', a: ['n = 2k', 'n×(n+1) = 2k×(n+1)', '짝수'], b: ['n + 1 = 2k + 2', 'n×(n+1) = n×(2k+2)', '짝수'],
+    back: '짝수', all: '참', rows: [['-2', '-1'], ['0', '1'], ['2', '3']], sub: '짝수 · 홀수'},
+  cls: {claim: 'n×n 은 0 이상', ta: '경우: n ≥ 0', tb: '경우: n < 0', a: ['n ≥ 0', '0 이상끼리 곱', 'n×n ≥ 0'], b: ['n < 0', 'n×n = (-n)×(-n)', 'n×n > 0'],
+    back: '0 이상', all: '참', rows: [['0', '-1'], ['1', '-2'], ['2', '-3']], sub: '0 이상 · 음수'},
+};
+
+function sceneOf(step) {
+  const s = step.scene, t = s.cls ? T.cls : T.base, ents = {}, links = {};
+  ents.claim = {type: 'card', x: SPOT.claim[0], y: SPOT.claim[1], w: CFG.claimW || undefined, value: t.claim,
+    name: s.ok ? '참' : '보일 문장', sub: s.ok ? '모든 정수' : undefined, nameTone: s.ok ? 'green' : undefined, nameSide: CFG.claimSide};
+  ents.ints = {type: 'slots-grid', x: SPOT.ints[0], y: SPOT.ints[1], cells: t.rows.map(r => r.map((v, i) => ({colour: s.ok && !s.cls ? 'green' : s.term || s.a ? ['purple', 'yellow'][i] : 'white', value: v}))),
+    name: s.term || s.a || s.ok ? '정수 · 경우 나누기' : '정수', tone: s.term || s.a || s.ok ? 'teal' : 'paper'};
+  const paper = (key, tab, rows, done, tone) => ({type: 'sheet', x: SPOT[key][0], y: SPOT[key][1], w: CFG.sheetW, icon: 'list-checks',
+    tab: s.tab ? tab : '경우', tabTone: s.tab ? tone : 'paper', rows: ['', ...(done ? rows : ['', '', '?'])], rowTone: done ? {3: 'green'} : undefined});
+  ents.a = paper('a', t.ta, t.a, s.a, 'violet');
+  ents.b = paper('b', t.tb, t.b, s.b, 'amber');
+  // 6단계부터 두 종이의 결론이 같은 선을 거꾸로(종이 → 판) 타고, 이어 판에서 카드로 간다.
+  const back = {carry: {value: t.back, tone: 'green'}, phase: 0};
+  links.cg = s.ok ? {from: 'ints', to: 'claim', via: CFG.cgVia, carry: {value: t.all, tone: 'green'}, phase: 1} : {from: 'claim', to: 'ints', via: CFG.cgVia, reference: true};
+  links.ga = s.ok ? {from: 'a', to: 'ints', via: CFG.gaVia, ...back} : {from: 'ints', to: 'a', via: CFG.gaVia, ...(s.a ? {reference: true} : {waiting: true})};
+  links.gb = s.ok ? {from: 'b', to: 'ints', via: CFG.gbVia, ...back} : {from: 'ints', to: 'b', via: CFG.gbVia, ...(s.b ? {reference: true} : {waiting: true})};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
