@@ -624,6 +624,19 @@ const courseCatalog = {
               "ref": "math/definitions-axioms"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "논리",
+          "titleEn": "Logic",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "4",
+              "ref": "math/implication"
+            }
+          ]
         }
       ]
     }
@@ -1786,6 +1799,18 @@ const courseCatalog = {
             "math/why-proof"
           ],
           "page": "math/definitions-axioms.html"
+        },
+        {
+          "id": "implication",
+          "title": "비가 안 와도 참인 약속, 함의와 진리표",
+          "titleEn": "A promise that holds on dry days too: implication and truth tables",
+          "question": "'비가 오면 우산을 쓴다'는 비가 오지 않은 날에는 참일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/why-proof",
+            "programming/booleans"
+          ],
+          "page": "math/implication.html"
         }
       ]
     },
@@ -1978,6 +2003,7 @@ const courseCatalog = {
     "programming/code-reuse-ethics": "programming-basics",
     "math/why-proof": "discrete-math",
     "math/predicates": "discrete-math",
-    "math/definitions-axioms": "discrete-math"
+    "math/definitions-axioms": "discrete-math",
+    "math/implication": "discrete-math"
   }
 };
