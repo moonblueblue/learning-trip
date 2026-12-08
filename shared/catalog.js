@@ -532,6 +532,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "programming/design-recipe"
+            },
+            {
+              "id": "40",
+              "ref": "programming/dev-tools"
             }
           ]
         }
@@ -1535,6 +1539,17 @@ const courseCatalog = {
             "programming/specification"
           ],
           "page": "programming/design-recipe.html"
+        },
+        {
+          "id": "dev-tools",
+          "title": "편집기와 통합 개발 환경",
+          "titleEn": "Editors and integrated development environments",
+          "question": "코드를 쓰고 실행하고 고치는 일을 어떤 도구로 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/debugging"
+          ],
+          "page": "programming/dev-tools.html"
         }
       ]
     },
@@ -1719,6 +1734,7 @@ const courseCatalog = {
     "programming/debugging": "programming-basics",
     "programming/readable-code": "programming-basics",
     "programming/specification": "programming-basics",
-    "programming/design-recipe": "programming-basics"
+    "programming/design-recipe": "programming-basics",
+    "programming/dev-tools": "programming-basics"
   }
 };
