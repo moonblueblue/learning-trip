@@ -557,6 +557,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "programming/recursion-vs-loop"
+            },
+            {
+              "id": "44",
+              "ref": "programming/accumulator"
             }
           ]
         }
@@ -1604,6 +1608,17 @@ const courseCatalog = {
             "programming/recursive-data"
           ],
           "page": "programming/recursion-vs-loop.html"
+        },
+        {
+          "id": "accumulator",
+          "title": "합계를 매개변수로 넘기며 쌓는 재귀",
+          "titleEn": "Accumulators: recursion that carries the running sum as a parameter",
+          "question": "결과를 넘겨 가며 쌓으면 재귀가 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/recursion-vs-loop"
+          ],
+          "page": "programming/accumulator.html"
         }
       ]
     },
@@ -1792,6 +1807,7 @@ const courseCatalog = {
     "programming/dev-tools": "programming-basics",
     "programming/recursion": "programming-basics",
     "programming/recursive-data": "programming-basics",
-    "programming/recursion-vs-loop": "programming-basics"
+    "programming/recursion-vs-loop": "programming-basics",
+    "programming/accumulator": "programming-basics"
   }
 };

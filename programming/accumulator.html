@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="결과를 넘겨 가며 쌓으면 재귀가 어떻게 달라질까요?">
+<title>합계를 매개변수로 넘기며 쌓는 재귀</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=cd2a7dba5cafa5ce"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c2b19cccde9fe15f"></script>
+<script defer blocking="render" src="./accumulator.en.js?v=1d44c98498bcc31b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 재귀</p>
+    <h1>합계를 매개변수로 넘기며 쌓는 재귀</h1>
+    <p>결과를 넘겨 가며 쌓으면 재귀가 어떻게 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 부른 함수를 쌓는 칸, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">부를 때마다 합계에 n 을 더해 넘기며 칸에 쌓이다 기저 조건에서 합계를 그대로 돌려주는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 합(n, 합계) 는 자기 자신을 부르기 전에 합계에 n 을 더해 다음 호출로 넘긴다(누적 매개변수). 판의 칸마다 합계가 0, 2, 3 으로
+// 커지고, n 이 0 인 기저 조건에서 맨 위 칸의 합계 3 이 그대로 답으로 돌아와 출력된다. 13.3 의 합(n) 은 돌아오면서 더했다.
+// 장면 값: lines 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 값, push 는 판에 넣는 함수,
+// back 은 판에서 인터프리터로 돌아오는 값(push 와 함께 주지 않는다), stack 은 판의 칸(아래부터), acc 는 판 이름표 둘째 줄 '둘째 값: 누적 매개변수',
+// show 는 출력 종이로 가는 값, term 은 출력 종이의 줄, memo 는 계산 카드와 정리 메모.
+const A = ["def 합(n, 합계):         ​", "└ if n == 0: return 합계   ​", "└ return 합(n - 1, 합계 + n)​", "print(합(2, 0))          ​"];
+const B = [...A.slice(0, 3), "print(합(3, 0))          ​"];
+const S3 = ['합(2, 0)', '합(1, 2)', '합(0, 3)'];
+const S4 = ['합(3, 0)', '합(2, 3)', '합(1, 5)', '합(0, 6)'];
+const CARD = {title: '합계를 넘기며 쌓기', lines: ['부를 때: 0 + 2 = 2, 2 + 1 = 3', '돌아올 때: 3 그대로']};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "결과를 넘겨 가며 쌓으면 재귀가 어떻게 달라질까요?",
+  terms: [
+    {term: "누적 매개변수", meaning: "재귀 함수가 지금까지 모은 값(여기서는 중간 합계)을 담아 다음 호출에 넘겨주는 매개변수. 여기서는 합(n, 합계) 의 합계", step: 3}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "합계를 넘기면", role: "문제",
+    title: "합계를 매개변수로 넘기며 더하면 재귀가 어떻게 달라질까요",
+    body: "13.3 의 재귀 합(n) 은 return n + 합(n - 1) 이라, 안쪽 호출이 돌아온 다음에야 n 을 더했습니다. 이번 함수 합은 매개변수가 둘입니다. 셋째 줄은 자기 자신을 부르기 전에 합계 + n 을 먼저 계산해 넘깁니다. 이렇게 짜면 칸에 무엇이 쌓이고, 답은 언제 정해질까요?",
+    takeaway: "코드 종이 셋째 줄 └ return 합(n - 1, 합계 + n) 과 빈 칸 넷을 보세요.",
+    chips: [['맨 위 칸', "없음"], ['합계', "없음"], ['출력', "없음"]],
+    scene: {lines: A},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 'def 합(n, 합계):', '└ if n == 0: return 합계', '└ return 합(n - 1, 합계 + n)', 'print(합(2, 0))' 네 줄이 있습니다. 가운데 인터프리터, 그 왼쪽 위에 빈 칸 넷을 위로 쌓은 판(이름표 '부른 함수'), 오른쪽 위에 빈 출력 종이(탭 '출력')가 있고 선은 모두 회색입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "합(2, 0)", role: "해 보기",
+    title: "합(2, 0) 을 부르면 맨 아래 칸에 들어갑니다",
+    body: "인터프리터가 마지막 줄의 합(2, 0) 을 읽고 함수 합을 부릅니다. 인자 2 는 n 에, 0 은 합계에 들어갑니다. 아직 아무것도 더하지 않았으니 합계는 0 에서 시작합니다. 부른 함수 합(2, 0) 이 판의 맨 아래 칸에 쌓입니다.",
+    takeaway: "판의 맨 아래 칸에 든 합(2, 0) 의 둘째 값 0 을 보세요.",
+    chips: [['맨 위 칸', "합(2, 0)"], ['합계', "0"], ['출력', "없음"]],
+    scene: {lines: A, hot: [4], read: '합(2, 0)', push: '합(2, 0)', stack: S3.slice(0, 1)},
+    description: "코드 종이 넷째 줄 'print(합(2, 0))'이 주황이고, 주황 '합(2, 0)'이 인터프리터로 갑니다. 인터프리터에서 판 앞면으로 가는 선을 따라 주황 '합(2, 0)'이 들어가고, 맨 아래 칸이 초록으로 차며 합(2, 0)이 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "합(1, 2)", role: "해 보기",
+    title: "부르기 전에 합계에 n 을 더해 넘깁니다",
+    body: "n 이 2 라 0 이 아니므로 셋째 줄이 실행됩니다. 먼저 합계 + n 을 계산해 0 + 2 = 2 를 얻고, n - 1 인 1 과 함께 합(1, 2) 를 부릅니다. 그 위 칸에 쌓인 합(1, 2) 는 지금까지 더한 2 를 들고 시작합니다. 이렇게 지금까지 쌓은 값을 담아 다음 호출로 넘기는 매개변수를 누적 매개변수라고 합니다.",
+    takeaway: "둘째 칸의 합(1, 2) 와 판 이름표 아래 청록 '둘째 값: 누적 매개변수'를 보세요.",
+    chips: [['맨 위 칸', "합(1, 2)"], ['합계', "2"], ['출력', "없음"]],
+    scene: {lines: A, hot: [3], read: '합계 + n', push: '합(1, 2)', stack: S3.slice(0, 2), acc: true},
+    description: "코드 종이 셋째 줄 '└ return 합(n - 1, 합계 + n)'이 주황이고, 주황 '합계 + n'이 인터프리터로 갑니다. 인터프리터에서 판 앞면으로 가는 선을 따라 주황 '합(1, 2)'가 들어가고, 합(2, 0) 위 칸이 초록으로 차며 합(1, 2)가 적힙니다. 판 이름표 아래에 청록 '둘째 값: 누적 매개변수'가 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "합(0, 3)", role: "해 보기",
+    title: "같은 줄이 합계 3 을 들고 합(0, 3) 을 부릅니다",
+    body: "합(1, 2) 에서도 n 이 0 이 아니라 같은 줄이 실행됩니다. 합계 + n 은 2 + 1 = 3 이고, 합(0, 3) 이 셋째 칸에 쌓입니다. 넷째 칸은 비어 있습니다. 부를 때마다 n 은 하나씩 작아지고, 합계는 그만큼 커집니다.",
+    takeaway: "셋째 칸의 합(0, 3) 과 칸마다 커지는 둘째 값 0, 2, 3 을 보세요.",
+    chips: [['맨 위 칸', "합(0, 3)"], ['합계', "3"], ['출력', "없음"]],
+    scene: {lines: A, hot: [3], read: '합계 + n', push: '합(0, 3)', stack: S3, acc: true},
+    description: "코드 종이 셋째 줄 '└ return 합(n - 1, 합계 + n)'이 다시 주황이고, 주황 '합계 + n'이 인터프리터로 갑니다. 인터프리터에서 판 앞면으로 가는 선을 따라 주황 '합(0, 3)'이 들어가고, 셋째 칸이 초록으로 차며 합(0, 3)이 적힙니다. 넷째 칸은 빈 칸입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "n 이 0", role: "해 보기",
+    title: "n 이 0 이면 합계 3 을 그대로 돌려줍니다",
+    body: "합(0, 3) 에서는 n 이 0 이라 기저 조건 return 합계 가 실행되어 3 을 돌려줍니다. 합(1, 2) 와 합(2, 0) 은 받은 3 에 더할 것이 없어 그대로 돌려주고, 칸은 맨 위부터 차례로 비워집니다. print 가 받은 3 을 출력합니다.",
+    takeaway: "맨 위 칸 합(0, 3) 에서 인터프리터로 가는 초록 '3'과 출력 종이의 3 을 보세요.",
+    chips: [['맨 위 칸', "합(0, 3)"], ['합계', "3"], ['출력', "3"]],
+    scene: {lines: A, hot: [2], read: 'return 합계', back: '3', show: '3', term: ['3'], stack: S3, acc: true},
+    description: "코드 종이 둘째 줄 '└ if n == 0: return 합계'가 주황이고, 첫 차례로 주황 'return 합계'가 인터프리터로 갑니다. 둘째 차례로 판 앞면에서 인터프리터로 초록 '3'이 오고, 셋째 차례로 초록 '3'이 출력 종이로 가서 출력 종이에 3 이 찍힙니다. 판의 세 칸 합(2, 0), 합(1, 2), 합(0, 3) 은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "더한 때", role: "답",
+    title: "더하기는 부를 때 끝나고, 돌아올 때는 더할 것이 없습니다",
+    body: "합계를 매개변수로 넘기면 더하기가 부를 때마다 먼저 끝납니다. 그래서 기저 조건에 닿은 맨 위 칸의 합계 3 이 곧 답이고, 돌아올 때는 받은 값을 그대로 넘기기만 합니다. 13.3 의 합(n) 이 돌아오면서 n 을 하나씩 더한 것과 반대입니다.",
+    takeaway: "계산 카드의 두 줄을 칸의 둘째 값 0, 2, 3 과 출력 3 에 짝지어 보세요.",
+    chips: [['맨 위 칸', "합(0, 3)"], ['합계', "3"], ['출력', "3"]],
+    scene: {lines: A, hot: [2], read: 'return 합계', back: '3', show: '3', term: ['3'], stack: S3, acc: true, memo: CARD},
+    description: "5단계 그림 그대로이고 오른쪽 아래에 계산 카드 '합계를 넘기며 쌓기 / 부를 때: 0 + 2 = 2, 2 + 1 = 3 / 돌아올 때: 3 그대로'가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "합(3, 0)", role: "사례",
+    title: "n 이 3 이면 합계가 0, 3, 5, 6 으로 쌓입니다",
+    body: "마지막 줄만 print(합(3, 0)) 으로 바꿔 다시 실행합니다. 부를 때마다 합계에 3, 2, 1 을 차례로 더해 합(3, 0), 합(2, 3), 합(1, 5), 합(0, 6) 이 쌓입니다. 기저 조건에서 맨 위 칸의 합계 6 이 그대로 돌아와 6 이 출력됩니다.",
+    takeaway: "판 네 칸의 둘째 값 0, 3, 5, 6 과 출력 종이의 6 을 보세요.",
+    chips: [['맨 위 칸', "합(0, 6)"], ['합계', "6"], ['출력', "6"]],
+    scene: {lines: B, hot: [2], read: 'return 합계', back: '6', show: '6', term: ['6'], stack: S4, acc: true},
+    description: "코드 종이 넷째 줄이 'print(합(3, 0))'으로 바뀌고 둘째 줄 '└ if n == 0: return 합계'가 주황입니다. 판의 네 칸이 모두 초록으로 차 아래부터 합(3, 0), 합(2, 3), 합(1, 5), 합(0, 6)이 적혀 있고, 판 앞면에서 인터프리터로 초록 '6'이 와서 출력 종이로 초록 '6'이 가며 출력 종이에 6 이 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "누적 매개변수는 쌓은 합계를 다음 호출로 넘깁니다",
+    body: "누적 매개변수를 쓰는 재귀는 자기 자신을 부르기 전에 지금까지 쌓은 값을 계산해 매개변수로 넘깁니다. 그래서 기저 조건에서는 그 매개변수를 돌려주기만 하면 답이 됩니다. 처음 부를 때 넘기는 값(여기서는 0)이 쌓기의 시작값입니다.",
+    takeaway: "메모의 두 줄을 3·4단계의 넘기기, 5단계의 돌려주기에 짝지어 보세요.",
+    chips: [['맨 위 칸', "합(0, 6)"], ['합계', "6"], ['출력', "6"]],
+    scene: {lines: B, hot: [2], read: 'return 합계', back: '6', show: '6', term: ['6'], stack: S4, acc: true, memo: {title: '누적 매개변수: 쌓은 합계를 넘긴다', lines: ['부를 때 더하고, 기저 조건에서 돌려준다']}},
+    description: "7단계 그림 그대로입니다. 메모는 '누적 매개변수: 쌓은 합계를 넘긴다 / 부를 때 더하고, 기저 조건에서 돌려준다'입니다."
+  }
+  ]
+};
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 세운 종이·표: 13.1 recursion 의 자리 그대로다. 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이,
+// 인터프리터 왼쪽 위(-x)에 호출 스택(짝 표 '호출 스택': 위로 쌓은 칸 slots-stack, 아이콘 layers-2)이 선다. 칸은 넷이다: n 이 2 이면
+// 셋이 차고, 사례(n 이 3)에서 넷이 찬다. 인터프리터와 스택 사이 선은 하나이고 한 단계에 한 방향이다: 부르기는 인터프리터 → 스택,
+// 돌아오는 값은 스택 → 인터프리터.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, stack: Stage.objects['slots-stack'], name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -20], interp: [0, 0], out: [0, 20], stack: [-12.5, 4.6]};
+const CODE_W = 190;
+const [SX, SY] = SPOT.stack;
+const climbAt = e => [[e.x, 0]];
+const climb = () => (a, b) => climbAt(b.type === 'stack' ? b : a);
+const climbBack = () => (a, b) => climbAt(a.type === 'stack' ? a : b).reverse();
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...s.lines], icon: 'code', tab: '코드',
+    rowTone: (s.hot ?? []).length ? tone : undefined};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 14, 14), text: '인터프리터', align: 'left'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  const cells = [0, 1, 2, 3].map(i => (s.stack ?? [])[i] ?? '');
+  ents.stack = {type: 'stack', x: SX, y: SY, cells, marked: cells.flatMap((v, i) => v ? [i] : []), icon: 'layers-2', name: '부른 함수',
+    // 누적 매개변수: 칸마다 적힌 합(n, 합계) 의 둘째 값이다. 13.1 의 '재귀'처럼 판 이름표의 둘째 줄에 둔다(1회 D: 코드 종이 밑 이름표는 무엇을 짚는지 위치로 보이지 않았다).
+    ...(s.acc ? {sub: '둘째 값: 누적 매개변수', tone: 'teal'} : {})};
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  if (s.push) links.sline = {from: 'interp', to: 'stack', carry: {value: s.push, tone: 'amber'}, phase: 1, via: climb()};
+  else if (s.back) links.sline = {from: 'stack', to: 'interp', carry: {value: s.back, tone: 'green'}, phase: 1, via: climbBack()};
+  else links.sline = {from: 'interp', to: 'stack', reference: true, via: climb()};
+  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: 'green'}, phase: 2} : {from: 'interp', to: 'out', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
