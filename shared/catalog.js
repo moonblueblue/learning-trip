@@ -590,6 +590,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "programming/code-reuse-ethics"
+            },
+            {
+              "id": "50",
+              "ref": "programming/code-responsibility"
             }
           ]
         }
@@ -1703,6 +1707,17 @@ const courseCatalog = {
             "programming/simulation"
           ],
           "page": "programming/code-reuse-ethics.html"
+        },
+        {
+          "id": "code-responsibility",
+          "title": "내 코드가 낸 피해의 책임과 개발자의 윤리 강령",
+          "titleEn": "Code responsibility: who answers for harm my code causes, and the developers' code of ethics",
+          "question": "내 코드가 누군가에게 피해를 주면 누구에게 책임이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/code-reuse-ethics"
+          ],
+          "page": "programming/code-responsibility.html"
         }
       ]
     },
@@ -1852,6 +1867,7 @@ const courseCatalog = {
     "programming/programming-languages": "programming-basics",
     "programming/interpreter-run": "programming-basics",
     "programming/syntax-errors": "programming-basics",
+    "programming/code-responsibility": "programming-basics",
     "programming/values-types": "programming-basics",
     "programming/expressions": "programming-basics",
     "programming/booleans": "programming-basics",
