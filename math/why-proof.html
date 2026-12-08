@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="열 번 해 봐서 맞으면 언제나 맞을까요?">
+<title>열 번 맞아도 반례 하나면 거짓, 명제와 반례</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=aebbdd2d5bdbeb90"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b4681360e79d4731"></script>
+<script defer blocking="render" src="./why-proof.en.js?v=8dc4ed6765f5ef87"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">1장 컴퓨터 공학에 왜 수학이 필요한가</p>
+    <h1>열 번 맞아도 반례 하나면 거짓, 명제와 반례</h1>
+    <p>열 번 해 봐서 맞으면 언제나 맞을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">나, 명제 카드, 계산 표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">내가 말한 주장 'x × x > x' 에 수를 넣어 계산 표에 참·거짓을 적는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 내가 '아무 수 x 에서 x × x > x' 라고 주장한다(갈라지는 비교 · 세운 종이·표). 2 부터 11 까지 열 번 넣어 보면 모두 참이지만,
+// x = 1 을 넣으면 1 × 1 = 1 이 1 보다 크지 않아 거짓이다. '언제나'를 무너뜨린 이 예 하나가 반례이고, 이렇게 참·거짓이
+// 정해지는 문장이 명제다('수를 골라 보자'는 참·거짓을 정할 수 없어 명제가 아니다). 사례는 '우리 반은 모두 안경을 쓴다'.
+// 장면 값: k 는 표(0 빈 표, 1 열 번, 2 x = 1 까지, 'class' 사례), cx 는 표 오른쪽 반례 이름표가 있나,
+// prop 은 명제와 명제 아님 카드가 있나, memo 는 메모.
+const CFG = {"spot": {"me": [-14, -6], "claim": [0, -6], "not": [-14, 5], "table": [0, 12]}, "claimW": 210, "notW": 200, "tableW": 180, "classW": 208, "cxGap": 1.0, "notSide": "left", "nameDrop": 6};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'table',
+  question: "열 번 해 봐서 맞으면 언제나 맞을까요?",
+  terms: [
+    {term: "반례", step: 3, meaning: "'언제나 그렇다'는 주장이 틀렸음을 보여 주는, 그 주장에 들어맞지 않는 예 하나. 여기서는 1 × 1 = 1 이 1 보다 크지 않은 x = 1 이다."},
+    {term: "명제", step: 4, meaning: "참인지 거짓인지 분명히 가를 수 있는 문장. 여기서는 'x × x > x' 가 명제이고(반례가 있어 거짓), '수를 골라 보자'는 참·거짓을 가를 수 없어 명제가 아니다."},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "주장", role: "문제",
+    title: "열 번 해 봐서 맞으면 언제나 맞을까요",
+    body: "내가 '아무 수 x 를 골라도 x × x 는 x 보다 크다'고 주장합니다. 정말 언제나 그럴까요? 수를 넣어 계산 표에 적어 보겠습니다.",
+    takeaway: "카드의 'x × x > x' 와 아직 빈 계산 표를 보세요.",
+    chips: [['넣은 값', "0번"], ['참인 값', "0번"], ['거짓인 값', "0번"]],
+    scene: {k: 0},
+    description: "왼쪽 사람 '나'에서 오른쪽으로 회색 선이 이름표 '주장' 카드('x × x > x')로 갑니다. 카드에서 오른쪽 위 탭 '계산 표'로 회색 점선이 갑니다. 표의 머리는 'x', 'x × x'이고 네 열이 비어 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "열 번 넣기", role: "해 보기",
+    title: "2 부터 11 까지 열 번 모두 참입니다",
+    body: "2 를 넣으면 2 × 2 = 4 로 2 보다 큽니다. 3 은 9, 4 는 16, 11 은 121 입니다. 2 부터 11 까지 열 번 넣어 보니 모두 x × x 가 x 보다 컸습니다. 그러면 언제나 참이라고 해도 될까요?",
+    takeaway: "계산 표의 초록 열 '2, 4'와 '11, 121', 그 사이 '…'를 보세요.",
+    chips: [['넣은 값', "10번"], ['참인 값', "10번"], ['거짓인 값', "0번"]],
+    scene: {k: 1},
+    description: "카드에서 계산 표로 주황 '2 ~ 11'이 갑니다. 표에 '2, 4', '…', '11, 121'이 적히고 '2'와 '11' 열이 초록입니다. 넷째 열은 비어 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "1 넣기", role: "해 보기",
+    title: "x = 1 이면 거짓, 이 예 하나가 반례입니다",
+    body: "이번에는 1 을 넣습니다. 1 × 1 = 1 이고, 1 은 1 보다 크지 않습니다. 열한 번째에 처음으로 주장이 틀렸습니다. 참이 열 번 나와도 '언제나 참'이라고 할 수는 없지만, 맞지 않는 예가 하나만 있어도 '언제나 참'은 거짓이 됩니다. 이 예 x = 1 을 반례라고 합니다.",
+    takeaway: "계산 표의 빨강 열 '1, 1', 빨강 '반례 · x = 1', 주장 카드의 빨강 이름표를 보세요.",
+    chips: [['넣은 값', "11번"], ['참인 값', "10번"], ['거짓인 값', "1번"]],
+    scene: {k: 2, cx: 'cx'},
+    description: "카드에서 계산 표로 빨강 'x = 1'이 갑니다. 표의 넷째 열 '1, 1'이 빨강으로 칠해지고 그 오른쪽에 빨강 이름표 '반례 · x = 1'이 붙습니다. 주장 카드의 이름표가 빨강 '주장 · 거짓으로 드러남'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "명제", role: "해 보기",
+    title: "참·거짓을 가를 수 있는 문장이 명제입니다",
+    body: "'x × x > x' 는 수를 넣어 참인지 거짓인지 가릴 수 있었고, 반례가 있으니 거짓입니다. 이렇게 참·거짓이 분명히 정해지는 문장을 명제라고 합니다.",
+    takeaway: "주장 카드의 이름표 '명제 · 거짓으로 정해짐'을 보세요.",
+    chips: [['넣은 값', "11번"], ['참인 값', "10번"], ['거짓인 값', "1번"]],
+    scene: {k: 2, cx: 'cx', prop: true},
+    description: "3단계 그림 그대로이고, 주장 카드의 이름표가 '명제 · 거짓으로 정해짐'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "명제 아님", role: "해 보기",
+    title: "'수를 골라 보자'는 참·거짓이 없어 명제가 아닙니다",
+    body: "내가 한 다른 말 '수를 골라 보자'를 봅니다. 권하는 말이라 참인지 거짓인지 물을 수 없습니다. 이렇게 참·거짓을 가를 수 없는 문장은 명제가 아닙니다.",
+    takeaway: "'명제 · 거짓으로 정해짐' 카드와 '명제 아님' 카드를 견주어 보세요.",
+    chips: [['넣은 값', "11번"], ['참인 값', "10번"], ['거짓인 값', "1번"]],
+    scene: {k: 2, cx: 'cx', prop: true, not: true},
+    description: "나의 오른쪽 위에 이름표 '명제 아님 · 참·거짓 없음' 카드('수를 골라 보자')가 나타나고, 나에서 그 카드로 회색 선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "언제나?", role: "답",
+    title: "열 번 맞아도 언제나 맞는다고 할 수 없습니다",
+    body: "여러 번 해 봐서 맞았다는 것만으로는 '언제나'를 믿을 수 없습니다. 아직 넣어 보지 않은 수에 반례가 숨어 있을 수 있기 때문입니다. 반대로 반례를 하나 찾으면 그 명제는 거짓이라고 확실히 말할 수 있습니다.",
+    takeaway: "메모의 세 줄을 계산 표의 초록 열과 '반례 · x = 1'에 짝지어 보세요.",
+    chips: [['넣은 값', "11번"], ['참인 값', "10번"], ['거짓인 값', "1번"]],
+    scene: {k: 2, cx: 'cx', prop: true, not: true, memo: {title: '언제나 참일까', lines: ['열 번 참: 아직 모른다', '반례 하나: 거짓이 확실하다', '반례 · x = 1']}},
+    description: "5단계 그림에 오른쪽 아래 메모 '언제나 참일까: 열 번 참: 아직 모른다 / 반례 하나: 거짓이 확실하다 / 반례 · x = 1'이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "우리 반", role: "사례",
+    title: "'우리 반은 모두 안경을 쓴다'도 한 사람이면 거짓입니다",
+    body: "민준과 하준이 안경을 썼다고 '우리 반은 모두 안경을 쓴다'고 말하면, 안경을 안 쓴 지호 한 명이 반례가 되어 거짓이 됩니다.",
+    takeaway: "표의 마지막 열 '지호, 안 씀'과 빨강 '반례 · 지호'를 보세요.",
+    chips: [['넣은 값', "3명"], ['참인 값', "2명"], ['거짓인 값', "1명"]],
+    scene: {k: 'class', cx: 'cx', prop: true, not: true},
+    description: "명제 카드가 '모두 안경을 씀'으로 바뀝니다. 계산 표는 '학생', '안경' 머리에 '민준, 씀', '하준, 씀'이 있고 민준과 하준 열이 초록, 마지막 열 '지호, 안 씀'이 빨강이고, 그 오른쪽 빨강 이름표가 '반례 · 지호'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "명제는 반례 하나로 거짓이 됩니다",
+    body: "참·거짓을 가를 수 있는 문장이 명제입니다. '언제나 그렇다'는 명제는 몇 번 맞았는지로 참이 되지 않지만, 반례 하나로 거짓이 됩니다. 그래서 언제나 참이라고 확신하려면 몇 번 해 보는 것과는 다른 방법이 필요합니다.",
+    takeaway: "메모의 두 줄을 '명제 · 거짓으로 정해짐' 카드와 '반례 · x = 1'에 짝지어 보세요.",
+    chips: [['넣은 값', "11번"], ['참인 값', "10번"], ['거짓인 값', "1번"]],
+    scene: {k: 2, cx: 'cx', prop: true, not: true, still: true, memo: {title: '명제와 반례', lines: ['명제: 참·거짓을 가를 수 있는 문장', '반례: 언제나를 깨는 예 하나']}},
+    description: "5단계 그림에 오른쪽 아래 메모 '명제와 반례: 명제: 참·거짓을 가를 수 있는 문장 / 반례: 언제나를 깨는 예 하나'가 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 나(공용 person) → 주장 카드(공용 card, 짝 표 '명제' quote)는 바닥 +x, 주장 카드 → 계산 표(공용
+// sheet 표, 주인공)는 바닥 +y 로 꺾인 한 줄. 넣은 수마다 표에 한 열(x, x × x)을 적고, 참인 열은 초록(marked), 거짓인 마지막 열은 빨강(wrong)이고 그 오른쪽
+// 빨강 이름표가 짚는다(반례는 짝 표 '물체 아님(이름표)'). 5단계부터 명제 아님 카드가 나의 +y 쪽에 나와 견준다(이름표는 발 왼쪽).
+const {sheet, card, person, label} = Stage.objects;
+const types = {sheet, card, person, name: label};
+const {P, plus} = Stage;
+const SPOT = CFG.spot;
+const [COLOR] = Stage.objects.pickPersonColors(1);
+const BLANK3 = ['', ''];
+const NUM = [['2', '4'], ['…', '…'], ['11', '121'], ['1', '1']];
+const CLASS = [['민준', '씀'], ['하준', '씀'], ['지호', '안 씀']];
+
+function sceneOf(step) {
+  const s = step.scene, k = s.k, ents = {}, links = {};
+  const cls = k === 'class';
+  ents.me = {type: 'person', x: SPOT.me[0], y: SPOT.me[1], color: COLOR, label: '나'};
+  // 카드의 이름표는 공용 카드 이름표 대신 따로 단다: 두 줄 이름표의 윗변이 카드 아래 모서리에 2~3px 로 붙어 보였다(검수 2회 F).
+  const cname = s.prop ? '명제' : '주장', csub = s.prop ? '거짓으로 정해짐' : k === 2 ? '거짓으로 드러남' : undefined;
+  ents.cname = {type: 'name', x: 0, y: 0, text: cname, sub: csub, tone: !s.prop && k === 2 ? 'red' : undefined,
+    at: plus(P(SPOT.claim[0], SPOT.claim[1] - .25), 0, 26 + (csub ? 8 + CFG.nameDrop : 0) + (Stage.textWidth(cname, 13.5, 750) + 22) / 4)};
+  ents.claim = {type: 'card', x: SPOT.claim[0], y: SPOT.claim[1], w: CFG.claimW,
+    value: cls ? '모두 안경을 씀' : 'x × x > x'};
+  if (s.not) ents.not = {type: 'card', x: SPOT.not[0], y: SPOT.not[1], w: CFG.notW, dx: 0, nameSide: CFG.notSide, name: '명제 아님', sub: '참·거짓 없음',
+    value: '수를 골라 보자'};
+  const recs = cls ? CLASS : k === 0 ? [BLANK3, BLANK3, BLANK3, BLANK3] : k === 1 ? [...NUM.slice(0, 3), BLANK3] : NUM;
+  const tw = cls ? CFG.classW : CFG.tableW;
+  ents.table = {type: 'sheet', x: SPOT.table[0], y: SPOT.table[1], w: tw, dx: 0, icon: 'table', tab: '계산 표',
+    head: cls ? ['학생', '안경'] : ['x', 'x × x'], rows: recs, marked: k === 0 ? [] : cls ? [0, 1] : [0, 2], wrong: cls ? [2] : k === 2 ? [3] : [], reveal: k === 2 ? [3] : []};
+  if (s.cx) {
+    const fields = 2, h = fields * 31 + 10;
+    ents.cx = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.table[0] + tw / 2 / 14 + CFG.cxGap, SPOT.table[1] - .25, h / 2 - 10), 22, 9),
+      text: '반례', tone: 'red', align: 'left'};
+  }
+  links.said = {from: 'me', to: 'claim', reference: true};
+  if (s.not) links.said2 = {from: 'me', to: 'not', reference: true};
+  links.try = k === 0 ? {from: 'claim', to: 'table', waiting: true}
+    : s.still || s.memo ? {from: 'claim', to: 'table', reference: true}
+    : {from: 'claim', to: 'table', carry: {value: cls ? '한 명씩' : k === 1 ? '2 ~ 11' : 'x = 1', tone: k === 2 ? 'red' : 'amber'}, phase: 0};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
