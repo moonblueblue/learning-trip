@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="조건 여러 개를 모두 참으로 만드는 값이 있을까요?">
+<title>조건을 모두 참으로 만드는 값 찾기, 만족 가능성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=aebbdd2d5bdbeb90"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=10052e95f037651e"></script>
+<script defer blocking="render" src="./satisfiability.en.js?v=c8bb69a1abd863d8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 논리</p>
+    <h1>조건을 모두 참으로 만드는 값 찾기, 만족 가능성</h1>
+    <p>조건 여러 개를 모두 참으로 만드는 값이 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">조건 종이, 경우 판, 판정 칸</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 사람이 오고 안 오는 여덟 경우를 조건 셋에 하나씩 대어, 모두 참인 경우가 있는지 판정하는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 세 사람(민준, 서연, 지호)이 모임에 오고(O) 안 오는(X) 여덟 경우를 조건 셋(A 민준이 오면 서연도 온다, B 서연이나 지호 중
+// 한 명은 온다, C 민준과 지호는 함께 오지 않는다)에 하나씩 대어 본다(같은 동작의 반복 · 칸 판). 조건을 모두 참으로 만드는
+// 경우가 있으면 조건들은 만족 가능하다. 그런 값이 있는지 묻는 문제가 만족 가능성 문제(SAT). 사례는 조건 셋이 서로 부딪쳐
+// 어떤 경우도 모두 참으로 만들지 못하는 조건(만족 불가능).
+// 장면 값: k 는 따진 경우(0 없음, 1 앞 넷, 2 여덟), v 는 판정 칸(0 '?', 1 만족 가능), sat 는 판정 이름표의 SAT,
+// cls 는 사례(부딪치는 조건), memo 는 메모.
+const CFG = {"spot": {"conds": [0, -27], "row": [0, 0], "v": [-9, 14]}, "via": [[0, 14]], "condsW": 165, "wide": true};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'row',
+  question: "조건 여러 개를 모두 참으로 만드는 값이 있을까요?",
+  terms: [
+    {term: "만족 가능성", step: 4, meaning: "여러 조건을 한꺼번에 모두 참으로 만드는 값이 있는지의 여부. 그런 값이 하나라도 있으면 만족 가능, 하나도 없으면 만족 불가능이다. 이 값이 있는지 묻는 문제를 만족 가능성 문제, 줄여서 SAT 라고 한다."},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "있을까?", role: "문제",
+    title: "조건 여러 개를 모두 참으로 만드는 값이 있을까요",
+    body: "민준, 서연, 지호 세 사람의 모임을 정합니다. 조건은 셋입니다. A 민준이 오면 서연도 온다, B 서연이나 지호 중 적어도 한 명은 온다, C 민준과 지호는 함께 오지 않는다. 세 사람이 오는지(1) 안 오는지(0)는 모두 여덟 경우이고, 경우 판의 칸 하나가 한 경우입니다. '110'은 민준 1, 서연 1, 지호 0 입니다. 세 조건을 모두 참으로 만드는 경우가 있을까요?",
+    takeaway: "조건 종이의 세 줄과 경우 판의 빈 칸 여덟을 보세요. 칸에는 따져 본 경우가 적히고, 세 숫자는 차례로 민준, 서연, 지호입니다.",
+    chips: [['따진 경우', "0개"], ['모두 참', "0개"]],
+    scene: {k: 0, v: 0},
+    description: "왼쪽 아래 조건 종이(A 민준 → 서연, B 서연 또는 지호, C 민준·지호 함께 X)에서 가운데 경우 판으로 회색 점선이 갑니다. 경우 판에는 빈 칸 여덟이 있습니다. 경우 판에서 오른쪽 위 판정 칸('?')으로 회색 점선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "앞 넷", role: "해 보기",
+    title: "민준이 오는 네 경우 가운데 110 하나만 세 조건이 모두 참입니다",
+    body: "민준이 오는 네 경우를 조건에 하나씩 대어 봅니다. 111 은 민준과 지호가 함께 와서 C 가 거짓, 101 과 100 은 민준이 오는데 서연이 안 와서 A 가 거짓입니다. 110 은 세 조건이 모두 참입니다.",
+    takeaway: "경우 판의 윗줄 네 칸을 보세요. 초록 110 은 세 조건이 모두 참인 경우, 표시 없는 111, 101, 100 은 조건 하나라도 거짓인 경우입니다.",
+    chips: [['따진 경우', "4개"], ['모두 참', "1개"]],
+    scene: {k: 1, v: 0},
+    description: "조건 종이에서 경우 판으로 주황 '1~4'가 갑니다. 경우 판의 윗줄 네 칸에 111, 110, 101, 100 이 적히고 110 하나만 초록입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "뒤 넷", role: "해 보기",
+    title: "민준이 안 오는 네 경우는 000 하나만 빼고 모두 참입니다",
+    body: "같은 일을 나머지 네 경우에 되풀이합니다. 민준이 안 오면 A 와 C 는 늘 참입니다. 000 은 서연도 지호도 안 와서 B 가 거짓이고, 011, 010, 001 은 세 조건이 모두 참입니다.",
+    takeaway: "경우 판의 초록 칸 넷 110, 011, 010, 001 을 보세요.",
+    chips: [['따진 경우', "8개"], ['모두 참', "4개"]],
+    scene: {k: 2, v: 0},
+    description: "조건 종이에서 경우 판으로 주황 '5~8'이 갑니다. 아랫줄 네 칸에 011, 010, 001, 000 이 적히고 000 하나만 빼고 초록입니다. 초록 칸은 모두 넷입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "가능", role: "해 보기",
+    title: "그런 값이 있는지를 만족 가능성, 그 문제를 SAT 라고 합니다",
+    body: "세 조건을 모두 참으로 만드는 경우가 하나라도 있으니 이 조건들은 만족 가능합니다. 여러 조건을 한꺼번에 모두 참으로 만드는 값이 있는지를 만족 가능성이라고 합니다. 하나만 찾아도 '있다'고 답할 수 있습니다. 그런 값이 있는지 묻는 문제를 만족 가능성 문제, 영어 satisfiability 를 줄여 SAT 라고 씁니다. 2.3 의 논리곱 표준형처럼 '또는' 조각들을 '그리고'로 이은 식이면 조각 하나가 조건 하나입니다.",
+    takeaway: "경우 판에서 판정 칸으로 가는 주황 '4개', 판정 칸의 초록 '있음'과 이름표 '만족 가능성 · SAT'를 보세요.",
+    chips: [['따진 경우', "8개"], ['모두 참', "4개"]],
+    scene: {k: 2, v: 1, sat: true},
+    description: "3단계 그림에서 경우 판에서 판정 칸으로 주황 '4개'가 가고, 판정 칸이 초록 '있음', 이름표가 '만족 가능성 · SAT'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "있다", role: "답",
+    title: "있습니다, 여덟 경우 가운데 넷이 세 조건을 모두 참으로 만듭니다",
+    body: "여덟 경우를 하나씩 조건에 대어 보니 110, 011, 010, 001 넷이 세 조건을 모두 참으로 만듭니다. 그러니 조건들은 만족 가능합니다. 예를 들어 민준과 서연만 오면 됩니다.",
+    takeaway: "메모의 세 줄을 경우 판의 초록 칸과 판정 칸에 짝지어 보세요.",
+    chips: [['따진 경우', "8개"], ['모두 참', "4개"]],
+    scene: {k: 2, v: 1, sat: true, memo: {title: '모두 참인 값', lines: ['초록 칸: 세 조건이 모두 참', '초록 칸 넷: 110, 011, 010, 001', '하나라도 있으면 만족 가능']}},
+    description: "4단계 그림에 오른쪽 아래 메모 '모두 참인 값: 초록 칸: 세 조건이 모두 참 / 초록 칸 넷: 110, 011, 010, 001 / 하나라도 있으면 만족 가능'이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "부딪침", role: "사례",
+    title: "서로 부딪치는 조건은 어떤 값으로도 모두 참이 되지 않습니다",
+    body: "조건을 바꿔 봅니다. A 민준이 오면 서연도 온다, B 민준은 온다, C 서연은 안 온다. B 로 민준이 오면 A 로 서연도 와야 하는데 C 는 서연이 안 온다고 합니다. 여덟 경우를 모두 대어 봐도 세 조건이 모두 참인 경우가 없으니 만족 불가능입니다.",
+    takeaway: "초록이 하나도 없는 여덟 칸과 판정 칸의 '없음'을 보세요.",
+    chips: [['따진 경우', "8개"], ['모두 참', "0개"]],
+    scene: {k: 2, v: 1, sat: true, cls: true},
+    description: "4단계 그림에서 조건 종이가 'A 민준 → 서연, B 민준은 옴, C 서연은 안 옴'으로 바뀝니다. 주황 '1~8'이 가고 경우 판의 여덟 칸에 초록이 하나도 없으며, 경우 판에서 판정 칸으로 주황 '0개'가 가고 판정 칸이 '불가능'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "만족 가능성은 조건을 모두 참으로 만드는 값이 있는지입니다",
+    body: "만족 가능성은 여러 조건을 한꺼번에 모두 참으로 만드는 값이 있는지입니다. 값을 하나씩 대어 보면 언젠가 답이 나오지만, 사람이 늘면 경우가 두 배씩 늘어 여덟, 열여섯, 서른둘이 됩니다. 이 문제를 SAT 라고 부릅니다.",
+    takeaway: "메모의 세 줄을 판정 칸, 이름표, 경우 판의 칸 수에 짝지어 보세요.",
+    chips: [['따진 경우', "8개"], ['모두 참', "4개"]],
+    scene: {k: 2, v: 1, sat: true, still: true, memo: {title: '만족 가능성', lines: ['모두 참인 값이 있으면 만족 가능', '없으면 만족 불가능', 'SAT: 그런 값이 있는지 묻는 문제']}},
+    description: "4단계 그림에 오른쪽 아래 메모 '만족 가능성: 모두 참인 값이 있으면 만족 가능 / 없으면 만족 불가능 / SAT: 그런 값이 있는지 묻는 문제'가 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 칸 판: 가운데 경우 판(공용 slots-grid, 주인공, 두 줄 네 칸씩 여덟 칸, 칸마다 1·0 세 자리), 바닥 -x 로 왼쪽 아래 조건 종이(공용 sheet 줄
+// 종이), 바닥 +y 로 경우 판 옆 판정 칸(공용 slots-row 한 칸). 짝 표에서 만족 가능성은 '물체 아님(칸 값)': 판정 칸의 값,
+// SAT 는 '물체 아님(이름표)': 판정 칸 이름표의 둘째 줄. 4단계에 판정 칸의 이름표가 '만족 가능성 · SAT'. 세 조건이 모두 참인 칸은 초록, 하나라도 거짓인 칸은 표시 없는 흰 칸. 따지기 전 칸은 비어 있음.
+const {sheet} = Stage.objects;
+const types = {sheet, 'slots-row': Stage.objects['slots-row'], 'slots-grid': Stage.objects['slots-grid']};
+const SPOT = CFG.spot;
+const CASES = ['111', '110', '101', '100', '011', '010', '001', '000'];
+const OK = {base: [1, 4, 5, 6], cls: []};
+const CONDS = {base: ['A: 민준 → 서연', 'B: 서연 또는 지호', 'C: 민준·지호 함께 X'], cls: ['A: 민준 → 서연', 'B: 민준은 옴', 'C: 서연은 안 옴']};
+
+function sceneOf(step) {
+  const s = step.scene, k = s.k, ents = {}, links = {};
+  const ok = s.cls ? OK.cls : OK.base;
+  const done = k === 0 ? [] : k === 1 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6, 7];
+  ents.conds = {type: 'sheet', x: SPOT.conds[0], y: SPOT.conds[1], w: CFG.condsW, dx: 0, icon: 'list', tab: '조건',
+    rows: [...(s.cls ? CONDS.cls : CONDS.base)]};
+  ents.row = {type: 'slots-grid', x: SPOT.row[0], y: SPOT.row[1], icon: 'users', name: '경우 판', sub: '민준·서연·지호',
+    cells: [[0, 1, 2, 3], [4, 5, 6, 7]].map(r => r.map(i => done.includes(i) ? {colour: ok.includes(i) ? 'green' : 'white', value: CASES[i]} : {value: ''}))};
+  const verdict = s.v === 0 ? '?' : s.cls ? '없음' : '있음';
+  ents.v = {type: 'slots-row', x: SPOT.v[0], y: SPOT.v[1], cells: [verdict], wide: true, name: s.sat ? '만족 가능성' : '판정', sub: s.sat ? 'SAT' : undefined, nameSide: CFG.vSide,
+    marked: s.v === 1 && !s.cls ? [0] : []};
+  links.cr = k === 0 ? {from: 'conds', to: 'row', waiting: true}
+    : {from: 'conds', to: 'row', carry: {value: s.cls ? '1~8' : k === 1 ? '1~4' : '5~8', tone: 'amber'}, phase: 0};
+  links.rv = s.v === 0 ? {from: 'row', to: 'v', via: CFG.via, waiting: true}
+    : {from: 'row', to: 'v', via: CFG.via, carry: {value: s.cls ? '0개' : '4개', tone: 'amber'}, phase: 1};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

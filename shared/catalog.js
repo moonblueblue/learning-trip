@@ -651,6 +651,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "math/inference"
+            },
+            {
+              "id": "9",
+              "ref": "math/satisfiability"
             }
           ]
         }
@@ -1872,6 +1876,17 @@ const courseCatalog = {
             "math/implication"
           ],
           "page": "math/inference.html"
+        },
+        {
+          "id": "satisfiability",
+          "title": "조건을 모두 참으로 만드는 값 찾기, 만족 가능성",
+          "titleEn": "Finding values that make every condition true: satisfiability",
+          "question": "조건 여러 개를 모두 참으로 만드는 값이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/normal-forms"
+          ],
+          "page": "math/satisfiability.html"
         }
       ]
     },
@@ -2069,6 +2084,7 @@ const courseCatalog = {
     "math/equivalence": "discrete-math",
     "math/normal-forms": "discrete-math",
     "math/quantifiers": "discrete-math",
-    "math/inference": "discrete-math"
+    "math/inference": "discrete-math",
+    "math/satisfiability": "discrete-math"
   }
 };
