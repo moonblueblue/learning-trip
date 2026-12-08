@@ -657,6 +657,19 @@ const courseCatalog = {
               "ref": "math/satisfiability"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "증명",
+          "titleEn": "Proof",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "10",
+              "ref": "math/direct-proof"
+            }
+          ]
         }
       ]
     }
@@ -1887,6 +1900,18 @@ const courseCatalog = {
             "math/normal-forms"
           ],
           "page": "math/satisfiability.html"
+        },
+        {
+          "id": "direct-proof",
+          "title": "정의에서 한 줄씩 결론까지, 증명과 직접 증명",
+          "titleEn": "From definitions to the conclusion line by line: proof and direct proof",
+          "question": "두 홀수를 더하면 언제나 짝수일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/definitions-axioms",
+            "math/inference"
+          ],
+          "page": "math/direct-proof.html"
         }
       ]
     },
@@ -2085,6 +2110,7 @@ const courseCatalog = {
     "math/normal-forms": "discrete-math",
     "math/quantifiers": "discrete-math",
     "math/inference": "discrete-math",
-    "math/satisfiability": "discrete-math"
+    "math/satisfiability": "discrete-math",
+    "math/direct-proof": "discrete-math"
   }
 };
