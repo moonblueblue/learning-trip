@@ -574,6 +574,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "programming/objects"
+            },
+            {
+              "id": "46",
+              "ref": "programming/methods-encapsulation"
             }
           ]
         }
@@ -1643,6 +1647,17 @@ const courseCatalog = {
             "programming/accumulator"
           ],
           "page": "programming/objects.html"
+        },
+        {
+          "id": "methods-encapsulation",
+          "title": "점수를 메서드로만 바꾸게 하는 캡슐화",
+          "titleEn": "Methods and encapsulation: a score changed only through a method that checks it",
+          "question": "객체의 값을 아무나 바꾸지 못하게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/objects"
+          ],
+          "page": "programming/methods-encapsulation.html"
         }
       ]
     },
@@ -1833,6 +1848,7 @@ const courseCatalog = {
     "programming/recursive-data": "programming-basics",
     "programming/recursion-vs-loop": "programming-basics",
     "programming/accumulator": "programming-basics",
-    "programming/objects": "programming-basics"
+    "programming/objects": "programming-basics",
+    "programming/methods-encapsulation": "programming-basics"
   }
 };
