@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 일을 하는 두 코드 중 남이 고치기 쉬운 쪽은 어느 것일까요?">
+<title>남이 고치기 쉬운 코드 스타일</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=15a8e2645770996d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a568a015e71d2d9d"></script>
+<script defer blocking="render" src="./readable-code.en.js?v=e47a0229ae72647d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 읽기 좋은 코드와 설계 순서</p>
+    <h1>남이 고치기 쉬운 코드 스타일</h1>
+    <p>같은 일을 하는 두 코드 중 남이 고치기 쉬운 쪽은 어느 것일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 가, 코드 나, 인터프리터, 출력</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 일을 하는 두 코드 종이가 인터프리터를 거쳐 출력 종이에 같은 값을 찍고, 두 종이의 이름·들여쓰기·주석을 견주는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 같은 600 을 찍는 두 코드: 코드 가(f, a, b, 한 칸 들여쓰기, 주석 없음)와 코드 나(합계·가격·개수, 네 칸 들여쓰기, # 주석).
+// 2~4단계에 코드 나의 줄 끝 이름표가 하나씩 더해지고(이름, 들여쓰기, 주석), 사례에서 다른 사람이 코드 나의 개수를 5 로 고친다.
+// 장면 값: b 는 코드 나의 줄, out 은 출력 종이의 줄, put 은 출력으로 가는 값, at 은 주황 줄(고친 줄), pt 는 코드 나의, ap 는 코드 가의 주황 줄(이 단계가 가리키는 줄), tags 는 [열쇠, 줄, 이름표 글].
+const C = {L0: "def f(a,b):           ​", L1: " return a*b        ​", L2: "print(f(200,3))        ​", L3: "# 물건 값의 합계     ​", L4: "def 합계(가격, 개수): ​", L5: "    return 가격 * 개수 ​", L6: "print(합계(200, 3))​", L7: "print(합계(200, 5))​", A: ["def f(a,b):           ​", " return a*b        ​", "print(f(200,3))        ​"]};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "같은 일을 하는 두 코드 중 남이 고치기 쉬운 쪽은 어느 것일까요?",
+  terms: [
+    {term: "주석", meaning: "사람이 읽으라고 코드 안에 적어 두는 설명으로, 실행할 때는 무시된다. 파이썬에서는 # 뒤에 적는다. 여기서는 코드 나의 1번 줄", step: 4},
+    {term: "코드 스타일", meaning: "이름 짓기, 들여쓰기, 주석 달기처럼 코드를 읽기 쉽게 쓰는 방식. 여기서는 코드 나의 머리 줄 왼쪽 이름표", step: 6}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "두 코드", role: "문제",
+    title: "같은 600 을 찍는 두 코드가 있습니다",
+    body: "코드 가와 코드 나는 모두 200 원짜리 물건 3 개의 합계를 구해 600 을 찍습니다. 하는 일은 같지만 생김새가 다릅니다. 내일 다른 사람이 이 코드를 고쳐야 한다면, 어느 쪽이 고치기 쉬울까요?",
+    takeaway: "출력 종이의 '가: 600' 과 '나: 600', 그리고 두 코드 종이의 글이 다른 것을 보세요.",
+    chips: [["출력 값", "600 · 600"], ["고치기 쉬운 쪽", "?"]],
+    scene: {b: [C.L3, C.L4, C.L5, C.L6], out: ["가: 600", "나: 600"], put: "600"},
+    description: "왼쪽 위 코드 종이 '코드 가' 에 'def f(a,b):', ' return a*b', 'print(f(200,3))' 세 줄, 왼쪽 아래 '코드 나' 에 '# 물건 값의 합계', 'def 합계(가격, 개수):', '    return 가격 * 개수', 'print(합계(200, 3))' 네 줄이 있습니다. 순서 번호 1 코드 가에서 가운데 인터프리터로 주황 '코드 가', 2 코드 나에서 주황 '코드 나', 3 인터프리터에서 오른쪽 위 출력 종이로 초록 '600'. 출력 종이에 '가: 600', '나: 600' 두 줄이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "이름", role: "해 보기",
+    title: "코드 나는 하는 일을 말하는 이름을 씁니다",
+    body: "코드 나는 함수에 합계, 값에 가격과 개수라는 이름을 붙였습니다. 이름만 보아도 무엇을 계산하는지 압니다. 코드 가의 f, a, b 는 무엇인지 알려면 앞뒤를 모두 읽고 짐작해야 합니다.",
+    takeaway: "코드 나의 2번 줄 왼쪽 끝 이름표 '이름' 과, 코드 가의 같은 자리 줄 'def f(a,b):' 를 견주어 보세요.",
+    chips: [["출력 값", "600 · 600"], ["고치기 쉬운 쪽", "?"]],
+    scene: {b: [C.L3, C.L4, C.L5, C.L6], out: ["가: 600", "나: 600"], put: "600", pt: [2], ap: [1], tags: [["name", 2, "이름"]]},
+    description: "코드 나의 2번 줄 'def 합계(가격, 개수):' 왼쪽 끝 바로 밖에 청록 이름표 '이름' 이 붙고, 그 줄과 코드 가의 같은 자리 줄 'def f(a,b):' 의 글씨가 주황이 됩니다. 나머지는 1단계와 같습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "들여쓰기", role: "해 보기",
+    title: "코드 나는 네 칸 들여써 함수 안의 줄이 드러납니다",
+    body: "앞 레슨들에서 └ 로 보인 들여쓰기는 실제 코드에서는 줄 앞의 빈칸입니다. 코드 나는 return 줄을 네 칸 띄워, 그 줄이 함수 안이라는 것이 한눈에 보입니다. 코드 가는 한 칸만 띄워 잘 보이지 않습니다. 둘 다 실행은 됩니다.",
+    takeaway: "두 코드의 주황 return 줄에서, 코드 나 줄 앞 네 칸과 코드 가 줄 앞 한 칸을 견주어 보세요.",
+    chips: [["출력 값", "600 · 600"], ["고치기 쉬운 쪽", "?"]],
+    scene: {b: [C.L3, C.L4, C.L5, C.L6], out: ["가: 600", "나: 600"], put: "600", pt: [3], ap: [2], tags: [["name", 2, "이름"], ["indent", 3, "들여쓰기"]]},
+    description: "코드 나의 3번 줄 '    return 가격 * 개수' 왼쪽 끝 바로 밖에 청록 이름표 '들여쓰기' 가 붙고, 두 코드의 주황 글씨가 def 줄에서 return 줄로 옮겨 갑니다(코드 가는 ' return a*b'). '이름' 은 2번 줄 왼쪽 끝에 그대로 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "주석", role: "답",
+    title: "주석까지 갖춘 코드 나가 남이 고치기 쉽습니다",
+    body: "코드 나의 1번 줄처럼 # 뒤에 적은 글은 주석입니다. 사람이 읽으라고 코드 안에 적는 설명이고, 실행할 때는 무시되어 출력은 그대로 600 입니다. 이름, 들여쓰기, 주석을 갖춘 코드 나가 남이 읽고 고치기 쉽습니다.",
+    takeaway: "코드 나의 1번 줄 왼쪽 끝 이름표 '주석' 과, 출력 종이의 '나: 600' 이 그대로인 것을 보세요.",
+    chips: [["출력 값", "600 · 600"], ["고치기 쉬운 쪽", "코드 나"]],
+    scene: {b: [C.L3, C.L4, C.L5, C.L6], out: ["가: 600", "나: 600"], put: "600", pt: [1], tags: [["name", 2, "이름"], ["indent", 3, "들여쓰기"], ["comment", 1, "주석"]]},
+    description: "코드 나의 1번 줄 '# 물건 값의 합계' 왼쪽 끝 바로 밖에 청록 이름표 '주석' 이 붙고, 주황 글씨가 코드 나의 1번 줄로 옮겨 가고, 주석이 없는 코드 가에는 주황 줄이 없습니다. 출력 종이는 '가: 600', '나: 600' 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "고칠 때", role: "사례",
+    title: "다른 사람이 코드 나에서 개수를 5 로 바로 고칩니다",
+    body: "물건이 5 개로 늘었습니다. 처음 보는 사람도 코드 나에서는 이름 '개수' 와 주석을 보고, 4번 줄의 3 이 개수라는 것을 바로 알아 5 로 고칩니다. 출력은 '나: 1000' 이 됩니다. 코드 가에서는 200 과 3 가운데 무엇이 개수인지 f 의 안을 읽어야 압니다.",
+    takeaway: "코드 나의 주황 4번 줄 'print(합계(200, 5))' 와 출력 종이의 '나: 1000' 을 보세요.",
+    chips: [["출력 값", "600 · 1000"], ["고치기 쉬운 쪽", "코드 나"]],
+    scene: {b: [C.L3, C.L4, C.L5, C.L7], out: ["가: 600", "나: 1000"], put: "1000", at: 4, tags: [["name", 2, "이름"], ["indent", 3, "들여쓰기"], ["comment", 1, "주석"]]},
+    description: "코드 나의 4번 줄이 'print(합계(200, 5))' 로 바뀌고 주황 글씨입니다(1번 줄은 다시 검정). 인터프리터에서 출력 종이로 초록 '1000' 이 가고, 출력 종이의 둘째 줄이 '나: 1000' 이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "이름, 들여쓰기, 주석으로 남이 읽기 쉽게 씁니다",
+    body: "이름 짓기, 들여쓰기, 주석 달기처럼 코드를 읽기 쉽게 쓰는 방식을 코드 스타일이라고 합니다. 하는 일이 같아도 코드 스타일이 좋은 코드는 남이 읽고 고치기 쉽습니다. 주석은 실행할 때 무시되므로 결과를 바꾸지 않습니다.",
+    takeaway: "맨 위 이름표 '코드 스타일' 이 그 아래 이름표 셋과 주황 세 줄(주석, 이름, 들여쓰기)을 묶어 부르는 이름인 것을 메모의 두 줄과 짝지어 보세요.",
+    chips: [["출력 값", "600 · 1000"], ["고치기 쉬운 쪽", "코드 나"]],
+    scene: {b: [C.L3, C.L4, C.L5, C.L7], out: ["가: 600", "나: 1000"], put: "1000", pt: [1, 2, 3], tags: [["name", 2, "이름"], ["indent", 3, "들여쓰기"], ["comment", 1, "주석"], ["style", 0, "코드 스타일"]], memo: {title: "이름, 들여쓰기, 주석으로 읽기 쉽게 쓴다", lines: ["주석은 실행할 때 무시된다"]}},
+    description: "5단계 그림에서 코드 나의 머리 줄 왼쪽 끝 바로 밖에 청록 이름표 '코드 스타일' 이 붙고, 이름표 셋이 붙은 1~3번 줄이 다시 주황 글씨가 되며(4번 줄은 검정), 메모 '이름, 들여쓰기, 주석으로 읽기 쉽게 쓴다 / 주석은 실행할 때 무시된다' 가 더해집니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 같은 일을 하는 두 코드 종이(짝 표 '코드')가 가운데 인터프리터로 가고, 오른쪽 위 출력 종이에 둘 다 600 이 찍힌다.
+// 왼쪽 위 코드 가(이름 f·a·b, 한 칸 들여쓰기, 주석 없음), 왼쪽 아래 코드 나(이름 합계·가격·개수, 네 칸 들여쓰기, # 주석).
+// 코드 나의 줄 끝 바로 밖 이름표가 단계마다 하나씩: 이름(2), 들여쓰기(3), 주석(4, 짝 표: 이름표). 코드 스타일(짝 표: 이름표)은 정리 단계에 코드 나 머리 줄. 모두 줄 왼쪽 끝.
+// 색: 주황은 인터프리터로 가는 코드와 이 단계가 가리키는 줄(2~3단계 두 코드의 견주는 줄, 4단계 주석 줄, 5단계 고친 줄, 6단계 이름표 셋의 줄), 초록은 출력으로 가는 값.
+// 청록은 이름(가이드 5.3): 코드 나 왼쪽 이름표 넷. 이름과 들여쓰기는 앞 레슨의 말, 주석과 코드 스타일은 이 레슨의 용어.
+const {sheet, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, name: label};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {a: [-17, 0], b: [0, -17], interp: [0, 0], out: [0, 15]};
+const A_W = 150, B_W = 168, OUT_W = 120;
+
+// 종이 줄 r(머리 빈 줄이 0) 오른쪽 끝 바로 밖 자리. 종이 줄은 24 간격, 종이 높이는 줄 수 × 24 + 10(11.2 의 '중단점' 과 같은 셈).
+// 이름표는 모두 왼쪽 끝 바로 밖(글은 오른쪽 맞춤): 오른쪽 끝은 인터프리터로 가는 선이 지난다.
+// 이웃 줄(24 간격)의 이름표가 붙지 않게 줄마다 2.5 씩 더 벌린다(머리 줄은 3.75 위, 3번 줄은 3.75 아래).
+function rowEnd(spot, w, rows, r) {
+  const h = rows * 24 + 10, z = h / 2 - (-h / 2 + 18 + r * 24 - 5) - 14 + (1.5 - r) * 2.5;
+  return plus(P(spot[0] - (w / 2) / 14 - .3, spot[1] - .25, z), -10, -2);
+}
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const aRows = ['', ...C.A], bRows = ['', ...s.b];
+  const tone = rows => rows && Object.fromEntries(rows.map(r => [r, 'amber']));
+  ents.a = {type: 'sheet', x: SPOT.a[0], y: SPOT.a[1], w: A_W, dx: 0, rows: aRows, icon: 'code', tab: '코드 가', rowTone: tone(s.ap)};
+  ents.b = {type: 'sheet', x: SPOT.b[0], y: SPOT.b[1], w: B_W, dx: 0, rows: bRows, icon: 'code', tab: '코드 나',
+    rowTone: tone(s.at ? [s.at] : s.pt)};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 0, 18), text: '인터프리터', align: 'center'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: OUT_W, dx: 0, rows: ['', ...s.out], icon: 'terminal', tab: '출력'};
+  links.ra = {from: 'a', to: 'interp', carry: {value: '코드 가', tone: 'amber'}, phase: 0};
+  links.rb = {from: 'b', to: 'interp', carry: {value: '코드 나', tone: 'amber'}, phase: 1};
+  links.show = {from: 'interp', to: 'out', carry: {value: s.put, tone: 'green'}, phase: 2};
+  for (const [key, row, text] of s.tags ?? []) {
+    ents[key] = {type: 'name', x: 0, y: 0, at: rowEnd(SPOT.b, B_W, bRows.length, row), text, align: 'right', tone: 'teal'};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

@@ -513,6 +513,19 @@ const courseCatalog = {
               "ref": "programming/debugging"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "읽기 좋은 코드",
+          "titleEn": "Readable code",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "37",
+              "ref": "programming/readable-code"
+            }
+          ]
         }
       ]
     }
@@ -1481,6 +1494,17 @@ const courseCatalog = {
             "programming/testing"
           ],
           "page": "programming/debugging.html"
+        },
+        {
+          "id": "readable-code",
+          "title": "남이 고치기 쉬운 코드 스타일",
+          "titleEn": "Code style that others can fix easily",
+          "question": "같은 일을 하는 두 코드 중 남이 고치기 쉬운 쪽은 어느 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/debugging"
+          ],
+          "page": "programming/readable-code.html"
         }
       ]
     },
@@ -1662,6 +1686,7 @@ const courseCatalog = {
     "programming/exceptions": "programming-basics",
     "programming/input-validation": "programming-basics",
     "programming/testing": "programming-basics",
-    "programming/debugging": "programming-basics"
+    "programming/debugging": "programming-basics",
+    "programming/readable-code": "programming-basics"
   }
 };
