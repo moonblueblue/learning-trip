@@ -614,6 +614,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "math/why-proof"
+            },
+            {
+              "id": "2",
+              "ref": "math/predicates"
             }
           ]
         }
@@ -1756,6 +1760,17 @@ const courseCatalog = {
             "programming/booleans"
           ],
           "page": "math/why-proof.html"
+        },
+        {
+          "id": "predicates",
+          "title": "값에 따라 참·거짓이 바뀌는 문장, 술어",
+          "titleEn": "A sentence whose truth changes with the value: predicates",
+          "question": "'x 는 짝수다'는 참일까요, 거짓일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/why-proof"
+          ],
+          "page": "math/predicates.html"
         }
       ]
     },
@@ -1946,6 +1961,7 @@ const courseCatalog = {
     "programming/efficiency": "programming-basics",
     "programming/simulation": "programming-basics",
     "programming/code-reuse-ethics": "programming-basics",
-    "math/why-proof": "discrete-math"
+    "math/why-proof": "discrete-math",
+    "math/predicates": "discrete-math"
   }
 };
