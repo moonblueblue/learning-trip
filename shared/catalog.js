@@ -618,6 +618,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "math/predicates"
+            },
+            {
+              "id": "3",
+              "ref": "math/definitions-axioms"
             }
           ]
         }
@@ -1771,6 +1775,17 @@ const courseCatalog = {
             "math/why-proof"
           ],
           "page": "math/predicates.html"
+        },
+        {
+          "id": "definitions-axioms",
+          "title": "약속에서 새 사실을 끌어내기, 정의와 공리",
+          "titleEn": "Drawing new facts from agreements: definitions and axioms",
+          "question": "몇 가지 약속에서 출발해 무엇을 끌어낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/why-proof"
+          ],
+          "page": "math/definitions-axioms.html"
         }
       ]
     },
@@ -1962,6 +1977,7 @@ const courseCatalog = {
     "programming/simulation": "programming-basics",
     "programming/code-reuse-ethics": "programming-basics",
     "math/why-proof": "discrete-math",
-    "math/predicates": "discrete-math"
+    "math/predicates": "discrete-math",
+    "math/definitions-axioms": "discrete-math"
   }
 };
