@@ -582,6 +582,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "programming/efficiency"
+            },
+            {
+              "id": "48",
+              "ref": "programming/simulation"
             }
           ]
         }
@@ -1673,6 +1677,17 @@ const courseCatalog = {
             "programming/methods-encapsulation"
           ],
           "page": "programming/efficiency.html"
+        },
+        {
+          "id": "simulation",
+          "title": "난수로 주사위를 흉내 내 어림하는 시뮬레이션",
+          "titleEn": "Simulation: estimating by imitating a die with random numbers",
+          "question": "주사위를 천 번 던지지 않고 결과를 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/efficiency"
+          ],
+          "page": "programming/simulation.html"
         }
       ]
     },
@@ -1865,6 +1880,7 @@ const courseCatalog = {
     "programming/accumulator": "programming-basics",
     "programming/objects": "programming-basics",
     "programming/methods-encapsulation": "programming-basics",
-    "programming/efficiency": "programming-basics"
+    "programming/efficiency": "programming-basics",
+    "programming/simulation": "programming-basics"
   }
 };
