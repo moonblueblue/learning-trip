@@ -639,6 +639,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "math/equivalence"
+            },
+            {
+              "id": "6",
+              "ref": "math/normal-forms"
             }
           ]
         }
@@ -1826,6 +1830,17 @@ const courseCatalog = {
             "math/implication"
           ],
           "page": "math/equivalence.html"
+        },
+        {
+          "id": "normal-forms",
+          "title": "진리표에서 정해진 모양의 식 만들기, 논리합 표준형과 논리곱 표준형",
+          "titleEn": "Writing any formula in a fixed shape from its truth table: disjunctive and conjunctive normal forms",
+          "question": "복잡한 논리식을 정해진 모양으로 바꿔 적을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/equivalence"
+          ],
+          "page": "math/normal-forms.html"
         }
       ]
     },
@@ -2020,6 +2035,7 @@ const courseCatalog = {
     "math/predicates": "discrete-math",
     "math/definitions-axioms": "discrete-math",
     "math/implication": "discrete-math",
-    "math/equivalence": "discrete-math"
+    "math/equivalence": "discrete-math",
+    "math/normal-forms": "discrete-math"
   }
 };

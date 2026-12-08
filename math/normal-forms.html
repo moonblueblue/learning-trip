@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="복잡한 논리식을 정해진 모양으로 바꿔 적을 수 있을까요?">
+<title>진리표에서 정해진 모양의 식 만들기, 논리합 표준형과 논리곱 표준형</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=aebbdd2d5bdbeb90"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d18b1a3dafea90aa"></script>
+<script defer blocking="render" src="./normal-forms.en.js?v=6a3bea7a7bb57c09"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 논리</p>
+    <h1>진리표에서 정해진 모양의 식 만들기, 논리합 표준형과 논리곱 표준형</h1>
+    <p>복잡한 논리식을 정해진 모양으로 바꿔 적을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">진리표, 참인 경우 종이, 거짓인 경우 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">진리표의 참인 경우와 거짓인 경우마다 같은 동작으로 조각을 만들어 두 종이에 식을 적는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 식 f '둘 중 하나만 참'의 진리표(O·O 거짓, O·X 참, X·O 참, X·X 거짓)에서 같은 동작을 경우마다 되풀이해 식을 정해진 모양으로
+// 적는다(같은 동작의 반복 · 세운 종이·표). 참인 경우마다 '그리고' 조각(A: p 그리고 아니다 q, B: 아니다 p 그리고 q)을 만들어 '또는'으로
+// 이으면 논리합 표준형, 거짓인 경우마다 그 경우를 막는 '또는' 조각(C: 아니다 p 또는 아니다 q, D: p 또는 q)을 만들어 '그리고'로
+// 이으면 논리곱 표준형이다. 사례는 2.1 의 함의 'p 이면 q'.
+// 장면 값: d 는 참인 경우 종이의 줄 수(0 또는 3), c 는 거짓인 경우 종이의 줄 수(0 또는 3), dn·cn 은 종이 이름이 용어인가, use 는 이번에 값이 가는
+// 선('d' 또는 'c', 사례는 둘 다), memo 는 메모, cls 는 사례(f 가 'p 이면 q').
+const CFG = {"spot": {"table": [0, 0], "dnf": [0, 16.5], "cnf": [0, -18.5]}, "tableW": 0, "dnfW": 190, "cnfW": 190};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'table',
+  question: "복잡한 논리식을 정해진 모양으로 바꿔 적을 수 있을까요?",
+  terms: [
+    {term: "논리합 표준형", step: 3, meaning: "'그리고'로만 이은 조각들을 '또는'으로 이은 모양의 식. 진리표에서 참인 경우마다 조각을 하나씩 만들어 이으면 언제나 이 모양으로 적을 수 있다."},
+    {term: "논리곱 표준형", step: 5, meaning: "'또는'으로만 이은 조각들을 '그리고'로 이은 모양의 식. 진리표에서 거짓인 경우마다 그 경우를 막는 조각을 하나씩 만들어 이으면 언제나 이 모양으로 적을 수 있다."},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "모양", role: "문제",
+    title: "복잡한 논리식을 정해진 모양으로 바꿔 적을 수 있을까요",
+    body: "논리식은 그리고, 또는, 아니다를 여러 겹으로 섞어 쓸 수 있어 모양이 제각각입니다. 어떤 식이든 정해진 한 가지 모양으로 적을 수 있을까요? 식 f '둘 중 하나만 참'의 진리표에서 시작합니다. O 는 참, X 는 거짓이고, f 가 참인 경우는 초록, 거짓인 경우는 빨강입니다. 오른쪽 위 종이에는 참인 경우로, 왼쪽 아래 종이에는 거짓인 경우로 식을 적어 보겠습니다.",
+    takeaway: "진리표의 초록 두 열(f 가 참)과 빨강 두 열(f 가 거짓), 빈 종이 두 장을 보세요.",
+    chips: [['만든 조각', "0개"], ['다 쓴 식', "0개"]],
+    scene: {d: 0, c: 0},
+    description: "가운데 진리표(탭 'f: 둘 중 하나만 참', 머리 'p·q', 'f')에 'O·O, X' 빨강, 'O·X, O' 초록, 'X·O, O' 초록, 'X·X, X' 빨강이 있습니다. 진리표에서 오른쪽 위 종이 '참인 경우로'와 왼쪽 아래 종이 '거짓인 경우로'로 회색 점선이 갑니다. 두 종이는 비어 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "참인 경우", role: "해 보기",
+    title: "참인 경우마다 '그리고' 조각을 만들어 '또는'으로 잇습니다",
+    body: "f 가 참인 경우는 O·X 와 X·O 입니다. 참인 경우마다 같은 동작을 되풀이합니다: O 인 문장은 그대로, X 인 문장은 아니다를 붙여 그리고로 잇습니다. O·X 는 조각 A 'p 그리고 아니다 q', X·O 는 조각 B '아니다 p 그리고 q'입니다. f 는 A 의 경우이거나 B 의 경우일 때 참이니 f = A 또는 B 이고, 네 경우 모두 진리표와 값이 같습니다.",
+    takeaway: "종이의 A, B 를 진리표의 초록 두 열 'O·X', 'X·O'에 짝짓고, 초록 셋째 줄 'f = A 또는 B'를 보세요.",
+    chips: [['만든 조각', "2개"], ['다 쓴 식', "1개"]],
+    scene: {d: 3, c: 0, use: 'd'},
+    description: "진리표에서 오른쪽 위 종이로 주황 '참'이 갑니다. 종이에 'A: p 그리고 아니다 q', 'B: 아니다 p 그리고 q'와 초록 셋째 줄 'f = A 또는 B'가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "논리합", role: "해 보기",
+    title: "그리고 조각을 또는으로 이은 모양이 논리합 표준형입니다",
+    body: "'그리고'로만 이은 조각들을 '또는'으로 이은 모양을 논리합 표준형이라고 합니다. 진리표의 참인 경우마다 조각을 만들어 이으면 어떤 식이든 이 모양으로 적을 수 있습니다.",
+    takeaway: "오른쪽 위 종이의 이름 '논리합 표준형'을 보세요.",
+    chips: [['만든 조각', "2개"], ['다 쓴 식', "1개"]],
+    scene: {d: 3, c: 0, dn: true, use: 'd'},
+    description: "2단계 그림에서 오른쪽 위 종이의 이름이 '논리합 표준형'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "거짓인 경우", role: "해 보기",
+    title: "거짓인 경우마다 막는 '또는' 조각을 만들어 '그리고'로 잇습니다",
+    body: "이번에는 f 가 거짓인 O·O 와 X·X 를 씁니다. 거짓인 경우마다 같은 동작을 되풀이합니다: O 인 문장은 아니다를 붙이고, X 인 문장은 그대로 두어 또는으로 잇습니다. O·O 가 아니려면 조각 C '아니다 p 또는 아니다 q', X·X 가 아니려면 조각 D 'p 또는 q'입니다. f 는 O·O 도 아니고 X·X 도 아닐 때 참이니 f = C 그리고 D 입니다.",
+    takeaway: "왼쪽 아래 종이의 C, D 를 진리표의 빨강 두 열 'O·O', 'X·X'에 짝짓고, 초록 셋째 줄 'f = C 그리고 D'를 보세요.",
+    chips: [['만든 조각', "4개"], ['다 쓴 식', "2개"]],
+    scene: {d: 3, c: 3, dn: true, use: 'c'},
+    description: "진리표에서 왼쪽 아래 종이로 주황 '거짓'이 갑니다. 종이에 'C: 아니다 p 또는 아니다 q', 'D: p 또는 q'와 초록 셋째 줄 'f = C 그리고 D'가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "논리곱", role: "해 보기",
+    title: "또는 조각을 그리고로 이은 모양이 논리곱 표준형입니다",
+    body: "'또는'으로만 이은 조각들을 '그리고'로 이은 모양을 논리곱 표준형이라고 합니다. 진리표의 거짓인 경우마다 막는 조각을 만들어 이으면 어떤 식이든 이 모양으로도 적을 수 있습니다.",
+    takeaway: "왼쪽 아래 종이의 이름 '논리곱 표준형'을 보세요.",
+    chips: [['만든 조각', "4개"], ['다 쓴 식', "2개"]],
+    scene: {d: 3, c: 3, dn: true, cn: true, use: 'c'},
+    description: "4단계 그림에서 왼쪽 아래 종이의 이름이 '논리곱 표준형'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "적을 수 있다", role: "답",
+    title: "어떤 논리식이든 두 가지 정해진 모양으로 적을 수 있습니다",
+    body: "진리표만 있으면 어떤 식이든 두 모양으로 적을 수 있습니다. 참인 경우마다 그리고 조각을 만들어 또는으로 이으면 논리합 표준형, 거짓인 경우마다 막는 또는 조각을 만들어 그리고로 이으면 논리곱 표준형입니다.",
+    takeaway: "메모의 세 줄을 두 종이와 진리표의 열에 짝지어 보세요.",
+    chips: [['만든 조각', "4개"], ['다 쓴 식', "2개"]],
+    scene: {d: 3, c: 3, dn: true, cn: true, memo: {title: '정해진 모양으로', lines: ['진리표의 경우마다 같은 동작', '참인 경우 → 그리고 조각, 또는', '거짓인 경우 → 또는 조각, 그리고']}},
+    description: "5단계 그림에 오른쪽 아래 메모 '정해진 모양으로: 진리표의 경우마다 같은 동작 / 참인 경우 → 그리고 조각, 또는 / 거짓인 경우 → 또는 조각, 그리고'가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "p 이면 q", role: "사례",
+    title: "'p 이면 q'도 같은 동작으로 두 모양이 됩니다",
+    body: "2.1 의 함의 'p 이면 q'는 O·X 일 때만 거짓입니다. 참인 세 경우로 조각 셋을 만들어 또는으로 이으면 논리합 표준형, 거짓인 한 경우를 막는 조각 하나 '아니다 p 또는 q'는 그대로 논리곱 표준형입니다. 경우의 수가 달라도 동작은 같습니다.",
+    takeaway: "참인 경우 종이의 조각 셋과 거짓인 경우 종이의 조각 하나를 진리표의 초록 셋, 빨강 하나에 짝지어 보세요.",
+    chips: [['만든 조각', "4개"], ['다 쓴 식', "2개"]],
+    scene: {d: 3, c: 3, dn: true, cn: true, cls: true, use: 'both'},
+    description: "5단계 그림에서 진리표가 'f: p 이면 q'로 바뀌어 'O·X, X'만 빨강입니다. 진리표에서 두 종이로 주황 '참'과 '거짓'이 갑니다. 오른쪽 위 종이에 조각 셋과 'f = A 또는 B 또는 C', 왼쪽 아래 종이에 'D: 아니다 p 또는 q'와 'f = D'가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "진리표에서 논리합 표준형과 논리곱 표준형을 만듭니다",
+    body: "논리합 표준형은 그리고 조각을 또는으로 이은 모양, 논리곱 표준형은 또는 조각을 그리고로 이은 모양입니다. 진리표의 경우마다 같은 동작으로 조각을 만들면 어떤 논리식이든 두 모양으로 바꿔 적을 수 있습니다.",
+    takeaway: "메모의 세 줄을 두 종이의 이름과 진리표에 짝지어 보세요.",
+    chips: [['만든 조각', "4개"], ['다 쓴 식', "2개"]],
+    scene: {d: 3, c: 3, dn: true, cn: true, still: true, memo: {title: '두 표준형', lines: ['논리합: 그리고 조각을 또는으로', '논리곱: 또는 조각을 그리고로', '경우마다 조각 하나']}},
+    description: "5단계 그림에 오른쪽 아래 메모 '두 표준형: 논리합: 그리고 조각을 또는으로 / 논리곱: 또는 조각을 그리고로 / 경우마다 조각 하나'가 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 세운 종이·표: 진리표(공용 sheet 표, 주인공, 탭에 식 f)에서 바닥 +y 로 참인 경우 종이, 바닥 +x 로 거짓인 경우
+// 종이(공용 sheet 줄 종이). 경우 하나에 조각 한 줄, 번호 ABCD 를 줄 앞에 붙여 같은 동작을 몰아 보인다. 다 쓴 식 줄은 초록.
+// 짝 표에서 논리합 표준형·논리곱 표준형은 '물체 아님(이름표)': 종이의 이름(탭)이다. 진리표 열은 f 가 참이면 초록, 거짓이면 빨강.
+const {sheet} = Stage.objects;
+const types = {sheet};
+const SPOT = CFG.spot;
+const XOR = [['O·O', 'X'], ['O·X', 'O'], ['X·O', 'O'], ['X·X', 'X']];
+const IMP = [['O·O', 'O'], ['O·X', 'X'], ['X·O', 'O'], ['X·X', 'O']];
+const D_XOR = ['A: p 그리고 아니다 q', 'B: 아니다 p 그리고 q', 'f = A 또는 B'];
+const C_XOR = ['C: 아니다 p 또는 아니다 q', 'D: p 또는 q', 'f = C 그리고 D'];
+const D_IMP = ['A: p 그리고 q', 'B: 아니다 p 그리고 q', 'C: 아니다 p 그리고 아니다 q', 'f = A 또는 B 또는 C'];
+const C_IMP = ['D: 아니다 p 또는 q', 'f = D'];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const rows = s.cls ? IMP : XOR;
+  ents.table = {type: 'sheet', x: SPOT.table[0], y: SPOT.table[1], w: CFG.tableW || undefined, dx: 0, icon: 'table',
+    tab: s.cls ? 'f: p 이면 q' : 'f: 둘 중 하나만 참', head: ['p·q', 'f'], rows,
+    marked: rows.map((r, i) => r[1] === 'O' ? i : -1).filter(i => i >= 0), wrong: rows.map((r, i) => r[1] === 'X' ? i : -1).filter(i => i >= 0)};
+  const paper = (lines, n) => {
+    const shown = s.cls ? lines : lines.map((t, i) => i < n ? t : '');
+    const last = shown.length;
+    const full = s.cls || n === lines.length;
+    return {rows: ['', ...shown], rowTone: full ? {[last]: 'green'} : undefined};
+  };
+  ents.dnf = {type: 'sheet', x: SPOT.dnf[0], y: SPOT.dnf[1], w: CFG.dnfW || undefined, icon: 'list', tab: s.dn ? '논리합 표준형' : '참인 경우로',
+    ...paper(s.cls ? D_IMP : D_XOR, s.d)};
+  ents.cnf = {type: 'sheet', x: SPOT.cnf[0], y: SPOT.cnf[1], w: CFG.cnfW || undefined, icon: 'list', tab: s.cn ? '논리곱 표준형' : '거짓인 경우로',
+    ...paper(s.cls ? C_IMP : C_XOR, s.c)};
+  // 한 번 쓰기 시작한 선은 끝까지 값이 가는 선으로 둔다: 다 쓴 선을 회색으로 바꾸면 다음 단계에 바뀌는 것이 둘이 된다(선과 새 종이),
+  // 메모 단계에 회색으로 바꾸면 화살표 머리가 사라져 같은 선의 모양이 달라진다(2.1 의 1회 검수 C 7·9).
+  const go = (value, started) => started ? {carry: {value, tone: 'amber'}, phase: 0} : {waiting: true};
+  links.d = {from: 'table', to: 'dnf', ...go('참', s.d > 0)};
+  links.c = {from: 'table', to: 'cnf', ...go('거짓', s.c > 0)};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
