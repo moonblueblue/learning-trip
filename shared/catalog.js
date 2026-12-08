@@ -538,6 +538,19 @@ const courseCatalog = {
               "ref": "programming/dev-tools"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "재귀",
+          "titleEn": "Recursion",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "programming/recursion"
+            }
+          ]
         }
       ]
     }
@@ -1550,6 +1563,17 @@ const courseCatalog = {
             "programming/debugging"
           ],
           "page": "programming/dev-tools.html"
+        },
+        {
+          "id": "recursion",
+          "title": "자기 자신을 부르다 기저 조건에서 멈추는 재귀",
+          "titleEn": "Recursion: a function that calls itself and stops at the base case",
+          "question": "자기 자신을 부르는 함수는 언제 멈출까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/stack"
+          ],
+          "page": "programming/recursion.html"
         }
       ]
     },
@@ -1735,6 +1759,7 @@ const courseCatalog = {
     "programming/readable-code": "programming-basics",
     "programming/specification": "programming-basics",
     "programming/design-recipe": "programming-basics",
-    "programming/dev-tools": "programming-basics"
+    "programming/dev-tools": "programming-basics",
+    "programming/recursion": "programming-basics"
   }
 };
