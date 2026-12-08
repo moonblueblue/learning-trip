@@ -586,6 +586,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "programming/simulation"
+            },
+            {
+              "id": "49",
+              "ref": "programming/code-reuse-ethics"
             }
           ]
         }
@@ -1688,6 +1692,17 @@ const courseCatalog = {
             "programming/efficiency"
           ],
           "page": "programming/simulation.html"
+        },
+        {
+          "id": "code-reuse-ethics",
+          "title": "남의 코드를 쓸 때 출처를 밝히고 표절을 가르기",
+          "titleEn": "Code reuse: crediting the source and telling plagiarism apart",
+          "question": "남의 코드를 내 과제에 넣을 때 무엇을 지켜야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/simulation"
+          ],
+          "page": "programming/code-reuse-ethics.html"
         }
       ]
     },
@@ -1881,6 +1896,7 @@ const courseCatalog = {
     "programming/objects": "programming-basics",
     "programming/methods-encapsulation": "programming-basics",
     "programming/efficiency": "programming-basics",
-    "programming/simulation": "programming-basics"
+    "programming/simulation": "programming-basics",
+    "programming/code-reuse-ethics": "programming-basics"
   }
 };
