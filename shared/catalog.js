@@ -524,6 +524,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "programming/readable-code"
+            },
+            {
+              "id": "38",
+              "ref": "programming/specification"
             }
           ]
         }
@@ -1505,6 +1509,17 @@ const courseCatalog = {
             "programming/debugging"
           ],
           "page": "programming/readable-code.html"
+        },
+        {
+          "id": "specification",
+          "title": "코드보다 먼저 적는 명세",
+          "titleEn": "A spec written before the code",
+          "question": "함수가 할 일을 코드보다 먼저 적으면 무엇이 좋아질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/readable-code"
+          ],
+          "page": "programming/specification.html"
         }
       ]
     },
@@ -1687,6 +1702,7 @@ const courseCatalog = {
     "programming/input-validation": "programming-basics",
     "programming/testing": "programming-basics",
     "programming/debugging": "programming-basics",
-    "programming/readable-code": "programming-basics"
+    "programming/readable-code": "programming-basics",
+    "programming/specification": "programming-basics"
   }
 };
