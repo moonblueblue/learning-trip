@@ -2507,14 +2507,15 @@ Stage.objects = (() => {
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : INK));
         } else {
           const body = fields * SHEET.field, marked = [].concat(e.marked ?? []);
-          // Under the words: the header column's fill, every other data column on a band (it ties a row of the data,
-          // one word over the other), and a rule between the rows of the table across the data.
+          // Under the words: the header column's fill, a thin rule between two data columns, and a rule between the
+          // rows of the table across the data. (Every other column used to lie on a band; a fresh reviewer read the
+          // band as 'the column being written now', state-trace 2026-12-07, so the columns are parted by rules.)
           let left = -half + SHEET.edge;
           const placed = columns.map(c => { const width = c.width + spare, at = {...c, left, width}; left += width; return at; });
           for (const c of placed) {
             if (c.head) make('rect', {x: c.left, y: y + 3, width: c.width, height: body - 2, rx: 3, fill: '#fbe5bd'}, face);
             else if (marked.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, face);
-            else if (c.record % 2) make('rect', {x: c.left, y: y + 1, width: c.width, height: body + 2, fill: '#efe3cb', class: 'cg-band'}, face);
+            else if (c.record > 0) make('rect', {x: c.left - .6, y: y + 1.5, width: 1.2, height: body, fill: '#dccbaa', class: 'cg-band cg-rule'}, face);
           }
           const data = placed.find(c => !c.head)?.left ?? -half;
           for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#dccbaa', class: 'cg-band cg-rule'}, face);
@@ -3709,7 +3710,7 @@ Stage.objects = (() => {
       ['red','amber','green'].forEach((state, i) => {
         const y = (i - 1) * 24;
         physicalEllipse(face, 0, y, 11, 10, '#87908a', '#273330');
-        physicalEllipse(face, -1.5, y + 1, 8.2, 7.8, state === active ? ['#c5a39d','#d5c59d','#a9c6ae'][i] : ['#8c7773','#8e8268','#788a7d'][i], '#37423d');
+        physicalEllipse(face, -1.5, y + 1, 8.2, 7.8, state === active ? ['#ec3e30','#f7b21c','#28be5c'][i] : ['#8c7773','#8e8268','#788a7d'][i], '#37423d');
         physicalPath(face, `M-10 ${y-3}q8-12 19-2`, 'none', '#293632', 3);
       });
     }),
