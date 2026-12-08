@@ -503,6 +503,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "programming/input-validation"
+            },
+            {
+              "id": "35",
+              "ref": "programming/testing"
             }
           ]
         }
@@ -1451,6 +1455,17 @@ const courseCatalog = {
             "programming/exceptions"
           ],
           "page": "programming/input-validation.html"
+        },
+        {
+          "id": "testing",
+          "title": "기대 결과를 먼저 적는 테스트",
+          "titleEn": "Testing with the expected result written first",
+          "question": "내 함수가 맞게 동작하는지 어떤 입력으로 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/input-validation"
+          ],
+          "page": "programming/testing.html"
         }
       ]
     },
@@ -1630,6 +1645,7 @@ const courseCatalog = {
     "programming/random": "programming-basics",
     "programming/error-kinds": "programming-basics",
     "programming/exceptions": "programming-basics",
-    "programming/input-validation": "programming-basics"
+    "programming/input-validation": "programming-basics",
+    "programming/testing": "programming-basics"
   }
 };
