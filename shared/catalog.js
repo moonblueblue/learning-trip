@@ -507,6 +507,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "programming/testing"
+            },
+            {
+              "id": "36",
+              "ref": "programming/debugging"
             }
           ]
         }
@@ -1466,6 +1470,17 @@ const courseCatalog = {
             "programming/input-validation"
           ],
           "page": "programming/testing.html"
+        },
+        {
+          "id": "debugging",
+          "title": "멈춰 가며 찾는 디버깅",
+          "titleEn": "Debugging by pausing the run",
+          "question": "결과가 틀렸을 때 처음 어긋난 곳을 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/testing"
+          ],
+          "page": "programming/debugging.html"
         }
       ]
     },
@@ -1646,6 +1661,7 @@ const courseCatalog = {
     "programming/error-kinds": "programming-basics",
     "programming/exceptions": "programming-basics",
     "programming/input-validation": "programming-basics",
-    "programming/testing": "programming-basics"
+    "programming/testing": "programming-basics",
+    "programming/debugging": "programming-basics"
   }
 };
