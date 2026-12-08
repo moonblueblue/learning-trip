@@ -528,6 +528,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "programming/specification"
+            },
+            {
+              "id": "39",
+              "ref": "programming/design-recipe"
             }
           ]
         }
@@ -1520,6 +1524,17 @@ const courseCatalog = {
             "programming/readable-code"
           ],
           "page": "programming/specification.html"
+        },
+        {
+          "id": "design-recipe",
+          "title": "순서대로 짜는 함수 설계 절차",
+          "titleEn": "A design recipe for writing a function in order",
+          "question": "새 함수를 만들 때 어떤 순서로 짜면 덜 틀릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/specification"
+          ],
+          "page": "programming/design-recipe.html"
         }
       ]
     },
@@ -1703,6 +1718,7 @@ const courseCatalog = {
     "programming/testing": "programming-basics",
     "programming/debugging": "programming-basics",
     "programming/readable-code": "programming-basics",
-    "programming/specification": "programming-basics"
+    "programming/specification": "programming-basics",
+    "programming/design-recipe": "programming-basics"
   }
 };
