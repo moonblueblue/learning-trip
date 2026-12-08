@@ -668,6 +668,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "math/direct-proof"
+            },
+            {
+              "id": "11",
+              "ref": "math/contrapositive"
             }
           ]
         }
@@ -1912,6 +1916,18 @@ const courseCatalog = {
             "math/inference"
           ],
           "page": "math/direct-proof.html"
+        },
+        {
+          "id": "contrapositive",
+          "title": "뒤집어 부정한 문장으로 보이기, 대우",
+          "titleEn": "Proving the flipped and negated sentence: the contrapositive",
+          "question": "'n² 이 짝수이면 n 도 짝수'는 어떻게 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/direct-proof",
+            "math/equivalence"
+          ],
+          "page": "math/contrapositive.html"
         }
       ]
     },
@@ -2111,6 +2127,7 @@ const courseCatalog = {
     "math/quantifiers": "discrete-math",
     "math/inference": "discrete-math",
     "math/satisfiability": "discrete-math",
-    "math/direct-proof": "discrete-math"
+    "math/direct-proof": "discrete-math",
+    "math/contrapositive": "discrete-math"
   }
 };

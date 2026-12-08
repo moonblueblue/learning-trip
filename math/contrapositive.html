@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'n² 이 짝수이면 n 도 짝수'는 어떻게 보일까요?">
+<title>뒤집어 부정한 문장으로 보이기, 대우</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=aebbdd2d5bdbeb90"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1a4f21cdd3e5bfc9"></script>
+<script defer blocking="render" src="./contrapositive.en.js?v=9e703cd2b7b655fb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 증명</p>
+    <h1>뒤집어 부정한 문장으로 보이기, 대우</h1>
+    <p>'n² 이 짝수이면 n 도 짝수'는 어떻게 보일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">문장 카드, 곧장 간 종이, 뒤집은 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">보일 문장에서 곧장 간 길과 뒤집어 부정한 길로 갈라져, 막힌 길과 증명된 길을 견주는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 'n×n 이 짝수이면 n 도 짝수'를 곧장(직접 증명) 보이려 하면 n×n = 2k 에서 n 을 알 수 없어 막힌다. 앞뒤를 바꾸고 둘 다
+// 부정한 문장 'n 이 홀수이면 n×n 도 홀수'는 3.1 처럼 곧장 보인다. 이 뒤집은 문장이 대우이고, 2.2 의 논리적 동치대로 원래
+// 문장과 늘 같은 참·거짓이라 대우를 증명하면 원래 문장도 참이다(갈라지는 비교 · 세운 종이·표). 사례는 'n×n 이 홀수이면
+// n 도 홀수'(대우: n 이 짝수이면 n×n 도 짝수).
+// 장면 값: a 는 곧장 간 종이(0 빔, 1 막힘), b 는 뒤집은 종이(0 빔, 1 뒤집은 문장, 2 증명 끝), con 은 탭 '대우',
+// ok 는 문장 카드의 탭이 초록 '참 · 대우로 증명'으로 바뀜, cls 는 사례, still 은 값이 흐르지 않는 단계, memo 는 메모.
+const CFG = {"spot": {"claim": [0, 0], "a": [-9, -14], "b": [12, 13]}, "claimW": 0, "aW": 110, "bW": 150, "caVia": [[0, -14]], "cbVia": [[12, 0]], "via": [[0, 13]], "claimSide": "left"};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'b',
+  question: "'n² 이 짝수이면 n 도 짝수'는 어떻게 보일까요?",
+  terms: [
+    {term: "대우", step: 4, meaning: "'p 이면 q'의 앞뒤를 바꾸고 둘 다 부정한 문장 'q 가 아니면 p 도 아니다'. 원래 문장과 늘 같은 참·거짓을 가지므로(논리적 동치), 대우를 증명하면 원래 문장도 증명된다."},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "어떻게?", role: "문제",
+    title: "'n² 이 짝수이면 n 도 짝수'는 어떻게 보일까요",
+    body: "n 은 정수이고 n² 은 n 을 두 번 곱한 n × n 이며, 그림에는 n×n 으로 적습니다. 2×2 = 4, 4×4 = 16, 6×6 = 36 처럼 n×n 이 짝수인 n 은 모두 짝수였습니다. 몇 번 해 보는 것으로는 '언제나'를 알 수 없으니 증명이 필요합니다. 3.1 의 직접 증명처럼 가정 'n×n 은 짝수'에서 곧장 가 볼 길과, 다른 길 하나를 나란히 둡니다.",
+    takeaway: "가운데 문장 카드 'n×n 짝수 → n 짝수'와 양쪽의 빈 종이 둘을 보세요.",
+    chips: [['곧장 간 길', "?"], ['뒤집은 길', "?"]],
+    scene: {a: 0, b: 0},
+    description: "가운데 문장 카드('보일 문장', 'n×n 짝수 → n 짝수')에서 왼쪽 아래 종이(탭 '직접 증명', 맨 아래 'n 은 짝수?')와 오른쪽 위 종이(탭 '다른 길', 맨 아래 '?')로 회색 점선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "막힌 길", role: "해 보기",
+    title: "곧장 가면 n×n = 2k 에서 n 을 알 수 없어 막힙니다",
+    body: "가정 'n×n 은 짝수'를 짝수의 정의로 풀면 n×n = 2k 입니다. 그런데 여기서 n 이 어떤 꼴인지 끌어낼 근거가 없습니다. n×n 에서 n 으로 거꾸로 가는 정의나 셈을 아직 모릅니다. 곧장 간 길은 여기서 막힙니다.",
+    takeaway: "왼쪽 아래 종이의 빨강 줄 '막힘'을 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "?"]],
+    scene: {a: 1, b: 0},
+    description: "문장 카드에서 왼쪽 아래 종이로 가는 점선이 실선이 되고, 종이에 'n×n = 2k', 'n = ?', 빨강 '막힘'이 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "뒤집기", role: "해 보기",
+    title: "앞뒤를 바꾸고 둘 다 부정하면 'n 이 홀수이면 n×n 도 홀수'가 됩니다",
+    body: "'n×n 짝수 → n 짝수'의 앞뒤를 바꾸고 둘 다 부정합니다. 뒤쪽 'n 짝수'의 부정 'n 은 홀수'가 앞으로, 앞쪽 'n×n 짝수'의 부정 'n×n 은 홀수'가 뒤로 갑니다. 정수는 짝수 아니면 홀수이니 '짝수가 아니다'는 '홀수다'입니다.",
+    takeaway: "문장 카드에서 오른쪽 위 종이로 가는 주황 '뒤집어'와 종이의 첫 줄 'n 홀수 → n×n 홀수'를 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "?"]],
+    scene: {a: 1, b: 1},
+    description: "2단계 그림에서 문장 카드에서 오른쪽 위 종이로 주황 '뒤집어'가 가고, 종이의 첫 줄이 'n 홀수 → n×n 홀수'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "대우", role: "해 보기",
+    title: "이렇게 뒤집어 부정한 문장을 대우라고 합니다",
+    body: "'p 이면 q'의 앞뒤를 바꾸고 둘 다 부정한 문장 'q 가 아니면 p 도 아니다'를 원래 문장의 대우라고 합니다. 'n 홀수 → n×n 홀수'는 'n×n 짝수 → n 짝수'의 대우입니다.",
+    takeaway: "오른쪽 위 종이의 청록 탭 '대우'를 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "?"]],
+    scene: {a: 1, b: 1, con: true},
+    description: "3단계 그림에서 오른쪽 위 종이의 탭이 '다른 길'에서 청록 '대우'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "증명", role: "해 보기",
+    title: "대우는 3.1 처럼 곧장 증명됩니다",
+    body: "대우의 가정 'n 은 홀수'를 홀수의 정의로 풀면 n = 2k + 1 입니다. 곱하면 n×n = 4k×k + 4k + 1 = 2 × (2k×k + 2k) + 1 이고, 2k×k + 2k 는 정수이니 홀수의 정의대로 n×n 은 홀수입니다. 대우는 막힘 없이 결론에 닿았습니다.",
+    takeaway: "오른쪽 위 종이의 둘째·셋째 줄과 초록 줄 'n×n 은 홀수'를 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "증명됨"]],
+    scene: {a: 1, b: 2, con: true},
+    description: "4단계 그림에서 오른쪽 위 종이에 'n = 2k + 1', 'n×n = 4k×k+4k+1', 초록 'n×n 은 홀수'가 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "원래 문장", role: "해 보기",
+    title: "대우는 원래 문장과 늘 같은 참·거짓이라, 원래 문장도 참입니다",
+    body: "2.2 에서 두 식이 모든 경우에 같은 값이면 논리적 동치라고 했습니다. 'p → q'와 '아니다 q → 아니다 p'는 진리표의 네 경우에서 늘 같은 값입니다. p 가 참이고 q 가 거짓인 경우에만 둘 다 거짓입니다. 그러니 대우가 참이면 원래 문장도 참입니다.",
+    takeaway: "오른쪽 위 종이에서 문장 카드로 가는 주황 '같은 말'과 카드의 탭이 바뀐 초록 '참 · 대우로 증명'을 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "증명됨"]],
+    scene: {a: 1, b: 2, con: true, ok: true},
+    description: "5단계 그림에서 오른쪽 위 종이에서 문장 카드로 주황 '같은 말'이 가고, 카드의 탭 '보일 문장'이 초록 '참 · 대우로 증명'으로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "대우로", role: "답",
+    title: "대우 'n 이 홀수이면 n×n 도 홀수'를 증명해 보입니다",
+    body: "곧장 가면 막히는 문장도, 대우를 증명하면 보일 수 있습니다. 'n 이 홀수이면 n×n 도 홀수'를 증명했으니, 같은 말인 'n×n 이 짝수이면 n 도 짝수'도 참입니다.",
+    takeaway: "메모의 세 줄을 두 종이와 문장 카드에 짝지어 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "증명됨"]],
+    scene: {a: 1, b: 2, con: true, ok: true, still: true, memo: {title: '대우로 보이기', lines: ['곧장: n×n = 2k 에서 막힘', '대우: n 홀수 → n×n 홀수 증명', '같은 말이라 원래 문장도 참']}},
+    description: "6단계 그림에서 돌아오는 선은 빠지고, 오른쪽 아래 메모 '대우로 보이기: 곧장: n×n = 2k 에서 막힘 / 대우: n 홀수 → n×n 홀수 증명 / 같은 말이라 원래 문장도 참'이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "홀수", role: "사례",
+    title: "'n×n 이 홀수이면 n 도 홀수'도 대우로 보입니다",
+    body: "이번 문장은 'n×n 홀수 → n 홀수'입니다. 곧장 가면 n×n = 2k + 1 에서 또 막힙니다. 대우는 'n 이 짝수이면 n×n 도 짝수'이고, n = 2k 이면 n×n = 2 × (2k×k) 이니 짝수입니다. 대우가 증명되었으니 원래 문장도 참입니다.",
+    takeaway: "문장 카드의 새 문장, 두 종이의 바뀐 줄, 다시 카드로 가는 주황 '같은 말'을 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "증명됨"]],
+    scene: {a: 1, b: 2, con: true, ok: true, cls: true},
+    description: "6단계 그림에서 문장 카드가 'n×n 홀수 → n 홀수'로 바뀝니다. 왼쪽 아래 종이는 'n×n = 2k + 1', 'n = ?', 빨강 '막힘', 오른쪽 위 종이는 'n 짝수 → n×n 짝수', 'n = 2k', 'n×n = 4k×k', 초록 'n×n 은 짝수'가 되고, 오른쪽 위 종이에서 문장 카드로 다시 주황 '같은 말'이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "곧장 막히면 대우를 증명합니다",
+    body: "대우는 'p 이면 q'의 앞뒤를 바꾸고 둘 다 부정한 문장입니다. 원래 문장과 늘 같은 참·거짓이니, 대우를 증명하면 원래 문장도 증명됩니다. 가정에서 곧장 가기 어려울 때 쓰는 길입니다.",
+    takeaway: "메모의 세 줄을 문장 카드, 오른쪽 위 종이, 카드의 탭에 짝지어 보세요.",
+    chips: [['곧장 간 길', "막힘"], ['뒤집은 길', "증명됨"]],
+    scene: {a: 1, b: 2, con: true, ok: true, still: true, memo: {title: '대우', lines: ['p → q 의 앞뒤를 바꿔 둘 다 부정', '아니다 q → 아니다 p', '늘 같은 참·거짓: 대우를 증명']}},
+    description: "6단계 그림에서 돌아오는 선은 빠지고, 오른쪽 아래 메모 '대우: p → q 의 앞뒤를 바꿔 둘 다 부정 / 아니다 q → 아니다 p / 늘 같은 참·거짓: 대우를 증명'이 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 가운데 문장 카드(공용 card, 짝 표 '명제')에서 바닥 -y 로 곧장 간 종이, 바닥 +y 로 뒤집은
+// 종이(공용 sheet 줄 종이, 짝 표 '증명'·'문서', 주인공)로 길이 갈라진다. 대우는 짝 표 '물체 아님(이름표)': 뒤집은 종이의
+// 청록 탭(4단계). 막힌 줄은 빨강, 끌어낸 결론 줄은 초록 글자(rowTone).
+const {sheet, card} = Stage.objects;
+const types = {sheet, card};
+const SPOT = CFG.spot;
+const T = {
+  base: {claim: 'n×n 짝수 → n 짝수', aGoal: 'n 은 짝수?', a: ['n×n = 2k', 'n = ?', '막힘'], flip: 'n 홀수 → n×n 홀수', b: ['n = 2k + 1', 'n×n = 4k×k+4k+1', 'n×n 은 홀수']},
+  cls: {claim: 'n×n 홀수 → n 홀수', aGoal: 'n 은 홀수?', a: ['n×n = 2k + 1', 'n = ?', '막힘'], flip: 'n 짝수 → n×n 짝수', b: ['n = 2k', 'n×n = 4k×k', 'n×n 은 짝수']},
+};
+
+function sceneOf(step) {
+  const s = step.scene, t = s.cls ? T.cls : T.base, ents = {}, links = {};
+  const quiet = s.still || s.memo;
+  ents.claim = {type: 'card', x: SPOT.claim[0], y: SPOT.claim[1], w: CFG.claimW || undefined, value: t.claim,
+    tab: s.ok ? '참 · 대우로 증명' : '보일 문장', tabTone: s.ok ? 'green' : 'paper'};
+  ents.a = {type: 'sheet', x: SPOT.a[0], y: SPOT.a[1], w: CFG.aW, icon: 'list-checks', tab: '직접 증명',
+    rows: ['', ...(s.a === 0 ? ['', '', t.aGoal] : t.a)], rowTone: s.a === 1 ? {3: 'red'} : undefined};
+  ents.b = {type: 'sheet', x: SPOT.b[0], y: SPOT.b[1], w: CFG.bW, icon: 'list-checks', tab: s.con ? '대우' : '다른 길', tabTone: s.con ? 'teal' : 'paper',
+    rows: ['', ...(s.b === 0 ? ['', '', '', '?'] : s.b === 1 ? [t.flip, '', '', ''] : [t.flip, ...t.b])], rowTone: s.b === 2 ? {4: 'green'} : undefined};
+  const fresh = s.cls && !quiet;
+  links.ca = s.a === 0 ? {from: 'claim', to: 'a', via: CFG.caVia, waiting: true}
+    : fresh ? {from: 'claim', to: 'a', via: CFG.caVia, carry: {value: s.cls ? 'n×n 홀수' : 'n×n 짝수', tone: 'amber'}, phase: 1} : {from: 'claim', to: 'a', via: CFG.caVia, reference: true};
+  links.cb = s.b === 0 ? {from: 'claim', to: 'b', via: CFG.cbVia, waiting: true}
+    : s.b === 1 && !s.con && !quiet ? {from: 'claim', to: 'b', via: CFG.cbVia, carry: {value: '뒤집어', tone: 'amber'}, phase: 0} : {from: 'claim', to: 'b', via: CFG.cbVia, reference: true};
+  if (s.ok && !quiet) links.bc = {from: 'b', to: 'claim', via: CFG.via, carry: {value: '같은 말', tone: 'amber'}, phase: 0};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
