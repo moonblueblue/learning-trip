@@ -578,6 +578,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "programming/methods-encapsulation"
+            },
+            {
+              "id": "47",
+              "ref": "programming/efficiency"
             }
           ]
         }
@@ -1658,6 +1662,17 @@ const courseCatalog = {
             "programming/objects"
           ],
           "page": "programming/methods-encapsulation.html"
+        },
+        {
+          "id": "efficiency",
+          "title": "n 이 커질 때 일한 횟수로 견주는 효율",
+          "titleEn": "Efficiency: comparing how much work two codes do as n grows",
+          "question": "같은 일을 하는 두 코드 중 어느 쪽이 덜 일할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/methods-encapsulation"
+          ],
+          "page": "programming/efficiency.html"
         }
       ]
     },
@@ -1849,6 +1864,7 @@ const courseCatalog = {
     "programming/recursion-vs-loop": "programming-basics",
     "programming/accumulator": "programming-basics",
     "programming/objects": "programming-basics",
-    "programming/methods-encapsulation": "programming-basics"
+    "programming/methods-encapsulation": "programming-basics",
+    "programming/efficiency": "programming-basics"
   }
 };
