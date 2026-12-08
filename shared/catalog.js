@@ -647,6 +647,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "math/quantifiers"
+            },
+            {
+              "id": "8",
+              "ref": "math/inference"
             }
           ]
         }
@@ -1857,6 +1861,17 @@ const courseCatalog = {
             "math/equivalence"
           ],
           "page": "math/quantifiers.html"
+        },
+        {
+          "id": "inference",
+          "title": "두 문장에서 확실히 끌어내는 새 문장, 추론 규칙과 긍정식",
+          "titleEn": "A new sentence that surely follows from two: rules of inference and modus ponens",
+          "question": "두 문장에서 어떤 새 문장을 확실히 끌어낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/implication"
+          ],
+          "page": "math/inference.html"
         }
       ]
     },
@@ -2053,6 +2068,7 @@ const courseCatalog = {
     "math/implication": "discrete-math",
     "math/equivalence": "discrete-math",
     "math/normal-forms": "discrete-math",
-    "math/quantifiers": "discrete-math"
+    "math/quantifiers": "discrete-math",
+    "math/inference": "discrete-math"
   }
 };

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 문장에서 어떤 새 문장을 확실히 끌어낼 수 있을까요?">
+<title>두 문장에서 확실히 끌어내는 새 문장, 추론 규칙과 긍정식</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=aebbdd2d5bdbeb90"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4e21d13e2a7ad18e"></script>
+<script defer blocking="render" src="./inference.en.js?v=e118e4be88fbecc7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 논리</p>
+    <h1>두 문장에서 확실히 끌어내는 새 문장, 추론 규칙과 긍정식</h1>
+    <p>두 문장에서 어떤 새 문장을 확실히 끌어낼 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">전제 카드 둘, 진리표, 결론 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">전제 두 문장을 p, q 의 네 경우마다 진리표에 따져, 둘 다 참인 경우에서 결론을 끌어내는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 전제 A 'p → q'(비가 오면 땅이 젖는다)와 전제 B 'p'(비가 온다)를 p, q 의 네 경우(O·O, O·X, X·O, X·X)마다 진리표에
+// 따진다(갈라지는 비교 · 세운 종이·표). 두 전제가 다 참인 경우는 O·O 하나이고 거기서 q 가 참이니, 결론 q(땅이 젖는다)를
+// 확실히 끌어낸다. 전제에서 결론을 끌어내는 정해진 모양이 추론 규칙, 'p → q 이고 p 이면 q'가 긍정식. 틀린 추론은 전제 B 를
+// q 로 바꾼 것: 두 전제가 다 참인 경우가 O·O, X·O 둘이라 p 가 참인지 정해지지 않는다. 사례는 '로그인하면 메일을 본다'.
+// 장면 값: k 는 표(0 빈 표, 2 네 경우), c 는 결론 종이(0 빈 종이, 1 결론), rule 은 추론 규칙 탭, mp 는 긍정식 이름표,
+// bad 는 틀린 추론(전제 B 가 q), cls 는 사례(로그인), memo 는 메모.
+const CFG = {"spot": {"a": [0, -21], "b": [-23, 0], "table": [0, 0], "c": [0, 19]}, "aW": 165, "bW": 120, "tableW": 0, "cW": 175};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'table',
+  question: "두 문장에서 어떤 새 문장을 확실히 끌어낼 수 있을까요?",
+  terms: [
+    {term: "추론 규칙", step: 4, meaning: "참인 문장(전제)에서 새 문장(결론)을 끌어내는 정해진 모양. 전제가 모두 참이면 결론도 언제나 참이다."},
+    {term: "긍정식", step: 5, meaning: "'p 이면 q'와 'p'에서 'q'를 끌어내는 추론 규칙. p → q 와 p 가 참인 경우는 진리표에서 p, q 가 둘 다 참인 경우 하나뿐이다."},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "새 문장?", role: "문제",
+    title: "두 문장에서 어떤 새 문장을 확실히 끌어낼 수 있을까요",
+    body: "두 문장이 참이라고 합시다. 전제 A 는 '비가 오면 땅이 젖는다', 곧 p → q 이고, 전제 B 는 '비가 온다', 곧 p 입니다. p 는 '비가 온다', q 는 '땅이 젖는다'입니다. 참이라고 받아들이고 출발하는 문장을 전제, 거기서 끌어낸 문장을 결론이라고 합니다. 두 전제에서 확실히 참인 새 문장이 있는지, 2.1 의 진리표로 따져 보겠습니다. O 는 참, X 는 거짓입니다.",
+    takeaway: "전제 카드 둘, 아직 빈 진리표의 머리 'p·q', 'A·B', 결론 종이의 '그러면 ?'를 보세요.",
+    chips: [['따진 경우', "0개"], ['전제가 다 참', "0개"]],
+    scene: {k: 0, c: 0},
+    description: "왼쪽 아래 카드 '전제 A'(p → q, 비가 오면 땅이 젖음)와 왼쪽 위 카드 '전제 B'(p, 비가 옴)에서 가운데 진리표로 회색 점선이 갑니다. 진리표의 머리는 'p·q', 'A·B'(전제 A·B 의 값)이고 네 열이 비어 있습니다. 진리표에서 오른쪽 위 결론 종이('p → q 이고 p', '그러면 ?')로 회색 점선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "네 경우", role: "해 보기",
+    title: "두 전제가 모두 참인 경우는 p, q 가 둘 다 참인 하나뿐입니다",
+    body: "네 경우마다 두 전제의 값을 적습니다. p 가 참이고 q 가 거짓(O·X)이면 비가 오는데 땅이 안 젖었으니 전제 A 가 거짓입니다. p 가 거짓인 두 경우(X·O, X·X)는 전제 B 가 거짓입니다. 두 전제가 다 참인 경우는 O·O 하나만 남습니다.",
+    takeaway: "진리표의 초록 첫 열 'O·O, O·O'와 빨강 세 열을 보세요. 초록은 두 전제가 다 참인 경우, 빨강은 전제 하나가 거짓인 경우입니다.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "1개"]],
+    scene: {k: 2, c: 0},
+    description: "두 전제 카드에서 진리표로 주황 'p → q', 'p'가 갑니다. 진리표의 첫 열 'O·O, O·O'가 초록, 나머지 세 열 'O·X, X·O', 'X·O, O·X', 'X·X, O·X'가 빨강으로 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "결론", role: "해 보기",
+    title: "남은 경우에서 q 가 참이니 '땅이 젖는다'를 끌어냅니다",
+    body: "두 전제가 다 참인 경우는 O·O 하나이고, 거기서 q 는 참입니다. 그러니 두 전제가 참이면 q 도 반드시 참입니다. 결론 '땅이 젖는다'를 확실히 끌어낼 수 있습니다.",
+    takeaway: "진리표에서 결론 종이로 가는 주황 'q'와 종이의 두 줄 'p → q 이고 p', '그러면 q'를 보세요.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "1개"]],
+    scene: {k: 2, c: 1},
+    description: "2단계 그림에서 진리표에서 결론 종이로 주황 'q'가 가고, 결론 종이의 둘째 줄이 '그러면 q: 땅이 젖음'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "규칙", role: "해 보기",
+    title: "전제에서 결론을 끌어내는 정해진 모양을 추론 규칙이라고 합니다",
+    body: "결론 종이에 적힌 모양은 p, q 가 무슨 문장이든 통합니다. 전제가 모두 참이면 결론도 언제나 참이 되는, 정해진 모양의 끌어내기를 추론 규칙이라고 합니다. 진리표로 한 번 확인해 두면 다음부터는 모양만 보고 씁니다.",
+    takeaway: "결론 종이의 청록 탭 '추론 규칙'을 보세요.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "1개"]],
+    scene: {k: 2, c: 1, rule: true},
+    description: "3단계 그림에서 결론 종이의 탭이 청록 '추론 규칙'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "긍정식", role: "해 보기",
+    title: "'p 이면 q'와 'p'에서 'q'를 끌어내는 규칙을 긍정식이라고 합니다",
+    body: "p → q 의 앞쪽 p 를 긍정해(참이라고 해) 뒤쪽 q 를 얻으니 긍정식이라고 합니다. 결론 종이에 적힌 'p → q 이고 p, 그러면 q'가 바로 긍정식입니다. 영어 이름 modus ponens 로도 씁니다.",
+    takeaway: "결론 종이의 청록 탭 '추론 규칙: 긍정식'과 종이의 두 줄을 보세요.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "1개"]],
+    scene: {k: 2, c: 1, rule: true, mp: true},
+    description: "4단계 그림에서 결론 종이의 탭이 청록 '추론 규칙: 긍정식'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "틀린 추론", role: "해 보기",
+    title: "'땅이 젖었다'에서 '비가 왔다'는 끌어낼 수 없습니다",
+    body: "전제 B 를 '땅이 젖는다'(q)로 바꾸면, 두 전제가 다 참인 경우는 O·O 와 X·O 둘입니다. 하나는 비가 왔고 하나는 오지 않았습니다(물을 뿌린 날). 그러니 '비가 왔다'(p)는 확실하지 않습니다. 모양이 비슷해도 추론 규칙이 아니면 틀린 추론입니다.",
+    takeaway: "진리표의 초록 두 열 'O·O', 'X·O'와 결론 종이의 빨강 줄 '그러면 p?'를 보세요.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "2개"]],
+    scene: {k: 2, c: 1, bad: true},
+    description: "5단계 그림에서 전제 B 카드가 'q, 땅이 젖음'으로 바뀝니다. 진리표의 둘째 줄이 바뀌어 'O·O', 'X·O' 두 열이 초록입니다. 진리표에서 결론 종이로 주황 'p?'가 가고, 종이에 'p → q 이고 q', 빨강 '그러면 p?'가 적히며 탭이 빨강 '틀린 추론'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "끌어낸다", role: "답",
+    title: "'비가 오면 땅이 젖는다'와 '비가 온다'에서 '땅이 젖는다'를 끌어냅니다",
+    body: "두 전제가 다 참인 경우가 진리표에서 하나뿐이고 거기서 q 가 참이라, 결론 q 는 확실합니다. 이 모양이 긍정식입니다. 거꾸로 'p → q'와 'q'에서 p 를 끌어내는 것은 틀린 추론입니다.",
+    takeaway: "메모의 세 줄을 진리표의 초록 열, 결론 종이의 둘째 줄과 탭에 짝지어 보세요.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "1개"]],
+    scene: {k: 2, c: 1, rule: true, mp: true, memo: {title: '끌어낼 수 있는 것', lines: ['비가 오면 젖는다 + 비가 온다', '→ 땅이 젖는다 (확실)', '젖었다 → 비가 왔다는 틀림']}},
+    description: "5단계 그림에 오른쪽 아래 메모 '끌어낼 수 있는 것: 비가 오면 젖는다 + 비가 온다 / → 땅이 젖는다 (확실) / 젖었다 → 비가 왔다는 틀림'이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "로그인", role: "사례",
+    title: "'로그인하면 메일을 본다'와 '로그인했다'에서 '메일을 본다'를 끌어냅니다",
+    body: "p 를 '로그인했다', q 를 '메일을 본다'로 바꿔도 진리표는 같습니다. 두 전제가 다 참인 경우는 O·O 하나이고 q 가 참이니, 긍정식으로 '메일을 본다'를 끌어냅니다. 문장이 무엇이든 모양만 맞으면 됩니다.",
+    takeaway: "두 전제 카드의 바뀐 문장과 결론 종이의 '그러면 q: 메일을 봄'을 보세요.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "1개"]],
+    scene: {k: 2, c: 1, rule: true, mp: true, cls: true},
+    description: "5단계 그림에서 전제 A 카드가 '로그인하면 메일을 봄', 전제 B 카드가 '로그인함'으로 바뀌고, 결론 종이의 둘째 줄이 '그러면 q: 메일을 봄'이 됩니다. 두 카드에서 진리표로 주황 'p → q', 'p', 진리표에서 결론 종이로 주황 'q'가 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "추론 규칙은 전제가 참이면 결론도 참인 모양입니다",
+    body: "추론 규칙은 전제가 모두 참이면 결론도 언제나 참인, 정해진 모양의 끌어내기입니다. 긍정식은 p → q 와 p 에서 q 를 끌어냅니다. 진리표에서 전제가 모두 참인 경우만 보고 결론이 늘 참인지 확인합니다.",
+    takeaway: "메모의 세 줄을 결론 종이의 탭과 두 줄, 진리표의 초록 열에 짝지어 보세요.",
+    chips: [['따진 경우', "4개"], ['전제가 다 참', "1개"]],
+    scene: {k: 2, c: 1, rule: true, mp: true, still: true, memo: {title: '규칙으로 끌어내기', lines: ['추론 규칙: 전제가 참이면 결론도 참', '긍정식: p → q, p 이면 q', '확인: 전제가 다 참인 경우만']}},
+    description: "5단계 그림에 오른쪽 아래 메모 '규칙으로 끌어내기: 추론 규칙: 전제가 참이면 결론도 참 / 긍정식: p → q, p 이면 q / 확인: 전제가 다 참인 경우만'이 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 가운데 진리표(공용 sheet 표, 짝 표 '진리표', 주인공). 바닥 -y 로 왼쪽 아래 전제 A 카드,
+// 바닥 -x 로 왼쪽 위 전제 B 카드(공용 card, 짝 표 '명제'), 바닥 +y 로 오른쪽 위 결론 종이(공용 sheet 줄 종이, 짝 표
+// '추론 규칙', 아이콘 inference-rule). 짝 표에서 긍정식은 '물체 아님(이름표)': 결론 종이의 탭 '추론 규칙: 긍정식'.
+// 표는 경우 하나를 한 열로 세우고, 두 전제가 다 참인 열은 초록, 전제 하나라도 거짓인 열은 빨강.
+const {sheet, card, label} = Stage.objects;
+const types = {sheet, card, name: label};
+const {P, plus} = Stage;
+const SPOT = CFG.spot;
+// 열마다 p·q 와 전제 A·B 의 값.
+const GOOD = [['O·O', 'O·O'], ['O·X', 'X·O'], ['X·O', 'O·X'], ['X·X', 'O·X']];
+const BAD = [['O·O', 'O·O'], ['O·X', 'X·X'], ['X·O', 'O·O'], ['X·X', 'O·X']];
+const BLANK = ['', ''];
+const both = r => r[1] === 'O·O';
+
+function sceneOf(step) {
+  const s = step.scene, k = s.k, ents = {}, links = {};
+  ents.a = {type: 'card', x: SPOT.a[0], y: SPOT.a[1], w: CFG.aW || undefined, head: '전제 A', value: 'p → q',
+    caption: s.cls ? '로그인하면 메일을 봄' : '비가 오면 땅이 젖음'};
+  ents.b = {type: 'card', x: SPOT.b[0], y: SPOT.b[1], w: CFG.bW || undefined, head: '전제 B', value: s.bad ? 'q' : 'p',
+    caption: s.cls ? '로그인함' : s.bad ? '땅이 젖음' : '비가 옴'};
+  const recs = k === 0 ? [BLANK, BLANK, BLANK, BLANK] : s.bad ? BAD : GOOD;
+  const done = recs.map((r, i) => r[1] ? i : -1).filter(i => i >= 0);
+  ents.table = {type: 'sheet', x: SPOT.table[0], y: SPOT.table[1], w: CFG.tableW || undefined, dx: 0, icon: 'table', tab: '진리표',
+    head: ['p·q', 'A·B'], rows: recs,
+    marked: done.filter(i => both(recs[i])), wrong: done.filter(i => !both(recs[i]))};
+  const lines = s.c === 0 ? ['p → q 이고 p', '그러면 ?'] : s.bad ? ['p → q 이고 q', '그러면 p?'] : ['p → q 이고 p', s.cls ? '그러면 q: 메일을 봄' : '그러면 q: 땅이 젖음'];
+  ents.c = {type: 'sheet', x: SPOT.c[0], y: SPOT.c[1], w: CFG.cW || 150, dx: 0, icon: 'inference-rule', rows: ['', ...lines],
+    rowTone: s.bad ? {2: 'red'} : undefined,
+    tab: s.bad ? '틀린 추론' : s.mp ? '추론 규칙: 긍정식' : s.rule ? '추론 규칙' : '결론', tabTone: s.bad ? 'red' : s.rule ? 'teal' : 'paper'};
+  const carry = (v, w) => k === 0 ? {waiting: true} : {carry: {value: v, tone: 'amber'}, phase: w};
+  links.pa = {from: 'a', to: 'table', ...carry('p → q', 0)};
+  links.pb = {from: 'b', to: 'table', ...carry(s.bad ? 'q' : 'p', 0)};
+  links.out = s.c === 0 ? {from: 'table', to: 'c', waiting: true} : {from: 'table', to: 'c', carry: {value: s.bad ? 'p?' : 'q', tone: 'amber'}, phase: 1};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
