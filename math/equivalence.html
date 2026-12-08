@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'둘 다 참은 아니다'와 '적어도 하나는 거짓이다'는 같은 말일까요?">
+<title>늘 같은 값을 내는 두 문장, 논리적 동치와 드모르간 법칙</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=7d9748c2b827b1e1"></script>
+<script src="../shared/stage/stage-objects.js?v=aebbdd2d5bdbeb90"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d9db0c08e37657e0"></script>
+<script defer blocking="render" src="./equivalence.en.js?v=21859cf47f011670"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=f8cfc3c9129cd8a4"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 논리</p>
+    <h1>늘 같은 값을 내는 두 문장, 논리적 동치와 드모르간 법칙</h1>
+    <p>'둘 다 참은 아니다'와 '적어도 하나는 거짓이다'는 같은 말일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">카드 A, 카드 B, 진리표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 문장 A, B 를 p, q 의 네 경우마다 따져 진리표에 견준 결과를 적는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 두 문장 A '둘 다 참은 아니다'(아니다 (p 그리고 q))와 B '적어도 하나는 거짓'(아니다 p 또는 아니다 q)을 p, q 의 네 경우
+// (O·O, O·X, X·O, X·X)마다 따져 진리표에 적는다(갈라지는 비교 · 세운 종이·표). 네 경우 모두 A 와 B 의 값이 같아
+// A ↔ B 가 늘 참이다: 늘 참인 문장이 항진 명제, A ↔ B 가 항진 명제인 두 문장이 논리적 동치(≡), 아니다를 괄호 안으로 넣으며
+// 그리고와 또는을 바꾸는 규칙이 드모르간 법칙. 사례는 흔한 실수 '둘 다 거짓이다'(아니다 p 그리고 아니다 q)로, 두 경우에서 값이 달라 같은 말이 아니다.
+// 장면 값: k 는 표(0 빈 표, 1 첫 경우, 2 네 경우), tauto 는 항진 명제 이름표, eqv 는 A–B 선의 이름이 논리적 동치인가,
+// dm 은 B 이름표의 드모르간 법칙, memo 는 메모, cls 는 사례(B 가 '둘 다 거짓이다').
+const CFG = {"spot": {"a": [-24, -6], "b": [0, -6], "table": [0, 13]}, "aW": 0, "bW": 0, "tableW": 0, "aSide": "below", "bSide": "right", "tautoGap": 8, "tautoDy": 0};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'table',
+  question: "'둘 다 참은 아니다'와 '적어도 하나는 거짓이다'는 같은 말일까요?",
+  terms: [
+    {term: "항진 명제", step: 4, meaning: "들어 있는 작은 문장들이 참이든 거짓이든 언제나 참인 문장. 여기서는 A ↔ B 가 네 경우 모두 참이다."},
+    {term: "논리적 동치", step: 5, meaning: "두 문장이 모든 경우에 같은 참·거짓을 내는 관계. A ≡ B 로 적는다. A ↔ B 가 항진 명제라는 말과 같다."},
+    {term: "드모르간 법칙", step: 6, meaning: "'아니다'를 괄호 안으로 넣으면 그리고와 또는이 서로 바뀐다는 규칙. 아니다 (p 그리고 q) ≡ 아니다 p 또는 아니다 q, 아니다 (p 또는 q) ≡ 아니다 p 그리고 아니다 q."},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "같은 말?", role: "문제",
+    title: "'둘 다 참은 아니다'와 '적어도 하나는 거짓이다'는 같은 말일까요",
+    body: "두 문장 p, q 가 있습니다. 예를 들어 p 는 '숙제를 했다', q 는 '청소를 했다'입니다. 문장 A 는 '둘 다 참은 아니다', 곧 아니다 (p 그리고 q)이고, 문장 B 는 '적어도 하나는 거짓이다', 곧 아니다 p 또는 아니다 q 입니다. 두 문장이 같은 말인지, p, q 의 네 경우마다 진리표에 적어 견주어 보겠습니다. O 는 참, X 는 거짓입니다.",
+    takeaway: "카드 A, B 의 머리 식과 그 아래 문장, 아직 빈 진리표의 머리 'p·q', 'A·B'를 보세요.",
+    chips: [['따진 경우', "0개"], ['같은 경우', "0개"]],
+    scene: {k: 0},
+    description: "왼쪽 위 카드 A(머리 '아니다 (p 그리고 q)', 아래 '둘 다 참은 아니다')와 가운데 아래 카드 B(머리 '아니다 p 또는 아니다 q', 아래 '적어도 하나는 거짓')를 이름 '같은 말?'이 붙은 선이 잇습니다. B 카드에서 오른쪽 위 진리표로 회색 점선이 갑니다. 진리표의 머리는 'p·q', 'A·B'이고 네 열이 비어 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "둘 다 참", role: "해 보기",
+    title: "p, q 가 둘 다 참이면 A 도 B 도 거짓입니다",
+    body: "p, q 가 둘 다 참(O·O)이면 '둘 다 참'이니 A 는 거짓(X)입니다. 거짓인 문장이 하나도 없으니 B 도 거짓(X)입니다. A 와 B 가 같은 값이니, 2.1 의 필요충분 조건 A ↔ B 는 참입니다.",
+    takeaway: "진리표의 초록 첫 열 'O·O, X·X'를 보세요. 초록은 A 와 B 가 같은 값, 곧 A ↔ B 가 참인 열입니다.",
+    chips: [['따진 경우', "1개"], ['같은 경우', "1개"]],
+    scene: {k: 1},
+    description: "B 카드에서 진리표로 주황 'O·O'가 갑니다. 진리표의 첫 열 'O·O, X·X'가 초록으로 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "나머지", role: "해 보기",
+    title: "나머지 세 경우에도 A 와 B 는 같은 값입니다",
+    body: "p, q 중 하나라도 거짓(O·X, X·O, X·X)이면 '둘 다 참'이 아니니 A 는 참(O)이고, 거짓인 문장이 있으니 B 도 참(O)입니다. 세 경우 모두 A 와 B 가 같은 값이라 A ↔ B 가 참입니다.",
+    takeaway: "진리표의 둘째~넷째 초록 열을 보세요. A·B 칸이 모두 'O·O'입니다.",
+    chips: [['따진 경우', "4개"], ['같은 경우', "4개"]],
+    scene: {k: 2},
+    description: "B 카드에서 진리표로 주황 '나머지'가 갑니다. 진리표의 둘째·셋째·넷째 열 'O·X, O·O', 'X·O, O·O', 'X·X, O·O'가 초록으로 적힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "늘 참", role: "해 보기",
+    title: "언제나 참인 문장을 항진 명제라고 합니다",
+    body: "A ↔ B 는 네 경우 모두 참입니다. p, q 가 무엇이든 언제나 참인 문장을 항진 명제라고 합니다. A ↔ B 는 항진 명제입니다.",
+    takeaway: "진리표 왼쪽의 이름표 '항진 명제'와 네 초록 열을 보세요.",
+    chips: [['따진 경우', "4개"], ['같은 경우', "4개"]],
+    scene: {k: 2, tauto: true},
+    description: "3단계 그림 그대로이고, 진리표 왼쪽에 청록 이름표 '항진 명제 · A ↔ B 늘 참'이 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "동치", role: "해 보기",
+    title: "모든 경우에 같은 값을 내는 두 문장은 논리적 동치입니다",
+    body: "A 와 B 처럼 모든 경우에 같은 참·거짓을 내는 두 문장을 논리적 동치라고 하고 A ≡ B 로 적습니다. A ↔ B 가 항진 명제라는 말과 같습니다. 논리적 동치인 두 문장은 서로 바꿔 써도 뜻이 같습니다.",
+    takeaway: "A, B 사이 선의 이름 '논리적 동치 ≡'를 보세요.",
+    chips: [['따진 경우', "4개"], ['같은 경우', "4개"]],
+    scene: {k: 2, tauto: true, eqv: true},
+    description: "4단계 그림 그대로이고, A, B 사이 선의 이름이 '논리적 동치 ≡'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "드모르간", role: "해 보기",
+    title: "아니다를 괄호 안으로 넣으면 그리고가 또는으로 바뀝니다",
+    body: "A 의 식 아니다 (p 그리고 q)에서 '아니다'를 괄호 안 p, q 에 하나씩 넣고 그리고를 또는으로 바꾸면 B 의 식 아니다 p 또는 아니다 q 가 됩니다. 이 규칙을 드모르간 법칙이라고 합니다. 또는을 그리고로 바꾸는 짝도 있어서, 아니다 (p 또는 q) ≡ 아니다 p 그리고 아니다 q 입니다.",
+    takeaway: "B 카드에 붙은 이름표 '드모르간 법칙'과 두 카드의 머리 식을 견주어 보세요.",
+    chips: [['따진 경우', "4개"], ['같은 경우', "4개"]],
+    scene: {k: 2, tauto: true, eqv: true, dm: true},
+    description: "5단계 그림 그대로이고, B 카드 오른쪽 아래에 청록 이름표 '드모르간 법칙'이 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "같은 말", role: "답",
+    title: "두 문장은 같은 말입니다",
+    body: "'둘 다 참은 아니다'와 '적어도 하나는 거짓이다'는 네 경우 모두 같은 참·거짓을 내니 같은 말, 곧 논리적 동치입니다. 진리표로 확인했고, 드모르간 법칙으로 한쪽을 다른 쪽으로 바꿔 쓸 수 있습니다.",
+    takeaway: "메모의 세 줄을 진리표, 선의 이름, B 카드의 이름표에 짝지어 보세요.",
+    chips: [['따진 경우', "4개"], ['같은 경우', "4개"]],
+    scene: {k: 2, tauto: true, eqv: true, dm: true, memo: {title: '같은 말이다', lines: ['네 경우 모두 A, B 같은 값', 'A ≡ B: 논리적 동치', '드모르간 법칙으로 바꿔 씀']}},
+    description: "6단계 그림에 오른쪽 아래 메모 '같은 말이다: 네 경우 모두 A, B 같은 값 / A ≡ B: 논리적 동치 / 드모르간 법칙으로 바꿔 씀'이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "둘 다 거짓", role: "사례",
+    title: "'둘 다 거짓이다'는 A 와 같은 말이 아닙니다",
+    body: "흔한 실수는 A 를 '둘 다 거짓이다', 곧 아니다 p 그리고 아니다 q 로 바꿔 쓰는 것입니다. 진리표에 적으면 하나만 거짓인 두 경우(O·X, X·O)에서 A 는 참인데 이 문장은 거짓이라 값이 다릅니다. 그래서 같은 말이 아닙니다. '둘 다 거짓이다'와 같은 말은 드모르간 법칙의 다른 짝, 아니다 (p 또는 q)입니다.",
+    takeaway: "진리표의 빨강 두 열 'O·X, O·X'와 'X·O, O·X'를 보세요. A 는 참(O), B 는 거짓(X)입니다.",
+    chips: [['따진 경우', "4개"], ['같은 경우', "2개"]],
+    scene: {k: 2, cls: true},
+    description: "3단계 그림에서 B 카드가 머리 '아니다 p 그리고 아니다 q', 아래 '둘 다 거짓이다'로 바뀌고, B 카드에서 진리표로 주황 '네 경우'가 갑니다. 진리표의 둘째·셋째 열은 A·B 가 'O·X'라 빨강이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "진리표로 같은 말인지 확인하고 드모르간 법칙으로 바꿔 씁니다",
+    body: "언제나 참인 문장이 항진 명제입니다. 두 문장이 모든 경우에 같은 값을 내면, 곧 A ↔ B 가 항진 명제이면 논리적 동치(≡)입니다. 드모르간 법칙은 아니다를 괄호 안으로 넣으며 그리고와 또는을 바꿉니다.",
+    takeaway: "메모의 세 줄을 진리표 곁 이름표, 선의 이름, B 카드의 이름표에 짝지어 보세요.",
+    chips: [['따진 경우', "4개"], ['같은 경우', "4개"]],
+    scene: {k: 2, tauto: true, eqv: true, dm: true, still: true, memo: {title: '같은 말 확인하기', lines: ['항진 명제: 언제나 참', '논리적 동치 A ≡ B: A ↔ B 늘 참', '드모르간 법칙: 아니다를 안으로']}},
+    description: "6단계 그림에 오른쪽 아래 메모 '같은 말 확인하기: 항진 명제: 언제나 참 / 논리적 동치 A ≡ B: A ↔ B 늘 참 / 드모르간 법칙: 아니다를 안으로'가 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 카드 A(공용 card, 머리 칸에 식)에서 바닥 +x 로 카드 B, B 에서 바닥 +y 로 진리표(공용
+// sheet 표, 짝 표 '진리표', 주인공). A–B 선은 두 문장의 관계를 이름으로 단 회색 참조선이다('같은 말?' → '논리적 동치 ≡').
+// 짝 표에서 항진 명제·논리적 동치·드모르간 법칙은 '물체 아님(이름표)': 항진 명제는 진리표 오른쪽 이름표, 논리적 동치는 선의
+// 이름, 드모르간 법칙은 B 카드 이름표의 둘째 줄. 표는 경우 하나를 한 열로 세우고, A ↔ B 가 참인 열은 초록, 거짓인 열은 빨강.
+const {sheet, card, label} = Stage.objects;
+const types = {sheet, card, name: label};
+const {P, plus} = Stage;
+const SPOT = CFG.spot;
+// 표의 칸 너비는 글자 너비로 정해진다. 표 너비를 따로 주지 않아(w 없음) 남는 폭을 열에 나누지 않으니, 이미 채운 열의
+// 너비는 다른 열이 채워져도 그대로다(1.2 predicates 1회 검수 C 3).
+// 열마다 p·q 와 A·B 의 값. A ↔ B 가 참인(A, B 가 같은) 열은 초록, 거짓인 열은 빨강.
+const SAME = [['O·O', 'X·X'], ['O·X', 'O·O'], ['X·O', 'O·O'], ['X·X', 'O·O']];
+const BOTHF = [['O·O', 'X·X'], ['O·X', 'O·X'], ['X·O', 'O·X'], ['X·X', 'O·O']];
+const BLANK = ['', ''];
+const same = r => r[1] === 'X·X' || r[1] === 'O·O';
+
+function sceneOf(step) {
+  const s = step.scene, k = s.k, ents = {}, links = {};
+  ents.a = {type: 'card', x: SPOT.a[0], y: SPOT.a[1], w: CFG.aW || undefined, head: '아니다 (p 그리고 q)',
+    value: 'A', caption: '둘 다 참은 아니다'};
+  ents.b = {type: 'card', x: SPOT.b[0], y: SPOT.b[1], w: CFG.bW || undefined, nameSide: CFG.bSide,
+    head: s.cls ? '아니다 p 그리고 아니다 q' : '아니다 p 또는 아니다 q', name: s.dm ? '드모르간 법칙' : undefined, nameTone: s.dm ? 'teal' : undefined,
+    value: 'B', caption: s.cls ? '둘 다 거짓이다' : '적어도 하나는 거짓'};
+  const cases = s.cls ? BOTHF : SAME;
+  const recs = k === 0 ? [BLANK, BLANK, BLANK, BLANK] : k === 1 ? [cases[0], BLANK, BLANK, BLANK] : cases;
+  const done = recs.map((r, i) => r[1] ? i : -1).filter(i => i >= 0);
+  ents.table = {type: 'sheet', x: SPOT.table[0], y: SPOT.table[1], w: CFG.tableW || undefined, dx: 0, icon: 'table', tab: '진리표',
+    head: ['p·q', 'A·B'], rows: recs,
+    marked: done.filter(i => same(recs[i])), wrong: done.filter(i => !same(recs[i]))};
+  if (s.tauto) {
+    const h = 2 * 31 + 10;
+    ents.tauto = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.table[0] - CFG.tautoGap, SPOT.table[1] - .25, h / 2 - 10), -22, CFG.tautoDy),
+      text: '항진 명제', sub: 'A ↔ B 늘 참', tone: 'teal', align: 'right'};
+  }
+  links.rel = {from: 'a', to: 'b', reference: true, label: s.eqv ? '논리적 동치 ≡' : '같은 말?', labelTone: s.eqv ? 'teal' : undefined};
+  links.try = k === 0 ? {from: 'b', to: 'table', waiting: true}
+    : {from: 'b', to: 'table', carry: {value: s.cls ? '네 경우' : k === 1 ? 'O·O' : '나머지', tone: 'amber'}, phase: 0};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

@@ -635,6 +635,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "math/implication"
+            },
+            {
+              "id": "5",
+              "ref": "math/equivalence"
             }
           ]
         }
@@ -1811,6 +1815,17 @@ const courseCatalog = {
             "programming/booleans"
           ],
           "page": "math/implication.html"
+        },
+        {
+          "id": "equivalence",
+          "title": "늘 같은 값을 내는 두 문장, 논리적 동치와 드모르간 법칙",
+          "titleEn": "Two sentences that always agree: logical equivalence and De Morgan's laws",
+          "question": "'둘 다 참은 아니다'와 '적어도 하나는 거짓이다'는 같은 말일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/implication"
+          ],
+          "page": "math/equivalence.html"
         }
       ]
     },
@@ -2004,6 +2019,7 @@ const courseCatalog = {
     "math/why-proof": "discrete-math",
     "math/predicates": "discrete-math",
     "math/definitions-axioms": "discrete-math",
-    "math/implication": "discrete-math"
+    "math/implication": "discrete-math",
+    "math/equivalence": "discrete-math"
   }
 };
