@@ -179,7 +179,8 @@ Stage.objects = (() => {
   // plate of the object its lines leave from); the plate is then teal when the name or the sub is a lesson term.
   function sheetName(g, e, width, dx) {
     const half = width / 28, x = dx / 14;
-    const look = e.sub ? {sub: e.sub, tone: Stage.nameTone(e.name, e.sub)} : {};
+    // nameTone: the plate's colour when the object's state shows on it (a claim found false: red; guide 5.3).
+    const look = e.sub ? {sub: e.sub, tone: e.nameTone ?? Stage.nameTone(e.name, e.sub)} : e.nameTone ? {tone: e.nameTone} : {};
     const below = e.sub ? 8 : 0;
     if (e.nameSide === 'left') pill(g, ...plus(P(x - half, -SHEET.depth / 2), -10, -12), e.name, {align: 'right', ...look});
     else if (e.nameSide === 'right') pill(g, ...plus(P(x + half, SHEET.depth / 2), 10, -12), e.name, {align: 'left', ...look});
@@ -2469,6 +2470,8 @@ Stage.objects = (() => {
     // comes in from below), or title, its first line. rowTone: {index: tone} writes a plain row's words in that pill tone's ink (a row
     // to point at, such as the line a run stopped on; guide 5.3). marked: a table's row indexes (its columns as drawn)
     // marked green with a frame, the one found or read, as a slot row's marked cells (guide 5.3).
+    // wrong: a table's row indexes marked red with a frame, the one that came out false or failed (a counterexample, guide
+    // 5.3; math/why-proof 2026-12-08: an unmarked false column read as one not checked yet).
     sheet: {
       footprint: 5,
       outlines: e => { const {w, h} = sheetSize(e); return sheetOutline(e, w, h, e.dx ?? 0); },
@@ -2506,22 +2509,25 @@ Stage.objects = (() => {
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * SHEET.row, line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : INK));
         } else {
-          const body = fields * SHEET.field, marked = [].concat(e.marked ?? []);
+          const body = fields * SHEET.field, marked = [].concat(e.marked ?? []), wrong = [].concat(e.wrong ?? []);
           // Under the words: the header column's fill, a thin rule between two data columns, and a rule between the
           // rows of the table across the data. (Every other column used to lie on a band; a fresh reviewer read the
           // band as 'the column being written now', state-trace 2026-12-07, so the columns are parted by rules.)
           let left = -half + SHEET.edge;
           const placed = columns.map(c => { const width = c.width + spare, at = {...c, left, width}; left += width; return at; });
+          // The rules between rows go under the marked columns' frames: a rule across a green or red frame read as a line
+          // through the cell (math/why-proof review 2 F, 2026-12-08).
+          const data = placed.find(c => !c.head)?.left ?? -half;
+          for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#dccbaa', class: 'cg-band cg-rule'}, face);
           for (const c of placed) {
             if (c.head) make('rect', {x: c.left, y: y + 3, width: c.width, height: body - 2, rx: 3, fill: '#fbe5bd'}, face);
             else if (marked.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, face);
+            else if (wrong.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.red[0], stroke: Stage.tones.red[1], 'stroke-width': 2, class: 'cg-mark cg-wrong'}, face);
             else if (c.record > 0) make('rect', {x: c.left - .6, y: y + 1.5, width: 1.2, height: body, fill: '#dccbaa', class: 'cg-band cg-rule'}, face);
           }
-          const data = placed.find(c => !c.head)?.left ?? -half;
-          for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#dccbaa', class: 'cg-band cg-rule'}, face);
           for (const c of placed) c.cells.forEach((cell, k) => {
             const holder = !c.head && hidden(c.record, k) ? Stage.result(words) : words;
-            faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#6d4a0c' : marked.includes(c.record) ? Stage.tones.green[1] : INK);
+            faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#6d4a0c' : marked.includes(c.record) ? Stage.tones.green[1] : wrong.includes(c.record) ? Stage.tones.red[1] : INK);
           });
         }
         if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'sheet');
@@ -2794,7 +2800,8 @@ Stage.objects = (() => {
         if (!e.name) return;
         // sub: a second line on the name (what the layer does or holds, as on a card's plate, guide 3.3); the name is
         // then a plate on the top, teal when the name or the sub is a lesson term.
-        const look = e.sub ? {sub: e.sub, tone: Stage.nameTone(e.name, e.sub)} : {};
+        // nameTone: the plate's colour when the object's state shows on it (a claim found false: red; guide 5.3).
+    const look = e.sub ? {sub: e.sub, tone: e.nameTone ?? Stage.nameTone(e.name, e.sub)} : e.nameTone ? {tone: e.nameTone} : {};
         // A plate on the top stands where it keeps 6 px to the top's edges and clear of the icon, nearest the middle
         // (final review of computing-basics/os-layers F 1~5: the two-line plate in the middle met the top's edge).
         if (plated) {

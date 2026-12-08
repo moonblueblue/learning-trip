@@ -598,6 +598,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "discrete-math",
+      "title": "이산수학",
+      "titleEn": "Discrete mathematics",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "왜 수학인가",
+          "titleEn": "Why math",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "math/why-proof"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -1722,6 +1742,24 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "math",
+      "title": "CS 수학",
+      "titleEn": "Math for CS",
+      "lessons": [
+        {
+          "id": "why-proof",
+          "title": "열 번 맞아도 반례 하나면 거짓, 명제와 반례",
+          "titleEn": "Right ten times, false with one counterexample: propositions and counterexamples",
+          "question": "열 번 해 봐서 맞으면 언제나 맞을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/booleans"
+          ],
+          "page": "math/why-proof.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -1755,12 +1793,6 @@ const courseCatalog = {
       "id": "hci",
       "title": "사람과 인터페이스",
       "titleEn": "People and interfaces",
-      "lessons": []
-    },
-    {
-      "id": "math",
-      "title": "CS 수학",
-      "titleEn": "Math for CS",
       "lessons": []
     },
     {
@@ -1913,6 +1945,7 @@ const courseCatalog = {
     "programming/methods-encapsulation": "programming-basics",
     "programming/efficiency": "programming-basics",
     "programming/simulation": "programming-basics",
-    "programming/code-reuse-ethics": "programming-basics"
+    "programming/code-reuse-ethics": "programming-basics",
+    "math/why-proof": "discrete-math"
   }
 };
