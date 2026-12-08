@@ -549,6 +549,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "programming/recursion"
+            },
+            {
+              "id": "42",
+              "ref": "programming/recursive-data"
             }
           ]
         }
@@ -1574,6 +1578,17 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "programming/recursion.html"
+        },
+        {
+          "id": "recursive-data",
+          "title": "리스트를 첫 원소와 나머지로 나눠 재귀로 더하기",
+          "titleEn": "Recursive data: summing a list as its first element plus the rest",
+          "question": "길이를 모르는 리스트의 합을 재귀로 어떻게 구할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/recursion"
+          ],
+          "page": "programming/recursive-data.html"
         }
       ]
     },
@@ -1760,6 +1775,7 @@ const courseCatalog = {
     "programming/specification": "programming-basics",
     "programming/design-recipe": "programming-basics",
     "programming/dev-tools": "programming-basics",
-    "programming/recursion": "programming-basics"
+    "programming/recursion": "programming-basics",
+    "programming/recursive-data": "programming-basics"
   }
 };
