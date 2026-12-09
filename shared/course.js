@@ -268,7 +268,33 @@
 
   // Lessons a reader finished (lesson-frame.js keeps them), for the check marks of a map's folders.
   let finished = new Set();
-  try { finished = new Set(JSON.parse(localStorage.getItem('learning-subway:done') || '[]')); } catch { /* storage unavailable */ }
+  const readFinished = () => {
+    try { finished = new Set(JSON.parse(localStorage.getItem('learning-subway:done') || '[]')); } catch { /* storage unavailable */ }
+  };
+  readFinished();
+  // Counts of finished lessons (a folder's, the map's): each keeps the refs it counts, so a redraw can count again.
+  const doneCounts = [];
+  function doneCount(refs, total) {
+    const node = element('span', 'course-count');
+    const render = () => { node.textContent = `${refs.filter(ref => finished.has(ref)).length}/${total}`; };
+    doneCounts.push(render);
+    render();
+    return node;
+  }
+  // Reaching a lesson's last step or resetting it (lesson-frame.js) redraws the marks and counts at once; so does a
+  // change made in another tab.
+  function redrawDone() {
+    readFinished();
+    doneCounts.forEach(render => render());
+    document.querySelectorAll('.course-lesson[data-done-ref]').forEach(link => {
+      const ref = link.dataset.doneRef;
+      link.querySelector('.course-mark')?.replaceWith(lessonMark({ref}));
+      link.querySelector('.course-done-note')?.remove();
+      if (finished.has(ref)) link.append(labelInLanguage(element('span', 'visually-hidden course-done-note'), ' · 완료', ' · done'));
+    });
+  }
+  addEventListener('course:done', redrawDone);
+  addEventListener('storage', event => { if (event.key === 'learning-subway:done') redrawDone(); });
   const SVG_NS = 'http://www.w3.org/2000/svg';
   function shape(name, attributes, parent) {
     const node = document.createElementNS(SVG_NS, name);
@@ -294,7 +320,8 @@
     const link = element('a', lesson.capstone ? 'course-lesson course-capstone' : 'course-lesson');
     link.href = lesson.page;
     link.append(inFolder ? lessonMark(lesson) : element('span', 'course-number', lesson.id), labelInLanguage(element('span'), lesson.title, lesson.titleEn));
-    if (inFolder && finished.has(lesson.ref)) link.append(labelInLanguage(element('span', 'visually-hidden'), ' · 완료', ' · done'));
+    if (inFolder) link.dataset.doneRef = lesson.ref;
+    if (inFolder && finished.has(lesson.ref)) link.append(labelInLanguage(element('span', 'visually-hidden course-done-note'), ' · 완료', ' · done'));
     if (lesson.ref === pageRef) link.setAttribute('aria-current', 'page');
     return link;
   }
@@ -329,14 +356,13 @@
     const prefix = folder ? group.id + '.' : isTrack || !group.id ? group.id : group.id + '장';
     const count = group.lessons.filter(lesson => lesson.ref !== group.projectRef).length
       + (group.tracks ?? []).reduce((total, track) => total + track.lessons.length, 0);
-    const doneCount = group.lessons.filter(lesson => finished.has(lesson.ref)).length;
     if (folder) {
       details.classList.add('course-folder-line');
       details.style.setProperty('--line', group.color);
       summary.append(folderIcon());
     }
     summary.append(element('span', 'course-number', prefix), labelInLanguage(element('span'), group.title, (aiLine || folder) && group.titleEn),
-      element('span', 'course-count', folder ? `${doneCount}/${count}` : String(count)));
+      folder ? doneCount(group.lessons.map(lesson => lesson.ref), count) : element('span', 'course-count', String(count)));
     details.append(summary);
     if (group.lessons.length || group.mapLinks?.length) details.append(lessonList(group.lessons, group.mapLinks, folder));
     for (const track of group.tracks ?? []) details.append(section(track, true));
@@ -423,7 +449,7 @@
   const label = element('div', 'course-nav-heading');
   const folders = chapters.some(chapter => chapter.color);
   label.append(labelInLanguage(element('strong'), aiTitle ?? roadmap?.title ?? current.topic.title, aiTitleEn ?? (folders ? roadmap?.titleEn : undefined)),
-    element('span', 'course-count', folders ? `${ordered.filter(lesson => finished.has(lesson.ref)).length}/${total}` : total + '개 레슨'));
+    folders ? doneCount(ordered.map(lesson => lesson.ref), total) : element('span', 'course-count', total + '개 레슨'));
   nav.append(label, ...chapters.map(chapter => section(chapter)));
   if (capstone) nav.append(lessonLink(capstone));
   document.body.classList.add('course-shell');

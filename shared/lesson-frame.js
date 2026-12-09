@@ -71,6 +71,8 @@ const lessonFrame = (() => {
   function save(key, value, storage = 'sessionStorage') {
     try { window[storage].setItem(key, JSON.stringify(value)); }
     catch { /* Private browsing or disabled storage must not stop a lesson. */ }
+    // The sidebar (course.js) redraws its check marks and counts at once, not only on the next page load.
+    if (key === 'learning-subway:done') dispatchEvent(new Event('course:done'));
   }
 
   // A finished lesson says so beside the step count, with a reset button like the map's (2026-12-03). The map
