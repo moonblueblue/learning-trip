@@ -676,6 +676,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "math/proof-by-cases"
+            },
+            {
+              "id": "13",
+              "ref": "math/contradiction"
             }
           ]
         }
@@ -1943,6 +1947,17 @@ const courseCatalog = {
             "math/direct-proof"
           ],
           "page": "math/proof-by-cases.html"
+        },
+        {
+          "id": "contradiction",
+          "title": "반대로 놓아 모순 찾기, 귀류법",
+          "titleEn": "Contradiction: assume the opposite",
+          "question": "√2 는 분수로 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/direct-proof"
+          ],
+          "page": "math/contradiction.html"
         }
       ]
     },
@@ -2144,6 +2159,7 @@ const courseCatalog = {
     "math/satisfiability": "discrete-math",
     "math/direct-proof": "discrete-math",
     "math/contrapositive": "discrete-math",
-    "math/proof-by-cases": "discrete-math"
+    "math/proof-by-cases": "discrete-math",
+    "math/contradiction": "discrete-math"
   }
 };
