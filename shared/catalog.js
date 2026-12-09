@@ -682,6 +682,19 @@ const courseCatalog = {
               "ref": "math/contradiction"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "집합·함수·관계",
+          "titleEn": "Sets & relations",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "math/set-operations"
+            }
+          ]
         }
       ]
     }
@@ -1958,6 +1971,17 @@ const courseCatalog = {
             "math/direct-proof"
           ],
           "page": "math/contradiction.html"
+        },
+        {
+          "id": "set-operations",
+          "title": "두 집합 합치고 겹치고 빼기, 집합 연산",
+          "titleEn": "Set operations: join, overlap, take away",
+          "question": "두 반 명단에서 양쪽에 다 있는 학생을 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/sets-tuples"
+          ],
+          "page": "math/set-operations.html"
         }
       ]
     },
@@ -2160,6 +2184,7 @@ const courseCatalog = {
     "math/direct-proof": "discrete-math",
     "math/contrapositive": "discrete-math",
     "math/proof-by-cases": "discrete-math",
-    "math/contradiction": "discrete-math"
+    "math/contradiction": "discrete-math",
+    "math/set-operations": "discrete-math"
   }
 };
