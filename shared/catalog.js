@@ -744,6 +744,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "algorithms",
+      "title": "자료구조·알고리즘",
+      "titleEn": "Algorithms",
+      "chapters": [
+        {
+          "id": "09",
+          "title": "계산 모델과 한계",
+          "titleEn": "Computability",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "algorithms/finite-automata"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "linux",
       "title": "Linux",
       "titleEn": "Linux",
@@ -2107,6 +2127,24 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "algorithms",
+      "title": "자료구조와 알고리즘",
+      "titleEn": "Data structures and algorithms",
+      "lessons": [
+        {
+          "id": "finite-automata",
+          "title": "동전 순서를 읽는 자판기, 유한 오토마타",
+          "titleEn": "Finite automata",
+          "question": "자판기는 동전이 들어온 순서를 어떻게 알아볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/state-machines"
+          ],
+          "page": "algorithms/finite-automata.html"
+        }
+      ]
+    },
+    {
       "id": "linux",
       "title": "리눅스",
       "titleEn": "Linux",
@@ -2128,12 +2166,6 @@ const courseCatalog = {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
-      "lessons": []
-    },
-    {
-      "id": "algorithms",
-      "title": "자료구조와 알고리즘",
-      "titleEn": "Data structures and algorithms",
       "lessons": []
     },
     {
@@ -2330,6 +2362,7 @@ const courseCatalog = {
     "math/functions-math": "discrete-math",
     "math/state-machines": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
+    "algorithms/finite-automata": "algorithms",
     "linux/linux-everywhere": "linux"
   }
 };
