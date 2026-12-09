@@ -152,128 +152,6 @@ const subjectMapScript = document.currentScript?.src;
     }, row));
   }
   const waiting = () => text('준비 중', 'Coming soon');
-  // '로' after a vowel or ㄹ, '으로' after any other final consonant (네트워크로, 자료구조·알고리즘으로).
-  const toward = word => {
-    const code = word.charCodeAt(word.length - 1) - 0xAC00;
-    return word + (code >= 0 && code < 11172 && ![0, 8].includes(code % 28) ? '으로' : '로');
-  };
-  const transferName = target => text(toward(target.ko) + ' 환승', 'Transfer to ' + target.en);
-  // A transfer (2026-12-03, London's interchange): an ink ring around the station, its own state left inside, and a
-  // name tag of the next subject next to it (placeTags). Only the tag is a link; the station inside the ring still
-  // opens its lesson.
-  const RING = 11.5;
-  function transferRing(station) {
-    const ring = svg('circle', {class: 'transfer-ring', cx: station.x, cy: station.y, r: RING, fill: '#fff', stroke: INK, 'stroke-width': 2.6});
-    ring.setAttribute('aria-hidden', 'true');
-    return ring;
-  }
-  // The tags are placed in layout(), once the names have their size for this screen (placeTags).
-  let transferGroups = [];
-  function transferMarks(station, holder) {
-    const links = station.transfers.map(target => {
-      const link = svg('a', {href: target.href, class: 'transfer-mark', 'aria-label': transferName(target)});
-      link.dataset.to = target.to;
-      link.dataset.station = station.ref || station.ko;
-      const tag = svg('text', {class: 'transfer-name', 'text-anchor': 'middle', fill: INK}, text(target.ko, target.en) + ' →');
-      tag.setAttribute('aria-hidden', 'true');
-      link.append(svg('title', {}, transferName(target)),
-        svg('rect', {class: 'transfer-box', rx: 4, fill: '#fff', stroke: INK, 'stroke-width': 1.5}), tag);
-      return link;
-    });
-    transferGroups.push({station, holder, links});
-    return links;
-  }
-  // A tag stands on the side away from the station's own name, centred on the ring; several tags side by side
-  // (2026-12-03). One rule on every map, so a reader finds it in the same place. Room for it is made in the map source
-  // (a neighbour's "side" or spacing), never by moving the tag; check-subject-map.py fails a tag that touches anything.
-  // The pin is the one exception, since it moves as a reader goes: where the pin, its word or a name it moved (its
-  // station's, or one beside its word) lands on a tag, the tag goes to the first of these clear of everything and
-  // inside the art and nearest the station: slid left along the row, slid right, or past its station's name.
-  function placeTags() {
-    const size = parseFloat(getComputedStyle(network).getPropertyValue('--station-name-size')) || 12.5;
-    const height = Math.round(size * 1.5), gap = size * .5, pad = size * .6;
-    const word = network.querySelector('.trip-here');
-    // Boxes in the map's units, through any transform of their own (the pin has one).
-    const toMap = network.getScreenCTM().inverse();
-    const mapBox = shape => {
-      const box = shape.getBBox(), m = toMap.multiply(shape.getScreenCTM());
-      const [a, b] = [[box.x, box.y], [box.x + box.width, box.y + box.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
-      return {x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y};
-    };
-    const meets = (band, box, by) => box.x < band.x + band.width + by && box.x + box.width + by > band.x &&
-                                     box.y < band.y + band.height + by && box.y + box.height + by > band.y;
-    const pinMoved = () => word ? [word, word.previousElementSibling, ...word.parentNode.querySelectorAll('.name'),
-                                   ...network.querySelectorAll('.beside-pin')].map(mapBox) : [];
-    let moved = pinMoved();
-    let others = null;  // everything else, measured only when the pin is in a tag's way
-    const placed = [];
-    for (const {station, holder, links} of transferGroups) {
-      const name = holder.querySelector('.name')?.getBBox();
-      const nameBelow = !name || name.y + name.height / 2 > station.y;
-      const widths = links.map(link => link.querySelector('text').getBBox().width + pad * 2);
-      const total = widths.reduce((sum, w) => sum + w, 0) + (links.length - 1) * gap;
-      let band = {x: station.x - total / 2, y: nameBelow ? station.y - RING - 2 - gap - height : station.y + RING + 2 + gap,
-                  width: total, height};
-      if (moved.some(box => meets(band, box, gap))) {
-        others ||= {
-          shapes: [...network.querySelectorAll(':scope > :is(a,g):not(.transfer-mark) > :is(.name, circle[stroke])')].map(mapBox),
-          rails: [...network.querySelectorAll(':scope > path[stroke]')].flatMap(path => {
-            const length = path.getTotalLength(), half = (parseFloat(getComputedStyle(path).strokeWidth) || 0) / 2, points = [];
-            for (let at = 0; at <= length; at += 3) {
-              const point = path.getPointAtLength(at);
-              points.push({x: point.x - half, y: point.y - half, width: half * 2, height: half * 2});
-            }
-            return points;
-          })
-        };
-        const own = mapBox(holder.querySelector(':scope > circle[stroke]'));
-        // Out past the art counts too: it would make the whole map smaller.
-        const all = [...others.shapes, ...others.rails];
-        const art = {x: Math.min(...all.map(b => b.x)), y: Math.min(...all.map(b => b.y)),
-                     right: Math.max(...all.map(b => b.x + b.width)), bottom: Math.max(...all.map(b => b.y + b.height))};
-        // The tag's own place belongs to the art (a tag over the first row stands above every name).
-        const home = {...band};
-        const outside = spot => spot.x < Math.min(art.x, home.x) || spot.y < Math.min(art.y, home.y) ||
-          spot.x + spot.width > Math.max(art.right, home.x + home.width) || spot.y + spot.height > Math.max(art.bottom, home.y + home.height);
-        const hits = spot => others.shapes.filter(box => box.x !== own.x || box.y !== own.y).concat(placed, moved.slice(0, 2))
-          .filter(box => meets(spot, box, gap)).length + others.rails.filter(box => meets(spot, box, gap * .7)).length +
-          (outside(spot) ? 1 : 0);
-        const slide = way => {
-          const spot = {...band};
-          for (let pass = 0; pass < moved.length; pass++) {
-            const hit = moved.find(box => meets(spot, box, gap));
-            if (!hit) break;
-            spot.x = way > 0 ? hit.x + hit.width + gap : hit.x - gap - total;
-          }
-          return spot;
-        };
-        // First, the pin's word may turn to the pin's left, where the tag then keeps its own place.
-        if (meets(band, moved[0], gap) && word.getAttribute('text-anchor') === 'start') {
-          const x = +word.getAttribute('x');
-          word.setAttribute('text-anchor', 'end');
-          word.setAttribute('x', x - 29);
-          const turned = pinMoved();
-          if (!hits(band) && !turned.some(box => meets(band, box, gap)) &&
-              !others.shapes.concat(placed).some(box => meets(turned[0], box, gap)) && !outside(turned[0])) moved = turned;
-          else { word.setAttribute('text-anchor', 'start'); word.setAttribute('x', x); }
-        }
-        const tries = moved.some(box => meets(band, box, gap)) ? [slide(-1), slide(1)] : [band];
-        if (name && tries.length > 1) tries.push({...band, y: nameBelow ? name.y + name.height + gap : name.y - gap - height});
-        // Fewest hits first; of equals, the nearest to the station.
-        const cost = spot => hits(spot) * 1e4 + Math.abs(spot.x - band.x) + Math.abs(spot.y - band.y);
-        band = tries.reduce((best, spot) => cost(spot) < cost(best) ? spot : best);
-      }
-      placed.push(band);
-      let left = band.x;
-      links.forEach((link, i) => {
-        const box = link.querySelector('rect'), tag = link.querySelector('text');
-        box.setAttribute('x', left); box.setAttribute('y', band.y); box.setAttribute('width', widths[i]); box.setAttribute('height', height);
-        tag.setAttribute('x', left + widths[i] / 2); tag.setAttribute('y', band.y + height / 2 + size * .36);
-        left += widths[i] + gap;
-      });
-    }
-  }
-
   function lastLesson() {
     try {
       const here = JSON.parse(localStorage.getItem('learning-subway:here'));
@@ -328,7 +206,6 @@ const subjectMapScript = document.currentScript?.src;
     rowExtra = 0;
     network.setAttribute('aria-label', text(subject.ko + ' 지도', subject.en + ' map'));
     const parts = [];
-    transferGroups = [];
     for (const rail of subject.rails) {
       const path = 'toY' in rail ? rail.d + ' V' + rail.toY : rail.d;
       const element = svg('path', {d: path, fill: 'none', stroke: rail.color, 'stroke-width': trip ? TRIP_RAIL_WIDTH : 8, 'stroke-linecap': trip ? 'butt' : 'round',
@@ -370,11 +247,7 @@ const subjectMapScript = document.currentScript?.src;
       if (station.ref) holder.dataset.ref = station.ref;
       holder.append(...mark(station), ...label(station));
       if (trip) tripMarkers(station, holder);
-      // The transfer ring goes under the station, so its own state (planned, open, finished) stays on top.
-      if (station.transfers) parts.push(trip ? onRow(transferRing(station), station.y) : transferRing(station));
       parts.push(trip ? onRow(holder, station.y) : holder);
-      // A sibling of the station, not inside it: a link cannot hold another link.
-      for (const mark of station.transfers ? transferMarks(station, holder) : []) parts.push(trip ? onRow(mark, station.y) : mark);
     }
     network.replaceChildren(...parts);
     fit(true);
@@ -425,7 +298,6 @@ const subjectMapScript = document.currentScript?.src;
         label.setAttribute('y', currentStation.y + (near ? 31 : -20));
       }
     }
-    placeTags();
     let box = paddedBounds();
     if (trip && rowYs.length > 1) {
       const widthScale = Math.max(MIN_SCALE, Math.min(width / box.w, MAX_SCALE));
@@ -551,23 +423,7 @@ const subjectMapScript = document.currentScript?.src;
     }
 
 
-    const icon = (children, box = '0 0 30 18') => { const picture = svg('svg', {width: 30, height: 18, viewBox: box, 'aria-hidden': 'true'}); picture.append(...children); return picture; };
-    const legend = [
-      [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: INK, 'stroke-width': 3})], text('공개 레슨', 'Available lessons')],
-      // Planned and transfer fill the same 18px square as the pin, so they read at a glance (2026-12-03).
-      [[svg('circle', {cx: 9, cy: 9, r: 6.6, fill: '#fff', stroke: MUTED, 'stroke-width': 2.6, 'stroke-dasharray': '2.9 2.3'})], text('준비 중인 레슨', 'Planned lessons'), '0 0 18 18'],
-      [[svg('rect', {x: 2, y: 1.5, width: 26, height: 15, rx: 7.5, fill: '#fff', stroke: INK, 'stroke-width': 2.5})], text('노선이 갈라지는 역', 'A line leaves here')],
-      [[svg('rect', {x: 1.6, y: 2.1, width: 14.8, height: 13.8, rx: 3.2, fill: '#fff', stroke: INK, 'stroke-width': 1.7}),
-        svg('path', {d: 'M5 9 H12.8 M9.9 6.1 L12.8 9 L9.9 11.9', fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})],
-        text('다른 주제로 환승 (선택사항)', 'Transfer to map (optional)'), '0 0 18 18'],
-    ];
-    // Only the marks this map uses.
-    const used = [subject.stations.some(station => station.kind === 'lesson'), subject.stations.some(station => station.kind === 'planned'), subject.stations.some(station => station.capsule),
-      subject.stations.some(station => station.transfers)];
-    // Open and planned stations need no entry (2026-12-06 user decision: the map shows them itself), nor does the pin (it
-    // is labelled on the map, 2026-12-03). Only the transfer and the branching station are explained.
-    const order = [3, 2];
-    let items = order.filter(i => used[i]).map(i => legend[i]).map(([shapes, words, box]) => html('span', {}, icon(shapes, box), words));
+    // The legend holds only this subject's progress (2026-12-09 user decision: transfers and symbol entries removed).
     // This subject's total and its reset, a full row under the symbols.
     const mine = finishedRefs(subject.stations);
     const own = html('span', {className: 'subject-total'}, html('span', {className: 'total-name', textContent: text('현재 학습 진도', 'Map progress')}),
@@ -575,7 +431,7 @@ const subjectMapScript = document.currentScript?.src;
       ...resetButton(mine, text(`${flat(subject)} 진도 초기화`, `Reset ${flat(subject)} progress`),
         text(`${flat(subject)} 진도를 지울까요?`, `Clear your ${flat(subject)} progress?`),
         text(`완료한 역 ${mine.length}개를 지웁니다. 되돌릴 수 없습니다.`, `This clears ${mine.length} finished stations. You can't undo it.`)));
-    document.querySelector('.map-legend').replaceChildren(...items, own);
+    document.querySelector('.map-legend').replaceChildren(own);
   }
 
   function draw() {
