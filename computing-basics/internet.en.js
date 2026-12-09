@@ -64,7 +64,7 @@ window.lessonText = {
   "갈림길마다 다음 길 고르기": "Pick the next path at each fork",
   "다시 보기": "Review",
   "IP 주소, 라우터, 라우팅": "IP address, router, routing",
-  "IP 주소는 받는 쪽을 가려내는 번호, 라우터는 갈림길에서 패킷을 넘기는 장치, 라우팅은 주소를 보고 길을 고르는 일입니다. 인터넷은 IP 말고도 약속을 함께 씁니다. 빠짐없이 순서대로 왔는지 확인하며 주고받는 TCP(전송 제어 프로토콜), 확인 없이 빠르게 보내는 UDP(사용자 데이터그램 프로토콜)입니다.": "An IP address is the number that picks out the receiver, a router is the device that hands packets on at a fork, and routing is picking the way by the address. Besides IP the Internet uses other agreements: TCP (Transmission Control Protocol), which checks that everything came, in order, and UDP (User Datagram Protocol), which sends fast without checking.",
+  "IP 주소는 받는 쪽을 가려내는 번호, 라우터는 갈림길에서 패킷을 넘기는 장치, 라우팅은 주소를 보고 길을 고르는 일입니다.": "An IP address is the number that picks out the receiver, a router is the device that hands packets on at a fork, and routing is picking the way by the address.",
   "반대편 컴퓨터의 주소, 라우터 두 대, 고른 길 1 → 2 를 메모와 짝지어 보세요.": "Match the far computer's address, the two routers and the chosen way 1 → 2 with the memo.",
   "5단계 그림 그대로입니다. 메모는 '주소와 라우팅: IP 주소: 받는 쪽 번호 / 라우팅: 라우터가 길 고르기' 입니다.": "The same picture as step 5. The memo reads 'Addresses and routing: IP address: receiver's number / Routing: routers pick the way'.",
   "주소와 라우팅": "Addresses and routing",
