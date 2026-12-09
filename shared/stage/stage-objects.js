@@ -336,6 +336,7 @@ Stage.objects = (() => {
     'text-cursor-input': 'M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6|M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7|M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1|M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1|M9 6v12',
     'toggle-left': 'M6 12A3 3 0 1 0 12 12A3 3 0 1 0 6 12Z|M9 5H15A7 7 0 0 1 22 12V12A7 7 0 0 1 15 19H9A7 7 0 0 1 2 12V12A7 7 0 0 1 9 5Z',
     'type': 'M12 4v16|M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2|M9 20h6',
+    'usb': 'M9 7A1 1 0 1 0 11 7A1 1 0 1 0 9 7Z|M3 20A1 1 0 1 0 5 20A1 1 0 1 0 3 20Z|M4.7 19.3 19 5|m21 3-3 1 2 2Z|M9.26 7.68 5 12l2 5|m10 14 5 2 3.5-3.5|m18 12 1-1 1 1-1 1Z',
     'user-round': 'M7 8A5 5 0 1 0 17 8A5 5 0 1 0 7 8Z|M20 21a8 8 0 0 0-16 0',
     'user-round-key': 'M19 11v6|M19 13h2|M2 21a8 8 0 0 1 12.868-6.349|M5 8A5 5 0 1 0 15 8A5 5 0 1 0 5 8Z|M17 19A2 2 0 1 0 21 19A2 2 0 1 0 17 19Z',
     'arrow-right-left': 'm16 3 4 4-4 4|M20 7H4|m8 21-4-4 4-4|M4 17h16',
@@ -1361,6 +1362,7 @@ Stage.objects = (() => {
   // up, 2026-12-03), the icon as large as keeps it clear of the narrowing edges; a part's and a small box's name is always a plate (T3), so the icon fills the top's middle.
   const DEVICE = {normal: {half: HALF, h: size.computer.h, r: 10, icon: 1.1, base: 20, lift: 9},
     part: {half: 1.75, h: 29, r: 8, icon: 1.3, base: 0, lift: 0}, small: {half: 1.5, h: 26, r: 7, icon: 1.1, base: 0, lift: 0}};
+  const LAYER_ICON = DEVICE.normal.icon;  // a layer's icon is as large as a device box's
   const deviceSize = e => {
     if (e.size != null && !['part', 'small'].includes(e.size)) throw new Error(`Stage.objects.device: no size "${e.size}". Use 'part' or 'small', or leave it out.`);
     return DEVICE[e.size ?? 'normal'];
@@ -2811,8 +2813,11 @@ Stage.objects = (() => {
         // A name on a plate is wider than the name in letters: the icon moves toward the top's upper-left end, so the
         // two stay clear (2026-12-05, os-layers: the plate 'Operating system' over the cog).
         const plated = !!e.name && !fits && !e.nameSide;
-        const iconAt = P(-w * (plated ? .38 : .28), 0, h);
-        if (e.icon) icon(g, ...iconAt, iconOf(e.icon, 'layer'), .72);
+        // The icon is as large as a device box's (DEVICE.normal.icon), so the icons of one figure match, and stands
+        // between the top's middle and its upper-left end, so the plate does not look empty (2026-12-09, linux:
+        // the layer's chip was smaller than a computer's and sat in the corner).
+        const iconAt = P(-w * (plated ? .27 : .2), 0, h);
+        if (e.icon) icon(g, ...iconAt, iconOf(e.icon, 'layer'), LAYER_ICON);
         if (!e.name) return;
         // sub: a second line on the name (what the layer does or holds, as on a card's plate, guide 3.3); the name is
         // then a plate on the top, teal when the name or the sub is a lesson term.
@@ -2822,8 +2827,8 @@ Stage.objects = (() => {
         // (final review of computing-basics/os-layers F 1~5: the two-line plate in the middle met the top's edge).
         if (plated) {
           const width = Math.max(Stage.textWidth(e.name, 13.5, 750), e.sub ? Stage.textWidth(e.sub, 13.5, 600) : 0) + 22, height = e.sub ? 38 : 23;
-          const at = plateOnTop({w, d, h}, top, [nx, ny], width, height, 6, e.icon ? iconAt : null, 14)
-            ?? plateOnTop({w, d, h}, top, [nx, ny], width, height, 3, e.icon ? iconAt : null, 8);
+          const at = plateOnTop({w, d, h}, top, [nx, ny], width, height, 6, e.icon ? iconAt : null, 18)
+            ?? plateOnTop({w, d, h}, top, [nx, ny], width, height, 3, e.icon ? iconAt : null, 12);
           if (at) return pill(g, ...at, e.name, look);
         }
         if (fits) make('text', {x: nx.toFixed(1), y: base.toFixed(1), 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
