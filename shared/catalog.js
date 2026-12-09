@@ -768,6 +768,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "computer-architecture",
+      "title": "컴퓨터 구조",
+      "titleEn": "Computer architecture",
+      "chapters": [
+        {
+          "id": "02",
+          "title": "정수의 표현",
+          "titleEn": "Integers",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "computer-architecture/words"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "linux",
       "title": "Linux",
       "titleEn": "Linux",
@@ -2160,6 +2180,25 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "computer-architecture",
+      "title": "컴퓨터 구조",
+      "titleEn": "Computer architecture",
+      "lessons": [
+        {
+          "id": "words",
+          "title": "CPU 가 한 번에 다루는 비트 묶음, 워드",
+          "titleEn": "Words: the bits a CPU handles at once",
+          "question": "CPU 는 비트를 몇 개씩 묶어 한 번에 다룰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/bits",
+            "computing-basics/units"
+          ],
+          "page": "computer-architecture/words.html"
+        }
+      ]
+    },
+    {
       "id": "linux",
       "title": "리눅스",
       "titleEn": "Linux",
@@ -2181,12 +2220,6 @@ const courseCatalog = {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
-      "lessons": []
-    },
-    {
-      "id": "computer-architecture",
-      "title": "컴퓨터 구조",
-      "titleEn": "Computer architecture",
       "lessons": []
     },
     {
@@ -2379,6 +2412,7 @@ const courseCatalog = {
     "math/population-sample": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
+    "computer-architecture/words": "computer-architecture",
     "linux/linux-everywhere": "linux"
   }
 };
