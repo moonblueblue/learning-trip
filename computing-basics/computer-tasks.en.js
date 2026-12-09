@@ -4,7 +4,7 @@
 window.lessonText = {
   "컴퓨터에 어떤 일을 맡길 수 있을까?": "What can we ask a computer to do?",
   "1장 컴퓨터는 무엇을 하는 기계인가": "Chapter 1 · What kind of machine is a computer?",
-  "같은 것을 주어도 맡긴 일이 달라지면 어떤 결과가 나올까요?": "If we give the same thing but ask for a different job, what result comes out?",
+  "같은 숫자 2와 3을 넣었는데 한 컴퓨터는 5를, 다른 컴퓨터는 6을 내놓으면 무엇이 달랐을까요?": "We put in the same numbers 2 and 3, but one computer gives 5 and another gives 6. What was different?",
   "준 것과 맡긴 일, 그리고 결과": "Given, job and result",
   "준 것에서 결과까지": "From what we gave to the result",
   "입력": "Input",
