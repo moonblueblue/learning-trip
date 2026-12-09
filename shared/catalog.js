@@ -697,6 +697,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "math/product-power-set"
+            },
+            {
+              "id": "16",
+              "ref": "math/sequences"
             }
           ]
         }
@@ -2017,6 +2021,17 @@ const courseCatalog = {
             "math/set-operations"
           ],
           "page": "math/product-power-set.html"
+        },
+        {
+          "id": "sequences",
+          "title": "1, 3, 5, 7 다음 수 찾기, 수열과 항",
+          "titleEn": "What comes after 1, 3, 5, 7: sequences and terms",
+          "question": "1, 3, 5, 7 다음에는 무엇이 올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/set-operations"
+          ],
+          "page": "math/sequences.html"
         }
       ]
     },
@@ -2240,6 +2255,7 @@ const courseCatalog = {
     "math/contradiction": "discrete-math",
     "math/set-operations": "discrete-math",
     "math/product-power-set": "discrete-math",
+    "math/sequences": "discrete-math",
     "linux/linux-everywhere": "linux"
   }
 };

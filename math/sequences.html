@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1, 3, 5, 7 다음에는 무엇이 올까요?">
+<title>1, 3, 5, 7 다음 수 찾기, 수열과 항</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=572bc67aefd668f7"></script>
+<script src="../shared/stage/stage-objects.js?v=922224339ef2512b"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8db78044d0c3ecbe"></script>
+<script defer blocking="render" src="./sequences.en.js?v=398665de48267005"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 집합·함수·관계</p>
+    <h1>1, 3, 5, 7 다음 수 찾기, 수열과 항</h1>
+    <p>1, 3, 5, 7 다음에는 무엇이 올까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">자리 번호, 규칙, 새 수, 수 줄</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">자리 번호가 규칙을 거쳐 새 수가 되고, 그 수가 수 줄의 다음 칸을 채우는 동작을 되풀이하는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 자리 번호 n 이 규칙 종이(2 × n − 1)를 거쳐 새 수가 되고, 그 수가 수 줄의 다음 칸을 채우는 같은 동작을 되풀이한다
+// (같은 동작의 반복 · 칸 판). 차례로 늘어선 수 줄이 수열, 그 칸의 수 하나가 항, n 번째 항이 aₙ. 장면 값: vals 는 수 줄의 칸
+// 값(빈 칸 ''), pos 는 칸 앞의 자리 번호를 보이는지, n·t 는 자리와 새 수 칸의 값, rule 은 규칙 종이의 줄, flow 는 선이 나르는
+// 값, seq·plate 는 용어 이름표(수열, 항 · a5), land 는 이번에 값이 들어오는 수 줄 칸.
+const CFG = {"spot": {"n": [-15, 16], "r": [0, 16], "t": [0, 1], "a": [16, 1]}, "via": {}};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'a',
+  question: "1, 3, 5, 7 다음에는 무엇이 올까요?",
+  terms: [
+    {term: "수열", meaning: "수를 차례대로 한 줄로 늘어놓은 것. 몇 번째에 어느 수가 오는지가 정해져 있다.", step: 3},
+    {term: "항", meaning: "수열을 이루는 수 하나하나. n 번째 항을 aₙ 으로 쓴다.", step: 5},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "다음 수?", role: "문제",
+    title: "1, 3, 5, 7 다음에는 어떤 수가 올까요",
+    body: "수 1, 3, 5, 7 이 차례로 늘어서 있고, 칸 옆의 회색 숫자는 몇 번째 칸인지를 적은 자리 번호입니다. 이 수들이 어떤 규칙으로 놓였는지 찾으면 다음 칸에 올 수를 알 수 있습니다. 규칙을 찾아 다음 수를 구하고, 그 규칙을 식으로 적어 봅시다.",
+    takeaway: "수 줄의 네 수와 빈 두 칸, 칸 옆의 자리 번호, 규칙 종이의 '?'를 보세요.",
+    chips: [['다음 수', "?"], ['규칙', "?"]],
+    scene: {pos: true},
+    description: "왼쪽 위에 자리 n(빈 칸 하나), 가운데 위에 규칙 종이('?'), 가운데에 새 수(빈 칸 하나), 오른쪽 아래에 수 줄(1, 3, 5, 7 과 빈 칸 둘, 칸 옆에 회색 자리 번호 1~6)이 있고, 자리 n 에서 규칙으로, 규칙에서 새 수로, 새 수에서 수 줄로 회색 점선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "규칙", role: "해 보기",
+    title: "수가 2씩 커지니 규칙은 2 × n − 1 입니다",
+    body: "1, 3, 5, 7 은 한 칸 갈 때마다 2씩 커집니다. 자리 번호의 2 배인 2, 4, 6, 8 보다 1씩 작으니, n 번 자리의 수는 2 × n − 1 입니다. 4 번 자리로 확인하면 2 × 4 − 1 = 7 로 수 줄의 넷째 수와 같습니다.",
+    takeaway: "규칙 종이의 '2 × n − 1'과, 자리 4 가 7 이 되어 수 줄 넷째 칸으로 가는 것을 보세요.",
+    chips: [['다음 수', "?"], ['규칙', "2 × n − 1"]],
+    scene: {pos: true, n: '4', rule: '2 × n − 1', t: '7', mark: 3, flow: {nr: '4', rt: '7', ta: '7'}},
+    description: "1단계 그림에서 규칙 종이가 '2 × n − 1'이 되고, 자리 n 이 4, 새 수가 7 이 됩니다. 자리 n 에서 규칙으로 주황 '4', 규칙에서 새 수로 주황 '7', 새 수에서 수 줄로 주황 '7'이 가고, 수 줄 넷째 칸 7 에 초록 테두리가 둘립니다."
+  },
+  {
+    figure: {custom: true},
+    label: "수열", role: "해 보기",
+    title: "차례대로 늘어선 수의 줄을 수열이라고 합니다",
+    body: "1, 3, 5, 7, … 처럼 수를 차례대로 한 줄로 늘어놓은 것을 수열이라고 합니다. 원소의 순서를 따지지 않는 집합과 달리, 수열에서는 어느 수가 몇 번째인지가 정해져 있어서 같은 수들도 순서가 바뀌면 다른 수열입니다.",
+    takeaway: "수 줄의 청록 이름표 '수열'을 보세요.",
+    chips: [['다음 수', "?"], ['규칙', "2 × n − 1"]],
+    scene: {pos: true, n: '4', rule: '2 × n − 1', t: '7', seq: true, quiet: true},
+    description: "2단계 그림에서 선이 모두 회색이 되고 초록 테두리가 사라지며, 수 줄의 이름표가 청록 '수 줄 / 수열'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다음 수", role: "해 보기",
+    title: "자리 5 를 규칙에 넣으면 다음 수 9 가 나옵니다",
+    body: "다음 수는 5 번 자리이므로 n 에 5 를 넣습니다. 2 × 5 − 1 = 9 이니 새 수는 9 이고, 수 줄의 다섯째 칸에 들어갑니다. 7 에 2 를 더한 것과도 같습니다.",
+    takeaway: "자리 5 가 규칙을 거쳐 9 가 되어 수 줄 다섯째 칸에 들어가는 것을 보세요.",
+    chips: [['다음 수', "9"], ['규칙', "2 × n − 1"]],
+    scene: {pos: true, n: '5', rule: '2 × n − 1', t: '9', seq: true, vals: ['1', '3', '5', '7', '9', ''], land: 4, flow: {nr: '5', rt: '9', ta: '9'}},
+    description: "3단계 그림에서 자리 n 이 5, 새 수가 9 가 되고, 자리 n 에서 규칙으로 주황 '5', 규칙에서 새 수로 주황 '9', 새 수에서 수 줄로 주황 '9'가 가 수 줄 다섯째 칸이 9 가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "항", role: "해 보기",
+    title: "수열의 수 하나하나를 항이라 하고, n 번째 항을 aₙ 으로 씁니다",
+    body: "수열을 이루는 수 하나하나를 항이라고 합니다. 수열에 이름 a 를 붙이면 첫째 항은 a₁, 둘째 항은 a₂, n 번째 항은 aₙ 으로 씁니다. 이 수열에서 a₁ = 1, a₄ = 7 이고, 방금 만든 새 수는 다섯째 항 a₅ = 9 입니다. 규칙은 aₙ = 2 × n − 1 로 적습니다. 그림에서는 아래 첨자를 풀어 a₅ 를 a5 로, 규칙을 'n 번째 항 = 2 × n − 1'로 적었습니다.",
+    takeaway: "새 수의 청록 이름표 '항 · a5'와 규칙 종이의 'n 번째 항 = 2 × n − 1'을 보세요.",
+    chips: [['다음 수', "a₅ = 9"], ['규칙', "aₙ = 2 × n − 1"]],
+    scene: {pos: true, n: '5', rule: 'n 번째 항 = 2 × n − 1', t: '9', seq: true, plate: '항 · a5', vals: ['1', '3', '5', '7', '9', ''], land: 4, flow: {nr: '5', rt: '9', ta: '9'}},
+    description: "4단계 그림에서 새 수의 이름표가 청록 '새 수 / 항 · a5'가 되고, 규칙 종이가 'n 번째 항 = 2 × n − 1'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "되풀이", role: "해 보기",
+    title: "같은 동작을 되풀이하면 수열의 항이 하나씩 늘어납니다",
+    body: "자리 번호를 하나 올려 6 을 규칙에 넣으면 a₆ = 2 × 6 − 1 = 11 이 나와 여섯째 칸에 들어갑니다. 자리 번호를 하나씩 올리며 같은 동작을 되풀이하면 13, 15, … 처럼 몇 번째 항이든 구할 수 있습니다.",
+    takeaway: "자리 6 이 11 이 되어 수 줄 여섯째 칸에 들어가고, 새 수의 이름표가 '항 · a6'이 되는 것을 보세요.",
+    chips: [['다음 수', "a₆ = 11"], ['규칙', "aₙ = 2 × n − 1"]],
+    scene: {pos: true, n: '6', rule: 'n 번째 항 = 2 × n − 1', t: '11', seq: true, plate: '항 · a6', vals: ['1', '3', '5', '7', '9', '11'], land: 5, flow: {nr: '6', rt: '11', ta: '11'}},
+    description: "5단계 그림에서 자리 n 이 6, 새 수가 11 이 되고 이름표가 청록 '새 수 / 항 · a6'이 됩니다. 자리 n 에서 규칙으로 주황 '6', 규칙에서 새 수로 주황 '11', 새 수에서 수 줄로 주황 '11'이 가 수 줄 여섯째 칸이 11 이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "9", role: "답",
+    title: "1, 3, 5, 7 다음은 9 입니다",
+    body: "이 수열의 규칙은 aₙ = 2 × n − 1 이고, 다음 수는 다섯째 항 a₅ = 2 × 5 − 1 = 9 입니다. 규칙을 식으로 적어 두면 앞의 수를 하나씩 세지 않고도 몇 번째 항이든 바로 구할 수 있습니다.",
+    takeaway: "메모의 세 줄을 초록 테두리를 두른 수 줄 다섯째 칸의 9 와 규칙 종이에 짝지어 보세요.",
+    chips: [['다음 수', "a₅ = 9"], ['규칙', "aₙ = 2 × n − 1"]],
+    scene: {pos: true, n: '6', rule: 'n 번째 항 = 2 × n − 1', t: '11', seq: true, plate: '항 · a6', vals: ['1', '3', '5', '7', '9', '11'], quiet: true, mark: 4, memo: {title: '1, 3, 5, 7 다음', lines: ['다음 수: 9', '규칙: 2 × n − 1', 'a5 = 2 × 5 − 1 = 9']}},
+    description: "6단계 그림에서 선이 모두 회색이 되고 수 줄 다섯째 칸 9 에 초록 테두리가 둘리며, 오른쪽 아래 메모 '1, 3, 5, 7 다음: 다음 수: 9 / 규칙: 2 × n − 1 / a5 = 2 × 5 − 1 = 9'가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "3씩", role: "사례",
+    title: "1, 4, 7, 10 은 3씩 커지는 수열이고 규칙은 aₙ = 3 × n − 2 입니다",
+    body: "계단을 한 번에 세 칸씩 오르면 밟는 칸이 1, 4, 7, 10 번째입니다. 3씩 커지므로 자리 번호의 3 배인 3, 6, 9, 12 보다 2씩 작아서 규칙은 aₙ = 3 × n − 2 입니다. 같은 동작으로 n 에 5 를 넣으면 a₅ = 3 × 5 − 2 = 13 입니다.",
+    takeaway: "규칙 종이의 'n 번째 항 = 3 × n − 2'와 수 줄의 1, 4, 7, 10, 13 을 보세요.",
+    chips: [['다음 수', "a₅ = 13"], ['규칙', "aₙ = 3 × n − 2"]],
+    scene: {pos: true, n: '5', rule: 'n 번째 항 = 3 × n − 2', t: '13', seq: true, plate: '항 · a5', vals: ['1', '4', '7', '10', '13', ''], land: 4, flow: {nr: '5', rt: '13', ta: '13'}},
+    description: "7단계 그림에서 수 줄이 1, 4, 7, 10, 13 과 빈 칸 하나가 되고, 규칙 종이가 'n 번째 항 = 3 × n − 2'가 됩니다. 자리 n 이 5, 새 수가 13 이고 이름표는 청록 '새 수 / 항 · a5'입니다. 자리 n 에서 규칙으로 주황 '5', 규칙에서 새 수로 주황 '13', 새 수에서 수 줄로 주황 '13'이 가 수 줄 다섯째 칸이 13 이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "수열은 차례로 늘어선 수이고, 규칙 aₙ 으로 몇 번째 항이든 구합니다",
+    body: "수열은 수를 차례대로 늘어놓은 줄이고, 그 수 하나하나가 항입니다. n 번째 항을 aₙ 으로 쓰고, aₙ = 2 × n − 1 처럼 자리 번호 n 으로 항을 적는 규칙을 찾으면, 자리 번호를 넣는 같은 동작으로 몇 번째 항이든 구할 수 있습니다.",
+    takeaway: "메모의 세 줄을 수 줄, 새 수의 청록 이름표, 규칙 종이에 짝지어 보세요.",
+    chips: [['다음 수', "a₅ = 9"], ['규칙', "aₙ = 2 × n − 1"]],
+    scene: {pos: true, n: '6', rule: 'n 번째 항 = 2 × n − 1', t: '11', seq: true, plate: '항 · a6', vals: ['1', '3', '5', '7', '9', '11'], quiet: true, mark: 4, memo: {title: '수열과 항', lines: ['수열: 차례로 늘어선 수', '항: 수열의 수 하나', 'a5: 다섯째 항']}},
+    description: "6단계 그림에서 선이 모두 회색이 되고 수 줄 다섯째 칸 9 에 초록 테두리가 둘리며, 오른쪽 아래 메모 '수열과 항: 수열: 차례로 늘어선 수 / 항: 수열의 수 하나 / a5: 다섯째 항'이 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 칸 판: 자리 n(칸 하나) → 규칙(세운 종이 한 줄) → 새 수(칸 하나) → 수 줄(칸 여섯, 앞에 자리 번호).
+// 값은 왼쪽 위에서 오른쪽 아래로 한 방향으로 흐른다. 물체 이름표 첫 줄은 끝까지 같고 용어는 둘째 줄이다.
+const types = {row: Stage.objects['slots-row'], sheet: Stage.objects.sheet};
+const SPOT = CFG.spot, W = 196;
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const at = k => ({x: SPOT[k][0], y: SPOT[k][1]});
+  const vals = s.vals ?? ['1', '3', '5', '7', '', ''];
+  ents.n = {type: 'row', ...at('n'), cells: [s.n ?? ''], icon: 'hash', name: '자리 n', reveal: [0]};
+  ents.r = {type: 'sheet', ...at('r'), w: W, dx: (CFG.dx ?? 1) * W / 2, rows: ['', s.rule ?? '?'], icon: 'square-function', tab: '규칙'};
+  ents.t = {type: 'row', ...at('t'), cells: [s.t ?? ''], icon: 'list-plus', name: '새 수', reveal: [0],
+    ...(s.plate ? {sub: s.plate, tone: 'teal'} : {})};
+  ents.a = {type: 'row', ...at('a'), cells: vals, icon: 'list-ordered', name: '수 줄',
+    ...(s.pos ? {labels: vals.map((_, i) => String(i + 1))} : {}),
+    ...(s.land != null ? {reveal: [s.land]} : {}), ...(s.mark != null ? {marked: [s.mark]} : {}),
+    ...(s.seq ? {sub: '수열', tone: 'teal'} : {})};
+  const f = s.flow ?? {};
+  const line = (from, to, k, phase) => ({from, to, via: CFG.via[k] ?? [],
+    ...(f[k] ? {carry: {value: f[k], tone: 'amber'}, phase} : s.quiet || s.rule ? {reference: true} : {waiting: true})});
+  links.nr = line('n', 'r', 'nr', 0);
+  links.rt = line('r', 't', 'rt', 1);
+  links.ta = line('t', 'a', 'ta', 2);
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
