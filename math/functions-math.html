@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="자판기의 버튼과 음료를 어떻게 짝지어야 수학의 함수일까요?">
+<title>입력마다 결과가 꼭 하나, 수학의 함수와 정의역·공역</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=572bc67aefd668f7"></script>
+<script src="../shared/stage/stage-objects.js?v=0587e5f18012f9b1"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=cb76285cca802ffb"></script>
+<script defer blocking="render" src="./functions-math.en.js?v=553688bc15daa00e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 집합·함수·관계</p>
+    <h1>입력마다 결과가 꼭 하나, 수학의 함수와 정의역·공역</h1>
+    <p>자판기의 버튼과 음료를 어떻게 짝지어야 수학의 함수일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">버튼 구역, 음료 구역, 짝짓는 선</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">버튼마다 음료로 가는 선이 하나인지, 둘이거나 없는지 견주는 비교</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 자판기 버튼(정의역 A)의 원소마다 음료(공역 B)의 원소로 선을 긋는 짝짓기가 수학의 함수인지 견준다(갈라지는 비교 · 연결
+// 그래프). 잘 되는 자판기(버튼마다 꼭 하나), 한 버튼에서 둘로 갈라지는 고장, 한 버튼에서 아무것도 안 나오는 고장.
+// 장면 값: map 은 버튼마다 짝지은 음료들(빈 배열이면 끊김), flow 는 선이 값을 나르는지, bad 는 빨강으로 보일 버튼,
+// quiet 는 회색 실선, dom·cod 는 두 구역 이름표의 용어(정의역 A, 공역 B).
+const CFG = {"bx": [-7, -2, 5.5], "dx": [-12, -7, -2, 5.5], "by": 0, "dy": 16, "pad": 2.2, "zd": 7.5, "jog": 0, "fork": 4.5, "zs": 1.6, "tail": 2.4, "tailA": 1.5};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'cz',
+  question: "자판기의 버튼과 음료를 어떻게 짝지어야 수학의 함수일까요?",
+  terms: [
+    {term: "정의역", meaning: "함수에서 입력이 놓이는 집합. f : A → B 에서 A. 정의역의 원소마다 결과가 꼭 하나 있어야 한다.", step: 5},
+    {term: "공역", meaning: "함수에서 결과가 놓일 수 있는 집합. f : A → B 에서 B. 어느 입력과도 짝지어지지 않은 원소가 있어도 된다.", step: 6},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "짝짓기?", role: "문제",
+    title: "자판기의 버튼과 음료를 어떻게 짝지어야 수학의 함수일까요",
+    body: "자판기에 버튼 1번, 2번, 3번이 있고, 나올 수 있는 음료는 주스, 콜라, 사이다, 물입니다. 잘 되는 자판기는 1번에 콜라, 2번에 사이다, 3번에 물을 짝지어 냅니다. 이런 짝짓기 가운데 어떤 것을 수학에서 함수라고 부르는지 고장 난 자판기와 견주어 봅시다.",
+    takeaway: "왼쪽 아래 버튼 셋에서 오른쪽 위 음료로 선이 하나씩 가는 것을 보세요.",
+    chips: [['짝', "버튼마다 하나"], ['함수인가', "?"]],
+    scene: {map: {'1': ['콜라'], '2': ['사이다'], '3': ['물']}, flow: true},
+    description: "왼쪽 아래 구역 '버튼' 안에 원판 1번, 2번, 3번이, 오른쪽 위 구역 '음료' 안에 원판 주스, 콜라, 사이다, 물이 있습니다. 1번에서 콜라로, 2번에서 사이다로, 3번에서 물로 선이 가고 값 '콜라', '사이다', '물'이 흐릅니다. 맨 왼쪽 주스로는 선이 없습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "둘이 나옴", role: "해 보기",
+    title: "한 버튼에서 음료가 둘 나올 수 있으면 함수가 아닙니다",
+    body: "고장 난 자판기는 1번을 누르면 콜라가 나올 때도 있고 주스가 나올 때도 있습니다. 1번에서 결과가 둘로 갈라지니, 1번을 눌러도 무엇이 나올지 정해지지 않습니다. 결과가 정해지지 않는 짝짓기는 함수가 아닙니다.",
+    takeaway: "1번에서 선 두 개가 콜라와 주스로 갈라지고, 빨강 '결과 둘'이 붙은 것을 보세요.",
+    chips: [['짝', "1번 → 콜라, 주스"], ['함수인가', "아니요"]],
+    scene: {map: {'1': ['콜라', '주스'], '2': ['사이다'], '3': ['물']}, flow: true, bad: '1'},
+    description: "1단계 그림에 1번에서 맨 왼쪽 주스로 가는 선이 더해져, 1번에서 나가는 선이 콜라와 주스 둘이 됩니다. 주스로 가는 선에 빨강 이름표 '결과 둘'이 붙고, 1번의 두 선으로 빨강 값 '콜라', '주스'가 흐릅니다."
+  },
+  {
+    figure: {custom: true},
+    label: "안 나옴", role: "해 보기",
+    title: "음료가 나오지 않는 버튼이 있어도 함수가 아닙니다",
+    body: "이 자판기는 고장이 하나 더 있어서, 3번을 눌러도 아무것도 나오지 않습니다. 함수가 되려면 모든 버튼이 음료와 짝지어져야 합니다. 그래서 수학의 함수는 '입력마다 결과가 꼭 하나'인 짝짓기입니다.",
+    takeaway: "3번에서 물로 가던 선이 빨강 점선과 ✕ 로 끊긴 것을 보세요.",
+    chips: [['짝', "3번 → 없음"], ['함수인가', "아니요"]],
+    scene: {map: {'1': ['콜라', '주스'], '2': ['사이다'], '3': []}, flow: true, bad: '1'},
+    description: "2단계 그림에서 3번에서 물로 가는 선이 빨강 점선으로 끊겨 가운데에 ✕ 가 붙습니다. 1번의 두 선과 '결과 둘'은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "버튼마다 하나", role: "답",
+    title: "버튼마다 음료가 꼭 하나 나오게 짝지어야 함수입니다",
+    body: "버튼마다 음료를 꼭 하나 짝지으면 수학의 함수입니다. 음료가 둘 나오는 버튼이나 아무것도 안 나오는 버튼이 하나라도 있으면 함수가 아닙니다. 어느 버튼도 내지 않는 주스가 있는 것은 괜찮습니다.",
+    takeaway: "메모의 세 줄을 1단계 그림의 선과 2·3단계의 빨강 이름표에 짝지어 보세요.",
+    chips: [['짝', "버튼마다 하나"], ['함수인가', "예"]],
+    scene: {map: {'1': ['콜라'], '2': ['사이다'], '3': ['물']}, flow: true, memo: {title: '자판기가 함수이려면', lines: ['버튼마다 음료 꼭 하나', '결과 둘이면 함수 아님', '결과 없으면 함수 아님']}},
+    description: "1단계 그림(버튼마다 선 하나)에 오른쪽 아래 메모 '자판기가 함수이려면: 버튼마다 음료 꼭 하나 / 결과 둘이면 함수 아님 / 결과 없으면 함수 아님'이 더해집니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정의역", role: "해 보기",
+    title: "입력이 놓이는 집합을 정의역이라고 합니다",
+    body: "이 짝짓기에 이름 f 를 붙이면, f 는 버튼마다 음료를 꼭 하나 정해 줍니다. 입력이 놓이는 집합, 곧 버튼의 집합 A = {1번, 2번, 3번} 을 f 의 정의역이라고 합니다. 정의역의 원소는 모두 짝을 꼭 하나씩 가져야 합니다.",
+    takeaway: "버튼 구역의 이름표 '버튼 · 정의역 A'를 보세요.",
+    chips: [['짝', "버튼마다 하나"], ['함수인가', "예"]],
+    scene: {map: {'1': ['콜라'], '2': ['사이다'], '3': ['물']}, flow: true, dom: true},
+    description: "4단계 그림에서 메모가 빠지고, 버튼 구역의 이름표가 '버튼 · 정의역 A'가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "공역", role: "해 보기",
+    title: "결과가 놓일 수 있는 집합을 공역이라고 합니다",
+    body: "결과가 놓일 수 있는 집합, 곧 음료의 집합 B = {주스, 콜라, 사이다, 물} 을 f 의 공역이라고 합니다. 주스처럼 어느 버튼과도 짝지어지지 않은 원소가 공역에 있어도 괜찮습니다. 정의역이 A, 공역이 B 인 함수 f 를 f : A → B 로 씁니다.",
+    takeaway: "음료 구역의 이름표 '음료 · 공역 B'와, 선이 오지 않는 맨 왼쪽 주스를 보세요.",
+    chips: [['짝', "버튼마다 하나"], ['함수인가', "예"]],
+    scene: {map: {'1': ['콜라'], '2': ['사이다'], '3': ['물']}, flow: true, dom: true, cod: true},
+    description: "5단계 그림에서 음료 구역의 이름표가 '음료 · 공역 B'가 됩니다. 맨 왼쪽 주스로는 선이 오지 않습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "같은 음료", role: "사례",
+    title: "두 버튼이 같은 음료를 내도 함수입니다",
+    body: "어떤 자판기는 2번과 3번이 둘 다 물을 냅니다. 그래도 버튼마다 나오는 음료는 꼭 하나이니 함수입니다. 함수는 입력 쪽만 따지므로, 결과 쪽에서 선이 둘 모여도 괜찮습니다.",
+    takeaway: "2번과 3번에서 나온 선이 둘 다 물로 모이는 것을 보세요.",
+    chips: [['짝', "2번, 3번 → 물"], ['함수인가', "예"]],
+    scene: {map: {'1': ['콜라'], '2': ['물'], '3': ['물']}, via: {'2': [[1.75, 0], [1.75, 16]]}, flow: true, dom: true, cod: true},
+    description: "6단계 그림에서 2번의 선이 사이다 대신 2번과 3번 사이로 올라가 물로 가서, 2번과 3번의 선이 물에서 만납니다. 사이다와 주스로는 선이 오지 않습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "함수는 정의역의 원소마다 공역의 원소를 꼭 하나 짝짓습니다",
+    body: "수학의 함수 f : A → B 는 정의역 A 의 원소마다 공역 B 의 원소를 꼭 하나 짝짓습니다. 결과가 둘이거나 없는 입력이 있으면 함수가 아닙니다. 프로그래밍에서 본 함수도 같은 입력에 같은 결과 하나를 돌려줄 때 이 뜻과 맞습니다.",
+    takeaway: "메모의 세 줄을 버튼마다 하나씩 가는 선과 두 구역의 이름표에 짝지어 보세요.",
+    chips: [['짝', "버튼마다 하나"], ['함수인가', "예"]],
+    scene: {map: {'1': ['콜라'], '2': ['사이다'], '3': ['물']}, flow: true, dom: true, cod: true, memo: {title: '수학의 함수 f : A → B', lines: ['입력마다 결과 꼭 하나', '정의역 A: 입력의 집합', '공역 B: 결과의 집합']}},
+    description: "6단계 그림에 오른쪽 아래 메모 '수학의 함수 f : A → B: 입력마다 결과 꼭 하나 / 정의역 A: 입력의 집합 / 공역 B: 결과의 집합'이 더해집니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 연결 그래프: 버튼 원판 셋이 바닥 x 축을 따라 한 줄(왼쪽 아래 구역), 음료 원판 넷이 그 줄에서 바닥 y 축으로
+// 떨어진 한 줄(오른쪽 위 구역)이다. 짝짓는 선은 바닥 y 축을 따라 곧게 가고, 맨 왼쪽 주스로 갈라지는 선과 7단계 2번 → 물만 꺾인다(교과서의 두
+// 타원과 화살표 그림을 바닥에 옮김). 원판 이름은 버튼은 아래, 음료는 오른쪽(들어오고 나가는 선을 비킴).
+const types = {node: Stage.objects.node, zone: Stage.objects.zone};
+const BX = CFG.bx, DX = CFG.dx, BY = CFG.by, DY = CFG.dy;
+const KEYS = ['1', '2', '3'], DRINKS = ['주스', '콜라', '사이다', '물'];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const nameA = KEYS.map(k => k + '번'), nameB = DRINKS, keyB = DRINKS;
+  const zw = (xs) => [Math.min(...xs) - CFG.pad, Math.max(...xs) + CFG.pad];
+  const [a0, a1] = zw(BX).map((v, i) => v + (i ? CFG.tailA : 0)), [b0, b1] = zw(DX).map((v, i) => v + (i ? CFG.tail : 0));
+  ents.az = {type: 'zone', x: (a0 + a1) / 2, y: BY - CFG.zs, w: a1 - a0, d: CFG.zd, icon: 'mouse-pointer-click',
+    name: '버튼' + (s.dom ? ' · 정의역 A' : '')};
+  ents.cz = {type: 'zone', x: (b0 + b1) / 2, y: DY + CFG.zs, w: b1 - b0, d: CFG.zd, icon: 'package',
+    name: '음료' + (s.cod ? ' · 공역 B' : '')};
+  KEYS.forEach((k, i) => { ents['a' + i] = {type: 'node', x: BX[i], y: BY, icon: 'circle-dot', name: nameA[i], nameSide: 'below'}; });
+  keyB.forEach((d, j) => { ents['b' + j] = {type: 'node', x: DX[j], y: DY, icon: 'cup-soda', name: nameB[j]}; });
+  KEYS.forEach((k, i) => {
+    const outs = s.map[k] ?? [];
+    const red = s.bad === k;  // the button whose second line is the fault
+    // One key per button and output (l<button>-<n>), so a line that turns to another drink or is cut stays the
+    // same line in the step-to-step comparison.
+    if (!outs.length) {
+      links['l' + i + '-0'] = {from: 'a' + i, to: 'b' + DX.indexOf(BX[i]), cut: true};
+      return;
+    }
+    outs.forEach((d, n) => {
+      const j = keyB.indexOf(d);
+      const via = s.via?.[k] ?? (DX[j] === BX[i] ? [] : [[DX[j], BY]]);
+      links['l' + i + '-' + n] = {from: 'a' + i, to: 'b' + j, via,
+        ...(red && n > 0 ? {label: '결과 둘', labelTone: 'red'} : {}),
+        ...(s.flow ? {carry: {value: d, tone: red ? 'red' : 'amber'}, phase: 0} : s.quiet ? {reference: true} : {waiting: true})};
+    });
+  });
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false});
+</script>
+</body>
+</html>

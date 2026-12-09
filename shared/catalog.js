@@ -701,6 +701,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "math/sequences"
+            },
+            {
+              "id": "17",
+              "ref": "math/functions-math"
             }
           ]
         }
@@ -2032,6 +2036,18 @@ const courseCatalog = {
             "math/set-operations"
           ],
           "page": "math/sequences.html"
+        },
+        {
+          "id": "functions-math",
+          "title": "입력마다 결과가 꼭 하나, 수학의 함수와 정의역·공역",
+          "titleEn": "Functions: exactly one result per input",
+          "question": "자판기의 버튼과 음료를 어떻게 짝지어야 수학의 함수일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/product-power-set",
+            "programming/functions"
+          ],
+          "page": "math/functions-math.html"
         }
       ]
     },
@@ -2256,6 +2272,7 @@ const courseCatalog = {
     "math/set-operations": "discrete-math",
     "math/product-power-set": "discrete-math",
     "math/sequences": "discrete-math",
+    "math/functions-math": "discrete-math",
     "linux/linux-everywhere": "linux"
   }
 };
