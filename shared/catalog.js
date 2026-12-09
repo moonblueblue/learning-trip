@@ -724,6 +724,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "probability-linear-algebra",
+      "title": "확률통계·선형대수",
+      "titleEn": "Stats & linear algebra",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "기술 통계",
+          "titleEn": "Summaries",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "math/population-sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "linux",
       "title": "Linux",
       "titleEn": "Linux",
@@ -2072,6 +2092,17 @@ const courseCatalog = {
             "programming/state-trace"
           ],
           "page": "math/state-machines.html"
+        },
+        {
+          "id": "population-sample",
+          "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
+          "titleEn": "Population and sample",
+          "question": "반 학생 10명에게 물은 결과로 학교 전체를 말할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/data-information"
+          ],
+          "page": "math/population-sample.html"
         }
       ]
     },
@@ -2298,6 +2329,7 @@ const courseCatalog = {
     "math/sequences": "discrete-math",
     "math/functions-math": "discrete-math",
     "math/state-machines": "discrete-math",
+    "math/population-sample": "probability-linear-algebra",
     "linux/linux-everywhere": "linux"
   }
 };
