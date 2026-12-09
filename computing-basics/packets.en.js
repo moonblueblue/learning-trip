@@ -66,7 +66,7 @@ window.lessonText = {
   "패킷으로: 1MB": "In packets: 1MB",
   "다시 보기": "Review",
   "패킷과 재조립": "Packets and reassembly",
-  "보낼 데이터는 패킷으로 나뉘어 따로 가고, 그 사이로 다른 데이터도 지나갑니다. 받는 쪽은 패킷의 순서 번호로 재조립해 처음 데이터를 되돌립니다.": "The data to send is split into packets that go separately, and other data goes through in between. The receiver reassembles them by their order numbers to get the first data back.",
+  "보낼 데이터는 패킷으로 나뉘어 따로 가고, 그 사이로 다른 데이터도 지나갑니다. 받는 쪽은 패킷의 순서 번호로 재조립해 처음 데이터를 되돌립니다. 이렇게 번호대로 다시 맞춰 주는 약속이 TCP, 맞추지 않고 낱개로 보내는 약속이 UDP입니다.": "The data to send is split into packets that go separately, and other data goes through in between. The receiver reassembles them by their order numbers to get the first data back. The agreement that puts packets back together by number like this is TCP, and the one that sends them one by one without putting them back together is UDP.",
   "패킷 카드의 머리글, 친구 컴퓨터 뒤 카드 '재조립', 메모를 짝지어 보세요.": "Match the packet cards' headers, the card 'Reassembly' behind the friend's computer and the memo.",
   "5단계 그림 그대로입니다. 메모는 '패킷과 재조립: 패킷: 머리글 붙은 조각 / 재조립: 번호대로 맞추기' 입니다.": "The same picture as step 5. The memo reads 'Packets and reassembly: Packet: piece + header / Reassembly: by number'.",
   "패킷: 머리글 붙은 조각": "Packet: piece + header",
