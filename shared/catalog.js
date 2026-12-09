@@ -462,8 +462,8 @@ const courseCatalog = {
         },
         {
           "id": "06",
-          "title": "라이브러리",
-          "titleEn": "Libraries",
+          "title": "라이브러리와 데이터",
+          "titleEn": "Libraries & data",
           "color": "#4f8c41",
           "tracks": [],
           "lessons": [
@@ -567,7 +567,7 @@ const courseCatalog = {
         {
           "id": "10",
           "title": "객체·효율·책임",
-          "titleEn": "Objects & ethics",
+          "titleEn": "Objects, cost, ethics",
           "color": "#008ba8",
           "tracks": [],
           "lessons": [
@@ -1678,7 +1678,7 @@ const courseCatalog = {
           "id": "testing",
           "title": "기대 결과를 먼저 적는 테스트",
           "titleEn": "Testing with the expected result written first",
-          "question": "내 함수가 맞게 동작하는지 어떤 입력으로 확인해야 할까요?",
+          "question": "고친 함수가 넣어 본 두 입력에서 맞으면, 이제 틀린 곳이 없다고 할 수 있을까요?",
           "format": "단계 그림",
           "requires": [
             "programming/input-validation"
@@ -1832,7 +1832,7 @@ const courseCatalog = {
           "id": "code-reuse-ethics",
           "title": "남의 코드를 쓸 때 출처를 밝히고 표절을 가르기",
           "titleEn": "Code reuse: crediting the source and telling plagiarism apart",
-          "question": "남의 코드를 내 과제에 넣을 때 무엇을 지켜야 할까요?",
+          "question": "찾은 코드의 함수 이름만 바꿔 과제에 넣으면 내 코드가 될까요?",
           "format": "단계 그림",
           "requires": [
             "programming/simulation"
