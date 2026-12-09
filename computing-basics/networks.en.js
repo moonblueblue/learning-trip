@@ -3,7 +3,7 @@
 // The key is the Korean text exactly as written (same spaces, same punctuation). Check: python3 scripts/check-i18n.py computing-basics/networks
 window.lessonText = {
   "8장 네트워크와 인터넷의 큰 그림": "Chapter 8 · The big picture of networks and the Internet",
-  "선으로 이은 두 컴퓨터는 1초에 얼마나 많이 주고받을 수 있을까요?": "How much can two computers joined by a cable pass to each other in one second?",
+  "두 컴퓨터를 선으로 이으면 사진 한 장을 어떻게 주고받고, 다 보내는 데 몇 초가 걸릴까요?": "If we join two computers with a cable, how do they pass a photo between them, and how many seconds does it take to send it all?",
   "두 컴퓨터를 잇는 네트워크": "A network joining two computers",
   "내 컴퓨터와 친구 컴퓨터 사이": "Between my computer and a friend's",
   "내 컴퓨터, 네트워크 선, 친구 컴퓨터": "My computer, a network cable and a friend's computer",
