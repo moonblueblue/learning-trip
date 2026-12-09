@@ -251,19 +251,19 @@ const courseCatalog = {
             },
             {
               "id": "42",
-              "ref": "computing-basics/encryption"
-            },
-            {
-              "id": "43",
-              "ref": "computing-basics/public-key"
-            },
-            {
-              "id": "44",
               "ref": "computing-basics/malware"
             },
             {
-              "id": "45",
+              "id": "43",
               "ref": "computing-basics/phishing"
+            },
+            {
+              "id": "44",
+              "ref": "computing-basics/encryption"
+            },
+            {
+              "id": "45",
+              "ref": "computing-basics/public-key"
             }
           ]
         },
@@ -382,11 +382,11 @@ const courseCatalog = {
             },
             {
               "id": "13",
-              "ref": "programming/loop-termination"
+              "ref": "programming/accumulate"
             },
             {
               "id": "14",
-              "ref": "programming/accumulate"
+              "ref": "programming/loop-termination"
             }
           ]
         },
@@ -411,11 +411,11 @@ const courseCatalog = {
             },
             {
               "id": "18",
-              "ref": "programming/stack"
+              "ref": "programming/higher-order"
             },
             {
               "id": "19",
-              "ref": "programming/higher-order"
+              "ref": "programming/stack"
             }
           ]
         },
@@ -452,11 +452,11 @@ const courseCatalog = {
             },
             {
               "id": "26",
-              "ref": "programming/choose-structure"
+              "ref": "programming/nested-data"
             },
             {
               "id": "27",
-              "ref": "programming/nested-data"
+              "ref": "programming/choose-structure"
             }
           ]
         },
@@ -737,7 +737,7 @@ const courseCatalog = {
           "id": "computer-tasks",
           "title": "컴퓨터에 어떤 일을 맡길 수 있을까?",
           "titleEn": "What can we ask a computer to do?",
-          "question": "같은 것을 주어도 맡긴 일이 달라지면 어떤 결과가 나올까요?",
+          "question": "같은 숫자 2와 3을 넣었는데 한 컴퓨터는 5를, 다른 컴퓨터는 6을 내놓으면 무엇이 달랐을까요?",
           "format": "단계 그림",
           "requires": [],
           "page": "computing-basics/computer-tasks.html"
@@ -801,7 +801,7 @@ const courseCatalog = {
           "id": "search",
           "title": "반씩 찾기",
           "titleEn": "Halving search",
-          "question": "상자 5개에서 84를 찾을 때, 몇 번 견주어야 할까요?",
+          "question": "작은 수부터 차례로 놓인 상자 5개에서 84를 찾을 때, 몇 번 견주어야 할까요?",
           "format": "단계 그림",
           "requires": [
             "computing-basics/repeatable-instructions"
@@ -1052,7 +1052,7 @@ const courseCatalog = {
           "id": "networks",
           "title": "두 컴퓨터를 잇는 네트워크",
           "titleEn": "A network joining two computers",
-          "question": "선으로 이은 두 컴퓨터는 1초에 얼마나 많이 주고받을 수 있을까요?",
+          "question": "두 컴퓨터를 선으로 이으면 사진 한 장을 어떻게 주고받고, 다 보내는 데 몇 초가 걸릴까요?",
           "format": "단계 그림",
           "requires": [
             "computing-basics/bits",
@@ -1180,35 +1180,13 @@ const courseCatalog = {
           "page": "computing-basics/authentication.html"
         },
         {
-          "id": "encryption",
-          "title": "키로 바꾸고 같은 키로 되돌리는 암호화",
-          "titleEn": "Change it with a key, undo it with the same key: encryption",
-          "question": "엿보는 사람이 있어도 쪽지 내용을 지킬 수 있을까요?",
-          "format": "단계 그림",
-          "requires": [
-            "computing-basics/authentication"
-          ],
-          "page": "computing-basics/encryption.html"
-        },
-        {
-          "id": "public-key",
-          "title": "잠그는 키는 모두에게, 여는 키는 나만, 공개 키 암호 방식",
-          "titleEn": "Lock for everyone, key for me: public-key cryptography",
-          "question": "처음 만나는 상대와 어떻게 비밀 쪽지를 주고받을까요?",
-          "format": "단계 그림",
-          "requires": [
-            "computing-basics/encryption"
-          ],
-          "page": "computing-basics/public-key.html"
-        },
-        {
           "id": "malware",
           "title": "업데이트가 막아 주는 틈, 악성 코드와 취약점",
           "titleEn": "The gap an update closes: malware and vulnerabilities",
           "question": "업데이트를 미루면 무엇이 위험할까요?",
           "format": "단계 그림",
           "requires": [
-            "computing-basics/public-key"
+            "computing-basics/authentication"
           ],
           "page": "computing-basics/malware.html"
         },
@@ -1222,6 +1200,28 @@ const courseCatalog = {
             "computing-basics/malware"
           ],
           "page": "computing-basics/phishing.html"
+        },
+        {
+          "id": "encryption",
+          "title": "키로 바꾸고 같은 키로 되돌리는 암호화",
+          "titleEn": "Change it with a key, undo it with the same key: encryption",
+          "question": "엿보는 사람이 있어도 쪽지 내용을 지킬 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/phishing"
+          ],
+          "page": "computing-basics/encryption.html"
+        },
+        {
+          "id": "public-key",
+          "title": "잠그는 키는 모두에게, 여는 키는 나만, 공개 키 암호 방식",
+          "titleEn": "Lock for everyone, key for me: public-key cryptography",
+          "question": "처음 만나는 상대와 어떻게 비밀 쪽지를 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/encryption"
+          ],
+          "page": "computing-basics/public-key.html"
         },
         {
           "id": "impact",
@@ -1429,26 +1429,26 @@ const courseCatalog = {
           "page": "programming/loops.html"
         },
         {
-          "id": "loop-termination",
-          "title": "반복을 멈추게 하는 종료 조건과 끝나지 않는 무한 반복",
-          "titleEn": "Ending loops: the stopping condition, and loops that never end",
-          "question": "반복이 끝나지 않으면 어떻게 될까요?",
-          "format": "단계 그림",
-          "requires": [
-            "programming/loops"
-          ],
-          "page": "programming/loop-termination.html"
-        },
-        {
           "id": "accumulate",
           "title": "반복하며 값을 쌓아 합계와 개수를 구하는 누적",
           "titleEn": "Accumulation: building up a sum and a count in a loop",
           "question": "1부터 100까지 더한 값을 반복으로 어떻게 구할까요?",
           "format": "단계 그림",
           "requires": [
-            "programming/loop-termination"
+            "programming/loops"
           ],
           "page": "programming/accumulate.html"
+        },
+        {
+          "id": "loop-termination",
+          "title": "반복을 멈추게 하는 종료 조건과 끝나지 않는 무한 반복",
+          "titleEn": "Ending loops: the stopping condition, and loops that never end",
+          "question": "반복이 끝나지 않으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/accumulate"
+          ],
+          "page": "programming/loop-termination.html"
         },
         {
           "id": "functions",
@@ -1457,7 +1457,7 @@ const courseCatalog = {
           "question": "자주 쓰는 문장 묶음에 이름을 붙이면 무엇이 좋아질까요?",
           "format": "단계 그림",
           "requires": [
-            "programming/accumulate"
+            "programming/loop-termination"
           ],
           "page": "programming/functions.html"
         },
@@ -1484,26 +1484,26 @@ const courseCatalog = {
           "page": "programming/scope.html"
         },
         {
-          "id": "stack",
-          "title": "부른 함수를 쌓았다가 나중에 부른 것부터 돌아오는 호출 스택",
-          "titleEn": "The call stack: calls pile up and the last one called returns first",
-          "question": "함수 안에서 또 함수를 부르면 돌아갈 곳을 어떻게 기억할까요?",
-          "format": "단계 그림",
-          "requires": [
-            "programming/scope"
-          ],
-          "page": "programming/stack.html"
-        },
-        {
           "id": "higher-order",
           "title": "함수를 인자로 넘겨 하는 일을 바꾸는 고차 함수",
           "titleEn": "Higher-order functions: passing a function as an argument changes what is done",
           "question": "함수를 다른 함수에 값처럼 넘길 수 있을까요?",
           "format": "단계 그림",
           "requires": [
-            "programming/stack"
+            "programming/scope"
           ],
           "page": "programming/higher-order.html"
+        },
+        {
+          "id": "stack",
+          "title": "부른 함수를 쌓았다가 나중에 부른 것부터 돌아오는 호출 스택",
+          "titleEn": "The call stack: calls pile up and the last one called returns first",
+          "question": "함수 안에서 또 함수를 부르면 돌아갈 곳을 어떻게 기억할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/higher-order"
+          ],
+          "page": "programming/stack.html"
         },
         {
           "id": "lists",
@@ -1512,7 +1512,7 @@ const courseCatalog = {
           "question": "값 여럿을 한 이름으로 다루려면 어떻게 할까요?",
           "format": "단계 그림",
           "requires": [
-            "programming/higher-order"
+            "programming/stack"
           ],
           "page": "programming/lists.html"
         },
@@ -1572,26 +1572,26 @@ const courseCatalog = {
           "page": "programming/queues.html"
         },
         {
-          "id": "choose-structure",
-          "title": "하려는 일에 맞는 자료 구조 고르기",
-          "titleEn": "Choosing a data structure that fits the job",
-          "question": "같은 일을 리스트로 할 때와 사전으로 할 때 무엇이 빨라질까요?",
-          "format": "단계 그림",
-          "requires": [
-            "programming/queues"
-          ],
-          "page": "programming/choose-structure.html"
-        },
-        {
           "id": "nested-data",
           "title": "묶음 안에 묶음을 넣는 중첩 데이터",
           "titleEn": "Nested data: collections inside a collection",
           "question": "반 학생마다 과목별 점수를 담으려면 묶음을 어떻게 짤까요?",
           "format": "단계 그림",
           "requires": [
-            "programming/dictionaries"
+            "programming/queues"
           ],
           "page": "programming/nested-data.html"
+        },
+        {
+          "id": "choose-structure",
+          "title": "하려는 일에 맞는 자료 구조 고르기",
+          "titleEn": "Choosing a data structure that fits the job",
+          "question": "같은 일을 리스트로 할 때와 사전으로 할 때 무엇이 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/nested-data"
+          ],
+          "page": "programming/choose-structure.html"
         },
         {
           "id": "libraries",
@@ -1817,7 +1817,7 @@ const courseCatalog = {
           "id": "simulation",
           "title": "난수로 주사위를 흉내 내 어림하는 시뮬레이션",
           "titleEn": "Simulation: estimating by imitating a die with random numbers",
-          "question": "주사위를 천 번 던지지 않고 결과를 알 수 있을까요?",
+          "question": "주사위를 천 번 던지는 일을 컴퓨터에 맡기면 6은 몇 번쯤 나올까요?",
           "format": "단계 그림",
           "requires": [
             "programming/efficiency"
@@ -2181,10 +2181,10 @@ const courseCatalog = {
     "computing-basics/distributed": "computing-intro",
     "computing-basics/personal-data": "computing-intro",
     "computing-basics/authentication": "computing-intro",
-    "computing-basics/encryption": "computing-intro",
-    "computing-basics/public-key": "computing-intro",
     "computing-basics/malware": "computing-intro",
     "computing-basics/phishing": "computing-intro",
+    "computing-basics/encryption": "computing-intro",
+    "computing-basics/public-key": "computing-intro",
     "computing-basics/impact": "computing-intro",
     "computing-basics/digital-divide": "computing-intro",
     "computing-basics/algorithmic-bias": "computing-intro",
@@ -2203,21 +2203,21 @@ const courseCatalog = {
     "programming/conditionals": "programming-basics",
     "programming/multi-branch": "programming-basics",
     "programming/loops": "programming-basics",
-    "programming/loop-termination": "programming-basics",
     "programming/accumulate": "programming-basics",
+    "programming/loop-termination": "programming-basics",
     "programming/functions": "programming-basics",
     "programming/parameters-return": "programming-basics",
     "programming/scope": "programming-basics",
-    "programming/stack": "programming-basics",
     "programming/higher-order": "programming-basics",
+    "programming/stack": "programming-basics",
     "programming/lists": "programming-basics",
     "programming/traversal": "programming-basics",
     "programming/strings": "programming-basics",
     "programming/dictionaries": "programming-basics",
     "programming/sets-tuples": "programming-basics",
     "programming/queues": "programming-basics",
-    "programming/choose-structure": "programming-basics",
     "programming/nested-data": "programming-basics",
+    "programming/choose-structure": "programming-basics",
     "programming/libraries": "programming-basics",
     "programming/file-io": "programming-basics",
     "programming/api": "programming-basics",
