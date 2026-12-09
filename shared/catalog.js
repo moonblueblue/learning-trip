@@ -784,6 +784,19 @@ const courseCatalog = {
               "ref": "computer-architecture/words"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "산술 회로와 실수",
+          "titleEn": "Arithmetic",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "2",
+              "ref": "computer-architecture/float"
+            }
+          ]
         }
       ]
     },
@@ -2195,6 +2208,19 @@ const courseCatalog = {
             "computing-basics/units"
           ],
           "page": "computer-architecture/words.html"
+        },
+        {
+          "id": "float",
+          "title": "소수를 비트로, 고정소수점과 부동소수점",
+          "titleEn": "Binary point: fixed-point and floating-point",
+          "question": "3.75 같은 소수를 비트로 적으려면 소수점을 어디에 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/words",
+            "computing-basics/binary-numbers",
+            "computing-basics/overflow"
+          ],
+          "page": "computer-architecture/float.html"
         }
       ]
     },
@@ -2413,6 +2439,7 @@ const courseCatalog = {
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
+    "computer-architecture/float": "computer-architecture",
     "linux/linux-everywhere": "linux"
   }
 };

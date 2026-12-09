@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="3.75 같은 소수를 비트로 적으려면 소수점을 어디에 둘까요?">
+<title>소수를 비트로, 고정소수점과 부동소수점</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=572bc67aefd668f7"></script>
+<script src="../shared/stage/stage-objects.js?v=0587e5f18012f9b1"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8e0e247a191e1c63"></script>
+<script defer blocking="render" src="./float.en.js?v=d08982b816752851"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 실수의 표현</p>
+    <h1>소수를 비트로, 고정소수점과 부동소수점</h1>
+    <p>3.75 같은 소수를 비트로 적으려면 소수점을 어디에 둘까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">고정소수점 칸 줄과 부동소수점 칸 줄</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">소수점 자리가 정해진 칸 줄과 지수로 소수점을 옮기는 칸 줄에 같은 3.75 를 적어 견주는 그림</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 같은 수 3.75 를 두 칸 줄에 적어 견준다(갈라지는 비교 · 칸 판). 위 줄(fix)은 소수점 칸이 가운데 고정된 고정소수점, 아래
+// 줄(flo)은 유효 숫자와 지수 칸으로 소수점을 옮기는 부동소수점이다. 두 줄 모두 짝 표 '부동소수점 수'(slots-row) 행의 물체다.
+// 장면 값: fix 는 고정 줄 칸(FIX), fixName 은 고정 줄 이름표 둘째 줄(있으면 이름이 '고정소수점'), carry 는 선에 흐르는 값,
+// flo 는 부동 줄 칸(FLO), floName 은 부동 줄 이름표 둘째 줄(있으면 '부동소수점'), memo 는 메모. 점이 옮겨 가는 것은 둘째 줄
+// '3.75 · 지수 1 → 점을 오른쪽 1자리' 로 적는다(1회 검수 J).
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'fix',
+  question: "3.75 같은 소수를 비트로 적으려면 소수점을 어디에 둘까요?",
+  terms: [
+    {term: "고정소수점", meaning: "비트 줄 안에서 소수점 자리를 미리 정해 두고, 그 앞은 정수 부분, 뒤는 소수 부분으로 적는 방법.", step: 4},
+    {term: "부동소수점", meaning: "유효 숫자를 1.xxx 꼴로 적고, 소수점을 몇 자리 옮길지 지수로 함께 적어 소수점이 옮겨 다니게 하는 방법.", step: 6},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "어디에 점?", role: "문제",
+    title: "3.75 같은 소수를 비트로 적으려면 소수점을 어디에 둘까요",
+    body: "computing-basics/binary-numbers 에서 비트 자리는 왼쪽으로 갈수록 두 배(1, 2, 4, 8, …)였습니다. 그런데 3.75 처럼 소수점 아래가 있는 수는 그 자리들만으로 적을 수 없습니다. 위 칸 줄은 가운데 칸에 소수점을 박아 두었고, 소수점 오른쪽 자리에는 1/2, 1/4, 1/8, 1/16 이 적혀 있습니다. 자리가 하나 오른쪽으로 갈 때마다 절반이 됩니다. 아래 칸 줄은 숫자 칸들과 끝에 '지수' 칸을 둔 다른 방법입니다. 3.75 를 어떻게 적을까요?",
+    takeaway: "위 칸 줄 소수점 양쪽의 자릿값(8 4 2 1 · 1/2 1/4 1/8 1/16)과, 아직 빈 아래 칸 줄을 보세요.",
+    chips: [['적을 수', "3.75"], ['자릿값의 합', "?"]],
+    scene: {fix: 'none', flo: 'empty'},
+    description: "위에 가운데 칸이 소수점인 칸 줄 '수 칸' 이 있고 칸 앞에 8, 4, 2, 1, 1/2, 1/4, 1/8, 1/16 이 적혀 있습니다. 아래에 빈 칸 줄 '다른 수 칸' 이 있고 둘 사이에 꺾인 점선이 있습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "정수 부분", role: "해 보기",
+    title: "소수점 앞에는 정수 부분 3 을 0011 로 적습니다",
+    body: "소수점 앞 네 칸은 이진수 자리 8, 4, 2, 1 입니다. 3 = 2 + 1 이니 0011 로 적습니다. 여기까지는 binary-numbers 에서 해 본 그대로입니다.",
+    takeaway: "소수점 앞 네 칸 '0 0 1 1' 과 칩 '2+1' 을 보세요.",
+    chips: [['적을 수', "3.75"], ['자릿값의 합', "2+1 = 3"]],
+    scene: {fix: 'ip', flo: 'empty'},
+    description: "위 칸 줄의 소수점 앞 네 칸에 0, 0, 1, 1 이 들어갑니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "소수 부분", role: "해 보기",
+    title: "소수점 뒤에는 0.75 = 1/2 + 1/4 을 1100 으로 적습니다",
+    body: "소수점 뒤 칸은 1/2, 1/4, 1/8, 1/16 자리입니다. 0.75 는 1/2 + 1/4 이니 1100 입니다. 그래서 3.75 는 0011.1100 입니다. 자릿값을 모두 더하면 2 + 1 + 1/2 + 1/4 = 3.75 로 돌아옵니다.",
+    takeaway: "소수점 뒤 네 칸 '1 1 0 0' 과 칩 '2+1+1/2+1/4 = 3.75' 를 보세요.",
+    chips: [['적을 수', "3.75"], ['자릿값의 합', "2+1+1/2+1/4 = 3.75"]],
+    scene: {fix: '375', flo: 'empty'},
+    description: "위 칸 줄의 소수점 뒤 네 칸에 1, 1, 0, 0 이 들어갑니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "고정소수점", role: "답",
+    title: "소수점 자리를 미리 정해 두는 방법을 고정소수점이라고 합니다",
+    body: "이렇게 비트 줄 안에서 소수점 자리를 미리 정해 두고, 앞은 정수 부분, 뒤는 소수 부분으로 적는 방법을 고정소수점이라고 합니다. 단순하지만 자리가 정해져 있어, 이 줄로는 15.9375 보다 큰 수도, 1/16 보다 잘게 나뉜 수도 적을 수 없습니다.",
+    takeaway: "위 칸 줄 이름표가 청록 '고정소수점 / 3.75 · 점 자리가 정해짐' 으로 바뀐 것을 보세요.",
+    chips: [['적을 수', "3.75"], ['자릿값의 합', "2+1+1/2+1/4 = 3.75"]],
+    scene: {fix: '375', fixName: '3.75 · 점 자리가 정해짐', flo: 'empty'},
+    description: "위 칸 줄 이름표가 '수 칸' 에서 청록 '고정소수점 / 3.75 · 점 자리가 정해짐' 으로 바뀝니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "숫자와 지수", role: "해 보기",
+    title: "같은 3.75 를 1.111 × 2¹ 로, 숫자와 지수로 나누어 적습니다",
+    body: "0011.1100 에서 앞의 0 을 떼고 소수점을 첫 1 바로 뒤로 옮기면 1.1110 이 됩니다. 소수점을 왼쪽으로 한 자리 옮겼으니, 되돌리려면 2 를 한 번 곱합니다(×2¹). 아래 칸 줄은 이 숫자 1.1110 과 지수 1 을 적습니다. 지수가 소수점을 몇 자리 옮길지 알려 줍니다.",
+    takeaway: "선을 따라 간 주황 '3.75' 와, 아래 칸 줄의 '1 . 1 1 1 0' 과 지수 칸의 '1' 을 보세요.",
+    chips: [['적을 수', "3.75"], ['자릿값의 합', "1.111 × 2 = 3.75"]],
+    scene: {fix: '375', fixName: '3.75 · 점 자리가 정해짐', carry: true, flo: 'v375'},
+    description: "선이 실선이 되어 주황 값 '3.75' 가 위 칸 줄에서 아래 칸 줄로 가고, 아래 칸 줄에 1, ., 1, 1, 1, 0 과 지수 칸 1 이 들어갑니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "부동소수점", role: "해 보기",
+    title: "지수로 소수점을 옮기는 방법을 부동소수점이라고 합니다",
+    body: "숫자를 1.xxx 꼴로 적고 소수점을 몇 자리 옮길지 지수로 함께 적는 방법을 부동소수점이라고 합니다. 지수 1 은 1.111 의 점을 오른쪽으로 한 자리 옮겨 11.11, 곧 3.75 로 읽으라는 뜻입니다. 지수만 바꾸면 소수점이 옮겨 다니니(부동, 떠 움직임), 같은 칸 수로 아주 큰 수(×2¹⁰⁰)도 아주 작은 수(×2⁻¹⁰⁰)도 적습니다. 고정소수점은 점이 박혀 있어 그럴 수 없습니다.",
+    takeaway: "아래 칸 줄 이름표 청록 '부동소수점 / 3.75 · 지수 1 → 점을 오른쪽 1자리' 를 위의 '점 자리가 정해짐' 과 견주어 보세요.",
+    chips: [['적을 수', "3.75"], ['자릿값의 합', "1.111 × 2 = 3.75"]],
+    scene: {fix: '375', fixName: '3.75 · 점 자리가 정해짐', flo: 'v375', floName: '3.75 · 지수 1 → 점을 오른쪽 1자리'},
+    description: "선이 점선으로 돌아가고, 아래 칸 줄 이름표가 '다른 수 칸' 에서 청록 '부동소수점 / 3.75 · 지수 1 → 점을 오른쪽 1자리' 로 바뀝니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "고정으로 0.1", role: "해 보기",
+    title: "고정소수점 줄에 0.1 을 적으면 0.0625 가 됩니다",
+    body: "0.1 을 1/2, 1/4, 1/8, 1/16, … 의 합으로 만들어 보면 0.000110011001100… 처럼 0011 이 끝없이 되풀이됩니다. 칸은 끝이 있으니 어딘가에서 잘라야 합니다. 위 줄은 소수점 뒤가 네 칸뿐이라 0000.0001, 곧 1/16 = 0.0625 에서 잘립니다. 0.1 과 꽤 다릅니다. 아래 줄은 아직 3.75 그대로입니다.",
+    takeaway: "위 칸 줄의 '0000 . 0001' 과 이름표 둘째 줄 '0.1 → 0.0625 · 딱 맞지 않음' 을 보세요.",
+    chips: [['적을 수', "0.1"], ['자릿값의 합', "1/16 = 0.0625"]],
+    scene: {fix: '01', fixName: '0.1 → 0.0625 · 딱 맞지 않음', flo: 'v375', floName: '3.75 · 지수 1 → 점을 오른쪽 1자리'},
+    description: "위 칸 줄이 0, 0, 0, 0, ., 0, 0, 0, 1 로 바뀌고 이름표 둘째 줄이 '0.1 → 0.0625 · 딱 맞지 않음' 이 됩니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "부동으로 0.1", role: "사례",
+    title: "부동소수점도 0.1 을 딱 맞게 적지는 못하지만 더 가깝습니다",
+    body: "아래 줄에서는 첫 1 이 나오는 곳까지 소수점을 오른쪽으로 네 자리 옮겨 1.1001 로 적고, 지수 -4 로 '점을 왼쪽으로 네 자리 되돌린다' 고 적습니다. 1.1001 × 2⁻⁴ = 0.09765625 로, 0.1 에 훨씬 가깝지만 같지는 않습니다. 0.1 은 이진수로 딱 맞게 적을 수 없는 수이기 때문입니다. 실제 컴퓨터는 칸이 훨씬 많아 어긋남이 아주 작지만, 0 이 되지는 않습니다.",
+    takeaway: "아래 칸 줄의 '1 . 1 0 0 1', 지수 칸 '-4' 와 이름표 둘째 줄 '0.1 ≈ 0.0977 · 지수 -4 → 점을 왼쪽 4자리' 를, 칩 '≈ 0.0977' 과 위 줄의 0.0625 와 견주어 보세요.",
+    chips: [['적을 수', "0.1"], ['자릿값의 합', "1.1001 ÷ 16 ≈ 0.0977"]],
+    scene: {fix: '01', fixName: '0.1 → 0.0625 · 딱 맞지 않음', flo: 'v01', floName: '0.1 ≈ 0.0977 · 지수 -4 → 점을 왼쪽 4자리'},
+    description: "아래 칸 줄이 1, ., 1, 0, 0, 1 과 지수 칸 -4 로 바뀌고 이름표 둘째 줄이 '0.1 ≈ 0.0977 · 지수 -4 → 점을 왼쪽 4자리' 가 됩니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "소수점을 고정하거나, 지수로 옮겨 다니게 한다",
+    body: "소수점 뒤 자리는 1/2, 1/4, 1/8 로 절반씩 작아집니다. 소수점 자리를 정해 두면 고정소수점, 숫자와 지수로 나누어 점을 옮기면 부동소수점입니다. 0.1 처럼 이진수로 딱 맞게 적을 수 없는 수는 두 방법 모두 가까운 값으로 적힙니다.",
+    takeaway: "메모의 두 줄을 위 칸 줄과 아래 칸 줄에 짝지어 보세요.",
+    chips: [['적을 수', "0.1"], ['자릿값의 합', "1.1001 ÷ 16 ≈ 0.0977"]],
+    scene: {fix: '01', fixName: '0.1 → 0.0625 · 딱 맞지 않음', flo: 'v01', floName: '0.1 ≈ 0.0977 · 지수 -4 → 점을 왼쪽 4자리', memo: {title: '소수점 두기', lines: ['고정소수점: 점 자리를 정해 둠', '부동소수점: 지수로 점을 옮김']}},
+    description: "8단계 그림에 메모 '소수점 두기 / 고정소수점: 점 자리를 정해 둠 / 부동소수점: 지수로 점을 옮김' 이 붙습니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 고정소수점 칸 줄(공용 slots-row, 칸 아홉, 가운데가 소수점)이 뒤쪽 SPOT.fix 에, 부동소수점 칸 줄(칸
+// 일곱: 숫자 다섯과 소수점, 지수 칸)이 앞쪽 SPOT.flo 에 선다. 두 줄 모두 바닥 y 축을 따라 놓이고, 선은 고정 줄에서 x 로 나가
+// 두 번 꺾여 부동 줄로 든다(5단계만 값 '3.75' 가 흐른다). 소수점 칸 '.' 은 비트가 아니라 점 자리 표시라 표시하지 않는다.
+const types = {row: Stage.objects['slots-row']};
+const SPOT = {fix: [-22, 10], flo: [0, -9]};
+const FIX_LABELS = ['8', '4', '2', '1', '', '1/2', '1/4', '1/8', '1/16'];
+const FLO_LABELS = ['', '', '', '', '', '', '지수'];
+const FIX = {
+  none: ['', '', '', '', '.', '', '', '', ''],
+  ip: ['0', '0', '1', '1', '.', '', '', '', ''],
+  '375': ['0', '0', '1', '1', '.', '1', '1', '0', '0'],
+  '01': ['0', '0', '0', '0', '.', '0', '0', '0', '1'],
+};
+const FLO = {
+  empty: ['', '.', '', '', '', '', ''],
+  v375: ['1', '.', '1', '1', '1', '0', '1'],
+  v01: ['1', '.', '1', '0', '0', '1', '-4'],
+};
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const fix = FIX[s.fix], fixSub = s.fixName || undefined;
+  ents.fix = {type: 'row', x: SPOT.fix[0], y: SPOT.fix[1], cells: fix, labels: FIX_LABELS, icon: 'binary',
+    name: s.fixName ? '고정소수점' : '수 칸', ...(fixSub ? {sub: fixSub} : {})};
+  ents.fix.tone = Stage.nameTone(ents.fix.name, fixSub);
+  const flo = FLO[s.flo], floSub = s.floName || undefined;
+  ents.flo = {type: 'row', x: SPOT.flo[0], y: SPOT.flo[1], cells: flo, labels: FLO_LABELS, icon: 'binary',
+    name: s.floName ? '부동소수점' : '다른 수 칸', ...(floSub ? {sub: floSub} : {}), ...(s.carry ? {reveal: flo.map((v, i) => i)} : {})};
+  ents.flo.tone = Stage.nameTone(ents.flo.name, floSub);
+  const Z = [[-11, 10], [-11, -9]];
+  links.l = s.carry ? {from: 'fix', to: 'flo', via: Z, carry: {value: '3.75', tone: 'amber'}, phase: 0} : {from: 'fix', to: 'flo', via: Z, reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false});
+</script>
+</body>
+</html>
