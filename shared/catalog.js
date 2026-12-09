@@ -2037,6 +2037,24 @@ const courseCatalog = {
       "lessons": []
     },
     {
+      "id": "linux",
+      "title": "리눅스",
+      "titleEn": "Linux",
+      "lessons": [
+        {
+          "id": "linux-everywhere",
+          "title": "휴대폰부터 슈퍼컴퓨터까지, 리눅스",
+          "titleEn": "From phones to supercomputers: Linux",
+          "question": "휴대폰, 집 공유기, 은행 서버, 슈퍼컴퓨터가 모두 같은 커널 위에서 돈다는 것은 무슨 뜻일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/os-layers"
+          ],
+          "page": "linux/linux-everywhere.html"
+        }
+      ]
+    },
+    {
       "id": "network",
       "title": "네트워크",
       "titleEn": "Networking",
