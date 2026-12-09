@@ -693,6 +693,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "math/set-operations"
+            },
+            {
+              "id": "15",
+              "ref": "math/product-power-set"
             }
           ]
         }
@@ -1982,6 +1986,17 @@ const courseCatalog = {
             "programming/sets-tuples"
           ],
           "page": "math/set-operations.html"
+        },
+        {
+          "id": "product-power-set",
+          "title": "셔츠와 모자로 짝 짓기, 곱집합과 멱집합",
+          "titleEn": "Pairing shirts and hats: product and power sets",
+          "question": "셔츠 3벌과 모자 2개로 만들 수 있는 짝은 모두 몇 개일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/set-operations"
+          ],
+          "page": "math/product-power-set.html"
         }
       ]
     },
@@ -2185,6 +2200,7 @@ const courseCatalog = {
     "math/contrapositive": "discrete-math",
     "math/proof-by-cases": "discrete-math",
     "math/contradiction": "discrete-math",
-    "math/set-operations": "discrete-math"
+    "math/set-operations": "discrete-math",
+    "math/product-power-set": "discrete-math"
   }
 };

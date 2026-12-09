@@ -768,6 +768,8 @@ Stage.objects = (() => {
     'car-taxi-front': 'M10 2h4|m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8|M7 14h.01|M17 14h.01|M5 10H19A2 2 0 0 1 21 12V16A2 2 0 0 1 19 18H5A2 2 0 0 1 3 16V12A2 2 0 0 1 5 10Z|M5 18v2|M19 18v2',
     'tickets': 'm3.173 8.18 11-5a2 2 0 0 1 2.647.993L18.56 8|M6 10V8|M6 14v1|M6 19v2|M4 8H20A2 2 0 0 1 22 10V19A2 2 0 0 1 20 21H4A2 2 0 0 1 2 19V10A2 2 0 0 1 4 8Z',
     'ticket-plus': 'M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z|M9 12h6|M12 9v6',
+    shirt: 'M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z',
+    'hard-hat': 'M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5|M14 6a6 6 0 0 1 6 6v3|M4 15v-3a6 6 0 0 1 6-6|M3 15h18a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z',
   };
   const LUCIDE_BOX = {transform: 'translate(-13 -13) scale(1.0833333)', 'stroke-width': 1.66, 'stroke-linejoin': 'round'};
   for (const [name, paths] of Object.entries(LUCIDE)) {
@@ -2470,6 +2472,10 @@ Stage.objects = (() => {
     // comes in from below), or title, its first line. rowTone: {index: tone} writes a plain row's words in that pill tone's ink (a row
     // to point at, such as the line a run stopped on; guide 5.3). marked: a table's row indexes (its columns as drawn)
     // marked green with a frame, the one found or read, as a slot row's marked cells (guide 5.3).
+    // lineTag: {row, text, tone} (or a list of them): a tag on one plain row, a plate just past the board's right end at
+    // that row's height, the row's words in the tag's ink (tone: a pill tone, teal by default as a term's). A term that
+    // names one line of code (a breakpoint, a base case, an elif, a function's definition) goes there, not under the
+    // sheet (guide 5.2, v2.29).
     // wrong: a table's row indexes marked red with a frame, the one that came out false or failed (a counterexample, guide
     // 5.3; math/why-proof 2026-12-08: an unmarked false column read as one not checked yet).
     sheet: {
@@ -2505,9 +2511,19 @@ Stage.objects = (() => {
         }
         const reveal = e.reveal ?? [];
         const hidden = (i, c) => reveal.includes(i) || reveal.some(r => Array.isArray(r) && r[0] === i && r[1] === c);
+        const tags = [].concat(e.lineTag ?? []);
+        if (tags.length && isTable(e)) throw new Error('Stage.objects.sheet: lineTag points at a line of words, not at a table.');
+        for (const t of tags) if (!(Number.isInteger(t.row) && t.row >= 0 && t.row < (e.rows ?? []).length) || !t.text)
+          throw new Error(`Stage.objects.sheet: lineTag needs row (0 to ${(e.rows ?? []).length - 1}) and text.`);
+        const tagOf = i => tags.find(t => t.row === i);
         if (!isTable(e)) {
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * SHEET.row, line, 14.5, 750,
-            e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : INK));
+            e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
+          // A line's tag: a plate level with the screen just past the board's right end, at that line's height, and the
+          // line's words in the tag's ink, so a term names one line and not the whole sheet (v2.29: '중단점', '기저 조건',
+          // 'elif' and '함수 정의' beside or under a code sheet read as the sheet's name in seven lessons' reviews).
+          const [ox, oy] = P(dx / 14, -SHEET.depth / 2, h / 2);
+          for (const t of tags) pill(g, ox + half + 10, oy + half / 2 + y + 18 + t.row * SHEET.row - 5, t.text, {tone: t.tone ?? 'teal', align: 'left'});
         } else {
           const body = fields * SHEET.field, marked = [].concat(e.marked ?? []), wrong = [].concat(e.wrong ?? []);
           // Under the words: the header column's fill, a thin rule between two data columns, and a rule between the
