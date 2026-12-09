@@ -707,6 +707,19 @@ const courseCatalog = {
               "ref": "math/functions-math"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "귀납법과 불변식",
+          "titleEn": "Induction & invariants",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "18",
+              "ref": "math/state-machines"
+            }
+          ]
         }
       ]
     },
@@ -2048,6 +2061,17 @@ const courseCatalog = {
             "programming/functions"
           ],
           "page": "math/functions-math.html"
+        },
+        {
+          "id": "state-machines",
+          "title": "상태와 전이로 그리는 상태 기계",
+          "titleEn": "State machines: states and transitions",
+          "question": "신호등이 바뀌는 차례를 그림 하나로 나타내려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/state-trace"
+          ],
+          "page": "math/state-machines.html"
         }
       ]
     },
@@ -2273,6 +2297,7 @@ const courseCatalog = {
     "math/product-power-set": "discrete-math",
     "math/sequences": "discrete-math",
     "math/functions-math": "discrete-math",
+    "math/state-machines": "discrete-math",
     "linux/linux-everywhere": "linux"
   }
 };

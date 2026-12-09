@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="신호등이 바뀌는 차례를 그림 하나로 나타내려면 어떻게 할까요?">
+<title>상태와 전이로 그리는 상태 기계</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=572bc67aefd668f7"></script>
+<script src="../shared/stage/stage-objects.js?v=0587e5f18012f9b1"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a9f2477d1edd0662"></script>
+<script defer blocking="render" src="./state-machines.en.js?v=63d3f658de1f9060"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 상태 기계와 불변식</p>
+    <h1>상태와 전이로 그리는 상태 기계</h1>
+    <p>신호등이 바뀌는 차례를 그림 하나로 나타내려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">신호등, 상태 원판, 전이 화살표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">신호등의 켜진 등이 바뀔 때마다 상태 원판과 전이 화살표가 하나씩 생기는 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 신호등이 초록 → 노랑 → 빨강 → 초록으로 바뀌는 차례를 상태 원판 셋과 전이 화살표로 그린다(한 줄 흐름 · 연결 그래프).
+// 신호등(공용 traffic-light)의 켜진 등이 지금 상태이고, 지금 상태 원판에서 신호등으로 회색 선이 간다. 등이 바뀔 때마다
+// 새 상태 원판이 놓이고 앞 상태에서 그 원판으로 전이 화살표(점선, 다시 갈 수 있는 길)가 하나씩 생겨, 4단계에 고리가 닫힌다.
+// 장면 값: now 는 켜진 등(green·amber·red), edges 는 그려진 전이(0: 초록→노랑, 1: 노랑→빨강, 2: 빨강→초록), go·next 는
+// 사례에서 값 '다음' 이 흐르는 전이, name 은 고리 안 이름표, memo 는 메모.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'n0',
+  question: "신호등이 바뀌는 차례를 그림 하나로 나타내려면 어떻게 할까요?",
+  terms: [
+    {term: "전이", meaning: "상태 기계에서 한 상태가 다른 상태로 바뀌는 것. 앞 상태에서 다음 상태로 가는 화살표로 그린다.", step: 2},
+    {term: "상태 기계", meaning: "가질 수 있는 상태들과 그 사이의 전이로 시스템이 움직이는 차례를 나타낸 것.", step: 6},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "차례 그리기?", role: "문제",
+    title: "신호등이 바뀌는 차례를 그림 하나로 나타내려면 어떻게 할까요",
+    body: "신호등은 지금 초록이 켜져 있습니다. 신호등이 지금 놓인 모습을 상태라고 하고, 지금 상태 '초록' 을 원판 하나로 그려 신호등과 회색 선으로 이었습니다. programming/state-trace 에서는 값이 바뀌는 차례를 표에 한 줄씩 적었는데, 신호등은 끝없이 바뀌어 표가 끝나지 않습니다. 끝없이 되풀이되는 차례를 그림 하나에 담아 봅시다.",
+    takeaway: "신호등의 켜진 초록 등과, 원판 '초록' 에서 신호등으로 가는 회색 선을 보세요.",
+    chips: [['켜진 등', "초록"], ['그린 전이', "없음"]],
+    scene: {now: 'green', edges: []},
+    description: "왼쪽에 초록 등이 켜진 신호등이 서 있습니다. 그 오른쪽 뒤에 원판 '초록' 이 놓이고, 원판 '초록' 에서 앞으로 나와 신호등 앞으로 가는 회색 선이 있습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "전이", role: "해 보기",
+    title: "초록에서 노랑으로 바뀌는 것을 화살표 하나로 그립니다",
+    body: "초록이 꺼지고 노랑이 켜집니다. 신호등의 상태가 초록에서 노랑으로 바뀌었습니다. 새 상태 '노랑' 을 원판으로 놓고, 이렇게 한 상태에서 다음 상태로 바뀌는 것을 전이라고 하며, 앞 상태 원판에서 다음 상태 원판으로 가는 화살표로 그립니다. 전이는 한 번 지나고 끝나는 것이 아니라 다시 갈 수 있는 길이라 점선으로 그립니다.",
+    takeaway: "원판 '초록' 에서 새 원판 '노랑' 으로 가는 점선 화살표의 이름표 '전이' 와, 회색 선이 '노랑' 으로 옮겨 간 것을 보세요.",
+    chips: [['켜진 등', "노랑"], ['그린 전이', "초록 → 노랑"]],
+    scene: {now: 'amber', edges: [0], go: 0, name0: true},
+    description: "신호등의 노랑 등이 켜집니다. 원판 '초록' 의 오른쪽 아래에 원판 '노랑' 이 놓이고, '초록' 에서 '노랑' 으로 점선 화살표가 생겨 이름표 '전이' 가 붙습니다. 신호등으로 가는 회색 선은 이제 원판 '노랑' 에서 나옵니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "노랑 → 빨강", role: "해 보기",
+    title: "노랑 다음에는 빨강으로 바뀝니다",
+    body: "노랑이 꺼지고 빨강이 켜집니다. 새 상태 '빨강' 을 원판으로 놓고, 원판 '노랑' 에서 '빨강' 으로 전이를 하나 더 그립니다. 전이는 늘 앞 상태에서 다음 상태로 한 방향이라 화살표가 다음 상태를 가리킵니다.",
+    takeaway: "원판 '노랑' 에서 새 원판 '빨강' 으로 생긴 점선 화살표와, 그 화살촉이 '빨강' 을 가리키는 것을 보세요.",
+    chips: [['켜진 등', "빨강"], ['그린 전이', "둘"]],
+    scene: {now: 'red', edges: [0, 1], go: 1},
+    description: "신호등의 빨강 등이 켜집니다. 원판 '노랑' 의 오른쪽 위에 원판 '빨강' 이 놓이고, '노랑' 에서 '빨강' 으로 점선 화살표가 생깁니다. 신호등으로 가는 회색 선은 원판 '빨강' 에서 오른쪽으로 나와 앞을 돌아 신호등으로 갑니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "다시 초록", role: "해 보기",
+    title: "빨강 다음에는 다시 초록이라 화살표가 고리를 이룹니다",
+    body: "빨강이 꺼지면 다시 초록이 켜집니다. 원판 '빨강' 에서 '초록' 으로 전이를 그리면 세 화살표가 고리를 이룹니다. 이제 다음에 무엇이 켜질지는 지금 상태 원판에서 나가는 화살표를 따라가면 됩니다. 차례가 끝없이 되풀이돼도 그림은 이 고리 하나로 충분합니다.",
+    takeaway: "뒤로 돌아 '빨강' 에서 '초록' 으로 가는 점선 화살표와, 세 화살표가 만든 고리를 보세요.",
+    chips: [['켜진 등', "초록"], ['그린 전이', "셋"]],
+    scene: {now: 'green', edges: [0, 1, 2], go: 2},
+    description: "신호등의 초록 등이 다시 켜집니다. 원판 '빨강' 에서 뒤로 돌아 '초록' 으로 가는 점선 화살표가 새로 생겨, 세 화살표가 고리를 이룹니다. 신호등으로 가는 회색 선은 다시 원판 '초록' 에서 나옵니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "원판과 선", role: "답",
+    title: "상태는 원판으로, 바뀌는 차례는 전이 화살표로 그립니다",
+    body: "신호등이 가질 수 있는 상태마다 원판 하나, 상태가 바뀌는 차례마다 전이 화살표 하나를 그리면 바뀌는 차례가 그림 하나에 담깁니다. 지금 상태가 무엇이든, 나가는 화살표를 따라가면 다음 상태가 나옵니다.",
+    takeaway: "메모의 두 줄을 원판 셋과 전이 화살표 셋에 짝지어 보세요.",
+    chips: [['켜진 등', "초록"], ['그린 전이', "셋"]],
+    scene: {now: 'green', edges: [0, 1, 2], memo: {title: '차례를 그림 하나로', lines: ['상태마다 원판 하나', '바뀌는 차례마다 전이 화살표 하나']}},
+    description: "4단계 그림의 오른쪽 아래에 메모 '차례를 그림 하나로 / 상태마다 원판 하나 / 바뀌는 차례마다 전이 화살표 하나' 가 붙습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "상태 기계", role: "해 보기",
+    title: "상태와 전이로 그린 것을 상태 기계라고 합니다",
+    body: "가질 수 있는 상태들과 그 사이의 전이로 시스템이 움직이는 차례를 나타낸 것을 상태 기계라고 합니다. 신호등의 상태 기계는 원판 셋과 전이 화살표 셋으로 된 고리입니다.",
+    takeaway: "고리 안에 붙은 이름표 '상태 기계' 와 그 둘째 줄 '원판 셋 · 전이 셋' 이 고리 전체를 가리키는 것을 보세요.",
+    chips: [['켜진 등', "초록"], ['그린 전이', "셋"]],
+    scene: {now: 'green', edges: [0, 1, 2], name: true},
+    description: "메모가 빠지고, 세 전이 화살표가 만든 고리 안쪽에 청록 이름표 '상태 기계 / 원판 셋 · 전이 셋' 이 붙습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "다음은?", role: "사례",
+    title: "빨강이 켜져 있으면 다음은 초록입니다",
+    body: "신호등에 빨강이 켜져 있습니다. 다음에 무엇이 켜질지 신호등을 지켜보지 않아도, 상태 기계에서 원판 '빨강' 에서 나가는 전이 화살표를 따라가면 '초록' 에 닿습니다. 그러니 다음은 초록입니다.",
+    takeaway: "신호등의 켜진 빨강 등과 원판 '빨강' 에서 나오는 회색 선, 그리고 '빨강' 에서 나가는 화살표에만 값 '다음' 이 흘러 '초록' 에 닿는 것을 보세요.",
+    chips: [['켜진 등', "빨강"], ['그린 전이', "셋"]],
+    scene: {now: 'red', edges: [0, 1, 2], name: true, go: 2, next: true},
+    description: "신호등의 빨강 등이 켜지고, 신호등으로 가는 회색 선이 원판 '빨강' 에서 나옵니다. 원판 '빨강' 에서 '초록' 으로 가는 화살표가 실선이 되어 값 '다음' 이 흐릅니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "상태는 원판, 바뀌는 차례는 전이 화살표",
+    body: "신호등처럼 몇 가지 상태를 차례로 오가는 시스템은 상태마다 원판 하나, 바뀌는 차례마다 전이 화살표 하나로 그린 상태 기계 하나로 나타냅니다. 다음 상태는 지금 상태에서 나가는 화살표를 따라가 찾습니다.",
+    takeaway: "메모의 세 줄을 원판, 전이 화살표, 이름표 '상태 기계' 에 짝지어 보세요.",
+    chips: [['켜진 등', "초록"], ['그린 전이', "셋"]],
+    scene: {now: 'green', edges: [0, 1, 2], name: true, memo: {title: '상태 기계', lines: ['상태마다 원판', '바뀔 때마다 전이 화살표', '다음은 나가는 화살표로']}},
+    description: "6단계 그림에 메모 '상태 기계 / 상태마다 원판 / 바뀔 때마다 전이 화살표 / 다음은 나가는 화살표로' 가 붙습니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 한 줄 흐름 · 연결 그래프: 신호등이 왼쪽 앞에 서고, 상태 원판(공용 node)이 ㄱ자로 놓인다: 초록 (0, 0)과 노랑 (14, 0)은
+// 바닥 x 축을 따라, 빨강 (14, 14)는 노랑 뒤(+y). 전이 화살표는 초록 → 노랑(x 축), 노랑 → 빨강(y 축)으로 곧게 가고,
+// 빨강 → 초록은 (0, 14)로 돌아 초록의 뒤쪽으로 들어 고리가 닫힌다. 비어 있는 넷째 모서리 쪽 고리 안이 이름표 '상태 기계'
+// 자리. 세 원판의 이름은 전이 화살표가 드나들지 않는 쪽(초록은 왼쪽, 노랑·빨강은 오른쪽)에 선다.
+const {P, plus} = Stage;
+const types = {node: Stage.objects.node, 'traffic-light': Stage.objects['traffic-light'], name: Stage.objects.label};
+const NODE = [[0, 0], [14, 0], [14, 14]], LIGHT = [-10, -6], FRONT = -6, OUT = 20;
+const STATES = [['green', '초록'], ['amber', '노랑'], ['red', '빨강']];
+// 이름은 오른쪽, 초록만 왼쪽(오른쪽 두 쪽으로 전이 선이 나가고 들어온다).
+const SIDE = ['left', '', ''];
+// 지금 상태 원판에서 신호등으로 가는 회색 선의 길: 원판 앞(-y)의 길을 지나 신호등 앞으로.
+const TO_LIGHT = [[[0, FRONT]], [[14, FRONT]], [[OUT, 14], [OUT, FRONT]]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const seen = Math.max(1, ...(s.edges ?? []).map(k => Math.min(k + 2, 3)));
+  // 신호등은 이름표 없이 모양으로 읽는다(programming/syntax-errors 와 같다): 이름이 발밑에 서서 들어오는 선과 겹친다.
+  ents.light = {type: 'traffic-light', x: LIGHT[0], y: LIGHT[1], active: s.now, name: ''};
+  STATES.slice(0, seen).forEach(([key, name], i) => {
+    ents['n' + i] = {type: 'node', x: NODE[i][0], y: NODE[i][1], icon: 'circle', name, ...(SIDE[i] ? {nameSide: SIDE[i]} : {})};
+  });
+  // 지금 상태 원판에서 신호등으로: 신호등에 지금 켜진 상태를 가리킨다(값은 나르지 않는다).
+  const cur = STATES.findIndex(([key]) => key === s.now);
+  links['w' + cur] = {from: 'n' + cur, to: 'light', via: TO_LIGHT[cur], reference: true};
+  // 전이 선은 다시 갈 수 있는 길이라 화살표 달린 점선. 사례(7단계)에서만 지금 상태에서 나가는 선에 '다음' 이 흐른다.
+  (s.edges ?? []).forEach(k => {
+    const via = k === 2 ? [[0, 14]] : [];
+    links['e' + k] = {from: 'n' + k, to: 'n' + ((k + 1) % 3), via,
+      ...(s.next && s.go === k ? {carry: {value: '다음', tone: 'amber'}, phase: 0} : {waiting: true}),
+      ...(k === 0 ? {label: '전이'} : {})};
+  });
+  if (s.name) ents.machine = {type: 'name', x: 0, y: 0, at: P(5.5, 8.5, 0), text: '상태 기계', sub: '원판 셋 · 전이 셋', align: 'center'};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false});
+</script>
+</body>
+</html>
