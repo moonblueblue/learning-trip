@@ -140,11 +140,12 @@ const Stage = (() => {
   // the viewer, so it stays level with the screen (as on the reference site): only writing on a surface — a board's
   // face, a key's top — follows the grid (faceMatrix, topMatrix).
   const tones = {paper: ['#fffdf8', INK], amber: ['#fbe5bd', '#6d4a0c'], green: ['#dcefd2', '#24521c'], teal: ['#d5efeb', '#0f5a52'], gray: ['#e9ece7', '#55625d'], red: ['#f8d5cf', '#8f2a22'], violet: ['#e7ddf5', '#47306f']};
-  function pill(parent, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, align = 'center'} = {}) {
+  // subWeight: the second line's weight; a long name broken over two lines keeps the name's weight on both.
+  function pill(parent, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, subWeight = 600, align = 'center'} = {}) {
     const [bg, fg] = tones[tone];
     // The second line is at least name-plate size (13.5), so it stays 11.5px on the screen wherever the plates do.
     const small = Math.max(size - 1, 13.5);
-    const width = Math.max(textWidth(text, size, weight), sub ? textWidth(sub, small, 600) : 0) + 22;
+    const width = Math.max(textWidth(text, size, weight), sub ? textWidth(sub, small, subWeight) : 0) + 22;
     const height = sub ? 38 : 23;
     if (align === 'left') x += width / 2;
     if (align === 'right') x -= width / 2;
@@ -152,7 +153,7 @@ const Stage = (() => {
     make('rect', {x: x - width / 2, y: y - height / 2 + 2, width, height, rx: 11, fill: INK}, g);
     make('rect', {x: x - width / 2, y: y - height / 2, width, height, rx: 11, fill: bg, stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, g);
     make('text', {x, y: y + (sub ? -3 : size * .36), 'text-anchor': 'middle', 'font-size': size, 'font-weight': weight, fill: fg}, g).textContent = text;
-    if (sub) make('text', {x, y: y + 12, 'text-anchor': 'middle', 'font-size': small, 'font-weight': 600, fill: fg}, g).textContent = sub;
+    if (sub) make('text', {x, y: y + 12, 'text-anchor': 'middle', 'font-size': small, 'font-weight': subWeight, fill: fg}, g).textContent = sub;
     return g;
   }
 

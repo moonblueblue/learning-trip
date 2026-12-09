@@ -701,6 +701,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "linux",
+      "title": "Linux",
+      "titleEn": "Linux",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "리눅스와 터미널",
+          "titleEn": "Linux & terminal",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "linux/linux-everywhere"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -2001,6 +2021,24 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "linux",
+      "title": "리눅스",
+      "titleEn": "Linux",
+      "lessons": [
+        {
+          "id": "linux-everywhere",
+          "title": "휴대폰부터 슈퍼컴퓨터까지, 리눅스",
+          "titleEn": "From phones to supercomputers: Linux",
+          "question": "휴대폰, 집 공유기, 은행 서버, 슈퍼컴퓨터가 모두 같은 커널 위에서 돈다는 것은 무슨 뜻일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/os-layers"
+          ],
+          "page": "linux/linux-everywhere.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -2035,24 +2073,6 @@ const courseCatalog = {
       "title": "사람과 인터페이스",
       "titleEn": "People and interfaces",
       "lessons": []
-    },
-    {
-      "id": "linux",
-      "title": "리눅스",
-      "titleEn": "Linux",
-      "lessons": [
-        {
-          "id": "linux-everywhere",
-          "title": "휴대폰부터 슈퍼컴퓨터까지, 리눅스",
-          "titleEn": "From phones to supercomputers: Linux",
-          "question": "휴대폰, 집 공유기, 은행 서버, 슈퍼컴퓨터가 모두 같은 커널 위에서 돈다는 것은 무슨 뜻일까요?",
-          "format": "단계 그림",
-          "requires": [
-            "computing-basics/os-layers"
-          ],
-          "page": "linux/linux-everywhere.html"
-        }
-      ]
     },
     {
       "id": "network",
@@ -2219,6 +2239,7 @@ const courseCatalog = {
     "math/proof-by-cases": "discrete-math",
     "math/contradiction": "discrete-math",
     "math/set-operations": "discrete-math",
-    "math/product-power-set": "discrete-math"
+    "math/product-power-set": "discrete-math",
+    "linux/linux-everywhere": "linux"
   }
 };

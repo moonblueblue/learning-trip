@@ -10,7 +10,7 @@ Stage.objects = (() => {
   // Where cell i of a switch row of n cells stands along y, in floor units from the row's middle: 2.3 apart, with a
   // small gap between groups of four counted from the right (the 1 end), as bytes are written ('0000 1001').
   const switchSlot = (i, n = 8) => (i - (n - 1) / 2) * 2.3 + ((Math.ceil(n / 4) - 1) / 2 - Math.floor((n - 1 - i) / 4)) * .5;
-  const LAYER_STEP = 157;
+  const LAYER_STEP = 174;
   // Sizes in floor units (heights in screen units), for lessons that place labels beside these objects.
   // switches: the board (w, h), a switch on it (key: x across the board, w, d, h), where the place values are printed
   // across the board (print), slot(i, n) as above and length(n), the board's length along y (from the first switch's
@@ -33,12 +33,16 @@ Stage.objects = (() => {
     // tray sticking out of its front (out: how far, floor units).
     printer: {w: 5.4, d: 3.8, h: 20, feed: 28, out: 1.7},
     // layer: a plate (w along x, d along y, h tall); step: the height from one layer of a stack to the next; z(i): the
-    // height of the i-th layer from the bottom. On the screen a plate's top reaches 14 d (70) above its back corner, so
-    // two stacked plates stand step - h - 70 = 32 apart (29 across their slanted edges): about 25 px in a stack of three
+    // height of the i-th layer from the bottom. On the screen a plate's top reaches 14 d (118) above its back corner, so
+    // two stacked plates stand step - h - 118 = 32 apart (29 across their slanted edges): about 25 px in a stack of three
     // at a lesson's size (786 by 562), over the 20 px every two objects keep (check-measure gap_min). h holds two lines
     // at one corner 15 apart, 14 px on the screen, over the 12 px two line ends keep (Stage.vertical: enter .82,
     // leave .18).
-    layer: {w: 12, d: 7.2, h: 24, step: LAYER_STEP, z: i => i * LAYER_STEP},
+    // d 8.4 (2026-12-09): the top is a band 14 d tall across x, so a level two-line plate fits while its height, half
+    // its width and the room come to 14 d. At 7.2 (101) the Korean 'Operating system' plate (129 by 40) ran 3 px over
+    // the top's corners unseen and the English one (184) far over; 8.4 (118) holds 149. A deeper plate makes a stack of
+    // three taller than a small screen holds at 11.5 px text (d 11: 10.5 px), so a longer plate is shortened instead.
+    layer: {w: 12, d: 8.4, h: 24, step: LAYER_STEP, z: i => i * LAYER_STEP},
     // node: a disc of radius r floor units (42 by 21 on the screen), as low as a coin (h), so it reads as the circle of
     // a textbook graph and not as a cylinder (a database, a disk).
     node: {r: 1.06, h: 3},
@@ -2827,9 +2831,29 @@ Stage.objects = (() => {
         // (final review of computing-basics/os-layers F 1~5: the two-line plate in the middle met the top's edge).
         if (plated) {
           const width = Math.max(Stage.textWidth(e.name, 13.5, 750), e.sub ? Stage.textWidth(e.sub, 13.5, 600) : 0) + 22, height = e.sub ? 38 : 23;
-          const at = plateOnTop({w, d, h}, top, [nx, ny], width, height, 6, e.icon ? iconAt : null, 18)
-            ?? plateOnTop({w, d, h}, top, [nx, ny], width, height, 3, e.icon ? iconAt : null, 12);
+          const find = (width, height) => plateOnTop({w, d, h}, top, [nx, ny], width, height, 6, e.icon ? iconAt : null, 18)
+            ?? plateOnTop({w, d, h}, top, [nx, ny], width, height, 3, e.icon ? iconAt : null, 12)
+            // Last: on the top and off the icon's box (its half, 13), with no room to spare.
+            ?? plateOnTop({w, d, h}, top, [nx, ny], width, height, 0, e.icon ? iconAt : null, 13);
+          const at = find(width, height);
           if (at) return pill(g, ...at, e.name, look);
+          // A long name with no sub breaks over two lines at the space that makes the wider line shortest, both lines
+          // in the name's weight (kubernetes 'Container Storage Interface (CSI)', 215 px on one line, 2026-12-09).
+          // It breaks in the page's language, so the English name breaks at its own spaces.
+          const words = Stage.say(e.name).split(' ');
+          if (!e.sub && words.length > 1) {
+            const lines = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+              .map(([a, b]) => ({a, b, width: Math.max(Stage.textWidth(a, 13.5, 750), Stage.textWidth(b, 13.5, 750)) + 22}))
+              .sort((x, y) => x.width - y.width)[0];
+            const two = find(lines.width, 38);
+            if (two) return pill(g, ...two, lines.a, {...look, sub: lines.b, subWeight: 750});
+          }
+          // No place keeps the plate on the top: it is drawn in the middle as before, so the page still reads, and the
+          // error is thrown apart from drawing, so every check that reads page errors stops the lesson (os-layers in
+          // English hung 'Abstraction · hides details' over the top's edge and no check saw it, 2026-12-09). A deeper
+          // plate is no way out: a stack of three grows taller than a small screen holds at 11.5 px text.
+          const message = `Stage.objects.layer: the name plate "${e.name}" (${Math.round(width)} by ${height}) does not fit on the top of a ${w} by ${d} plate. Shorten the name or its sub (in every language), or use nameSide.`;
+          setTimeout(() => { throw new Error(message); });
         }
         if (fits) make('text', {x: nx.toFixed(1), y: base.toFixed(1), 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
         else if (e.nameSide === 'left') pill(g, ...plus(P(-w / 2, -d / 2, h / 2), -12, 0), e.name, {align: 'right', ...look});
