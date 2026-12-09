@@ -3,7 +3,7 @@
 // The key is the Korean text exactly as written. Check: python3 scripts/check-i18n.py programming/simulation
 window.lessonText = {
   "15장 효율": "Chapter 15 · Efficiency",
-  "주사위를 천 번 던지지 않고 결과를 알 수 있을까요?": "Can we know the result without rolling a die a thousand times?",
+  "주사위를 천 번 던지는 일을 컴퓨터에 맡기면 6은 몇 번쯤 나올까요?": "If we hand the job of rolling a die a thousand times to a computer, about how many times does 6 come up?",
   "난수로 주사위를 흉내 내 어림하는 시뮬레이션": "Simulation: estimating by imitating a die with random numbers",
   "코드 종이, 인터프리터, 화면": "Code sheet, interpreter, screen",
   "인터프리터가 random 의 난수로 주사위를 n 번 흉내 내며 센 6 의 비율이 화면의 그래프에 찍히는 흐름": "A flow where the interpreter imitates a die n times with random's numbers and the share of sixes it counts is plotted on the screen",
