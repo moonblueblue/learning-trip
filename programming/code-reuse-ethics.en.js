@@ -3,7 +3,7 @@
 // The key is the Korean text exactly as written. Check: python3 scripts/check-i18n.py programming/code-reuse-ethics
 window.lessonText = {
   "16장 책임 있는 프로그래밍": "Chapter 16 · Responsible programming",
-  "남의 코드를 내 과제에 넣을 때 무엇을 지켜야 할까요?": "What must you keep to when you put someone else's code in your assignment?",
+  "찾은 코드의 함수 이름만 바꿔 과제에 넣으면 내 코드가 될까요?": "If you change only the function's names in code you found and put it in your assignment, does it become your code?",
   "남의 코드를 쓸 때 출처를 밝히고 표절을 가르기": "Code reuse: crediting the source and telling plagiarism apart",
   "민준, 오픈 소스, 내 과제, 선생님": "Minjun, open source, my assignment, teacher",
   "민준이 쓴 오픈 소스의 함수가 내 과제로 들어가고, 과제를 받은 선생님이 출처가 있는지 보고 표절인지 통과인지 가르는 흐름": "A flow where a function from Minjun's open source goes into my assignment, and the teacher who gets the assignment checks for a source and decides plagiarism or pass",
@@ -33,7 +33,7 @@ window.lessonText = {
   "남이 만든 글이나 코드를 출처를 밝히지 않고 자기가 만든 것처럼 내는 일. 여기서는 민준의 평균 함수를 출처 없이 내 과제에 넣어 낸 것이다.": "Handing in someone else's writing or code as if you made it, without crediting the source. Here, putting Minjun's average function in my assignment with no source and handing it in.",
   "남이 만든 코드나 글을 쓸 때 누가 만들었고 어디서 가져왔는지 밝혀 적는 일. 여기서는 과제 맨 아래의 주석 '# 출처 표시: 민준'이다.": "Writing down who made the code or writing you use and where you got it. Here, the comment at the bottom of the assignment, '# Attribution: Minjun'.",
   "함수 찾기": "Find a function",
-  "남의 코드를 내 과제에 넣을 때 무엇을 지켜야 할까요": "What must you keep to when you put someone else's code in your assignment?",
+  "찾은 코드의 함수 이름만 바꿔 과제에 넣으면 내 코드가 될까요": "If you change only the function's names in code you found and put it in your assignment, does it become your code?",
   "점수의 평균을 구하는 과제를 받았습니다. 인터넷에서 민준이 쓴 오픈 소스 평균 함수를 찾았습니다. 9.1 에서 남이 만든 코드를 가져와 썼듯 이 함수를 과제에 넣으면 금방 끝납니다. 과제는 선생님에게 냅니다.": "We got an assignment to work out the average of some scores. Online we found an open-source average function that Minjun wrote. Putting it in the assignment, as we used code others made in 9.1, would finish the job at once. The assignment goes to the teacher.",
   "오픈 소스 종이의 두 줄과 비어 있는 내 과제를 보세요.": "Look at the two lines on the open-source sheet and my empty assignment.",
   "왼쪽 아래 사람 '민준 · 코드 쓴 사람'에서 회색 선이 탭 '오픈 소스' 종이로 갑니다. 종이에는 'def 평균(점수):', '└ return sum(점수) / len(점수)', '조건: 출처 밝히면 사용' 세 줄이 있습니다. 오픈 소스 종이에서 가운데 탭 '내 과제' 빈 종이로, 내 과제에서 오른쪽 위 사람 '선생님'으로 회색 점선이 이어집니다.": "A gray line runs from the person 'Minjun · author' at the lower left to the sheet with the tab 'Open source'. The sheet has three lines: 'def average(vals):', '└ return sum(vals) / len(vals)', 'Condition: credit the source'. Gray dashed lines run from the open-source sheet to the empty sheet with the tab 'My assignment' in the middle, and from my assignment to the person 'Teacher' at the upper right.",
