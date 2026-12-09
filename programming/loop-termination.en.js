@@ -2,6 +2,8 @@
 // Words the shared frame and stage show (단계, 다음, 새로고침, 관찰 포인트 …) are in dist/shared/i18n.js, not here.
 // The key is the Korean text exactly as written (same spaces, same punctuation). Check: python3 scripts/check-i18n.py programming/loop-termination
 window.lessonText = {
+  "무한 반복 아님": "Not an infinite loop",
+  "n = n + 1 로 n 이 늚": "n = n + 1 grows n",
   "range(3) 이 끝남": "range(3) runs out",
   "5장 반복": "Chapter 5 · Loops",
   "반복이 끝나지 않으면 어떻게 될까요?": "What happens when a loop never ends?",
@@ -63,8 +65,8 @@ window.lessonText = {
   "고치기": "Fix",
   "n = n + 1 을 넣으면 둘째 바퀴에서 멈춥니다": "Put in n = n + 1 and it stops at the second check",
   "빠진 줄 └ n = n + 1 을 넣습니다. 이제 바퀴마다 n 이 1 씩 늘어 2 다음 3 이 됩니다. n 이 3 이 되면 3 < 3 이 거짓이라 아무것도 보이지 않고 반복이 끝납니다(표의 멈춤). 끝나지 않는 반복을 고치려면, 바퀴마다 조건을 거짓 쪽으로 다가가게 하는 줄이 있는지 봅니다.": "Put in the missing line, └ n = n + 1. Now n grows by 1 each round, from 2 to 3. When n is 3, 3 < 3 is false, so the loop ends without showing anything (stop in the table). To fix a loop that never ends, look for a line that moves the condition toward false each round.",
-  "새로 넣은 └ n = n + 1 과, 표의 3 · 거짓 · 멈춤을 보세요.": "See the new └ n = n + 1, and 3 · false · stop in the table.",
-  "코드 종이에 넷째 줄 '└ n = n + 1'이 더해지고 아래 세 줄이 주황 글씨입니다. 주황 'n = 2 · 3'이 인터프리터로 가고 인터프리터는 짙은 회색 상자, 앞면 ■가 되며, 초록 '2'가 표로 가서 표의 두 열이 2 · 참 · 2, 3 · 거짓 · 멈춤입니다.": "A fourth line, '└ n = n + 1', is added to the code sheet, and the lower three lines are in orange. An orange 'n = 2 · 3' goes to the interpreter, which turns into a dark gray box with ■ on its front, and a green '2' to the table, whose two columns read 2 · true · 2 and 3 · false · stop.",
+  "새로 넣은 └ n = n + 1 과 회색 '무한 반복 아님', 표의 3 · 거짓 · 멈춤을 보세요.": "See the new └ n = n + 1, the gray 'Not an infinite loop', and 3 · false · stop in the table.",
+  "코드 종이에 넷째 줄 '└ n = n + 1'이 더해지고 아래 세 줄이 주황 글씨입니다. 주황 'n = 2 · 3'이 인터프리터로 가고 인터프리터는 짙은 회색 상자, 앞면 ■가 되며, 초록 '2'가 표로 가서 표의 두 열이 2 · 참 · 2, 3 · 거짓 · 멈춤입니다. 코드 종이 오른쪽 아래 모서리 옆 회색 이름표는 '무한 반복 아님 · n = n + 1 로 n 이 늚'입니다.": "A fourth line, '└ n = n + 1', is added to the code sheet, and the lower three lines are in orange. An orange 'n = 2 · 3' goes to the interpreter, which turns into a dark gray box with ■ on its front, and a green '2' to the table, whose two columns read 2 · true · 2 and 3 · false · stop. Beside the lower right corner of the code sheet, a gray label reads 'Not an infinite loop · n = n + 1 grows n'.",
   "멈추는 때": "When it stops",
   "반복을 멈추게 하는 조건이 종료 조건입니다": "The condition that makes a loop stop is the stopping condition",
   "반복을 멈추게 하는 조건을 종료 조건이라고 합니다. 이 while 의 종료 조건은 n < 3 이 거짓이 되는 것입니다. 종료 조건이 끝내 만족되지 않으면 무한 반복이 됩니다. 반복을 쓸 때는 종료 조건이 무엇인지, 그 조건이 언젠가 만족되는지를 짚습니다.": "The condition that makes a loop stop is called the stopping condition. This while's stopping condition is n < 3 turning false. If the stopping condition is never met, the loop becomes infinite. When writing a loop, point out what its stopping condition is and whether it will be met at some point.",
