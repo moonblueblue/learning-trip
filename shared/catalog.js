@@ -758,6 +758,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "algorithms/finite-automata"
+            },
+            {
+              "id": "2",
+              "ref": "algorithms/regular-languages"
             }
           ]
         }
@@ -2141,6 +2145,17 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "algorithms/finite-automata.html"
+        },
+        {
+          "id": "regular-languages",
+          "title": "받아들이는 무늬를 식으로, 정규 표현식과 정규 언어",
+          "titleEn": "Regular expressions and regular languages",
+          "question": "유한 오토마타가 알아보는 무늬를 식으로 적으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/finite-automata"
+          ],
+          "page": "algorithms/regular-languages.html"
         }
       ]
     },
@@ -2363,6 +2378,7 @@ const courseCatalog = {
     "math/state-machines": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
+    "algorithms/regular-languages": "algorithms",
     "linux/linux-everywhere": "linux"
   }
 };
