@@ -4,7 +4,7 @@
 window.lessonText = {
   "2장 반씩 찾기: 알고리즘과 프로그램": "Chapter 2 · Halving search: algorithms and programs",
   "반씩 찾기": "Halving search",
-  "상자 5개에서 84를 찾을 때, 몇 번 견주어야 할까요?": "How many comparisons does it take to find 84 among 5 boxes?",
+  "작은 수부터 차례로 놓인 상자 5개에서 84를 찾을 때, 몇 번 견주어야 할까요?": "To find 84 among 5 boxes set out from the smallest number up, how many comparisons does it take?",
   "찾을 수와 상자 다섯 개": "Target and five boxes",
   "찾을 수 카드에서 상자 다섯 개로 가는 견주기": "Comparisons from the target card to the five boxes",
   "정렬": "Sorting",
