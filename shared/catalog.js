@@ -713,6 +713,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "math/injective-surjective"
+            },
+            {
+              "id": "19",
+              "ref": "math/function-composition"
             }
           ]
         },
@@ -724,7 +728,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "math/state-machines"
             }
           ]
@@ -2170,6 +2174,17 @@ const courseCatalog = {
           "page": "math/injective-surjective.html"
         },
         {
+          "id": "function-composition",
+          "title": "앞 결과를 다음 입력으로, 함수의 합성",
+          "titleEn": "Composition: one function's result is the next one's input",
+          "question": "학생 번호로 이름을 찾고 그 이름으로 반을 찾는 두 단계를 함수 하나로 합칠 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/functions-math"
+          ],
+          "page": "math/function-composition.html"
+        },
+        {
           "id": "state-machines",
           "title": "상태와 전이로 그리는 상태 기계",
           "titleEn": "State machines: states and transitions",
@@ -2466,6 +2481,7 @@ const courseCatalog = {
     "math/sequences": "discrete-math",
     "math/functions-math": "discrete-math",
     "math/injective-surjective": "discrete-math",
+    "math/function-composition": "discrete-math",
     "math/state-machines": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
