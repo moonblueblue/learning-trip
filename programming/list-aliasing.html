@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="b = a 뒤에 b 의 첫 원소를 고치면 a 는 어떻게 될까요?">
+<title>이름 둘이 리스트 하나를 함께 쓰는 별칭과 따로 만드는 복사</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1a4a5a48afc8d6d1"></script>
+<script defer blocking="render" src="./list-aliasing.en.js?v=bbf19feca378aa29"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 순서 있는 묶음</p>
+    <h1>이름 둘이 리스트 하나를 함께 쓰는 별칭과 따로 만드는 복사</h1>
+    <p>b = a 뒤에 b 의 첫 원소를 고치면 a 는 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 리스트 칸, 출력 종이</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이름 a 와 b 가 리스트 칸 하나를 함께 쓰고, 복사로 따로 만든 리스트 c 는 a 를 고쳐도 그대로인 흐름</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// b = a 는 리스트를 새로 만들지 않고 같은 판에 이름 b 를 하나 더 붙인다(별칭). b 로 고친 칸이 a 로도 보이고, 함수에 넘긴 리스트도 같다.
+// c = a.copy() 는 같은 값을 담은 판을 하나 더 만들어(복사) a 를 고쳐도 c 는 그대로다.
+// 장면 값: A 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 줄, cells 는 a 의 판 칸, names 는 a 의 판에 붙은 이름,
+// fresh 는 이 단계에 새로 붙은 이름(초록 이름표), alias 는 '별칭' 구역, put 은 a 의 판으로 가는 값, get 은 a 의 판에서 오는 값, mark 는 초록 테두리 칸, was 는 칸 위 회색 지난 값,
+// copy 는 c 의 판으로 복사되는 값, cellsC 는 c 의 판 칸, show 는 출력 종이로 가는 값, term 은 출력 종이의 줄.
+const A = ["a = [3, 5, 4]   ​", "b = a        ​", "b[0] = 9       ​", "print(a)        ​", "c = a.copy()   ​", "def 고치기(x):", "└ x[0] = 0   ​", "고치기(a)     ​"];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "b = a 뒤에 b 의 첫 원소를 고치면 a 는 어떻게 될까요?",
+  terms: [
+    {term: "별칭", meaning: "두 이름이 같은 리스트를 가리켜, 한 이름으로 고친 것이 다른 이름에도 보이는 일. 여기서는 판 하나에 붙은 이름 a 와 b", step: 3},
+    {term: "복사", meaning: "원래 리스트와 같은 값을 담은 새 리스트를 따로 만드는 일. 한쪽을 고쳐도 다른 쪽은 바뀌지 않는다. 여기서는 c = a.copy()", step: 6}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "a 만들기", role: "문제",
+    title: "b 를 고치면 a 는 어떻게 될까요",
+    body: "첫 줄 a = [3, 5, 4] 가 칸 셋에 3, 5, 4 를 담고 그 리스트에 이름 a 를 붙였습니다. 다음 줄 b = a 뒤에 b[0] = 9 로 b 의 첫 원소를 고칩니다. 그러면 a 는 그대로 [3, 5, 4] 일까요?",
+    takeaway: "이름표 'a' 가 붙은 판의 3, 5, 4 와, 코드 종이 둘째·셋째 줄을 보세요.",
+    chips: [['읽은 줄', "a = [3, 5, 4]"], ['a[0]', "3"], ['출력', "없음"]],
+    scene: {hot: [1], read: 'a = [3, 5, 4]', put: '[3, 5, 4]', cells: ['3', '5', '4'], names: 1},
+    description: "왼쪽 아래 코드 종이(탭 '코드')에 'a = [3, 5, 4]', 'b = a', 'b[0] = 9', 'print(a)', 'c = a.copy()', 'def 고치기(x):', '└ x[0] = 0', '고치기(a)' 여덟 줄이 있고 첫 줄이 주황입니다. 주황 'a = [3, 5, 4]'가 가운데 인터프리터로 가고, 인터프리터에서 왼쪽 위 판으로 주황 '[3, 5, 4]'가 가서 칸 셋(첨자 0, 1, 2)에 3, 5, 4 가 들어 있습니다. 판 앞끝 옆에는 이름표 'a'가 있고, 오른쪽 위 출력 종이(탭 '출력')는 비어 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "b = a", role: "해 보기",
+    title: "b = a 는 같은 판에 이름 b 를 하나 더 붙입니다",
+    body: "b = a 는 a 가 붙은 리스트에 이름 b 를 하나 더 붙입니다. 칸을 새로 만들지도, 3, 5, 4 를 옮겨 담지도 않습니다. 판은 그대로 하나이고 이름표만 둘이 됩니다.",
+    takeaway: "판 하나에 붙은 이름표 'a' 와 'b' 를 보세요. 새로 생긴 판은 없습니다.",
+    chips: [['읽은 줄', "b = a"], ['a[0]', "3"], ['출력', "없음"]],
+    scene: {hot: [2], read: 'b = a', put: 'b', cells: ['3', '5', '4'], names: 2, fresh: 'b'},
+    description: "코드 종이 둘째 줄 'b = a'가 주황이고, 주황 'b = a'가 인터프리터로 갑니다. 인터프리터에서 판으로 주황 'b'가 가서, 판 앞 이름표 'a' 아래에 초록 이름표 'b'가 붙습니다. 판은 하나 그대로이고 칸은 3, 5, 4 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "별칭", role: "해 보기",
+    title: "같은 리스트를 가리키는 두 이름을 별칭이라고 합니다",
+    body: "a 와 b 는 이름만 다르고 같은 리스트를 가리킵니다. 이렇게 두 이름이 같은 리스트를 가리키는 일을 별칭이라고 합니다. 값은 그대로입니다.",
+    takeaway: "이름표 'a', 'b' 와 판을 함께 두른 점선 구역 '별칭'을 보세요.",
+    chips: [['읽은 줄', "b = a"], ['a[0]', "3"], ['출력', "없음"]],
+    scene: {hot: [2], read: 'b = a', put: 'b', cells: ['3', '5', '4'], names: 2, alias: true},
+    description: "2단계 그림에서 이름표 'a', 'b'와 판을 점선 구역이 함께 두르고, 구역 이름 청록 '별칭'이 붙어 끝까지 남습니다. 이름표 'b'는 'a'와 같은 종이색이 되고, 칸 3, 5, 4 와 2단계의 주황 줄·선은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "b[0] = 9", role: "해 보기",
+    title: "b[0] = 9 는 그 판의 0 번 칸을 9 로 바꿉니다",
+    body: "b[0] = 9 는 이름 b 가 가리키는 리스트의 0 번 칸에 9 를 넣습니다. 그 칸의 3 은 지워집니다. b 가 가리키는 판은 a 가 가리키는 바로 그 판입니다.",
+    takeaway: "0 번 칸의 9, 칸 위 회색 '✕ 3 지워짐', 칩 a[0] 의 9 를 보세요.",
+    chips: [['읽은 줄', "b[0] = 9"], ['a[0]', "9"], ['출력', "없음"]],
+    scene: {hot: [3], read: 'b[0] = 9', put: '9', cells: ['9', '5', '4'], mark: 0, was: '3', names: 2, alias: true},
+    description: "코드 종이 셋째 줄 'b[0] = 9'가 주황이고, 주황 'b[0] = 9'가 인터프리터로 갑니다. 인터프리터에서 구역 '별칭' 안의 판으로 주황 '9'가 가서 0 번 칸이 9 가 되고 초록 테두리가 둘리며, 칸 위에 회색 '✕ 3 지워짐'이 붙습니다. 판 앞 이름표는 'a', 'b' 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "print(a)", role: "답",
+    title: "a 도 [9, 5, 4] 가 됩니다",
+    body: "print(a) 는 이름 a 가 가리키는 리스트를 출력합니다. a 의 칸을 고친 줄은 없지만, b 로 고친 판이 바로 a 의 판이라 [9, 5, 4] 가 나옵니다. 별칭이면 한 이름으로 고친 것이 다른 이름에도 보입니다.",
+    takeaway: "판에서 나온 초록 '[9, 5, 4]' 와 출력 종이 첫 줄을 보세요.",
+    chips: [['읽은 줄', "print(a)"], ['a[0]', "9"], ['출력', "[9, 5, 4]"]],
+    scene: {hot: [4], read: 'print(a)', get: '[9, 5, 4]', cells: ['9', '5', '4'], names: 2, alias: true, show: '[9, 5, 4]', term: ['[9, 5, 4]']},
+    description: "코드 종이 넷째 줄 'print(a)'가 주황이고, 주황 'print(a)'가 인터프리터로 갑니다. 구역 '별칭' 안의 판(이름표 'a', 'b', 칸 9, 5, 4)에서 인터프리터로 초록 '[9, 5, 4]'가 가고, 인터프리터에서 출력 종이로 초록 '[9, 5, 4]'가 가서 출력 종이 첫 줄에 [9, 5, 4] 가 찍힙니다."
+  },
+  {
+    figure: {custom: true},
+    label: "a.copy()", role: "사례",
+    title: "a.copy() 는 같은 값을 담은 새 리스트를 만듭니다",
+    body: "c = a.copy() 는 a 의 리스트와 같은 값을 담은 판을 하나 더 만들고 이름 c 를 붙입니다. 리스트 이름 뒤에 .copy() 를 적으면 됩니다. 이렇게 같은 값의 새 리스트를 따로 만드는 일을 복사라고 합니다.",
+    takeaway: "인터프리터에서 새 판으로 가는 선의 청록 '복사' 와, 이름표 'c' 가 붙은 새 판의 9, 5, 4 를 보세요.",
+    chips: [['읽은 줄', "c = a.copy()"], ['a[0]', "9"], ['출력', "[9, 5, 4]"]],
+    scene: {hot: [5], read: 'c = a.copy()', get: '[9, 5, 4]', cells: ['9', '5', '4'], names: 2, alias: true, copy: '[9, 5, 4]', cellsC: ['9', '5', '4'], term: ['[9, 5, 4]']},
+    description: "코드 종이 다섯째 줄 'c = a.copy()'가 주황이고, 주황 'c = a.copy()'가 인터프리터로 가고, 구역 '별칭' 안의 판에서 인터프리터로 초록 '[9, 5, 4]'가 갑니다. 이어서 인터프리터에서 오른쪽 새 판으로 주황 '[9, 5, 4]'가 청록 '복사' 선을 타고 가서, 새 판의 칸 셋에 9, 5, 4 가 들어 있습니다. 새 판 앞끝 옆에는 이름표 'c'가 있고 구역 밖입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "고치기(a)", role: "사례",
+    title: "함수 안에서 고치면 a 도 바뀌고 c 는 그대로입니다",
+    body: "고치기(a) 는 a 의 리스트를 함수 고치기에 넘깁니다. 함수의 매개변수 x 가 같은 판에 붙는 이름이 되어 별칭이 되고, x[0] = 0 이 그 판의 0 번 칸을 0 으로 바꿉니다. 복사로 따로 만든 c 의 판은 9 그대로입니다.",
+    takeaway: "a 의 판에 붙은 이름표 'x', 0 번 칸의 0, 그대로인 c 의 9 를 보세요.",
+    chips: [['읽은 줄', "고치기(a)"], ['a[0]', "0"], ['출력', "[9, 5, 4]"]],
+    scene: {hot: [8, 7], read: '고치기(a)', put: '0', cells: ['0', '5', '4'], mark: 0, was: '9', names: 3, fresh: 'x', alias: true, copied: true, cellsC: ['9', '5', '4'], term: ['[9, 5, 4]']},
+    description: "코드 종이 여덟째 줄 '고치기(a)'와 일곱째 줄 '└ x[0] = 0'이 주황이고, 주황 '고치기(a)'가 인터프리터로 갑니다. 인터프리터에서 구역 '별칭' 안의 판으로 주황 '0'이 가서 0 번 칸이 0 이 되고, 칸 위에 회색 '✕ 9 지워짐'이 붙습니다. 판 앞 이름표 'a', 'b' 아래에 초록 이름표 'x'가 붙습니다. 복사로 만든 판 c 의 칸은 9, 5, 4 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "같은 리스트를 함께 쓰는 이름과 복사한 리스트",
+    body: "b = a 처럼 이름만 붙이면 두 이름이 같은 리스트를 가리키는 별칭이 됩니다. 함수에 넘긴 리스트도 같아서, 한 이름으로 고친 것이 다른 이름에도 보입니다. 따로 쓰려면 복사해 새 리스트를 만듭니다.",
+    takeaway: "메모의 세 줄을 구역 '별칭' 안의 판과, '복사' 선 끝의 판 c 에 짝지어 보세요.",
+    chips: [['읽은 줄', "고치기(a)"], ['a[0]', "0"], ['출력', "[9, 5, 4]"]],
+    scene: {hot: [8, 7], read: '고치기(a)', put: '0', cells: ['0', '5', '4'], mark: 0, was: '9', names: 3, alias: true, copied: true, cellsC: ['9', '5', '4'], term: ['[9, 5, 4]'],
+      memo: {title: '두 이름이 한 리스트를 가리키면 별칭', lines: ['한 이름으로 고치면 다른 이름에도 보인다', '따로 쓰려면 복사해 새 리스트를 만든다']}},
+    description: "7단계 그림 그대로입니다. 메모는 '두 이름이 한 리스트를 가리키면 별칭 / 한 이름으로 고치면 다른 이름에도 보인다 / 따로 쓰려면 복사해 새 리스트를 만든다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이(7.1 리스트의 자리 그대로).
+// 리스트(짝 표 '리스트': 칸 판 slots-row)는 인터프리터 왼쪽 위, 7.1 의 자리에 선다. 이름은 판 앞끝의 이름표이고, 이름이 늘면 아래로 쌓인다.
+// 별칭(짝 표 '별칭': 물체 아님(구역))은 이름표와 판을 함께 두른 구역의 이름, 복사(짝 표 '복사': 물체 아님(선))는 인터프리터에서 c 의 판으로 가는 선의 글자다.
+// c 의 판은 인터프리터 오른쪽(오른쪽 아래 모서리는 정리 메모 자리)에 서고, 인터프리터가 a 의 판을 읽어(초록) c 의 판에 쓴다(주황).
+const {sheet, label, zone} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, device: Stage.objects.device, row: Stage.objects['slots-row'], name: label, zone};
+const HALF = Stage.objects.size.device.normal.half;
+const SPOT = {code: [0, -24], interp: [0, 0], out: [-8, 20], a: [-16, 9], c: [12, 10]};
+const CODE_W = 124;
+const SVIA = [[0, 19.5]];
+const CVIA = [[12, 0]];
+const JOG = [[-8, 0], [-8, 9]];
+const NAMES = ['a', 'b', 'x'];
+// 칸 판의 폭(첨자 자리 포함)과 길이(칸 셋): 이름표 자리 셈에 쓴다.
+const BW = 2.6 + 1 + 1.75, LEN = 3 * 2.9 + 1 + 2.6;
+const cyA = i => SPOT.a[1] + (i - 1) * 2.9;
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const tone = {};
+  for (const r of s.hot ?? []) tone[r] = 'amber';
+  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...A], icon: 'code', tab: '코드', rowTone: tone};
+  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
+  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 0, 30), text: '인터프리터', align: 'center'};
+  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
+  ents.la = {type: 'row', x: SPOT.a[0], y: SPOT.a[1], cells: s.cells, icon: 'list', labels: true, ...(s.mark != null ? {marked: [s.mark]} : {})};
+  // 이름표: 판 앞끝 옆(7.1 의 이름 자리)에서 위에서 아래로 a, b, x 를 쌓는다.
+  const front = P(SPOT.a[0] - BW / 2, SPOT.a[1] - LEN / 2 - 1.3, 0);
+  for (let i = 0; i < s.names; i++)
+    ents['n' + NAMES[i]] = {type: 'name', x: 0, y: 0, at: plus(front, -6, [-48, -19, 10][i]), text: NAMES[i], ...(s.fresh === NAMES[i] ? {tone: 'green'} : {}), align: 'right'};
+  if (s.alias) ents.alias = {type: 'zone', x: SPOT.a[0] - 2.5, y: SPOT.a[1] - 2, w: 16, d: 18, name: '별칭', nameSide: 'below'};
+  if (s.was) ents.gone = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.a[0] - 2.4, cyA(0), 0), 0, -57), text: `✕ ${s.was}`, sub: '지워짐', tone: 'gray'};
+  if (s.cellsC) {
+    ents.lc = {type: 'row', x: SPOT.c[0], y: SPOT.c[1], cells: s.cellsC, icon: 'list', labels: true};
+    ents.nc = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.c[0] + BW / 2, SPOT.c[1] - LEN / 2 - 1.3, 0), 6, 22), text: 'c', align: 'left'};
+  }
+  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: 0} : {from: 'code', to: 'interp', reference: true};
+  if (s.get) links.aline = {from: 'la', to: 'interp', carry: {value: s.get, tone: 'green'}, phase: 0, via: [...JOG].reverse()};
+  else if (s.put) links.aline = {from: 'interp', to: 'la', carry: {value: s.put, tone: 'amber'}, phase: 1, via: JOG};
+  else links.aline = {from: 'interp', to: 'la', reference: true, via: JOG};
+  if (s.copy) links.copy = {from: 'interp', to: 'lc', via: CVIA, carry: {value: s.copy, tone: 'amber'}, phase: 1, label: '복사', labelTone: 'teal'};
+  else if (s.copied) links.copy = {from: 'interp', to: 'lc', via: CVIA, reference: true, label: '복사', labelTone: 'teal'};
+  links.show = s.show ? {from: 'interp', to: 'out', via: SVIA, carry: {value: s.show, tone: 'green'}, phase: 1} : {from: 'interp', to: 'out', via: SVIA, reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

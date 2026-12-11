@@ -440,22 +440,26 @@ const courseCatalog = {
             },
             {
               "id": "23",
-              "ref": "programming/dictionaries"
+              "ref": "programming/list-aliasing"
             },
             {
               "id": "24",
-              "ref": "programming/sets-tuples"
+              "ref": "programming/dictionaries"
             },
             {
               "id": "25",
-              "ref": "programming/queues"
+              "ref": "programming/sets-tuples"
             },
             {
               "id": "26",
-              "ref": "programming/nested-data"
+              "ref": "programming/queues"
             },
             {
               "id": "27",
+              "ref": "programming/nested-data"
+            },
+            {
+              "id": "28",
               "ref": "programming/choose-structure"
             }
           ]
@@ -468,19 +472,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming/libraries"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming/file-io"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming/api"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming/random"
             }
           ]
@@ -493,23 +497,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming/error-kinds"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming/exceptions"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming/input-validation"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming/testing"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming/debugging"
             }
           ]
@@ -522,19 +526,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming/readable-code"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming/specification"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming/design-recipe"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming/dev-tools"
             }
           ]
@@ -547,19 +551,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming/recursion"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "programming/recursive-data"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "programming/recursion-vs-loop"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "programming/accumulator"
             }
           ]
@@ -572,27 +576,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "programming/objects"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "programming/methods-encapsulation"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "programming/efficiency"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "programming/simulation"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "programming/code-reuse-ethics"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "programming/code-responsibility"
             }
           ]
@@ -1633,6 +1637,17 @@ const courseCatalog = {
           "page": "programming/strings.html"
         },
         {
+          "id": "list-aliasing",
+          "title": "이름 둘이 리스트 하나를 함께 쓰는 별칭과 따로 만드는 복사",
+          "titleEn": "Aliases and copies: two names sharing one list, and a separate copy",
+          "question": "b = a 뒤에 b 의 첫 원소를 고치면 a 는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/lists"
+          ],
+          "page": "programming/list-aliasing.html"
+        },
+        {
           "id": "dictionaries",
           "title": "키와 값을 짝지어 담고 키로 찾는 사전",
           "titleEn": "Dictionaries: pairing keys with values and finding by key",
@@ -2390,6 +2405,7 @@ const courseCatalog = {
     "programming/lists": "programming-basics",
     "programming/traversal": "programming-basics",
     "programming/strings": "programming-basics",
+    "programming/list-aliasing": "programming-basics",
     "programming/dictionaries": "programming-basics",
     "programming/sets-tuples": "programming-basics",
     "programming/queues": "programming-basics",
