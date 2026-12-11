@@ -709,6 +709,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "math/functions-math"
+            },
+            {
+              "id": "18",
+              "ref": "math/injective-surjective"
             }
           ]
         },
@@ -720,7 +724,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "math/state-machines"
             }
           ]
@@ -2155,6 +2159,17 @@ const courseCatalog = {
           "page": "math/functions-math.html"
         },
         {
+          "id": "injective-surjective",
+          "title": "겹치지 않는 짝짓기와 빠짐없는 짝짓기, 단사와 전사",
+          "titleEn": "Injections and surjections: no overlap, nothing left out",
+          "question": "학생마다 사물함을 겹치지 않게 하나씩 줄 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/functions-math"
+          ],
+          "page": "math/injective-surjective.html"
+        },
+        {
           "id": "state-machines",
           "title": "상태와 전이로 그리는 상태 기계",
           "titleEn": "State machines: states and transitions",
@@ -2450,6 +2465,7 @@ const courseCatalog = {
     "math/product-power-set": "discrete-math",
     "math/sequences": "discrete-math",
     "math/functions-math": "discrete-math",
+    "math/injective-surjective": "discrete-math",
     "math/state-machines": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",

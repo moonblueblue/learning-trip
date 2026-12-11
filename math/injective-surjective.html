@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="학생마다 사물함을 겹치지 않게 하나씩 줄 수 있을까요?">
+<title>겹치지 않는 짝짓기와 빠짐없는 짝짓기, 단사와 전사</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=15c842a2bc3e1a44"></script>
+<script defer blocking="render" src="./injective-surjective.en.js?v=867f226d0c61967d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 집합·함수·관계</p>
+    <h1>겹치지 않는 짝짓기와 빠짐없는 짝짓기, 단사와 전사</h1>
+    <p>학생마다 사물함을 겹치지 않게 하나씩 줄 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">학생, 사물함, 짝짓는 선</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">학생마다 사물함으로 가는 선이 겹치는지, 빈 사물함이 남는지 견주는 비교</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 학생(정의역)마다 사물함(공역) 하나를 주는 함수가 겹치지 않는지(단사), 빠짐없는지(전사) 견준다(갈라지는 비교 · 연결
+// 그래프). 4.4 와 같은 짜임으로 학생 원판 줄과 사물함 원판 줄을 두고, 짝짓기 전체(원판과 선)를 점선 구역 하나로 두른다. 세 용어는
+// 그 구역의 이름 자체다(가이드 5.2 '용어 다는 곳': 짝짓기·관계의 성질). 구역은 1단계부터 '짝짓기'로 있고 용어를 붙이는 단계에
+// 이름이 바뀐다. 4.4 의 두 집합 구역은 두지 않는다: 구역 이름 셋이 장면을 넓혀 그림 글자가 11.5px 아래로 작아졌다(layout-plan).
+// 장면 값: map 은 열마다 그 자리 학생이 받은 사물함 번호(0부터, null 은 아직 학생이 없는 자리), clash 는 겹쳐서 빨강인 학생,
+// zone 은 구역 이름의 용어(없으면 '짝짓기').
+const CFG = {"xs": [-10.5, -3.5, 3.5, 10.5], "sy": 0, "ly": 15, "rise": 4, "ox": 1.6, "oy": 8.2, "ow": 29, "od": 25};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'z',
+  question: "학생마다 사물함을 겹치지 않게 하나씩 줄 수 있을까요?",
+  terms: [
+    {term: "단사", meaning: "서로 다른 입력을 언제나 서로 다른 결과로 보내, 결과가 겹치지 않는 함수.", step: 3},
+    {term: "전사", meaning: "공역의 모든 원소가 적어도 한 입력의 결과로 나와, 결과 쪽에 빠지는 원소가 없는 함수.", step: 6},
+    {term: "전단사", meaning: "단사이면서 전사인 함수. 입력과 결과가 남거나 겹치는 것 없이 하나씩 이어진다.", step: 7},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "겹침?", role: "문제",
+    title: "학생마다 사물함을 겹치지 않게 하나씩 줄 수 있을까요",
+    body: "학생 민준, 서연, 지호에게 사물함 1번~4번 가운데 하나씩을 줍니다. 학생마다 사물함이 꼭 하나이니 4.4 에서 본 함수입니다. 그런데 민준과 서연이 둘 다 3번을 받아 한 사물함을 함께 쓰게 되었습니다.",
+    takeaway: "3번 사물함에 닿는 두 선과 빨강 '겹침'을 보세요.",
+    chips: [['학생', "3명"], ['겹친 사물함', "3번"], ['빈 사물함', "1번, 2번"]],
+    scene: {map: [null, 2, 2, 3], clash: 1},
+    description: "왼쪽 아래에 학생 원판 민준, 서연, 지호가(맨 앞 자리는 비어 있음), 오른쪽 위에 1번~4번 사물함 원판이 한 줄로 있고, 점선 구역 '짝짓기'가 모두를 두릅니다. 서연에서 3번 사물함으로, 지호에서 4번 사물함으로 값이 곧게 가고, 민준에서 3번 사물함으로 꺾여 가는 선은 빨강이며 '겹침'이 붙습니다. 값이 닿은 사물함은 초록이 되고, 선이 오지 않는 1번과 2번 사물함은 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "민준 → 2번", role: "해 보기",
+    title: "민준에게 빈 2번을 주면 겹치는 사물함이 없습니다",
+    body: "민준의 선을 비어 있던 2번으로 옮깁니다. 이제 사물함마다 받은 학생이 한 명뿐이라 겹치는 사물함이 없습니다. 1번은 아무도 받지 않았습니다.",
+    takeaway: "2번, 3번, 4번에 하나씩 닿는 선 셋과 선이 오지 않는 1번을 보세요.",
+    chips: [['학생', "3명"], ['겹친 사물함', "없음"], ['빈 사물함', "1번"]],
+    scene: {map: [null, 1, 2, 3]},
+    description: "1단계 그림에서 민준의 선이 곧게 2번 사물함으로 가고 2번 사물함이 초록이 되며, 빨강 선과 '겹침'이 없어집니다. 1번 사물함에는 선이 오지 않습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "단사", role: "해 보기",
+    title: "결과가 겹치지 않는 함수를 단사라고 합니다",
+    body: "서로 다른 학생이 언제나 서로 다른 사물함을 받는 함수, 곧 결과가 겹치지 않는 함수를 단사라고 합니다. 2단계의 짝짓기는 단사이고, 1단계처럼 두 학생이 한 사물함을 받으면 단사가 아닙니다.",
+    takeaway: "학생, 사물함, 선을 두른 구역의 이름이 '단사'로 바뀐 것을 보세요.",
+    chips: [['학생', "3명"], ['겹친 사물함', "없음"], ['빈 사물함', "1번"]],
+    scene: {map: [null, 1, 2, 3], zone: '단사'},
+    description: "2단계 그림에서 학생, 사물함, 선을 함께 두른 점선 구역의 이름이 '짝짓기'에서 청록 '단사'로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "답", role: "답",
+    title: "단사가 되게 주면 겹치지 않게 하나씩 줄 수 있습니다",
+    body: "학생마다 사물함을 겹치지 않게 하나씩 줄 수 있습니다. 서로 다른 학생에게 서로 다른 사물함을 주면, 곧 단사가 되게 짝지으면 됩니다. 학생보다 사물함이 많으면 남는 사물함은 비어 있어도 됩니다.",
+    takeaway: "메모의 세 줄을 구역 '단사' 안의 선 셋과 빈 1번에 짝지어 보세요.",
+    chips: [['학생', "3명"], ['겹친 사물함', "없음"], ['빈 사물함', "1번"]],
+    scene: {map: [null, 1, 2, 3], zone: '단사', memo: {title: '겹치지 않게 하나씩', lines: ['줄 수 있다', '다른 학생에게 다른 사물함: 단사', '남는 사물함은 비어도 된다']}},
+    description: "3단계 그림에 오른쪽 아래 메모 '겹치지 않게 하나씩: 줄 수 있다 / 다른 학생에게 다른 사물함: 단사 / 남는 사물함은 비어도 된다'가 더해집니다."
+  },
+  {
+    figure: {custom: true},
+    label: "하준 → 1번", role: "사례",
+    title: "하준이 1번을 받으면 빈 사물함이 없습니다",
+    body: "학생 하준이 새로 와서 남아 있던 1번을 받습니다. 학생이 넷이 된 새 짝짓기라 구역 이름은 다시 '짝짓기'입니다. 학생 넷이 사물함 넷을 하나씩 받아, 아무도 받지 않은 사물함이 없습니다.",
+    takeaway: "사물함 넷 모두에 선이 하나씩 닿는지 보세요.",
+    chips: [['학생', "4명"], ['겹친 사물함', "없음"], ['빈 사물함', "없음"]],
+    scene: {map: [0, 1, 2, 3]},
+    description: "2단계 그림의 학생 줄 맨 앞(비어 있던 자리)에 하준이 더해지고, 하준에서 1번 사물함으로 값이 곧게 가 1번 사물함도 초록이 됩니다. 구역 이름은 '짝짓기'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "전사", role: "사례",
+    title: "결과 쪽에 빠지는 원소가 없는 함수를 전사라고 합니다",
+    body: "사물함마다 적어도 한 학생이 받아, 결과 쪽에 빠지는 원소가 없는 함수를 전사라고 합니다. 1번이 비어 있던 2단계는 전사가 아니고, 5단계는 전사입니다. 겹치지도 않으니 단사이기도 합니다.",
+    takeaway: "구역 이름 '단사 · 전사'와 선이 하나씩 닿는 사물함 넷을 보세요.",
+    chips: [['학생', "4명"], ['겹친 사물함', "없음"], ['빈 사물함', "없음"]],
+    scene: {map: [0, 1, 2, 3], zone: '단사 · 전사'},
+    description: "5단계 그림에서 구역의 이름이 청록 '단사 · 전사'로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "전단사", role: "사례",
+    title: "단사이면서 전사인 함수를 전단사라고 합니다",
+    body: "단사이면서 전사인 함수를 전단사라고 합니다. 학생과 사물함이 남거나 겹치는 것 없이 하나씩 이어집니다.",
+    takeaway: "구역 이름 '전단사'와 학생 넷, 사물함 넷을 하나씩 잇는 선 넷을 보세요.",
+    chips: [['학생', "4명"], ['겹친 사물함', "없음"], ['빈 사물함', "없음"]],
+    scene: {map: [0, 1, 2, 3], zone: '전단사'},
+    description: "6단계 그림에서 구역의 이름이 청록 '전단사'로 바뀝니다. 학생 넷과 사물함 넷이 선 넷으로 하나씩 이어져 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "하준 → 2번", role: "사례",
+    title: "하준이 2번을 받으면 단사도 전사도 아닙니다",
+    body: "하준이 1번 대신 민준과 같은 2번을 받았다고 해 봅시다. 2번이 겹쳐 단사가 아니고, 1번이 비어 전사도 아닙니다. 학생마다 사물함이 하나뿐이니 함수이기는 합니다.",
+    takeaway: "2번 사물함에 닿는 두 선과 빨강 '겹침', 비어 있는 1번을 보세요.",
+    chips: [['학생', "4명"], ['겹친 사물함', "2번"], ['빈 사물함', "1번"]],
+    scene: {map: [1, 1, 2, 3], clash: 0},
+    description: "2단계 그림의 학생 줄 맨 앞에 하준이 더해지고, 하준에서 2번 사물함으로 꺾여 가는 선이 빨강이며 '겹침'이 붙습니다. 1번 사물함에는 선이 오지 않습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "겹치는지, 빠지는지로 단사와 전사를 가릅니다",
+    body: "함수가 결과를 겹치지 않게 보내면 단사, 결과 쪽에 빠지는 원소가 없으면 전사, 둘 다이면 전단사입니다. 학생마다 사물함을 겹치지 않게 주려면 단사가 되게 짝지으면 됩니다.",
+    takeaway: "메모의 세 줄을 구역 '전단사'와 사물함마다 하나씩 닿는 선에 짝지어 보세요.",
+    chips: [['학생', "4명"], ['겹친 사물함', "없음"], ['빈 사물함', "없음"]],
+    scene: {map: [0, 1, 2, 3], zone: '전단사', memo: {title: '짝짓기 가르기', lines: ['단사: 겹치는 결과 없음', '전사: 빠지는 결과 없음', '전단사: 단사이면서 전사']}},
+    description: "7단계 그림에 오른쪽 아래 메모 '짝짓기 가르기: 단사: 겹치는 결과 없음 / 전사: 빠지는 결과 없음 / 전단사: 단사이면서 전사'가 더해집니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 연결 그래프: 학생 원판 넷의 자리가 바닥 x 축을 따라 한 줄(왼쪽 아래), 사물함 원판 넷이 그 줄에서 바닥 y 축으로
+// 떨어진 한 줄(오른쪽 위)이고 같은 x 에 선다. 짝짓는 선은 바닥 y 축을 따라 곧게 간다. 겹치는 선은 학생에서 조금 올라간 뒤 오른쪽
+// 이웃 열 사이로 꺾여 올라가 사물함의 왼쪽 옆면으로 들어간다(4.4 의 2번 → 물과 같다). 사물함 이름은 원판 오른쪽이라, 오른쪽에서
+// 들어오는 선은 이름표에 걸린다(check-flow). 학생 이름은 원판 아래.
+const types = {node: Stage.objects.node, zone: Stage.objects.zone};
+const XS = CFG.xs, SY = CFG.sy, LY = CFG.ly;
+// 학생 자리는 열마다 하나: 맨 앞(왼쪽 끝) 자리는 5단계에 새로 오는 하준의 자리다. 그래서 겹치는 선은 늘 왼쪽 열에서
+// 오른쪽 이웃 사물함의 왼쪽 옆면으로 들어간다(사물함 이름표는 원판 오른쪽).
+const KIDS = ['하준', '민준', '서연', '지호'];
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  ents.z = {type: 'zone', x: CFG.ox, y: CFG.oy, w: CFG.ow, d: CFG.od, name: s.zone ?? '짝짓기', ...(s.zone ? {tone: 'teal'} : {})};
+  // 학생이 받은 사물함은 값이 닿을 때 초록이 된다(가이드 5.3: 초록 = 넣음). 선이 오지 않는 사물함은 그대로다.
+  const taken = new Set(s.map.filter(j => j != null));
+  for (let j = 0; j < 4; j++) ents['l' + j] = {type: 'node', x: XS[j], y: LY, icon: 'lock',
+    ...(taken.has(j) ? {colour: 'green', reveal: true} : {}), name: (j + 1) + '번 사물함'};
+  s.map.forEach((j, i) => {
+    if (j == null) return;
+    ents['s' + i] = {type: 'node', x: XS[i], y: SY, icon: 'user-round', name: KIDS[i], nameSide: 'below'};
+    const bad = s.clash === i, mid = (XS[i] + XS[j]) / 2;
+    // 다른 열의 사물함으로 가는 선은 조금 올라간 뒤 두 열 사이 빈 바닥으로 올라가 사물함 옆면으로 들어간다.
+    links['p' + i] = {from: 's' + i, to: 'l' + j, via: i === j ? [] : [[XS[i], SY + CFG.rise], [mid, SY + CFG.rise], [mid, LY]],
+      ...(bad ? {label: '겹침', labelTone: 'red'} : {}),
+      carry: {value: (j + 1) + '번', tone: bad ? 'red' : 'amber'}, phase: 0};
+  });
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false});
+</script>
+</body>
+</html>
