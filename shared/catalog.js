@@ -2185,6 +2185,18 @@ const courseCatalog = {
           "page": "math/function-composition.html"
         },
         {
+          "id": "induction",
+          "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
+          "titleEn": "From the first card to every n: mathematical induction",
+          "question": "첫 도미노와 '넘어지면 다음 것도 넘어진다'만으로 모두 넘어진다고 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/direct-proof",
+            "programming/recursion"
+          ],
+          "page": "math/induction.html"
+        },
+        {
           "id": "state-machines",
           "title": "상태와 전이로 그리는 상태 기계",
           "titleEn": "State machines: states and transitions",

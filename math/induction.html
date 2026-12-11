@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="첫 도미노와 &#39;넘어지면 다음 것도 넘어진다&#39;만으로 모두 넘어진다고 할 수 있을까요?">
+<title>첫 카드에서 모든 n 까지, 수학적 귀납법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5991bd6097126a82"></script>
+<script defer blocking="render" src="./induction.en.js?v=9aca01136b8e6fc8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 귀납법과 불변식</p>
+    <h1>첫 카드에서 모든 n 까지, 수학적 귀납법</h1>
+    <p>첫 도미노와 '넘어지면 다음 것도 넘어진다'만으로 모두 넘어진다고 할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">명제 카드와 귀납 단계</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">첫 카드의 참이 귀납 단계로 다음 카드에 차례로 넘어가는 명제 카드 줄</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 세운 종이·표: n = 1, 2, 3 의 문장을 적은 명제 카드(공용 card, 짝 표 '명제') 셋이 바닥 y 축을 따라
+// 왼쪽 아래에서 오른쪽 위로 한 줄로 선다. 카드 사이 선(짝 표 '귀납 단계' = 물체 아님(선))으로 앞 카드의 '참'이 다음 카드로
+// 넘어간다. 셋을 두른 구역의 이름이 4단계에 '수학적 귀납법'이 된다(가이드 5.2 '용어 다는 곳': 과정·방법). 도미노(공용
+// domino, 짝 표 비유)는 사례 단계에만 선다.
+// 장면 값: base 는 첫 카드가 참인지, k 는 참인 카드 수(1 또는 3), term 은 구역 이름이 용어인지,
+// domino 는 사례의 도미노.
+const CFG = {"ys": [-17, 0, 17], "x": -1, "cardW": 0, "zx": -1.5, "zy": 0, "zw": 12.5, "zd": 37, "dom": [16, -11], "domVia": [[16, -17]], "nameSide": null};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'card',
+  question: "첫 도미노와 '넘어지면 다음 것도 넘어진다'만으로 모두 넘어진다고 할 수 있을까요?",
+  terms: [
+    {term: "귀납 단계", meaning: "수학적 귀납법에서 'n 일 때 참이면 n + 1 일 때도 참'임을 보이는 부분. 앞 카드의 참이 다음 카드로 넘어가는 길이다.", step: 3},
+    {term: "수학적 귀납법", meaning: "첫 자연수에서 명제가 참이고(기저 조건) n 에서 참이면 n + 1 에서도 참임(귀납 단계)을 보여, 모든 자연수에서 명제가 참임을 증명하는 방법.", step: 4},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "카드 줄", role: "문제",
+    title: "n 이 몇 개든 맞을까요? 모든 n 을 다 셈할 수는 없습니다",
+    body: "도미노는 첫 패가 넘어지고 넘어진 패가 다음 패를 넘기면 모두 넘어진다고 합니다. 이것을 수에 대한 명제 '1 부터 n 번째 홀수까지 더하면 n × n'으로 바꿔 봅니다. 카드는 n = 1, n = 2 의 문장과, 그 뒤 n = 3, 4, … 의 문장 '1 + 3 + … = n × n'입니다. n 은 끝없이 많아 하나씩 다 셈할 수는 없습니다.",
+    takeaway: "카드 셋의 물음표와, 카드 사이를 잇는 회색 점선을 보세요.",
+    chips: [['첫 카드', "?"], ['다음으로', "?"], ['참인 n', "없음"]],
+    scene: {},
+    description: "왼쪽 아래에서 오른쪽 위로 명제 카드 셋(n = 1, n = 2, n ≥ 3)이 한 줄로 섭니다. 카드마다 문장 '1 = 1 × 1', '1 + 3 = 2 × 2', '1 + 3 + … = n × n' 아래에 물음표가 있고, 카드 사이를 회색 점선이 잇습니다. 셋을 두른 구역의 이름은 '모든 n 에서 참?'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "첫 카드", role: "해 보기",
+    title: "n = 1 은 1 = 1 × 1 이라 바로 참입니다",
+    body: "첫 카드는 더 작은 경우로 줄이지 않고 바로 셈해 확인합니다. 1 = 1 × 1 이니 참입니다. 재귀에서 바로 답을 정하던 기저 조건과 같은 자리입니다.",
+    takeaway: "첫 카드의 '참'과, 확인 표시가 붙어 초록이 된 탭 'n = 1 · 기저 조건'을 보세요.",
+    chips: [['첫 카드', "참"], ['다음으로', "?"], ['참인 n', "1"]],
+    scene: {base: true},
+    description: "1단계 그림에서 첫 카드의 물음표가 '참'이 되고, 탭이 확인 표시가 붙은 초록 'n = 1 · 기저 조건'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다음으로", role: "해 보기",
+    title: "n 에서 참이면 n + 1 에서도 참임을 보이는 것이 귀납 단계입니다",
+    body: "n × n 에 다음 홀수 2n + 1 을 더하면 (n + 1) × (n + 1) 입니다. 그러니 n 의 문장이 참이면 n + 1 의 문장도 참이고, 이것을 보이는 부분을 귀납 단계라고 합니다. 같은 귀납 단계로 n = 1 의 참이 n = 2 로, 다시 그 뒤의 n = 3, 4, … 로 다시 셈하지 않고 넘어갑니다.",
+    takeaway: "첫 카드에서 둘째 카드, 이어서 'n ≥ 3' 카드로 흐르는 초록 '참'과 두 선의 이름 '귀납 단계'를 보세요.",
+    chips: [['첫 카드', "참"], ['다음으로', "참이 넘어감"], ['참인 n', "1, 2, 3, …"]],
+    scene: {base: true, k: 3, memo: {title: '참이 다음으로', lines: ['n × n 에 2n + 1 을 더하면', '(n + 1) × (n + 1)', 'n 이 참이면 n + 1 도 참']}},
+    description: "2단계 그림에서 초록 '참'이 첫 카드에서 둘째 카드로, 이어서 'n ≥ 3' 카드로 흐르고, 두 선에 '귀납 단계'가 붙습니다. 두 카드의 물음표가 '참'이 됩니다. 오른쪽 아래 메모 '참이 다음으로: n × n 에 2n + 1 을 더하면 / (n + 1) × (n + 1) / n 이 참이면 n + 1 도 참'이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "모든 n 보기", role: "답",
+    title: "네, 첫 카드가 참이고 참이 다음으로 넘어가면 모든 n 에서 참입니다",
+    body: "어떤 n 이든 n = 1 에서 귀납 단계를 n − 1 번 되풀이하면 닿습니다. 그래서 이 명제는 모든 자연수 n 에서 참입니다. 기저 조건과 귀납 단계를 보여 모든 자연수에서 참임을 증명하는 방법을 수학적 귀납법이라고 합니다.",
+    takeaway: "카드 셋과 선을 두른 구역의 이름 '수학적 귀납법 · 모든 n'을 보세요.",
+    chips: [['첫 카드', "참"], ['다음으로', "참이 넘어감"], ['참인 n', "모든 n"]],
+    scene: {base: true, k: 3, term: true},
+    description: "3단계 그림에서 카드 셋과 선을 두른 구역의 이름이 '수학적 귀납법 · 모든 n'이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "도미노", role: "사례",
+    title: "도미노도 첫 패와 '넘어지면 다음도'만으로 모두 넘어집니다",
+    body: "첫 패가 넘어지는 것이 기저 조건, 넘어진 패가 다음 패를 넘기는 것이 귀납 단계입니다. 둘이 있으면 패가 몇 개든 모두 넘어집니다. 다만 패 사이가 멀어 다음 패를 넘기지 못하는 곳이 하나라도 있으면 귀납 단계가 깨져 거기서 멈춥니다.",
+    takeaway: "첫 패가 기울어 '차례로 넘어짐'인 도미노와, 도미노에서 첫 카드로 가는 회색 선을 보세요.",
+    chips: [['첫 카드', "참"], ['다음으로', "참이 넘어감"], ['참인 n', "모든 n"]],
+    scene: {base: true, k: 3, term: true, domino: true},
+    description: "4단계 그림의 카드 줄 앞에 첫 패가 기운 도미노가 서고, 그 위에 '차례로 넘어짐'이 있습니다. 도미노에서 첫 카드로 회색 선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "기저 조건과 귀납 단계를 보이면 모든 n 에서 참입니다",
+    body: "수학적 귀납법은 두 가지를 보입니다. 첫 n 에서 참이라는 기저 조건과, n 에서 참이면 n + 1 에서도 참이라는 귀납 단계입니다. 둘을 보이면 끝없이 많은 n 을 하나씩 셈하지 않고도 모두 참임을 압니다.",
+    takeaway: "메모의 세 낱말을 첫 카드의 탭, 카드 사이 선의 '귀납 단계', 구역 이름 '수학적 귀납법 · 모든 n'과 짝지어 보세요.",
+    chips: [['첫 카드', "참"], ['다음으로', "참이 넘어감"], ['참인 n', "모든 n"]],
+    scene: {base: true, k: 3, term: true, memo: '기저 조건 + 귀납 단계 = 모든 n 에서 참'},
+    description: "4단계 그림에 오른쪽 아래 메모 '기저 조건 + 귀납 단계 = 모든 n 에서 참'이 있습니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 카드는 같은 폭(가장 긴 문장에 맞춤)이라 같은 물건으로 읽힌다(가이드 5.2 같은 종류는 같은 모양). 문장은 카드 머리 띠(head),
+// 참·거짓은 카드의 큰 값(물음표 → '참')이다. 귀납 단계로 참이 닿는 카드는 값 점이 닿을 때 '참'이 나타난다(reveal).
+const {card, zone, domino} = Stage.objects;
+const types = {card, zone, domino};
+const SAYS = ['1 = 1 × 1', '1 + 3 = 2 × 2', '1 + 3 + … = n × n'];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {}, k = s.k ?? 1;
+  ents.z = {type: 'zone', x: CFG.zx, y: CFG.zy, w: CFG.zw, d: CFG.zd, name: s.term ? '수학적 귀납법 · 모든 n' : '모든 n 에서 참?', nameSide: CFG.nameSide, ...(s.term ? {tone: 'teal'} : {})};
+  for (let i = 0; i < 3; i++) {
+    const known = i === 0 ? !!s.base : i < k;
+    ents['c' + i] = {type: 'card', x: CFG.x, y: CFG.ys[i], w: CFG.cardW || undefined, head: SAYS[i], value: known ? '참' : '?',
+      // 첫 카드는 셈해서 바로 확인한 기저 조건이라 탭이 초록 확인 표시가 된다(가이드 5.3 상태는 색과 글자). 귀납 단계로 참이
+      // 닿는 카드는 탭을 바꾸지 않는다: 탭은 값 점이 닿기를 기다리지 못해, 참은 카드의 큰 값이 닿을 때 나타난다(reveal).
+      tab: i === 0 && s.base ? 'n = 1 · 기저 조건' : (i === 2 ? 'n ≥ 3' : `n = ${i + 1}`), ...(i === 0 && s.base ? {tabTone: 'green', icon: 'badge-check'} : {}),
+      ...(i > 0 && known ? {reveal: true} : {})};
+    if (i > 0) links['l' + i] = i < k ? {from: 'c' + (i - 1), to: 'c' + i, carry: {value: '참', tone: 'green'}, phase: i - 1, label: '귀납 단계'}
+      : {from: 'c' + (i - 1), to: 'c' + i, waiting: true};
+  }
+  if (s.domino) {
+    ents.dom = {type: 'domino', x: CFG.dom[0], y: CFG.dom[1], tag: '차례로 넘어짐'};
+    links.dl = {from: 'dom', to: 'c0', reference: true, ...(CFG.domVia ? {via: CFG.domVia} : {})};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true});
+</script>
+</body>
+</html>
