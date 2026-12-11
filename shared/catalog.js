@@ -729,6 +729,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "20",
+              "ref": "math/induction"
+            },
+            {
+              "id": "21",
               "ref": "math/state-machines"
             }
           ]
@@ -2494,6 +2498,7 @@ const courseCatalog = {
     "math/functions-math": "discrete-math",
     "math/injective-surjective": "discrete-math",
     "math/function-composition": "discrete-math",
+    "math/induction": "discrete-math",
     "math/state-machines": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
