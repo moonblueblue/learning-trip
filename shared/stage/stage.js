@@ -274,7 +274,7 @@ const Stage = (() => {
       left = mx + nx - width / 2;
     }
     // The number sits on the line halfway, just before its words when it has some.
-    if (order) orderMark(g, spec.label ? left - 14.5 : mx, my + ny, order);
+    if (order) orderMark(g, spec.label ? left - 15 : mx, my + ny, order);
     return g;
   }
   // An order number (1, 2, 3): the one mark for 'which comes first' in every figure, on a line or in a plot.
@@ -288,13 +288,15 @@ const Stage = (() => {
   // The order number of each moving line, when the order does not show by itself (guide 5.4). A step whose moving
   // lines form chains (every later hop starts where an earlier hop arrived: keyboard → computer → screen) reads in
   // order from its arrows, so it gets no numbers. Otherwise, with two or more phases, each line gets 1, 2, 3 by phase.
-  function phaseOrder(links) {
+  // from: the first number (a scene's orderFrom, 1 by default), so a flow that goes on from the step before counts on
+  // from it (3, 4 after 1, 2; computing-basics request 131, protocols).
+  function phaseOrder(links, from = 1) {
     const moving = Object.values(links).filter(spec => spec.carry);
     const phases = [...new Set(moving.map(spec => spec.phase ?? 0))].sort((a, b) => a - b);
     if (phases.length < 2) return new Map();
     const chained = moving.every(spec => (spec.phase ?? 0) === phases[0]
       || moving.some(before => (before.phase ?? 0) < (spec.phase ?? 0) && before.to === spec.from));
-    return chained ? new Map() : new Map(phases.map((phase, i) => [phase, i + 1]));
+    return chained ? new Map() : new Map(phases.map((phase, i) => [phase, i + from]));
   }
   const inside = ([px, py], outline) => {
     let hit = false;
@@ -312,8 +314,10 @@ const Stage = (() => {
     const a = P(...from), b = P(...to);
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    // Past the last point of the way that is inside the outlines, not the first one outside: a picture's body comes in
+    // pieces (a cable's plug and its cord), and a line that stopped in the gap between two would run on over the next.
     let t = 0;
-    while (t < length && outlines.some(outline => inside([a[0] + dir[0] * t, a[1] + dir[1] * t], outline))) t += 1;
+    for (let s = 0; s < length; s += 1) if (outlines.some(outline => inside([a[0] + dir[0] * s, a[1] + dir[1] * s], outline))) t = s + 1;
     t += GAP;
     return toFloor([a[0] + dir[0] * t, a[1] + dir[1] * t]);
   }
@@ -324,7 +328,7 @@ const Stage = (() => {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const at = t => [a[0] + (b[0] - a[0]) * t / length, a[1] + (b[1] - a[1]) * t / length];
     let t = 0;
-    while (t < length && outlines.some(outline => inside(at(t), outline))) t += 1;
+    for (let s = 0; s < length; s += 1) if (outlines.some(outline => inside(at(s), outline))) t = s + 1;
     t += GAP;
     return from.map((value, i) => value + (to[i] - value) * t / length);
   }
@@ -350,34 +354,41 @@ const Stage = (() => {
   // first object, up or down beside it, and back into the second. Use it as a line's via:
   //   {from: 'app', to: 'os', via: Stage.vertical('left'), carry: {...}}
   //
-  // side 'left' (the default) or 'right': level on the screen. The line leaves the first object's left (right) corner
-  // edge, the outermost edge of its outline, which is always in view, at a height in its thickness (leave, 0 its
-  // bottom to 1 its top, .5 by default), runs level to the left (right) along the floor's diagonal, which is level on
-  // the screen, goes straight up or down, and comes back level to the second object's same corner (at enter). Its last
-  // stretch is level, so its arrowhead points level at the layer it reaches. out: how far out the upright stretch
-  // stands, in floor units along the diagonal (28 screen units each; 2 by default). Two lines at one corner (one in,
-  // one out) keep apart by entering high and leaving low: {enter: .82} on the first, {leave: .18} on the second.
+  // side 'left' (the default) or 'right': the line leaves the first object's left (right) corner edge, the outermost
+  // edge of its outline, which is always in view, at a height in its thickness (leave, 0 its bottom to 1 its top, .5
+  // by default), runs out along one floor axis (axis: '-y' or '-x' from the left corner, '-y' by default; '+x' or '+y'
+  // from the right one, '+x' by default), goes straight up or down, and comes back along the same axis to the second
+  // object's same corner (at enter). Every stretch is on a floor axis or upright (guide 5.4, review G); it used to run
+  // level on the screen along the floor's diagonal, which the blind gate read as off the floor's grid (os-layers,
+  // computing-basics request 117, 2026-12-11). out: how far out the upright stretch stands, in floor units along the
+  // axis (2.4 by default). Two lines at one corner (one in, one out) keep apart by entering high and leaving low:
+  // {enter: .82} on the first, {leave: .18} on the second, or by leaving the corner along its two axes.
   // side '+x', '-y' (the faces turned to the reader), '-x', '+y' (turned away: their lines pass behind): along the
   // floor axes, out of that side face, up or down, and back into the second object's same face; out: how far from the
   // objects' floor point the upright stretch stands, in floor units (8 by default). On the screen it leaves going
   // down-right or down-left and its last stretch climbs back up to the layer: in a stack that read as a flow going
   // up, with its start hidden under the plate (blind gate, 2026-12-02), so stacks use 'left' and 'right'. When the
   // two objects do not share a floor point, the line goes out beside the first, up or down there, and then level to
-  // beside the second: keep that last stretch on one floor axis (on the diagonal for 'left' and 'right').
-  function vertical(side = 'left', out, {leave = .5, enter = .5} = {}) {
+  // beside the second: keep that last stretch on one floor axis.
+  function vertical(side = 'left', out, {leave = .5, enter = .5, axis} = {}) {
     const k = {left: -1, right: 1}[side];
-    if (k) return (a, b) => {
-      const reach = out ?? 2;
+    if (k) {
+      const axes = k < 0 ? {'-y': [0, -1], '-x': [-1, 0]} : {'+x': [1, 0], '+y': [0, 1]};
+      const unit = axes[axis ?? (k < 0 ? '-y' : '+x')];
+      if (!unit) throw new Error(`Stage.vertical: from the ${side} corner a line runs along ${Object.keys(axes).join(' or ')}, not "${axis}".`);
+      return (a, b) => {
+      const reach = out ?? 2.4;
       const corner = e => e.solid ? [e.x + k * e.solid.w / 2, e.y + k * e.solid.d / 2] : [e.x, e.y];
       const height = (e, share) => e.solid ? (e.z ?? 0) + e.solid.h * share : e.level;
       const [ax, ay] = corner(a), [bx, by] = corner(b), za = height(a, leave), zb = height(b, enter);
-      const oa = [ax + k * reach, ay + k * reach], ob = [bx + k * reach, by + k * reach];
+      const oa = [ax + unit[0] * reach, ay + unit[1] * reach], ob = [bx + unit[0] * reach, by + unit[1] * reach];
       const points = a.solid ? [[ax, ay, za]] : [];
       points.push([...oa, za], [...oa, zb]);
       if (Math.hypot(ob[0] - oa[0], ob[1] - oa[1]) > 1e-6) points.push([...ob, zb]);
       if (b.solid) points.push([bx, by, zb]);
       return points;
-    };
+      };
+    }
     const unit = {'+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1]}[side];
     if (!unit) throw new Error(`Stage.vertical: no side "${side}". Use 'left', 'right', '+x', '-x', '+y' or '-y'.`);
     out ??= 8;
@@ -421,7 +432,7 @@ const Stage = (() => {
   // Stage.create({steps, scene, types}) → {draw, replay}. `steps` are the lesson's steps, `scene(step)` returns
   // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
   // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
-  function create({steps, scene: sceneOf, types, terms, numbers = false, cornerGap = -1, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+  function create({steps, scene: sceneOf, types, terms, numbers = false, cornerGap = -1, memoGap = -1, steadyCamera = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
     // terms: the lesson's terms; by default the page's lesson.terms (the lesson frame's global).
     const given = terms ?? (typeof lesson !== 'undefined' ? lesson.terms : null) ?? [];
     termNames = new Set(given.map(term => String(term?.term ?? term).trim()));
@@ -525,8 +536,12 @@ const Stage = (() => {
         const first = points[0] ?? to ?? B, last = points.at(-1) ?? from ?? A;
         return [from ? beyond(from, first) : end(a, ba, A, first), ...points, to ? beyond(to, last) : end(b, bb, B, last)];
       }
-      const first = via[0] ?? [b.x, b.y], last = via.at(-1) ?? [a.x, a.y];
-      return [leave([a.x, a.y], first, outlines(a)), ...via, leave([b.x, b.y], last, outlines(b))];
+      // A type with port (a bus) gives the place on it the line meets, from the point the line comes from, so lines
+      // from several objects meet it each straight across instead of all at its middle.
+      const pa = type(a).port?.(a, via[0] ?? [b.x, b.y]) ?? [a.x, a.y];
+      const pb = type(b).port?.(b, via.at(-1) ?? pa) ?? [b.x, b.y];
+      const first = via[0] ?? pb, last = via.at(-1) ?? pa;
+      return [leave(pa, first, outlines(a)), ...via, leave(pb, last, outlines(b))];
     }
     function drawLine(link, ents) {
       link.el.replaceChildren();
@@ -582,7 +597,7 @@ const Stage = (() => {
         if (parts) { const b = holder.getBBox(); if (b.width || b.height) parts.push({x: b.x + ex, y: b.y + ey, width: b.width, height: b.height}); }
       }
       // Order numbers are on for lessons made to standard v2 (numbers: true); older lessons keep their figures.
-      const order = numbers ? phaseOrder(scene.links) : new Map();
+      const order = numbers ? phaseOrder(scene.links, scene.orderFrom ?? 1) : new Map();
       for (const spec of Object.values(scene.links)) {
         const points = linePoints(spec, scene.ents);
         const line = make('g', {}, probe);
@@ -601,6 +616,14 @@ const Stage = (() => {
       for (const step of steps) {
         const box = measure(sceneOf(step, {hide: [], changed: []}));
         value = Math.min(value, (viewWidth - pad * 2) / box.width, (viewHeight - pad * 2) / box.height);
+      }
+      // With memoGap, a step with a memo must have a place clear of it at the common scale; if not, the scale steps down
+      // (to 0.6 of it at most) until one is, and every step takes that scale.
+      if (MEMO_GAP >= 0) for (const step of steps) {
+        const scene = sceneOf(step, {hide: [], changed: []});
+        if (!scene.memo) continue;
+        const parts = [], box = measure(scene, parts), floor = value * .6;
+        while (value > floor && !keepClear(cameraFor(box, value, null), box, parts, scene, true)) value *= .97;
       }
       sceneScale = {height: viewHeight, value};
       return value;
@@ -626,25 +649,29 @@ const Stage = (() => {
           if (!el || el.hidden) continue;
           const r = el.getBoundingClientRect();
           if (!r.width || !r.height) continue;
-          boxes.push({l: (r.left - panel.left) * kx, t: (r.top - panel.top) * ky, r: (r.right - panel.left) * kx, b: (r.bottom - panel.top) * ky});
+          boxes.push({l: (r.left - panel.left) * kx, t: (r.top - panel.top) * ky, r: (r.right - panel.left) * kx, b: (r.bottom - panel.top) * ky, gap: CORNER_GAP});
         }
       }
       const memo = memoBox(scene.memo);
-      if (memo) boxes.push({l: memo.x, t: memo.y, r: memo.x + memo.width, b: memo.y + memo.height + 2});
+      if (memo) boxes.push({l: memo.x, t: memo.y, r: memo.x + memo.width, b: memo.y + memo.height + 2, gap: Math.max(CORNER_GAP, MEMO_GAP)});
       return boxes;
     }
-    const CORNER_GAP = cornerGap;
-    function keepClear(camera, box, parts, scene) {
+    // memoGap: how far the scene keeps from the memo card (20, the objects' own gap). A card 7 to 14 px from the memo
+    // read as touching it (units, computing-basics request 144). The camera looks for a place that far clear, and if no
+    // place at the common scale is, stepScale lowers the scale until one is. Off by default (-1).
+    const CORNER_GAP = cornerGap, MEMO_GAP = memoGap;
+    function keepClear(camera, box, parts, scene, strict = false) {
       const corners = cornerBoxes(scene);
       if (!corners.length || !parts.length) return camera;
       // gap: how far a part keeps from a corner. A part 1 px under the chip row read as touching it (8.4 internet, round
       // 2 F). A lesson that sets cornerGap (6) has the camera look first for a place that far clear, and only if there is
       // none for one that is just not under. Off by default, so published lessons keep their figures.
-      const covered = (dx, dy, gap = -1) => parts.some(p => corners.some(c => {
+      const covered = (dx, dy, loose = false) => parts.some(p => corners.some(c => {
+        const gap = loose ? -1 : c.gap;
         const l = p.x * camera.scale + camera.x + dx, t = p.y * camera.scale + camera.y + dy;
         return l < c.r + gap && l + p.width * camera.scale > c.l - gap && t < c.b + gap && t + p.height * camera.scale > c.t - gap;
       }));
-      if (!covered(0, 0, CORNER_GAP)) return camera;
+      if (!covered(0, 0)) return camera;
       const edge = pad * .5;
       const left = box.x * camera.scale + camera.x - edge, top = box.y * camera.scale + camera.y - edge;
       const right = viewWidth - edge - ((box.x + box.width) * camera.scale + camera.x);
@@ -654,8 +681,10 @@ const Stage = (() => {
         for (let dy = -Math.max(0, top); dy <= Math.max(0, bottom); dy += 3) moves.push([dx, dy]);
       }
       moves.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-      const clear = moves.find(([dx, dy]) => !covered(dx, dy, CORNER_GAP)) ?? moves.find(([dx, dy]) => !covered(dx, dy));
-      return clear ? {...camera, x: camera.x + clear[0], y: camera.y + clear[1]} : camera;
+      // strict: only a place clear by the gaps will do (null if there is none), for stepScale's memo check.
+      const clear = moves.find(([dx, dy]) => !covered(dx, dy)) ?? (strict ? null : moves.find(([dx, dy]) => !covered(dx, dy, true)));
+      if (!clear) return strict ? null : camera;
+      return {...camera, x: camera.x + clear[0], y: camera.y + clear[1]};
     }
     function setCameraTo(camera) {
       stage.camera = camera;
@@ -764,15 +793,38 @@ const Stage = (() => {
     // ---- Going to a scene ----
     // Compare objects by name, schedule the tweens, start the frame loop. `instant` puts the scene in place at once
     // (the first step, a resize, reduced motion, and the start of a replay).
-    function goTo(scene, {instant = false} = {}) {
+    // steadyCamera: true holds the camera still over a run of steps that show the same objects (zones left out): it
+    // frames them all at once, so a step that only adds a zone round them or a name does not slide the scene
+    // (computing-basics requests 93 and 130, client-server and networks). Off by default.
+    let steady = null;
+    function steadyFrame(index) {
+      if (!steadyCamera || index == null) return null;
+      if (steady?.height !== viewHeight) steady = {height: viewHeight, boxes: new Map()};
+      if (steady.boxes.has(index)) return steady.boxes.get(index);
+      const scenes = steps.map(step => sceneOf(step, {hide: [], changed: []}));
+      const cast = s => Object.entries(s.ents).filter(([, e]) => e.type !== 'zone').map(([key]) => key).sort().join();
+      let first = index, last = index;
+      while (first > 0 && cast(scenes[first - 1]) === cast(scenes[index])) first--;
+      while (last < scenes.length - 1 && cast(scenes[last + 1]) === cast(scenes[index])) last++;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = first; i <= last; i++) {
+        const b = measure(scenes[i]);
+        x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+      }
+      const frame = {x: x0, y: y0, width: x1 - x0, height: y1 - y0};
+      for (let i = first; i <= last; i++) steady.boxes.set(i, frame);
+      return frame;
+    }
+    function goTo(scene, {instant = false, index = null} = {}) {
       finish(true);
       stopFlow();
       const L = layers();
       L.spots.replaceChildren();  // highlights belong to the step that just settled
       const scale = stepScale();
-      stage.order = numbers ? phaseOrder(scene.links) : new Map();
+      stage.order = numbers ? phaseOrder(scene.links, scene.orderFrom ?? 1) : new Map();
       const parts = [], box = measure(scene, parts);
-      const camera = keepClear(cameraFor(box, scale, instant ? null : stage.camera), box, parts, scene);
+      const frame = steadyFrame(index);
+      const camera = keepClear(cameraFor(frame ?? box, scale, frame || instant ? null : stage.camera), box, parts, scene);
       const now = performance.now();
       const target = scene.ents;
       const differs = (a, b) => signature(a) !== signature(b) || Math.abs(a.x - b.x) > 1e-6 || Math.abs(a.y - b.y) > 1e-6 || Math.abs((a.z ?? 0) - (b.z ?? 0)) > 1e-6;
@@ -951,7 +1003,7 @@ const Stage = (() => {
       // Results wait for the last value (when the flow plays). The first step, a resize and reduced motion put
       // the scene in place at once; any other change animates.
       showResults(!wantsMotion());
-      goTo(sceneOf(steps[index], {hide, changed}), {instant: !previous || resized || still || stage.ents.size === 0});
+      goTo(sceneOf(steps[index], {hide, changed}), {instant: !previous || resized || still || stage.ents.size === 0, index});
       stage.index = index;
     }
     // Replay this step: back to the previous step's scene at once, then the transition into this one again.
@@ -959,7 +1011,7 @@ const Stage = (() => {
       if (!last) return;
       const [index, options] = last;
       stopFlow();
-      if (index > 0) goTo(sceneOf(steps[index - 1], {hide: [], changed: []}), {instant: true});
+      if (index > 0) goTo(sceneOf(steps[index - 1], {hide: [], changed: []}), {instant: true, index: index - 1});
       else {
         finish(true);
         for (const entity of stage.ents.values()) entity.el.remove();
@@ -968,7 +1020,7 @@ const Stage = (() => {
         stage.links.clear();
       }
       showResults(!wantsMotion());
-      goTo(sceneOf(steps[index], options));
+      goTo(sceneOf(steps[index], options), {index});
     }
     // Words change with the language (and the translator is ready only once the page has loaded): draw every
     // object again in place, with the words the reader sees.

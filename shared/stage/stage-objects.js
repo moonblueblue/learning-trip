@@ -93,9 +93,12 @@ Stage.objects = (() => {
   }
   // The board's width and height: a table as wide as its columns (or w, when wider: the room left goes to the columns
   // evenly); lines w wide (124 by default).
+  // topPad: true puts this much room over the first line of words, in place of an empty first line that spread too far
+  // (a first line 6 px from the top edge read as touching it, computing-basics request 128, data-cleaning).
+  const SHEET_TOP_PAD = 10;
   function sheetSize(e) {
     const top = e.title ? SHEET.title : 0;
-    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.picture ? SHEET.picture : 0) + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad};
+    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.picture ? SHEET.picture : 0) + (e.topPad ? SHEET_TOP_PAD : 0) + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad};
     const columns = tableColumns(e), fields = Math.max(...columns.map(c => c.cells.length));
     const need = columns.reduce((sum, c) => sum + c.width, 0) + SHEET.edge * 2;
     return {w: Math.max(e.w ?? 0, need), h: top + fields * SHEET.field + SHEET.pad, columns, fields, spare: Math.max(0, (e.w ?? 0) - need) / columns.length};
@@ -416,6 +419,17 @@ Stage.objects = (() => {
     'zap': 'M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z',
     'cache': 'M2 7h20v10H2ZM8 7v10m8-10v10M10 4h4', // Drawn for the pairing table.
     'logic-gate': 'M5 4h5a8 8 0 0 1 0 16H5ZM2 8h3m-3 8h3m13-4h4', // Drawn for the pairing table.
+    // The other gates in the same drawing (the textbook symbols): OR's curved back and pointed front, XOR with a second
+    // back curve, NOT a triangle, and a small circle at the output for NAND, NOR and NOT (computer-architecture request).
+    'logic-gate-and': 'M5 4h5a8 8 0 0 1 0 16H5ZM2 8h3m-3 8h3m13-4h4',
+    'logic-gate-or': 'M5 4c5 0 10 2 13 8c-3 6-8 8-13 8c2-2.5 3-5 3-8s-1-5.5-3-8Z|M2 8h5m-5 8h5|M18 12h4',
+    'logic-gate-xor': 'M7 4c5 0 9 2 12 8c-3 6-7 8-12 8c2-2.5 3-5 3-8s-1-5.5-3-8Z|M4 4c2 2.5 3 5 3 8s-1 5.5-3 8|M1 8h5m-5 8h5|M19 12h4',
+    'logic-gate-not': 'M4 5l11 7-11 7Z|M15 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0|M1 12h3|M19 12h4',
+    'logic-gate-nand': 'M4 4h4a8 8 0 0 1 0 16H4Z|M16 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0|M1 8h3m-3 8h3|M20 12h3',
+    // Lucide 1.86.0 'dices' (lucide-static, ISC), its rect written as a path: the chance node of an expectimax tree
+    // (ai-search-reasoning request).
+    'dices': 'M4 10H12A2 2 0 0 1 14 12V20A2 2 0 0 1 12 22H4A2 2 0 0 1 2 20V12A2 2 0 0 1 4 10Z|m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6|M6 18h.01|M10 14h.01|M15 6h.01|M18 9h.01',
+    'logic-gate-nor': 'M3 4c5 0 9 2 12 8c-3 6-7 8-12 8c2-2.5 3-5 3-8s-1-5.5-3-8Z|M15 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0|M1 8h4.5m-4.5 8h4.5|M19 12h4',
     'box-select': 'M5 3a2 2 0 0 0-2 2|M19 3a2 2 0 0 1 2 2|M21 19a2 2 0 0 1-2 2|M5 21a2 2 0 0 1-2-2|M9 3h1|M9 21h1|M14 3h1|M14 21h1|M3 9v1|M21 9v1|M3 14v1|M21 14v1',
     'calendar-clock': 'M16 2v3|M17 15.5v1.7l1 .625|M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935|M3 9h9.873|M8 2v3|M12 17A5 5 0 1 0 22 17A5 5 0 1 0 12 17Z',
     'contact': 'M16 2v2|M7 21v-2a2 2 0 012-2h6a2 2 0 012 2v2|M8 2v2|M9 10A3 3 0 1 0 15 10A3 3 0 1 0 9 10Z|M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3Z',
@@ -796,6 +810,9 @@ Stage.objects = (() => {
   Stage.palette.layer = [['#f3f5f8', '#e5e9ef'], ['#d3dae3', '#bfc8d3']];
   Stage.palette.node = [['#f6f7f9', '#e8ebf0'], ['#d6dce4', '#c2cad5']];
   const LAYER = size.layer, NODE = size.node;
+  // A bus band: .9 floor units wide, a little off the floor, in a light grey so the lines on it stand out.
+  const BUS = {w: .9, h: 3, fill: '#d9e0dc'};
+  const WIDE_NODE = new Set(['ellipse', 'double-ellipse', 'dashed-ellipse']);
   const inPolygon = ([px, py], polygon) => {
     let hit = false;
     for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -959,14 +976,18 @@ Stage.objects = (() => {
     let top = gy + PAD;
     const head = spec.title || named.length;
     if (head) top += ROW;
-    if (yName) top += ROW - 2;
+    // A title on a pill (titleTone) is taller than a title in words: the y axis's name row goes 4 lower, or it stood 2 px
+    // under the pill (computing-basics request 123, sound).
+    if (yName) top += ROW - 2 + (spec.title && spec.titleTone ? 4 : 0);
     const yWidth = Math.max(0, ...yWords.filter(t => t != null).map(t => Stage.textWidth(t, 13.5, 700)));
     const left = gx + PAD + (yWidth ? yWidth + 9 : 0) + 2;
-    const right = gx + gw - PAD - (xName ? Stage.textWidth(xName, 13.5, 700) + 10 : 0);
+    let right = gx + gw - PAD - (xName ? Stage.textWidth(xName, 13.5, 700) + 10 : 0);
     const bars = series.filter(s => s.kind === 'bar');
     const step = x.step ?? 1;
     // Bars stand in slots, so the axis runs half a slot past the first and last.
-    const [x0, x1] = bars.length ? [x.min - step / 2, x.max + step / 2] : [x.min, x.max];
+    // x.slots: true keeps the bars' slots in a step with no bar yet (the axis the same in every step, computing-basics
+    // request 129, data-bias).
+    const [x0, x1] = bars.length || x.slots ? [x.min - step / 2, x.max + step / 2] : [x.min, x.max];
     const X = v => left + 6 + (v - x0) / ((x1 - x0) || 1) * (right - left - 12);
     const labelled = xWords.some(t => t != null);
     // gapRow: true keeps the row even with no gap yet, so the plot keeps its size when a gap appears in a later step.
@@ -974,12 +995,21 @@ Stage.objects = (() => {
     let bottom = gy + gh - PAD;
     if (gapRow) bottom -= 34;
     if (labelled) bottom -= 21;
-    const plotTop = top + 8;
+    let plotTop = top + 8;
+    // equal: one unit is as long along x as along y, so a 30° turn or a right angle drawn in the plot looks it: the
+    // longer side gives up its room (the axis ends sooner).
+    if (spec.equal) {
+      const ux = (right - left - 12) / ((x1 - x0) || 1), uy = (bottom - plotTop) / ((y.max - y.min) || 1), unit = Math.min(ux, uy);
+      right = left + 12 + unit * (x1 - x0);
+      plotTop = bottom - unit * (y.max - y.min);
+    }
     const Y = v => bottom - (v - y.min) / ((y.max - y.min) || 1) * (bottom - plotTop);
     const g = make('g', {class: 'cg-solid cg-plot'}, face);
     // Axes, the zero line, ticks and their words.
     make('path', {d: `M${left} ${plotTop}V${bottom}H${right}`, fill: 'none', stroke: ON_GLASS.ink, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
     if (y.min < 0 && y.max > 0 && y.zero !== false) make('path', {d: `M${left} ${Y(0).toFixed(1)}H${right}`, fill: 'none', stroke: ON_GLASS.zero, 'stroke-width': 1.2, 'stroke-dasharray': '4 4'}, g);
+    // x.zero: true draws the dashed x = 0 line when 0 is inside x (the y axis of a plane whose axes cross at 0).
+    if (x.zero === true && x0 < 0 && x1 > 0) make('path', {d: `M${X(0).toFixed(1)} ${plotTop}V${bottom}`, fill: 'none', stroke: ON_GLASS.zero, 'stroke-width': 1.2, 'stroke-dasharray': '4 4'}, g);
     yTicks.forEach((v, i) => {
       make('path', {d: `M${left - 5} ${Y(v).toFixed(1)}H${left}`, fill: 'none', stroke: ON_GLASS.ink, 'stroke-width': 1.4}, g);
       if (yWords[i] != null) words(g, left - 8, Y(v) + 4.7, yWords[i], {anchor: 'end'});
@@ -1028,6 +1058,16 @@ Stage.objects = (() => {
         continue;
       }
       const points = seriesPoints(s, x);
+      // area: [a, …], one per point of a scatter or dots series: each point a circle whose area is its value (the
+      // largest areaMax across, 52 by default), a bubble chart (hci-graphics request R5).
+      if (s.area && (s.kind === 'scatter' || s.kind === 'dots')) {
+        if (!Array.isArray(s.area) || s.area.length !== points.length || s.area.some(a => !(a > 0)))
+          throw new Error('Stage.objects.screen: a series area gives one positive value for each point.');
+        const most = Math.max(...s.area), R = (s.areaMax ?? 52) / 2;
+        points.forEach(([px, py], i) => make('circle', {cx: X(px).toFixed(1), cy: Y(py).toFixed(1), r: (R * Math.sqrt(s.area[i] / most)).toFixed(1),
+          fill: MARK[s.tone][0], 'fill-opacity': .85, stroke: INK, 'stroke-width': 1.4, 'data-answer': 'area-mark'}, holder));
+        continue;
+      }
       if (s.kind === 'scatter') {
         for (const [px, py] of points) mark(holder, X(px), Y(py), s.mark, s.tone, null, s.small);
         continue;
@@ -1045,7 +1085,33 @@ Stage.objects = (() => {
         continue;
       }
       const screen = points.map(([v, h]) => [X(v), Y(h)]);
-      if (s.kind !== 'dots' && screen.length > 1) make('path', {d: curve(screen, s.kind === 'smooth'), fill: 'none', stroke, 'stroke-width': 2.4, 'stroke-dasharray': s.dash, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, holder);
+      // fill: {from, to, reveal} paints the area between the line and the x axis (or y.min) from x = from to x = to,
+      // the probability a density gives a range.
+      for (const area of s.fill ? [].concat(s.fill) : []) {
+        const {from, to} = area;
+        if (s.kind === 'dots' || !Number.isFinite(from) || !Number.isFinite(to) || from >= to || from < x.min || to > x.max)
+          throw new Error('Stage.objects.screen: a series fill needs {from, to} within the x axis, from below to, on a line.');
+        let edge;
+        if (s.fn) edge = Array.from({length: 49}, (_, i) => { const v = from + (to - from) * i / 48; return [v, s.fn(v)]; });
+        else {
+          const at = v => { const k = points.findIndex(([u]) => u >= v); if (k <= 0) return points[Math.max(k, 0)][1];
+            const [[a, ha], [b, hb]] = [points[k - 1], points[k]]; return ha + (hb - ha) * (v - a) / ((b - a) || 1); };
+          edge = [[from, at(from)], ...points.filter(([u]) => u > from && u < to), [to, at(to)]];
+        }
+        const d = `M${X(from).toFixed(1)} ${Y(base).toFixed(1)}` + edge.map(([v, h]) => `L${X(v).toFixed(1)} ${Y(h).toFixed(1)}`).join('') + `L${X(to).toFixed(1)} ${Y(base).toFixed(1)}Z`;
+        make('path', {d, fill: stroke, 'fill-opacity': .4, stroke: 'none', 'data-answer': 'area'}, holderOf(area.reveal ? area : s));
+      }
+      // arrow: true ends the line in an arrowhead at its last point (a vector's direction); the line stops short of
+      // the tip so its round end stays inside the head.
+      let line = screen;
+      if (s.arrow && screen.length > 1) {
+        const [ax, ay] = screen[screen.length - 2], [bx, by] = screen[screen.length - 1], len = Math.hypot(bx - ax, by - ay) || 1;
+        const ux = (bx - ax) / len, uy = (by - ay) / len;
+        line = [...screen.slice(0, -1), [bx - ux * 9, by - uy * 9]];
+        make('polygon', {points: [[bx, by], [bx - ux * 14 - uy * 6.5, by - uy * 14 + ux * 6.5], [bx - ux * 14 + uy * 6.5, by - uy * 14 - ux * 6.5]].map(q => q.map(n => n.toFixed(1)).join(',')).join(' '),
+          fill: stroke, stroke, 'stroke-width': 1, 'stroke-linejoin': 'round', 'data-answer': 'arrow'}, holder);
+      }
+      if (s.kind !== 'dots' && line.length > 1) make('path', {d: curve(line, s.kind === 'smooth'), fill: 'none', stroke, 'stroke-width': 2.4, 'stroke-dasharray': s.dash, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, holder);
       const marks = s.marks === true || (s.kind === 'dots' && s.marks == null) ? points.map(([v]) => v) : s.marks ?? [];
       marks.forEach((v, i) => {
         const h = valueAt(s, points, v);
@@ -1103,6 +1169,9 @@ Stage.objects = (() => {
   }
   function screenButton(face, button, gx, gy, w, h) {
     const {label, icon: mark, pressed = false} = button;
+    // fill: the button's own colour (a colour as for a picture cell: 'red', 'green', '#767676'), for a lesson about
+    // colour itself (hci-graphics request R1); its words turn white on a dark fill.
+    const own = button.fill != null ? colourOf(button.fill, 'screen') : null;
     const buttonW = Math.max(72, Stage.textWidth(label, 20, 800) + (mark ? 80 : 40));
     const buttonH = 46;
     if (buttonW > w - 24 || buttonH > h - 24) throw new Error('Stage.objects.screen: the button does not fit its screen.');
@@ -1110,10 +1179,10 @@ Stage.objects = (() => {
     make('rect', {x: gx + 7, y: gy + 7, width: w - 14, height: h - 14, rx: 5, fill: '#f0f4f2'}, face);
     make('rect', {x: x - .4, y: y + 3, width: buttonW + .8, height: buttonH, rx: 7, fill: '#9cafa7'}, face);
     make('rect', {x, y: y + (pressed ? 2 : 0), width: buttonW, height: buttonH, rx: 7,
-      fill: pressed ? '#c8dfd3' : '#fbfdfa', stroke: INK, 'stroke-width': 1.7}, face);
+      fill: own ?? (pressed ? '#c8dfd3' : '#fbfdfa'), stroke: INK, 'stroke-width': 1.7}, face);
     if (mark) icon(face, x + 26, y + buttonH / 2 + (pressed ? 2 : 0), iconOf(mark, 'screen'), 1);
     make('text', {x: x + buttonW / 2 + (mark ? 13 : 0), y: y + 30 + (pressed ? 2 : 0), 'text-anchor': 'middle',
-      'font-size': 20, 'font-weight': 800, fill: INK}, face).textContent = plain(label, 'button.label');
+      'font-size': 20, 'font-weight': 800, fill: own && !light(own) ? '#ffffff' : INK}, face).textContent = plain(label, 'button.label');
   }
 
   // The sample photo and its result overlays share the same drawing rectangle (D17).
@@ -1145,12 +1214,21 @@ Stage.objects = (() => {
       make('polygon', {points: polygon, fill, 'fill-opacity': .48, stroke, 'stroke-width': 2,
         'stroke-linejoin': 'round', 'data-answer': 'photo-mask'}, overlays);
     }
-    for (const {x: u, y: v, w: span, h: tall, tone} of ui.boxes ?? []) {
+    for (const {x: u, y: v, w: span, h: tall, tone, label} of ui.boxes ?? []) {
       if (![u, v, span, tall, u + span, v + tall].every(inside) || !span || !tall)
         throw new Error('Stage.objects.screen: a photo box needs positive width and height inside the photo.');
-      const [, stroke] = colours(tone);
-      make('rect', {x: left + u * width, y: top + v * height, width: span * width, height: tall * height,
+      const [paper, stroke] = colours(tone);
+      const bx = left + u * width, by = top + v * height;
+      make('rect', {x: bx, y: by, width: span * width, height: tall * height,
         fill: 'none', stroke, 'stroke-width': 2.6, 'data-answer': 'photo-box'}, overlays);
+      // label: the words a detector writes on its box ('고양이 0.92', a track number), on a tab in the box's colour
+      // at its upper left, over the box's top edge (inside it when the box starts at the photo's top).
+      if (label != null && label !== '') {
+        const said = plain(label, 'photo box'), tabW = Stage.textWidth(said, 13.5, 800) + 10, tabH = 19;
+        const ty = by - tabH + 1.3 >= top ? by - tabH + 1.3 : by - 1.3;
+        make('rect', {x: bx - 1.3, y: ty, width: tabW, height: tabH, rx: 2, fill: stroke, 'data-answer': 'photo-label'}, overlays);
+        make('text', {x: bx - 1.3 + 5, y: ty + 14, 'font-size': 13.5, 'font-weight': 800, fill: paper}, overlays).textContent = said;
+      }
     }
   }
 
@@ -1201,7 +1279,9 @@ Stage.objects = (() => {
     };
     const line = (d, stroke = INK, sw = 1.7, fill = 'none') => make('path', {d, fill, stroke,
       'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, face);
-    paint(x, y, w, h, '#edf3ef', 'none');
+    // paper, ink: the glass's background and the words' colour for text and link (a colour as for a picture cell),
+    // for contrast lessons: light grey words on white (hci-graphics request R1).
+    paint(x, y, w, h, ui.paper != null ? colourOf(ui.paper, 'screen') : '#edf3ef', 'none');
     if (ui.kind === 'pointer') {
       paint(x + 18, y + 19, w - 36, h - 40, '#fafcf8', '#b5c7bf');
       paint(x + w / 2 - 20, y + h / 2 - 15, 40, 30, '#c3ddd2', '#729c89');
@@ -1212,23 +1292,51 @@ Stage.objects = (() => {
     if (ui.kind === 'link' || ui.kind === 'text') {
       const value = ui.label;
       const X = x + w / 2, Y = y + h / 2 + 5;
-      text(X, Y, value, 20, ui.kind === 'link' ? '#216884' : INK, 'middle');
+      const ink = ui.ink != null ? colourOf(ui.ink, 'screen') : ui.kind === 'link' ? '#216884' : INK;
+      text(X, Y, value, 20, ink, 'middle');
       if (ui.kind === 'link') {
         const half = Stage.textWidth(value, 20, 750) / 2;
-        line(`M${X - half} ${Y + 4}h${2 * half}`, '#216884', 1.5);
+        line(`M${X - half} ${Y + 4}h${2 * half}`, ink, 1.5);
       }
       return;
     }
     if (ui.kind === 'controls') {
-      const controls = ui.labels ?? [];
+      // A control is its words, or {label, fill, size}: fill its colour (as for a picture cell), size 'small' or
+      // 'large' (a corner X beside a big button, Fitts's law). groups: [3, 3] sets them in one row, a wide gap
+      // between the groups (proximity) (hci-graphics requests R1, R2).
+      const controls = (ui.labels ?? []).map(c => typeof c === 'object' && c ? c : {label: c});
+      const SIZE = {small: [.5, 26], normal: [1, 33], large: [1.5, 42]};
+      for (const c of controls) if (c.size != null && !SIZE[c.size]) throw new Error(`Stage.objects.screen: a control size is small, normal or large, not "${c.size}".`);
+      const draw = (c, i, left, row, cw, ch) => {
+        const own = c.fill != null ? colourOf(c.fill, 'screen') : null;
+        paint(left, row, cw, ch, own ?? (i === ui.selected ? '#bbd8cb' : '#fafcf9'), own ? INK : '#567f70');
+        text(left + cw / 2, row + ch / 2 + 5.5, c.label, 16, own && !light(own) ? '#ffffff' : INK, 'middle');
+      };
+      if (ui.groups) {
+        const groups = ui.groups;
+        if (!Array.isArray(groups) || groups.some(n => !Number.isInteger(n) || n < 1) || groups.reduce((a, b) => a + b, 0) !== controls.length || controls.length > 6)
+          throw new Error('Stage.objects.screen: controls groups count the controls in order, up to six in one row.');
+        const IN = 8, OUT = 30, weight = c => SIZE[c.size ?? 'normal'][0];
+        const unit = (w - 40 - IN * (controls.length - groups.length) - OUT * (groups.length - 1)) / controls.reduce((a, c) => a + weight(c), 0);
+        let left = x + 20, i = 0;
+        for (const n of groups) {
+          for (let k = 0; k < n; k++, i++) {
+            const c = controls[i], cw = unit * weight(c), ch = SIZE[c.size ?? 'normal'][1];
+            draw(c, i, left, y + (h - ch) / 2, cw, ch);
+            left += cw + (k < n - 1 ? IN : OUT);
+          }
+        }
+        return;
+      }
       const columns = Math.min(3, controls.length), rows = Math.ceil(controls.length / columns);
       if (!columns || rows > 2) throw new Error('Stage.objects.screen: controls need one to six labels.');
       const cw = (w - 40 - (columns - 1) * 9) / columns, ch = 33;
       const top = y + (h - rows * ch - (rows - 1) * 9) / 2;
-      controls.forEach((value, i) => {
+      controls.forEach((c, i) => {
         const left = x + 20 + (i % columns) * (cw + 9), row = top + Math.floor(i / columns) * (ch + 9);
-        paint(left, row, cw, ch, i === ui.selected ? '#bbd8cb' : '#fafcf9', '#567f70');
-        text(left + cw / 2, row + 22, value, 16, INK, 'middle');
+        // A small control keeps the middle of its place; a large one fills it, a little taller.
+        const [k, tall] = SIZE[c.size ?? 'normal'], wide = cw * Math.min(1, k);
+        draw(c, i, left + (cw - wide) / 2, row + (ch - tall) / 2, wide, tall);
       });
       return;
     }
@@ -1264,13 +1372,18 @@ Stage.objects = (() => {
       const X = q => x + q * w, Y = q => y + q * h;
       const panel = (points, color) => line('M' + points.map(([u,v]) => `${X(u)} ${Y(v)}`).join('L') + 'Z',
         '#748f83', 1.4, color).classList.add('cg-solid');
-      panel([[.06,.10],[.53,.34],[.93,.10],[.93,.34],[.53,.45],[.06,.34]], '#fafbf4');
-      panel([[.06,.34],[.53,.45],[.93,.34],[.93,.78],[.53,.86],[.06,.78]], '#bbcfc2');
-      panel([[.06,.78],[.53,.86],[.93,.78],[.93,.94],[.06,.94]], '#a7bbb6');
+      // colours: {ceiling, wall, floor, top, left, right} (each a colour as for a picture cell) replace the drawing's
+      // own greys, so a rendering lesson can show light falling on the faces (hci-graphics request R4).
+      const tint = (key, own) => ui.colours?.[key] != null ? colourOf(ui.colours[key], 'screen') : own;
+      for (const key of Object.keys(ui.colours ?? {})) if (!['ceiling','wall','floor','top','left','right'].includes(key))
+        throw new Error(`Stage.objects.screen: no render face "${key}". Use ceiling, wall, floor, top, left or right.`);
+      panel([[.06,.10],[.53,.34],[.93,.10],[.93,.34],[.53,.45],[.06,.34]], tint('ceiling', '#fafbf4'));
+      panel([[.06,.34],[.53,.45],[.93,.34],[.93,.78],[.53,.86],[.06,.78]], tint('wall', '#bbcfc2'));
+      panel([[.06,.78],[.53,.86],[.93,.78],[.93,.94],[.06,.94]], tint('floor', '#a7bbb6'));
       if (ui.object !== false) {
-        panel([[.38,.59],[.52,.54],[.66,.60],[.52,.67]], '#d1d9c7');
-        panel([[.38,.59],[.52,.67],[.52,.82],[.38,.73]], '#abc0b6');
-        panel([[.52,.67],[.66,.60],[.66,.73],[.52,.82]], '#97aea4');
+        panel([[.38,.59],[.52,.54],[.66,.60],[.52,.67]], tint('top', '#d1d9c7'));
+        panel([[.38,.59],[.52,.67],[.52,.82],[.38,.73]], tint('left', '#abc0b6'));
+        panel([[.52,.67],[.66,.60],[.66,.73],[.52,.82]], tint('right', '#97aea4'));
       }
       return;
     }
@@ -1282,16 +1395,40 @@ Stage.objects = (() => {
         line(`M${cx} ${cy}v-${r}a${r} ${r} 0 0 1 ${r} ${r}Z`, '#617b77', 1.5, '#a6bbc7');
         line(`M${cx} ${cy}h${r}a${r} ${r} 0 0 1 -${r*1.55} ${r*.835}Z`, '#657f74', 1.5, '#d7c9a8');
       } else if (ui.kind === 'vectors') {
-        for (let row=1;row<=3;row++) for (let col=1;col<=4;col++) {
+        // arrows: [[x, y, dx, dy], …] in fractions of the glass from its top left (y down): each arrow from (x, y)
+        // by (dx, dy), a vector field (hci-graphics request R6). Left out, the old sample field.
+        if (ui.arrows) {
+          const in01 = v => Number.isFinite(v) && v >= 0 && v <= 1;
+          for (const a of ui.arrows) {
+            const [ax, ay, dx, dy] = a ?? [];
+            if (![ax, ay, ax + dx, ay + dy].every(in01)) throw new Error('Stage.objects.screen: each arrow is [x, y, dx, dy] inside the glass (fractions 0 to 1).');
+            const x0 = x + ax * w, y0 = y + ay * h, x1 = x + (ax + dx) * w, y1 = y + (ay + dy) * h, len = Math.hypot(x1 - x0, y1 - y0) || 1;
+            const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+            line(`M${x0.toFixed(1)} ${y0.toFixed(1)}L${(x1 - ux * 7).toFixed(1)} ${(y1 - uy * 7).toFixed(1)}`, '#3f7a6a', 2.2);
+            make('polygon', {points: [[x1, y1], [x1 - ux * 12 - uy * 6, y1 - uy * 12 + ux * 6], [x1 - ux * 12 + uy * 6, y1 - uy * 12 - ux * 6]].map(q => q.map(n => n.toFixed(1)).join(',')).join(' '),
+              fill: '#3f7a6a', stroke: '#3f7a6a', 'stroke-width': 1, 'stroke-linejoin': 'round', 'data-answer': 'arrow'}, face);
+          }
+        } else for (let row=1;row<=3;row++) for (let col=1;col<=4;col++) {
           const left=x+w*col/5, top=y+h*row/4, rise=6+row*3;
           line(`M${left-12} ${top+5}l24 -${rise}m-9 0 9 0-6 7`,'#648e83',2.1);
         }
       } else {
-        const seq = [[.65,.35,.62,.29],[.26,.54,.23,.6],[.44,.58,.51,.73]];
-        const axis = i => x + w * (.14 + i * .24);
-        for (let i=0;i<4;i++) line(`M${axis(i)} ${y+15}V${y+h-15}`, '#96aa9d', 1.4);
-        seq.forEach((values, i) => line('M'+values.map((v,k)=>`${axis(k)} ${y+v*h}`).join('L'),
-          ['#558c78','#758fa0','#a59073'][i], 2.2));
+        // axes: the axes' names (two to six), written under them; lines: each line's value on every axis, 0 (bottom)
+        // to 1 (top). The first three lines are coloured; past three the rest are faint grey, the crowd behind them
+        // (hci-graphics request R6). Left out, the old sample.
+        const seq = ui.lines ?? [[.65,.35,.62,.29],[.26,.54,.23,.6],[.44,.58,.51,.73]];
+        const names = ui.axes ?? null, n = names ? names.length : 4;
+        if (names && (n < 2 || n > 6)) throw new Error('Stage.objects.screen: parallel needs two to six axes.');
+        if (seq.some(v => !Array.isArray(v) || v.length !== n || v.some(k => !(k >= 0 && k <= 1))))
+          throw new Error('Stage.objects.screen: each parallel line gives a value from 0 to 1 on every axis.');
+        const foot = names ? 22 : 0, axis = i => x + w * (.14 + i * .72 / (n - 1));
+        const at = v => ui.lines ? y + 15 + (1 - v) * (h - 30 - foot) : y + v * h;
+        for (let i=0;i<n;i++) line(`M${axis(i)} ${y+15}V${y+h-15-foot}`, '#96aa9d', 1.4);
+        // Given lines are drawn crowd first, so the coloured three lie on top; the old sample keeps its old order.
+        const order = ui.lines ? seq.map((v, i) => i).reverse() : seq.map((v, i) => i);
+        for (const i of order) line('M'+seq[i].map((v,k)=>`${axis(k).toFixed(1)} ${at(v).toFixed(1)}`).join('L'),
+          i < 3 ? ['#558c78','#758fa0','#a59073'][i] : '#b9c4bf', i < 3 ? 2.2 : 1.2);
+        if (names) names.forEach((name, i) => text(axis(i), y + h - 6, name, 13.5, INK, 'middle'));
       }
       return;
     }
@@ -1409,9 +1546,11 @@ Stage.objects = (() => {
   // The plates over a device box (the computer's too), at y: its role in the name plates' paper colour (D3: a role is
   // a name, docs/stage-objects.md 2.3), and over that its tag in a tone of guide 5.3 (a task amber, a state gray,
   // green or red). A tag alone stands where the role would.
+  // reveal: 'tag' (or a list with it) makes the tag wait for the flowing value, as a real thing's tag does (computing-basics
+  // requests 99, 106: the job or result showed before the value that brings it arrived).
   function rolePlates(g, e, x, y) {
     if (e.role) pill(g, x, y, e.role);
-    if (e.tag) pill(g, x, y - (e.role ? 28 : 0), e.tag, {tone: e.tagTone ?? 'amber'});
+    if (e.tag) pill(waits(e, 'tag') ? Stage.result(g) : g, x, y - (e.role ? 28 : 0), e.tag, {tone: e.tagTone ?? 'amber'});
   }
 
   // ---- Slot boards (the template of the shared switch row) --------------------------------------------------------
@@ -1425,7 +1564,7 @@ Stage.objects = (() => {
   // parameters-return, higher-order F: the white card met the board's border). The card is smaller than its seat
   // (SLOT.w by SLOT.d) by cell.inset and keeps the seat's front and near edges, so the board keeps its size (the
   // lessons' labels beside it stay clear) and its back and far edges stay about 6 px clear of the cards' tops.
-  const SLOT = {w: 2.6, wide: 3.3, d: 2.4, h: 4.5, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75, cell: {inset: .4}};
+  const SLOT = {w: 2.6, wide: 3.3, wider: 4.8, d: 2.4, h: 4.5, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75, cell: {inset: .4}};
   // The board of a slot row in floor units: its middle (x, y) from the row's floor point and its size (w, d).
   const slotBoard = e => {
     const n = e.cells.length, B = SLOT.board, cap = (e.icon || e.locked) ? B.cap : 0;
@@ -1439,7 +1578,9 @@ Stage.objects = (() => {
   // cells by itself, so the value keeps 11.5 px and 4 px of the card's top round it (guide 5.2, v2.28); wide: false keeps
   // the narrow cells.
   const slotLong = e => (e.cells ?? []).some(v => v != null && v !== '' && Stage.textWidth(String(v), 18, 850) > 1.15 * Stage.textWidth('88', 18, 850));
-  const slotW = e => (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
+  // wide: 2 gives wider cells still, for a word of four or five Korean letters or six Latin ones ('학교에서는',
+  // '[MASK]', 'kimchi') at 11.5 px or more (nlp-language-models request R1: 8.6 px in the wide cells).
+  const slotW = e => e.wide === 2 ? SLOT.wider : (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
   // The column of words printed in front of the cells (labels): as wide as SLOT.label, or wider when a word is wider than
   // that column (a slot's name such as 이름 or score), so the word keeps 4 px of the board's top on each side (guide 5.2,
   // 2026-12-08). Numbers such as 0 and 10 fit the column and keep it.
@@ -1450,12 +1591,30 @@ Stage.objects = (() => {
     return widest > SLOT.label * 14 ? (widest + 8) / 14 : SLOT.label;
   };
   // A grid whose cells carry written values (a pixel's number) has wider cells (wide), so three digits fit.
-  const GRID = {pitch: 2.1, tile: 1.85, wide: {pitch: 2.9, tile: 2.6}, board: {h: 7, pad: .45, cap: 2.4}};
-  const gridCells = e => e.cells.some(row => row.some(cell => cell && typeof cell === 'object' && cell.value != null)) ? GRID.wide : GRID;
+  // Cells with a value written on them are wide; a value wider than a wide cell holds with 4 px of its top round it
+  // (a five-letter number such as 0.866) makes every cell of the grid wider still.
+  const GRID = {pitch: 2.1, tile: 1.85, wide: {pitch: 2.9, tile: 2.6}, wider: {pitch: 3.9, tile: 3.6}, board: {h: 7, pad: .45, cap: 2.4}};
+  const gridValues = e => e.cells.flat().filter(cell => cell && typeof cell === 'object' && cell.value != null).map(cell => String(cell.value));
+  const gridCells = e => {
+    const values = gridValues(e);
+    if (!values.length) return GRID;
+    const widest = Math.max(...values.map(v => Stage.textWidth(v, v.length > 2 ? 13 : 13.5, 850)));
+    return widest > GRID.wide.tile * 14 - 8 ? GRID.wider : GRID.wide;
+  };
   size.slots = {row: SLOT, grid: GRID};
   // What a cell of a picture can be filled with (a pixel's colour is the value it holds, not a state).
   const PIXEL = {black: '#2b2f2e', white: '#fbfbf8', gray: '#9aa3a0', silver: '#d9dedb', red: '#e0604f', orange: '#f0a04b', yellow: '#f5d04e',
     green: '#6fbf73', blue: '#4f86c6', sky: '#a9d4f0', brown: '#a0703f', skin: '#f3c9a5', pink: '#f2a7b8', purple: '#9b7ad1'};
+  // A colour of a picture or a cell: a name in PIXEL, '#rrggbb', or a grey level {gray: 0 to 255} (hci-graphics
+  // request R4: a grey ramp, a gamma curve's steps, a rendered wall). light: whether dark words read on it.
+  const isColour = c => (typeof c === 'string' && (PIXEL[c] || /^#[0-9a-fA-F]{6}$/.test(c))) ||
+    (c != null && typeof c === 'object' && Number.isInteger(c.gray) && c.gray >= 0 && c.gray <= 255);
+  const colourOf = (c, who) => {
+    if (!isColour(c)) throw new Error(`Stage.objects.${who}: no colour ${JSON.stringify(c)}. Use one of ${Object.keys(PIXEL).join(', ')}, '#rrggbb' or {gray: 0 to 255}.`);
+    if (typeof c === 'object') { const h = c.gray.toString(16).padStart(2, '0'); return `#${h}${h}${h}`; }
+    return PIXEL[c] ?? c;
+  };
+  const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return .299 * r + .587 * g + .114 * b > 140; };
   // A flat square on a top face (topMatrix plane), u along x and v along -y, both in screen units.
   const tile = (holder, u, v, side, attrs) => make('rect', {x: (u - side / 2).toFixed(1), y: (v - side / 2).toFixed(1), width: side.toFixed(1), height: side.toFixed(1), rx: 3, ...attrs}, holder);
   // The cap at the board's front end with the icon on it, and the name plate past it.
@@ -1805,6 +1964,38 @@ Stage.objects = (() => {
     physicalPath(g, `M${tx} ${ty}l11 5 4 12m-12-15 5 9-1 9`, 'none', '#607b6e', 4.7);
   }
 
+  // angles: the arm in a pose, a planar arm drawn face on (robotics request R1): [θ1, θ2, …] in degrees, the first
+  // from level (counterclockwise, 0 points right), each next one from the link before it; links: the links' lengths
+  // as parts of the reach (equal when left out). Two answers of one pose ([30, 60] and [90, -60]) read apart.
+  function posedArm(g, x, y, angles, links) {
+    if (!Array.isArray(angles) || angles.length < 1 || angles.length > 4 || angles.some(a => !Number.isFinite(a)))
+      throw new Error('Stage.objects.robot-arm: angles gives one to four joint angles in degrees.');
+    const n = angles.length, parts = links ?? Array(n).fill(1);
+    if (!Array.isArray(parts) || parts.length !== n || parts.some(l => !(l > 0)))
+      throw new Error('Stage.objects.robot-arm: links gives one positive length for each angle.');
+    const total = parts.reduce((a, b) => a + b, 0), reach = n === 1 ? 74 : 104;
+    const points = [[x, y - 4]];
+    let heading = 0;
+    angles.forEach((a, i) => {
+      heading += a * Math.PI / 180;
+      const [px, py] = points[i], l = reach * parts[i] / total;
+      points.push([px + l * Math.cos(heading), py - l * Math.sin(heading)]);
+    });
+    for (let i = 0; i < n; i++) {
+      const path = `M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)}L${points[i + 1][0].toFixed(1)} ${points[i + 1][1].toFixed(1)}`;
+      physicalPath(g, path, 'none', '#536d63', 17);
+      physicalPath(g, path, 'none', '#b5c7b8', 11);
+    }
+    for (let i = 0; i < n; i++) {
+      const [px, py] = points[i], pivot = make('g', {class: 'cg-revolute-joint'}, g);
+      physicalEllipse(pivot, px, py, 9, 9, '#829e90');
+      physicalEllipse(pivot, px, py, 4, 4, '#dde6d8');
+    }
+    // The two-finger tool, turned with the last link.
+    const [tx, ty] = points[n], deg = -heading * 180 / Math.PI;
+    physicalPath(make('g', {transform: `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${deg.toFixed(1)})`}, g), 'M0 0l12-6m-12 6 12 6M12-6h7M12 6h7', 'none', '#607b6e', 4.7);
+  }
+
   function robotWheel(g, x, y, z, radius, rollers = false) {
     const [cx, cy] = P(x, y, z);
     physicalEllipse(g, cx + 5, cy - 2, radius, radius + 1, '#788c83');
@@ -1924,14 +2115,15 @@ Stage.objects = (() => {
     'lamp.off': {w: 85.5, h: 128.0, ax: 42.8, ay: 111.0, body: [[0,48,4,38,8,28,12,18,16,10,20,8,24,5,28,4,32,3,36,2,40,2,44,2,48,2,52,4,56,4,60,6,64,9,68,14,72,24,76,34,80,44,84,44,84,62,80,62,76,65,72,68,68,100,64,110,60,118,56,120,52,122,48,122,44,123,40,123,36,123,32,122,28,122,24,120,20,116,16,107,12,70,8,67,4,64,0,59]]},
     'lamp.on': {w: 85.5, h: 128.0, ax: 42.8, ay: 111.0, body: [[0,48,4,38,8,28,12,18,16,10,20,8,24,5,28,4,32,3,36,2,40,2,44,2,48,2,52,4,56,4,60,6,64,9,68,14,72,24,76,34,80,44,84,44,84,62,80,62,76,65,72,68,68,100,64,110,60,118,56,120,52,122,48,122,44,123,40,123,36,123,32,122,28,122,24,120,20,116,16,107,12,70,8,67,4,64,0,59]]},
     'laptop': {w: 207.0, h: 194.0, ax: 104.8, ay: 142.6, body: [[0,56,4,54,8,52,12,50,16,48,20,46,24,44,28,42,32,40,36,38,40,36,44,34,48,32,52,30,56,28,60,26,64,24,68,22,72,20,76,18,80,16,84,14,88,12,92,10,96,8,100,6,104,4,108,2,112,2,116,4,120,22,124,46,128,72,132,94,136,96,140,98,144,100,148,102,152,104,156,106,160,108,164,110,168,112,172,114,176,116,180,118,184,120,188,122,192,124,196,124,196,136,192,136,188,138,184,140,180,142,176,144,172,146,168,148,164,150,160,152,156,154,152,156,148,158,144,160,140,162,136,164,132,166,128,168,124,170,120,172,116,174,112,176,108,178,104,180,100,182,96,184,92,186,88,188,84,188,80,188,76,186,72,184,68,182,64,180,60,178,56,176,52,174,48,172,44,170,40,168,36,166,32,164,28,162,24,160,20,158,16,156,12,153,8,120,4,94,0,70]]},
+    'legged-robot': {w: 159.5, h: 157.5, ax: 79.9, ay: 120.5, body: [[0,64,4,60,8,41,12,36,16,20,20,16,24,14,28,12,32,10,36,8,40,6,44,4,48,3,52,2,56,2,60,4,64,6,68,8,72,10,76,12,80,14,84,16,88,18,92,20,96,22,100,24,104,26,108,28,112,30,116,32,120,34,124,36,128,38,132,40,136,42,140,44,144,48,148,50,152,52,156,60,160,60,160,70,156,70,152,76,148,126,144,129,140,130,136,130,132,129,128,126,124,108,120,98,116,90,112,86,108,88,104,146,100,151,96,152,92,152,88,152,84,150,80,134,76,124,72,114,68,110,64,95,60,90,56,71,52,66,48,64,44,62,40,60,36,116,32,118,28,120,24,120,20,118,16,115,12,97,8,87,4,79,0,74]]},
     'lens': {w: 131.0, h: 130.0, ax: 66.3, ay: 116.6, body: [[0,3,4,2,8,4,12,6,16,7,20,9,24,11,28,12,32,14,36,16,40,18,44,20,48,22,52,24,56,22,60,20,64,18,68,17,72,16,76,16,80,16,84,17,88,19,92,22,96,28,100,62,104,66,108,70,112,74,116,78,120,82,124,83,128,87,131,87,131,89,128,89,124,93,120,94,116,92,112,90,108,90,104,90,100,90,96,90,92,90,88,90,84,122,80,124,76,126,72,127,68,128,64,128,60,127,56,126,52,126,48,124,44,120,40,100,36,96,32,90,28,71,24,68,20,66,16,64,12,62,8,60,4,58,0,55]]},
     'lever': {w: 85.5, h: 144.0, ax: 40.5, ay: 121.6, body: [[0,34,4,32,8,30,12,28,16,26,20,24,24,22,28,20,32,18,36,16,40,14,44,12,48,10,52,8,56,6,60,4,64,2,68,2,72,4,76,6,80,6,80,110,76,110,72,112,68,114,64,116,60,118,56,120,52,122,48,124,44,126,40,128,36,130,32,132,28,134,24,136,20,138,16,140,12,140,8,140,4,138,0,134]]},
     'license-plate': {w: 153.5, h: 118.0, ax: 74.7, ay: 83.8, body: [[0,4,4,2,8,2,12,4,16,6,20,8,24,10,28,12,32,14,36,16,40,18,44,20,48,22,52,24,56,26,60,28,64,30,68,32,72,34,76,36,80,38,84,40,88,42,92,44,96,46,100,48,104,50,108,52,112,54,116,56,120,58,124,60,128,62,132,64,136,66,140,68,144,70,148,70,148,112,144,112,140,114,136,114,132,114,128,113,124,111,120,109,116,107,112,105,108,103,104,101,100,99,96,97,92,95,88,93,84,91,80,89,76,87,72,85,68,83,64,81,60,79,56,77,52,75,48,73,44,71,40,69,36,67,32,65,28,63,24,61,20,59,16,57,12,52,8,50,4,48,0,46]]},
     'lidar': {w: 181.0, h: 109.0, ax: 78.2, ay: 66.2, body: [[0,54,4,48,8,46,12,44,16,42,20,40,24,38,28,36,32,34,36,32,40,30,44,28,48,26,52,12,56,7,60,5,64,4,68,2,72,2,76,2,80,2,84,2,88,4,92,5,96,7,100,12,104,30,108,31,112,30,116,30,120,30,124,31,128,31,132,31,136,32,140,31,144,31,148,31,152,32,156,32,160,32,164,32,168,32,172,32,176,32,180,32,180,35,176,35,172,35,168,52,164,52,160,52,156,50,152,66,148,72,144,74,140,76,136,78,132,80,128,82,124,84,120,86,116,88,112,90,108,92,104,94,100,96,96,98,92,100,88,102,84,102,80,102,76,100,72,98,68,96,64,94,60,92,56,90,52,88,48,86,44,84,40,82,36,80,32,78,28,76,24,74,20,72,16,70,12,68,8,66,4,64,0,58]]},
     'light-source.off': {w: 65.5, h: 99.5, ax: 32.8, ay: 94.3, body: [[0,23,4,14,8,10,12,6,16,4,20,4,24,2,28,2,32,2,36,2,40,3,44,4,48,6,52,8,56,12,60,18,64,18,64,45,60,45,56,52,52,56,48,60,44,88,40,92,36,94,32,95,28,95,24,94,20,90,16,86,12,58,8,54,4,50,0,42]]},
     'light-source.on': {w: 119.5, h: 117.5, ax: 59.9, ay: 112.1, body: [[0,50,4,49,8,49,12,49,16,16,20,16,24,17,28,20,32,24,36,26,40,24,44,22,48,21,52,20,56,2,60,2,64,20,68,21,72,22,76,24,80,26,84,24,88,20,92,17,96,16,100,17,104,49,108,49,112,49,116,50,120,50,120,55,116,55,112,56,108,56,104,56,100,88,96,90,92,88,88,85,84,82,80,72,76,76,72,104,68,108,64,112,60,112,56,112,52,112,48,110,44,105,40,77,36,73,32,81,28,84,24,88,20,90,16,89,12,56,8,56,4,56,0,56]]},
-    'light-switch.off': {w: 72.5, h: 112.0, ax: 32.0, ay: 94.4, body: [[0,28,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,28,72,28,72,40,68,40,64,42,60,84,56,86,52,88,48,90,44,92,40,94,36,96,32,98,28,100,24,102,20,104,16,106,12,108,8,110,4,110,0,108]]},
-    'light-switch.on': {w: 72.5, h: 112.0, ax: 32.0, ay: 94.4, body: [[0,28,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,28,72,28,72,40,68,40,64,51,60,84,56,86,52,88,48,90,44,92,40,94,36,96,32,98,28,100,24,102,20,104,16,106,12,108,8,110,4,110,0,108]]},
+    'light-switch.off': {w: 98.5, h: 125.0, ax: 31.8, ay: 107.2, body: [[0,40,4,38,8,36,12,34,16,32,20,30,24,28,28,26,32,24,36,22,40,20,44,18,48,16,52,15,56,15,60,17,64,30,68,24,72,4,76,2,80,2,84,3,88,5,92,26,96,26,96,40,92,40,88,42,84,43,80,43,76,43,72,42,68,41,64,38,60,97,56,99,52,101,48,103,44,105,40,107,36,109,32,111,28,113,24,115,20,117,16,119,12,121,8,122,4,122,0,120]]},
+    'light-switch.on': {w: 98.5, h: 125.0, ax: 31.8, ay: 107.2, body: [[0,40,4,38,8,36,12,34,16,32,20,30,24,28,28,26,32,24,36,22,40,20,44,18,48,16,52,15,56,15,60,17,64,30,68,24,72,4,76,2,80,2,84,3,88,5,92,26,96,26,96,50,92,50,88,51,84,50,80,53,76,52,72,51,68,51,64,38,60,97,56,99,52,101,48,103,44,105,40,107,36,109,32,111,28,113,24,115,20,117,16,119,12,121,8,122,4,122,0,120]]},
     'locker': {w: 139.0, h: 190.5, ax: 66.3, ay: 153.8, body: [[0,48,4,45,8,43,12,41,16,39,20,37,24,35,28,33,32,31,36,29,40,27,44,25,48,23,52,21,56,19,60,17,64,15,68,13,72,11,76,9,80,7,84,5,88,3,92,2,96,3,100,5,104,7,108,9,112,11,116,13,120,15,124,17,128,20,132,20,132,142,128,142,124,144,120,146,116,148,112,150,108,152,104,154,100,156,96,158,92,160,88,162,84,164,80,166,76,168,72,170,68,172,64,174,60,176,56,178,52,180,48,182,44,184,40,186,36,186,32,185,28,183,24,181,20,179,16,177,12,175,8,173,4,171,0,168]]},
     'lottery-ticket': {w: 200.5, h: 104.0, ax: 95.8, ay: 52.0, spots: {'number': {face: 'top', x: 41.1, y: -23.9, w: 43.8, h: 16.4}}, body: [[0,58,4,56,8,54,12,52,16,50,20,48,24,46,28,44,32,42,36,40,40,38,44,36,48,34,52,32,56,30,60,28,64,26,68,24,72,22,76,20,80,18,84,16,88,14,92,12,96,10,100,8,104,6,108,4,112,2,116,2,120,4,124,6,128,8,132,10,136,12,140,14,144,16,148,18,152,20,156,22,160,24,164,26,168,28,172,30,176,32,180,34,184,36,188,36,188,46,184,46,180,48,176,50,172,52,168,54,164,56,160,58,156,60,152,62,148,64,144,66,140,68,136,70,132,72,128,74,124,76,120,78,116,80,112,82,108,84,104,86,100,88,96,90,92,92,88,94,84,96,80,98,76,99,72,98,68,97,64,95,60,93,56,91,52,89,48,87,44,85,40,83,36,81,32,79,28,77,24,75,20,73,16,71,12,69,8,67,4,65,0,62]]},
     'magnetic-tape': {w: 114.5, h: 131.0, ax: 54.0, ay: 100.3, body: [[0,6,4,4,8,2,12,2,16,3,20,5,24,8,28,10,32,12,36,14,40,16,44,18,48,20,52,22,56,24,60,26,64,28,68,30,72,32,76,34,80,36,84,38,88,40,92,42,96,44,100,46,104,48,108,48,108,122,104,122,100,124,96,126,92,126,88,126,84,124,80,122,76,120,72,118,68,116,64,114,60,112,56,110,52,108,48,106,44,104,40,102,36,100,32,98,28,96,24,94,20,92,16,90,12,88,8,86,4,84,0,82]]},
@@ -2014,9 +2206,12 @@ Stage.objects = (() => {
     'usb-drive': {w: 195.0, h: 115.0, ax: 112.5, ay: 54.5, body: [[0,75,4,72,8,70,12,68,16,66,20,64,24,62,28,60,32,58,36,56,40,52,44,48,48,46,52,44,56,42,60,40,64,38,68,36,72,34,76,32,80,30,84,28,88,26,92,24,96,22,100,20,104,18,108,16,112,14,116,12,120,10,124,8,128,6,132,4,136,2,140,2,144,2,148,4,152,6,156,8,160,10,164,12,168,14,172,16,176,18,180,22,184,22,184,38,180,38,176,42,172,44,168,46,164,48,160,50,156,52,152,54,148,56,144,58,140,60,136,62,132,64,128,66,124,68,120,70,116,72,112,74,108,76,104,78,100,80,96,82,92,84,88,86,84,88,80,88,76,88,72,90,68,92,64,94,60,96,56,98,52,100,48,102,44,104,40,106,36,107,32,107,28,106,24,104,20,102,16,100,12,98,8,96,4,94,0,92]]},
     'usb-lan-adapter': {w: 188.0, h: 113.0, ax: 71.8, ay: 73.8, body: [[0,46,4,43,8,41,12,39,16,37,20,35,24,33,28,31,32,29,36,28,40,28,44,28,48,30,52,32,56,34,60,36,64,38,68,40,72,38,76,34,80,32,84,32,88,31,92,30,96,30,100,31,104,28,108,24,112,22,116,20,120,18,124,16,128,14,132,12,136,12,140,12,144,10,148,8,152,6,156,4,160,2,164,2,168,4,172,6,176,8,180,10,184,12,188,12,188,22,184,22,180,25,176,27,172,29,168,31,164,33,160,37,156,40,152,42,148,44,144,46,140,48,136,50,132,52,128,53,124,53,120,51,116,49,112,47,108,46,104,46,100,45,96,45,92,44,88,88,84,92,80,94,76,96,72,98,68,100,64,102,60,104,56,106,52,108,48,108,44,108,40,106,36,104,32,102,28,100,24,98,20,96,16,94,12,92,8,90,4,88,0,85]]},
     'usb-plug': {w: 239.0, h: 111.5, ax: 96.5, ay: 79.1, body: [[0,92,4,90,8,90,12,91,16,92,20,92,24,94,28,94,32,95,36,94,40,93,44,91,48,88,52,83,56,75,60,62,64,60,68,58,72,56,76,54,80,52,84,50,88,48,92,46,96,45,100,45,104,44,108,42,112,40,116,38,120,36,124,34,128,32,132,31,136,31,140,32,144,34,148,36,152,38,156,40,160,40,160,55,156,55,152,57,148,59,144,61,140,63,136,65,132,67,128,69,124,74,120,78,116,80,112,82,108,84,104,86,100,88,96,90,92,92,88,94,84,94,80,94,76,92,72,91,68,92,64,93,60,98,56,101,52,104,48,106,44,106,40,108,36,108,32,108,28,108,24,108,20,106,16,106,12,105,8,104,4,104,0,102],[168,16,172,14,176,12,180,10,184,8,188,6,192,4,196,2,200,2,204,4,208,6,212,8,216,10,220,12,224,14,228,16,232,20,236,20,236,42,232,42,228,45,224,47,220,49,216,51,212,53,208,55,204,57,200,57,196,56,192,54,188,52,184,50,180,48,176,46,172,44,168,41]]},
+    'usb-plug.c': {w: 221.0, h: 102.0, ax: 93.7, ay: 71.4, body: [[0,84,4,82,8,82,12,82,16,83,20,84,24,85,28,86,32,86,36,86,40,86,44,84,48,81,52,76,56,70,60,67,64,59,68,56,72,54,76,52,80,50,84,48,88,46,92,46,96,46,100,44,104,42,108,40,112,38,116,36,120,36,124,36,128,38,132,40,136,42,140,42,140,53,136,53,132,56,128,58,124,60,120,61,116,63,112,69,108,71,104,73,100,75,96,77,92,79,88,81,84,82,80,82,76,82,72,82,68,84,64,85,60,90,56,93,52,95,48,97,44,98,40,98,36,98,32,98,28,98,24,98,20,98,16,96,12,96,8,94,4,94,0,92],[156,12,160,10,164,8,168,6,172,4,176,3,180,2,184,2,188,4,192,6,196,8,200,10,204,12,208,14,212,16,216,16,216,44,212,44,208,46,204,48,200,50,196,52,192,54,188,55,184,55,180,53,176,51,172,49,168,47,164,45,160,43,156,41]]},
+    'usb-plug.flipped': {w: 239.0, h: 111.5, ax: 96.5, ay: 79.1, body: [[0,92,4,90,8,90,12,91,16,92,20,92,24,94,28,94,32,95,36,94,40,93,44,91,48,88,52,83,56,75,60,62,64,60,68,58,72,56,76,54,80,52,84,50,88,48,92,46,96,45,100,45,104,44,108,42,112,40,116,38,120,36,124,34,128,32,132,31,136,31,140,32,144,34,148,36,152,38,156,40,160,40,160,55,156,55,152,57,148,59,144,61,140,63,136,65,132,67,128,69,124,74,120,78,116,80,112,82,108,84,104,86,100,88,96,90,92,92,88,94,84,94,80,94,76,92,72,91,68,92,64,93,60,98,56,101,52,104,48,106,44,106,40,108,36,108,32,108,28,108,24,108,20,106,16,106,12,105,8,104,4,104,0,102],[168,16,172,14,176,12,180,10,184,8,188,6,192,4,196,2,200,2,204,4,208,6,212,8,216,10,220,12,224,14,228,16,232,20,236,20,236,42,232,42,228,45,224,47,220,49,216,51,212,53,208,55,204,57,200,57,196,56,192,54,188,52,184,50,180,48,176,46,172,44,168,41]]},
     'vending-machine': {w: 138.5, h: 216.5, ax: 70.8, ay: 183.2, body: [[0,44,4,43,8,44,12,36,16,33,20,31,24,29,28,27,32,25,36,23,40,21,44,19,48,17,52,15,56,13,60,11,64,9,68,7,72,5,76,3,80,2,84,2,88,4,92,6,96,8,100,10,104,12,108,14,112,16,116,18,120,20,124,22,128,26,132,26,132,175,128,175,124,180,120,182,116,184,112,186,108,188,104,190,100,192,96,194,92,196,88,198,84,200,80,202,76,204,72,206,68,208,64,210,60,212,56,212,52,211,48,209,44,207,40,205,36,203,32,201,28,199,24,197,20,195,16,193,12,191,8,178,4,146,0,144]]},
     'wall': {w: 163.5, h: 159.5, ax: 78.1, ay: 116.8, body: [[0,128,4,68,8,66,12,64,16,50,20,48,24,46,28,44,32,42,36,40,40,38,44,36,48,34,52,32,56,30,60,28,64,26,68,24,72,22,76,20,80,18,84,16,88,14,92,12,96,10,100,8,104,6,108,4,112,2,116,2,120,4,124,6,128,8,132,10,136,12,140,16,144,18,148,20,152,86,156,86,156,97,152,97,148,99,144,101,140,103,136,105,132,107,128,109,124,111,120,113,116,115,112,117,108,119,104,121,100,123,96,125,92,127,88,129,84,131,80,133,76,135,72,137,68,139,64,141,60,143,56,145,52,147,48,149,44,151,40,153,36,155,32,155,28,154,24,152,20,150,16,148,12,146,8,144,4,142,0,138]]},
     'washing-machine': {w: 121.5, h: 139.0, ax: 57.6, ay: 107.0, body: [[0,30,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,2,64,4,68,6,72,8,76,10,80,12,84,14,88,16,92,18,96,20,100,22,104,24,108,26,112,32,116,32,116,104,112,104,108,109,104,111,100,113,96,115,92,117,88,119,84,121,80,123,76,125,72,127,68,129,64,131,60,133,56,134,52,134,48,132,44,130,40,128,36,126,32,124,28,122,24,120,20,118,16,116,12,114,8,112,4,110,0,106]]},
+    'washing-machine.running': {w: 121.5, h: 139.0, ax: 57.6, ay: 107.2, body: [[0,30,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,3,64,5,68,7,72,9,76,11,80,13,84,15,88,17,92,19,96,21,100,23,104,25,108,27,112,32,116,32,116,104,112,104,108,110,104,112,100,114,96,116,92,118,88,120,84,122,80,124,76,126,72,128,68,130,64,132,60,134,56,134,52,134,48,132,44,130,40,128,36,126,32,124,28,122,24,120,20,118,16,116,12,114,8,112,4,110,0,106]]},
     'wheel': {w: 101.0, h: 131.5, ax: 50.6, ay: 106.2, body: [[0,33,4,23,8,18,12,14,16,11,20,9,24,7,28,5,32,4,36,3,40,3,44,3,48,3,52,4,56,6,60,7,64,10,68,12,72,15,76,19,80,24,84,29,88,36,92,44,96,54,100,54,100,88,96,88,92,97,88,102,84,105,80,108,76,110,72,112,68,114,64,114,60,115,56,116,52,115,48,114,44,114,40,112,36,110,32,108,28,106,24,102,20,98,16,94,12,88,8,81,4,72,0,60]]},
     'wheelchair': {w: 129.0, h: 154.5, ax: 69.8, ay: 122.2, body: [[0,67,4,57,8,52,12,24,16,21,20,21,24,24,28,26,32,24,36,22,40,20,44,18,48,16,52,2,56,2,60,4,64,7,68,9,72,12,76,22,80,24,84,24,88,26,92,28,96,32,100,35,104,39,108,44,112,50,116,58,120,70,124,70,124,124,120,124,116,126,112,126,108,126,104,123,100,120,96,118,92,126,88,128,84,130,80,144,76,146,72,146,68,146,64,143,60,136,56,138,52,138,48,138,44,138,40,138,36,136,32,134,28,132,24,129,20,126,16,122,12,116,8,110,4,102,0,88]]},
   };
@@ -2027,6 +2222,7 @@ Stage.objects = (() => {
     lamp: e => e.on === true ? 'on' : 'off',
     'light-source': e => e.on === false ? 'off' : 'on',
     'light-switch': e => e.on ? 'on' : 'off',
+    'washing-machine': e => e.running ? 'running' : undefined,
     door: e => e.open ? 'open' : 'closed',
     padlock: e => e.open ? 'open' : 'closed',
     coin: e => e.side === 'tails' ? 'tails' : 'heads',
@@ -2035,7 +2231,14 @@ Stage.objects = (() => {
     'transmission-medium': e => e.kind === 'fiber' ? 'fiber' : 'copper',
     'food-bowl': e => (e.dish ?? 'rice') === 'rice' ? 'rice' : e.dish === 'dark-noodles' ? 'dark-noodles' : 'noodles',
     'range-sensor': e => e.force ? 'force' : 'laser',
-    'robot-arm': e => e.joints ? null : 'rest',
+    'robot-arm': e => e.joints || e.angles ? null : 'rest',
+    // kind 'a' (left out) or 'c'; flipped turns an A plug over (its plain side up, not matching the socket). A C plug
+    // is the same either way up, so flipped changes nothing there (hci-graphics request R3).
+    'usb-plug': e => {
+      const kind = e.kind ?? 'a';
+      if (kind !== 'a' && kind !== 'c') throw new Error(`Stage.objects.usb-plug: kind is 'a' or 'c', not "${kind}".`);
+      return kind === 'c' ? 'c' : e.flipped ? 'flipped' : undefined;
+    },
     // A cable's plug in its socket (plugged: true) or pulled out of it (plugged: false), the socket drawn with it; left
     // out, the cable alone.
     'power-cable': e => e.plugged === true ? 'plugged' : e.plugged === false ? 'unplugged' : undefined,
@@ -2060,10 +2263,11 @@ Stage.objects = (() => {
     // broken: the phone's glass goes dark and cracks from a point near its top (a phone that no longer works, e-waste).
     // The glass is a parallelogram on the picture (left edge x −15.3, right edge x 12.7, rising 0.5 to the left).
     // shows: an icon name, the app the phone has open, drawn on the glass in ink and leaning with it (the glass's top
-    // and bottom edges fall 0.5 to the right), so the job the phone does reads on the phone itself (guide 5.3).
+    // and bottom edges fall 0.5 to the right), so the job the phone does reads on the phone itself (guide 5.3). With
+    // reveal, the app waits for the arriving value as the tag does (computing-basics request 90).
     smartphone(g, e) {
       if (e.shows && !e.broken) {
-        const app = make('g', {transform: 'matrix(.9 .45 0 .9 -1.3 -46)', stroke: '#22323b', fill: 'none', 'stroke-linecap': 'round', 'data-answer': 'shows'}, g);
+        const app = make('g', {transform: 'matrix(.9 .45 0 .9 -1.3 -46)', stroke: '#22323b', fill: 'none', 'stroke-linecap': 'round', 'data-answer': 'shows'}, e.reveal ? Stage.result(g) : g);
         iconOf(e.shows, 'smartphone')(app);
       }
       if (!e.broken) return;
@@ -2274,7 +2478,29 @@ Stage.objects = (() => {
     for (const plate of stacked) { const t = plate.stackOn.getAttribute('transform'); if (t) plate.setAttribute('transform', t); }
   }
   function pictured(name, type) {
-    return {...type, draw(g, e) {
+    const pictureOf = e => {
+      const state = STATES[name]?.(e);
+      return state === null ? null : PICTURES[state === undefined ? name : `${name}.${state}`] ?? null;
+    };
+    return {...type,
+    // The shape a line stops at is the picture's own body (p.body, from its render), not a box given by hand: the two
+    // used to live apart and drifted (a line ending in the air by mug 4.1 and network-cable 8.1; check-gallery found
+    // 106 such objects, computing-basics request 119). An object drawn in code (no picture for this state) keeps its
+    // own outlines.
+    // ownOutline: the type keeps its hand-set outline on purpose. The analog thermometer's stand is so thin that a line
+    // reaching its body ends at the foot, and a value arriving there always sits on the name beside it (4.1 analog-digital,
+    // 2026-12-11); its outline stops the line where the code drawing's dial did.
+    outlines: e => {
+      const p = type.ownOutline ? null : pictureOf(e);
+      if (!p?.body?.length) return type.outlines?.(e) ?? [];
+      const [X, Y] = P(e.x, e.y);
+      return p.body.map(poly => {
+        const points = [];
+        for (let k = 0; k < poly.length; k += 2) points.push([X + poly[k] - p.ax, Y + poly[k + 1] - p.ay]);
+        return points;
+      });
+    },
+    draw(g, e) {
       // The code drawing first: it checks the entry (a die's value, a calculator's digits) and places the plates.
       type.draw(g, e);
       const state = STATES[name]?.(e);
@@ -2385,7 +2611,8 @@ Stage.objects = (() => {
     },
 
     // A computer: a large block with a computer icon and its name on top. tag: a short word on the pill just above it (what
-    // it was asked to do); hidden: show '?' in gray instead. done: a green block once a result has arrived. Leave tag out for a computer with no pill. role: what it is
+    // it was asked to do); hidden: show '?' in gray instead. done: a green block once a result has arrived. reveal: 'tag'
+    // makes the tag wait for the flowing value (with tagTone: 'green', a result that arrives). Leave tag out for a computer with no pill. role: what it is
     // to the others (D3: '클라이언트'), a paper plate over it, under the tag (docs/stage-objects.md 2.3).
     computer: {
       footprint: HALF * 2 + 1.2,
@@ -2404,7 +2631,7 @@ Stage.objects = (() => {
         make('text', {x: cx, y: cy + DEVICE.normal.base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
         // The pill is amber (gray while hidden). tagTone: 'green' for a pill that shows a finished result (8.1 networks: the
         // whole photo received in 4 s), so the result step changes in colour as well as in words (guide 5.3).
-        rolePlates(g, {role: e.role, tag: e.hidden ? '?' : e.tag, tagTone: e.hidden ? 'gray' : (e.tagTone ?? 'amber')}, cx, P(-HALF, HALF, size.computer.h)[1] - 20);
+        rolePlates(g, {role: e.role, tag: e.hidden ? '?' : e.tag, tagTone: e.hidden ? 'gray' : (e.tagTone ?? 'amber'), reveal: e.hidden ? undefined : e.reveal}, cx, P(-HALF, HALF, size.computer.h)[1] - 20);
       },
     },
 
@@ -2436,6 +2663,11 @@ Stage.objects = (() => {
     //   gaps: brackets with words: {from, to, text} in a row of their own under the x ticks' words, the words right
     //     under the bracket (say what it is: '간격 0.001초'), or {axis: 'y', from, to, at, text} beside x = at; tone
     //     (amber).
+    //   fill (on a line series): {from, to} or a list of them, the area under the line over that x range, in the
+    //     series' colour (a density's probability over a range); reveal: true on one makes it wait on its own.
+    //   arrow (on a line series): true ends it in an arrowhead at its last point (a vector).
+    //   x.zero: true draws the dashed x = 0 line when 0 is inside x (y's is drawn unless y.zero is false).
+    //   equal: true gives both axes the same unit length, so angles drawn in the plot are true.
     //   gapRow: true keeps the gaps' row under the x ticks even with no gap, so the plot keeps its size across steps.
     //   reveal: true on the plot, a series or a gap makes it wait for the flowing value (Stage.result).
     // No word in a plot has a superscript or subscript letter: the screen stops with an error naming it.
@@ -2509,9 +2741,8 @@ Stage.objects = (() => {
             const rows = e.picture.length, cols = Math.max(...e.picture.map(r => r.length)), side = (SHEET.picture - 12) / rows;
             const cells = make('g', {'data-answer': 'picture'}, at);
             e.picture.forEach((row, r) => row.forEach((name, c) => {
-              if (!PIXEL[name]) throw new Error(`Stage.objects.sheet: no picture colour "${name}". Use one of ${Object.keys(PIXEL).join(', ')}.`);
               make('rect', {x: ((c - cols / 2) * side).toFixed(1), y: ((r - rows / 2) * side).toFixed(1), width: side.toFixed(1), height: side.toFixed(1),
-                fill: PIXEL[name], stroke: '#8a9590', 'stroke-width': 1}, cells);
+                fill: colourOf(name, 'sheet'), stroke: '#8a9590', 'stroke-width': 1}, cells);
             }));
           } else picture(at, SHEET.picture - 10);
           y += SHEET.picture;
@@ -2524,6 +2755,7 @@ Stage.objects = (() => {
           throw new Error(`Stage.objects.sheet: lineTag needs row (0 to ${(e.rows ?? []).length - 1}) and text.`);
         const tagOf = i => tags.find(t => t.row === i);
         if (!isTable(e)) {
+          if (e.topPad) y += SHEET_TOP_PAD;
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * SHEET.row, line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
           // A line's tag: a plate level with the screen just past the board's right end, at that line's height, and the
@@ -2594,7 +2826,8 @@ Stage.objects = (() => {
 
     // A named floor zone that groups several of the same object (guide 5.1 개수: '웹 계층 · 서버 10대'). It lies flat
     // under everything; the objects in it are separate entities placed inside its area. w, d: its size in floor
-    // units around (x, y); name: the zone's one name, beside its right corner; icon: an icon's name (icons) at the front
+    // units around (x, y); name: the zone's one name, beside its right corner (teal when it is a term; tone sets it;
+    // nameSide: 'inside' by its front corner inside it, 'below' under that corner); icon: an icon's name (icons) at the front
     // of that name plate, as a standing object's tab (2.1 T3), so two zones in one scene are told apart by more than
     // their words (blind gate of 2026-12-02: a network and the Internet read the same; the pairing table gives each its
     // icon, and the Internet, a network of networks, is drawn larger). Lines pass over it.
@@ -2606,8 +2839,16 @@ Stage.objects = (() => {
         const corners = [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
         make('polygon', {points: corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: 'rgba(15, 118, 110, .06)',
           stroke: '#5b8f86', 'stroke-width': 1.6, 'stroke-dasharray': '7 5', 'stroke-linejoin': 'round', class: 'cg-zone'}, g);
-        if (e.name && e.icon) iconPill(g, ...plus(P(w / 2, 0), 14, 6), e.name, e.icon, 'zone', {align: 'left'});
-        else if (e.name) pill(g, ...plus(P(w / 2, 0), 14, 6), e.name, {align: 'left', tone: 'paper'});
+        // The name is teal when it is one of the lesson's terms, as a name plate is (guide 5.3; computing-basics request 98:
+        // '컴퓨팅 시스템' in 1.2 step 6); tone sets it.
+        const tone = e.tone ?? Stage.nameTone(e.name);
+        // nameSide: 'inside' puts the name inside the zone by its lowest (front) corner, 'below' under that corner, so it
+        // reads as the zone's and not as the object standing beside its right edge (computing-basics request 100).
+        if (e.nameSide != null && !['inside', 'below'].includes(e.nameSide)) throw new Error(`Stage.objects.zone: no nameSide "${e.nameSide}". Use 'inside' or 'below', or leave it out.`);
+        const [at, align] = e.nameSide === 'inside' ? [plus(P(w / 2 - 2.4, -d / 2 + 2.4), 0, -4), 'center']
+          : e.nameSide === 'below' ? [plus(P(w / 2, -d / 2), 0, 22), 'center'] : [plus(P(w / 2, 0), 14, 6), 'left'];
+        if (e.name && e.icon) iconPill(g, ...at, e.name, e.icon, 'zone', {align, tone});
+        else if (e.name) pill(g, ...at, e.name, {align, tone});
       },
     },
 
@@ -2791,7 +3032,7 @@ Stage.objects = (() => {
     // A layer of a stack (network layers, software layers, storage tiers; guide 3.1 층 쌓기): a wide flat plate. Stack
     // layers by giving each one its height z in the scene entry (size.layer.z(i): the i-th from the bottom; the top is
     // the layer nearest the user). The stage lifts it and its outline. A line between two layers leaves one corner edge
-    // level on the screen, goes up or down beside the stack and comes back level to the other layer's same corner
+    // along a floor axis, goes up or down beside the stack and comes back along it to the other layer's same corner
     // (via: Stage.vertical('left') or ('right')); other lines meet it at the middle of its side (lineZ, solid).
     // name: its name; icon: an icon's name (icons). Both lie level on the top face, the icon over the name, when the
     // name fits there with room round it; a longer name (English, often) goes on a name plate lying level on the top
@@ -2869,7 +3110,12 @@ Stage.objects = (() => {
     // layered graph's same layer in one column with the input on the left. A tree whose children sit on the floor axes
     // from their parent (one along x, one along -y) has straight edges. Several of the same node count as one object,
     // like a zone (guide 5.1).
-    // icon: an icon's name on its top; name: its name plate beside it (T3). shape: 'ellipse' widens the disc; 'double-circle' marks an accepting state (D13).
+    // icon: an icon's name on its top; name: its name plate beside it (T3). shape: 'ellipse' widens the disc; 'double-circle' marks an accepting state (D13);
+    // 'double-ellipse' (a ring inside the wide disc) and 'dashed-ellipse' (its edge dashed) are an ER diagram's multivalued
+    // and derived attributes, as the textbook draws them (databases request 7.2).
+    // colour: the colour the node is painted (a name in Stage.objects.pixels: 'red', 'green', 'blue' …), when its
+    // colour is the value it holds (a graph colouring's answer), not a state; reveal: true makes the paint wait for the
+    // flowing value. Left out, the node keeps the shared face colour (T1).
     // Names stand on one side, the right, for every node of a figure, so each name is found the same way; nameSide
     // ('left', or 'below' for a row of leaves) only where the right side meets something (blind gate, 2026-12-02: names
     // on three different sides sent the reader back to check which node each belonged to). The right plate stands
@@ -2879,14 +3125,15 @@ Stage.objects = (() => {
       footprint: 3,
       outlines: e => {
         const points = erPlate(e.shape);
-        if (!points) return [e.shape === 'ellipse' ? discOutline(...P(e.x, e.y), NODE_RX * 1.55) : discOutline(...P(e.x, e.y))];
+        if (!points) return [WIDE_NODE.has(e.shape) ? discOutline(...P(e.x, e.y), NODE_RX * 1.55) : discOutline(...P(e.x, e.y))];
         const [X,Y] = P(e.x, e.y);
         return [points.map(([x,y]) => [X + x, Y + y - NODE.h])];
       },
       draw(g, e) {
         const points = erPlate(e.shape);
+        if (points && e.colour != null) throw new Error(`Stage.objects.node: colour paints a disc, not the "${e.shape}" plate.`);
         if (points) return drawErPlate(g, e, points);
-        const rx = e.shape === 'ellipse' ? NODE_RX * 1.55 : NODE_RX, ry = NODE_RY, h = NODE.h;
+        const rx = WIDE_NODE.has(e.shape) ? NODE_RX * 1.55 : NODE_RX, ry = NODE_RY, h = NODE.h, dash = e.shape === 'dashed-ellipse' ? {'stroke-dasharray': '6 4'} : {};
         make('ellipse', {cx: 0, cy: 2, rx: rx + 2, ry: ry + 1, fill: '#3d5248', opacity: .16, filter: 'url(#cg-shadow)'}, g);
         const body = make('g', {class: 'cg-solid'}, g);
         const rim = `M${-rx.toFixed(1)} ${-h}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${rx.toFixed(1)} ${-h}`;
@@ -2894,15 +3141,55 @@ Stage.objects = (() => {
         make('path', {d: silhouette, fill: 'url(#cg-node-side)', class: 'cg-outline'}, body);
         make('ellipse', {cx: 0, cy: -h, rx, ry, fill: 'url(#cg-node-top)'}, body);
         const front = `M${-rx.toFixed(1)} ${-h}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${rx.toFixed(1)} ${-h}`;
-        make('path', {d: front, fill: 'none', stroke: INK, 'stroke-width': 1.2, 'stroke-opacity': .7}, body);
-        make('path', {d: silhouette, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, body);
-        if (e.shape === 'double-circle') make('ellipse', {cx: 0, cy: -h, rx: rx - 3.8, ry: ry - 2.7,
+        make('path', {d: front, fill: 'none', stroke: INK, 'stroke-width': 1.2, 'stroke-opacity': .7, ...dash}, body);
+        make('path', {d: silhouette, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round', ...dash}, body);
+        if (e.colour != null) {
+          if (!PIXEL[e.colour]) throw new Error(`Stage.objects.node: no colour "${e.colour}". Use one of ${Object.keys(PIXEL).join(', ')}.`);
+          // The paint lies over the shared faces: the side in the colour under a shade, the top in the colour, both
+          // inside the same outline, so the disc keeps its shape and edge.
+          const paint = make('g', {'data-answer': 'colour'}, e.reveal ? Stage.result(body) : body);
+          make('path', {d: silhouette, fill: PIXEL[e.colour]}, paint);
+          make('path', {d: silhouette, fill: '#1d2a24', opacity: .22}, paint);
+          make('ellipse', {cx: 0, cy: -h, rx, ry, fill: PIXEL[e.colour]}, paint);
+          make('path', {d: front, fill: 'none', stroke: INK, 'stroke-width': 1.2, 'stroke-opacity': .7}, paint);
+          make('path', {d: silhouette, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, paint);
+        }
+        if (e.shape === 'double-circle' || e.shape === 'double-ellipse') make('ellipse', {cx: 0, cy: -h, rx: rx - 3.8, ry: ry - 2.7,
           fill: 'none', stroke: INK, 'stroke-width': 1.4}, body);
         if (e.icon) icon(g, 0, -h, iconOf(e.icon, 'node'), .5);
         if (!e.name) return;
         if (e.nameSide === 'below') pill(g, 0, ry + 16, e.name);
         else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right'});
         else pill(g, rx + 16, -1, e.name, {align: 'left'});
+      },
+    },
+
+    // A bus (pairing table: 버스, a line frame, not an object): one shared path that several devices meet, drawn as the
+    // textbook draws a system bus: a broad flat band on the floor with an arrowhead at each end, since values go both
+    // ways on it. length: floor units along its axis (16); axis: 'x' (default) or 'y'. A line to or from it meets it
+    // straight across, at the place nearest the other end (port), so each device's line is its own tap on the band.
+    // name: its plate past its first end (nameSide: 'end' for past the other end).
+    bus: {
+      footprint: e => (e.length ?? 16) + 1,
+      outlines: e => { const L = e.length ?? 16; return [e.axis === 'y' ? boxOutline(e.x, e.y, BUS.w, L, BUS.h) : boxOutline(e.x, e.y, L, BUS.w, BUS.h)]; },
+      port: (e, [px, py]) => {
+        const half = (e.length ?? 16) / 2 - .9, clamp = (v, c) => Math.max(c - half, Math.min(c + half, v));
+        return e.axis === 'y' ? [e.x, clamp(py, e.y)] : [clamp(px, e.x), e.y];
+      },
+      draw(g, e) {
+        const L = (e.length ?? 16) * 14, W = BUS.w * 14, head = 11, tip = 16;
+        if (!(L > 4 * tip)) throw new Error('Stage.objects.bus: give a length of at least 5.');
+        // The band in the floor plane, along u (x) or v (-y): a shaft and an arrowhead at each end.
+        const half = L / 2, w = W / 2;
+        const band = [[-half, 0], [-half + tip, -w - head / 2], [-half + tip, -w], [half - tip, -w], [half - tip, -w - head / 2], [half, 0],
+          [half - tip, w + head / 2], [half - tip, w], [-half + tip, w], [-half + tip, w + head / 2]];
+        const points = (e.axis === 'y' ? band.map(([u, v]) => [v, -u]) : band).map(q => q.map(n => n.toFixed(1)).join(',')).join(' ');
+        const plane = make('g', {class: 'cg-solid', transform: topMatrix(0, 0, BUS.h)}, g);
+        make('polygon', {points, fill: '#3d5248', opacity: .16, transform: 'translate(2 3)'}, make('g', {transform: topMatrix(0, 0, 0)}, g));
+        make('polygon', {points, fill: BUS.fill, stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, plane);
+        if (!e.name) return;
+        const end = e.nameSide === 'end' ? 1 : -1, [ex, ey] = e.axis === 'y' ? P(0, -end * (L / 28 + .6), BUS.h) : P(end * (L / 28 + .6), 0, BUS.h);
+        pill(g, ex + end * 10, ey + (e.axis === 'y' ? 14 : -2), e.name, {align: end > 0 ? 'left' : 'right', sub: e.sub, tone: e.tone ?? 'paper'});
       },
     },
 
@@ -2919,7 +3206,8 @@ Stage.objects = (() => {
     // cells: what it holds, one cell on its top (a list of one value) in the shape of the memory's cells (slots-row: a white cell with
     // its value, '' an empty cell), so the same work looks the same in the memory and in storage (final review of
     // computing-basics/computer C 2~5: A was a cell in the memory and a green plate on the storage box). The icon then
-    // stands on its front face and the name on a plate; reveal: true makes the values wait for the flowing value.
+    // stands on its front face and the name on a plate; reveal: true (or 'cells') makes the values wait for the flowing value,
+    // 'tag' the tag, a list both.
     // run: 'running' (it is carrying out the code: a green box with a play mark on its front face) or 'stopped' (it has
     // stopped: a gray box with a stop mark), the state in colour and a mark (guide 5.3; final review of programming
     // syntax-errors, state-trace, functions, loop-termination B: the interpreter's state showed only in the chips).
@@ -2943,7 +3231,7 @@ Stage.objects = (() => {
           block(g, shift, -shift, {w: side, d: side, h: SLOT.h, z: D.h, r: 4, color: 'key', shadow: false});
           seatMark(g, 'cg-seat', 0, 0, half * 2, half * 2, D.h);
           seatMark(g, 'cg-seated', shift, -shift, side, side, D.h + SLOT.h);
-          const face = make('g', {transform: topMatrix(shift, -shift, D.h + SLOT.h)}, e.reveal ? Stage.result(g) : g);
+          const face = make('g', {transform: topMatrix(shift, -shift, D.h + SLOT.h)}, e.reveal === true || waits(e, 'cells') ? Stage.result(g) : g);
           if (value !== '' && value != null) make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, face).textContent = String(value);
           if (e.icon) icon(g, ...P(0, -half, D.h * .5), iconOf(e.icon, 'device'), D.icon * .7).classList.add('cg-icon');
         }
@@ -3014,7 +3302,7 @@ Stage.objects = (() => {
             seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
             const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
             // A value wider than about two and a half digits (a byte such as 234) is set smaller so it keeps clear of its cell's edges.
-            const size = value === '' ? 18 : Math.min(cw === SLOT.wide ? 16 : 18, 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
+            const size = value === '' ? 18 : Math.min(cw >= SLOT.wide ? 16 : 18, 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
             if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
             if (on) make('rect', {x: -14 - (room - 1) * 15, y: -13, width: 28 + (room - 1) * 30, height: 26, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           }
@@ -3041,13 +3329,14 @@ Stage.objects = (() => {
     // back and column 0 on the left, as a picture lying on a table is seen (a digital image's pixels, a pattern). cells:
     // the rows, each a list of its cells; a cell is a colour of the picture (a name in Stage.objects.pixels: 'black',
     // 'white', 'red' …), or {colour, value} with a value written on it (a pixel's number), or '' for a blank one;
-    // marked: [[row, column], …] cells framed (the one pixel pointed at); reveal: true makes the colours wait for the
+    // marked: [[row, column], …] cells framed (the one pixel pointed at); reveal: true (or [[row, column], …] for some cells) makes the colours wait for the
     // flowing value; icon, name, sub, tone as for the slot row (its icon on the board's front edge, its name past the
-    // lower left corner). window: [[top row, left column], [bottom row, right column]] (D15).
-    // Both bounds are inclusive and zero-based. hideEmpty omits unused cells (D19). board: a palette name for the board
+    // lower left corner; nameSide: 'below' or 'right' for under its lowest corner or past its right one). window: [[top row, left column], [bottom row, right column]] (D15).
+    // Both bounds are inclusive and zero-based. hideEmpty omits unused cells (D19). rowLabels, colLabels: a word for
+    // each row (left of it) and each column (behind it), lying on the table (a Karnaugh map's headers). board: a palette name for the board
     // under the cells ('frame' when left out), so a board's state shows in its colour with the name hidden (guide 5.3).
     'slots-grid': {
-      footprint: e => Math.max(e.cells.length, e.cells[0].length) * gridCells(e).pitch + 1.6,
+      footprint: e => Math.max(e.cells.length, e.cells[0].length) * gridCells(e).pitch + 1.6 + (e.rowLabels || e.colLabels ? 2.4 : 0),
       outlines: e => {
         const rows = e.cells.length, cols = e.cells[0].length, cap = e.icon ? GRID.board.cap : 0, {pitch} = gridCells(e);
         return [boxOutline(e.x, e.y - cap / 2, cols * pitch + GRID.board.pad * 2, rows * pitch + GRID.board.pad * 2 + cap, GRID.board.h)];
@@ -3063,18 +3352,27 @@ Stage.objects = (() => {
         // reveal: the white cells first, in a layer of their own, and the colours and numbers in the result layer over
         // them, so the colours show as the value lands (white until then) and stay in a still figure. Drawn the other
         // way round, each white cell covered the colour under it.
-        const blank = e.reveal ? make('g', {}, face) : face;
-        const paint = e.reveal ? Stage.result(face) : face;
+        // reveal: [[row, column], …] makes only those cells wait, the others show their colour from the start
+        // (computing-basics request 114: 5.2 step 2 sends a value to one red cell, and the green and blue '?' cells went
+        // white until it landed).
+        if (Array.isArray(e.reveal) && !e.reveal.every(at => Array.isArray(at) && at.length === 2 && e.cells[at[0]]?.[at[1]] !== undefined))
+          throw new Error('Stage.objects.slots-grid: reveal is true or a list of [row, column] cells of the grid.');
+        const waiting = (r, c) => e.reveal === true || (Array.isArray(e.reveal) && e.reveal.some(([a, b]) => a === r && b === c));
+        const anyWaits = e.reveal === true || (Array.isArray(e.reveal) && e.reveal.length > 0);
+        const blank = anyWaits ? make('g', {}, face) : face;
+        const result = anyWaits ? Stage.result(face) : face;
         // The top face's plane: u along x (a column to the right), v along -y (a row toward the front).
         const u = c => (c - (cols - 1) / 2) * pitch * 14, v = r => (r - (rows - 1) / 2) * pitch * 14;
         e.cells.forEach((row, r) => row.forEach((cell, c) => {
           if (e.hideEmpty && (cell == null || cell === '')) return;
-          const {colour, value} = typeof cell === 'object' && cell ? cell : {colour: cell};
-          if (colour && !PIXEL[colour]) throw new Error(`Stage.objects.slots-grid: no colour "${colour}". Use one of ${Object.keys(PIXEL).join(', ')}.`);
-          tile(blank, u(c), v(r), side * 14, {fill: '#ffffff', stroke: INK, 'stroke-width': 1.1});
-          if (colour) tile(paint, u(c), v(r), side * 14, {fill: PIXEL[colour], stroke: INK, 'stroke-width': 1.1, 'data-answer': 'pixel'});
+          const {colour, value} = typeof cell === 'object' && cell && !('gray' in cell) ? cell : {colour: cell};
+          const fill = colour ? colourOf(colour, 'slots-grid') : null;
+          const paint = waiting(r, c) ? result : face;
+          tile(waiting(r, c) ? blank : face, u(c), v(r), side * 14, {fill: '#ffffff', stroke: INK, 'stroke-width': 1.1});
+          if (colour) tile(paint, u(c), v(r), side * 14, {fill, stroke: INK, 'stroke-width': 1.1, 'data-answer': 'pixel'});
           if (value != null) {
-            const dark = ['black', 'blue', 'purple', 'brown', 'gray'].includes(colour);
+            // A named colour keeps the words it always had; a colour given as '#rrggbb' or a grey level by its lightness.
+            const dark = typeof colour === 'string' && PIXEL[colour] ? ['black', 'blue', 'purple', 'brown', 'gray'].includes(colour) : fill ? !light(fill) : false;
             const small = String(value).length > 2;
             make('text', {x: u(c).toFixed(1), y: (v(r) + (small ? 4.55 : 4.7)).toFixed(1), 'text-anchor': 'middle', 'font-size': small ? 13 : 13.5, 'font-weight': 850, fill: dark ? '#fff' : INK, 'data-answer': 'value'}, paint).textContent = String(value);
           }
@@ -3083,6 +3381,18 @@ Stage.objects = (() => {
             make('rect', {x: (u(c) - s / 2).toFixed(1), y: (v(r) - s / 2).toFixed(1), width: s.toFixed(1), height: s.toFixed(1), rx: 5, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2.6, class: 'cg-mark'}, face);
           }
         }));
+        // rowLabels, colLabels: words in front of each row (left of column 0) and over each column (behind row 0), lying
+        // on the table as the cells do (a Karnaugh map's 00, 01, 11, 10).
+        for (const [list, n, at] of [[e.rowLabels, rows, r => [u(0) - pitch * 7 - GRID.board.pad * 14 - 10, v(r) + 4.7, 'end']],
+                                    [e.colLabels, cols, c => [u(c), v(0) - pitch * 7 - GRID.board.pad * 14 - 8, 'middle']]]) {
+          if (!list) continue;
+          if (!Array.isArray(list) || list.length !== n) throw new Error('Stage.objects.slots-grid: rowLabels and colLabels give one word for each row and each column.');
+          list.forEach((word, k) => {
+            if (word == null || word === '') return;
+            const [x, y, anchor] = at(k);
+            make('text', {x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor, 'font-size': 15, 'font-weight': 800, fill: Stage.tones.gray[1]}, face).textContent = String(word);
+          });
+        }
         if (e.window) {
           const [[top, left], [bottom, right]] = e.window;
           if (![top, left, bottom, right].every(Number.isInteger) ||
@@ -3094,7 +3404,13 @@ Stage.objects = (() => {
             fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 3.2, class: 'cg-mark'}, face);
         }
         boardIcon(g, e, 'slots-grid', -W / 2 + 1.5, -D / 2 - cap / 2 + cap / 2 + .1, GRID.board.h);
-        if (e.name) pill(g, ...plus(P(-W / 2, -D / 2 - cap / 2), -6, e.sub ? 30 : 22), e.name, {align: 'right', sub: e.sub, tone: e.tone ?? 'paper'});
+        // nameSide: 'below' puts the plate under the board's lowest corner, 'right' past its right corner, when a line
+        // coming in on the front face would carry its value behind the plate at the left corner (computing-basics request 83).
+        const look = {sub: e.sub, tone: e.tone ?? 'paper'};
+        if (e.nameSide != null && !['below', 'right'].includes(e.nameSide)) throw new Error(`Stage.objects.slots-grid: no nameSide "${e.nameSide}". Use 'below' or 'right', or leave it out.`);
+        if (e.name && e.nameSide === 'below') pill(g, ...plus(P(W / 2, -D / 2 - cap), 0, e.sub ? 27 : 19), e.name, look);
+        else if (e.name && e.nameSide === 'right') pill(g, ...plus(P(W / 2, D / 2), 1, 6), e.name, {align: 'left', ...look});
+        else if (e.name) pill(g, ...plus(P(-W / 2, -D / 2 - cap / 2), -6, e.sub ? 30 : 22), e.name, {align: 'right', ...look});
       },
     },
 
@@ -3232,7 +3548,9 @@ Stage.objects = (() => {
     },
 
     // A washing machine: a white front loader, its round door with the glass and the washing in it, the control strip
-    // above it with a display and a dial. name ('세탁기'), tag, tagTone, reveal.
+    // above it with a display and a dial. running: true, the working washer (its control strip green, the window full of
+    // water with the washing in it; computing-basics request 102: idle and working looked the same). name ('세탁기'),
+    // tag, tagTone, reveal.
     'washing-machine': {
       footprint: 5.6,
       outlines: e => [boxOutline(e.x, e.y, 4.6, 4.2, 58)],
@@ -3336,7 +3654,9 @@ Stage.objects = (() => {
     // tag, tagTone, reveal.
     'analog-thermometer': {
       footprint: 3.4,
-      // The pole is thin (the picture's stand, not the code drawing's foot), so a line reaches it (2026-12-05).
+      // The pole is thin (the picture's stand, not the code drawing's foot), so a line reaches it (2026-12-05). This outline
+      // is used over the picture's body (ownOutline): it leaves a value arriving at the foot room beside the name.
+      ownOutline: true,
       outlines: e => [boxOutline(e.x, e.y, 1.6, 1.6, 6), boxOutline(e.x, e.y, 7.6, .4, 132, 20)],
       draw(g, e) {
         standFoot(g, 16);
@@ -3555,8 +3875,23 @@ Stage.objects = (() => {
           const half = (w - .5) * 7 - 4;
           make('rect', {x: -half, y: -height / 2 + 3, width: 2 * half, height: height - 6,
             class: 'cg-face-area', fill: 'none'}, plane);
-          make('text', {'text-anchor': 'middle', y: 5, 'font-size': 18, 'font-weight': 850,
-            fill: selected ? Stage.tones.green[1] : INK, 'data-answer': 'stack-value'}, plane).textContent = String(value);
+          // A word wider than the face is set smaller (13.5, the name plates' size), and if it is still too wide it goes
+          // on two lines split at a space ('시스템 소프트웨어').
+          const said = String(value), room = 2 * half - 8;
+          let lines = [said], size = 18;
+          if (Stage.textWidth(said, 18, 850) > room) {
+            size = 13.5;
+            if (Stage.textWidth(said, size, 850) > room) {
+              const words = said.split(' ');
+              const cut = words.length < 2 ? -1 : [...words.keys()].slice(1).map(k => [k, Math.max(...[words.slice(0, k), words.slice(k)].map(w => Stage.textWidth(w.join(' '), size, 850)))]).sort((a, b) => a[1] - b[1])[0];
+              if (!cut || cut === -1 || cut[1] > room) throw new Error(`Stage.objects.slots-stack: "${said}" does not fit a cell even on two lines. Shorten it.`);
+              lines = [words.slice(0, cut[0]).join(' '), words.slice(cut[0]).join(' ')];
+            }
+          }
+          const text = make('text', {'text-anchor': 'middle', y: lines.length > 1 ? -2 : size === 18 ? 5 : 4.5, 'font-size': size, 'font-weight': 850,
+            fill: selected ? Stage.tones.green[1] : INK, 'data-answer': 'stack-value'}, plane);
+          if (lines.length === 1) text.textContent = said;
+          else lines.forEach((line, k) => (make('tspan', {x: 0, dy: k ? 13.5 : 0}, text).textContent = line));
         }
         if (e.icon) icon(g, ...P(0, 0, base + pitch * cells.length), iconOf(e.icon, 'slots-stack'), .8);
         // nameSide 'below': the plate under the front corner, for a stack whose right side a line climbs past.
@@ -4737,6 +5072,14 @@ Stage.objects = (() => {
     }, 52),
 
     // A small articulated robot: sensor head, body, joints and two-finger grippers.
+    // A four-legged walking robot (robotics request R2): a long body on four bent legs. The picture
+    // (objects/legged-robot.png) replaces this code drawing, kept as the fallback with the same box.
+    'legged-robot': upright('네 발 로봇',7,3.6,120,g=>{
+      for(const [x,y] of [[-2.4,1.6],[2.4,1.6]]) block(g,x,y,{w:.9,d:.9,h:62,color:'silver',r:3});
+      block(g,0,0,{w:7.2,d:3.4,h:26,z:62,color:'computer',r:6,shadow:false});
+      block(g,4,0,{w:1.6,d:2.4,h:20,z:66,color:'charcoal',r:4,shadow:false});
+      for(const [x,y] of [[-2.4,-1.6],[2.4,-1.6]]) block(g,x,y,{w:.9,d:.9,h:62,color:'silver',r:3,shadow:false});
+    }),
     robot: upright('로봇',8.5,5,134,g=>{
       for(const x of [-1.7,1.7]) {
         block(g,x,-.18,{w:2.4,d:2.45,h:12,color:'charcoal',r:4});
@@ -5369,6 +5712,8 @@ Stage.objects = (() => {
       const [x,y]=P(-.9,0,21);
       physicalPath(g,`M${x-28} ${y}v10q28 20 56 0V${y}Z`,'#758d83');
       physicalEllipse(g,x,y,28,14,'#b7c6b9');
+      if (e.joints && e.angles) throw new Error('Stage.objects.robot-arm: give joints or angles, not both.');
+      if (e.angles) return posedArm(g,x,y,e.angles,e.links);
       if (e.joints) return configuredArm(g,x,y,e.joints);
       const trace=`M${x} ${y-3}l15-32-13-41 61-24 23 12`;
       physicalPath(g,trace,'none','#546d64',18);
