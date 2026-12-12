@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="평균이 같아도 퍼진 정도가 다른 두 반을 어떻게 견줄까요?">
+<title>범위와 사분위 범위, 퍼진 정도</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4bdcc4143d610e67"></script>
+<script defer blocking="render" src="./spread.en.js?v=85fe563b9a98a2ae"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 자료를 요약하기</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>범위와 사분위 범위, 퍼진 정도</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>평균이 같아도 퍼진 정도가 다른 두 반을 어떻게 견줄까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">읽은 책 수 칸 판 격자와 점 그래프 화면</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">읽은 책 수 칸 판 격자와 점 그래프 화면</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 평균이 6권으로 같은 두 반(5명씩)의 읽은 책 수에서, 양 끝의 차이(범위)와 25%·75% 자리 사이의 폭(사분위 범위)을 재고,
+// 1반의 한 명이 24권을 읽는 이상한 값 하나가 들어오면 범위만 커지고 사분위 범위는 그대로인 것을 본다.
+// 장면 값: ends 는 양 끝 칸 초록, places 는 25%·75% 칸 초록과 칸 뒤 글자(odd 단계는 다시 양 끝 칸), half 는 화면의 막대,
+// iqr 는 그 막대의 이름(용어), odd 는 1반 마지막 칸 10 → 24, go 는 선이 싣는 값(칸 판 격자 → 화면).
+// 값이 닿는 것(화면의 막대)은 reveal 로 둔다(가이드 7.0절 4번).
+const CLASS1 = [2, 4, 6, 8, 10], ODD = 24, CLASS2 = [0, 2, 6, 10, 12];   // 작은 수부터. 평균 30 ÷ 5 = 6 으로 같다. 값이 2권 이상 떨어져 화면의 점이 겹치지 않는다
+const LOW = 1, HIGH = 3;                         // 25%·75% 자리 = 1 + (5 − 1) × 비율 → 2·4번째(0부터 세어 1·3)
+const ORD = ['1번째', '2번째', '3번째', '4번째', '5번째'];   // 칸 뒤 글자: 처음부터 두어 판이 단계마다 같다
+const LANE = {dots: [3.3, 1.3], bar: [2.6, .6]};  // 화면 세로: 반마다 점 줄과 그 아래 막대 줄. 1반이 위(칸 판 격자에서도 1반 줄이 뒤, 위)
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: '평균이 같아도 퍼진 정도가 다른 두 반을 어떻게 견줄까요?',
+  terms: [
+    {term: '사분위 범위', meaning: '자료를 크기 순서로 늘어놓았을 때 75% 자리의 값에서 25% 자리의 값을 뺀 값으로, 가운데 절반이 퍼진 폭. 여기서는 1반 8 − 4 = 4권, 2반 10 − 2 = 8권', step: 5}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '두 반', role: '문제',
+    title: '평균이 같은 두 반',
+    body: '두 반 학생 5명씩이 한 달에 읽은 책 수를 작은 수부터 칸에 넣었습니다. 두 반 모두 더하면 30권이라 평균은 똑같이 6권입니다. 그런데 화면의 점을 보면 1반은 2~10권에 있고 2반은 0~12권에 더 넓게 퍼져 있습니다. 퍼진 정도를 수로 견주려면 어떻게 할까요?',
+    takeaway: '칩의 평균 6권 · 6권과, 화면에서 1반 점 다섯과 2반 점 다섯이 퍼진 너비를 견줘 보세요.',
+    chips: [['평균', '6권 · 6권'], ['범위', '?'], ['가운데 절반', '?']],
+    scene: {},
+    description: "왼쪽 칸 판 격자 '읽은 책 수 (권)'의 1반 줄에 2 · 4 · 6 · 8 · 10, 2반 줄에 0 · 2 · 6 · 10 · 12 가 있고, 회색 선이 오른쪽 화면으로 갑니다. 화면의 점 그래프에서 1반 점 다섯은 2~10권, 2반 점 다섯은 0~12권에 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '양 끝 보기', role: '해 보기',
+    title: '양 끝의 차이, 범위',
+    body: '줄마다 가장 작은 값과 가장 큰 값을 봅니다. 가장 큰 값에서 가장 작은 값을 뺀 것을 범위라고 합니다. 1반은 10 − 2 = 8권, 2반은 12 − 0 = 12권으로, 2반이 더 넓게 퍼져 있습니다.',
+    takeaway: '초록 양 끝 칸의 값과, 화면에서 반마다 양 끝 점 사이의 너비를 견줘 보세요.',
+    chips: [['평균', '6권 · 6권'], ['범위', '8권 · 12권'], ['가운데 절반', '?']],
+    scene: {ends: true, memo: {title: '범위', lines: ['1반 10 − 2 = 8', '2반 12 − 0 = 12']}},
+    description: "1단계 그림에서 두 줄의 1번째 칸과 5번째 칸(1반 2 · 10, 2반 0 · 12)이 초록이 되고, 오른쪽 아래에 카드 '범위, 1반 10 − 2 = 8, 2반 12 − 0 = 12'가 생겼습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정한 자리', role: '해 보기',
+    title: '25%·75% 자리를 찾습니다',
+    body: '5명이면 25% 자리는 1 + 4 × 0.25 = 2번째, 75% 자리는 1 + 4 × 0.75 = 4번째입니다. 1반은 4권과 8권, 2반은 2권과 10권입니다.',
+    takeaway: '칸 뒤 글자 25%와 75%, 그 앞 초록 칸의 값을 반마다 읽어 보세요.',
+    chips: [['평균', '6권 · 6권'], ['범위', '8권 · 12권'], ['가운데 절반', '?']],
+    scene: {ends: true, places: true, memo: {title: '정한 자리', lines: ['1 + 4 × 0.25 = 2', '1 + 4 × 0.75 = 4']}},
+    description: "2단계 그림에서 초록 칸이 두 줄의 2번째 칸과 4번째 칸(1반 4 · 8, 2반 2 · 10)으로 옮겨 가고, 그 칸 뒤 글자가 25%와 75%가 되었습니다. 오른쪽 아래 카드는 '정한 자리, 1 + 4 × 0.25 = 2, 1 + 4 × 0.75 = 4'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '가운데 절반', role: '해 보기',
+    title: '가운데 절반의 폭',
+    body: '25% 자리에서 75% 자리까지는 학생 가운데 절반이 놓인 곳입니다. 그 폭을 화면에 막대로 그리면 1반은 4~8권으로 4권, 2반은 2~10권으로 8권입니다. 2반 막대가 1반의 두 배입니다.',
+    takeaway: '화면에서 반마다 점 아래의 보라 막대 길이를 견줘 보세요.',
+    chips: [['평균', '6권 · 6권'], ['범위', '8권 · 12권'], ['가운데 절반', '4권 · 8권']],
+    scene: {ends: true, places: true, half: true, go: '4~8 · 2~10',
+      memo: {title: '가운데 절반 폭', lines: ['1반 8 − 4 = 4', '2반 10 − 2 = 8']}},
+    description: "3단계 그림에서 초록 '4~8 · 2~10'이 선 글자 '가운데 절반'과 함께 칸 판 격자에서 화면으로 가 반마다 점 아래에 보라 막대(1반 4~8, 2반 2~10, 범례 '가운데 절반')가 섰습니다. 오른쪽 아래 카드는 '가운데 절반 폭, 1반 8 − 4 = 4, 2반 10 − 2 = 8'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '답',
+    title: '가운데 절반의 폭, 사분위 범위입니다',
+    body: '75% 자리의 값에서 25% 자리의 값을 뺀 가운데 절반의 폭을 사분위 범위라고 합니다. 1반은 4권, 2반은 8권입니다. 평균이 같아도 범위와 사분위 범위로 2반이 더 퍼져 있다고 말할 수 있습니다.',
+    takeaway: "선 글자와 화면 범례의 '사분위 범위'가 보라 막대를 가리키는 것을 보세요.",
+    chips: [['평균', '6권 · 6권'], ['범위', '8권 · 12권'], ['가운데 절반', '4권 · 8권']],
+    scene: {ends: true, places: true, half: true, iqr: true},
+    description: "4단계 그림 그대로이고, 칸 판 격자에서 화면으로 가는 선의 글자 '가운데 절반'이 청록 '사분위 범위'로, 화면 오른쪽 위 보라 막대의 범례 '가운데 절반'이 '사분위 범위'로 바뀌었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '이상한 값', role: '사례',
+    title: '이상한 값 하나에 범위만 커집니다',
+    body: '1반의 한 명이 10권이 아니라 24권을 읽었다고 해 봅니다. 범위는 24 − 2 = 22권으로 2반의 12권보다 커집니다. 그래도 25%·75% 자리의 값은 4권과 8권 그대로라 사분위 범위는 4권 그대로입니다.',
+    takeaway: '1반 양 끝 초록 칸 2와 24, 화면에서 24로 간 1반 끝 점, 그대로인 1반 보라 막대를 차례로 보세요.',
+    chips: [['평균', '8.8권 · 6권'], ['범위', '22권 · 12권'], ['가운데 절반', '4권 · 8권']],
+    scene: {ends: true, places: true, half: true, iqr: true, odd: true, go: '24',
+      memo: {title: '범위', lines: ['1반 24 − 2 = 22', '2반 12 − 0 = 12']}},
+    description: "5단계 그림에서 1반의 5번째 칸이 10에서 24로 바뀌고, 초록 칸이 다시 두 줄의 양 끝 칸(1반 2 · 24, 2반 0 · 12)이 되었습니다. 초록 '24'가 칸 판 격자에서 화면으로 가 1반 끝 점이 24권 자리로 갔습니다. 1반 보라 막대는 4~8 그대로입니다. 오른쪽 아래 카드는 '범위, 1반 24 − 2 = 22, 2반 12 − 0 = 12'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '퍼짐은 범위와 사분위 범위로',
+    body: '퍼진 정도는 가장 큰 값과 가장 작은 값의 차이인 범위와, 가운데 절반의 폭인 사분위 범위로 나타냅니다. 범위는 양 끝 값 하나만 달라져도 크게 바뀝니다. 이상한 값이 있으면 사분위 범위가 덜 흔들립니다.',
+    takeaway: '메모의 세 부분을 칩의 범위, 화면의 보라 막대, 24권이 생겨도 그대로인 1반 막대에 차례로 맞춰 보세요.',
+    chips: [['평균', '8.8권 · 6권'], ['범위', '22권 · 12권'], ['가운데 절반', '4권 · 8권']],
+    scene: {ends: true, places: true, half: true, iqr: true, odd: true,
+      memo: '양 끝의 차 → 범위 · 가운데 절반의 폭 → 사분위 범위 · 이상한 값에 덜 흔들림'},
+    description: "6단계 그림 그대로이고, 메모 '양 끝의 차 → 범위 · 가운데 절반의 폭 → 사분위 범위 · 이상한 값에 덜 흔들림'이 있습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 좌표 평면: 왼쪽 아래 칸 판 격자(두 반의 읽은 책 수)에서 오른쪽 위 돌려 세운 화면(점 그래프)으로 선 하나
+// (가이드 5.1 시선: 시작은 왼쪽 아래, 결과는 오른쪽 위). 출발 자리는 math/center(칸 판 [-19.5, -4.5], 화면 [8, -15.75])였으나,
+// 그 배치(입력 왼쪽 위, 화면 오른쪽 아래)는 2·4·6단계 계산 카드에 화면이 6px 아래로 붙고 1920 에서는 덮여, 격자를 앞(−y) 왼쪽,
+// 화면을 뒤(+y) 오른쪽으로 옮겼다(layout-plan 으로 잼, 배율 0.68). 선은 격자 +x 면에서 나가 화면 오른쪽 옆 turn 에서 꺾어 올라가
+// 화면 받침 오른쪽으로 든다: 화면 바로 아래로 곧게 올리면 선이 좌표 평면 본보기 길이(좁은 물체 폭의 1.04배)에 모자랐다.
+// 칸 판 격자 뒤 모서리에는 칸 뒤 글자가 있어 선을 내지 않는다.
+// 화면 plot 의 막대(interval)는 16px 높이라 범위는 막대로 그리지 않고 양 끝 칸 초록, 칩, 계산 카드로 보인다. 막대는 사분위 범위 하나다.
+// 평균 선은 그리지 않는다(평균은 칩). 막대 → 점 순서로 그려 점이 막대 위에 선다. 점은 small: 값이 2권씩 떨어져도 겹치지 않게.
+// 용어: 사분위 범위는 격자 → 화면 선 가운데 글자와 화면 범례(가이드 5.2 용어 다는 곳 표의 선으로 오가는 것 줄).
+// 짝 표 443행 물체 아님(막대), 담는 물체 화면.
+const {screen} = Stage.objects;
+const types = {screen, 'slots-grid': Stage.objects['slots-grid']};
+const CFG = {"grid": [-3, -15], "screen": [6, 1], "w": 300, "h": 165, "via": [[10, -15], [10, 1]]};
+
+function plotOf(s) {
+  const one = s.odd ? [...CLASS1.slice(0, 4), ODD] : CLASS1;
+  const series = [];
+  if (s.half) series.push({kind: 'interval', tone: 'violet', intervals: [[one[LOW], one[HIGH], LANE.bar[0]], [CLASS2[LOW], CLASS2[HIGH], LANE.bar[1]]],
+    name: s.iqr ? '사분위 범위' : '가운데 절반', reveal: true});
+  series.push({kind: 'scatter', points: [...one.map(v => [v, LANE.dots[0]]), ...CLASS2.map(v => [v, LANE.dots[1]])], tone: 'amber', dash: null, mark: 'round', small: true,
+    name: '학생 한 명'});
+  return {
+    x: {name: '책 수', unit: '권', min: 0, max: 25, ticks: [0, 5, 10, 15, 20, 25]},
+    y: {name: '반', min: 0, max: 3.9, ticks: [...LANE.dots].reverse(), labels: {[LANE.dots[0]]: '1반', [LANE.dots[1]]: '2반'}, zero: false},
+    series,
+  };
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const carry = value => ({carry: {value, tone: 'green'}, phase: 0});
+  const one = s.odd ? [...CLASS1.slice(0, 4), ODD] : CLASS1;
+  // 고른 칸은 초록으로 칠한다(테두리 표시는 붙은 칸끼리 닿는다, 검수 1회 F). 이상한 값 단계는 범위를 다시 재니 양 끝 칸.
+  const ends = [[0, 0], [0, 4], [1, 0], [1, 4]], places = [[0, LOW], [0, HIGH], [1, LOW], [1, HIGH]];
+  const picked = s.odd ? ends : s.places ? places : s.ends ? ends : [];
+  const cellOf = r => (v, c) => ({colour: picked.some(([a, b]) => a === r && b === c) ? 'green' : 'white', value: v});
+  const ents = {
+    grid: {type: 'slots-grid', x: CFG.grid[0], y: CFG.grid[1], cells: [one.map(cellOf(0)), CLASS2.map(cellOf(1))],
+      rowLabels: ['1반', '2반'], colLabels: ORD.map((w, i) => s.places && i === LOW ? '25%' : s.places && i === HIGH ? '75%' : w),
+      icon: 'book-open', name: '읽은 책 수 (권)'},
+    screen: {type: 'screen', facing: 'viewer', x: CFG.screen[0], y: CFG.screen[1], w: CFG.w, h: CFG.h, plot: plotOf(s), name: '화면', nameSide: 'left'},
+  };
+  const links = {
+    toScreen: {from: 'grid', to: 'screen', via: CFG.via, ...(s.go ? carry(s.go) : {reference: true}),
+      ...(s.iqr ? {label: '사분위 범위', labelTone: 'teal'} : s.half ? {label: '가운데 절반'} : {})},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true, maxScale: 0.68});
+</script>
+</body>
+</html>

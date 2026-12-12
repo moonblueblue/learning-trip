@@ -2299,6 +2299,17 @@ const courseCatalog = {
             "math/histograms"
           ],
           "page": "math/center.html"
+        },
+        {
+          "id": "spread",
+          "title": "범위와 사분위 범위, 퍼진 정도",
+          "titleEn": "Range and interquartile range: how spread out",
+          "question": "평균이 같아도 퍼진 정도가 다른 두 반을 어떻게 견줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/center"
+          ],
+          "page": "math/spread.html"
         }
       ]
     },
