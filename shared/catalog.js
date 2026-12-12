@@ -2397,6 +2397,17 @@ const courseCatalog = {
           "page": "math/sums.html"
         },
         {
+          "id": "asymptotic",
+          "title": "결국 누가 커지나, 점근 표기",
+          "titleEn": "Who ends up bigger: asymptotic notation",
+          "question": "n 이 커지면 n² 과 100n 중 어느 쪽이 결국 커질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sums"
+          ],
+          "page": "math/asymptotic.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
