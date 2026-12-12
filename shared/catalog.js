@@ -2412,6 +2412,17 @@ const courseCatalog = {
           "page": "math/asymptotic.html"
         },
         {
+          "id": "recurrences",
+          "title": "하노이 탑 옮기는 횟수, 점화식과 닫힌 형식",
+          "titleEn": "Moves for the Tower of Hanoi: recurrences and closed forms",
+          "question": "하노이 탑의 원판 n 개를 옮기려면 몇 번 움직여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/asymptotic"
+          ],
+          "page": "math/recurrences.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
