@@ -792,6 +792,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "math/sums"
+            },
+            {
+              "id": "32",
+              "ref": "math/asymptotic"
             }
           ]
         }
@@ -2739,6 +2743,7 @@ const courseCatalog = {
     "math/modular-inverse": "discrete-math",
     "math/fermat-euler": "discrete-math",
     "math/sums": "discrete-math",
+    "math/asymptotic": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
