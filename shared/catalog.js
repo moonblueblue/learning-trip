@@ -2311,6 +2311,17 @@ const courseCatalog = {
           "page": "math/gcd.html"
         },
         {
+          "id": "primes",
+          "title": "어느 갈래로 쪼개도 같은 소수, 소인수분해",
+          "titleEn": "Split any way, the same primes: prime factorization",
+          "question": "어떤 수든 소수의 곱으로 한 가지 방법으로만 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/gcd"
+          ],
+          "page": "math/primes.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",

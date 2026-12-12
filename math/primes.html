@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="어떤 수든 소수의 곱으로 한 가지 방법으로만 쓸 수 있을까요?">
+<title>어느 갈래로 쪼개도 같은 소수, 소인수분해</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3bbae936bbc3da80"></script>
+<script defer blocking="render" src="./primes.en.js?v=6309860c7a098ec5"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 정수와 나머지 연산</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>어느 갈래로 쪼개도 같은 소수, 소인수분해</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>어떤 수든 소수의 곱으로 한 가지 방법으로만 쓸 수 있을까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 갈래로 쪼갠 수와 결과 판</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 갈래로 쪼갠 수와 결과 판</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 수 12 를 두 갈래(12 = 2 × 6, 12 = 3 × 4)로 쪼개 더 쪼개지지 않을 때까지 가면, 두 갈래 끝의 결과 판이 똑같이 2 · 2 · 3 이다.
+// 쪼개지는 수는 원판(소인수분해 나무의 노드), 쪼갠 식은 선 글자, 더 쪼개지지 않는 수(소수)는 결과 판의 칸 값이다.
+// 장면 값: n 은 처음 수(12, 7단계부터 30), left·right 는 그 갈래를 끝까지 쪼갰는지, primeA·primeB 는 결과 판 이름표 둘째 줄
+// '소수', zone 은 구역 '소인수분해'. 5단계는 두 판을 견주는 카드. 값이 닿는 칸은 모든 단계에 reveal 로 둔다(가이드 7.0절 4번).
+const SPLIT = {
+  12: {a: 6, b: 4, ra: '12 = 2 × 6', aA: '6 = 2 × 3', rb: '12 = 3 × 4', bB: '4 = 2 × 2', primes: [2, 2, 3]},
+  30: {a: 6, b: 10, ra: '30 = 5 × 6', aA: '6 = 2 × 3', rb: '30 = 3 × 10', bB: '10 = 2 × 5', primes: [2, 3, 5]},
+};
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'slots-grid',
+  question: '어떤 수든 소수의 곱으로 한 가지 방법으로만 쓸 수 있을까요?',
+  terms: [
+    {term: '소수', meaning: '1 보다 큰 수 가운데 1 과 자기 자신으로만 나누어지는 수. 여기서는 결과 판에 남은 2 와 3', step: 3},
+    {term: '소인수분해', meaning: '수를 소수의 곱으로 쓰는 것. 여기서는 12 = 2 × 2 × 3', step: 6},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '두 갈래', role: '문제',
+    title: '12 를 두 가지로 쪼갭니다',
+    body: '12 는 2 × 6 으로도, 3 × 4 로도 쪼갤 수 있습니다. 쪼개고 남은 6 과 4 를 더 쪼갤 수 없을 때까지 쪼개 가면, 처음 쪼갠 모양이 다르니 끝에 남는 수도 다를까요?',
+    takeaway: "위쪽 원판 12 에서 갈라지는 두 선의 글자 '12 = 2 × 6' 과 '12 = 3 × 4', 아래쪽의 빈 결과 판 둘을 보세요.",
+    chips: [['왼쪽', '2 × 6'], ['오른쪽', '3 × 4'], ['같은가', '?']],
+    scene: {n: 12, flow: 'root'},
+    description: "위쪽 가운데 원판 '12' 에서 두 선이 갈라집니다. 왼쪽 아래로 가는 선 '12 = 2 × 6' 을 따라 초록 6 이 원판 '6' 으로, 오른쪽 아래로 가는 선 '12 = 3 × 4' 를 따라 초록 4 가 원판 '4' 로 갑니다. 두 원판에서 회색 점선이 아래쪽의 빈 결과 판 '왼쪽' 과 '오른쪽' 으로 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '왼쪽 끝까지', role: '해 보기',
+    title: '왼쪽은 2 · 2 · 3 이 남습니다',
+    body: '왼쪽 갈래의 6 은 다시 2 × 3 으로 쪼개집니다. 2 와 3 은 더 쪼갤 수 없어, 처음 떼어 낸 2 와 함께 결과 판에 남습니다. 12 = 2 × 2 × 3 입니다.',
+    takeaway: "선 글자 '6 = 2 × 3' 과 왼쪽 결과 판의 칸 2 · 2 · 3 을 보세요.",
+    chips: [['왼쪽', '2 × 2 × 3'], ['오른쪽', '3 × 4'], ['같은가', '?']],
+    scene: {n: 12, left: true, flow: 'left'},
+    description: "1단계 그림에서 원판 '6' 에서 선 '6 = 2 × 3' 을 따라 초록 '2 · 2 · 3' 이 왼쪽 결과 판으로 가, 판의 세 칸이 2, 2, 3 이 되었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '더 못 쪼갬', role: '해 보기',
+    title: '더 쪼개지지 않는 수가 소수입니다',
+    body: '6 은 2 × 3 처럼 더 작은 두 수의 곱으로 쪼개지지만, 2 와 3 은 1 × 2, 1 × 3 으로만 쓸 수 있습니다. 1 보다 큰 수 가운데 1 과 자기 자신으로만 나누어지는 수를 소수라고 합니다. 결과 판에 남은 수가 모두 소수입니다.',
+    takeaway: "원판 6 에서는 선이 나가고 결과 판의 2 · 2 · 3 에서는 나가지 않는 것과, 초록이 된 칸과 판 이름표 둘째 줄 '소수' 를 보세요.",
+    chips: [['왼쪽', '2 × 2 × 3'], ['오른쪽', '3 × 4'], ['같은가', '?']],
+    scene: {n: 12, left: true, primeA: true, memo: {title: '소수 가르기', lines: ['6 = 2 × 3 → 더 쪼개짐', '2 · 3 = 1 × 자기뿐 → 소수']}},
+    description: "2단계 그림에서 왼쪽 결과 판의 세 칸 2, 2, 3 이 초록이 되고, 이름표 '왼쪽' 에 청록 둘째 줄 '소수' 가 붙었습니다. 오른쪽 아래 카드는 '소수 가르기, 6 = 2 × 3 → 더 쪼개짐, 2 · 3 = 1 × 자기뿐 → 소수' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '오른쪽 끝까지', role: '해 보기',
+    title: '오른쪽도 2 · 2 · 3 이 남습니다',
+    body: '오른쪽 갈래의 4 는 2 × 2 로 쪼개집니다. 처음 떼어 낸 3 과 함께 3 × 2 × 2 이고, 작은 수부터 늘어놓으면 2 · 2 · 3 입니다. 이 수들도 더 쪼개지지 않는 소수입니다.',
+    takeaway: "선 글자 '4 = 2 × 2' 와 오른쪽 결과 판의 초록 칸 2 · 2 · 3, 이름표 둘째 줄 '소수' 를 보세요.",
+    chips: [['왼쪽', '2 × 2 × 3'], ['오른쪽', '3 × 2 × 2'], ['같은가', '?']],
+    scene: {n: 12, left: true, primeA: true, right: true, primeB: true, flow: 'right'},
+    description: "3단계 그림에서 원판 '4' 에서 선 '4 = 2 × 2' 를 따라 초록 '2 · 2 · 3' 이 오른쪽 결과 판으로 가, 판의 세 칸이 초록 2, 2, 3 이 되고 이름표 '오른쪽' 에 청록 둘째 줄 '소수' 가 붙었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '견주기', role: '답',
+    title: '두 갈래의 소수가 같습니다',
+    body: '처음 쪼갠 모양은 달랐지만 두 결과 판의 칸은 똑같이 2 · 2 · 3 입니다. 늘어놓는 차례만 다를 뿐, 12 를 소수의 곱으로 쓰는 방법은 하나입니다.',
+    takeaway: '두 결과 판의 칸이 똑같이 2 · 2 · 3 인 것과 견주기 카드를 보세요.',
+    chips: [['왼쪽', '2 × 2 × 3'], ['오른쪽', '3 × 2 × 2'], ['같은가', '같음']],
+    scene: {n: 12, left: true, primeA: true, right: true, primeB: true, memo: {title: '견주기', lines: ['왼쪽 2 × 2 × 3', '오른쪽 3 × 2 × 2', '→ 같은 소수 2 · 2 · 3']}},
+    description: "4단계 그림에 오른쪽 아래 카드 '견주기, 왼쪽 2 × 2 × 3, 오른쪽 3 × 2 × 2, → 같은 소수 2 · 2 · 3' 이 더해졌습니다. 두 결과 판의 칸은 모두 2, 2, 3 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '이름', role: '답',
+    title: '소수의 곱으로 쓰기, 소인수분해입니다',
+    body: '어떤 수를 소수의 곱으로 쪼개 쓰는 일을 소인수분해라고 합니다. 12 의 소인수분해는 2 × 2 × 3 이고, 어느 갈래로 쪼개도 이 하나로 끝납니다.',
+    takeaway: "원판 12 에서 두 결과 판까지 두른 구역의 이름 '소인수분해' 를 보세요.",
+    chips: [['왼쪽', '2 × 2 × 3'], ['오른쪽', '3 × 2 × 2'], ['같은가', '같음']],
+    scene: {n: 12, left: true, primeA: true, right: true, primeB: true, zone: true},
+    description: "5단계 그림의 원판 셋, 선, 두 결과 판을 청록 이름 '소인수분해' 의 구역이 두릅니다."
+  },
+  {
+    figure: {custom: true},
+    label: '다른 수', role: '사례',
+    title: '30 도 한 가지입니다',
+    body: '수만 30 으로 바꿔 봅니다. 30 = 5 × 6 과 6 = 2 × 3 으로 쪼개도, 30 = 3 × 10 과 10 = 2 × 5 로 쪼개도 두 결과 판은 똑같이 2 · 3 · 5 입니다.',
+    takeaway: '네 선의 식과 두 결과 판의 칸 2 · 3 · 5 를 보세요.',
+    chips: [['왼쪽', '5 × 2 × 3'], ['오른쪽', '3 × 2 × 5'], ['같은가', '같음']],
+    scene: {n: 30, left: true, primeA: true, right: true, primeB: true, zone: true, flow: 'all'},
+    description: "6단계 그림에서 수만 바뀌어 원판이 '30', '6', '10' 이고, 초록 6 과 10 이 선 '30 = 5 × 6' 과 '30 = 3 × 10' 을 따라, 이어 초록 '2 · 3 · 5' 가 선 '6 = 2 × 3' 과 '10 = 2 × 5' 를 따라 두 결과 판으로 갑니다. 두 결과 판의 칸은 모두 2, 3, 5 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '소수의 곱으로 쓰는 방법은 하나입니다',
+    body: '1 과 자기 자신으로만 나누어지는 수가 소수이고, 수를 소수의 곱으로 쓰는 것이 소인수분해입니다. 어느 갈래로 쪼개도 같은 소수가 남으니, 늘어놓는 차례만 빼면 소인수분해는 하나뿐입니다.',
+    takeaway: "메모를 두 결과 판의 같은 칸과 구역 이름 '소인수분해' 에 맞춰 보세요.",
+    chips: [['왼쪽', '5 × 2 × 3'], ['오른쪽', '3 × 2 × 5'], ['같은가', '같음']],
+    scene: {n: 30, left: true, primeA: true, right: true, primeB: true, zone: true,
+      memo: '어느 갈래로 쪼개도 같은 소수 → 소인수분해는 하나'},
+    description: "7단계 그림 그대로이고, 메모 '어느 갈래로 쪼개도 같은 소수 → 소인수분해는 하나' 가 있습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 연결 그래프(가이드 3.1절): 소인수분해 나무라 노드 자리는 트리 규칙대로 같은 깊이가 같은 가로 줄, 뿌리가 위다
+// (3.1절 연결 그래프, 본보기 files-folders: 자식은 부모에서 바닥 축 하나로, 왼쪽 자식 −y, 오른쪽 자식 +x). 처음 수가 위,
+// 갈래 원판 둘이 가운데 줄, 결과 판 둘이 아래 줄. 선은 바닥 축으로 꺾여(5.4), 원판에서 이름표 반대쪽으로 나간다: 흐르는 값이
+// 나가거나 들어올 때 옆 이름표를 지나가지 않게(check-flow). 그래서 처음 수에서는 두 선이 위로 J 칸 나갔다 꺾여 내려가고(이름표
+// 아래), 원판 6 은 이름표가 왼쪽이라 오른쪽으로 나갔다 꺾여 내려간다(원판 4 는 이름표가 오른쪽, 선이 왼쪽 아래로 나간다).
+// 선은 물체 가운데를 향해 끝나므로(8절 표) 갈래 끝 원판에서 결과 판으로 선 하나가 가고 흐르는 값이 그 갈래의 소수 전부다.
+// 결과 판은 칸이 바닥 x 로 놓인 slots-grid 한 줄이고 이름표는 판 오른쪽(아래면 구역 테두리가 이름표를 지났다, 검수 2회). 두 판 사이 선 '같은 소수'는 칸 셋 판이 넓어 짧고
+// 붐벼(5.6-16) 5단계는 견주기 카드로 보인다. 소수는 결과 판 이름표의 둘째 줄, 소인수분해는 전체를 두른 구역의 이름이고
+// 구역 이름은 앞 모서리 아래(nameSide 'below': 오른쪽 모서리 옆이면 그림이 넓어져 선 글자가 11.5px 아래였다).
+const types = {node: Stage.objects.node, 'slots-grid': Stage.objects['slots-grid'], zone: Stage.objects.zone};
+const K = 12, K2 = 11.5, J = 3, D = 3;
+const CFG = {root: [0, 0], a: [-J, -K], b: [K, J], A: [D, -K - K2 + D], B: [K, -K2], zone: {x0: -J - 3.5, x1: K + 9.2, y0: -K - K2 + D - 3, y1: J + 4}};
+
+function sceneOf(step) {
+  const s = step.scene, d = SPLIT[s.n];
+  const board = (done, prime, name, side) => ({cells: [d.primes.map(v => ({colour: prime ? 'green' : 'white', value: done ? v : ''}))], reveal: true,
+    name, ...(side ? {nameSide: side} : {}), ...(prime ? {sub: '소수', tone: 'teal'} : {})});
+  const ents = {
+    root: {type: 'node', x: CFG.root[0], y: CFG.root[1], name: String(s.n), nameSide: 'below'},
+    a: {type: 'node', x: CFG.a[0], y: CFG.a[1], name: String(d.a), nameSide: 'left'},
+    b: {type: 'node', x: CFG.b[0], y: CFG.b[1], name: String(d.b)},
+    A: {type: 'slots-grid', x: CFG.A[0], y: CFG.A[1], ...board(s.left, s.primeA, '왼쪽', 'right')},
+    B: {type: 'slots-grid', x: CFG.B[0], y: CFG.B[1], ...board(s.right, s.primeB, '오른쪽', 'right')},
+  };
+  if (s.zone) {
+    const z = CFG.zone;
+    ents.term = {type: 'zone', x: (z.x0 + z.x1) / 2, y: (z.y0 + z.y1) / 2, w: z.x1 - z.x0, d: z.y1 - z.y0, name: '소인수분해', nameSide: 'below'};
+  }
+  // 7단계(수만 30 으로)는 네 선이 모두 흐른다: 원판 6 · 10 과 두 판의 칸이 처음 수 30 에서 흘러온 결과로 읽힌다.
+  const green = (v, phase = 0) => ({carry: {value: v, tone: 'green'}, phase});
+  const go = key => s.flow === key || s.flow === 'all';
+  const all = d.primes.join(' · ');
+  const links = {
+    ra: {from: 'root', to: 'a', via: [[-J, 0]], label: d.ra, ...(go('root') ? green(String(d.a)) : {reference: true})},
+    rb: {from: 'root', to: 'b', via: [[0, J]], label: d.rb, ...(go('root') ? green(String(d.b)) : {reference: true})},
+    aA: {from: 'a', to: 'A', via: [[D, -K]], ...(s.left ? {label: d.aA, ...(go('left') ? green(all, s.flow === 'all' ? 1 : 0) : {reference: true})} : {waiting: true})},
+    bB: {from: 'b', to: 'B', ...(s.right ? {label: d.bB, ...(go('right') ? green(all, s.flow === 'all' ? 1 : 0) : {reference: true})} : {waiting: true})},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true});
+</script>
+</body>
+</html>
