@@ -2244,6 +2244,18 @@ const courseCatalog = {
           "page": "math/invariants.html"
         },
         {
+          "id": "correctness",
+          "title": "끝나면 맞고 반드시 끝나는 반복, 정확성 증명",
+          "titleEn": "A loop that is right when it ends and surely ends: correctness",
+          "question": "반복이 끝났을 때 답이 맞고, 반복이 반드시 끝난다는 것을 어떻게 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/invariants",
+            "programming/loop-termination"
+          ],
+          "page": "math/correctness.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
