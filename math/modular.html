@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="시계에서 10시의 5시간 뒤는 몇 시일까요?">
+<title>15시도 3시인 시계, 나머지 연산과 합동</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3b545065117962c1"></script>
+<script defer blocking="render" src="./modular.en.js?v=261350f47d123274"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 정수와 나머지 연산</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>15시도 3시인 시계, 나머지 연산과 합동</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>시계에서 10시의 5시간 뒤는 몇 시일까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">시각 판과 시계</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">시각 판과 시계</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 시계는 12 를 넘으면 다시 1 부터 센다. 10시 + 5시간 = 15 를 12 로 나눈 나머지 3 이 시계의 시각이다(나머지 연산).
+// 17시간 뒤(27), 29시간 뒤(39)도 12 로 나눈 나머지가 3 이라 같은 3시를 가리킨다: 나머지가 같은 수의 무리가 합동이다.
+// 장면 값: sum 은 '합' 줄에 적힌 칸 수(1 또는 3), rem 은 '나머지' 줄에 적힌 칸 수, flow 는 판 → 시계 흐름(4단계),
+// hour 는 시계 바늘, named 는 선 글자(용어), cong 은 판 이름표 둘째 줄(용어).
+const SUMS = [15, 27, 39];   // 10시의 5 · 17 · 29시간 뒤
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'clock',
+  question: '시계에서 10시의 5시간 뒤는 몇 시일까요?',
+  terms: [
+    {term: '나머지 연산', meaning: '수를 어떤 수 n 으로 나눈 나머지만 남기는 계산. 여기서는 12 로 나눈 나머지: 15 를 12 로 나누면 나머지 3 이라 15시는 시계에서 3시다', step: 5},
+    {term: '합동', meaning: 'n 으로 나눈 나머지가 같은 두 수의 관계. a ≡ b (mod n) 으로 쓴다. 여기서는 15 · 27 · 39 가 모두 12 로 나눈 나머지 3 이라 15 ≡ 27 ≡ 39 (mod 12)', step: 7}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '10시', role: '문제',
+    title: '10시에서 5시간 뒤',
+    body: '시계가 10시를 가리킵니다. 5시간이 지나면 몇 시일까요? 10 에 5 를 더하면 15 인데, 시계에는 1 부터 12 까지만 있습니다.',
+    takeaway: "오른쪽 위 시계의 바늘과, 왼쪽 아래 시각 판의 빈 칸을 보세요.",
+    chips: [['지금', '10시'], ['5시간 뒤', '?'], ['같은 시각', '?']],
+    scene: {sum: 0, rem: 0, hour: 10},
+    description: "오른쪽 위 시계가 10시를 가리킵니다. 왼쪽 아래 시각 판은 앞줄 '합', 뒷줄 '나머지' 두 줄에 흰 빈 칸이 셋씩 있고, 판에서 시계로 글자 '12 로 나눈 나머지' 가 붙은 회색 선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '더하기', role: '해 보기',
+    title: '더하면 15 입니다',
+    body: '10 + 5 = 15 입니다. 하루를 24시간으로 세는 시계라면 15시라고 읽겠지만, 이 시계의 숫자는 12 까지라 15 를 바로 가리킬 수 없습니다.',
+    takeaway: "시각 판 앞줄 '합' 의 첫 칸 15 를 보세요.",
+    chips: [['지금', '10시'], ['5시간 뒤', '합 15'], ['같은 시각', '?']],
+    scene: {sum: 1, rem: 0, hour: 10, memo: {title: '더하기', lines: ['10 + 5 = 15', '시계 숫자는 12 까지']}},
+    description: "1단계 그림에서 시각 판 앞줄 '합' 의 첫 칸에 15 가 적혔습니다. 오른쪽 아래 카드는 '더하기, 10 + 5 = 15, 시계 숫자는 12 까지' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '나머지', role: '해 보기',
+    title: '12 로 나눈 나머지는 3 입니다',
+    body: '바늘은 12 를 지나면 다시 1 부터 셉니다. 그래서 15 에서 한 바퀴인 12 를 빼면 3 이 남습니다. 15 를 12 로 나누면 몫 1, 나머지 3 입니다.',
+    takeaway: "시각 판 뒷줄 '나머지' 의 첫 칸 초록 3 과 계산 카드의 식을 보세요.",
+    chips: [['지금', '10시'], ['5시간 뒤', '나머지 3'], ['같은 시각', '?']],
+    scene: {sum: 1, rem: 1, hour: 10, memo: {title: '12 로 나누기', lines: ['15 = 12 × 1 + 3', '→ 나머지 3']}},
+    description: "2단계 그림에서 시각 판 뒷줄 '나머지' 의 첫 칸에 초록 3 이 적혔습니다. 오른쪽 아래 카드는 '12 로 나누기, 15 = 12 × 1 + 3, → 나머지 3' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '3시', role: '답',
+    title: '5시간 뒤는 3시입니다',
+    body: '나머지 3 이 시계의 시각입니다. 10시의 5시간 뒤 바늘은 3 을 가리킵니다.',
+    takeaway: '판에서 시계로 가는 초록 3 과, 3 을 가리키는 시계 바늘을 보세요.',
+    chips: [['지금', '10시'], ['5시간 뒤', '3시'], ['같은 시각', '?']],
+    scene: {sum: 1, rem: 1, hour: 3, flow: true},
+    description: "3단계 그림에서 초록 3 이 선 '12 로 나눈 나머지' 를 따라 시각 판에서 시계로 가고, 시계 바늘이 3시를 가리킵니다."
+  },
+  {
+    figure: {custom: true},
+    label: '이름', role: '답',
+    title: '나머지만 남기기, 나머지 연산입니다',
+    body: '수를 어떤 수로 나눈 나머지만 남기는 계산을 나머지 연산이라고 합니다. 시계는 12 로 나눈 나머지만 남기는 나머지 연산을 합니다.',
+    takeaway: "판에서 시계로 가는 선의 글자 '나머지 연산' 을 보세요.",
+    chips: [['지금', '10시'], ['5시간 뒤', '3시'], ['같은 시각', '?']],
+    scene: {sum: 1, rem: 1, hour: 3, named: true},
+    description: "4단계 그림에서 판에서 시계로 가는 선의 글자가 청록 '나머지 연산' 으로 바뀌었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '더 뒤', role: '사례',
+    title: '17시간 뒤, 29시간 뒤도 3시입니다',
+    body: '10시의 17시간 뒤는 10 + 17 = 27, 29시간 뒤는 10 + 29 = 39 입니다. 27 = 12 × 2 + 3, 39 = 12 × 3 + 3 이라 둘 다 12 로 나눈 나머지가 3 입니다. 시계는 같은 3시를 가리킵니다.',
+    takeaway: "시각 판 앞줄 27 · 39 와 뒷줄 초록 3 · 3 을 보세요.",
+    chips: [['지금', '10시'], ['5시간 뒤', '3시'], ['같은 시각', '15 · 27 · 39']],
+    scene: {sum: 3, rem: 3, hour: 3, named: true, memo: {title: '12 로 나누기', lines: ['27 = 12 × 2 + 3', '39 = 12 × 3 + 3']}},
+    description: "5단계 그림에서 시각 판 앞줄 둘째·셋째 칸에 27 · 39, 뒷줄에 초록 3 · 3 이 적혔습니다. 오른쪽 아래 카드는 '12 로 나누기, 27 = 12 × 2 + 3, 39 = 12 × 3 + 3' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '합동', role: '사례',
+    title: '나머지가 같은 수, 합동입니다',
+    body: '12 로 나눈 나머지가 같은 15 · 27 · 39 는 시계에서 같은 시각입니다. n 으로 나눈 나머지가 같은 두 수를 합동이라 하고 15 ≡ 27 (mod 12) 처럼 씁니다.',
+    takeaway: "시각 판 이름표 둘째 줄 '합동 (mod 12)' 과 메모의 식을 보세요.",
+    chips: [['지금', '10시'], ['5시간 뒤', '3시'], ['같은 시각', '15 · 27 · 39']],
+    scene: {sum: 3, rem: 3, hour: 3, named: true, cong: true, memo: {title: '합동', lines: ['15 ≡ 27 ≡ 39 (mod 12)', '나머지 모두 3']}},
+    description: "6단계 그림에서 시각 판 이름표에 청록 둘째 줄 '합동 (mod 12)' 이 붙었습니다. 오른쪽 아래 카드는 '합동, 15 ≡ 27 ≡ 39 (mod 12), 나머지 모두 3' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '나머지만 남기면 시계가 됩니다',
+    body: '12 로 나눈 나머지만 남기는 계산이 나머지 연산이고, 시계가 하는 일입니다. 나머지가 같은 수들(15 · 27 · 39)은 서로 합동이며, 시계에서 같은 시각을 가리킵니다.',
+    takeaway: "메모를 선의 글자 '나머지 연산' 과 판 이름표 둘째 줄 '합동' 에 맞춰 보세요.",
+    chips: [['지금', '10시'], ['5시간 뒤', '3시'], ['같은 시각', '15 · 27 · 39']],
+    scene: {sum: 3, rem: 3, hour: 3, named: true, cong: true, memo: '나머지만 남김 → 나머지 연산 · 나머지가 같은 수 → 합동'},
+    description: "6단계 그림 그대로이고, 메모 '나머지만 남김 → 나머지 연산 · 나머지가 같은 수 → 합동' 이 있습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 물체 장면: 왼쪽 아래 시각 판(앞줄 '합' 15 · 27 · 39, 뒷줄 '나머지' 3 · 3 · 3) → 오른쪽 위 시계(5.1
+// 시선). 나머지 연산은 짝 표 '물체 아님(칸 값)': 담는 물체는 칸 판, 값은 '나머지' 줄의 칸, 이름은 판 → 시계 선의 글자
+// (5.2 '하는 일'). 합동은 짝 표 '물체 아님(이름표)': 시각 판 이름표 둘째 줄. 출발 자리는 math/strong-induction(격자
+// [0, −3], 오른쪽 위 물체 [0, 17]).
+const types = {'slots-grid': Stage.objects['slots-grid'], clock: Stage.objects.clock};
+const CFG = {grid: [-1, -4], clock: [-1, 20]};
+
+function sceneOf(step) {
+  const s = step.scene;
+  const sumRow = SUMS.map((v, i) => ({colour: 'white', value: i < s.sum ? v : ''}));
+  const remRow = SUMS.map((v, i) => (i < s.rem ? {colour: 'green', value: v % 12} : {colour: 'white', value: ''}));
+  const ents = {
+    grid: {type: 'slots-grid', x: CFG.grid[0], y: CFG.grid[1], cells: [remRow, sumRow], rowLabels: ['나머지', '합'],
+      name: '시각', nameSide: 'below', ...(s.cong ? {sub: '합동 (mod 12)', tone: 'teal'} : {})},
+    clock: {type: 'clock', x: CFG.clock[0], y: CFG.clock[1], hour: s.hour, minute: 0, name: '시계'},
+  };
+  const links = {
+    // 나머지 연산은 판(나머지 줄)에서 시계로 가는 선의 글자. 1~4단계는 쉬운 말, 5단계부터 용어(청록).
+    toClock: {from: 'grid', to: 'clock', label: s.named ? '나머지 연산' : '12 로 나눈 나머지', ...(s.named ? {labelTone: 'teal'} : {}),
+      ...(s.flow ? {carry: {value: '3', tone: 'green'}, phase: 0} : {reference: true})},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, maxScale: 0.8, steadyCamera: true});
+</script>
+</body>
+</html>

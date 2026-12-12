@@ -2326,6 +2326,17 @@ const courseCatalog = {
           "page": "math/primes.html"
         },
         {
+          "id": "modular",
+          "title": "15시도 3시인 시계, 나머지 연산과 합동",
+          "titleEn": "A clock where 15 is 3: modular arithmetic and congruence",
+          "question": "시계에서 10시의 5시간 뒤는 몇 시일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/primes"
+          ],
+          "page": "math/modular.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
