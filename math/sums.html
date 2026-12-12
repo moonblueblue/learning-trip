@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1부터 n 까지 더하면 얼마일까요?">
+<title>1 부터 n 까지 한 번에 더하기, 등차급수와 등비급수</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a226560937401985"></script>
+<script defer blocking="render" src="./sums.en.js?v=3385a1b5f8193001"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 합, 점근 표기, 점화식</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>1 부터 n 까지 한 번에 더하기, 등차급수와 등비급수</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>1부터 n 까지 더하면 얼마일까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">덧셈 판과 답 칸</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">덧셈 판과 답 칸</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 1 부터 4 까지: 차례로 1~4 아래에 거꾸로 4~1 을 적으면 위아래 짝이 모두 5, 5 × 4 = 20 은 같은 줄을 두 번 더한 것이라 ÷ 2 = 10.
+// 1 부터 n 까지는 n × (n + 1) ÷ 2(등차급수). 두 배씩 느는 1, 2, 4, 8 은 두 배 줄 2, 4, 8, 16 을 한 칸 밀어 적으면
+// 2, 4, 8 이 겹쳐 지워지고 2 × 합 − 합 = 16 − 1 = 15(등비급수). 장면 값: rev 는 거꾸로 줄, add 는 더하기 줄,
+// a1 은 첫 답 칸의 10, geo 는 두 번째 판과 둘째 답 칸, sub 는 두 번째 판의 빼기 줄, a2 는 둘째 답 칸의 15.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'grid',
+  question: '1부터 n 까지 더하면 얼마일까요?',
+  terms: [
+    {term: '등차급수', meaning: '이웃한 두 항의 차가 일정한 수열(여기서는 1 씩 느는 1, 2, 3, 4)의 항을 차례로 모두 더한 것. 1 부터 n 까지의 합은 n × (n + 1) ÷ 2 다', step: 2},
+    {term: '등비급수', meaning: '이웃한 두 항이 일정한 배수로 느는 수열(여기서는 두 배씩 느는 1, 2, 4, 8)의 항을 차례로 모두 더한 것. 1 부터 두 배씩 더한 합은 2 × 마지막 − 1 이다', step: 5},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '1 부터 4 까지', role: '문제',
+    title: '1 부터 4 까지 더한 값',
+    body: '1, 2, 3, 4 처럼 1 씩 느는 수를 모두 더하려 합니다. 하나씩 더하면 수가 n 개일 때 덧셈을 n − 1 번 해야 합니다. n 이 100 이든 1000 이든 식 하나로 구할 수 있을까요?',
+    takeaway: "왼쪽 아래 덧셈 판의 '차례로' 줄 1~4 와 오른쪽 위 빈 답 칸 '+ 1 씩의 합' 을 보세요.",
+    chips: [['수열', '+ 1 씩'], ['방법', '?'], ['합', '?']],
+    scene: {},
+    description: "왼쪽 아래 덧셈 판 '1 부터 4 까지' 의 앞 줄 '차례로' 에 1 부터 4 까지 적혀 있고, 가운데 줄 '거꾸로' 와 뒷줄 '더하기' 는 비었습니다. 오른쪽 위 답 칸 '+ 1 씩의 합' 은 비었고, 판과 답 칸은 회색 선으로 이어집니다."
+  },
+  {
+    figure: {custom: true},
+    label: '거꾸로 적기', role: '해 보기',
+    title: '거꾸로 한 줄을 더 적습니다, 등차급수입니다',
+    body: '같은 수를 거꾸로 4, 3, 2, 1 로 한 줄 더 적습니다. 1 씩 느는 수처럼 이웃한 두 수의 차가 일정한 수열을 차례로 모두 더한 것을 등차급수라고 합니다.',
+    takeaway: "덧셈 판 '거꾸로' 줄의 4, 3, 2, 1 과 이름표 둘째 줄 '등차급수' 를 보세요.",
+    chips: [['수열', '+ 1 씩'], ['방법', '거꾸로 적기'], ['합', '?']],
+    scene: {rev: true},
+    description: "1단계 그림에서 덧셈 판 가운데 줄 '거꾸로' 에 4, 3, 2, 1 이 적히고, 판 이름표에 청록 둘째 줄 '등차급수' 가 붙었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '위아래 더하기', role: '해 보기',
+    title: '위아래 짝은 모두 5 입니다',
+    body: '칸마다 위아래 두 수를 더하면 1 + 4, 2 + 3, 3 + 2, 4 + 1 로 모두 5 입니다. 앞에서 하나 늘면 뒤에서 하나 줄기 때문입니다. 같은 덧셈 네 번이 모두 같은 값이 됩니다.',
+    takeaway: "덧셈 판 뒷줄 '더하기' 의 초록 5 네 칸을 보세요.",
+    chips: [['수열', '+ 1 씩'], ['방법', '두 줄 더하기'], ['합', '?']],
+    scene: {rev: true, add: true},
+    description: "2단계 그림에서 덧셈 판 뒷줄 '더하기' 네 칸이 모두 초록 5 가 되었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '식 세우기', role: '답',
+    title: '5 가 4 개를 ÷ 2, 합은 10 입니다',
+    body: '5 가 4 개라 20 인데, 1 부터 4 까지를 두 번(차례로, 거꾸로) 더했으니 ÷ 2 해서 10 입니다(1 + 2 + 3 + 4 = 10). 1 부터 n 까지면 짝마다 n + 1 이 n 개라 n × (n + 1) ÷ 2 입니다. i 를 1 부터 n 까지 바꾸며 더한 것을 Σ i (1 ~ n) 로 씁니다.',
+    takeaway: "덧셈 판에서 답 칸으로 가는 초록 '5 × 4 ÷ 2', 답 칸 '+ 1 씩의 합' 의 초록 10 과 오른쪽 아래 식 카드를 보세요.",
+    chips: [['수열', '+ 1 씩'], ['방법', '5 × 4 ÷ 2'], ['합', '10']],
+    scene: {rev: true, add: true, a1: true, memo: {title: '식', lines: ['5 × 4 = 20 = 2 × 합', '합 = 20 ÷ 2 = 10', 'Σ i (1 ~ n) = n × (n + 1) ÷ 2']}},
+    description: "3단계 그림에서 초록 '5 × 4 ÷ 2' 가 덧셈 판에서 답 칸으로 가 답 칸 '+ 1 씩의 합' 이 초록 10 이 됩니다. 오른쪽 아래 카드는 '식, 5 × 4 = 20 = 2 × 합, 합 = 20 ÷ 2 = 10, Σ i (1 ~ n) = n × (n + 1) ÷ 2' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '두 배씩', role: '사례',
+    title: '두 배 한 줄을 한 칸 밀어 적습니다, 등비급수입니다',
+    body: '이번에는 1, 2, 4, 8 처럼 두 배씩 느는 수의 합입니다. 이웃한 두 수가 일정한 배수로 느는 수열을 차례로 모두 더한 것을 등비급수라고 합니다. 모두 두 배 한 2, 4, 8, 16 을 한 칸 밀어 적으면 2, 4, 8 이 위아래로 겹치고 1 과 16 만 남습니다.',
+    takeaway: "왼쪽 위 덧셈 판 '1 부터 8 까지' 의 겹친 2, 4, 8 과 초록 테두리 1 · 16, 이름표 둘째 줄 '등비급수' 를 보세요.",
+    chips: [['수열', '× 2 씩'], ['방법', '?'], ['합', '?']],
+    scene: {rev: true, add: true, a1: true, geo: true},
+    description: "4단계 그림의 왼쪽 위에 두 번째 덧셈 판 '1 부터 8 까지' 가 생겼습니다. 앞 줄 '차례로' 1, 2, 4, 8, 뒷줄 '× 2' 는 한 칸 밀려 2, 4, 8, 16 이고, 겹치지 않는 1 과 16 에 초록 테두리가 있습니다. 이름표에 청록 둘째 줄 '등비급수' 가 붙고, 이 판에서 오른쪽의 빈 답 칸 '× 2 씩의 합' 으로 회색 선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '위아래 빼기', role: '사례',
+    title: '두 배 줄에서 처음 줄을 빼면 가운데는 모두 0 입니다',
+    body: '칸마다 위 수(두 배 줄)에서 아래 수(처음 줄)를 빼면 2 − 2, 4 − 4, 8 − 8 은 0 이고 양 끝의 −1 과 16 만 남습니다. 두 배 줄의 합은 처음 합의 두 배라, 빼고 남는 것은 합 하나입니다(2 × 합 − 합 = 합).',
+    takeaway: "두 번째 덧셈 판 뒷줄 '빼기' 의 0 셋과 초록 −1 · 16 을 보세요.",
+    chips: [['수열', '× 2 씩'], ['방법', '위아래 빼기'], ['합', '?']],
+    scene: {rev: true, add: true, a1: true, geo: true, sub: true},
+    description: "5단계 그림에서 두 번째 덧셈 판 뒷줄 '빼기' 에 −1, 0, 0, 0, 16 이 적히고 −1 과 16 이 초록이 되었습니다. 1 과 16 의 초록 테두리는 빠졌습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '남은 둘 더하기', role: '사례',
+    title: '남은 16 − 1 = 15 가 합입니다',
+    body: '0 은 더해도 그대로라 남은 −1 과 16 만 더하면 16 − 1 = 15 이고, 1 + 2 + 4 + 8 = 15 와 같습니다. 1 부터 두 배씩 더하면 언제나 2 × 마지막 − 1 입니다.',
+    takeaway: "두 번째 덧셈 판에서 답 칸으로 가는 초록 '16 − 1', 답 칸 '× 2 씩의 합' 의 초록 15 와 오른쪽 아래 식 카드를 보세요.",
+    chips: [['수열', '× 2 씩'], ['방법', '16 − 1'], ['합', '15']],
+    scene: {rev: true, add: true, a1: true, geo: true, sub: true, a2: true, memo: {title: '식', lines: ['2 × 합 − 합 = 합', '16 − 1 = 15', '2 × 마지막 − 1']}},
+    description: "6단계 그림에서 초록 '16 − 1' 이 두 번째 덧셈 판에서 답 칸으로 가 답 칸 '× 2 씩의 합' 이 초록 15 가 됩니다. 오른쪽 아래 카드는 '식, 2 × 합 − 합 = 합, 16 − 1 = 15, 2 × 마지막 − 1' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '같은 줄을 한 번 더 적어 덧셈을 한 번에 끝냅니다',
+    body: '1 씩 느는 수의 합(등차급수)은 거꾸로 한 줄을 더 적어 짝을 맞추면 n × (n + 1) ÷ 2, 두 배씩 느는 수의 합(등비급수)은 두 배 한 줄을 밀어 적어 칸마다 빼면 2 × 마지막 − 1 입니다. 1 부터 100 까지면 100 × 101 ÷ 2 = 5050 입니다. 두 식이 모든 n 에서 맞는지는 수학적 귀납법으로 확인할 수 있습니다.',
+    takeaway: "메모를 두 덧셈 판 이름표 둘째 줄 '등차급수' · '등비급수' 에 맞춰 보세요.",
+    chips: [['수열', '× 2 씩'], ['방법', '16 − 1'], ['합', '15']],
+    scene: {rev: true, add: true, a1: true, geo: true, sub: true, a2: true, memo: '등차급수 n × (n + 1) ÷ 2 · 등비급수 2 × 마지막 − 1'},
+    description: "7단계 그림 그대로이고, 메모 '등차급수 n × (n + 1) ÷ 2 · 등비급수 2 × 마지막 − 1' 이 있습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 칸 판: 왼쪽 아래 덧셈 판(1~4) → 답 칸 '+ 1 씩의 합', 같은 x 라 선이 바닥 축 하나를 따라 곧게 간다.
+// 5단계부터 왼쪽 위에 두 번째 덧셈 판(1~8) → 답 칸 '× 2 씩의 합', 같은 y 라 선이 다른 축 하나로 간다. 답 칸을 둘로 나눠
+// 화살표가 다른 줄 이름에 닿지 않는다. 식은 메모 자리의 계산 카드(가이드 4.6).
+// 두 용어는 짝 표 '물체 아님(칸 값)' 이라 그 수들을 담은 각 판 이름표 둘째 줄(가이드 5.2 '용어 다는 곳' 표의 '물체 하나').
+const types = {'slots-grid': Stage.objects['slots-grid']};
+const CFG = {a: [0, -9.5], ans: [0, 6], g: [-19, 18], ans2: [0, 18]};
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const w = value => ({colour: 'white', value});
+  const row = (vals, on) => vals.map(v => w(on ? v : ''));
+  ents.a = {type: 'slots-grid', x: CFG.a[0], y: CFG.a[1], rowLabels: ['더하기', '거꾸로', '차례로'],
+    cells: [s.add ? [5, 5, 5, 5].map(v => ({colour: 'green', value: v})) : row([5, 5, 5, 5], false), row([4, 3, 2, 1], s.rev), row([1, 2, 3, 4], true)],
+    name: '1 부터 4 까지', nameSide: 'right', ...(s.rev ? {sub: '등차급수', tone: 'teal'} : {})};
+  ents.ans = {type: 'slots-grid', x: CFG.ans[0], y: CFG.ans[1], name: '+ 1 씩의 합', nameSide: 'right',
+    cells: [[s.a1 ? {colour: 'green', value: 10, reveal: true} : w('')]]};
+  if (s.geo) ents.ans2 = {type: 'slots-grid', x: CFG.ans2[0], y: CFG.ans2[1], name: '× 2 씩의 합', nameSide: 'right',
+    cells: [[s.a2 ? {colour: 'green', value: 15, reveal: true} : w('')]]};
+  if (s.geo) ents.g = {type: 'slots-grid', x: CFG.g[0], y: CFG.g[1], rowLabels: ['빼기', '× 2', '차례로'],
+    cells: [s.sub ? [{colour: 'green', value: '−1'}, w(0), w(0), w(0), {colour: 'green', value: 16}] : row([0, 0, 0, 0, 0], false),
+      ['', 2, 4, 8, 16].map(w), [1, 2, 4, 8, ''].map(w)], ...(s.sub ? {} : {marked: [[1, 4], [2, 0]]}),
+    name: '1 부터 8 까지', nameSide: 'below', sub: '등비급수', tone: 'teal'};
+  const sum1 = s.a1 && !s.geo, sum2 = s.a2 && typeof s.memo !== 'string';
+  links.aa = {from: 'a', to: 'ans', ...(sum1 ? {carry: {value: '5 × 4 ÷ 2', tone: 'green'}, phase: 0} : {reference: true})};
+  if (s.geo) links.ga = {from: 'g', to: 'ans2', ...(sum2 ? {carry: {value: '16 − 1', tone: 'green'}, phase: 0} : {reference: true})};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true});
+</script>
+</body>
+</html>

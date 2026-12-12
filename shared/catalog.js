@@ -2372,6 +2372,18 @@ const courseCatalog = {
           "page": "math/fermat-euler.html"
         },
         {
+          "id": "sums",
+          "title": "1 부터 n 까지 한 번에 더하기, 등차급수와 등비급수",
+          "titleEn": "Adding 1 to n in one go: arithmetic and geometric series",
+          "question": "1부터 n 까지 더하면 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sequences",
+            "math/induction"
+          ],
+          "page": "math/sums.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
