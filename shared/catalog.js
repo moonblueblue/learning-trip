@@ -2238,6 +2238,17 @@ const courseCatalog = {
           "page": "math/induction.html"
         },
         {
+          "id": "strong-induction",
+          "title": "4원 앞에서 이어 받는, 강한 귀납법",
+          "titleEn": "Building on the amount 4 back: strong induction",
+          "question": "4원짜리와 5원짜리 우표만으로 12원 이상의 모든 금액을 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/induction"
+          ],
+          "page": "math/strong-induction.html"
+        },
+        {
           "id": "recursive-definitions",
           "title": "빈 리스트에서 모든 리스트까지, 구조적 귀납법",
           "titleEn": "From the empty list to every list: structural induction",
