@@ -748,6 +748,19 @@ const courseCatalog = {
               "ref": "math/correctness"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "정수와 나머지",
+          "titleEn": "Integers",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "25",
+              "ref": "math/gcd"
+            }
+          ]
         }
       ]
     },
@@ -2607,6 +2620,7 @@ const courseCatalog = {
     "math/state-machines": "discrete-math",
     "math/invariants": "discrete-math",
     "math/correctness": "discrete-math",
+    "math/gcd": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
