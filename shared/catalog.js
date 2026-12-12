@@ -2201,6 +2201,18 @@ const courseCatalog = {
           "page": "math/induction.html"
         },
         {
+          "id": "recursive-definitions",
+          "title": "빈 리스트에서 모든 리스트까지, 구조적 귀납법",
+          "titleEn": "From the empty list to every list: structural induction",
+          "question": "리스트를 '비었거나, 첫 원소와 나머지 리스트'로 정의하면 무엇을 보일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/induction",
+            "programming/recursive-data"
+          ],
+          "page": "math/recursive-definitions.html"
+        },
+        {
           "id": "state-machines",
           "title": "상태와 전이로 그리는 상태 기계",
           "titleEn": "State machines: states and transitions",
