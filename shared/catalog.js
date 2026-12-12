@@ -742,6 +742,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "math/invariants"
+            },
+            {
+              "id": "24",
+              "ref": "math/correctness"
             }
           ]
         }
@@ -2546,6 +2550,7 @@ const courseCatalog = {
     "math/recursive-definitions": "discrete-math",
     "math/state-machines": "discrete-math",
     "math/invariants": "discrete-math",
+    "math/correctness": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
