@@ -774,6 +774,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "math/center"
+            },
+            {
+              "id": "4",
+              "ref": "math/spread"
             }
           ]
         }
@@ -2595,6 +2599,7 @@ const courseCatalog = {
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
+    "math/spread": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
