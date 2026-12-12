@@ -763,6 +763,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "math/gcd"
+            },
+            {
+              "id": "27",
+              "ref": "math/primes"
             }
           ]
         }
@@ -2648,6 +2652,7 @@ const courseCatalog = {
     "math/invariants": "discrete-math",
     "math/correctness": "discrete-math",
     "math/gcd": "discrete-math",
+    "math/primes": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
