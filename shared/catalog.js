@@ -771,6 +771,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "math/modular"
+            },
+            {
+              "id": "29",
+              "ref": "math/modular-inverse"
             }
           ]
         }
@@ -2680,6 +2684,7 @@ const courseCatalog = {
     "math/gcd": "discrete-math",
     "math/primes": "discrete-math",
     "math/modular": "discrete-math",
+    "math/modular-inverse": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
