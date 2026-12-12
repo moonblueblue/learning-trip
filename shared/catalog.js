@@ -2272,6 +2272,17 @@ const courseCatalog = {
           "page": "math/correctness.html"
         },
         {
+          "id": "gcd",
+          "title": "바닥을 덮는 가장 큰 타일, 최대공약수",
+          "titleEn": "The largest tile that fits the floor: the greatest common divisor",
+          "question": "바닥을 딱 맞게 덮으려면 정사각형 타일을 얼마로 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/expressions"
+          ],
+          "page": "math/gcd.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
