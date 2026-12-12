@@ -775,6 +775,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "math/modular-inverse"
+            },
+            {
+              "id": "30",
+              "ref": "math/fermat-euler"
             }
           ]
         }
@@ -2697,6 +2701,7 @@ const courseCatalog = {
     "math/primes": "discrete-math",
     "math/modular": "discrete-math",
     "math/modular-inverse": "discrete-math",
+    "math/fermat-euler": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
