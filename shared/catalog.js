@@ -2356,6 +2356,18 @@ const courseCatalog = {
           "page": "math/modular-inverse.html"
         },
         {
+          "id": "fermat-euler",
+          "title": "거듭제곱의 나머지는 돌아온다, 페르마와 오일러",
+          "titleEn": "Remainders of powers come back: Fermat and Euler",
+          "question": "큰 수의 거듭제곱을 나눈 나머지를 빨리 구할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/modular-inverse",
+            "math/primes"
+          ],
+          "page": "math/fermat-euler.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
