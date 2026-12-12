@@ -733,6 +733,10 @@ const courseCatalog = {
             },
             {
               "id": "21",
+              "ref": "math/recursive-definitions"
+            },
+            {
+              "id": "22",
               "ref": "math/state-machines"
             }
           ]
@@ -2511,6 +2515,7 @@ const courseCatalog = {
     "math/injective-surjective": "discrete-math",
     "math/function-composition": "discrete-math",
     "math/induction": "discrete-math",
+    "math/recursive-definitions": "discrete-math",
     "math/state-machines": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
