@@ -2284,6 +2284,17 @@ const courseCatalog = {
             "math/population-sample"
           ],
           "page": "math/histograms.html"
+        },
+        {
+          "id": "center",
+          "title": "평균과 중앙값, 보통을 나타내는 값",
+          "titleEn": "Mean and median: the value that stands for typical",
+          "question": "평균과 중앙값 중 어느 쪽이 '보통'을 더 잘 나타낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/histograms"
+          ],
+          "page": "math/center.html"
         }
       ]
     },

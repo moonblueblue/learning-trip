@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="평균과 중앙값 중 어느 쪽이 '보통'을 더 잘 나타낼까요?">
+<title>평균과 중앙값, 보통을 나타내는 값</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=290038583bfec3b2"></script>
+<script defer blocking="render" src="./center.en.js?v=6646b568c5972b21"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 자료를 요약하기</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>평균과 중앙값, 보통을 나타내는 값</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>평균과 중앙값 중 어느 쪽이 '보통'을 더 잘 나타낼까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">읽은 책 수 칸 판과 점 그래프 화면</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">읽은 책 수 칸 판과 점 그래프 화면</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 학생 9명이 한 달에 읽은 책 수 3, 12, 1, 4, 2, 3, 15, 2, 3 에서 평균(5권)과 크기 순서의 한가운데 값(중앙값 3권)을 견주고,
+// 25%·50%·75% 자리의 값(분위수 2 · 3 · 4)을 칸 판 이름표 둘째 줄에 단다.
+// 장면 값: mean 은 화면에 평균 선, sorted 는 칸 판이 크기 순서, mid 는 한가운데 칸 초록과 화면의 초록 선, med 는 그 값의 이름(용어),
+// places 는 칸 앞 25% · 50% · 75% 와 초록 칸 셋, quant 는 칸 판 이름표 둘째 줄(용어), go 는 선이 싣는 값(칸 판 → 화면).
+// 값이 닿는 것(화면의 선)은 레슨 내내 reveal 로 둔다(가이드 7.0절 4번).
+const BOOKS = [3, 12, 1, 4, 2, 3, 15, 2, 3];
+const SORTED = [...BOOKS].sort((a, b) => a - b);   // 1, 2, 2, 3, 3, 3, 4, 12, 15
+const MEAN = 5;                                    // 45 ÷ 9
+const MID = 4;                                     // 5번째 칸
+const PLACES = [2, 4, 6], PCT = ['25%', '50%', '75%'];   // 자리 = 1 + (9 − 1) × 비율 → 3·5·7번째
+// 점 그래프: 책 수마다 학생 하나를 점 하나로 쌓는다(같은 수가 셋이면 높이 1, 2, 3).
+const ORD = ['1번째', '2번째', '3번째', '4번째', '5번째', '6번째', '7번째', '8번째', '9번째'];   // 칸 앞 글자: 처음부터 두어 판 폭이 단계마다 같다
+const DOTS = SORTED.map((v, i) => [v, SORTED.slice(0, i + 1).filter(u => u === v).length]);
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: "평균과 중앙값 중 어느 쪽이 '보통'을 더 잘 나타낼까요?",
+  terms: [
+    {term: '중앙값', meaning: '자료를 크기 순서로 늘어놓았을 때 한가운데 오는 값. 여기서는 9명의 책 수를 늘어놓은 5번째 값 3권', step: 5},
+    {term: '분위수', meaning: '자료를 크기 순서로 늘어놓았을 때 정한 비율의 자리에 오는 값. 여기서는 25% 자리 2권, 50% 자리 3권(중앙값), 75% 자리 4권', step: 7}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '읽은 책 수', role: '문제',
+    title: '보통 몇 권 읽었을까?',
+    body: '학생 9명이 한 달에 읽은 책 수를 적힌 차례대로 칸에 넣었습니다. 화면에는 책 수마다 학생을 점 하나로 쌓았습니다. 두 명은 12권과 15권을 읽었습니다. 이 반 학생이 보통 몇 권 읽었는지 수 하나로 말하려면 어떤 값을 써야 할까요?',
+    takeaway: '칸 판의 수 아홉과, 화면에서 점 일곱이 왼쪽에 몰리고 둘만 12권, 15권에 떨어져 있는 것을 보세요.',
+    chips: [['학생', '9명'], ['평균', '?'], ['가운데', '?']],
+    scene: {},
+    description: "왼쪽 칸 판(이름표 '읽은 책 수 (권)')의 칸 아홉에 앞에서부터 3, 12, 1, 4, 2, 3, 15, 2, 3 이 있고, 칸 앞에는 1번째부터 9번째까지 적혀 있습니다. 오른쪽 화면은 가로축 책 수 (권) 0~16, 세로축 학생 수 (명)의 점 그래프로, 주황 점이 1권에 하나, 2권에 둘, 3권에 셋, 4권에 하나 쌓여 있고 12권과 15권에 하나씩 떨어져 있습니다. 칸 판에서 화면으로 회색 선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '평균 내기', role: '해 보기',
+    title: '모두 더해 나눈 평균은 5권',
+    body: '모두 더하면 3 + 12 + 1 + 4 + 2 + 3 + 15 + 2 + 3 = 45, 학생 수 9로 나누면 45 ÷ 9 = 5 입니다. 이 값이 평균입니다. 그런데 화면을 보면 9명 가운데 7명이 5권보다 적게 읽었습니다. 12권과 15권을 읽은 두 명이 평균을 끌어올렸습니다.',
+    takeaway: "화면의 보라 점선 '평균'(5권)보다 왼쪽에 있는 점 일곱을 보세요.",
+    chips: [['학생', '9명'], ['평균', '5권'], ['가운데', '?']],
+    scene: {mean: true, go: '5', memo: {title: '평균', lines: ['합 45', '45 ÷ 9 = 5']}},
+    description: "1단계 그림에서 초록 '5'가 칸 판에서 화면으로 가고, 화면에 보라 점선(이름 '평균')이 책 수 5권 자리에 세로로 섰습니다. 점 아홉 가운데 일곱이 그 선 왼쪽에 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '크기 순서', role: '해 보기',
+    title: '작은 수부터 늘어놓습니다',
+    body: '이번에는 가운데에 있는 학생을 찾습니다. 칸 판의 수를 작은 수부터 늘어놓으면 1, 2, 2, 3, 3, 3, 4, 12, 15 입니다. 12 와 15 는 맨 뒤 두 칸입니다.',
+    takeaway: '칸 판의 수가 앞에서 뒤로 갈수록 커지는 것을 보세요.',
+    chips: [['학생', '9명'], ['평균', '5권'], ['가운데', '?']],
+    scene: {mean: true, sorted: true},
+    description: '2단계 그림에서 칸 판의 수가 앞에서부터 1, 2, 2, 3, 3, 3, 4, 12, 15 으로 바뀌었습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '한가운데', role: '해 보기',
+    title: '한가운데 값은 3권',
+    body: '9칸의 한가운데는 앞에서 5번째 칸입니다. 그 앞에 4칸, 뒤에 4칸이 있습니다. 그 칸의 값 3 을 화면에 선으로 세우면 점이 가장 많이 쌓인 곳에 섭니다. 맨 뒤의 15 가 100 이었어도 한가운데 칸의 값은 그대로 3 입니다.',
+    takeaway: "초록이 된 5번째 칸 3 과 선 글자 '가운데', 화면에서 점이 쌓인 3권 자리에 선 초록 선을 보세요.",
+    chips: [['학생', '9명'], ['평균', '5권'], ['가운데', '3권']],
+    scene: {mean: true, sorted: true, mid: true, go: '3'},
+    description: "3단계 그림에서 칸 판의 5번째 칸(3)이 초록이 되고, 초록 '3'이 선 글자 '가운데'와 함께 칸 판에서 화면으로 가 화면의 책 수 3권 자리, 점 더미 위에 초록 선(범례 '가운데')이 세로로 섰습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '답',
+    title: '한가운데 값, 중앙값입니다',
+    body: '자료를 크기 순서로 늘어놓았을 때 한가운데 오는 값을 중앙값이라고 합니다. 멀리 떨어진 값이 있어도 중앙값은 잘 움직이지 않습니다. 그래서 이 반의 보통은 평균 5권보다 중앙값 3권이 더 잘 나타냅니다.',
+    takeaway: "칸 판에서 화면으로 가는 선의 청록 '중앙값'과, 화면 오른쪽 위에서 초록 선의 이름 '중앙값'을 보세요.",
+    chips: [['학생', '9명'], ['평균', '5권'], ['가운데', '3권']],
+    scene: {mean: true, sorted: true, mid: true, med: true},
+    description: "4단계 그림 그대로이고, 칸 판에서 화면으로 가는 선의 글자 '가운데'가 청록 '중앙값'으로, 화면 오른쪽 위 초록 선의 범례 '가운데'가 '중앙값'으로 바뀌었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정한 자리', role: '해 보기',
+    title: '25%·75% 자리도 찾습니다',
+    body: '한가운데는 아래에서 50% 되는 자리입니다. 같은 방법으로 25%, 75% 되는 자리도 찾습니다. 9칸에서는 1 + (9 − 1) × 0.25 = 3 이라 25% 자리는 3번째 칸이고, 같은 셈으로 75% 자리는 7번째 칸입니다.',
+    takeaway: '칸 앞의 25% · 50% · 75% 와 초록이 된 3번째, 5번째, 7번째 칸을 보세요.',
+    chips: [['학생', '9명'], ['평균', '5권'], ['가운데', '3권']],
+    scene: {mean: true, sorted: true, mid: true, med: true, places: true, memo: {title: '정한 자리', lines: ['1 + 8 × 0.25 = 3', '1 + 8 × 0.75 = 7']}},
+    description: "5단계 그림에서 칸 판의 3번째, 5번째, 7번째 칸 앞 글자가 25%, 50%, 75% 로 바뀌고 세 칸(2, 3, 4)이 초록이 되었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '답',
+    title: '정한 비율 자리의 값, 분위수입니다',
+    body: '자료를 크기 순서로 늘어놓았을 때 정한 비율의 자리에 오는 값을 분위수라고 합니다. 이 자료에서는 25% 자리의 2권, 50% 자리의 3권, 75% 자리의 4권이 분위수이고, 50% 자리의 분위수가 중앙값입니다. 9명 가운데 아래쪽 4분의 1은 2권 이하, 위쪽 4분의 1은 4권 이상을 읽었습니다.',
+    takeaway: "칸 판 이름표의 청록 둘째 줄 '분위수 2 · 3 · 4'와 초록 칸 앞의 25% · 50% · 75% 를 보세요.",
+    chips: [['학생', '9명'], ['평균', '5권'], ['가운데', '3권']],
+    scene: {mean: true, sorted: true, mid: true, med: true, places: true, quant: true},
+    description: "6단계 그림 그대로이고, 칸 판 이름표 '읽은 책 수 (권)'가 청록이 되고 둘째 줄에 '분위수 2 · 3 · 4'가 붙었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '치우친 자료에는 중앙값',
+    body: '평균은 모든 값을 더해 나누므로 멀리 떨어진 값 하나에 크게 끌려갑니다. 자료가 한쪽으로 치우쳤으면 크기 순서로 늘어놓은 한가운데 값, 중앙값으로 보통을 말합니다. 정한 비율 자리의 값인 분위수로는 자료의 아래쪽과 위쪽도 읽습니다.',
+    takeaway: '메모의 세 부분을 화면의 두 선과 칸 판 이름표의 둘째 줄에 맞춰 보세요.',
+    chips: [['학생', '9명'], ['평균', '5권'], ['가운데', '3권']],
+    scene: {mean: true, sorted: true, mid: true, med: true, places: true, quant: true,
+      memo: '평균은 떨어진 값에 끌림 · 한가운데 → 중앙값 · 정한 비율 자리 → 분위수'},
+    description: "7단계 그림 그대로이고, 메모 '평균은 떨어진 값에 끌림 · 한가운데 → 중앙값 · 정한 비율 자리 → 분위수'가 있습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 좌표 평면: 왼쪽 칸 판(읽은 책 수)에서 오른쪽 앞 돌려 세운 화면(점 그래프)으로 선 하나. 출발 자리는
+// math/histograms(점수 종이 [-19, -2], 화면 [7, 1], 화면 폭 380)였으나, 칸 아홉의 칸 판이 길어 그 옆에 화면을 두면 영어 글자가
+// 11.5px 아래라 화면을 칸 판 앞쪽 오른쪽으로 내렸다(layout-plan 으로 잼, 배율 0.68). 선은 칸 판 +x 면에서 나가 turn 에서 꺾어
+// 화면 받침 앞(lane, −y)으로 돌아 든다. 칸 판 앞끝(−y)에는 이름표가 있어 선을 내지 않는다.
+// 처음에는 분위수를 따로 작은 칸 판(자리의 값)에 옮겨 담았으나, 그 선이 좌표 평면 본보기의 선 길이(좁은 물체 폭의 1.04배)를 채우려면
+// 장면이 커져 영어 글자가 11.5px 아래로 내려가, 분위수는 칸 판 이름표 둘째 줄에 단다.
+// 용어: 중앙값은 칸 판 → 화면 선 가운데 글자와 화면 범례(가이드 5.2 용어 다는 곳 표의 선으로 오가는 것 줄), 분위수는 칸 판
+// 이름표 둘째 줄(물체 하나 줄: 이 칸 판 자료의 값). 짝 표에서 둘 다 물체 아님(칸 값), 담는 물체 칸 판.
+const {screen} = Stage.objects;
+const types = {screen, 'slots-row': Stage.objects['slots-row']};
+const CFG = {"row": [-19.5, -4.5], "screen": [8, -15.75], "w": 300, "h": 165, "lane": -25.5, "turn": -13.5};
+
+function plotOf(s) {
+  const series = [];
+  if (s.mean) series.push({kind: 'line', points: [[MEAN, 0], [MEAN, 4.6]], tone: 'violet', dash: '8 5', mark: 'square', name: '평균',
+    reveal: true});
+  if (s.mid) series.push({kind: 'line', points: [[SORTED[MID], 3.6], [SORTED[MID], 4.6]], tone: 'green', dash: null, mark: 'round',
+    name: s.med ? '중앙값' : '가운데', reveal: true});
+  // 중앙값 선은 3권 점 더미 위에만 세운다(점과 겹치지 않게, 1회 검수 F). 점은 선 위에 그린다(맨 뒤 계열).
+  series.push({kind: 'scatter', points: DOTS, tone: 'amber', dash: null, mark: 'round', small: true, name: '학생 한 명'});
+  return {
+    x: {name: '책 수', unit: '권', min: 0, max: 16, ticks: [0, 4, 8, 12, 16]},
+    y: {name: '학생 수', unit: '명', min: 0, max: 5, ticks: [0, 1, 2, 3, 4]},
+    series,
+  };
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const carry = value => ({carry: {value, tone: 'green'}, phase: 0});
+  const marked = s.places ? PLACES : s.mid ? [MID] : [];
+  const ents = {
+    row: {type: 'slots-row', x: CFG.row[0], y: CFG.row[1], cells: (s.sorted ? SORTED : BOOKS).map(String), wide: true, marked,
+      labels: SORTED.map((_, i) => s.places && PLACES.includes(i) ? PCT[PLACES.indexOf(i)] : ORD[i]),
+      icon: 'book-open', name: '읽은 책 수 (권)', ...(s.quant ? {sub: '분위수 2 · 3 · 4', tone: 'teal'} : {})},
+    screen: {type: 'screen', facing: 'viewer', x: CFG.screen[0], y: CFG.screen[1], w: CFG.w, h: CFG.h, plot: plotOf(s), name: '화면', nameSide: 'left'},
+  };
+  const links = {
+    toScreen: {from: 'row', to: 'screen', via: [[CFG.turn, CFG.row[1]], [CFG.turn, CFG.lane], [CFG.screen[0], CFG.lane]], ...(s.go ? carry(s.go) : {reference: true}),
+      ...(s.med ? {label: '중앙값', labelTone: 'teal'} : s.mid ? {label: '가운데'} : {})},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true, maxScale: 0.68});
+</script>
+</body>
+</html>
