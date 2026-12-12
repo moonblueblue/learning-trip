@@ -2228,6 +2228,18 @@ const courseCatalog = {
           "page": "math/state-machines.html"
         },
         {
+          "id": "invariants",
+          "title": "비숍이 절대 못 가는 칸, 불변식",
+          "titleEn": "Squares a bishop never reaches: invariants",
+          "question": "체스판의 비숍이 절대 갈 수 없는 칸이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/state-machines",
+            "math/induction"
+          ],
+          "page": "math/invariants.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="체스판의 비숍이 절대 갈 수 없는 칸이 있을까요?">
+<title>비숍이 절대 못 가는 칸, 불변식</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fd34d30508f107a7"></script>
+<script defer blocking="render" src="./invariants.en.js?v=ee930f2c0e9c5756"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 상태 기계와 불변식</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>비숍이 절대 못 가는 칸, 불변식</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>체스판의 비숍이 절대 갈 수 없는 칸이 있을까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">비숍과 체스판</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">비숍과 체스판</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const CFG = {"bishop": [0, -23], "board": [0, 0], "nameSide": "below"};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'board',
+  question: '체스판의 비숍이 절대 갈 수 없는 칸이 있을까요?',
+  terms: [
+    {term: '불변식', meaning: '어떤 상태에서 참이면 전이를 거친 다음 상태에서도 참인 성질. 시작 상태에서 참이면 갈 수 있는 모든 상태에서 참이 된다.', step: 5}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '비숍 놓기', role: '문제',
+    title: '대각선으로만 가는 비숍이 바로 옆 칸에 갈 수 있을까요?',
+    body: '4×4 체스판 왼쪽 끝의 밝은 칸 ‘0’에 비숍이 섭니다(칸의 수는 그때까지 움직인 횟수입니다). 비숍은 한 번에 대각선 방향으로 원하는 만큼 움직입니다. 바로 옆의 어두운 칸 ‘?’에 몇 번을 움직여서라도 갈 수 있을까요?',
+    takeaway: '왼쪽 아래 비숍, 체스판 왼쪽 끝의 밝은 칸 ‘0’, 그 옆 어두운 칸 ‘?’, 비숍에서 체스판으로 가는 점선을 보세요.',
+    chips: [['비숍 칸 색', '밝은 칸'], ['이동', '0번'], ['어두운 칸', '?']],
+    scene: {moves: 0},
+    description: '왼쪽 아래 비숍에서 가운데 체스판으로 회색 점선이 갑니다. 4×4 체스판에는 밝은 칸과 갈색 어두운 칸이 번갈아 있고, 왼쪽 끝 밝은 칸에 0, 그 오른쪽 위 어두운 칸에 ? 가 있습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '한 번 움직이기', role: '해 보기',
+    title: '한 번 움직여도 밝은 칸에 섭니다',
+    body: '비숍이 선 칸이 지금 상태이고, 한 번 움직이는 것이 전이입니다. 비숍이 대각선으로 세 칸 가서 칸 ‘1’에 섭니다. 이 칸도 밝은 칸입니다.',
+    takeaway: '주황 ‘대각선’이 비숍에서 체스판으로 가고, 닿을 때 밝은 칸에 ‘1’이 나타나는 것을 보세요.',
+    chips: [['비숍 칸 색', '밝은 칸'], ['이동', '1번'], ['어두운 칸', '?']],
+    scene: {moves: 1},
+    description: '1단계 그림에서 비숍에서 체스판으로 주황 ‘대각선’이 가고, 닿을 때 체스판 오른쪽 끝 밝은 칸에 1 이 나타납니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '두 번 더', role: '해 보기',
+    title: '두 번 더 움직여도 모두 밝은 칸입니다',
+    body: '같은 이동을 두 번 더 합니다. 비숍은 칸 ‘2’를 거쳐 칸 ‘3’에 섭니다. 세 번 모두 밝은 칸에 섰고, 칸 ‘3’은 ‘?’ 바로 옆입니다.',
+    takeaway: '주황 ‘대각선 두 번’이 닿을 때 밝은 칸 ‘2’와 ‘3’이 나타나는 것을 보세요.',
+    chips: [['비숍 칸 색', '밝은 칸'], ['이동', '3번'], ['어두운 칸', '?']],
+    scene: {moves: 3},
+    description: '2단계 그림에서 주황 ‘대각선 두 번’이 체스판에 닿을 때 가운데 밝은 칸에 2, 왼쪽 위 밝은 칸에 3 이 나타납니다. 0, 1, 2, 3 이 모두 밝은 칸입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '갈 수 있는 칸', role: '해 보기',
+    title: '칸 ‘3’에서 갈 수 있는 칸도 모두 밝은 칸입니다',
+    body: '대각선으로 한 칸 가면 줄과 열이 함께 하나씩 바뀌어 칸 색이 그대로입니다. 그래서 밝은 칸에서 움직이면 언제나 밝은 칸에 닿습니다. 칸 ‘3’에서 네 번째로 갈 수 있는 칸(새 칸 ‘4?’ 둘과 되돌아가는 ‘2’)도 모두 밝은 칸입니다.',
+    takeaway: '새 칸 ‘4?’ 둘과 칸 ‘2’가 모두 밝은 칸에 있는 것을 보세요.',
+    chips: [['비숍 칸 색', '밝은 칸'], ['이동', '3번'], ['어두운 칸', '닿지 않음']],
+    scene: {moves: 3, reach: true},
+    description: '3단계 그림에서 비숍에서 가는 선이 회색 점선이 되고, 칸 3 에서 대각선으로 갈 수 있는 새 칸 둘에 4? 가 적힙니다. 3 에서 갈 수 있는 나머지 한 칸은 2 가 적힌 칸입니다. 세 칸 모두 밝은 칸입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '답',
+    title: '모든 이동에서 지켜지는 성질, 불변식입니다',
+    body: '‘비숍이 밝은 칸에 선다’는 시작 상태에서 참이고, 참인 상태에서 전이를 거쳐도 참입니다. 이런 성질이 불변식입니다. 불변식이 늘 참이니 비숍은 어두운 칸 ‘?’에 절대 갈 수 없습니다.',
+    takeaway: '비숍 위에 청록 ‘불변식: 늘 밝은 칸’이 붙은 것을 보세요.',
+    chips: [['비숍 칸 색', '늘 밝은 칸'], ['이동', '몇 번이든'], ['어두운 칸', '절대 못 감']],
+    scene: {moves: 3, reach: true, named: true},
+    description: '4단계 그림에서 비숍 위에 청록 알약 ‘불변식: 늘 밝은 칸’이 생깁니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '못 가는 칸', role: '사례',
+    title: '어두운 칸 여덟 개 모두 절대 갈 수 없습니다',
+    body: '불변식은 ‘?’ 한 칸만이 아니라 모든 어두운 칸에 답합니다. 체스판의 어두운 칸 여덟 개는 모두 비숍이 설 수 없는 칸이라 ‘X’가 적힙니다. 하나하나 움직여 보지 않아도 압니다.',
+    takeaway: '체스판의 어두운 칸 여덟 개에 모두 ‘X’가 적힌 것을 보세요.',
+    chips: [['비숍 칸 색', '늘 밝은 칸'], ['이동', '몇 번이든'], ['어두운 칸', '8칸 못 감']],
+    scene: {moves: 3, reach: true, named: true, cross: true},
+    description: '5단계 그림에서 체스판의 어두운 칸 여덟 개에 모두 ‘X’가 적힙니다. ? 였던 칸도 ‘X’입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '시작에서 참이고 전이마다 지켜지면 늘 참입니다',
+    body: '불변식은 두 가지만 보이면 됩니다. 시작 상태에서 참이고, 참인 상태에서 전이를 거쳐도 참이면 갈 수 있는 모든 상태에서 참입니다. 그러면 그 성질을 어기는 상태에는 절대 가지 않습니다.',
+    takeaway: '6단계 그림과 오른쪽 아래 메모의 두 조건을 견주어 보세요.',
+    chips: [['비숍 칸 색', '늘 밝은 칸'], ['이동', '몇 번이든'], ['어두운 칸', '8칸 못 감']],
+    scene: {moves: 3, reach: true, named: true, cross: true, memo: '시작에서 참 + 전이마다 참 → 늘 참'},
+    description: '6단계 그림에 오른쪽 아래 메모 ‘시작에서 참 + 전이마다 참 → 늘 참’이 있습니다.'
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+const types = {board: Stage.objects['slots-grid'], bishop: Stage.objects.bishop};
+// 칸 (줄, 열): 0번 줄이 뒤, 0번 열이 왼쪽. 줄 + 열이 홀수인 칸이 밝은 칸이다(시작 칸 (3, 0) 이 밝은 칸).
+const light = (r, c) => (r + c) % 2 === 1;
+const MOVES = [[3, 0], [0, 3], [2, 1], [1, 0]];
+const REACH = [[0, 1], [2, 1], [3, 2]];
+const TARGET = [2, 0];
+
+function sceneOf(step) {
+  const s = step.scene;
+  const cells = [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => {
+    const colour = light(r, c) ? 'white' : 'brown';
+    const k = MOVES.findIndex(([a, b]) => a === r && b === c);
+    if (k >= 0 && k <= s.moves) return {colour, value: String(k)};
+    if (s.reach && REACH.some(([a, b]) => a === r && b === c)) return {colour, value: '4?'};
+    if (r === TARGET[0] && c === TARGET[1]) return {colour, value: s.cross ? 'X' : '?'};
+    if (!light(r, c) && s.cross) return {colour, value: 'X'};
+    return {colour, value: ''};
+  }));
+  const reveal = s.moves === 1 && !s.reach ? [MOVES[1]] : s.moves === 3 && !s.reach ? [MOVES[2], MOVES[3]] : [];
+  const ents = {
+    bishop: {type: 'bishop', x: CFG.bishop[0], y: CFG.bishop[1], ...(s.named ? {tag: '불변식: 늘 밝은 칸', tagTone: 'teal'} : {})},
+    board: {type: 'board', x: CFG.board[0], y: CFG.board[1], cells, icon: 'grid-3x3', name: '체스판', nameSide: CFG.nameSide, reveal}
+  };
+  const path = {from: 'bishop', to: 'board'};
+  const links = {
+    move: s.moves === 0 || s.reach ? {...path, waiting: true}
+      : {...path, carry: {value: s.moves === 1 ? '대각선' : '대각선 두 번', tone: 'amber'}, phase: 0}
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>
