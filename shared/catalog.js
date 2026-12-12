@@ -2341,6 +2341,17 @@ const courseCatalog = {
           "page": "math/modular.html"
         },
         {
+          "id": "modular-inverse",
+          "title": "곱해서 1 이 되는 수, 곱셈 역원",
+          "titleEn": "The number that multiplies to 1: the multiplicative inverse",
+          "question": "나머지 세계에서도 나눗셈을 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/modular"
+          ],
+          "page": "math/modular-inverse.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
