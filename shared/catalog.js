@@ -733,18 +733,22 @@ const courseCatalog = {
             },
             {
               "id": "21",
-              "ref": "math/recursive-definitions"
+              "ref": "math/strong-induction"
             },
             {
               "id": "22",
-              "ref": "math/state-machines"
+              "ref": "math/recursive-definitions"
             },
             {
               "id": "23",
-              "ref": "math/invariants"
+              "ref": "math/state-machines"
             },
             {
               "id": "24",
+              "ref": "math/invariants"
+            },
+            {
+              "id": "25",
               "ref": "math/correctness"
             }
           ]
@@ -757,7 +761,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "math/gcd"
             }
           ]
@@ -2627,6 +2631,7 @@ const courseCatalog = {
     "math/injective-surjective": "discrete-math",
     "math/function-composition": "discrete-math",
     "math/induction": "discrete-math",
+    "math/strong-induction": "discrete-math",
     "math/recursive-definitions": "discrete-math",
     "math/state-machines": "discrete-math",
     "math/invariants": "discrete-math",
