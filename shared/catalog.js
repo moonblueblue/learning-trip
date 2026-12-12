@@ -2269,6 +2269,17 @@ const courseCatalog = {
             "computing-basics/data-information"
           ],
           "page": "math/population-sample.html"
+        },
+        {
+          "id": "histograms",
+          "title": "점수 100개를 한눈에, 도수 분포표와 히스토그램",
+          "titleEn": "Seeing 100 scores at a glance: frequency tables and histograms",
+          "question": "점수 100개를 한눈에 보려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/population-sample"
+          ],
+          "page": "math/histograms.html"
         }
       ]
     },
