@@ -796,6 +796,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "math/asymptotic"
+            },
+            {
+              "id": "33",
+              "ref": "math/recurrences"
             }
           ]
         }
@@ -2755,6 +2759,7 @@ const courseCatalog = {
     "math/fermat-euler": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
+    "math/recurrences": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
