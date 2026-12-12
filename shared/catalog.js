@@ -781,6 +781,19 @@ const courseCatalog = {
               "ref": "math/fermat-euler"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "합과 점근 표기",
+          "titleEn": "Sums & growth",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "31",
+              "ref": "math/sums"
+            }
+          ]
         }
       ]
     },
@@ -2714,6 +2727,7 @@ const courseCatalog = {
     "math/modular": "discrete-math",
     "math/modular-inverse": "discrete-math",
     "math/fermat-euler": "discrete-math",
+    "math/sums": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
