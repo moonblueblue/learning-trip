@@ -2496,6 +2496,18 @@ const courseCatalog = {
           "page": "math/pigeonhole.html"
         },
         {
+          "id": "inclusion-exclusion",
+          "title": "두 동아리 명단 합치기, 포함배제 원리",
+          "titleEn": "Joining two club rosters: the inclusion-exclusion principle",
+          "question": "두 동아리 중 하나라도 든 학생은 몇 명일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sum-product-rules",
+            "math/set-operations"
+          ],
+          "page": "math/inclusion-exclusion.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
