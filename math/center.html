@@ -18,8 +18,8 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=f45de3c383b8ac88"></script>
-<script defer blocking="render" src="./center.en.js?v=6646b568c5972b21"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6ac2ed40feac5b2a"></script>
+<script defer blocking="render" src="./center.en.js?v=bc133f93198a678c"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
 <script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
 </head>
@@ -90,6 +90,9 @@ const PLACES = [2, 4, 6], PCT = ['25%', '50%', '75%'];   // 자리 = 1 + (9 − 
 // 점 그래프: 책 수마다 학생 하나를 점 하나로 쌓는다(같은 수가 셋이면 높이 1, 2, 3).
 const ORD = ['1번째', '2번째', '3번째', '4번째', '5번째', '6번째', '7번째', '8번째', '9번째'];   // 칸 앞 글자: 처음부터 두어 판 폭이 단계마다 같다
 const DOTS = SORTED.map((v, i) => [v, SORTED.slice(0, i + 1).filter(u => u === v).length]);
+// 사례: 옆 반 9명(크기 순서). 합 36, 평균 4, 중앙값 2(5번째 칸).
+const SORTED2 = [1, 1, 2, 2, 2, 3, 3, 6, 16], MEAN2 = 4;
+const DOTS2 = SORTED2.map((v, i) => [v, SORTED2.slice(0, i + 1).filter(u => u === v).length]);
 
 const lesson = {
   motion: true,
@@ -174,6 +177,16 @@ const lesson = {
   },
   {
     figure: {custom: true},
+    label: '옆 반', role: '사례',
+    title: '옆 반도 평균보다 중앙값',
+    body: '옆 반 9명이 읽은 책 수를 크기 순서로 늘어놓으면 1, 1, 2, 2, 2, 3, 3, 6, 16 입니다. 평균은 36 ÷ 9 = 4 권이지만 9명 가운데 7명이 4권보다 적게 읽었고, 16권을 읽은 한 명이 평균을 끌어올렸습니다. 한가운데 5번째 칸의 값, 중앙값 2권이 이 반의 보통을 더 잘 나타냅니다.',
+    takeaway: "칸 판의 새 수 아홉과, 초록 '2'가 화면으로 가서 중앙값 선이 2권, 평균 선이 4권으로 옮겨 선 것을 보세요.",
+    chips: [['학생', '9명'], ['평균', '4권'], ['가운데', '2권']],
+    scene: {mean: true, sorted: true, mid: true, med: true, other: true, go: '2'},
+    description: "5단계 그림에서 칸 판의 수가 1, 1, 2, 2, 2, 3, 3, 6, 16 으로 바뀌고(5번째 칸 2 가 초록), 초록 '2'가 칸 판에서 화면으로 가서 화면의 점이 새 책 수 자리로 옮고, 초록 선(중앙값)이 2권, 보라 점선(평균)이 4권 자리에 섰습니다."
+  },
+  {
+    figure: {custom: true},
     label: '정리', role: '정리',
     title: '치우친 자료에는 중앙값',
     body: '평균은 모든 값을 더해 나누므로 멀리 떨어진 값 하나에 크게 끌려갑니다. 자료가 한쪽으로 치우쳤으면 크기 순서로 늘어놓은 한가운데 값, 중앙값으로 보통을 말합니다. 정한 비율 자리의 값인 분위수로는 자료의 아래쪽과 위쪽도 읽습니다.',
@@ -190,23 +203,25 @@ const lesson = {
 // 갈라지는 비교 · 좌표 평면: 왼쪽 칸 판(읽은 책 수)에서 오른쪽 앞 돌려 세운 화면(점 그래프)으로 선 하나. 출발 자리는
 // math/histograms(점수 종이 [-19, -2], 화면 [7, 1], 화면 폭 380)였으나, 칸 아홉의 칸 판이 길어 그 옆에 화면을 두면 영어 글자가
 // 11.5px 아래라 화면을 칸 판 앞쪽 오른쪽으로 내렸다(layout-plan 으로 잼, 배율 0.68). 선은 칸 판 +x 면에서 나가 turn 에서 꺾어
-// 화면 받침 앞(lane, −y)으로 돌아 든다. 칸 판 앞끝(−y)에는 이름표가 있어 선을 내지 않는다.
+// 화면 왼쪽(화면 가운데 줄 y)으로 든다(사례 1회 검수 E·H: 받침 앞으로 크게 돌던 선이 판에서 떨어져 보여 고침, turn −13 은
+// −13.5 에서 영어 '중앙값' 이름표가 판에 1.9px 로 붙어서. 화면에 드는 줄을 화면 가운데보다 0.75 앞으로: 선 길이가 좁은 물체의 1.04배, check-measure). 칸 판 앞끝(−y)에는 이름표가 있어 선을 내지 않는다.
 // 처음에는 분위수를 따로 작은 칸 판(자리의 값)에 옮겨 담았으나, 그 선이 좌표 평면 본보기의 선 길이(좁은 물체 폭의 1.04배)를 채우려면
 // 장면이 커져 영어 글자가 11.5px 아래로 내려가, 분위수는 칸 판 이름표 둘째 줄에 단다.
 // 용어: 중앙값은 칸 판 → 화면 선 가운데 글자와 화면 범례(가이드 5.2 용어 다는 곳 표의 선으로 오가는 것 줄), 분위수는 칸 판
 // 이름표 둘째 줄(물체 하나 줄: 이 칸 판 자료의 값). 짝 표에서 둘 다 물체 아님(칸 값), 담는 물체 칸 판.
 const {screen} = Stage.objects;
 const types = {screen, 'slots-row': Stage.objects['slots-row']};
-const CFG = {"row": [-19.5, -4.5], "screen": [8, -15.75], "w": 300, "h": 165, "lane": -25.5, "turn": -13.5};
+const CFG = {"row": [-19.5, -4.5], "screen": [8, -15.75], "w": 300, "h": 165, "turn": -13};
 
 function plotOf(s) {
   const series = [];
-  if (s.mean) series.push({kind: 'line', points: [[MEAN, 0], [MEAN, 4.6]], tone: 'violet', dash: '8 5', mark: 'square', name: '평균',
+  const mean = s.other ? MEAN2 : MEAN, sorted = s.other ? SORTED2 : SORTED, dots = s.other ? DOTS2 : DOTS;
+  if (s.mean) series.push({kind: 'line', points: [[mean, 0], [mean, 4.6]], tone: 'violet', dash: '8 5', mark: 'square', name: '평균',
     reveal: true});
-  if (s.mid) series.push({kind: 'line', points: [[SORTED[MID], 3.6], [SORTED[MID], 4.6]], tone: 'green', dash: null, mark: 'round',
+  if (s.mid) series.push({kind: 'line', points: [[sorted[MID], dots.filter(([v]) => v === sorted[MID]).length + 0.6], [sorted[MID], 4.6]], tone: 'green', dash: null, mark: 'round',
     name: s.med ? '중앙값' : '가운데', reveal: true});
   // 중앙값 선은 3권 점 더미 위에만 세운다(점과 겹치지 않게, 1회 검수 F). 점은 선 위에 그린다(맨 뒤 계열).
-  series.push({kind: 'scatter', points: DOTS, tone: 'amber', dash: null, mark: 'round', small: true, name: '학생 한 명'});
+  series.push({kind: 'scatter', points: dots, tone: 'amber', dash: null, mark: 'round', small: true, name: '학생 한 명'});
   return {
     x: {name: '책 수', unit: '권', min: 0, max: 16, ticks: [0, 4, 8, 12, 16]},
     y: {name: '학생 수', unit: '명', min: 0, max: 5, ticks: [0, 1, 2, 3, 4]},
@@ -219,13 +234,13 @@ function sceneOf(step) {
   const carry = value => ({carry: {value, tone: 'green'}, phase: 0});
   const marked = s.places ? PLACES : s.mid ? [MID] : [];
   const ents = {
-    row: {type: 'slots-row', x: CFG.row[0], y: CFG.row[1], cells: (s.sorted ? SORTED : BOOKS).map(String), wide: true, marked,
+    row: {type: 'slots-row', x: CFG.row[0], y: CFG.row[1], cells: (s.other ? SORTED2 : s.sorted ? SORTED : BOOKS).map(String), wide: true, marked,
       labels: SORTED.map((_, i) => s.places && PLACES.includes(i) ? PCT[PLACES.indexOf(i)] : ORD[i]),
       icon: 'book-open', name: '읽은 책 수 (권)', ...(s.quant ? {sub: '분위수 2 · 3 · 4', tone: 'teal'} : {})},
     screen: {type: 'screen', facing: 'viewer', x: CFG.screen[0], y: CFG.screen[1], w: CFG.w, h: CFG.h, plot: plotOf(s), name: '화면', nameSide: 'left'},
   };
   const links = {
-    toScreen: {from: 'row', to: 'screen', via: [[CFG.turn, CFG.row[1]], [CFG.turn, CFG.lane], [CFG.screen[0], CFG.lane]], ...(s.go ? carry(s.go) : {reference: true}),
+    toScreen: {from: 'row', to: 'screen', via: [[CFG.turn, CFG.row[1]], [CFG.turn, CFG.screen[1] - 0.75]], ...(s.go ? carry(s.go) : {reference: true}),
       ...(s.med ? {label: '중앙값', labelTone: 'teal'} : s.mid ? {label: '가운데'} : {})},
   };
   return {ents, links, memo: s.memo ?? null};
