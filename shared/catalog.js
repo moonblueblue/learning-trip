@@ -884,6 +884,19 @@ const courseCatalog = {
               "ref": "math/spread"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "자료 모으기",
+          "titleEn": "Collecting data",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "5",
+              "ref": "math/sampling-bias"
+            }
+          ]
         }
       ]
     },
@@ -2610,6 +2623,18 @@ const courseCatalog = {
             "math/center"
           ],
           "page": "math/spread.html"
+        },
+        {
+          "id": "sampling-bias",
+          "title": "도서관 앞에서만 물은 설문, 표집 편향",
+          "titleEn": "A survey asked only at the library: sampling bias",
+          "question": "설문 결과 하나를 믿기 전에 무엇을 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/population-sample",
+            "computing-basics/data-bias"
+          ],
+          "page": "math/sampling-bias.html"
         }
       ]
     },
@@ -2913,6 +2938,7 @@ const courseCatalog = {
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
     "math/spread": "probability-linear-algebra",
+    "math/sampling-bias": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
