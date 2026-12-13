@@ -912,6 +912,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "math/sample-space"
+            },
+            {
+              "id": "8",
+              "ref": "math/tree-diagrams"
             }
           ]
         }
@@ -2675,6 +2679,17 @@ const courseCatalog = {
             "math/sum-product-rules"
           ],
           "page": "math/sample-space.html"
+        },
+        {
+          "id": "tree-diagrams",
+          "title": "주머니에서 공 두 번 꺼내기, 수형도",
+          "titleEn": "Drawing a ball twice from a bag: tree diagrams",
+          "question": "여러 단계로 일어나는 일의 확률은 어떻게 셀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sample-space"
+          ],
+          "page": "math/tree-diagrams.html"
         }
       ]
     },
@@ -2981,6 +2996,7 @@ const courseCatalog = {
     "math/sampling-bias": "probability-linear-algebra",
     "math/experiments": "probability-linear-algebra",
     "math/sample-space": "probability-linear-algebra",
+    "math/tree-diagrams": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
