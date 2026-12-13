@@ -64,5 +64,13 @@ window.lessonText = {
   "오른쪽 위 '도시', '다시 집' 과 두 선을 구역이 두르고, 구역 이름은 '합의 법칙 · 2 + 2' 입니다.": "A zone goes around the upper-right 'City', 'Home again' and the two lines, and its name is 'Sum rule: 2 + 2'.",
   "두 구역 '합의 법칙 · 2 + 2' 를 함께 두른 큰 구역의 이름 '곱의 법칙 · 4 × 4 = 16' 을 보세요.": "Look at the name 'Product rule: 4 × 4 = 16' of the large zone around both zones 'Sum rule: 2 + 2'.",
   "'집', '도시', '다시 집' 과 네 선, 두 구역 '합의 법칙 · 2 + 2' 를 큰 구역이 두르고, 구역 이름은 '곱의 법칙 · 4 × 4 = 16' 입니다.": "A large zone goes around 'Home', 'City', 'Home again', the four lines and both zones 'Sum rule: 2 + 2', and its name is 'Product rule: 4 × 4 = 16'.",
-  "7단계 그림에 메모 '갈래는 더하기 2 + 2 = 4 · 단계는 곱하기 4 × 4 = 16' 이 붙습니다.": "The memo 'Groups add 2 + 2 = 4 · Stages multiply 4 × 4 = 16' is added to the figure of step 7."
+  "7단계 그림에 메모 '갈래는 더하기 2 + 2 = 4 · 단계는 곱하기 4 × 4 = 16' 이 붙습니다.": "The memo 'Groups add 2 + 2 = 4 · Stages multiply 4 × 4 = 16' is added to the figure of step 7.",
+  "기차가 끊기면": "No train",
+  "올 때 기차가 끊기면 4 × 2 = 8 가지입니다": "If the train back is cancelled, there are 4 × 2 = 8 ways",
+  "수만 바꿔 봅니다. 올 때 기차가 끊겨 버스 2대만 남으면, 올 때 고를 길은 2가지입니다. 갈 때는 그대로 2 + 2 = 4 가지라, 가서 돌아오는 길은 곱의 법칙으로 4 × 2 = 8 가지입니다.": "Change only the numbers. If the train back is cancelled and only the 2 buses are left, there are 2 ways back. Going is still 2 + 2 = 4 ways, so by the product rule there are 4 × 2 = 8 ways there and back.",
+  "올 때 무리에 선이 '버스 2대' 하나만 남은 것과, 갈 때 구역 '합의 법칙 · 2 + 2' 를 보세요.": "See that only one line, '2 buses', is left in the way back, and the going zone 'Sum rule: 2 + 2'.",
+  "4 × 2 = 8": "4 × 2 = 8",
+  "2": "2",
+  "5단계 그림에서 '도시' 에서 '다시 집' 으로 가는 선 가운데 '기차 2대' 가 없어지고 '버스 2대' 만 남았습니다.": "In the step 5 picture, of the lines from 'City' to 'Home again', '2 trains' is gone and only '2 buses' is left.",
+  "사례": "Case",
 };
