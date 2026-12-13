@@ -52,5 +52,13 @@ window.lessonText = {
   "하나라도 든 학생은 세 명입니다": "Three students are in at least one club",
   "두 명단을 더한 2 + 2 에서 양쪽에 다 든 1명을 빼면 3명입니다. 이렇게 각 집합의 크기를 더해 겹친 것까지 포함한 뒤 두 번 센 교집합을 한 번 배제해 합집합의 크기를 구하는 방법을 포함배제 원리라고 합니다.": "From 2 + 2, the two rosters added, take away the 1 student in both, and you get 3. This way of finding the size of a union, adding the sizes of the sets so the overlap is included and then excluding the intersection counted twice once, is called the inclusion-exclusion principle.",
   "A 2명 + B 2명 = 4": "A 2 + B 2 = 4",
-  "오른쪽 아래에 메모 '하나라도 든 학생: A 2명 + B 2명 = 4 / 두 번 센 A ∩ B 1명 / 4 − 1 = 3명'이 있습니다.": "At the lower right is the memo 'In either club: A 2 + B 2 = 4 / A ∩ B counted twice: 1 / 4 − 1 = 3'."
+  "오른쪽 아래에 메모 '하나라도 든 학생: A 2명 + B 2명 = 4 / 두 번 센 A ∩ B 1명 / 4 − 1 = 3명'이 있습니다.": "At the lower right is the memo 'In either club: A 2 + B 2 = 4 / A ∩ B counted twice: 1 / 4 − 1 = 3'.",
+  "안 겹침": "No overlap",
+  "사례": "Case",
+  "하린": "Rin",
+  "4 − 0 = 4명": "4 − 0 = 4",
+  "겹친 학생이 없으면 뺄 것이 없습니다": "With no shared student there is nothing to subtract",
+  "과학부만 바꿔 봅니다. 과학부가 도윤과 하린이면 두 부에 함께 든 학생이 없습니다. 2 + 2 = 4 에서 뺄 교집합이 0명이라 4 − 0 = 4명입니다. 포함배제 원리는 그대로 쓰이고, 빼는 수만 0이 됩니다.": "Change only the science club. If it is Yun and Rin, no student is in both clubs. From 2 + 2 = 4 the intersection to subtract is 0, so 4 − 0 = 4 students. The inclusion-exclusion principle still applies; only the number subtracted becomes 0.",
+  "'과학부 B' 에 '하린' 이 들어가고, 주황 '2명' 이 닿은 '합집합' 네 칸이 모두 다른 이름으로 차는 것을 보세요.": "Watch 'Rin' go into 'Science B', and the four cells of 'Union' fill with four different names when the amber '2' arrives.",
+  "5단계 그림에서 '과학부 B' 의 둘째 칸이 '지우' 에서 '하린' 으로 바뀌고, 두 명단에서 주황 '2명' 이 '합집합' 으로 가서 민수, 지우, 도윤, 하린 네 칸이 찹니다.": "In the step 5 picture the second cell of 'Science B' changes from 'Ji' to 'Rin', and the amber '2' goes from both rosters to 'Union', filling four cells: Min, Ji, Yun, Rin.",
 };
