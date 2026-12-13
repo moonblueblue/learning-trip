@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다섯 명 중 반장과 부반장을 뽑는 경우와 대표 둘을 뽑는 경우는 각각 몇 가지일까요?">
+<title>반장 뽑기와 대표 뽑기, 순열과 조합</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7b9dc2f7e9f5fb41"></script>
+<script defer blocking="render" src="./permutations-combinations.en.js?v=53974ed6c0e968a7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 세기</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>반장 뽑기와 대표 뽑기, 순열과 조합</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>다섯 명 중 반장과 부반장을 뽑는 경우와 대표 둘을 뽑는 경우는 각각 몇 가지일까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">다섯 명에서 두 명 뽑기</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">다섯 명에서 두 명 뽑기</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 반장과 부반장: 반장 5명 가운데 하나, 부반장은 남은 4명 가운데 하나, 5 × 4 = 20 가지(순열, 5P2).
+// 대표 둘: 첫째·둘째로 뽑듯 세면 20 가지이지만, 같은 두 명이 두 순서(2! = 2)로 두 번 세어졌으니 20 ÷ 2 = 10 가지(조합, 5C2).
+// 장면 값: seats 는 '반장 · 부반장' 판의 칸, perm 은 그 판의 둘째 줄 '순열', reps 는 '대표 둘' 판의 칸, same 은 판
+// '같은 두 명', comb 는 '대표 둘' 판의 둘째 줄 '조합', flow 는 이 단계에 값이 가는 선과 그 값.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'slots-row',
+  question: '다섯 명 중 반장과 부반장을 뽑는 경우와 대표 둘을 뽑는 경우는 각각 몇 가지일까요?',
+  terms: [
+    {term: '순열', meaning: '서로 다른 것들 가운데 몇 개를 골라 순서를 정해 한 줄로 늘어놓는 일, 또는 그렇게 늘어놓은 것이다. 여기서는 다섯 명 가운데 반장과 부반장을 정하는 5 × 4 = 20 가지다', step: 4},
+    {term: '조합', meaning: '서로 다른 것들 가운데 몇 개를 순서와 상관없이 골라 묶는 일, 또는 그렇게 고른 묶음이다. 여기서는 다섯 명 가운데 대표 둘을 고르는 20 ÷ 2 = 10 가지다', step: 7},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '두 가지 뽑기', role: '문제',
+    title: '다섯 명 가운데 두 명을 뽑습니다',
+    body: '가, 나, 다, 라, 마 다섯 명 가운데 두 명을 뽑습니다. 한 번은 반장과 부반장을 뽑고, 한 번은 대표 둘을 뽑습니다. 각각 몇 가지일까요?',
+    takeaway: "판 '다섯 명' 에서 나가는 두 점선이 '반장 · 부반장' 판과 '대표 둘' 판으로 가는 것을 보세요.",
+    chips: [['반장·부반장', '?'], ['대표 둘', '?'], ['겹침', '?']],
+    scene: {seats: ['?', '?'], reps: ['?', '?']},
+    description: "왼쪽 아래 칸 판 '다섯 명' 에 가, 나, 다, 라, 마가 있고, 회색 점선이 위쪽 칸 판 '반장 · 부반장' 과 오른쪽 칸 판 '대표 둘'(칸 앞에 '첫째', '둘째')로 갑니다. 두 판의 칸은 모두 ? 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '반장 뽑기', role: '해 보기',
+    title: '반장 후보는 다섯 명 모두입니다',
+    body: '반장은 다섯 명 가운데 누구든 될 수 있습니다. 그래서 반장 자리에 올 수 있는 사람은 5명입니다.',
+    takeaway: "주황 '5명' 이 '반장 · 부반장' 판의 첫 칸에 닿는 것을 보세요.",
+    chips: [['반장·부반장', '5 × ?'], ['대표 둘', '?'], ['겹침', '?']],
+    scene: {seats: ['5명', '?'], reps: ['?', '?'], flow: ['seats', '5명']},
+    description: "판 '다섯 명' 에서 주황 '5명' 이 '반장 · 부반장' 판으로 가서 첫 칸이 5명이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: '부반장 뽑기', role: '해 보기',
+    title: '부반장 후보는 남은 네 명입니다',
+    body: '반장이 된 사람은 부반장이 될 수 없으니 부반장 후보는 남은 4명입니다. 반장을 누구로 뽑았든 부반장은 4명씩이라, 곱의 법칙으로 5 × 4 가지입니다.',
+    takeaway: "주황 '4명' 이 '반장 · 부반장' 판의 둘째 칸에 닿는 것을 보세요.",
+    chips: [['반장·부반장', '5 × 4'], ['대표 둘', '?'], ['겹침', '?']],
+    scene: {seats: ['5명', '4명'], reps: ['?', '?'], flow: ['seats', '4명']},
+    description: "판 '다섯 명' 에서 주황 '4명' 이 '반장 · 부반장' 판으로 가서 둘째 칸이 4명이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: '순서 있게', role: '해 보기',
+    title: '반장과 부반장을 뽑는 경우는 20가지입니다',
+    body: '반장과 부반장은 자리가 달라서, 같은 두 명도 자리를 바꾸면 다른 경우입니다. 이렇게 골라 순서를 정해 늘어놓는 것이 순열입니다. 5명에서 2명을 늘어놓는 순열의 수를 5P2 로 쓰고, 5P2 = 5 × 4 = 20 입니다.',
+    takeaway: "'반장 · 부반장' 판 이름표 둘째 줄 '순열 · 5 × 4 = 20' 을 보세요.",
+    chips: [['반장·부반장', '20'], ['대표 둘', '?'], ['겹침', '?']],
+    scene: {seats: ['5명', '4명'], perm: true, reps: ['?', '?']},
+    description: "'반장 · 부반장' 판 이름표 둘째 줄에 청록 '순열 · 5 × 4 = 20' 이 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '대표 뽑기', role: '해 보기',
+    title: '대표도 차례로 뽑으면 5 × 4 로 셉니다',
+    body: '대표 둘을 첫째, 둘째 차례로 뽑는다고 하면, 첫째는 5명, 둘째는 남은 4명 가운데서 뽑아 5 × 4 = 20 가지로 셉니다. 그런데 대표 둘에는 정해진 자리가 없습니다.',
+    takeaway: "주황 '5명 · 4명' 이 '대표 둘' 판의 '첫째', '둘째' 칸에 닿는 것을 보세요.",
+    chips: [['반장·부반장', '20'], ['대표 둘', '5 × 4'], ['겹침', '?']],
+    scene: {seats: ['5명', '4명'], perm: true, reps: ['5명', '4명'], flow: ['reps', '5명 · 4명']},
+    description: "판 '다섯 명' 에서 주황 '5명 · 4명' 이 '대표 둘' 판으로 가서 '첫째' 칸이 5명, '둘째' 칸이 4명이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: '겹침 보기', role: '해 보기',
+    title: '같은 두 명이 두 번 세어졌습니다',
+    body: '가를 첫째, 나를 둘째로 뽑은 것과 나를 첫째, 가를 둘째로 뽑은 것은 같은 대표 가, 나 입니다. 두 명을 줄 세우는 방법은 2 × 1 = 2 가지이고, 이것을 2! 로 씁니다(n! 은 1 부터 n 까지 곱한 수).',
+    takeaway: "판 '같은 두 명' 의 두 칸 '가 · 나' 와 '나 · 가' 를 보세요.",
+    chips: [['반장·부반장', '20'], ['대표 둘', '5 × 4'], ['겹침', '2! = 2']],
+    scene: {seats: ['5명', '4명'], perm: true, reps: ['5명', '4명'], same: true, flow: ['same', '가, 나']},
+    description: "'대표 둘' 판에서 주황 '가, 나' 가 오른쪽 위 판 '같은 두 명' 으로 갑니다. 그 판의 두 칸이 '가 · 나' 와 '나 · 가' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '나눠 세기', role: '답',
+    title: '대표 둘을 뽑는 경우는 10가지입니다',
+    body: '20 가지에서 같은 대표가 2! = 2 번씩 세어졌으니 2 로 나눕니다: 20 ÷ 2 = 10. 이렇게 순서와 상관없이 골라 묶는 것이 조합입니다. 5명에서 2명을 고르는 조합의 수를 5C2 로 쓰고, 5C2 = 10 입니다.',
+    takeaway: "'대표 둘' 판 이름표 둘째 줄 '조합 · 20 ÷ 2 = 10' 을 보세요.",
+    chips: [['반장·부반장', '20'], ['대표 둘', '10'], ['겹침', '2! = 2']],
+    scene: {seats: ['5명', '4명'], perm: true, reps: ['5명', '4명'], same: true, comb: true},
+    description: "'대표 둘' 판 이름표 둘째 줄에 청록 '조합 · 20 ÷ 2 = 10' 이 붙습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '순서가 있으면 순열, 없으면 조합입니다',
+    body: '뽑은 순서가 자리를 정하면 자리마다의 후보 수를 곱합니다(순열). 순서와 상관없으면 그렇게 센 수를 같은 묶음이 겹친 수로 나눕니다(조합).',
+    takeaway: '메모의 두 식과 두 판의 둘째 줄을 견주어 보세요.',
+    chips: [['반장·부반장', '20'], ['대표 둘', '10'], ['겹침', '2! = 2']],
+    scene: {seats: ['5명', '4명'], perm: true, reps: ['5명', '4명'], same: true, comb: true, memo: '순열 5 × 4 = 20 · 조합 20 ÷ 2! = 10'},
+    description: "7단계 그림에 메모 '순열 5 × 4 = 20 · 조합 20 ÷ 2! = 10' 이 붙습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 왼쪽 아래 칸 판 '다섯 명' 에서 두 갈래가 나간다. 위쪽 갈래 '반장 · 부반장'(순서 있음)과 오른쪽
+// 갈래 '대표 둘'(순서 없음), 그 너머 오른쪽 위에 겹침을 보이는 판 '같은 두 명'. 칸 판은 바닥 y 축을 따라 놓이고 이름표는
+// 앞 끝(-y) 너머라, 선은 판의 옆면(±x)으로 들어간다. 용어는 판 이름표의 둘째 줄이다(가이드 5.2 '용어 다는 곳': 물체 하나).
+const types = {'slots-row': Stage.objects['slots-row']};
+const CFG = {five: [0, 0], seats: [-9, 9], reps: [12.5, 14], same: [5.5, 27], jog: 4.5};
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const at = k => ({x: CFG[k][0], y: CFG[k][1]});
+  const flow = s.flow ?? [];
+  const named = (name, sub) => sub ? {name, sub, tone: Stage.nameTone(name, sub)} : {name};
+  ents.five = {type: 'slots-row', ...at('five'), cells: ['가', '나', '다', '라', '마'], name: '다섯 명'};
+  ents.seats = {type: 'slots-row', ...at('seats'), cells: s.seats, wide: true, reveal: [0, 1], ...named('반장 · 부반장', s.perm ? '순열 · 5 × 4 = 20' : undefined)};
+  ents.reps = {type: 'slots-row', ...at('reps'), cells: s.reps, wide: true, labels: ['첫째', '둘째'], reveal: [0, 1], ...named('대표 둘', s.comb ? '조합 · 20 ÷ 2 = 10' : undefined)};
+  if (s.same) ents.same = {type: 'slots-row', ...at('same'), cells: ['가 · 나', '나 · 가'], wide: 2, reveal: [0, 1], name: '같은 두 명'};
+  const line = (key, from, to, via, before) => {
+    links[key] = {from, to, via, ...(flow[0] === key ? {carry: {value: flow[1], tone: 'amber'}, phase: 0} : before ? {reference: true} : {waiting: true})};
+  };
+  // '반장 · 부반장' 으로: 다섯 명의 -x 옆면으로 나가 +y 로 꺾고, 다시 -x 로 꺾어 판의 +x 옆면으로 들어간다.
+  line('seats', 'five', 'seats', [[CFG.five[0] - CFG.jog, CFG.five[1]], [CFG.five[0] - CFG.jog, CFG.seats[1]]], s.seats[0] !== '?');
+  // '대표 둘' 로: 다섯 명의 뒤 끝(+y)으로 나가 +x 로 꺾어 판의 -x 옆면으로 들어간다.
+  line('reps', 'five', 'reps', [[CFG.five[0], CFG.reps[1]]], s.reps[0] !== '?');
+  // '같은 두 명' 으로: '대표 둘' 의 뒤 끝(+y)으로 나가 -x 로 꺾어 판의 +x 옆면으로 들어간다.
+  if (s.same) line('same', 'reps', 'same', [[CFG.reps[0], CFG.same[1]]], true);
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, memoGap: 20});
+</script>
+</body>
+</html>

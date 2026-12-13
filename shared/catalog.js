@@ -2451,6 +2451,17 @@ const courseCatalog = {
           "page": "math/sum-product-rules.html"
         },
         {
+          "id": "permutations-combinations",
+          "title": "반장 뽑기와 대표 뽑기, 순열과 조합",
+          "titleEn": "Choosing a president and choosing two delegates: permutations and combinations",
+          "question": "다섯 명 중 반장과 부반장을 뽑는 경우와 대표 둘을 뽑는 경우는 각각 몇 가지일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sum-product-rules"
+          ],
+          "page": "math/permutations-combinations.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
