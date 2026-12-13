@@ -835,6 +835,19 @@ const courseCatalog = {
               "ref": "math/bijective-counting"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "무한 집합",
+          "titleEn": "Infinite sets",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "40",
+              "ref": "math/countable"
+            }
+          ]
         }
       ]
     },
@@ -2878,6 +2891,7 @@ const courseCatalog = {
     "math/pigeonhole": "discrete-math",
     "math/inclusion-exclusion": "discrete-math",
     "math/bijective-counting": "discrete-math",
+    "math/countable": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
