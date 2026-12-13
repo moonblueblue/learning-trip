@@ -846,6 +846,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "math/countable"
+            },
+            {
+              "id": "41",
+              "ref": "math/diagonal"
             }
           ]
         }
@@ -2867,6 +2871,7 @@ const courseCatalog = {
     "math/why-proof": "discrete-math",
     "math/predicates": "discrete-math",
     "math/definitions-axioms": "discrete-math",
+    "math/diagonal": "discrete-math",
     "math/implication": "discrete-math",
     "math/equivalence": "discrete-math",
     "math/normal-forms": "discrete-math",
