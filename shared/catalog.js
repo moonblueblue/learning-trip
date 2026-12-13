@@ -2466,6 +2466,17 @@ const courseCatalog = {
           "page": "math/permutations-combinations.html"
         },
         {
+          "id": "binomial",
+          "title": "(a + b) 를 네 번 곱한 식, 이항 계수",
+          "titleEn": "Multiplying (a + b) four times: binomial coefficients",
+          "question": "(a + b)⁴ 를 펼치면 각 항 앞의 수는 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/permutations-combinations"
+          ],
+          "page": "math/binomial.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
