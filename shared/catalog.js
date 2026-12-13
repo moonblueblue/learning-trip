@@ -2512,6 +2512,18 @@ const courseCatalog = {
           "page": "math/inclusion-exclusion.html"
         },
         {
+          "id": "bijective-counting",
+          "title": "빠진 한 명과 짝지어 세기, 조합적 증명",
+          "titleEn": "Counting by pairing with the one left out: combinatorial proof",
+          "question": "세기 어려운 것을 세기 쉬운 것과 짝지어 셀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/permutations-combinations",
+            "math/injective-surjective"
+          ],
+          "page": "math/bijective-counting.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
