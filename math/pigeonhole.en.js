@@ -51,5 +51,11 @@ window.lessonText = {
   "왼쪽 아래 판 '모인 사람 수' 에 12 · 13 두 칸이 있습니다. 위쪽 판 '열두 달 · 12명' 과 오른쪽 판 '열두 달 · 13명' 은 달마다 하나인 열두 칸이 모두 회색 0명입니다. '모인 사람 수' 에서 두 판으로 회색 점선이 가고, '모인 사람 수' 와 '열두 달 · 13명' 은 구역 '13명과 열두 칸' 안에 있습니다.": "The board 'People' at the lower left has two cells, 12 and 13. The upper board 'Months · 12 people' and the right board 'Months · 13 people' each have twelve cells, one per month, all gray 0. Gray dashed lines go from 'People' to both boards, and 'People' and 'Months · 13 people' sit in the zone '13 people, 12 cells'.",
   "'모인 사람 수' 에서 주황 '12명' 이 '열두 달 · 12명' 으로 가서 열두 칸이 모두 흰색 1명이 됩니다.": "An orange '12 people' goes from 'People' to 'Months · 12 people', and all twelve cells become white 1.",
   "'모인 사람 수' 에서 주황 '12명' 이 '열두 달 · 13명' 으로 가서 열두 칸이 모두 흰색 1명이 됩니다.": "An orange '12 people' goes from 'People' to 'Months · 13 people', and all twelve cells become white 1.",
-  "13명과 열두 칸": "13 people, 12 cells"
+  "13명과 열두 칸": "13 people, 12 cells",
+  "다른 달": "Another month",
+  "사례": "Case",
+  "열세 번째 사람이 12월생이어도 2명인 칸이 생깁니다": "Even if the thirteenth person was born in December, a cell gets 2",
+  "열세 번째 사람의 태어난 달만 바꿔 봅니다. 12월생이면 이번에는 12월 칸이 2명이 됩니다. 어느 달에 태어났든 이미 한 명이 있는 칸에 들어가니, 2명인 칸은 반드시 생깁니다. 바뀌는 것은 어느 칸이냐뿐입니다.": "Change only the thirteenth person's birth month. If it is December, this time the December cell gets 2. Whatever month they were born in, they go into a cell that already has one person, so a cell with 2 always appears. Only which cell changes.",
+  "주황 '1명' 이 이번에는 마지막 칸에 닿아, 그 칸이 2명이 되고 초록 테두리가 붙는 것을 보세요.": "Watch the amber '1' reach the last cell this time, which becomes 2 and gets a green frame.",
+  "5단계 그림에서 '열두 달 · 13명' 의 2명인 칸이 다섯째 칸에서 마지막 칸으로 바뀌고, 주황 '1명' 이 그 칸에 닿아 초록 테두리가 붙습니다.": "In the step 5 picture, the cell with 2 on 'Months · 13 people' moves from the fifth cell to the last one, and the amber '1' reaches it and a green frame goes on.",
 };
