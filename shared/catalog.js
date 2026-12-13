@@ -2552,6 +2552,18 @@ const courseCatalog = {
           "page": "math/countable.html"
         },
         {
+          "id": "diagonal",
+          "title": "목록에 없는 수 만들기, 대각선 논법",
+          "titleEn": "Making a number missing from the list: the diagonal argument",
+          "question": "0과 1 사이의 수에 빠짐없이 번호를 붙일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/countable",
+            "math/contradiction"
+          ],
+          "page": "math/diagonal.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
