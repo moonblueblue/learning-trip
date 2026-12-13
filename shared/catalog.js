@@ -829,6 +829,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "math/inclusion-exclusion"
+            },
+            {
+              "id": "39",
+              "ref": "math/bijective-counting"
             }
           ]
         }
@@ -2862,6 +2866,7 @@ const courseCatalog = {
     "math/binomial": "discrete-math",
     "math/pigeonhole": "discrete-math",
     "math/inclusion-exclusion": "discrete-math",
+    "math/bijective-counting": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
