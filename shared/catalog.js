@@ -2528,6 +2528,17 @@ const courseCatalog = {
           "page": "math/bijective-counting.html"
         },
         {
+          "id": "countable",
+          "title": "자연수와 짝수 짝짓기, 가산 집합",
+          "titleEn": "Pairing the natural numbers with the even numbers: countable sets",
+          "question": "자연수와 짝수 중 어느 쪽이 더 많을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/injective-surjective"
+          ],
+          "page": "math/countable.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
