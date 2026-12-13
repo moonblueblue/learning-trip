@@ -895,6 +895,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "math/sampling-bias"
+            },
+            {
+              "id": "6",
+              "ref": "math/experiments"
             }
           ]
         }
@@ -2635,6 +2639,17 @@ const courseCatalog = {
             "computing-basics/data-bias"
           ],
           "page": "math/sampling-bias.html"
+        },
+        {
+          "id": "experiments",
+          "title": "약을 먹은 사람이 더 나았다, 관측 연구와 실험",
+          "titleEn": "Those who took the pill got better: observational studies and experiments",
+          "question": "약을 먹은 사람이 더 나았다면 약 덕분일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sampling-bias"
+          ],
+          "page": "math/experiments.html"
         }
       ]
     },
@@ -2939,6 +2954,7 @@ const courseCatalog = {
     "math/center": "probability-linear-algebra",
     "math/spread": "probability-linear-algebra",
     "math/sampling-bias": "probability-linear-algebra",
+    "math/experiments": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
