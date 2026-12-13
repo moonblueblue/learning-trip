@@ -821,6 +821,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "math/binomial"
+            },
+            {
+              "id": "37",
+              "ref": "math/pigeonhole"
             }
           ]
         }
@@ -2828,6 +2832,7 @@ const courseCatalog = {
     "math/sum-product-rules": "discrete-math",
     "math/permutations-combinations": "discrete-math",
     "math/binomial": "discrete-math",
+    "math/pigeonhole": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
