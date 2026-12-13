@@ -817,6 +817,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "math/permutations-combinations"
+            },
+            {
+              "id": "36",
+              "ref": "math/binomial"
             }
           ]
         }
@@ -2812,6 +2816,7 @@ const courseCatalog = {
     "math/recurrences": "discrete-math",
     "math/sum-product-rules": "discrete-math",
     "math/permutations-combinations": "discrete-math",
+    "math/binomial": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
