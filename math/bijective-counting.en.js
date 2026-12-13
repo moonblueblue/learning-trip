@@ -51,4 +51,11 @@ window.lessonText = {
   "셋 모둠 ↔ 빠진 한 명: 전단사": "team of three ↔ one left out: bijection",
   "공식으로도 4C3 = 4": "by the formula too, 4C3 = 4",
   "4단계 그림에 메모 '짝지어 세기: 셋 모둠 ↔ 빠진 한 명: 전단사 / 4C3 = 4C1 / 공식으로도 4C3 = 4' 가 더해집니다.": "To the step 4 figure, the memo 'Counting by pairs: team of three ↔ one left out: bijection / 4C3 = 4C1 / by the formula too, 4C3 = 4' is added.",
+  "당번": "Duty",
+  "사례": "Case",
+  "쉼": "rests",
+  "청소 당번 셋을 뽑는 수는 쉴 한 명을 뽑는 수와 같습니다": "Choosing three on cleaning duty is the same count as choosing the one who rests",
+  "네 사람 가운데 청소 당번 세 명을 뽑는다고 해 봅니다. 쉴 한 명을 먼저 고르면 나머지 셋이 당번 모둠으로 꼭 하나 정해집니다. A 가 쉬면 당번은 B·C·D 이고, B 가 쉬면 A·C·D 입니다. 그래서 당번 모둠의 수는 쉴 사람을 고르는 수 4 와 같습니다. 같은 짝을 거꾸로 따라간 것입니다.": "Say three of the four people are picked for cleaning duty. Choose first the one who rests, and the other three are settled as exactly one duty group. If A rests the duty is B·C·D, and if B rests it is A·C·D. So the number of duty groups equals the number of ways to choose who rests, 4. This follows the same pairing backwards.",
+  "주황 '쉼' 이 사람 A 에서 모둠 B·C·D 로, 1단계와 거꾸로 흐르는 것을 보세요.": "Watch the amber 'rests' flow from person A to group B·C·D, the opposite way to step 1.",
+  "4단계 그림에서 사람 원판 A 와 모둠 원판 B·C·D 를 잇는 선을 따라 주황 '쉼' 이 A 에서 B·C·D 로 흐릅니다.": "In the step 4 picture the amber 'rests' flows along the line between person disc A and group disc B·C·D, from A to B·C·D.",
 };
