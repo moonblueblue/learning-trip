@@ -901,6 +901,19 @@ const courseCatalog = {
               "ref": "math/experiments"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "확률의 기초",
+          "titleEn": "Probability",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "7",
+              "ref": "math/sample-space"
+            }
+          ]
         }
       ]
     },
@@ -2650,6 +2663,18 @@ const courseCatalog = {
             "math/sampling-bias"
           ],
           "page": "math/experiments.html"
+        },
+        {
+          "id": "sample-space",
+          "title": "동전 두 개 던지기, 표본 공간과 확률",
+          "titleEn": "Tossing two coins: sample spaces and probability",
+          "question": "동전 두 개를 던져 앞면이 적어도 하나 나올 확률은 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/set-operations",
+            "math/sum-product-rules"
+          ],
+          "page": "math/sample-space.html"
         }
       ]
     },
@@ -2955,6 +2980,7 @@ const courseCatalog = {
     "math/spread": "probability-linear-algebra",
     "math/sampling-bias": "probability-linear-algebra",
     "math/experiments": "probability-linear-algebra",
+    "math/sample-space": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
