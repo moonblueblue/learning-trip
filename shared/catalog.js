@@ -2481,6 +2481,17 @@ const courseCatalog = {
           "page": "math/binomial.html"
         },
         {
+          "id": "pigeonhole",
+          "title": "열두 달에 열세 명, 비둘기집 원리",
+          "titleEn": "Thirteen people in twelve months: the pigeonhole principle",
+          "question": "13명이 모이면 태어난 달이 같은 사람이 반드시 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sum-product-rules"
+          ],
+          "page": "math/pigeonhole.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
