@@ -802,6 +802,19 @@ const courseCatalog = {
               "ref": "math/recurrences"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "세기",
+          "titleEn": "Counting",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "34",
+              "ref": "math/sum-product-rules"
+            }
+          ]
         }
       ]
     },
@@ -2771,6 +2784,7 @@ const courseCatalog = {
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",
+    "math/sum-product-rules": "discrete-math",
     "math/population-sample": "probability-linear-algebra",
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
