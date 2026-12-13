@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="버스 2대 또는 기차 2대 중 하나를 타고 가서 돌아올 때 길은 몇 가지일까요?">
+<title>가는 길과 돌아오는 길 세기, 합의 법칙과 곱의 법칙</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=6defef2b4a921b14"></script>
+<script src="../shared/stage/stage-objects.js?v=07658ce9195534f8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=34190d06977e7f98"></script>
+<script defer blocking="render" src="./sum-product-rules.en.js?v=90ea3a12ea63491a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 세기</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>가는 길과 돌아오는 길 세기, 합의 법칙과 곱의 법칙</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>버스 2대 또는 기차 2대 중 하나를 타고 가서 돌아올 때 길은 몇 가지일까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">집, 도시, 다시 집을 잇는 길</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">집, 도시, 다시 집을 잇는 길</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 집에서 도시로 가는 길: 버스 2 + 기차 2 = 4 가지(합의 법칙: 겹치지 않는 갈래의 수를 더한다).
+// 가서 돌아오는 길: 갈 때 4 가지마다 올 때 4 가지, 4 × 4 = 16 가지(곱의 법칙: 차례로 고르는 단계의 수를 곱한다).
+// 장면 값: go 는 도시에 닿은 탈것(1 버스, 2 버스와 기차), sum 은 '합의 법칙' 구역, back 은 돌아오는 길(원판 '다시 집' 과
+// 두 선), product 는 '곱의 법칙' 구역.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'whole',
+  question: '버스 2대 또는 기차 2대 중 하나를 타고 가서 돌아올 때 길은 몇 가지일까요?',
+  terms: [
+    {term: '합의 법칙', meaning: '겹치지 않는 갈래 가운데 하나를 고를 때, 고르는 방법의 수는 갈래마다의 수를 더한 것이다. 여기서는 버스 2 + 기차 2 = 4 가지다', step: 4},
+    {term: '곱의 법칙', meaning: '앞 단계에서 하나를 고르고 이어서 다음 단계에서 하나를 고를 때, 고르는 방법의 수는 단계마다의 수를 곱한 것이다. 여기서는 갈 때 4 × 올 때 4 = 16 가지다', step: 7},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '길은 몇 가지', role: '문제',
+    title: '집에서 도시로 버스 2대와 기차 2대가 다닙니다',
+    body: '집에서 도시로 가는 버스가 2대, 기차가 2대 있습니다. 하나를 타고 도시에 갔다가, 다시 하나를 타고 집으로 돌아옵니다. 가서 돌아오는 길은 모두 몇 가지일까요?',
+    takeaway: "원판 '집' 과 '도시' 사이의 두 점선 '버스 2대', '기차 2대' 를 보세요.",
+    chips: [['갈 때', '?'], ['올 때', '?'], ['왕복', '?']],
+    scene: {},
+    description: "왼쪽 아래 원판 '집' 과 오른쪽 위 원판 '도시' 사이를 회색 점선 둘이 잇습니다. 아래 선은 '버스 2대', 위 선은 '기차 2대' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '버스로 가기', role: '해 보기',
+    title: '버스로 가는 길은 2가지입니다',
+    body: '버스를 타면 2대 가운데 하나를 탑니다. 버스로 도시에 가는 길은 2가지입니다.',
+    takeaway: "'버스 2대' 선을 따라 주황 2 가 '도시' 로 가고, 그 선이 실선이 되는 것을 보세요.",
+    chips: [['갈 때', '버스 2'], ['올 때', '?'], ['왕복', '?']],
+    scene: {go: 1},
+    description: "'버스 2대' 선으로 주황 2 가 '집' 에서 '도시' 로 가고, 선은 실선이 됩니다. '기차 2대' 선은 회색 점선입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '기차로 가기', role: '해 보기',
+    title: '기차로 가는 길도 2가지입니다',
+    body: '버스 대신 기차를 타도 됩니다. 기차로 가는 길도 2가지입니다. 버스와 기차를 함께 타는 일은 없어서, 한 길을 두 번 세지 않습니다.',
+    takeaway: "'기차 2대' 선으로도 주황 2 가 가서, 두 선이 모두 실선이 되는 것을 보세요.",
+    chips: [['갈 때', '2 + 2'], ['올 때', '?'], ['왕복', '?']],
+    scene: {go: 2},
+    description: "'기차 2대' 선으로 주황 2 가 '도시' 로 가고, '버스 2대' 와 '기차 2대' 두 선이 모두 실선입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '더하기', role: '해 보기',
+    title: '갈래마다의 수를 더합니다',
+    body: '버스와 기차처럼 겹치지 않는 갈래 가운데 하나를 고르면, 고르는 방법의 수는 갈래마다의 수를 더한 것입니다. 이것이 합의 법칙입니다. 갈 때 길은 2 + 2 = 4 가지입니다.',
+    takeaway: "'집', '도시' 와 두 선을 두른 구역의 이름 '합의 법칙 · 2 + 2' 를 보세요.",
+    chips: [['갈 때', '4'], ['올 때', '?'], ['왕복', '?']],
+    scene: {go: 2, sum: true},
+    description: "'집', '도시' 와 두 선을 구역이 두르고, 구역 이름은 '합의 법칙 · 2 + 2' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '돌아오는 길', role: '해 보기',
+    title: '돌아올 때도 버스 2대와 기차 2대입니다',
+    body: '도시에서 집으로 돌아오는 길은 오른쪽 위에 따로 그립니다. 돌아올 때도 버스 2대와 기차 2대 가운데 하나를 탑니다. 버스로 오는 길 2가지, 기차로 오는 길 2가지입니다.',
+    takeaway: "오른쪽 위 원판 '도시' 에서 '다시 집' 으로 가는 두 선 '버스 2대', '기차 2대' 를 보세요.",
+    chips: [['갈 때', '4'], ['올 때', '2 + 2'], ['왕복', '?']],
+    scene: {go: 2, sum: true, back: true},
+    description: "오른쪽 위에 원판 '도시' 와 '다시 집' 이 생기고, 그 사이 '버스 2대' 선과 '기차 2대' 선으로 주황 2 가 하나씩 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '올 때도 더하기', role: '해 보기',
+    title: '돌아오는 길도 4가지입니다',
+    body: '돌아올 때도 버스와 기차 가운데 하나만 탑니다. 합의 법칙으로 돌아오는 길도 2 + 2 = 4 가지입니다.',
+    takeaway: "오른쪽 위 '도시', '다시 집' 과 두 선을 두른 구역의 이름 '합의 법칙 · 2 + 2' 를 보세요.",
+    chips: [['갈 때', '4'], ['올 때', '4'], ['왕복', '?']],
+    scene: {go: 2, sum: true, back: true, backSum: true},
+    description: "오른쪽 위 '도시', '다시 집' 과 두 선을 구역이 두르고, 구역 이름은 '합의 법칙 · 2 + 2' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '곱하기', role: '답',
+    title: '가서 돌아오는 길은 4 × 4 = 16 가지입니다',
+    body: '갈 때 4가지 가운데 하나를 고르고, 이어서 올 때 4가지 가운데 하나를 고릅니다. 갈 때 무엇을 골랐든 올 때 고를 길은 4가지씩입니다. 이렇게 차례로 고르는 단계가 있으면 고르는 방법의 수는 단계마다의 수를 곱한 것입니다. 이것이 곱의 법칙입니다. 가서 돌아오는 길은 4 × 4 = 16 가지입니다.',
+    takeaway: "두 구역 '합의 법칙 · 2 + 2' 를 함께 두른 큰 구역의 이름 '곱의 법칙 · 4 × 4 = 16' 을 보세요.",
+    chips: [['갈 때', '4'], ['올 때', '4'], ['왕복', '4 × 4 = 16']],
+    scene: {go: 2, sum: true, back: true, backSum: true, product: true},
+    description: "'집', '도시', '다시 집' 과 네 선, 두 구역 '합의 법칙 · 2 + 2' 를 큰 구역이 두르고, 구역 이름은 '곱의 법칙 · 4 × 4 = 16' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '갈래는 더하고, 단계는 곱합니다',
+    body: '하나만 고르는 갈래가 여럿이면 갈래마다의 수를 더하고(합의 법칙), 차례로 고르는 단계가 여럿이면 단계마다의 수를 곱합니다(곱의 법칙).',
+    takeaway: '메모의 두 줄과 두 구역의 이름을 견주어 보세요.',
+    chips: [['갈 때', '2 + 2'], ['올 때', '2 + 2'], ['왕복', '4 × 4 = 16']],
+    scene: {go: 2, sum: true, back: true, backSum: true, product: true, memo: '갈래는 더하기 2 + 2 = 4 · 단계는 곱하기 4 × 4 = 16'},
+    description: "7단계 그림에 메모 '갈래는 더하기 2 + 2 = 4 · 단계는 곱하기 4 × 4 = 16' 이 붙습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 연결 그래프: 갈 때 무리(원판 '집' (0, 0), '도시' (A, B))와 올 때 무리('도시' (OX, OY), '다시 집'
+// (OX + A, OY + B))가 화면 왼쪽 아래에서 오른쪽 위로 놓인다(B > A 라 무리마다 오른쪽 위로 오른다). 두 원판 사이마다 선 둘이
+// 바닥 축을 따라 마주 돈다: 버스는 +x 쪽으로 가서 꺾고, 기차는 +y 쪽으로 가서 꺾는다(선 하나가 그 탈것 2대, 곧 2 가지).
+// 구역 '합의 법칙' 은 무리마다의 둘레, '곱의 법칙' 은 두 구역의 둘레(가이드 5.2: 여럿·과정의 이름은 구역 이름).
+const types = {node: Stage.objects.node, zone: Stage.objects.zone};
+const CFG = {A: 5.5, B: 8.5, pad: 2.75, lo: 4, hx: 5.5, hi: [4, 4.25], OX: 1.5, OY: 18, gap: 2};
+const A = CFG.A, B = CFG.B, OX = CFG.OX, OY = CFG.OY;
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const box = (x0, x1, y0, y1) => ({x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0});
+  // 한 무리(두 원판과 그 사이 두 선)를 두른 구역. 갈 때 무리와 올 때 무리는 따로 서서, 구역 테두리를 지나는 선이 없다
+  // (가이드 5.2: 구역 테두리는 어느 이름표·물체·선과도 닿거나 그 뒤를 지나지 않는다. 검수 1회 F).
+  const group = (x, y, lo, hi) => box(x - lo, x + A + CFG.hx, y - lo, y + B + hi);
+  if (s.product) {
+    ents.whole = {type: 'zone', ...box(-CFG.pad - CFG.gap, OX + A + CFG.hx + CFG.gap, -CFG.pad - CFG.gap, OY + B + CFG.hi[1] + CFG.gap), name: '곱의 법칙 · 4 × 4 = 16', tone: 'teal', nameSide: 'below'};
+  }
+  // 합의 법칙 이름은 구역 앞 모서리 안: 아래에 두면 큰 구역이 그 이름을 두르려 앞·오른쪽으로 넓어진다. 오른쪽(+x)만
+  // hx 로 넓혀 안쪽 이름이 '버스 2대' 에 닿지 않는다. 올 때 구역은 낮은 쪽(lo)을 넓혀 '도시' 의 왼쪽 이름이 꼭짓점에서
+  // 떨어진다. 큰 구역은 두 구역에서 사방 gap 칸 띄운다(검수 2회 H: 1 칸이면 테두리가 나란히 붙어 보였다).
+  const SUM = {name: '합의 법칙 · 2 + 2', tone: 'teal', nameSide: 'inside'};
+  if (s.sum) ents.sum = {type: 'zone', ...group(0, 0, CFG.pad, CFG.hi[0]), ...SUM};
+  if (s.backSum) ents.backSum = {type: 'zone', ...group(OX, OY, CFG.lo, CFG.hi[1]), ...SUM};
+  ents.home = {type: 'node', x: 0, y: 0, icon: 'circle', name: '집', nameSide: 'left'};
+  ents.city = {type: 'node', x: A, y: B, icon: 'circle', name: '도시'};
+  if (s.back) {
+    ents.city2 = {type: 'node', x: OX, y: OY, icon: 'circle', name: '도시', nameSide: 'left'};
+    ents.again = {type: 'node', x: OX + A, y: OY + B, icon: 'circle', name: '다시 집'};
+  }
+  // 두 원판 사이마다 버스는 +x 로 가서 +y 로 꺾고, 기차는 +y 로 가서 +x 로 꺾는다.
+  const way = (from, to, x, y, bus, on, phase) => ({from, to, via: [bus ? [x + A, y] : [x, y + B]],
+    label: bus ? '버스 2대' : '기차 2대', ...(on ? {carry: {value: '2', tone: 'amber'}, phase} : {waiting: true})});
+  const go = s.go ?? 0;
+  links.goBus = way('home', 'city', 0, 0, true, go >= 1, 0);
+  links.goTrain = way('home', 'city', 0, 0, false, go >= 2, 1);
+  if (s.back) {
+    links.backBus = way('city2', 'again', OX, OY, true, true, 2);
+    links.backTrain = way('city2', 'again', OX, OY, false, true, 2);
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, memoGap: 20});
+</script>
+</body>
+</html>

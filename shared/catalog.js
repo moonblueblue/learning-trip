@@ -2427,6 +2427,17 @@ const courseCatalog = {
           "page": "math/recurrences.html"
         },
         {
+          "id": "sum-product-rules",
+          "title": "가는 길과 돌아오는 길 세기, 합의 법칙과 곱의 법칙",
+          "titleEn": "Counting the ways there and back: the sum rule and the product rule",
+          "question": "버스 2대 또는 기차 2대 중 하나를 타고 가서 돌아올 때 길은 몇 가지일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/product-power-set"
+          ],
+          "page": "math/sum-product-rules.html"
+        },
+        {
           "id": "population-sample",
           "title": "반 학생으로 학교를 말할 수 있을까, 모집단과 표본",
           "titleEn": "Population and sample",
