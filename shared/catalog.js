@@ -2816,6 +2816,18 @@ const courseCatalog = {
             "math/cdf"
           ],
           "page": "math/continuous-normal.html"
+        },
+        {
+          "id": "exponential",
+          "title": "다음 손님까지 기다리는 시간, 지수 분포",
+          "titleEn": "Waiting for the next customer: the exponential distribution",
+          "question": "다음 손님이 올 때까지 기다리는 시간은 어떤 분포를 따를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/continuous-normal",
+            "math/geometric"
+          ],
+          "page": "math/exponential.html"
         }
       ]
     },
