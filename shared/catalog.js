@@ -926,6 +926,19 @@ const courseCatalog = {
               "ref": "math/bayes"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "확률 변수와 분포",
+          "titleEn": "Distributions",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "11",
+              "ref": "math/random-variables"
+            }
+          ]
         }
       ]
     },
@@ -2742,6 +2755,17 @@ const courseCatalog = {
             "math/sample-space"
           ],
           "page": "math/random-variables.html"
+        },
+        {
+          "id": "cdf",
+          "title": "합이 7 이하일 확률, 누적 분포 함수",
+          "titleEn": "Sum at most 7: the cumulative distribution function",
+          "question": "주사위 두 개를 던진 합이 7 이하일 확률을 한 번에 읽으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/random-variables"
+          ],
+          "page": "math/cdf.html"
         }
       ]
     },
@@ -3051,6 +3075,7 @@ const courseCatalog = {
     "math/tree-diagrams": "probability-linear-algebra",
     "math/conditional": "probability-linear-algebra",
     "math/bayes": "probability-linear-algebra",
+    "math/random-variables": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
