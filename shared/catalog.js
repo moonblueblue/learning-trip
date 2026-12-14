@@ -2770,6 +2770,18 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "math/cdf.html"
+        },
+        {
+          "id": "uniform-binomial",
+          "title": "열 번 중 몇 번 성공할까, 균등 분포와 이항 분포",
+          "titleEn": "How many successes in ten tries: uniform and binomial distributions",
+          "question": "성공 확률이 1/6 인 일을 열 번 하면 몇 번 성공할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/random-variables",
+            "math/binomial"
+          ],
+          "page": "math/uniform-binomial.html"
         }
       ]
     },
