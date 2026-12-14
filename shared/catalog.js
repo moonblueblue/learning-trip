@@ -945,6 +945,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "math/uniform-binomial"
+            },
+            {
+              "id": "14",
+              "ref": "math/geometric"
             }
           ]
         }
@@ -3109,6 +3113,7 @@ const courseCatalog = {
     "math/random-variables": "probability-linear-algebra",
     "math/cdf": "probability-linear-algebra",
     "math/uniform-binomial": "probability-linear-algebra",
+    "math/geometric": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
