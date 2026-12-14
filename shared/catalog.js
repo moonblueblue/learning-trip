@@ -959,6 +959,19 @@ const courseCatalog = {
               "ref": "math/exponential"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "기댓값과 분산",
+          "titleEn": "Expectation",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "17",
+              "ref": "math/expectation"
+            }
+          ]
         }
       ]
     },
@@ -3158,6 +3171,7 @@ const courseCatalog = {
     "math/geometric": "probability-linear-algebra",
     "math/continuous-normal": "probability-linear-algebra",
     "math/exponential": "probability-linear-algebra",
+    "math/expectation": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
