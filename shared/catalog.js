@@ -2832,6 +2832,17 @@ const courseCatalog = {
             "math/geometric"
           ],
           "page": "math/exponential.html"
+        },
+        {
+          "id": "expectation",
+          "title": "주사위를 많이 던진 평균, 기댓값",
+          "titleEn": "Rolling a die many times: expected value",
+          "question": "주사위를 아주 많이 던지면 나온 수의 평균은 얼마에 가까워질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/random-variables"
+          ],
+          "page": "math/expectation.html"
         }
       ]
     },
