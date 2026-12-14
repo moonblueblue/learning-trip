@@ -2856,6 +2856,18 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "math/expectation.html"
+        },
+        {
+          "id": "variance",
+          "title": "평균에서 벗어난 정도, 분산과 표준편차",
+          "titleEn": "How far from the mean: variance and standard deviation",
+          "question": "평균이 같은 두 게임 중 어느 쪽이 더 들쭉날쭉할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/expectation",
+            "math/spread"
+          ],
+          "page": "math/variance.html"
         }
       ]
     },
