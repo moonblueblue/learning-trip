@@ -970,6 +970,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "math/expectation"
+            },
+            {
+              "id": "18",
+              "ref": "math/variance"
             }
           ]
         }
@@ -3184,6 +3188,7 @@ const courseCatalog = {
     "math/continuous-normal": "probability-linear-algebra",
     "math/exponential": "probability-linear-algebra",
     "math/expectation": "probability-linear-algebra",
+    "math/variance": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
