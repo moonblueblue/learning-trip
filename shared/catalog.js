@@ -2903,6 +2903,18 @@ const courseCatalog = {
             "math/continuous-normal"
           ],
           "page": "math/lln-clt.html"
+        },
+        {
+          "id": "point-estimation",
+          "title": "표본으로 어림하기, 점 추정",
+          "titleEn": "Guessing from a sample: point estimation",
+          "question": "표본 평균은 모집단 평균과 얼마나 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/population-sample",
+            "math/lln-clt"
+          ],
+          "page": "math/point-estimation.html"
         }
       ]
     },
