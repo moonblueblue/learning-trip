@@ -2786,6 +2786,17 @@ const courseCatalog = {
             "math/binomial"
           ],
           "page": "math/uniform-binomial.html"
+        },
+        {
+          "id": "geometric",
+          "title": "처음 6이 나올 때까지, 기하 분포",
+          "titleEn": "Until the first 6: the geometric distribution",
+          "question": "처음으로 6이 나올 때까지 몇 번 던져야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/uniform-binomial"
+          ],
+          "page": "math/geometric.html"
         }
       ]
     },
