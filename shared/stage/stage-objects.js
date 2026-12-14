@@ -1772,7 +1772,7 @@ Stage.objects = (() => {
     outlines: e => [boxOutline(e.x, e.y, w, d, h)],
     draw(g, e) {
       paint(g, e);
-      thingName(g, e, name, plus(P(0, 0), 0, labelY), 'center');
+      thingName(g, e, name, plus(P(0, 0), 0, typeof labelY === 'function' ? labelY(e) : labelY), 'center');
       thingTag(g, e, [0, -h - 27]);
     },
   });
@@ -2247,6 +2247,8 @@ Stage.objects = (() => {
     // and OVERLAYS.box lays the state's picture over it in the result layer.
     box: e => { const state = e.reveal ? 'idle' : e.state ?? 'idle'; return state === 'idle' ? undefined : state; },
     screen: e => e.facing === 'viewer' ? null : 'side',
+    // A tile floor of a given count is the code drawing (math request 140): the picture is the one 3 × 3 floor.
+    tile: e => e.grid != null ? null : undefined,
   };
   // An object that shows a value (a number, a needle, typed keys, a picture on a screen) has one picture without it,
   // and the value is drawn over it on the spots its render printed (stage-object-toon.py spot()): a rectangle w by h
@@ -2694,9 +2696,17 @@ Stage.objects = (() => {
     // A name laid over the scene (a region's name in a recap step). at: [X, Y] on the screen, text, sub (a second
     // line), align: which edge of the pill sits on X ('left' | 'right' | 'center'), tone (default: teal when the text,
     // or the first part of sub, is one of the lesson's terms, paper otherwise; guide 5.3).
+    // reveal: the key of the object whose arriving value shows this name (a name an assignment gives, b = a: the plate
+    // 'b' waits for the value that reaches its board; programming request 93, v2.54). Until then it is hidden while the
+    // values flow; a stopped figure shows it, as every result.
     label: {
       overlay: true,
-      draw: (g, e) => pill(g, e.at[0], e.at[1], e.text, {tone: e.tone ?? Stage.nameTone(e.text, e.sub), sub: e.sub, size: 14.5, align: e.align}),
+      draw: (g, e) => {
+        if (e.reveal != null && typeof e.reveal !== 'string') throw new Error(`Stage.objects.label: reveal is the key of the object whose arriving value shows the name ("${e.text}"), not ${JSON.stringify(e.reveal)}.`);
+        const holder = e.reveal ? Stage.result(g) : g;
+        if (e.reveal) holder.dataset.owner = e.reveal;
+        pill(holder, e.at[0], e.at[1], e.text, {tone: e.tone ?? Stage.nameTone(e.text, e.sub), sub: e.sub, size: 14.5, align: e.align});
+      },
     },
 
     // A sheet of paper standing right on the floor as a thin board along the grid's x axis, its writing on the front
@@ -2844,9 +2854,29 @@ Stage.objects = (() => {
         const tone = e.tone ?? Stage.nameTone(e.name);
         // nameSide: 'inside' puts the name inside the zone by its lowest (front) corner, 'below' under that corner, so it
         // reads as the zone's and not as the object standing beside its right edge (computing-basics request 100).
-        if (e.nameSide != null && !['inside', 'below'].includes(e.nameSide)) throw new Error(`Stage.objects.zone: no nameSide "${e.nameSide}". Use 'inside' or 'below', or leave it out.`);
-        const [at, align] = e.nameSide === 'inside' ? [plus(P(w / 2 - 2.4, -d / 2 + 2.4), 0, -4), 'center']
+        // 'corner' (v2.54) also puts it inside by the front corner, but as far in as its own width needs to keep 6 px off
+        // both front edges: 'inside' stands 2.4 units in whatever its width, so a long name on a narrow zone covered the
+        // dashed edges by the corner (math request 144, 10.1 sum-product-rules F in three rounds). Use 'corner'; 'inside'
+        // stays as it was for the lessons published with it.
+        if (e.nameSide != null && !['inside', 'corner', 'below'].includes(e.nameSide)) throw new Error(`Stage.objects.zone: no nameSide "${e.nameSide}". Use 'corner', 'inside' or 'below', or leave it out.`);
+        const plateWidth = !e.name ? 0 : (e.icon ? Stage.textWidth(e.name, 13.5, 750) + 22 + PLATE_ICON + 5 : Stage.textWidth(e.name, 13.5, 750) + 22);
+        // The front edges climb half a pixel for each pixel across: the plate's lower corners, half its width out, stand
+        // that much higher; 13.5 is half its height and its shadow, 6.7 the 6 px gap measured upright on those edges.
+        const [at, align] = e.nameSide === 'corner' ? [plus(P(w / 2, -d / 2), 0, -(plateWidth / 4 + 13.5 + 6.7)), 'center']
+          : e.nameSide === 'inside' ? [plus(P(w / 2 - 2.4, -d / 2 + 2.4), 0, -4), 'center']
           : e.nameSide === 'below' ? [plus(P(w / 2, -d / 2), 0, 22), 'center'] : [plus(P(w / 2, 0), 14, 6), 'left'];
+        if (e.nameSide === 'corner' && e.name) {
+          // The plate (its shadow included) must stand 6 px inside every edge; a zone too narrow for the name stops with
+          // an error instead of drawing the plate over its back edges.
+          const ring = [P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2), P(-w / 2, -d / 2)];
+          const turn = Math.sign(ring.reduce((sum, [x1, y1], i) => { const [x2, y2] = ring[(i + 1) % 4]; return sum + x1 * y2 - x2 * y1; }, 0));
+          const plate = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => [at[0] + sx * plateWidth / 2, at[1] + sy * 11.5 + (sy > 0 ? 2 : 0)]);
+          const tight = Math.min(...ring.flatMap(([x1, y1], i) => {
+            const [x2, y2] = ring[(i + 1) % 4], len = Math.hypot(x2 - x1, y2 - y1);
+            return plate.map(([x, y]) => turn * ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / len);
+          }));
+          if (tight < 5.5) throw new Error(`Stage.objects.zone: the name "${e.name}" does not fit inside the zone (${w} × ${d}) 6 px off its edges by the front corner (${tight.toFixed(1)} px): make the zone larger, the name shorter, or use nameSide 'below'.`);
+        }
         if (e.name && e.icon) iconPill(g, ...at, e.name, e.icon, 'zone', {align, tone});
         else if (e.name) pill(g, ...at, e.name, {align, tone});
       },
@@ -4047,30 +4077,47 @@ Stage.objects = (() => {
     }, 30),
 
     // Floor tiles laid in grout, with one loose piece exposing the installation bed.
-    tile: upright('타일', 8.1, 8.1, 10, g => {
+    // grid: [cols, rows] lays that many tiles on the same floor, each smaller (a side the count divides, gcd 7.1: 7 × 5
+    // tiles of 12 cm); covered: true lays every place and leaves the loose piece out (the floor done; math request 140,
+    // v2.54). Without them it is the 3 × 3 floor with one tile lifted, as before.
+    tile: upright('타일', 8.1, 8.1, 10, (g, e) => {
+      const [cols, rows] = e.grid ?? [3, 3];
+      if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1 || cols > 12 || rows > 12) throw new Error(`Stage.objects.tile: grid is [cols, rows], whole numbers 1 to 12, not ${JSON.stringify(e.grid)}.`);
+      const covered = e.covered === true || e.grid != null && e.covered !== false;
       // Separate glazed squares on the floor. The loose tile exposes its clay edge and combed mortar.
       const glaze = ['#d9d6c8', '#c6cbbf', '#e1d4be', '#ccd0c8', '#d6cfbd', '#dedfd2', '#c7cdbc', '#dfd8c9', '#d5c9b7'];
-      for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 3; col++) {
-          const x = (col - row) * 28, y = (col + row) * 15 - 45;
-          const square = make('g', {transform: `translate(${x} ${y})`}, g);
+      // k: one tile's size against the 3 × 3 floor's; the floor's middle stays where the 3 × 3 floor's middle is.
+      const k = 3 / Math.max(cols, rows);
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = (col - row - (cols - rows) / 2) * 28 * k, y = (col + row - (cols + rows - 2) / 2) * 15 * k - 15;
+          // Without grid the markup is the one published lessons have.
+          const square = make('g', {transform: e.grid == null ? `translate(${(col - row) * 28} ${(col + row) * 15 - 45})`
+            : `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k.toFixed(4)})`}, g);
           physicalPath(square, 'M0-15l28 15L0 15-28 0Z', '#9b9d91', 'none');
-          if (row === 0 && col === 2) {
+          if (!covered && row === 0 && col === 2) {
             for (const offset of [-10, -4, 2, 8]) {
               physicalPath(square, `M${offset-9} ${-4-offset/2}l18 9`, 'none', '#c6c5b5', 2.2);
             }
             continue;
           }
           physicalPath(square, 'M-25 0l25 13L25 0v4L0 17-25 4Z', '#aca48e', '#989583', 1);
-          physicalPath(square, 'M0-13L25 0 0 13-25 0Z', glaze[row * 3 + col], '#9b9b8d', 1);
+          physicalPath(square, 'M0-13L25 0 0 13-25 0Z', glaze[(row * cols + col) % glaze.length], '#9b9b8d', 1);
           physicalPath(square, 'M-20 0l20-10', 'none', '#f0ede0', 1.5);
         }
       }
+      if (covered) return;
       const loose = make('g', {transform:'translate(61 -29)'}, g);
       physicalPath(loose, 'M-25-5L0 10 26 2v6L0 17-25 1Z', '#b7987b', '#827968', 1.5);
       physicalPath(loose, 'M-25-5l26-9 25 16L0 10Z', '#e9deca', '#918b7b', 1.5);
       physicalPath(loose, 'M-18-5l18-6m6 23 14-5', 'none', '#c7b29a', 1.5);
-    }, 56),
+    }, e => {
+      // The name 24 below the floor's front corner (17 under a tile's middle): 56 for the 3 × 3 floor, higher for a
+      // floor of smaller tiles.
+      if (e.grid == null) return 56;
+      const [cols, rows] = e.grid, k = 3 / Math.max(cols, rows);
+      return (cols + rows - 2) / 2 * 15 * k - 15 + 17 * k + 24;
+    }),
 
     'tower-of-hanoi': upright('하노이 탑', 10, 4.7, 90, g => {
       block(g, 0, 0, {w: 9.8, d: 3.8, h: 9, color: 'wood', r: 5});

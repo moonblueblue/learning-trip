@@ -2720,6 +2720,28 @@ const courseCatalog = {
             "math/conditional"
           ],
           "page": "math/bayes.html"
+        },
+        {
+          "id": "independence",
+          "title": "주사위 세 개 던지기, 독립",
+          "titleEn": "Rolling three dice: independence",
+          "question": "두 주사위의 결과는 서로 영향을 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/conditional"
+          ],
+          "page": "math/independence.html"
+        },
+        {
+          "id": "random-variables",
+          "title": "주사위 두 개의 합, 확률 변수와 분포",
+          "titleEn": "Sum of two dice: random variables",
+          "question": "주사위 두 개를 던진 합은 어떤 값이 얼마나 자주 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/sample-space"
+          ],
+          "page": "math/random-variables.html"
         }
       ]
     },

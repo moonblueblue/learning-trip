@@ -432,12 +432,14 @@ const Stage = (() => {
   // Stage.create({steps, scene, types}) → {draw, replay}. `steps` are the lesson's steps, `scene(step)` returns
   // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
   // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
+  let stagesMade = 0;  // each stage's own number, for the ids of the masks it makes (several stages on one page: the gallery)
   function create({steps, scene: sceneOf, types, terms, numbers = false, cornerGap = -1, memoGap = -1, steadyCamera = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
     // terms: the lesson's terms; by default the page's lesson.terms (the lesson frame's global).
     const given = terms ?? (typeof lesson !== 'undefined' ? lesson.terms : null) ?? [];
     termNames = new Set(given.map(term => String(term?.term ?? term).trim()));
     const viewWidth = viewport.viewBox.baseVal.width || 620;
     let viewHeight = viewport.viewBox.baseVal.height || 280;
+    const instance = ++stagesMade;
     const stage = {ents: new Map(), links: new Map(), anim: null, holder: null, layers: null, camera: null, scene: null, index: null};
     const type = e => types[e.type] ?? (() => { throw new Error(`Stage: no type "${e.type}". Add it to the types given to Stage.create.`); })();
     // An object may stand at a height z (screen units, like block's z): on a layer of a stack. Its type draws it and
@@ -453,9 +455,17 @@ const Stage = (() => {
       const toggle = document.querySelector('.lesson-play');
       return toggle ? toggle.getAttribute('aria-pressed') === 'true' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
     };
-    const showResults = show => {
+    // Results wait for the value that brings them; only those. A result on an object no value reaches in this step (it
+    // was filled in an earlier step) stays in view while the values flow: hiding every result at once made a board the
+    // step leaves alone empty and fill again with the others, as if it were written again (programming request 93,
+    // list-aliasing 7). only: the keys of the objects values reach (targets); without it every result is hidden.
+    const targets = scene => new Set(Object.values(scene?.links ?? {}).filter(link => link.carry).map(link => link.to));
+    const showResults = (show, only) => {
       resultsShown = show;
-      for (const part of drawing.querySelectorAll('.cg-result')) part.style.opacity = show ? 1 : 0;
+      for (const part of drawing.querySelectorAll('.cg-result')) {
+        const owner = part.dataset.owner ?? part.closest('.cg-ent')?.dataset.key;  // owner: a label's reveal
+        part.style.opacity = show || (only && owner && !only.has(owner)) ? 1 : 0;
+      }
     };
 
     // ---- Objects ----
@@ -536,12 +546,34 @@ const Stage = (() => {
         const first = points[0] ?? to ?? B, last = points.at(-1) ?? from ?? A;
         return [from ? beyond(from, first) : end(a, ba, A, first), ...points, to ? beyond(to, last) : end(b, bb, B, last)];
       }
+      // A loop (2026-12-14, math request 139): the line leaves the object and comes back to it, as a relation of a thing
+      // with itself (reflexive) or a state that stays in itself. It runs out along one floor axis from one side of the
+      // object's middle, across, and back along the same axis on the other side, so every stretch is on a floor axis
+      // (guide 5.4). loop: true (side '-x', away from a node's name, which stands to its right), '+x', '-x', '+y' or '-y' (the side it
+      // stands on; '+x' and '+y' run toward the name), or {side, reach, spread}: how far past
+      // the object's middle it reaches (3.4 floor units by default) and how far its two legs stand apart (1.4 by default).
+      if (spec.loop) {
+        const {side = spec.loop === true ? '-x' : spec.loop, reach = 3.4, spread = 1.4} = typeof spec.loop === 'object' ? spec.loop : {};
+        const u = {'+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1]}[side];
+        if (!u) throw new Error(`Stage loop: no side "${side}". Use '+x', '-x', '+y' or '-y'.`);
+        if (spec.from !== spec.to) throw new Error(`Stage loop: a loop leaves and comes back to one object; "${spec.from}" and "${spec.to}" are two.`);
+        const w = [-u[1], u[0]], h = spread / 2;
+        const leg = k => [a.x + w[0] * h * k, a.y + w[1] * h * k];
+        const far = k => [a.x + w[0] * h * k + u[0] * reach, a.y + w[1] * h * k + u[1] * reach];
+        return [leave(leg(-1), far(-1), outlines(a)), far(-1), far(1), leave(leg(1), far(1), outlines(a))];
+      }
       // A type with port (a bus) gives the place on it the line meets, from the point the line comes from, so lines
       // from several objects meet it each straight across instead of all at its middle.
       const pa = type(a).port?.(a, via[0] ?? [b.x, b.y]) ?? [a.x, a.y];
       const pb = type(b).port?.(b, via.at(-1) ?? pa) ?? [b.x, b.y];
       const first = via[0] ?? pb, last = via.at(-1) ?? pa;
-      return [leave(pa, first, outlines(a)), ...via, leave(pb, last, outlines(b))];
+      // foot (2026-12-14, math request of 14.5): the line meets a tall object at its foot on the floor, not at the edge
+      // of its picture. A line that leaves a tall thing toward its hidden back (+y) or left (-x) side would otherwise
+      // start where the picture's edge falls on the floor, off its body (review E); from the foot it runs under the
+      // object (lines lie under the objects) and comes out from behind it. foot: true (both ends), 'from' or 'to'.
+      const foot = (e, end) => (spec.foot === true || spec.foot === end) && type(e).footprint
+        ? [boxOutline(e.x, e.y, type(e).footprint, type(e).footprint, 0)] : outlines(e);
+      return [leave(pa, first, foot(a, 'from')), ...via, leave(pb, last, foot(b, 'to'))];
     }
     function drawLine(link, ents) {
       link.el.replaceChildren();
@@ -570,6 +602,33 @@ const Stage = (() => {
     function renderLinks() {
       const now = states();
       for (const link of stage.links.values()) if (now[link.spec.from] && now[link.spec.to]) drawLine(link, now);
+      clearZones();
+    }
+    // A zone with clear: true leaves its border out around the objects standing in it, 6 px from their bodies (the gap
+    // reviewers ask, check-stage WARN_PX). A tall object near the zone's back edges stands over that edge on the screen,
+    // and the border running behind it touched its body (review F; math request of 14.5, dice). The mask is redrawn
+    // as the objects move.
+    const CLEAR = 6;
+    function clearZones() {
+      for (const zone of stage.ents.values()) {
+        const z = zone.cur;
+        if (z.type !== 'zone' || !z.clear) continue;
+        const border = zone.body.querySelector('.cg-zone');
+        if (!border) continue;
+        const w = z.w ?? 8, d = z.d ?? 6, [ZX, ZY] = P(z.x, z.y);
+        const id = `cg-clear-${instance}-${zone.key}`;
+        let mask = zone.el.querySelector(`mask[id="${id}"]`);
+        if (!mask) mask = make('mask', {id, maskUnits: 'userSpaceOnUse', x: -1e4, y: -1e4, width: 2e4, height: 2e4}, zone.el);
+        mask.replaceChildren();
+        make('rect', {x: -1e4, y: -1e4, width: 2e4, height: 2e4, fill: '#fff'}, mask);
+        for (const other of stage.ents.values()) {
+          const e = other.cur;
+          if (other === zone || e.type === 'zone' || Math.abs(e.x - z.x) > w / 2 || Math.abs(e.y - z.y) > d / 2) continue;
+          for (const shape of outlines(e)) make('polygon', {points: shape.map(([X, Y]) => `${(X - ZX).toFixed(1)},${(Y - ZY + (e.lift ?? 0)).toFixed(1)}`).join(' '),
+            fill: '#000', stroke: '#000', 'stroke-width': CLEAR * 2, 'stroke-linejoin': 'round'}, mask);
+        }
+        border.setAttribute('mask', `url(#${id})`);
+      }
     }
 
     // A floor highlight under an object that is new or shows something new, for 1.6 s once the step settles.
@@ -704,7 +763,7 @@ const Stage = (() => {
       flow.running = false;
       for (const dot of flow.dots) dot.el.remove();
       flow.dots = [];
-      if (stage.layers) showResults(!wantsMotion());
+      if (stage.layers) showResults(!wantsMotion(), targets(stage.scene));
     }
     function startFlow() {
       stopFlow();
@@ -738,7 +797,7 @@ const Stage = (() => {
           dot.el.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
           dot.el.setAttribute('opacity', 1);
         }
-        showResults(t >= arrive);
+        showResults(t >= arrive, targets(stage.scene));
         flow.frame = requestAnimationFrame(step);
       };
       flow.frame = requestAnimationFrame(step);
@@ -1002,8 +1061,9 @@ const Stage = (() => {
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Results wait for the last value (when the flow plays). The first step, a resize and reduced motion put
       // the scene in place at once; any other change animates.
-      showResults(!wantsMotion());
-      goTo(sceneOf(steps[index], {hide, changed}), {instant: !previous || resized || still || stage.ents.size === 0, index});
+      const scene = sceneOf(steps[index], {hide, changed});
+      showResults(!wantsMotion(), targets(scene));
+      goTo(scene, {instant: !previous || resized || still || stage.ents.size === 0, index});
       stage.index = index;
     }
     // Replay this step: back to the previous step's scene at once, then the transition into this one again.
@@ -1019,8 +1079,9 @@ const Stage = (() => {
         stage.ents.clear();
         stage.links.clear();
       }
-      showResults(!wantsMotion());
-      goTo(sceneOf(steps[index], options), {index});
+      const scene = sceneOf(steps[index], options);
+      showResults(!wantsMotion(), targets(scene));
+      goTo(scene, {index});
     }
     // Words change with the language (and the translator is ready only once the page has loaded): draw every
     // object again in place, with the words the reader sees.
@@ -1036,7 +1097,24 @@ const Stage = (() => {
       button.append(Object.assign(document.createElement('span'), {className: 'lesson-replay-icon', textContent: '↺'}), Object.assign(document.createElement('span'), {textContent: '새로고침'}));
       button.addEventListener('click', replay);
       // The lesson frame builds the tools corner in its own load handler, which runs after this one.
-      requestAnimationFrame(() => (document.querySelector('.stage-tools') ?? document.querySelector('.view-controls')?.parentElement)?.prepend(button));
+      requestAnimationFrame(() => {
+        (document.querySelector('.stage-tools') ?? document.querySelector('.view-controls')?.parentElement)?.prepend(button);
+        // The camera keeps the scene clear of the chip row and the buttons (cornerBoxes), measured when it places a step.
+        // This button widens the buttons after the first step is placed, and the chips may change with the font, so a
+        // camera placed before kept clear of a smaller box: check-stage gave a different figure from run to run (math
+        // request 145, 13.1 sampling-bias). Place the camera again when either box changes size.
+        const sizes = new Map();
+        const corners = new ResizeObserver(entries => {
+          let changed = false;
+          for (const entry of entries) {
+            const size = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`;
+            if (sizes.has(entry.target) && sizes.get(entry.target) !== size) changed = true;
+            sizes.set(entry.target, size);
+          }
+          if (changed && last) { stage.camera = null; draw(...last); }
+        });
+        for (const el of [document.querySelector('.stage-tools'), document.querySelector('.step-chips')]) if (el) corners.observe(el);
+      });
       addEventListener('keydown', event => {
         if (event.key !== 'r' && event.key !== 'R') return;
         if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
