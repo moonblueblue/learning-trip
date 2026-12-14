@@ -2801,6 +2801,17 @@ const courseCatalog = {
             "math/uniform-binomial"
           ],
           "page": "math/geometric.html"
+        },
+        {
+          "id": "continuous-normal",
+          "title": "키는 이어진 값, 넓이로 읽는 확률과 정규 분포",
+          "titleEn": "Height is continuous: probability as area, and the normal distribution",
+          "question": "키처럼 이어진 값의 확률은 어떻게 다룰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/cdf"
+          ],
+          "page": "math/continuous-normal.html"
         }
       ]
     },
