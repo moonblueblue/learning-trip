@@ -2705,6 +2705,17 @@ const courseCatalog = {
             "math/tree-diagrams"
           ],
           "page": "math/conditional.html"
+        },
+        {
+          "id": "bayes",
+          "title": "양성이 나온 검사, 베이즈 규칙",
+          "titleEn": "A positive test: Bayes’ rule",
+          "question": "검사에서 양성이 나왔을 때 정말 병이 있을 확률은 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/conditional"
+          ],
+          "page": "math/bayes.html"
         }
       ]
     },
