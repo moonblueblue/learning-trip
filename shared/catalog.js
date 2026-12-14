@@ -2872,6 +2872,17 @@ const courseCatalog = {
             "math/spread"
           ],
           "page": "math/variance.html"
+        },
+        {
+          "id": "tail-bounds",
+          "title": "멀리 벗어날 확률의 한계, 마르코프와 체비쇼프 부등식",
+          "titleEn": "How likely to stray far: Markov's and Chebyshev's inequalities",
+          "question": "평균에서 멀리 벗어날 확률은 많아야 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/variance"
+          ],
+          "page": "math/tail-bounds.html"
         }
       ]
     },
