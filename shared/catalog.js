@@ -2887,6 +2887,18 @@ const courseCatalog = {
             "math/variance"
           ],
           "page": "math/tail-bounds.html"
+        },
+        {
+          "id": "lln-clt",
+          "title": "많이 할수록, 큰 수의 법칙과 중심극한정리",
+          "titleEn": "The more you repeat: the law of large numbers and the central limit theorem",
+          "question": "많이 할수록 평균은 어디로 모이고, 흩어짐은 어떤 모양이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/variance",
+            "math/continuous-normal"
+          ],
+          "page": "math/lln-clt.html"
         }
       ]
     },
