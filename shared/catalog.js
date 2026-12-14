@@ -984,6 +984,19 @@ const courseCatalog = {
               "ref": "math/lln-clt"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "추정과 검정",
+          "titleEn": "Estimation",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "21",
+              "ref": "math/point-estimation"
+            }
+          ]
         }
       ]
     },
@@ -3234,6 +3247,7 @@ const courseCatalog = {
     "math/variance": "probability-linear-algebra",
     "math/tail-bounds": "probability-linear-algebra",
     "math/lln-clt": "probability-linear-algebra",
+    "math/point-estimation": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
