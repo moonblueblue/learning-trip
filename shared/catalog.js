@@ -995,6 +995,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "math/point-estimation"
+            },
+            {
+              "id": "22",
+              "ref": "math/confidence-intervals"
             }
           ]
         }
@@ -3259,6 +3263,7 @@ const courseCatalog = {
     "math/tail-bounds": "probability-linear-algebra",
     "math/lln-clt": "probability-linear-algebra",
     "math/point-estimation": "probability-linear-algebra",
+    "math/confidence-intervals": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
