@@ -2928,6 +2928,17 @@ const courseCatalog = {
             "math/lln-clt"
           ],
           "page": "math/point-estimation.html"
+        },
+        {
+          "id": "confidence-intervals",
+          "title": "범위로 어림하기, 신뢰 구간",
+          "titleEn": "A range around a guess: confidence intervals",
+          "question": "'지지율 40%, 오차 범위 ±3%'는 무슨 뜻일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/point-estimation"
+          ],
+          "page": "math/confidence-intervals.html"
         }
       ]
     },
