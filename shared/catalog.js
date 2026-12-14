@@ -937,6 +937,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "math/random-variables"
+            },
+            {
+              "id": "12",
+              "ref": "math/cdf"
             }
           ]
         }
@@ -3076,6 +3080,7 @@ const courseCatalog = {
     "math/conditional": "probability-linear-algebra",
     "math/bayes": "probability-linear-algebra",
     "math/random-variables": "probability-linear-algebra",
+    "math/cdf": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
