@@ -916,6 +916,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "math/tree-diagrams"
+            },
+            {
+              "id": "9",
+              "ref": "math/conditional"
             }
           ]
         }
@@ -2690,6 +2694,17 @@ const courseCatalog = {
             "math/sample-space"
           ],
           "page": "math/tree-diagrams.html"
+        },
+        {
+          "id": "conditional",
+          "title": "카드 두 장 뽑기, 조건부 확률",
+          "titleEn": "Drawing two cards: conditional probability",
+          "question": "첫 카드가 하트일 때 둘째 카드도 하트일 확률은 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/tree-diagrams"
+          ],
+          "page": "math/conditional.html"
         }
       ]
     },
@@ -2997,6 +3012,7 @@ const courseCatalog = {
     "math/experiments": "probability-linear-algebra",
     "math/sample-space": "probability-linear-algebra",
     "math/tree-diagrams": "probability-linear-algebra",
+    "math/conditional": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
