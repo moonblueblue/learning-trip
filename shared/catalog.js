@@ -1109,6 +1109,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "computer-architecture/five-components"
+            },
+            {
+              "id": "3",
+              "ref": "computer-architecture/gates"
             }
           ]
         },
@@ -1120,7 +1124,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "3",
+              "id": "4",
               "ref": "computer-architecture/words"
             }
           ]
@@ -1133,7 +1137,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "computer-architecture/float"
             }
           ]
@@ -3346,6 +3350,18 @@ const courseCatalog = {
           "page": "computer-architecture/five-components.html"
         },
         {
+          "id": "gates",
+          "title": "두 버튼으로 켜는 불, 논리 게이트",
+          "titleEn": "Logic gates: a light two buttons turn on",
+          "question": "버튼 두 개를 모두 눌렀을 때만 불을 켜려면 어떻게 이어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/implication",
+            "computing-basics/analog-digital"
+          ],
+          "page": "computer-architecture/gates.html"
+        },
+        {
           "id": "words",
           "title": "CPU 가 한 번에 다루는 비트 묶음, 워드",
           "titleEn": "Words: the bits a CPU handles at once",
@@ -3890,6 +3906,7 @@ const courseCatalog = {
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
+    "computer-architecture/gates": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
