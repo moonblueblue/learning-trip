@@ -1125,6 +1125,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "hci-graphics/attention-memory"
+            },
+            {
+              "id": "5",
+              "ref": "hci-graphics/recognition-recall"
             }
           ]
         }
@@ -3210,6 +3214,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/attention-memory.html"
+        },
+        {
+          "id": "recognition-recall",
+          "title": "재인과 회상",
+          "titleEn": "Recognition and recall",
+          "question": "명령어를 외워 쳐야 하는 프로그램과 메뉴에서 골라 누르는 프로그램은, 처음 쓰는 사람에게 왜 어려움이 다를까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/recognition-recall.html"
         }
       ]
     },
@@ -3485,6 +3498,7 @@ const courseCatalog = {
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
     "hci-graphics/attention-memory": "hci-graphics",
+    "hci-graphics/recognition-recall": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
