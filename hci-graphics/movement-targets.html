@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="화면 구석의 작은 'X' 단추는 왜 자꾸 빗나가게 누를까요?">
+<title>누르기 쉬운 크기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=41aa7ccd18a0076e"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e2f03fd584db1391"></script>
+<script defer blocking="render" src="./movement-targets.en.js?v=352b2e2acf7aa363"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 사람은 어떻게 보고 기억하고 움직이나</p>
+    <h1>누르기 쉬운 크기</h1>
+    <p>화면 구석의 작은 'X' 단추는 왜 자꾸 빗나가게 누를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">사진 닫기 열 번</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사진 닫기 열 번</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+// 세 값은 늘 켠다: motion(값이 흐른다), guide(칩 줄·역할·단계 줄), replay(새로고침 단추와 R 키).
+// predict, practice, 문항 파일(.items.js)은 쓰지 않는다. 레슨은 마지막 단계에서 끝난다.
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "hero": "screen",
+  "question": "화면 구석의 작은 'X' 단추는 왜 자꾸 빗나가게 누를까요?",
+  "terms": [
+    {
+      "term": "인간 공학",
+      "meaning": "몸의 크기와 힘, 자세에 맞춰 쓰기 편하게 설계하는 분야",
+      "step": 7
+    }
+  ],
+  "steps": [
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "두 자리 보기",
+      "role": "문제",
+      "title": "위치에 따라 달라진 결과",
+      "body": "웹에서 사진을 닫을 때마다 마우스 포인터를 화살표 자리에서 출발시킵니다. 위쪽의 작은 X를 하나씩 열 번 눌러 본 가상의 기록입니다. 왜 오른쪽 끝에서 더 자주 빗나갔을까요?",
+      "takeaway": "화살표에서 두 X까지의 거리와 막대 위의 2와 6을 견줘 보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "거리"
+        ]
+      ],
+      "scene": {
+        "title": "빗나감",
+        "unit": "10번 중",
+        "series": [
+          "작은 X"
+        ],
+        "rows": [
+          [
+            "가까이",
+            2,
+            1
+          ],
+          [
+            "멀리",
+            6,
+            3
+          ]
+        ],
+        "large": false
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 작은 X의 빗나감 막대가 가까이 2, 멀리 6입니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "시간 재기",
+      "role": "해 보기",
+      "title": "먼 쪽에 더 오래 걸립니다",
+      "body": "작은 X까지 포인터를 옮긴 시간을 열 번 합쳤습니다. 가까운 쪽은 4초, 먼 쪽은 8초입니다. 같은 크기라면 더 멀리 갈수록 보통 시간이 더 걸립니다.",
+      "takeaway": "두 막대 중 8초가 어느 자리인지 보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "시간"
+        ]
+      ],
+      "scene": {
+        "title": "이동 시간",
+        "unit": "10번 합계(초)",
+        "series": [
+          "작은 X"
+        ],
+        "rows": [
+          [
+            "가까이",
+            4,
+            2
+          ],
+          [
+            "멀리",
+            8,
+            5
+          ]
+        ],
+        "large": false,
+        "time": true
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 작은 X의 이동 시간은 가까이 4초, 멀리 8초입니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "크기 바꾸기",
+      "role": "해 보기",
+      "title": "키우면 더 빨리 누릅니다",
+      "body": "이번에는 아래쪽의 큰 X도 두 자리에서 시험합니다. 큰 단추는 가장자리에 조금 치우쳐도 안에 들어가므로 조준에 시간을 덜 써도 됩니다.",
+      "takeaway": "가까이와 멀리 각각에서 작은 X와 큰 X의 막대를 짝지어 보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "크기"
+        ]
+      ],
+      "scene": {
+        "title": "이동 시간",
+        "unit": "10번 합계(초)",
+        "series": [
+          "작은 X",
+          "큰 X"
+        ],
+        "rows": [
+          [
+            "가까이",
+            4,
+            2
+          ],
+          [
+            "멀리",
+            8,
+            5
+          ]
+        ],
+        "large": false,
+        "time": true
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 작은 X와 큰 X가 가까이 4초와 2초, 멀리 8초와 5초입니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "횟수 세기",
+      "role": "답",
+      "title": "멀고 작으면 더 빗나갑니다",
+      "body": "구석의 작은 X는 멀리 움직인 뒤 좁은 곳에 정확히 멈춰야 합니다. 열 번 중 여섯 번 빗나갔지만 같은 자리에서 X를 키우면 세 번으로 줄었습니다.",
+      "takeaway": "같은 크기끼리도 가까운 쪽과 먼 쪽의 횟수를 견줘 보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "빗나감"
+        ]
+      ],
+      "scene": {
+        "title": "빗나감",
+        "unit": "10번 중",
+        "series": [
+          "작은 X",
+          "큰 X"
+        ],
+        "rows": [
+          [
+            "가까이",
+            2,
+            1
+          ],
+          [
+            "멀리",
+            6,
+            3
+          ]
+        ],
+        "large": false
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 가까이 2회와 1회, 멀리 6회와 3회 중 먼 작은 X가 6회로 가장 많습니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "너비와 높이",
+      "role": "사례",
+      "title": "작은 X는 기준에 못 미칩니다",
+      "body": "웹에서 누를 수 있는 영역은 원칙적으로 너비와 높이가 각각 24 CSS 픽셀 이상이어야 합니다. CSS 픽셀은 웹에서 크기를 재는 단위입니다. 여기서는 간격 등 예외가 없어 16 × 16은 기준에 못 미칩니다.",
+      "takeaway": "작은 X의 두 막대가 각각 최소 24에 닿는지 보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "작은 X"
+        ]
+      ],
+      "scene": {
+        "title": "누르는 영역",
+        "unit": "CSS 픽셀",
+        "series": [
+          "작은 X",
+          "최소"
+        ],
+        "rows": [
+          [
+            "너비",
+            16,
+            24
+          ],
+          [
+            "높이",
+            16,
+            24
+          ]
+        ],
+        "large": false,
+        "size": true,
+        "memo": "최소 24 × 24 CSS 픽셀"
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 너비와 높이가 모두 16이고 최소 막대는 각각 24입니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "크기 대조",
+      "role": "사례",
+      "title": "큰 X는 두 변 모두 충분합니다",
+      "body": "X 글자보다 그 주위까지 눌리는 영역이 중요합니다. 그 영역을 32 × 32 CSS 픽셀로 키우면 두 변 모두 최소 크기를 넘습니다.",
+      "takeaway": "너비와 높이에서 32와 24의 차이를 보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "큰 X"
+        ]
+      ],
+      "scene": {
+        "title": "누르는 영역",
+        "unit": "CSS 픽셀",
+        "series": [
+          "큰 X",
+          "최소"
+        ],
+        "rows": [
+          [
+            "너비",
+            32,
+            24
+          ],
+          [
+            "높이",
+            32,
+            24
+          ]
+        ],
+        "large": true,
+        "size": true,
+        "memo": "최소 24 × 24 CSS 픽셀"
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 너비와 높이 모두 32가 최소 24를 넘습니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "손에 맞추기",
+      "role": "사례",
+      "title": "손에 맞춘 단추",
+      "body": "손이 작거나 힘이 약하거나 한 손으로 화면을 잡으면 먼 구석까지 엄지를 뻗기 어려울 수 있습니다. 몸의 크기와 힘, 자세에 맞춰 쓰기 편하게 설계하는 분야가 인간 공학입니다. 같은 웹 사진을 닫는 단추를 엄지 가까이 옮기고 키워 봅니다.",
+      "takeaway": "세 경우마다 열 번 중 몇 번 빗나갔는지 두 막대를 견줘 보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "손과 자세"
+        ]
+      ],
+      "scene": {
+        "title": "인간 공학",
+        "unit": "10번 중 빗나감",
+        "series": [
+          "먼 작은 X",
+          "가까운 큰 X"
+        ],
+        "rows": [
+          [
+            "작은 손",
+            6,
+            1
+          ],
+          [
+            "약한 힘",
+            5,
+            2
+          ],
+          [
+            "한 손",
+            7,
+            3
+          ]
+        ],
+        "large": false,
+        "named": true
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 작은 손 6과 1, 약한 힘 5와 2, 한 손 7과 3 모두 멀고 작은 쪽보다 가깝고 큰 쪽이 덜 빗나갑니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "다시 견주기",
+      "role": "정리",
+      "title": "자주 누르면 가깝고 크게",
+      "body": "손이나 마우스 포인터를 멀리 옮겨 작은 곳을 겨누면 시간이 더 걸리고 빗나가기 쉽습니다. 최소 크기를 지키고 손이 편하게 닿는 곳에 큰 단추를 두면 도움이 됩니다.",
+      "takeaway": "먼 작은 X의 6과 가까운 큰 X의 1을 찾아보세요.",
+      "chips": [
+        [
+          "화면",
+          "웹 사진"
+        ],
+        [
+          "단추",
+          "X"
+        ],
+        [
+          "견주기",
+          "거리와 크기"
+        ]
+      ],
+      "scene": {
+        "title": "인간 공학",
+        "unit": "작은 손 · 빗나감/10회",
+        "series": [
+          "작은 X",
+          "큰 X"
+        ],
+        "rows": [
+          [
+            "가까이",
+            2,
+            1
+          ],
+          [
+            "멀리",
+            6,
+            3
+          ]
+        ],
+        "large": false,
+        "memo": "멀고 작은 X → 시간과 빗나감 증가",
+        "named": true
+      },
+      "description": "왼쪽 아래 닫기 단추에서 오른쪽 위 비교 화면으로 이어집니다. 작은 손으로 누르면 가까운 큰 X는 1회, 먼 작은 X는 6회 빗나갑니다."
+    }
+  ]
+};
+
+const {screen} = Stage.objects;
+const types = {screen};
+const TARGET = [5, -29.8], SCREEN = [5, 1];
+function sceneOf(step) {
+  const s = step.scene;
+  const ticks = s.rows.map((_, i) => i);
+  const bar = (name, i) => ({
+    kind: 'bar', name, label: true, tone: s.size && i ? 'sky' : i || s.large ? 'green' : 'amber', mark: s.size && i ? 'diamond' : i || s.large ? 'round' : 'square',
+    points: s.rows.map((row, k) => [k, row[i + 1]])
+  });
+  const ents = {
+    buttons: {type: 'screen', x: TARGET[0], y: TARGET[1], facing: 'viewer', w: 242, h: 116, name: '닫기 단추', nameSide: 'left',
+      ui: {kind: 'controls', labels: [
+        Stage.say('↖ 시작'), {label: 'X', size: 'small', fill: 'yellow'}, {label: 'X', size: 'small', fill: 'yellow'},
+        Stage.say('↖ 시작'), {label: 'X', size: 'large', fill: 'green'}, {label: 'X', size: 'large', fill: 'green'}
+      ]}},
+    chart: {type: 'screen', x: SCREEN[0], y: SCREEN[1], facing: 'viewer', w: 382, h: 237, name: '비교',
+      plot: {title: s.title, ...(s.named ? {titleTone: 'teal'} : {}),
+        x: {min: 0, max: ticks.length - 1, ticks, labels: s.rows.map(row => row[0])},
+        y: {name: s.unit, min: 0, max: s.size ? 42 : s.time ? 11 : 8.5, ticks: s.size ? [0, 16, 24, 32] : s.time ? [0, 5, 10] : [0, 3, 6]},
+        series: s.series.map(bar)}}
+  };
+  return {ents, links: {comparison: {from: 'buttons', to: 'chart', relation: true}}, memo: s.memo ?? null};
+}
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, cornerGap: 6, memoGap: 20, steadyCamera: true});
+</script>
+</body>
+</html>

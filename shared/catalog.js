@@ -1129,6 +1129,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "hci-graphics/recognition-recall"
+            },
+            {
+              "id": "6",
+              "ref": "hci-graphics/movement-targets"
             }
           ]
         }
@@ -3223,6 +3227,18 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/recognition-recall.html"
+        },
+        {
+          "id": "movement-targets",
+          "title": "누르기 쉬운 크기",
+          "titleEn": "Easy-to-hit targets",
+          "question": "화면 구석의 작은 'X' 단추는 왜 자꾸 빗나가게 누를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/cpu-io",
+            "computing-basics/media"
+          ],
+          "page": "hci-graphics/movement-targets.html"
         }
       ]
     },
@@ -3499,6 +3515,7 @@ const courseCatalog = {
     "hci-graphics/seeing-color": "hci-graphics",
     "hci-graphics/attention-memory": "hci-graphics",
     "hci-graphics/recognition-recall": "hci-graphics",
+    "hci-graphics/movement-targets": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
