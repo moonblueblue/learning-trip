@@ -1011,6 +1011,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "math/hypothesis-tests"
+            },
+            {
+              "id": "26",
+              "ref": "math/frequentist-bayesian"
             }
           ]
         }
@@ -3338,6 +3342,7 @@ const courseCatalog = {
     "math/maximum-likelihood": "probability-linear-algebra",
     "math/map-estimation": "probability-linear-algebra",
     "math/hypothesis-tests": "probability-linear-algebra",
+    "math/frequentist-bayesian": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
