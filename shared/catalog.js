@@ -1391,6 +1391,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "hci-graphics/gamma-tone"
+            },
+            {
+              "id": "39",
+              "ref": "hci-graphics/texture-mapping"
             }
           ]
         }
@@ -3933,6 +3937,18 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "hci-graphics/gamma-tone.html"
+        },
+        {
+          "id": "texture-mapping",
+          "title": "텍스처 매핑",
+          "titleEn": "Texture mapping",
+          "question": "상자 여섯 면에 나뭇결 사진 한 장을 어떻게 입힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/triangle-rasterization",
+            "hci-graphics/raster-images"
+          ],
+          "page": "hci-graphics/texture-mapping.html"
         }
       ]
     },
@@ -4252,6 +4268,7 @@ const courseCatalog = {
     "hci-graphics/diffuse-light": "hci-graphics",
     "hci-graphics/specular-light": "hci-graphics",
     "hci-graphics/gamma-tone": "hci-graphics",
+    "hci-graphics/texture-mapping": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
