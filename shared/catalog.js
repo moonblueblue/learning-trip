@@ -1263,6 +1263,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "hci-graphics/wcag"
+            },
+            {
+              "id": "21",
+              "ref": "hci-graphics/screen-readers"
             }
           ]
         }
@@ -3554,6 +3558,15 @@ const courseCatalog = {
             "computing-basics/web-http"
           ],
           "page": "hci-graphics/wcag.html"
+        },
+        {
+          "id": "screen-readers",
+          "title": "스크린 리더",
+          "titleEn": "Screen reader",
+          "question": "앞을 보지 못하는 사람의 휴대폰은 그림으로만 된 '장바구니' 단추를 어떻게 읽어 줄까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/screen-readers.html"
         }
       ]
     },
@@ -3850,6 +3863,7 @@ const courseCatalog = {
     "hci-graphics/study-design": "hci-graphics",
     "hci-graphics/research-ethics": "hci-graphics",
     "hci-graphics/wcag": "hci-graphics",
+    "hci-graphics/screen-readers": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
