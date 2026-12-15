@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="키와 몸무게를 함께 보면 무엇을 더 알 수 있을까요?">
+<title>키와 몸무게를 함께, 결합 분포와 주변 분포</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c29494c260d96461"></script>
+<script defer blocking="render" src="./joint-distributions.en.js?v=ccc8da9328cb3c9c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 기댓값, 분산, 큰 수의 법칙</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>키와 몸무게를 함께, 결합 분포와 주변 분포</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>키와 몸무게를 함께 보면 무엇을 더 알 수 있을까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">결합 분포표와 주변 분포 화면</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">결합 분포표와 주변 분포 화면</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 학생의 키(160·180cm)와 몸무게(50·70kg)를 함께 본 결합 분포(확률 % 넷, 더해 100):
+//   160·50 30, 160·70 10, 180·50 15, 180·70 45.
+// 주변 분포: 160cm 40, 180 60 / 몸무게 50 45, 70 55. 조건부 기댓값: 180 열 ÷ 60 → 25%·75% → 65kg, 160 열 ÷ 40 → 75%·25% → 55kg.
+// 주변 분포의 곱: 18, 22, 27, 33. 결합 분포와 달라 독립이 아니다. 사례: 곱과 같은 표(18, 22, 27, 33)는 독립, 조건부 기댓값은 둘 다 61.
+// 확률을 % 로 적는다: 0.18 같은 네 글자 값은 칸 판의 칸에서 글자가 작아졌다(layout-plan).
+// 장면 값: table 은 표('A' 처음 표, 'B' 곱과 같은 표), mark 는 확률 열 표시('wrong' 빨강, 'right' 초록), bars 는 주변 분포 막대,
+// cond 는 키별 평균 몸무게 칸 [160, 180], prod 는 곱 칸, go 는 흐르는 값 {line, value}.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'table',
+  question: '키와 몸무게를 함께 보면 무엇을 더 알 수 있을까요?',
+  terms: [
+    {term: '결합 분포', meaning: '두 확률 변수의 값 짝마다 그 확률을 적은 것. 키와 몸무게라면 (160, 50), (160, 70) … 짝마다의 확률이고, 모두 더하면 1 이다', step: 1},
+    {term: '주변 분포', meaning: '결합 분포에서 한 변수만 떼어 본 분포. 그 변수의 값마다 다른 변수의 값을 모두 더해 구한다', step: 2},
+    {term: '조건부 기댓값', meaning: '한 변수의 값이 정해졌을 때 다른 변수의 기댓값. 그 값의 열만 골라 열의 합으로 나눈 확률로 기댓값을 구한다', step: 3}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '키와 몸무게', role: '문제',
+    title: '두 변수를 함께 적은 표',
+    body: '학생의 키(160cm, 180cm)와 몸무게(50kg, 70kg)를 함께 본 표입니다. 짝마다 그런 학생이 뽑힐 확률을 % 로 적었고, 넷을 더하면 100% 입니다. 이렇게 두 변수의 값 짝마다 확률을 적은 것을 결합 분포라 합니다. 이 표로 무엇을 더 알 수 있을까요?',
+    takeaway: "판 '결합 분포표' 에서 키(열)와 몸무게(줄)가 만나는 칸의 확률 넷과, 비어 있는 화면과 두 칸 판을 보세요.",
+    chips: [['주변 분포', '?'], ['평균 몸무게', '?'], ['독립', '?']],
+    scene: {table: 'A'},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '떼어 보기', role: '해 보기',
+    title: '한 변수만 떼어 보면 주변 분포',
+    body: '키가 160 인 열의 확률을 더하면 30 + 10 = 40%, 180 은 15 + 45 = 60% 입니다. 몸무게 50 인 줄은 30 + 15 = 45%, 70 은 10 + 45 = 55% 입니다. 결합 분포에서 한 변수만 떼어 본 이 분포를 주변 분포라 합니다.',
+    takeaway: "선 '떼어 보기' 를 따라 주황 값이 화면으로 가, 막대 넷이 서는 것을 보세요.",
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '?'], ['독립', '?']],
+    scene: {table: 'A', bars: true, go: {line: 'split', value: '열·줄마다 더하기'}},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '조건 걸기', role: '해 보기',
+    title: '키를 정하면 평균 몸무게는 55kg, 65kg',
+    body: '키가 180 인 열만 고르고, 확률을 열의 합 60 으로 나누면 50kg 15 ÷ 60 = 25%, 70kg 45 ÷ 60 = 75% 이고 평균 몸무게는 0.25 × 50 + 0.75 × 70 = 65 입니다. 키가 160 인 열은 같은 방법으로 0.75 × 50 + 0.25 × 70 = 55 입니다. 한 변수의 값을 정했을 때 다른 변수의 기댓값을 조건부 기댓값이라 합니다.',
+    takeaway: "선 '조건 걸기' 를 따라 값이 가, 칸 '160cm' 에 55, '180cm' 에 65 가 들어온 것을 보세요.",
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '55 · 65kg'], ['독립', '?']],
+    scene: {table: 'A', bars: true, cond: ['55', '65'], go: {line: 'cond', value: '열 ÷ 열의 합'}},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '곱하기', role: '해 보기',
+    title: '두 주변 분포를 곱합니다',
+    body: '두 변수가 서로 영향을 주지 않는다면(독립) 짝의 확률은 두 주변 분포의 곱이어야 합니다. 40% × 45% = 18%, 40% × 55% = 22%, 60% × 45% = 27%, 60% × 55% = 33% 입니다.',
+    takeaway: "선 '곱하기' 를 따라 값이 가, 칸 판 '주변 분포의 곱' 에 넷이 들어온 것을 보세요.",
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '55 · 65kg'], ['독립', '?']],
+    scene: {table: 'A', bars: true, cond: ['55', '65'], prod: true, go: {line: 'times', value: '40% × 45% …'}},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '견주기', role: '답',
+    title: '결합 분포가 곱과 달라 독립이 아닙니다',
+    body: '표의 확률 30, 10, 15, 45% 는 곱 18, 22, 27, 33% 와 다릅니다. 결합 분포가 두 주변 분포의 곱이 아니므로 키와 몸무게는 독립이 아닙니다. 키를 알면 평균 몸무게가 55kg 과 65kg 으로 달라지는 것과 같은 이야기입니다.',
+    takeaway: "표의 열 '160cm'·'180cm' 이 빨갛게 표시된 것을 보고, 칸 판 '주변 분포의 곱' 의 같은 짝과 견주어 보세요.",
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '55 · 65kg'], ['독립', '아님']],
+    scene: {table: 'A', mark: 'wrong', bars: true, cond: ['55', '65'], prod: true},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '다른 학교', role: '사례',
+    title: '다른 학교의 결합 분포표',
+    body: '다른 학교의 표는 확률이 18, 22, 27, 33% 입니다. 열마다 더하면 키 160 은 18 + 22 = 40%, 180 은 27 + 33 = 60%, 줄마다 더하면 몸무게 50 은 45%, 70 은 55% 로 주변 분포가 앞 학교와 같습니다.',
+    takeaway: "2단계 그림과 견주어 판 '결합 분포표' 의 확률 넷만 바뀌고, 화면의 막대는 그대로인 것을 보세요.",
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '?'], ['독립', '?']],
+    scene: {table: 'B', bars: true},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '다시 조건 걸기', role: '사례',
+    title: '키를 정해도 평균 몸무게가 같습니다',
+    body: '키가 160 인 열은 18 ÷ 40 = 45%, 22 ÷ 40 = 55%, 180 인 열도 27 ÷ 60 = 45%, 33 ÷ 60 = 55% 입니다. 두 열 모두 평균 몸무게가 0.45 × 50 + 0.55 × 70 = 61 로 같습니다.',
+    takeaway: "선 '조건 걸기' 를 따라 값이 가, 칸 '160cm'·'180cm' 에 같은 61 이 들어온 것을 보세요.",
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '61 · 61kg'], ['독립', '?']],
+    scene: {table: 'B', bars: true, cond: ['61', '61'], go: {line: 'cond', value: '열 ÷ 열의 합'}},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '곱과 견주기', role: '사례',
+    title: '확률이 곱과 같으면 독립입니다',
+    body: '주변 분포가 앞 학교와 같으므로 곱도 18, 22, 27, 33% 입니다. 이 학교의 확률은 곱과 한 칸도 다르지 않으니, 결합 분포가 두 주변 분포의 곱이고 키와 몸무게는 독립입니다.',
+    takeaway: "선 '곱하기' 를 따라 곱 넷이 들어오고, 표의 열이 초록이 되며 이름이 '결합 분포표 = 곱' 이 된 것을 보세요.",
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '61 · 61kg'], ['독립', '맞음']],
+    scene: {table: 'B', mark: 'right', bars: true, cond: ['61', '61'], prod: true, go: {line: 'times', value: '40% × 45% …'}},
+    description: ''
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '함께 보면 떼어 보고, 조건을 걸고, 독립을 가릅니다',
+    body: '결합 분포에서 한 변수만 떼어 보면 주변 분포, 한 변수의 값을 정해 기댓값을 구하면 조건부 기댓값입니다. 결합 분포가 두 주변 분포의 곱이면 두 변수는 독립이고, 아니면 독립이 아닙니다.',
+    takeaway: '메모의 세 부분을 화면, 칸 판 둘과 표에 차례로 맞춰 보세요.',
+    chips: [['주변 분포', '40 · 60%'], ['평균 몸무게', '61 · 61kg'], ['독립', '맞음']],
+    scene: {table: 'B', mark: 'right', bars: true, cond: ['61', '61'], prod: true, memo: '떼어 보기 = 주변 분포 · 조건 걸기 = 조건부 기댓값 · 결합 = 주변의 곱 → 독립'},
+    description: ''
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 세운 종이·표: 왼쪽 결합 분포표에서 두 갈래 — 위 화면(주변 분포 막대, 선 '떼어 보기')과 아래 칸 판(조건부 기댓값, 선 '조건 걸기').
+// 화면에서 오른쪽 칸 판 '주변 분포의 곱'(선 '곱하기'). 출발 자리는 math/continuous-normal(표 [-6, -8], 화면 [7, 1]).
+// 용어 다는 곳(짝 표 432~435행): 결합 분포는 표의 이름(tab '결합 분포표'), 주변 분포는 막대 그래프 이름('물체 아님(막대)'),
+// 조건부 기댓값은 칸 값을 담은 칸 판 이름표의 둘째 줄('물체 아님(칸 값)').
+const {screen, sheet} = Stage.objects;
+const types = {screen, sheet, 'slots-row': Stage.objects['slots-row']};
+const SPOT = {table: [-7, -2], screen: [5, 9], cond: [-15, -12], prod: [11, -11]};
+const TABLE = {A: ['30', '10', '15', '45'], B: ['18', '22', '27', '33']};
+const PROD = ['18', '22', '27', '33'];
+
+function plotOf(s) {
+  const x = {min: 0, max: 11.6, ticks: [1.4, 3.6, 8, 10.2], labels: {1.4: '160', 3.6: '180', 8: '50', 10.2: '70'}};
+  const y = {min: 0, max: 105, ticks: [0, 50]};
+  const series = s.bars ? [
+    {kind: 'bar', points: [[1.4, 40], [3.6, 60]], tone: 'amber', label: true, reveal: s.go?.line === 'split'},
+    {kind: 'bar', points: [[8, 45], [10.2, 55]], tone: 'green', label: true, reveal: s.go?.line === 'split'}] : [];
+  return {title: s.bars ? '주변 분포 (%)' : '한 변수만 (%)', titleTone: s.bars ? 'teal' : undefined, x, y, series,
+    gaps: [{from: 0.2, to: 4.8, text: '키 (cm)'}, {from: 6.8, to: 11.4, text: '몸무게 (kg)'}]};
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = k => ({x: SPOT[k][0], y: SPOT[k][1]});
+  const go = s.go ?? {};
+  const cond = s.cond ?? ['?', '?'];
+  const ents = {
+    table: {type: 'sheet', ...at('table'), w: 0, dx: 0, icon: 'table', head: ['%', '50kg', '70kg'],
+      rows: [['160cm', ...TABLE[s.table].slice(0, 2)], ['180cm', ...TABLE[s.table].slice(2)]],
+      tab: s.mark === 'wrong' ? '결합 분포표 ≠ 곱' : s.mark === 'right' ? '결합 분포표 = 곱' : '결합 분포표', ...(s.mark === 'wrong' ? {wrong: [0, 1]} : s.mark === 'right' ? {marked: [0, 1]} : {})},
+    screen: {type: 'screen', facing: 'viewer', ...at('screen'), w: 210, h: 150, plot: plotOf(s), name: '화면'},
+    cond: {type: 'slots-row', ...at('cond'), cells: cond, labels: ['160cm', '180cm'], name: '키별 평균 몸무게', nameSide: 'below',
+      ...(s.cond || s.condName ? {sub: '조건부 기댓값', tone: 'teal'} : {}), ...(go.line === 'cond' ? {reveal: [0, 1]} : {})},
+    prod: {type: 'slots-row', ...at('prod'), cells: s.prod ? PROD : ['?', '?', '?', '?'], labels: ['160·50', '160·70', '180·50', '180·70'],
+      name: '주변 분포의 곱', nameSide: 'right', ...(go.line === 'times' ? {reveal: [0, 1, 2, 3]} : {})},
+  };
+  const line = key => go.line === key ? {carry: {value: go.value, tone: 'amber'}, phase: 0} : {reference: true};
+  const links = {
+    split: {from: 'table', to: 'screen', via: [[SPOT.table[0], 3], [SPOT.screen[0], 3]], foot: 'from', ...line('split'), label: '떼어 보기'},
+    cond: {from: 'table', to: 'cond', via: [[SPOT.table[0], SPOT.cond[1]]], ...line('cond'), label: '조건 걸기'},
+    times: {from: 'table', to: 'prod', via: [[3, SPOT.table[1]], [3, SPOT.prod[1]]], ...line('times'), label: '곱하기'},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, maxScale: 0.68, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
