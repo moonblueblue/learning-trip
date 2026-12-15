@@ -174,7 +174,7 @@ const Stage = (() => {
   // relation (v2.55): a link that always stands, with a direction, and carries nothing (a relation a → b, a dependency,
   // a reference to, an implication): the grey of a reference line, which says 'nothing moves here', with the head of an
   // arrow, which says which way it points. A moving value keeps the ink line (math request 2026-12-14, relations).
-  function route(parent, points, {waiting, reference, cut, relation} = {}) {
+  function route(parent, points, {waiting, reference, cut, relation, both} = {}) {
     if (reference) {
       make('path', {d: smooth(points), fill: 'none', stroke: '#75847e', 'stroke-width': 2, 'stroke-linecap': 'round'}, parent);
       return;
@@ -187,7 +187,10 @@ const Stage = (() => {
         fill: 'none', stroke: CUT, 'stroke-width': 3, 'stroke-linecap': 'round', class: 'cg-cut-mark'}, parent);
       return;
     }
-    if (points.some(point => point[2])) return raisedRoute(parent, points, {waiting, relation});
+    if (points.some(point => point[2])) {
+      if (both) throw new Error('Stage line: both (a head at each end) is drawn on the floor only, not on a height line.');
+      return raisedRoute(parent, points, {waiting, relation});
+    }
     const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
     const length = Math.hypot(ex - lx, ey - ly) || 1;
     const dir = [(ex - lx) / length, (ey - ly) / length], side = [-dir[1], dir[0]];
@@ -198,9 +201,19 @@ const Stage = (() => {
     const stop = P(ex - dir[0] * LONG * .6, ey - dir[1] * LONG * .6);
     let d = smooth(points);
     d = d.slice(0, d.lastIndexOf(' L')) + ' L' + fmt(stop);
+    // both (v2.55, math request of 4.7 relations): a relation that holds both ways (symmetric: a with b and b with a) is
+    // one line with a head at each end, not two lines side by side (they could not both keep the floor axes).
+    let start = null;
+    if (both) {
+      const [sx, sy] = points[0], [nx, ny] = points[1], run = Math.hypot(sx - nx, sy - ny) || 1;
+      const u = [(sx - nx) / run, (sy - ny) / run], v = [-u[1], u[0]], b0 = [sx - u[0] * LONG, sy - u[1] * LONG];
+      start = [P(sx, sy), ...[1, -1].map(sign => P(b0[0] + v[0] * HALF * sign, b0[1] + v[1] * HALF * sign))];
+      d = 'M' + fmt(P(sx - u[0] * LONG * .6, sy - u[1] * LONG * .6)) + d.slice(d.indexOf(' '));
+    }
     const color = waiting ? '#a5b3ad' : relation ? '#75847e' : INK;
     make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
     make('path', {d: `M${fmt(P(ex, ey))} L${fmt(corner(1))} L${fmt(corner(-1))} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
+    if (start) make('path', {d: `M${fmt(start[0])} L${fmt(start[1])} L${fmt(start[2])} Z`, fill: color, 'stroke-linejoin': 'round', class: 'cg-start-head'}, parent);
   }
   // A height line (some point off the floor) with its filled arrowhead. Ending on a level stretch, the head lies flat
   // at that height, as on the floor. Ending on an upright stretch (only z changes), it stands in the wall the line runs
@@ -558,6 +571,21 @@ const Stage = (() => {
       // the legs met a node's rim (radius 1.06) aslant and the head read as pointing past it, blind review of 2026-12-15).
       if (spec.loop) {
         const {side = spec.loop === true ? '-x' : spec.loop, reach = 3.4, spread = .7} = typeof spec.loop === 'object' ? spec.loop : {};
+        // 'up' (v2.55, math request of 4.7 relations): a handle standing over the object, as relation diagrams draw a
+        // reflexive loop over its point. It takes no floor direction, so a node keeps all four for its lines and its
+        // name (on the floor a node with a name, a loop and lines both ways ran out of directions). Its legs stand on
+        // the back of the object's top rim, 0.45 of its half width either side (lines on the floor leave from its sides,
+        // so their ends stay 12 px off), rise 26 px (reach, in screen px) and the head comes down onto the rim.
+        if (side === 'up') {
+          if (spec.from !== spec.to) throw new Error(`Stage loop: a loop leaves and comes back to one object; "${spec.from}" and "${spec.to}" are two.`);
+          const [X, Y] = P(a.x, a.y), rim = outlines(a).flat();
+          const rx = Math.max(...rim.map(([x]) => Math.abs(x - X))), ry = rx / 2, h = Math.max(0, Y - Math.min(...rim.map(([, y]) => y)) - ry);
+          const rise = typeof spec.loop === 'object' && spec.loop.reach ? spec.loop.reach : 26;
+          // A screen offset (sx, sy) at the top face as floor units: 14 (dx + dy) = sx, 7 (dx - dy) = sy.
+          const at = (sx, sy, z) => [a.x + (sx / 14 + sy / 7) / 2, a.y + (sx / 14 - sy / 7) / 2, z];
+          const sx = .45 * rx, sy = -Math.sqrt(1 - .45 * .45) * ry;  // on the back rim
+          return [at(-sx, sy, h), at(-sx, sy, h + rise), at(sx, sy, h + rise), at(sx, sy, h)];
+        }
         const u = {'+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1]}[side];
         if (!u) throw new Error(`Stage loop: no side "${side}". Use '+x', '-x', '+y' or '-y'.`);
         if (spec.from !== spec.to) throw new Error(`Stage loop: a loop leaves and comes back to one object; "${spec.from}" and "${spec.to}" are two.`);
@@ -581,6 +609,7 @@ const Stage = (() => {
       return [leave(pa, first, foot(a, 'from')), ...via, leave(pb, last, foot(b, 'to'))];
     }
     function drawLine(link, ents) {
+      if (link.spec.both && (!link.spec.relation || link.spec.carry || link.spec.loop)) throw new Error(`Stage line "${link.spec.from} → ${link.spec.to}": both (a head at each end) is for a relation that holds both ways: give relation: true, and no carry or loop (a value goes one way).`);
       link.el.replaceChildren();
       link.points = linePoints(link.spec, ents);
       route(link.el, link.points, link.spec);

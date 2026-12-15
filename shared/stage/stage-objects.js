@@ -3189,7 +3189,10 @@ Stage.objects = (() => {
           fill: 'none', stroke: INK, 'stroke-width': 1.4}, body);
         if (e.icon) icon(g, 0, -h, iconOf(e.icon, 'node'), .5);
         if (!e.name) return;
-        if (e.nameSide === 'below') pill(g, 0, ry + 16, e.name);
+        // nameGap (v2.55): how far below the disc the name's middle stands. The default 16 leaves the plate 4 to 5 px
+        // off the disc, which blind reviewers fail as touching (2026-12-15); a new lesson gives 21 (check-stage fails
+        // a node's name within 6 px of it). Published lessons keep 16.
+        if (e.nameSide === 'below') pill(g, 0, ry + (e.nameGap ?? 16), e.name);
         else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right'});
         else pill(g, rx + 16, -1, e.name, {align: 'left'});
       },

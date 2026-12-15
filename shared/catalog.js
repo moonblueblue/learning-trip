@@ -2446,6 +2446,17 @@ const courseCatalog = {
           "page": "math/function-composition.html"
         },
         {
+          "id": "relations",
+          "title": "키가 더 크다와 같은 반이다, 관계와 동치 관계",
+          "titleEn": "Taller than and in the same class: relations and equivalence relations",
+          "question": "'키가 더 크다'와 '같은 반이다'는 어떤 성질이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/product-power-set"
+          ],
+          "page": "math/relations.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -2991,6 +3002,18 @@ const courseCatalog = {
             "math/uniform-binomial"
           ],
           "page": "math/hypothesis-tests.html"
+        },
+        {
+          "id": "frequentist-bayesian",
+          "title": "비율로 볼까 믿음으로 볼까, 빈도주의와 베이즈주의",
+          "titleEn": "As a long-run ratio or as a belief: frequentism and Bayesianism",
+          "question": "확률을 '많이 했을 때의 비율'로 볼 때와 '믿음의 정도'로 볼 때 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/map-estimation",
+            "math/hypothesis-tests"
+          ],
+          "page": "math/frequentist-bayesian.html"
         }
       ]
     },
