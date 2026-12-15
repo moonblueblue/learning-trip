@@ -1424,6 +1424,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "hci-graphics/collisions"
+            },
+            {
+              "id": "44",
+              "ref": "hci-graphics/animation-principles"
             }
           ]
         }
@@ -4042,6 +4046,19 @@ const courseCatalog = {
             "hci-graphics/time-step"
           ],
           "page": "hci-graphics/collisions.html"
+        },
+        {
+          "id": "animation-principles",
+          "title": "애니메이션 원칙",
+          "titleEn": "Principles of animation",
+          "question": "튀는 공이 바닥에 닿는 순간 살짝 납작하게 그리면, 왜 더 살아 있는 것처럼 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/keyframes",
+            "hci-graphics/triangle-rasterization",
+            "hci-graphics/wcag"
+          ],
+          "page": "hci-graphics/animation-principles.html"
         }
       ]
     },
@@ -4367,6 +4384,7 @@ const courseCatalog = {
     "hci-graphics/keyframes": "hci-graphics",
     "hci-graphics/time-step": "hci-graphics",
     "hci-graphics/collisions": "hci-graphics",
+    "hci-graphics/animation-principles": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
