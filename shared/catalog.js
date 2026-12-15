@@ -1366,6 +1366,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "hci-graphics/depth-buffer"
+            },
+            {
+              "id": "35",
+              "ref": "hci-graphics/blending-framebuffer"
             }
           ]
         }
@@ -3859,6 +3863,17 @@ const courseCatalog = {
             "computing-basics/search"
           ],
           "page": "hci-graphics/depth-buffer.html"
+        },
+        {
+          "id": "blending-framebuffer",
+          "title": "알파 블렌딩",
+          "titleEn": "Alpha blending",
+          "question": "반투명한 유리창 뒤에 있는 상자는 어떤 차례로 그려야 유리 너머로 제대로 비쳐 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/depth-buffer"
+          ],
+          "page": "hci-graphics/blending-framebuffer.html"
         }
       ]
     },
@@ -4174,6 +4189,7 @@ const courseCatalog = {
     "hci-graphics/frame-rate": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
+    "hci-graphics/blending-framebuffer": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
