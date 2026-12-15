@@ -1175,6 +1175,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "hci-graphics/error-prevention"
+            },
+            {
+              "id": "12",
+              "ref": "hci-graphics/undo"
             }
           ]
         }
@@ -3337,6 +3341,18 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/error-prevention.html"
+        },
+        {
+          "id": "undo",
+          "title": "되돌리기",
+          "titleEn": "Undo",
+          "question": "지운 사진을 30일 안에 되살릴 수 있는 앱과 없는 앱에서, 사람들은 지우기를 어떻게 다르게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/stack",
+            "programming/state-trace"
+          ],
+          "page": "hci-graphics/undo.html"
         }
       ]
     },
@@ -3620,6 +3636,7 @@ const courseCatalog = {
     "hci-graphics/constraints-conventions": "hci-graphics",
     "hci-graphics/conceptual-models": "hci-graphics",
     "hci-graphics/error-prevention": "hci-graphics",
+    "hci-graphics/undo": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
