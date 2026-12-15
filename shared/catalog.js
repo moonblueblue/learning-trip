@@ -1003,6 +1003,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "math/maximum-likelihood"
+            },
+            {
+              "id": "24",
+              "ref": "math/map-estimation"
             }
           ]
         }
@@ -3293,6 +3297,7 @@ const courseCatalog = {
     "math/point-estimation": "probability-linear-algebra",
     "math/confidence-intervals": "probability-linear-algebra",
     "math/maximum-likelihood": "probability-linear-algebra",
+    "math/map-estimation": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
