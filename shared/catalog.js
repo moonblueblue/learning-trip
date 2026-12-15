@@ -1038,6 +1038,19 @@ const courseCatalog = {
               "ref": "math/matrices"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "선형대수 심화",
+          "titleEn": "Linear algebra",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "30",
+              "ref": "math/gaussian-elimination"
+            }
+          ]
         }
       ]
     },
@@ -3133,6 +3146,17 @@ const courseCatalog = {
             "math/dot-product"
           ],
           "page": "math/matrices.html"
+        },
+        {
+          "id": "gaussian-elimination",
+          "title": "세 식을 차례로 풀기, 가우스 소거법",
+          "titleEn": "Solving three equations in turn: Gaussian elimination",
+          "question": "식 셋, 모르는 수 셋인 방정식을 차례로 풀려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/matrices"
+          ],
+          "page": "math/gaussian-elimination.html"
         }
       ]
     },
@@ -3554,6 +3578,7 @@ const courseCatalog = {
     "math/vectors": "probability-linear-algebra",
     "math/dot-product": "probability-linear-algebra",
     "math/matrices": "probability-linear-algebra",
+    "math/gaussian-elimination": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
