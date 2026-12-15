@@ -989,14 +989,18 @@ const courseCatalog = {
             },
             {
               "id": "20",
-              "ref": "math/variance"
+              "ref": "math/linearity"
             },
             {
               "id": "21",
-              "ref": "math/tail-bounds"
+              "ref": "math/variance"
             },
             {
               "id": "22",
+              "ref": "math/tail-bounds"
+            },
+            {
+              "id": "23",
               "ref": "math/lln-clt"
             }
           ]
@@ -1009,27 +1013,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "math/point-estimation"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "math/confidence-intervals"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "math/maximum-likelihood"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "math/map-estimation"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "math/hypothesis-tests"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "math/frequentist-bayesian"
             }
           ]
@@ -1042,15 +1046,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "math/vectors"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "math/dot-product"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "math/matrices"
             }
           ]
@@ -1063,7 +1067,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -4034,6 +4038,7 @@ const courseCatalog = {
     "math/continuous-normal": "probability-linear-algebra",
     "math/exponential": "probability-linear-algebra",
     "math/expectation": "probability-linear-algebra",
+    "math/linearity": "probability-linear-algebra",
     "math/variance": "probability-linear-algebra",
     "math/tail-bounds": "probability-linear-algebra",
     "math/lln-clt": "probability-linear-algebra",

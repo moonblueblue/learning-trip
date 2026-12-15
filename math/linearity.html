@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="동전 100개 중 앞면 수의 기댓값을 쉽게 구하려면 어떻게 할까요?">
+<title>동전 100개의 앞면 수, 기댓값의 선형성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=49a78c452687682d"></script>
+<script defer blocking="render" src="./linearity.en.js?v=7de9e352ee60ac39"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 기댓값, 분산, 큰 수의 법칙</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>동전 100개의 앞면 수, 기댓값의 선형성</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>동전 100개 중 앞면 수의 기댓값을 쉽게 구하려면 어떻게 할까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 갈래로 구하는 기댓값</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 갈래로 구하는 기댓값</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 동전 100개를 던진 앞면 수의 기댓값을 두 갈래로 구한다. 갈래 하나는 합의 분포(합 0~100 의 확률 101개)를 먼저 구해야 하고,
+// 다른 갈래는 동전마다 '앞면이면 1'(15.2 지시 확률 변수)의 기댓값 0.5 를 구해 100개를 더한다: 합의 기댓값 = 기댓값의 합.
+// 사례는 앞면이 나올 확률이 0.3 인 동전: 동전마다 기댓값 0.3, 더하면 30.
+// 장면 값: dist 는 분포 판 칸(''|'?'), each 는 동전마다 기댓값 칸 값, sum 은 결과 칸 값, named 는 동전 판→결과 판 선 위 용어 글자,
+// go 는 흐르는 값 {line, value}. 값이 닿는 칸은 reveal(7.0절 4번).
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'slots-row',
+  question: '동전 100개 중 앞면 수의 기댓값을 쉽게 구하려면 어떻게 할까요?',
+  terms: [
+    {term: '기댓값의 선형성', meaning: '여러 확률 변수를 더한 합의 기댓값은 각 확률 변수의 기댓값을 더한 것과 같다는 성질. 여기서는 동전 100개의 앞면 수 기댓값이 동전마다 기댓값 0.5 를 100번 더한 50', step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '앞면 수', role: '문제',
+    title: '앞면은 평균 몇 개일까',
+    body: "동전 100개를 한꺼번에 던지면 앞면이 몇 개 나올지는 매번 다릅니다. 그 기댓값을 구하려고 합니다. 앞면 수의 분포에서 구하는 길과, 동전 하나씩 구하는 길이 있습니다.",
+    takeaway: "왼쪽 판 '앞면 수의 분포' 와 오른쪽 판 '동전마다 기댓값' 이 두 갈래로 가운데 판 '앞면 수의 기댓값' 에 이어진 것을 보세요.",
+    chips: [['동전', '100개'], ['분포로', '?'], ['하나씩', '?']],
+    scene: {dist: '', each: '?', sum: '?'},
+    description: "왼쪽 칸 판 '앞면 수의 분포'(칸 이름 0, 1, 2, …, 100, 빈 칸)와 오른쪽 칸 판 '동전마다 기댓값'(칸 이름 1, 2, 3, …, 100, 칸 ?)이 나란히 놓이고, 둘 다 회색 선으로 가운데 판 '앞면 수의 기댓값'(?)에 이어집니다."
+  },
+  {
+    figure: {custom: true},
+    label: '분포로', role: '해 보기',
+    title: '분포로 구하려면 확률이 101개 필요합니다',
+    body: '앞면 수는 0 부터 100 까지 101가지입니다. 기댓값을 분포로 구하려면 이 101가지 값마다 확률을 구해 곱하고 더해야 합니다. 어느 확률도 아직 모릅니다.',
+    takeaway: "판 '앞면 수의 분포' 의 칸이 모두 ? 이고 칩 분포로가 확률 101개인 것을 보세요.",
+    chips: [['동전', '100개'], ['분포로', '확률 101개'], ['하나씩', '?']],
+    scene: {dist: '?', each: '?', sum: '?'},
+    description: "1단계 그림에서 판 '앞면 수의 분포' 의 칸이 모두 ? 가 되었습니다. 칩 분포로가 확률 101개가 되었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '하나씩', role: '해 보기',
+    title: '동전 하나의 기댓값은 0.5 입니다',
+    body: "동전 하나에 '앞면이면 1, 뒷면이면 0' 을 붙이면, 기댓값은 1 × 0.5 + 0 × 0.5 = 0.5 입니다. 동전 100개가 모두 같으므로 칸마다 0.5 입니다.",
+    takeaway: "판 '동전마다 기댓값' 의 ? 칸이 모두 0.5 가 된 것을 보세요.",
+    chips: [['동전', '100개'], ['분포로', '확률 101개'], ['하나씩', '?']],
+    scene: {dist: '?', each: '0.5', sum: '?'},
+    description: "2단계 그림에서 판 '동전마다 기댓값' 의 ? 칸이 모두 0.5 가 되었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '합의 기댓값', role: '해 보기',
+    title: '합의 기댓값은 기댓값의 합입니다',
+    body: "앞면 수는 동전마다 붙인 1·0 을 모두 더한 합입니다. 합의 기댓값은 하나하나의 기댓값을 더한 것과 같습니다. 그래서 두 갈래는 같은 값에 닿고, 오른쪽 갈래는 분포 없이 기댓값을 구할 수 있습니다. 이 성질을 기댓값의 선형성이라 합니다.",
+    takeaway: "판 '동전마다 기댓값' 에서 가운데 판으로 가는 선에 '기댓값의 선형성' 글자가 붙은 것을 보세요.",
+    chips: [['동전', '100개'], ['분포로', '확률 101개'], ['하나씩', '?']],
+    scene: {dist: '?', each: '0.5', sum: '?', named: true},
+    description: "3단계 그림에서 판 '동전마다 기댓값' 과 가운데 판 '앞면 수의 기댓값' 을 잇는 선 위에 글자 '기댓값의 선형성' 이 붙었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '더하기', role: '답',
+    title: '0.5 를 100번 더하면 50 입니다',
+    body: '동전마다 기댓값 0.5 를 100개 더하면 50 입니다. 앞면 수의 기댓값은 50 입니다. 분포의 확률 101개는 구하지 않아도 됩니다.',
+    takeaway: "주황 '0.5 × 100' 이 닿은 판 '앞면 수의 기댓값' 의 50 과 칩 하나씩 50개를 보세요.",
+    chips: [['동전', '100개'], ['분포로', '확률 101개'], ['하나씩', '50개']],
+    scene: {dist: '?', each: '0.5', sum: '50', named: true, go: {line: 'eachSum', value: '0.5 × 100'}},
+    description: "4단계 그림에서 주황 '0.5 × 100' 이 '동전마다 기댓값' 에서 가운데 판으로 가 칸이 50 이 되고, 칩 하나씩이 50개가 되었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '휜 동전', role: '사례',
+    title: '앞면 확률이 0.3 인 동전이면',
+    body: '앞면이 나올 확률이 0.3 인 동전 100개라면, 동전 하나의 기댓값은 1 × 0.3 + 0 × 0.7 = 0.3 입니다.',
+    takeaway: "판 '동전마다 기댓값' 의 칸이 모두 0.3 으로 바뀐 것을 보세요.",
+    chips: [['동전', '100개'], ['분포로', '확률 101개'], ['하나씩', '?']],
+    scene: {dist: '?', each: '0.3', sum: '?', named: true},
+    description: "5단계 그림에서 판 '동전마다 기댓값' 의 칸이 모두 0.3 이 되고, 가운데 판 칸과 칩 하나씩이 ? 로 돌아갔습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '다시 더하기', role: '사례',
+    title: '더하면 30 입니다',
+    body: '0.3 을 100개 더하면 30 입니다. 동전이 휘어도 합의 기댓값은 동전마다 기댓값을 더해 구합니다.',
+    takeaway: "주황 '0.3 × 100' 이 닿은 가운데 판의 30 과 칩 하나씩 30개를 보세요.",
+    chips: [['동전', '100개'], ['분포로', '확률 101개'], ['하나씩', '30개']],
+    scene: {dist: '?', each: '0.3', sum: '30', named: true, go: {line: 'eachSum', value: '0.3 × 100'}},
+    description: "6단계 그림에서 주황 '0.3 × 100' 이 가운데 판으로 가 칸이 30 이 되고, 칩 하나씩이 30개가 되었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '합의 기댓값은 기댓값의 합',
+    body: '확률 변수들의 합의 기댓값은 각 기댓값의 합과 같습니다. 합의 분포를 몰라도, 하나씩 기댓값을 구해 더하면 됩니다.',
+    takeaway: "메모의 세 부분을 선 위 글자, 판 '동전마다 기댓값' 의 칸, 가운데 판의 값에 차례로 맞춰 보세요.",
+    chips: [['동전', '100개'], ['분포로', '확률 101개'], ['하나씩', '30개']],
+    scene: {dist: '?', each: '0.3', sum: '30', named: true, memo: '합의 기댓값 = 기댓값의 합 · 0.5 × 100 = 50 · 0.3 × 100 = 30'},
+    description: "7단계 그림에 메모 '합의 기댓값 = 기댓값의 합 · 0.5 × 100 = 50 · 0.3 × 100 = 30' 이 붙었습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 왼쪽 '앞면 수의 분포'(합 0~100)와 오른쪽 '동전마다 기댓값'(동전 1~100)이 가운데 판
+// '앞면 수의 기댓값' 으로 모인다. 분포 갈래는 칸이 ? 로 남고, 동전 갈래로 값이 흐른다. 칸 판은 12칸까지라 '…' 칸으로 줄인다.
+// 용어 다는 곳(짝 표 틀 '물체 아님(이름표)', 5.2절 표 '선'): 기댓값의 선형성은 동전 판에서 결과 판으로 가는 선 위 글자(4단계).
+// 검수 1회(구역이 동전 판과 결과 판만 둘러 분포 선이 테두리를 가로지름 F)와 2회(구역이 세 판을 모두 둘러 가리키는 것이 애매 D) 뒤.
+// 선 글자가 들어갈 길이(글자 + 48px)를 위해 동전 판을 [22.5, 0] 으로 멀리 둔다. 출발 자리는 math/indicator.
+const types = {'slots-row': Stage.objects['slots-row']};
+const CFG = {dist: [-12.5, 0], each: [22.5, 0], sum: [0, 0]};
+const DIST = ['0', '1', '2', '…', '100'];
+const EACH = ['1', '2', '3', '…', '100'];
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = k => ({x: CFG[k][0], y: CFG[k][1]});
+  const go = s.go ?? {};
+  const fill = v => DIST.map(n => n === '…' ? (v ? '…' : '') : v);
+  const ents = {
+    dist: {type: 'slots-row', ...at('dist'), cells: fill(s.dist), labels: DIST, name: '앞면 수의 분포', nameSide: 'below'},
+    each: {type: 'slots-row', ...at('each'), cells: fill(s.each), labels: EACH, name: '동전마다 기댓값'},
+    sum: {type: 'slots-row', ...at('sum'), cells: [s.sum], name: '앞면 수의 기댓값', ...(go.line === 'eachSum' ? {reveal: [0]} : {})},
+  };
+  const line = key => go.line === key ? {carry: {value: go.value, tone: 'amber'}, phase: 0} : {reference: true};
+  const links = {distSum: {from: 'dist', to: 'sum', reference: true}, eachSum: {from: 'each', to: 'sum', ...line('eachSum'), ...(s.named ? {label: '기댓값의 선형성'} : {})}};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, maxScale: 0.71, memoGap: 14});
+</script>
+</body>
+</html>
