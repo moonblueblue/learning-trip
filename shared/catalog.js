@@ -1171,6 +1171,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "hci-graphics/conceptual-models"
+            },
+            {
+              "id": "11",
+              "ref": "hci-graphics/error-prevention"
             }
           ]
         }
@@ -3324,6 +3328,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/conceptual-models.html"
+        },
+        {
+          "id": "error-prevention",
+          "title": "잘못을 막는 설계",
+          "titleEn": "Error prevention",
+          "question": "'모든 사진 삭제' 단추를 '공유' 단추 바로 옆에 두지 않는 것 말고, 무엇을 더 해야 잘못 누르는 일을 막을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/error-prevention.html"
         }
       ]
     },
@@ -3606,6 +3619,7 @@ const courseCatalog = {
     "hci-graphics/mapping-feedback": "hci-graphics",
     "hci-graphics/constraints-conventions": "hci-graphics",
     "hci-graphics/conceptual-models": "hci-graphics",
+    "hci-graphics/error-prevention": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
