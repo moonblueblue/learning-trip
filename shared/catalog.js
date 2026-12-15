@@ -717,6 +717,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "math/function-composition"
+            },
+            {
+              "id": "20",
+              "ref": "math/relations"
             }
           ]
         },
@@ -728,27 +732,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "math/induction"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "math/strong-induction"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "math/recursive-definitions"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "math/state-machines"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "math/invariants"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "math/correctness"
             }
           ]
@@ -761,23 +765,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "math/gcd"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "math/primes"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "math/modular"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "math/modular-inverse"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "math/fermat-euler"
             }
           ]
@@ -790,15 +794,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "math/sums"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "math/asymptotic"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "math/recurrences"
             }
           ]
@@ -811,27 +815,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/binomial"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/bijective-counting"
             }
           ]
@@ -844,11 +848,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/countable"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/diagonal"
             }
           ]
@@ -3583,6 +3587,7 @@ const courseCatalog = {
     "math/functions-math": "discrete-math",
     "math/injective-surjective": "discrete-math",
     "math/function-composition": "discrete-math",
+    "math/relations": "discrete-math",
     "math/induction": "discrete-math",
     "math/strong-induction": "discrete-math",
     "math/recursive-definitions": "discrete-math",
