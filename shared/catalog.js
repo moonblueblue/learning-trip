@@ -1189,6 +1189,19 @@ const courseCatalog = {
               "ref": "hci-graphics/error-messages"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "설계 과정",
+          "titleEn": "Design process",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "hci-graphics/personas-journeys"
+            }
+          ]
         }
       ]
     },
@@ -3370,6 +3383,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/error-messages.html"
+        },
+        {
+          "id": "personas-journeys",
+          "title": "페르소나",
+          "titleEn": "Persona",
+          "question": "'모든 사람'을 위한 앱 대신 '출근길 지하철에서 한 손으로 쓰는 민지'를 정해 두면, 무엇을 고르기가 쉬워질까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/personas-journeys.html"
         }
       ]
     },
@@ -3656,6 +3678,7 @@ const courseCatalog = {
     "hci-graphics/error-prevention": "hci-graphics",
     "hci-graphics/undo": "hci-graphics",
     "hci-graphics/error-messages": "hci-graphics",
+    "hci-graphics/personas-journeys": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
