@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사람들에게 '무엇이 필요하세요?'라고 묻기만 하면 진짜 필요한 것을 알 수 있을까요?">
+<title>사용자 조사</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=793b8a5c7b2c6083"></script>
+<script defer blocking="render" src="./user-research.en.js?v=92d17282d52c631e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 설계 과정</p>
+    <h1>사용자 조사</h1>
+    <p>사람들에게 '무엇이 필요하세요?'라고 묻기만 하면 진짜 필요한 것을 알 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">창고 직원의 말과 행동</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">창고 직원의 말과 행동</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+// 세 값은 늘 켠다: motion(값이 흐른다), guide(칩 줄·역할·단계 줄), replay(새로고침 단추와 R 키).
+// predict, practice, 문항 파일(.items.js)은 쓰지 않는다. 레슨은 마지막 단계에서 끝난다.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: "sheet",
+  question: "사람들에게 '무엇이 필요하세요?'라고 묻기만 하면 진짜 필요한 것을 알 수 있을까요?",
+  terms: [{ term: "사용자 조사", meaning: "만들기 전에 실제로 쓸 사람이 무엇을 필요로 하는지 알아보는 일", step: 2 }, { term: "맥락 조사", meaning: "사람이 일하는 자리에서 하는 일을 지켜보며 그 행동에 대해 묻는 방법", step: 5 }],
+  steps: [
+    {
+      figure: {
+        custom: true
+      },
+      label: "답변 보기",
+      role: "문제",
+      title: "직원은 혼자 찾는다고 합니다",
+      body: "창고 직원에게 물건을 어떻게 찾는지 설문으로 물었습니다. 혼자 찾는다는 답만 보고 동료의 도움이 필요 없다고 봐도 될까요?",
+      takeaway: "설문지의 답과 동료 쪽 물음표를 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "설문"]
+      ],
+      scene: {
+        context: false,
+        plan: false,
+        watch: false,
+        ask: false,
+        answer: null,
+        summary: false
+      },
+      description: "직원은 설문지에 혼자를 골랐지만 동료 쪽은 물음표다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "조사 계획",
+      role: "해 보기",
+      title: "찾을 때 필요한 것을 조사합니다",
+      body: "위치 안내를 만들기 전에 실제로 물건을 찾는 직원에게 무엇이 필요한지 알아봅니다. 이런 일을 사용자 조사라고 합니다. 인터뷰로 직접 묻거나 설문지에 답을 받으면 직원의 말을 알 수 있습니다.",
+      takeaway: "사용자 조사 안에서 두 갈래의 출발점을 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "필요 찾기"]
+      ],
+      scene: {
+        context: false,
+        plan: true,
+        watch: false,
+        ask: false,
+        answer: null,
+        summary: false
+      },
+      description: "사용자 조사 테두리가 직원을 비롯해 설문지와 동료, 조사자를 묶는다. 만들기 전 위치 찾기에 필요한 것을 알아본다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "창고 관찰",
+      role: "해 보기",
+      title: "창고에서는 동료에게 묻습니다",
+      body: "같은 직원이 창고에서 물건을 찾다가 동료에게 위치를 묻습니다. 설문에 적은 답만으로는 이 순간을 놓칩니다.",
+      takeaway: "직원에서 왼쪽 설문지와 오른쪽 동료를 차례로 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "현장 관찰"]
+      ],
+      scene: {
+        context: false,
+        plan: true,
+        watch: true,
+        ask: false,
+        answer: null,
+        summary: false
+      },
+      description: "설문지에는 혼자가 체크됐지만 직원에서 동료로 향하는 점선이 의존을 뜻하는 화살표가 된다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "이유 묻기",
+      role: "해 보기",
+      title: "바로 그 자리에서 이유를 묻습니다",
+      body: "조사자가 동료에게 묻는 모습을 보고 바로 이유를 묻습니다. 평소 혼자 찾는지 묻는 것과 방금 왜 도움을 받았는지 묻는 것은 다릅니다.",
+      takeaway: "조사자와 직원 사이의 양쪽 화살촉을 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "현장 질문"]
+      ],
+      scene: {
+        context: false,
+        plan: true,
+        watch: true,
+        ask: true,
+        answer: null,
+        summary: false
+      },
+      description: "조사자와 직원 사이의 관찰이 왜라는 질문으로 바뀌고 화살촉이 양쪽에 생긴다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "현장 묶기",
+      role: "해 보기",
+      title: "현장에서 보고 묻는 맥락 조사",
+      body: "안쪽 테두리는 직원이 일하는 창고입니다. 이렇게 일하는 자리에서 행동을 지켜보며 묻는 방법을 맥락 조사라고 합니다.",
+      takeaway: "세 사람을 둘러싼 안쪽 테두리의 이름을 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "현장 범위"]
+      ],
+      scene: {
+        context: true,
+        plan: true,
+        watch: true,
+        ask: true,
+        answer: null,
+        summary: false
+      },
+      description: "현장 안의 세 사람과 그 관계를 맥락 조사라는 이름으로 묶는다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "답 듣기",
+      role: "답",
+      title: "작은 글씨가 걸림돌입니다",
+      body: "직원이 설문지에 표지 글씨가 작아 읽기 어렵다고 덧붙입니다. 혼자 찾는다는 설문 답에서는 드러나지 않았지만 이 자리에서 읽을 수 있는 큰 글씨가 필요합니다.",
+      takeaway: "설문지의 혼자 아래에 새로 적힌 이유를 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "작은 글씨"]
+      ],
+      scene: {
+        context: true,
+        plan: true,
+        watch: true,
+        ask: true,
+        answer: "작은 글씨",
+        summary: false
+      },
+      description: "설문지의 물음표에 작은 글씨라는 이유가 채워진다. 동료에 대한 의존은 그대로다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "경우 바꾸기",
+      role: "사례",
+      title: "가려진 표지는 어떨까요?",
+      body: "같은 행동을 해도 표지가 가려져서 그랬다는 답을 들을 수 있습니다. 이때는 글씨를 키워도 소용이 없어 표지가 보이는 자리를 찾아야 합니다.",
+      takeaway: "동료에게 향한 화살표와 설문지 아래쪽을 견줘 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "가린 표지"]
+      ],
+      scene: {
+        context: true,
+        plan: true,
+        watch: true,
+        ask: true,
+        answer: "가린 표지",
+        summary: false
+      },
+      description: "같은 행동을 두고 직원이 가린 표지를 이유로 적는다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "방법 견주기",
+      role: "정리",
+      title: "목적에 맞춰 방법을 고릅니다",
+      body: "창고 안내를 만들기 전에 실제로 물건을 찾는 직원을 조사합니다. 평소 어떻게 찾는다고 말하는지는 설문으로 알 수 있습니다. 어디서 왜 막히는지 알려면 현장에서 지켜보며 묻습니다.",
+      takeaway: "안쪽 테두리에 든 세 사람과 그 밖의 설문지를 보세요.",
+      chips: [
+        ["시점", "제작 전"],
+        ["일", "위치 찾기"],
+        ["조사", "관찰과 질문"]
+      ],
+      scene: {
+        context: true,
+        plan: true,
+        watch: true,
+        ask: true,
+        answer: "가린 표지",
+        summary: true
+      },
+      description: "사용자 조사 안에 설문지의 혼자 표시와 동료에게 의존하는 관계, 조사자가 현장에서 물은 이유가 보인다."
+    }
+  ]
+};
+const {person, sheet, zone} = Stage.objects;
+const types = {person, sheet, zone};
+const COLORS = Stage.objects.pickPersonColors(3);
+const SPOT = {worker: [0, 0], form: [-10.7, 0], peer: [0, 12], researcher: [0, -13]};
+const OUTER = {x: -.05, y: -.5, w: 22.7, d: 29.5};
+const INNER = {x: 2.95, y: -.5, w: 10.7, d: 25.4};
+function sceneOf(step) {
+  const s = step.scene;
+  const at = (id, props) => ({x: SPOT[id][0], y: SPOT[id][1], ...props});
+  const ents = {
+    worker: at('worker', {type: 'person', label: '직원', color: COLORS[0]}),
+    form: at('form', {type: 'sheet', tab: '설문지', icon: 'clipboard', w: 98, topPad: true,
+      rows: ['✓ 혼자', s.answer || '이유 ?'],
+      reveal: s.answer ? [1] : [0], rowTone: ['green', s.answer === '작은 글씨' ? 'amber' : s.answer ? 'red' : 'gray']}),
+    peer: at('peer', {type: 'person', label: '동료', color: COLORS[1]}),
+    researcher: at('researcher', {type: 'person', label: '조사자', color: COLORS[2]}),
+    site: {type: 'zone', ...INNER, name: s.context ? '맥락 조사' : '현장', nameSide: 'corner', icon: s.context ? null : 'map-pin', clear: true}
+  };
+  const links = {
+    form: {from: 'worker', to: 'form', carry: {value: s.answer || '혼자', tone: 'green'}},
+    peer: {from: 'worker', to: 'peer', ...(s.watch ? {label: '의존', relation: true} : {waiting: true, label: '?'})},
+    why: {from: 'researcher', to: 'worker', relation: true, both: s.ask, label: s.ask ? '왜?' : '관찰'}
+  };
+  if (s.plan) ents.all = {type: 'zone', ...OUTER, name: '사용자 조사', nameSide: 'below', clear: true};
+  return {ents, links, memo: s.summary ? '직원 · 현장 질문' : null};
+}
+Stage.create({steps: lesson.steps, scene: sceneOf, types, pad: 24, cornerGap: 10, steadyCamera: true});
+</script>
+</body>
+</html>

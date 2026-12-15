@@ -1228,14 +1228,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "14",
-              "ref": "hci-graphics/personas-journeys"
+              "ref": "hci-graphics/user-research"
             },
             {
               "id": "15",
-              "ref": "hci-graphics/participatory-design"
+              "ref": "hci-graphics/personas-journeys"
             },
             {
               "id": "16",
+              "ref": "hci-graphics/participatory-design"
+            },
+            {
+              "id": "17",
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
@@ -1248,15 +1252,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "hci-graphics/qualitative-quantitative"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "hci-graphics/study-design"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -1269,23 +1273,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/inclusive-design"
             }
           ]
@@ -3519,6 +3523,15 @@ const courseCatalog = {
           "page": "hci-graphics/error-messages.html"
         },
         {
+          "id": "user-research",
+          "title": "사용자 조사",
+          "titleEn": "User research",
+          "question": "사람들에게 '무엇이 필요하세요?'라고 묻기만 하면 진짜 필요한 것을 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/user-research.html"
+        },
+        {
           "id": "personas-journeys",
           "title": "페르소나",
           "titleEn": "Persona",
@@ -3922,6 +3935,7 @@ const courseCatalog = {
     "hci-graphics/error-prevention": "hci-graphics",
     "hci-graphics/undo": "hci-graphics",
     "hci-graphics/error-messages": "hci-graphics",
+    "hci-graphics/user-research": "hci-graphics",
     "hci-graphics/personas-journeys": "hci-graphics",
     "hci-graphics/participatory-design": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
