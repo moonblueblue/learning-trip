@@ -1135,6 +1135,19 @@ const courseCatalog = {
               "ref": "hci-graphics/movement-targets"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "설계 원리와 잘못",
+          "titleEn": "Design & errors",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "7",
+              "ref": "hci-graphics/affordances-signifiers"
+            }
+          ]
         }
       ]
     },
@@ -3239,6 +3252,15 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "hci-graphics/movement-targets.html"
+        },
+        {
+          "id": "affordances-signifiers",
+          "title": "어포던스와 시그니파이어",
+          "titleEn": "Affordances and signifiers",
+          "question": "화면의 파란 밑줄 글자와 검은 글자 가운데 어느 쪽이 눌러진다는 것을, 사람들은 무엇으로 알까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/affordances-signifiers.html"
         }
       ]
     },
@@ -3516,6 +3538,7 @@ const courseCatalog = {
     "hci-graphics/attention-memory": "hci-graphics",
     "hci-graphics/recognition-recall": "hci-graphics",
     "hci-graphics/movement-targets": "hci-graphics",
+    "hci-graphics/affordances-signifiers": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
