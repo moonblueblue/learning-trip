@@ -3042,6 +3042,17 @@ const courseCatalog = {
             "math/product-power-set"
           ],
           "page": "math/vectors.html"
+        },
+        {
+          "id": "dot-product",
+          "title": "곱해서 수 하나로, 내적",
+          "titleEn": "Two arrows, one number: the dot product",
+          "question": "두 화살표가 같은 쪽을 가리키는지 수 하나로 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/vectors"
+          ],
+          "page": "math/dot-product.html"
         }
       ]
     },

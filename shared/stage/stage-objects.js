@@ -191,7 +191,10 @@ Stage.objects = (() => {
     const below = e.sub ? 8 : 0;
     if (e.nameSide === 'left') pill(g, ...plus(P(x - half, -SHEET.depth / 2), -10, -12), e.name, {align: 'right', ...look});
     else if (e.nameSide === 'right') pill(g, ...plus(P(x + half, SHEET.depth / 2), 10, -12), e.name, {align: 'left', ...look});
-    else pill(g, ...plus(P(x, -SHEET.depth / 2), 0, 26 + below + (Stage.textWidth(e.name, 13.5, 750) + 22) / 4), e.name, look);
+    // Under the front edge, low enough to clear its slant (it falls 1 in 2 to the right): a quarter of the plate's width,
+    // but no more than a quarter of the sheet's, where the edge ends. A name wider than its card used to drop by its own
+    // width and stand off, read as floating (v2.55, check-objects.py: '인터넷 제어 메시지 프로토콜(ICMP)' 38 units off).
+    else pill(g, ...plus(P(x, -SHEET.depth / 2), 0, 26 + below + Math.min(Stage.textWidth(e.name, 13.5, 750) + 22, width) / 4), e.name, look);
   }
 
   const KEYBOARD = size.keyboard, BASE = size.photo.half, HALF = size.computer.half, STAND = size.screen.stand;
@@ -1651,6 +1654,15 @@ Stage.objects = (() => {
     const name = e.name ?? fallback;
     if (!name) return;
     if (e.nameSide === 'left' && align === 'left') pill(g, -at[0], at[1], name, {align: 'right'});
+    // A name at the left corner (cables) goes to the right corner, mirrored, away from a line coming in on the left.
+    else if (e.nameSide === 'right' && align === 'right') pill(g, -at[0], at[1], name, {align: 'left'});
+    // A centred name under a real thing spreads both ways, so a long one lay across a line coming in from the front
+    // (v2.55, check-objects.py: robot-arm 'collaborative robot, cobot'). nameSide 'right' or 'left' starts it at the
+    // middle and runs it to that side only, away from the line. At the middle exactly: a start 12 px before it still
+    // lay on the line under a thin tall thing (boiler, falling sign), one 8 px past it came 5 px from the line by the
+    // robot arm; 0 and 4 pass all three.
+    else if (align === 'center' && (e.nameSide === 'right' || e.nameSide === 'left'))
+      pill(g, at[0], at[1], name, {align: e.nameSide === 'right' ? 'left' : 'right'});
     else pill(g, ...at, name, {align});
   }
   // role: what the thing is to the others (D3: '클라이언트'), a paper plate where the tag would stand, the tag above it
@@ -2597,7 +2609,9 @@ Stage.objects = (() => {
           }
         });
         // The name plate right of the middle of the front edge, below it, its corner clear of the edge.
-        pill(g, ...plus(P(-KEYBOARD.w * .12, -KEYBOARD.d / 2), -6, 20), '키보드', {align: 'right'});
+        // nameSide 'right': mirrored, right of the middle, clear of a line coming in from the front left (v2.55).
+        if (e.nameSide === 'right') pill(g, ...plus(P(KEYBOARD.w * .12, -KEYBOARD.d / 2), 6, 20), '키보드', {align: 'left'});
+        else pill(g, ...plus(P(-KEYBOARD.w * .12, -KEYBOARD.d / 2), -6, 20), '키보드', {align: 'right'});
       },
     },
 
@@ -2605,11 +2619,13 @@ Stage.objects = (() => {
     photo: {
       footprint: BASE * 2 + 1.2,
       outlines: e => [boxOutline(e.x, e.y, BASE * 2, BASE * 2, 8), boxOutline(e.x, e.y, 3.4, .32, 34, 8)],
-      draw(g) {
+      draw(g, e) {
         block(g, 0, 0, {w: BASE * 2, d: BASE * 2, h: 8, color: 'base', r: 7});
         block(g, 0, 0, {w: 3.4, d: .32, h: 34, z: 8, r: 2, color: 'frame', shadow: false});
         picture(make('g', {transform: faceMatrix(0, -.16, 8 + 17)}, g), 23);
-        pill(g, ...plus(P(-BASE, -BASE), -4, 26), '사진');
+        // nameSide 'right': at the right corner, clear of a line coming in from the front left (v2.55).
+        if (e?.nameSide === 'right') pill(g, ...plus(P(BASE, BASE), 4, 26), '사진');
+        else pill(g, ...plus(P(-BASE, -BASE), -4, 26), '사진');
       },
     },
 
@@ -2827,9 +2843,13 @@ Stage.objects = (() => {
         // A locked card's padlock and the words stand side by side in the card's middle, the padlock on the left.
         const room = cardIconRoom(e), words = cardWords(e), mid = room ? (room - CARD_ICON.gap) / 2 - (room + words) / 2 : 0;
         const u = room ? mid + room - (room - CARD_ICON.gap) / 2 + words / 2 : 0;
-        if (room) icon(board.face, mid, down + (e.caption ? 5 : 0), iconOf(cardIcon(e), 'card'), CARD_ICON.scale).classList.add('cg-icon');
-        faceText(board, holder, u, down + (e.caption ? 4 : 9), e.value ?? '', 24, 850, INK);
-        if (e.caption) faceText(board, board.words, u, down + 24, e.caption, 13.5, 700, '#5b6f66');
+        // With a caption the two lines sit 3 higher than they did: the caption's foot stood 6 units over the card's
+        // bottom edge, under 6 px as soon as a scene drew a little small (v2.55, check-objects.py rehearsal: 3.5 to
+        // 5.8 px at 0.8 of size); the value keeps 16 units under the top edge.
+        const lift = e.caption ? 3 : 0;
+        if (room) icon(board.face, mid, down + (e.caption ? 5 : 0) - lift, iconOf(cardIcon(e), 'card'), CARD_ICON.scale).classList.add('cg-icon');
+        faceText(board, holder, u, down + (e.caption ? 4 : 9) - lift, e.value ?? '', 24, 850, INK);
+        if (e.caption) faceText(board, board.words, u, down + 24 - lift, e.caption, 13.5, 700, '#5b6f66');
         if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'card');
         if (e.name) sheetName(g, e, w, dx);
       },
@@ -3271,6 +3291,11 @@ Stage.objects = (() => {
         }
         else if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');
         if (onTop) make('text', {x: cx, y: base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
+        // nameSide (v2.55, check-objects.py): the name past the right corner runs along a line leaving in the flow's
+        // direction (+y) and stands 5.3 px from it whatever the name; 'left' puts it past the left corner, 'below'
+        // under the front corner. Left out, as before.
+        else if (e.name && e.nameSide === 'left') pill(g, ...plus(P(-half, -half, D.h * .5), -10, 0), e.name, {align: 'right'});
+        else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(half, -half), 0, 22), e.name);
         else if (e.name) pill(g, ...plus(P(half, half, D.h * .5), 10, 0), e.name, {align: 'left'});
         gapMark(g, e, half, D.h);
         rolePlates(g, e, cx, P(-half, half, D.h)[1] - 20);
@@ -3355,7 +3380,13 @@ Stage.objects = (() => {
           pill(g, x, y - 62, e.headLabel ?? '읽기·쓰기 머리', {tone: 'paper', size: 14.5});
         }
         boardIcon(g, e.locked ? {...e, icon: 'lock'} : e, 'slots-row', 0, -n * SLOT.pitch / 2 - SLOT.board.pad - cap / 2 + .1, SLOT.board.h);
-        if (e.name) pill(g, ...plus(P(-bw / 2, -length / 2 - cap / 2), -6, e.sub ? 30 : 22), e.name, {align: 'right', sub: e.sub, tone: e.tone ?? 'paper'});
+        // nameSide (v2.55, check-objects.py): the name past the front left end runs back toward whatever stands before
+        // the row in the flow (2.6 px from it with a long name); 'right' puts it past the right side, 'below' under
+        // the lowest corner, as the slot grid's. Left out, as before.
+        const plate = {sub: e.sub, tone: e.tone ?? 'paper'}, down = e.sub ? 30 : 22;
+        if (e.name && e.nameSide === 'right') pill(g, ...plus(P(bw / 2, -cap / 2), 14, 6), e.name, {align: 'left', ...plate});
+        else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(bw / 2, -length / 2 - cap / 2), 0, down), e.name, plate);
+        else if (e.name) pill(g, ...plus(P(-bw / 2, -length / 2 - cap / 2), -6, down), e.name, {align: 'right', ...plate});
       },
     },
 
@@ -3913,7 +3944,8 @@ Stage.objects = (() => {
             class: 'cg-face-area', fill: 'none'}, plane);
           // A word wider than the face is set smaller (13.5, the name plates' size), and if it is still too wide it goes
           // on two lines split at a space ('시스템 소프트웨어').
-          const said = String(value), room = 2 * half - 8;
+          // 6 px each side, what check-stage asks of words on a face (5.2; the 4 px it kept was read as touching, v2.55).
+          const said = String(value), room = 2 * half - 12;
           let lines = [said], size = 18;
           if (Stage.textWidth(said, 18, 850) > room) {
             size = 13.5;
@@ -4086,7 +4118,7 @@ Stage.objects = (() => {
     // grid: [cols, rows] lays that many tiles on the same floor, each smaller (a side the count divides, gcd 7.1: 7 × 5
     // tiles of 12 cm); covered: true lays every place and leaves the loose piece out (the floor done; math request 140,
     // v2.54). Without them it is the 3 × 3 floor with one tile lifted, as before.
-    tile: upright('타일', 8.1, 8.1, 10, (g, e) => {
+    tile: {...upright('타일', 8.1, 8.1, 10, (g, e) => {
       const [cols, rows] = e.grid ?? [3, 3];
       if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1 || cols > 12 || rows > 12) throw new Error(`Stage.objects.tile: grid is [cols, rows], whole numbers 1 to 12, not ${JSON.stringify(e.grid)}.`);
       const covered = e.covered === true || e.grid != null && e.covered !== false;
@@ -4124,6 +4156,11 @@ Stage.objects = (() => {
       const [cols, rows] = e.grid, k = 3 / Math.max(cols, rows);
       return (cols + rows - 2) / 2 * 15 * k - 15 + 17 * k + 24;
     }),
+      // The squares are drawn 15 px above the middle (the markup published lessons have), so the outline lines stop at
+      // sits there too: 15 px up the screen is (-1.07, +1.07) on the floor. It sat at the middle, and a line from the
+      // front stopped 32 units short of the squares (v2.55, check-objects.py).
+      outlines: e => [boxOutline(e.x - 15 / 14, e.y + 15 / 14, 8.1, 8.1, 10)],
+    },
 
     'tower-of-hanoi': upright('하노이 탑', 10, 4.7, 90, g => {
       block(g, 0, 0, {w: 9.8, d: 3.8, h: 9, color: 'wood', r: 5});

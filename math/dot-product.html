@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 화살표가 같은 쪽을 가리키는지 수 하나로 알 수 있을까요?">
+<title>곱해서 수 하나로, 내적</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=41aa7ccd18a0076e"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5af41faca887b150"></script>
+<script defer blocking="render" src="./dot-product.en.js?v=8064cd9f167a01f9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 벡터와 행렬</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>곱해서 수 하나로, 내적</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>두 화살표가 같은 쪽을 가리키는지 수 하나로 알 수 있을까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">화살표 종이, 곱해 더한 값과 좌표 화면</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">화살표 종이, 곱해 더한 값과 좌표 화면</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// a = (3, 1) 과 b = (2, 2), c = (−1, 3), d = (−2, −1). 같은 자리끼리 곱해 더하면 a · b = 3×2 + 1×2 = 8,
+// a · c = 3×(−1) + 1×3 = 0, a · d = 3×(−2) + 1×(−1) = −7. 같은 쪽이면 양수, 직각이면 0, 반대쪽이면 음수.
+// 장면 값: b 는 화면에 a 와 함께 그릴 화살표(1·2·3), done 은 곱해 더한 값 판에 채운 줄 수, named 는 판의 용어,
+// toScreen·toDot 은 종이에서 화면·값 판으로 흐르는 값, memo 는 메모.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: '두 화살표가 같은 쪽을 가리키는지 수 하나로 알 수 있을까요?',
+  terms: [
+    {term: '내적', meaning: '두 벡터의 같은 자리 수끼리 곱해 모두 더한 수 하나. a · b 로 적고, 두 벡터가 같은 쪽이면 양수, 직각이면 0, 반대쪽이면 음수다', step: 3},
+  ],
+  steps: [
+    {
+      figure: {custom: true},
+      label: '두 화살표', role: '문제',
+      title: '두 화살표가 같은 쪽을 가리키는지 수 하나로 알 수 있을까요?',
+      body: '표에 화살표 a = (3, 1) 과 b = (2, 2) 가 있고, 화면에 두 화살표가 원점에서 나갑니다. 둘은 대체로 같은 쪽을 가리킵니다. 그림을 보지 않고 두 화살표의 수만으로 방향이 얼마나 같은지 알 수 있을까요?',
+      takeaway: '종이의 a 와 b 줄, 화면의 두 화살표, 오른쪽 판의 빈칸 ? 을 보세요.',
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'b (2, 2)'], ['곱해 더한 값', '?']],
+      scene: {b: 1, done: 0, toScreen: 'a, b', wait: true},
+      description: "왼쪽 종이 '화살표'에 줄 a (3, 1), b (2, 2), c (−1, 3), d (−2, −1) 이 있습니다. 값 'a, b' 가 선을 따라 위쪽 화면으로 가서, 원점에서 (3, 1) 로 가는 화살표 a 와 (2, 2) 로 가는 화살표 b 이 그려집니다. 오른쪽 판 '곱해 더한 값'의 칸은 모두 ? 입니다. 판의 줄은 a · b, a · c, a · d, 칸은 x끼리 곱(x×x), y끼리 곱(y×y), 둘을 더한 합입니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '곱해 더하기', role: '해 보기',
+      title: '같은 자리끼리 곱해서 더합니다',
+      body: '앞 수끼리 곱하고(3 × 2 = 6) 뒤 수끼리 곱한 뒤(1 × 2 = 2) 둘을 더합니다. 6 + 2 = 8, 수 하나가 나옵니다.',
+      takeaway: "주황 '3×2 + 1×2' 가 종이에서 오른쪽 판으로 가고 a · b 줄이 6, 2, 합 8 이 되는 것을 보세요.",
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'b (2, 2)'], ['곱해 더한 값', '8']],
+      scene: {b: 1, done: 1, toDot: '3×2 + 1×2'},
+      description: "1단계 그림에서 주황 '3×2 + 1×2' 가 종이에서 오른쪽 판 '곱해 더한 값'으로 가고, 판의 a · b 줄이 x×x 6, y×y 2, 합 8 로 채워집니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '내적', role: '해 보기',
+      title: '같은 자리끼리 곱해 더한 수가 내적입니다',
+      body: '두 벡터의 같은 자리 수끼리 곱해 모두 더한 수를 내적이라고 하고 a · b 로 적습니다. 벡터 둘을 넣으면 벡터가 아니라 보통의 수 하나가 나옵니다.',
+      takeaway: "오른쪽 판 이름 아래 청록 '내적'과 a · b 줄의 합 8 을 함께 보세요.",
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'b (2, 2)'], ['곱해 더한 값', '8']],
+      scene: {b: 1, done: 1, named: true},
+      description: "2단계 그림에서 오른쪽 판 이름 아래에 청록 '내적'이 붙습니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '직각', role: '해 보기',
+      title: '이번에는 a 와 직각인 화살표 c 입니다',
+      body: 'c = (−1, 3) 은 a 와 직각을 이룹니다. 화면에서 두 화살표 사이가 꼭 직각인지 보세요. 이 둘의 내적은 얼마일까요?',
+      takeaway: '화면에서 a 와 c 가 이루는 직각을 보세요.',
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'c (−1, 3)'], ['곱해 더한 값', '?']],
+      scene: {b: 2, done: 1, named: true, toScreen: 'a, c', wait: true},
+      description: "3단계 그림에서 값 'a, c' 가 종이에서 화면으로 가고, 화면의 둘째 화살표가 원점에서 (−1, 3) 으로 가는 c 가 됩니다. a 와 c 는 직각입니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '0', role: '답',
+      title: '직각이면 내적은 0, 같은 쪽이면 양수입니다',
+      body: '3 × (−1) + 1 × 3 = −3 + 3 = 0 입니다. 직각인 두 벡터의 내적은 0 이고, 같은 쪽을 가리키던 b 은 양수 8 이었습니다. 그러니 수 하나로 방향이 얼마나 같은지 알 수 있습니다.',
+      takeaway: '판의 합 칸 8 과 0 을 화면의 두 그림과 견주어 보세요.',
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'c (−1, 3)'], ['곱해 더한 값', '0']],
+      scene: {b: 2, done: 2, named: true, toDot: '3×(−1) + 1×3'},
+      description: "4단계 그림에서 주황 '3×(−1) + 1×3' 이 종이에서 오른쪽 판으로 가고, 판의 a · c 줄이 x×x −3, y×y 3, 합 0 으로 채워집니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '반대쪽', role: '사례',
+      title: '이번에는 a 와 거의 반대쪽인 화살표 d 입니다',
+      body: 'd = (−2, −1) 은 a 와 거의 반대쪽을 가리킵니다. 같은 쪽이면 양수, 직각이면 0 이었으니, 반대쪽이면 내적은 어떻게 될까요?',
+      takeaway: '화면에서 a 와 반대쪽으로 가는 d 를 보세요.',
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'd (−2, −1)'], ['곱해 더한 값', '?']],
+      scene: {b: 3, done: 2, named: true, toScreen: 'a, d', wait: true},
+      description: "5단계 그림에서 값 'a, d' 가 종이에서 화면으로 가고, 화면의 둘째 화살표가 원점에서 (−2, −1) 로 가는 d 가 됩니다. d 는 a 와 거의 반대쪽입니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '음수', role: '사례',
+      title: '반대쪽을 가리키면 내적은 음수입니다',
+      body: '3 × (−2) + 1 × (−1) = −6 − 1 = −7, 음수가 나옵니다. 같은 쪽일수록 큰 양수, 직각이면 0, 반대쪽일수록 큰 음수입니다.',
+      takeaway: '판의 a · d 줄 합 −7 을 화면의 반대쪽 화살표와 견주어 보세요.',
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'd (−2, −1)'], ['곱해 더한 값', '−7']],
+      scene: {b: 3, done: 3, named: true, toDot: '3×(−2) + 1×(−1)'},
+      description: "6단계 그림에서 주황 '3×(−2) + 1×(−1)' 이 종이에서 오른쪽 판으로 가고, 판의 a · d 줄이 x×x −6, y×y −1, 합 −7 로 채워집니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '정리', role: '정리',
+      title: '내적의 부호가 방향을 알려 줍니다',
+      body: '내적은 두 벡터의 같은 자리 수끼리 곱해 더한 수 하나입니다. 같은 쪽을 가리키면 양수, 직각이면 0, 반대쪽이면 음수가 되어, 수 하나로 두 화살표의 방향이 얼마나 같은지 알 수 있습니다.',
+      takeaway: '메모의 세 줄을 판의 합 칸 8, 0, −7 에 짝지어 보세요.',
+      chips: [['a', '(3, 1)'], ['견줄 화살표', 'd (−2, −1)'], ['곱해 더한 값', '−7']],
+      scene: {b: 3, done: 3, named: true, memo: {title: '내적 a · b', lines: ['같은 쪽: 양수 (8)', '직각: 0', '반대쪽: 음수 (−7)']}},
+      description: "7단계 그림에 메모 '내적 a · b: 같은 쪽: 양수 (8) / 직각: 0 / 반대쪽: 음수 (−7)'가 붙습니다.",
+    },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+// 용어 다는 곳: 내적은 곱해 더한 값 판의 칸 값(짝 표 '물체 아님(칸 값)')이고 용어는 그 판 이름 둘째 줄(청록).
+// 벡터(19.1)는 화면 그래프의 화살촉 선이다.
+const types = {screen: Stage.objects.screen, sheet: Stage.objects.sheet, 'slots-grid': Stage.objects['slots-grid']};
+const CFG = {table: [-6, -4], screen: [-6, 14], dot: [8, 6], via2: [[8, -4]], tw: 110, w: 215, h: 185};
+const neg = v => v < 0 ? `−${-v}` : String(v);
+const B = [null, [2, 2], [-1, 3], [-2, -1]];
+const DOT = [['6', '2', '8'], ['−3', '3', '0'], ['−6', '−1', '−7']];
+
+function vecPlot(s) {
+  const b = B[s.b];
+  return {
+    title: '벡터', equal: true,
+    x: {min: -3, max: 4, zero: true, ticks: [-2, 0, 2, 4]}, y: {min: -2, max: 4, ticks: [-1, 0, 1, 2, 3]},
+    series: [
+      {name: 'a', points: [[0, 0], [3, 1]], tone: 'paper', arrow: true, ...(s.wait && s.b === 1 ? {reveal: true} : {})},
+      {name: ' bcd'[s.b], points: [[0, 0], b], tone: 'violet', arrow: true, ...(s.wait ? {reveal: true} : {})},
+    ],
+  };
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  const cell = v => ({colour: 'white', value: v});
+  const ents = {
+    table: {type: 'sheet', ...at('table'), w: CFG.tw, topPad: true, icon: 'table', tab: '화살표', rows: ['a = (3, 1)', 'b = (2, 2)', 'c = (−1, 3)', 'd = (−2, −1)']},
+    screen: {type: 'screen', facing: 'viewer', ...at('screen'), w: CFG.w, h: CFG.h, name: '화면', plot: vecPlot(s)},
+    dot: {type: 'slots-grid', ...at('dot'), nameSide: 'below', name: '곱해 더한 값', ...(s.named ? {sub: '내적', tone: 'teal'} : {}), rowLabels: ['a · b', 'a · c', 'a · d'], colLabels: ['x×x', 'y×y', '합'],
+      cells: DOT.map((r, i) => r.map(v => cell(i < s.done ? v : '?'))), ...(s.done ? {reveal: [0, 1, 2].map(c => [s.done - 1, c])} : {})},
+  };
+  const link = (to, value) => value ? {carry: {value, tone: 'amber'}, phase: 0} : {reference: true};
+  const links = {
+    toScreen: {from: 'table', to: 'screen', via: CFG.via, ...link('screen', s.toScreen)},
+    toDot: {from: 'table', to: 'dot', ...(CFG.via2 ? {via: CFG.via2} : {}), ...link('dot', s.toDot)},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, maxScale: 0.72, memoGap: 14, cornerGap: 14, steadyCamera: true});
+</script>
+</body>
+</html>
