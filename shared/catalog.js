@@ -1002,6 +1002,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "math/lln-clt"
+            },
+            {
+              "id": "24",
+              "ref": "math/joint-distributions"
             }
           ]
         },
@@ -1013,27 +1017,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "math/point-estimation"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "math/confidence-intervals"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "math/maximum-likelihood"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "math/map-estimation"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "math/hypothesis-tests"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "math/frequentist-bayesian"
             }
           ]
@@ -1046,15 +1050,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "math/vectors"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "math/dot-product"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "math/matrices"
             }
           ]
@@ -1067,7 +1071,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -1080,7 +1084,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "math/rate-of-change"
             }
           ]
@@ -1395,6 +1399,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "hci-graphics/texture-mapping"
+            },
+            {
+              "id": "40",
+              "ref": "hci-graphics/mipmaps"
             }
           ]
         }
@@ -3306,6 +3314,19 @@ const courseCatalog = {
           "page": "math/lln-clt.html"
         },
         {
+          "id": "joint-distributions",
+          "title": "키와 몸무게를 함께, 결합 분포와 주변 분포",
+          "titleEn": "Height and weight together: joint and marginal distributions",
+          "question": "키와 몸무게를 함께 보면 무엇을 더 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/expectation",
+            "math/conditional",
+            "math/independence"
+          ],
+          "page": "math/joint-distributions.html"
+        },
+        {
           "id": "point-estimation",
           "title": "표본으로 어림하기, 점 추정",
           "titleEn": "Guessing from a sample: point estimation",
@@ -3949,6 +3970,19 @@ const courseCatalog = {
             "hci-graphics/raster-images"
           ],
           "page": "hci-graphics/texture-mapping.html"
+        },
+        {
+          "id": "mipmaps",
+          "title": "밉맵",
+          "titleEn": "Mipmaps",
+          "question": "멀리 깔린 바둑판무늬 바닥은 왜 카메라를 움직일 때마다 반짝거리며 일렁일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/raster-images",
+            "hci-graphics/texture-mapping",
+            "math/sums"
+          ],
+          "page": "hci-graphics/mipmaps.html"
         }
       ]
     },
@@ -4212,6 +4246,7 @@ const courseCatalog = {
     "math/variance": "probability-linear-algebra",
     "math/tail-bounds": "probability-linear-algebra",
     "math/lln-clt": "probability-linear-algebra",
+    "math/joint-distributions": "probability-linear-algebra",
     "math/point-estimation": "probability-linear-algebra",
     "math/confidence-intervals": "probability-linear-algebra",
     "math/maximum-likelihood": "probability-linear-algebra",
@@ -4269,6 +4304,7 @@ const courseCatalog = {
     "hci-graphics/specular-light": "hci-graphics",
     "hci-graphics/gamma-tone": "hci-graphics",
     "hci-graphics/texture-mapping": "hci-graphics",
+    "hci-graphics/mipmaps": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
