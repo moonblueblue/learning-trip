@@ -1242,6 +1242,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "hci-graphics/study-design"
+            },
+            {
+              "id": "19",
+              "ref": "hci-graphics/research-ethics"
             }
           ]
         }
@@ -3501,6 +3505,15 @@ const courseCatalog = {
             "math/sampling-bias"
           ],
           "page": "hci-graphics/study-design.html"
+        },
+        {
+          "id": "research-ethics",
+          "title": "고지된 동의",
+          "titleEn": "Informed consent",
+          "question": "사용자 시험 영상에 참가자의 얼굴과 화면 속 통장 잔고가 찍혔다면, 시험 전에 무엇을 받아 두고 무엇을 정해 두었어야 할까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/research-ethics.html"
         }
       ]
     },
@@ -3794,6 +3807,7 @@ const courseCatalog = {
     "hci-graphics/design-tradeoffs": "hci-graphics",
     "hci-graphics/qualitative-quantitative": "hci-graphics",
     "hci-graphics/study-design": "hci-graphics",
+    "hci-graphics/research-ethics": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
