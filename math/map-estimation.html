@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="미리 알던 믿음까지 넣어 어림하려면 어떻게 할까요?">
+<title>미리 알던 믿음까지 넣기, 최대 사후 추정</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=4e40d5e2609c09ee"></script>
+<script src="../shared/stage/stage-objects.js?v=4c938aca5b6e817a"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=72a1391cfd5f3d9b"></script>
+<script defer blocking="render" src="./map-estimation.en.js?v=0adc3e175e674914"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 추정과 검정</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>미리 알던 믿음까지 넣기, 최대 사후 추정</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>미리 알던 믿음까지 넣어 어림하려면 어떻게 할까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">아는 것 표와 몫 그래프 화면</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">아는 것 표와 몫 그래프 화면</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 정한 확률 p = 0.1~0.9. 가능도·사전 분포·곱은 모두 아홉 값의 합이 100 이 되게 나눈 몫(%)이다(설계 기록 '수치').
+// 동전 10번 앞면 7번: 가능도 꼭대기 0.7, 사전 분포 p⁵(1 − p)⁵ 꼭대기 0.5, 곱 꼭대기 0.6.
+// 사례 신인 타자 3타수 2안타: 가능도 꼭대기 0.7, 리그 믿음 p³(1 − p)⁹ 꼭대기 0.2·0.3, 곱 꼭대기 0.3.
+// 장면 값: bat 은 사례(타자), prior 는 주황 사전 분포 막대, mult 는 보라 막대를 곱한 몫으로, top 은 곱의 가장 높은 막대를 초록으로,
+// go 는 흐르는 값, waitLik·waitPrior 는 값이 닿을 때 나타날 막대, memo 는 메모.
+const P = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+const share = f => { const v = P.map(f), s = v.reduce((a, b) => a + b, 0); return v.map(x => Math.round(x / s * 100)); };
+const CASES = {
+  coin: {lik: share(p => p ** 7 * (1 - p) ** 3), prior: share(p => p ** 5 * (1 - p) ** 5), mult: share(p => p ** 12 * (1 - p) ** 8)},
+  bat: {lik: share(p => p ** 2 * (1 - p)), prior: share(p => p ** 3 * (1 - p) ** 9), mult: share(p => p ** 5 * (1 - p) ** 10)},
+};
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: '미리 알던 믿음까지 넣어 어림하려면 어떻게 할까요?',
+  terms: [
+    {term: '사전 분포', meaning: '관찰하기 전에 미리 가진 믿음을 정한 확률마다의 몫으로 나눠 놓은 것. 여기서는 동전 대부분이 0.5 근처라 0.5 막대가 가장 높다', step: 2},
+    {term: '최대 사후 추정', meaning: '사전 분포와 가능도를 곱한 몫이 가장 큰 값을 고르는 어림. 앞면 7번에 0.5 근처 믿음을 넣으면 0.6 이다', step: 4},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '관찰만', role: '문제',
+    title: '관찰만 보면 0.7 입니다',
+    body: '동전을 10번 던져 앞면이 7번 나왔습니다. 가능도를 아홉 값의 합이 100 이 되게 나눠 세우면 0.7 이 가장 높습니다. 그런데 우리는 동전이 대개 0.5 근처라는 것을 이미 압니다. 이 믿음까지 넣어 어림하려면 어떻게 할까요?',
+    takeaway: "표의 '앞면 7번' 이 화면으로 가 선 보라 막대 가운데 0.7 이 가장 높은 것을 보세요.",
+    chips: [['관찰', '앞면 7번'], ['믿음', '안 넣음'], ['고른 값', '0.7']],
+    scene: {go: '앞면 7번', waitLik: true},
+    description: "왼쪽 아래 표 '아는 것' 에 '동전 10번: 앞 7번' 과 '동전 100개: 대부분 0.5 근처' 두 줄이 있습니다. 주황 '앞면 7번' 이 화면으로 가, 가로 0.1~0.9 에 보라 가능도 막대 아홉이 섭니다. 0.7 막대가 29 로 가장 높습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '믿음 넣기', role: '해 보기',
+    title: '동전은 대개 0.5 근처입니다',
+    body: '동전 100개를 보니 대부분 앞면 확률이 0.5 근처였습니다. 이 믿음을 정한 확률마다의 몫으로 세웁니다. 0.5 가 27 로 가장 높고 양옆으로 낮아집니다. 관찰하기 전에 가진 이 몫을 사전 분포라고 합니다.',
+    takeaway: '주황 막대가 0.5 에서 가장 높고, 보라 막대의 꼭대기 0.7 과 어긋나는 것을 보세요.',
+    chips: [['관찰', '앞면 7번'], ['믿음', '넣음'], ['고른 값', '0.7']],
+    scene: {prior: true, go: '0.5 근처', waitPrior: true},
+    description: "표의 둘째 줄에서 주황 '0.5 근처' 가 화면으로 가, 보라 막대 옆에 주황 막대 아홉이 섭니다. 주황 막대는 0.5 에서 27 로 가장 높고, 범례에 '사전 분포' 가 붙습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '곱하기', role: '해 보기',
+    title: '곱하면 꼭대기가 0.6 입니다',
+    body: '정한 확률마다 보라 막대와 주황 막대를 곱하고, 다시 아홉 값의 합이 100 이 되게 나눕니다. 베이즈 규칙에서 미리 알던 비율과 검사 결과를 곱한 것과 같습니다. 곱한 초록 막대는 0.6(38)이 가장 높습니다.',
+    takeaway: '보라 막대가 초록 막대로 바뀌며 꼭대기가 0.7 에서 0.6 으로, 주황 꼭대기 쪽으로 옮겨 간 것을 보세요.',
+    chips: [['관찰', '앞면 7번'], ['믿음', '넣음'], ['고른 값', '0.7']],
+    scene: {prior: true, mult: true},
+    description: "보라 막대가 가능도 × 사전 분포를 나눈 몫의 초록 막대로 바뀝니다: 0.1~0.9 에서 0, 0, 1, 7, 25, 38, 24, 5, 0. 범례가 '가능도 × 사전 분포' 가 되고, 꼭대기는 0.6 입니다. 주황 막대는 그대로입니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '꼭대기', role: '답',
+    title: '믿음까지 넣으면 0.6 입니다',
+    body: '곱한 몫이 가장 큰 값을 고릅니다. 이것이 최대 사후 추정이고, 앞면 7번에 0.5 근처 믿음을 넣으면 0.6 입니다. 관찰만 본 0.7 과 믿음의 0.5 사이에 놓입니다.',
+    takeaway: '청록 괄호가 짚은 0.6 이 관찰만 본 0.7 과 믿음의 0.5 사이에 있는 것을 보세요.',
+    chips: [['관찰', '앞면 7번'], ['믿음', '넣음'], ['고른 값', '0.6']],
+    scene: {prior: true, mult: true, top: true},
+    description: "가장 높은 0.6 초록 막대(38) 아래 가로축에 청록 괄호 '최대 사후 추정 0.6' 이 붙습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '신인 타자', role: '사례',
+    title: '3타수 2안타면 0.3 입니다',
+    body: '신인 타자가 첫 경기에서 3타수 2안타를 쳤습니다. 관찰만 보면 타율 0.7 이지만, 리그 타자들은 대부분 0.2~0.3 을 칩니다. 이 믿음을 곱하면 꼭대기는 0.3 입니다. 관찰이 적을수록 믿음 쪽으로 크게 끌립니다.',
+    takeaway: '표의 값이 화면으로 간 뒤 청록 괄호가 0.3 을 짚는 것을 보세요.',
+    chips: [['관찰', '3타수 2안타'], ['믿음', '넣음'], ['고른 값', '0.3']],
+    scene: {bat: true, prior: true, mult: true, top: true, go: '3타수 2안타', waitLik: true, waitPrior: true},
+    description: "표가 '신인 타자: 3타수 2안타' 와 '리그 타자들: 대부분 0.2~0.3' 으로 바뀌고, 주황 '3타수 2안타' 가 화면으로 갑니다. 주황 막대는 0.2·0.3 에서 31 로 가장 높고, 곱한 초록 막대는 0.3 이 33 으로 가장 높아 괄호가 '최대 사후 추정 0.3' 이 됩니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '믿음과 관찰을 곱해 꼭대기를 고릅니다',
+    body: '미리 가진 믿음(사전 분포)과 관찰(가능도)을 정한 확률마다 곱해, 곱이 가장 큰 값을 고릅니다. 관찰이 적으면 믿음 쪽으로, 많으면 관찰 쪽으로 기웁니다.',
+    takeaway: '메모와 청록 괄호를 짝지어 보세요.',
+    chips: [['관찰', '3타수 2안타'], ['믿음', '넣음'], ['고른 값', '0.3']],
+    scene: {bat: true, prior: true, mult: true, top: true, memo: '최대 사후 추정 = 사전 분포 × 가능도가 가장 큰 값'},
+    description: "5단계와 같은 그림에 메모 '최대 사후 추정 = 사전 분포 × 가능도가 가장 큰 값' 이 붙습니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 좌표 평면: 표 '아는 것'(관찰 한 줄, 믿음 한 줄)의 값이 화면으로 가, 보라 막대(가능도, 뒤에 곱)와
+// 주황 막대(사전 분포)가 갈라져 서고, 곱의 가장 높은 막대가 초록. 출발 자리는 math/maximum-likelihood(17.3).
+// 용어 다는 곳(5.2절 표): 사전 분포는 주황 막대 계열 이름(범례), 최대 사후 추정은 초록 막대 계열 이름(범례).
+// 막대 계열 둘이 한 칸을 나눠 좁아, 값 글자는 보라(또는 초록) 꼭대기 막대에만 단다(설계 기록 '엔진이 못 하는 것' 3).
+const types = {screen: Stage.objects.screen, sheet: Stage.objects.sheet};
+const CFG = {notes: [-17, -13], screen: [-17, 8], w: 470, h: 240};
+
+function plotOf(s) {
+  const c = CASES[s.bat ? 'bat' : 'coin'];
+  const bars = s.mult ? c.mult : c.lik;
+  const high = P[bars.indexOf(Math.max(...bars))];
+  const pts = v => P.map((p, i) => [p, v[i]]);
+  // 가능도는 보라, 곱한 몫은 초록(합친 결과): 3단계에 막대 색이 바뀌어 이름표 없이도 구별된다(2회 검수 B).
+  // 값 글자는 꼭대기 막대 하나에만 단다: 다른 막대의 글자는 옆 주황 막대에 닿는다(직접 본 것).
+  // 꼭대기 막대는 늘 둘째, 주황은 늘 셋째 계열: 범례 표시와 한 칸 안의 막대 순서가 단계마다 같다(1회 검수 C).
+  const tone = s.mult ? 'green' : 'violet';
+  const series = [
+    {kind: 'bar', name: s.mult ? '가능도 × 사전 분포' : '가능도', points: pts(bars).filter(([p]) => p !== high), tone, reveal: !!s.waitLik},
+    {kind: 'bar', points: pts(bars).filter(([p]) => p === high), tone, label: true, reveal: !!s.waitLik},
+  ];
+  if (s.prior) series.push({kind: 'bar', name: '사전 분포', points: pts(c.prior), tone: 'amber', reveal: !!s.waitPrior});
+  // 최대 사후 추정은 곱한 막대의 꼭대기 자리: 가로축 아래 청록 괄호로 그 값을 적는다(2회 검수 B: 0.6 이 눈금에 없음).
+  // 눈금 글자는 0.1·0.5·0.7·0.9: 괄호가 짚는 0.3·0.6 자리에 눈금 글자가 있으면 괄호 선에 닿는다(직접 본 것). 0.7 은 가능도의 꼭대기.
+  return {
+    x: {name: '한 번에 나올 확률', min: 0.1, max: 0.9, step: 0.1, ticks: [0.1, 0.5, 0.7, 0.9], labels: v => String(v)},
+    y: {name: '몫 (%)', min: 0, max: 40, ticks: [0, 10, 20, 30, 40]},
+    series, gapRow: true,
+    gaps: s.top ? [{from: high - 0.035, to: high + 0.035, text: high === 0.6 ? '최대 사후 추정 0.6' : '최대 사후 추정 0.3', tone: 'teal'}] : []};
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  const ents = {
+    notes: {type: 'sheet', ...at('notes'), w: 240, dx: -120, topPad: true, icon: 'table', tab: '아는 것',
+      rows: s.bat ? ['신인 타자: 3타수 2안타', '리그 타자들: 대부분 0.2~0.3'] : ['동전 10번: 앞 7번', '동전 100개: 대부분 0.5 근처']},
+    screen: {type: 'screen', facing: 'viewer', ...at('screen'), w: CFG.w, h: CFG.h, plot: plotOf(s), name: '화면'},
+  };
+  const links = {notesScreen: {from: 'notes', to: 'screen', ...(s.go ? {carry: {value: s.go, tone: 'amber'}, phase: 0} : {reference: true})}};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, maxScale: 0.72, memoGap: 14, cornerGap: 14, steadyCamera: true});
+</script>
+</body>
+</html>

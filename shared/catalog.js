@@ -2959,6 +2959,18 @@ const courseCatalog = {
             "math/uniform-binomial"
           ],
           "page": "math/maximum-likelihood.html"
+        },
+        {
+          "id": "map-estimation",
+          "title": "미리 알던 믿음까지 넣기, 최대 사후 추정",
+          "titleEn": "Adding what we believed before: maximum a posteriori estimation",
+          "question": "미리 알던 믿음까지 넣어 어림하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/maximum-likelihood",
+            "math/bayes"
+          ],
+          "page": "math/map-estimation.html"
         }
       ]
     },
