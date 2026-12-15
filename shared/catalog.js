@@ -1121,6 +1121,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "hci-graphics/seeing-color"
+            },
+            {
+              "id": "4",
+              "ref": "hci-graphics/attention-memory"
             }
           ]
         }
@@ -3197,6 +3201,15 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "hci-graphics/seeing-color.html"
+        },
+        {
+          "id": "attention-memory",
+          "title": "작업 기억",
+          "titleEn": "Working memory",
+          "question": "결제 화면 한쪽에서 금액이 바뀌었는데, 사람들은 왜 그것을 못 보고 '확인'을 누를까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/attention-memory.html"
         }
       ]
     },
@@ -3209,7 +3222,7 @@ const courseCatalog = {
           "id": "linux-everywhere",
           "title": "휴대폰부터 슈퍼컴퓨터까지, 리눅스",
           "titleEn": "From phones to supercomputers: Linux",
-          "question": "휴대폰, 집 공유기, 은행 서버, 슈퍼컴퓨터가 모두 같은 커널 위에서 돈다는 것은 무슨 뜻일까요?",
+          "question": "휴대폰, 집 공유기, 은행 서버, 슈퍼컴퓨터가 모두 리눅스로 돈다는데, 리눅스는 무엇일까요?",
           "format": "단계 그림",
           "requires": [
             "computing-basics/os-layers"
@@ -3471,6 +3484,7 @@ const courseCatalog = {
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
+    "hci-graphics/attention-memory": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
