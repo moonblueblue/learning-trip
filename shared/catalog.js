@@ -1383,6 +1383,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "hci-graphics/diffuse-light"
+            },
+            {
+              "id": "37",
+              "ref": "hci-graphics/specular-light"
             }
           ]
         }
@@ -3899,6 +3903,18 @@ const courseCatalog = {
             "math/dot-product"
           ],
           "page": "hci-graphics/diffuse-light.html"
+        },
+        {
+          "id": "specular-light",
+          "title": "정반사",
+          "titleEn": "Specular",
+          "question": "반짝이는 사과의 하얀 점은, 보는 자리를 옮기면 왜 따라 움직일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/diffuse-light",
+            "math/dot-product"
+          ],
+          "page": "hci-graphics/specular-light.html"
         }
       ]
     },
@@ -4216,6 +4232,7 @@ const courseCatalog = {
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
     "hci-graphics/diffuse-light": "hci-graphics",
+    "hci-graphics/specular-light": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };

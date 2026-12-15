@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="반짝이는 사과의 하얀 점은, 보는 자리를 옮기면 왜 따라 움직일까요?">
+<title>정반사</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9dfa9f3ffcc2fecf"></script>
+<script defer blocking="render" src="./specular-light.en.js?v=7417d40a2a63ebf0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 표면은 얼마나 밝은가</p>
+    <h1>정반사</h1>
+    <p>반짝이는 사과의 하얀 점은, 보는 자리를 옮기면 왜 따라 움직일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">하얀 점</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">하얀 점</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+// 세 값은 늘 켠다: motion(값이 흐른다), guide(칩 줄·역할·단계 줄), replay(새로고침 단추와 R 키).
+// predict, practice, 문항 파일(.items.js)은 쓰지 않는다. 레슨은 마지막 단계에서 끝난다.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: "screen",
+  question: "반짝이는 사과의 하얀 점은, 보는 자리를 옮기면 왜 따라 움직일까요?",
+  terms: [
+    {
+      term: "정반사",
+      meaning: "빛이 거울처럼 들어온 각과 같은 각으로 튀어 나가는 반사",
+      step: 2
+    },
+    {
+      term: "환경광",
+      meaning: "모든 자리가 고르게 받는다고 어림한 빛",
+      step: 5
+    },
+    {
+      term: "조명 모델",
+      meaning: "빛과 표면 성질로 밝기를 구하는 식",
+      step: 6
+    }
+  ],
+  steps: [
+    {
+      figure: {
+        custom: true
+      },
+      label: "하얀 점",
+      role: "문제",
+      title: "사과의 반짝임",
+      body: "사과 윗면을 둥글게 보고 꼭대기에서 왼쪽과 오른쪽으로 15°씩 떨어진 두 곳을 봅시다. 위에서 빛이 나란히 내려옵니다. 멀리 왼쪽에서 보던 눈을 오른쪽으로 옮기면 하얀 점도 움직일까요?",
+      takeaway: "왼쪽에서 보면 반짝임이 −15°에서 가장 큽니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "−30°"
+        ],
+        [
+          "비교",
+          "나란히"
+        ]
+      ],
+      scene: {
+        n: 1
+      },
+      description: "나란히 빛이 들어오고 왼쪽에서 본 반짝임은 −15°에서 가장 밝다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "반사 방향",
+      role: "해 보기",
+      title: "왼쪽에서 봅니다",
+      body: "빛이 거울처럼 법선을 기준으로 들어온 각만큼 반대편으로 튀는 현상이 정반사입니다. 두 자리의 법선은 위에서 각각 15°씩 기울어 빛은 수직선에서 30°씩 벌어집니다. 눈을 향한 화살표는 비교하기 쉽게 가운데에 옮겨 그렸습니다.",
+      takeaway: "왼쪽 정반사와 눈을 향한 화살표가 나란합니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "−30°"
+        ],
+        [
+          "비교",
+          "왼쪽 −30°"
+        ]
+      ],
+      scene: {
+        n: 2
+      },
+      description: "사과의 두 자리에서 정반사 방향이 갈라지고 왼쪽에서 보는 방향은 왼쪽 화살표와 나란하다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "눈 옮기기",
+      role: "해 보기",
+      title: "오른쪽으로 이동",
+      body: "눈을 오른쪽으로 옮겨도 사과와 빛은 그대로입니다. 이제 어느 쪽 화살표가 눈 방향과 나란한가요? 밝기 곡선의 꼭대기가 어디로 따라갔는지도 보세요.",
+      takeaway: "눈의 방향이 30°로 바뀌자 15°에서 가장 밝아집니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "30°"
+        ],
+        [
+          "비교",
+          "오른쪽 30°"
+        ]
+      ],
+      scene: {
+        n: 3
+      },
+      description: "오른쪽에서 보는 열을 고르자 눈 화살표와 밝기 봉우리가 함께 오른쪽으로 옮겨 간다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "꼭대기 비교",
+      role: "해 보기",
+      title: "밝은 곳도 이동",
+      body: "각 자리에서 눈과 정반사 두 방향의 길이를 1로 맞추면 내적은 나란할 때 1이고 벌어질수록 작아집니다. 음수는 0으로 두고 네 번 곱한 뒤 8을 곱해 반짝임을 구했습니다.",
+      takeaway: "막대의 높이 8과 0.5가 두 자리에서 서로 뒤바뀝니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "30°"
+        ],
+        [
+          "비교",
+          "−30°와 30°"
+        ]
+      ],
+      scene: {
+        n: 4
+      },
+      description: "왼쪽에서 보면 −15°의 막대가 8이고 오른쪽에서 보면 15°의 막대가 8이다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "고른 빛",
+      role: "해 보기",
+      title: "어느 곳이나 1",
+      body: "다른 물체에 튕겨 돌아온 빛을 모든 자리에 똑같이 더해 봅시다. 이렇게 고르게 들어온다고 어림한 빛을 환경광이라고 합니다. 여기서는 다른 빛을 빼고 환경광 1만 따로 그렸습니다.",
+      takeaway: "높이 1의 선은 어느 자리에서도 기울지 않습니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "30°"
+        ],
+        [
+          "비교",
+          "환경광 1"
+        ]
+      ],
+      scene: {
+        n: 5
+      },
+      description: "환경광만 따로 보면 모든 위치에서 높이 1의 수평선이 이어진다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "세 부분 더하기",
+      role: "답",
+      title: "세 빛의 합",
+      body: "빛과 재질로 밝기를 구하는 식을 조명 모델이라고 합니다. 오른쪽에서 본 15° 자리에는 환경광 1과 확산 반사 4에 정반사 8이 더해집니다. 세 부분을 더하는 이 식은 퐁 조명 모델입니다.",
+      takeaway: "눈을 옮기면 정반사가 가장 큰 자리가 달라져 하얀 점이 따라갑니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "30°"
+        ],
+        [
+          "비교",
+          "1+4+8=13"
+        ]
+      ],
+      scene: {
+        n: 6
+      },
+      description: "오른쪽 자리의 환경광 1과 확산 반사 4와 정반사 8을 더한 막대 높이는 13이다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "재질 바꾸기",
+      role: "사례",
+      title: "더 좁은 반짝임",
+      body: "같은 빛에서 사과 껍질의 광택만 바꿔 봅시다. 내적을 거듭제곱할 때 쓰는 수를 광택 지수라고 합니다. 거친 껍질은 4, 매끈한 껍질은 16으로 두고 반짝임이 8의 절반인 4 이상인 구간을 재 봅시다.",
+      takeaway: "지수를 4에서 16으로 키우면 폭은 약 33°에서 17°로 줄어듭니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "30°"
+        ],
+        [
+          "비교",
+          "지수 4와 16"
+        ]
+      ],
+      scene: {
+        n: 7
+      },
+      description: "높이 4 이상인 반짝임의 폭은 거친 껍질에서 약 33°이고 매끈한 껍질에서는 약 17°다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "광원 바꾸기",
+      role: "사례",
+      title: "한 점에서 퍼지는 빛",
+      body: "이제 매끈한 껍질을 고르고 빛을 바꿉니다. 멀리서 나란히 오던 빛 대신 사과 위 한 점에서 빛이 퍼지면 두 곳에 닿는 방향부터 달라집니다. 오른쪽 점에서 튀는 방향은 화살표를 그대로 위로 옮겨 표시했습니다.",
+      takeaway: "두 빛줄기가 위쪽 한 점에서 갈라집니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "30°"
+        ],
+        [
+          "비교",
+          "나란히와 한 점"
+        ]
+      ],
+      scene: {
+        n: 8
+      },
+      description: "한 점에서 오는 빛을 고르자 두 화살표가 벌어지고 반짝임이 약 10°에서 가장 크다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "두 빛 견주기",
+      role: "정리",
+      title: "다른 반사 방향",
+      body: "거리에 따른 세기 차이는 빼고 지수 16에서 방향만 비교합시다. 눈이 그대로여도 빛이 들어오는 방향이 바뀌면 눈으로 반사되는 자리가 달라집니다. 하얀 점의 자리는 빛과 눈의 방향에, 폭은 재질에도 달렸습니다.",
+      takeaway: "한 점에서 비추니 꼭대기가 15°에서 약 10°로 옮겨 갑니다.",
+      chips: [
+        [
+          "사과 자리",
+          "±15°"
+        ],
+        [
+          "눈 방향",
+          "30°"
+        ],
+        [
+          "비교",
+          "나란히와 한 점"
+        ]
+      ],
+      scene: {
+        n: 9
+      },
+      description: "오른쪽에서 볼 때 한 점에서 퍼진 빛의 최대 위치 10°가 평행한 빛의 15°보다 가운데에 가깝다."
+    }
+  ]
+};
+const types={apple:Stage.objects.apple,screen:Stage.objects.screen,sheet:Stage.objects.sheet};
+function sceneOf(step) {
+  const n=step.scene.n;
+  const rad=Math.PI/180;
+  const radius=1/Math.sin(15*rad);
+  const high=radius*Math.cos(15*rad);
+  const ray=(x,a,name,tone,y=0)=>({name,tone,dash:tone==='amber'?null:'6 4',arrow:true,reveal:true,points:[[x,y],[x+3*Math.sin(a*rad),y+3*Math.cos(a*rad)]]});
+  const reflect=n>=2&&n<=7;
+  const dirs=reflect?[ray(-1,-30,'정반사','amber'),ray(1,30,'','amber'),ray(0,n===2?-30:30,'눈','paper')]:
+    [-1,1].map((x,i)=>({name:i?'':'빛',tone:'violet',dash:'7 4',points:[[n===1?x:0,high],[x,0]],arrow:true,reveal:true}));
+  if(n>=8)dirs.push(ray(1,45,'정반사','amber',1.25));
+  const left={title:n>=8?'방향':reflect?'각':'광원',equal:true,x:{name:'x (cm)',min:-3.2,max:3.2,ticks:[-1,1]},y:{name:'y (cm)',min:-.5,max:4.3,ticks:[0,2,4],zero:false},series:dirs};
+  const shine=(v,p,name,tone,point=false)=>({name,tone,dash:tone==='paper'?null:'8 5',reveal:true,points:Array.from({length:61},(_,i)=>{
+    const t=(i-30)*rad;
+    const inc=point?Math.atan2(radius*Math.sin(t),2*high-radius*Math.cos(t)):0;
+    const dot=Math.cos(2*t+inc-v*rad);
+    return [i-30,8*Math.max(0,dot)**p];
+  })});
+  const mark={name:'환경광',tone:'teal',dash:null,reveal:true,points:[[-30,1],[30,1]]};
+  const graph=n===5?[mark]:n===8?[shine(30,16,'한 점','amber',true)]:
+    [...(n<=2?[shine(-30,4,'왼쪽','paper')]:[]),...(n>=3?[shine(30,4,'오른쪽','amber')]:[])];
+  const width=p=>Math.round(Math.acos(.5**(1/p))/rad);
+  const peak=point=>shine(30,16,'','paper',point).points.reduce((a,b)=>a[1]>b[1]?a:b)[0];
+  const bars=(xname,labels,yname,max,ticks,a,b)=>({title:'조명 모델',titleTone:'teal',x:{name:xname,min:-.44,max:1.44,ticks:[0,1],labels},y:{name:yname,min:0,max,ticks},series:[{kind:'bar',tone:'amber',points:[[0,a],[1,b]],label:true,reveal:true}]});
+  const sample=(v,name,tone)=>({kind:'bar',name,tone,label:true,reveal:true,points:[-15,15].map((t,i)=>[i,Math.round(10*shine(v,4,name,tone).points[t+30][1])/10])});
+  const right=n===4?{title:'반짝임',x:{name:'위치 (°)',min:-.5,max:1.5,ticks:[0,1],labels:{0:'−15',1:'15'}},y:{name:'밝기 (값)',min:0,max:11,ticks:[0,4,8]},series:[sample(-30,'왼쪽','paper'),sample(30,'오른쪽','amber')]}:
+    n===7?bars('재질 (지수)',{0:'거친 4',1:'매끈 16'},'폭 (°)',43,[0,20,40],width(4),width(16)):
+    n===9?bars('광원 (종)',{0:'평행',1:'한 점'},'최대 위치 (°)',20,[0,10,15],peak(false),peak(true)):
+    n===6?{title:'조명 모델',titleTone:'teal',x:{name:'빛 (종)',min:-.42,max:3.42,ticks:[0,1,2,3],labels:{0:'환경',1:'확산',2:'반짝임',3:'합'}},y:{name:'밝기 (값)',min:0,max:17,ticks:[0,8,13]},series:[{kind:'bar',tone:'amber',points:[[0,1],[1,4],[2,8],[3,1+4+8]],label:true,reveal:true}]}:
+    {title:n>=7?'조명 모델':n===5?'밝기':'반짝임',titleTone:n>=7?'teal':null,x:{name:'위치 (°)',min:-32,max:32,ticks:[-15,0,15]},y:{name:'밝기 (값)',min:-.7,max:9,ticks:n===5?[1,4,8]:[0,4,8],zero:false},series:graph};
+  const ents={
+    apple:{type:'apple',x:0,y:-15,name:'사과'},
+    table:{type:'sheet',x:0,y:0,w:108,icon:'table',tab:'눈과 빛',rows:[['−30°','평행'],['30°','평행'],['30°','한 점']],marked:[n<3?0:n<8?1:2]},
+    left:{type:'screen',x:-20.3,y:0,name:'화면',facing:'viewer',w:267,h:188,plot:left},
+    right:{type:'screen',x:0,y:18.7,name:'화면',facing:'viewer',w:308,h:187,plot:right}
+  };
+  const links={sample:{from:'apple',to:'table',relation:true},angle:{from:'table',to:'left',carry:{value:'빛',tone:'amber'}},amount:{from:'table',to:'right',carry:{value:n===5?'환경광':'값',tone:n===5?'teal':'amber'},...(n>=6?{label:'환경광',labelTone:'teal'}:{})}};
+  return {ents,links,memo:n===6?{title:'밝기 합',lines:['1 + 4 + 8','= 13']}:n===9?'눈 방향에 따라 달라지는 반짝임':null};
+}
+Stage.create({steps:lesson.steps,scene:sceneOf,types,steadyCamera:true,maxScale:.68,pad:8,memoGap:6,numbers:false,cornerGap:6});
+</script>
+</body>
+</html>
