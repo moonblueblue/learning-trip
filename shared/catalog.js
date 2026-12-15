@@ -1200,6 +1200,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "hci-graphics/personas-journeys"
+            },
+            {
+              "id": "15",
+              "ref": "hci-graphics/participatory-design"
             }
           ]
         }
@@ -3392,6 +3396,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/personas-journeys.html"
+        },
+        {
+          "id": "participatory-design",
+          "title": "참여 설계",
+          "titleEn": "Participatory design",
+          "question": "휠체어로 갈 수 있는 길을 찾아 주는 앱을, 휠체어를 타는 사람이 처음부터 함께 설계하면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/participatory-design.html"
         }
       ]
     },
@@ -3679,6 +3692,7 @@ const courseCatalog = {
     "hci-graphics/undo": "hci-graphics",
     "hci-graphics/error-messages": "hci-graphics",
     "hci-graphics/personas-journeys": "hci-graphics",
+    "hci-graphics/participatory-design": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
