@@ -791,6 +791,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "그래프",
+          "titleEn": "Graphs",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "33",
+              "ref": "math/graphs"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "합과 점근 표기",
           "titleEn": "Sums & growth",
@@ -798,15 +811,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "math/sums"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "math/asymptotic"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/recurrences"
             }
           ]
@@ -819,27 +832,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/binomial"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/bijective-counting"
             }
           ]
@@ -852,11 +865,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/countable"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/diagonal"
             }
           ]
@@ -2849,6 +2862,17 @@ const courseCatalog = {
           "page": "math/orders.html"
         },
         {
+          "id": "graphs",
+          "title": "갈아타는 노선을 점과 선으로, 그래프",
+          "titleEn": "Transfer lines as points and lines: graphs",
+          "question": "지하철 노선도에서 '갈아탈 수 있다'를 점과 선으로 어떻게 나타낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/relations"
+          ],
+          "page": "math/graphs.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -3465,6 +3489,17 @@ const courseCatalog = {
             "math/correlation"
           ],
           "page": "math/least-squares.html"
+        },
+        {
+          "id": "multiple-regression",
+          "title": "공부와 잠으로 점수 어림하기, 다중 회귀",
+          "titleEn": "Estimating a score from study and sleep: multiple regression",
+          "question": "원인이 여럿일 때 결과를 어떻게 어림할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/least-squares"
+          ],
+          "page": "math/multiple-regression.html"
         },
         {
           "id": "vectors",
@@ -4346,6 +4381,7 @@ const courseCatalog = {
     "math/modular": "discrete-math",
     "math/modular-inverse": "discrete-math",
     "math/fermat-euler": "discrete-math",
+    "math/graphs": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",
