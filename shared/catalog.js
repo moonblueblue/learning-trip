@@ -1017,6 +1017,19 @@ const courseCatalog = {
               "ref": "math/frequentist-bayesian"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "벡터와 행렬",
+          "titleEn": "Vectors & matrices",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "27",
+              "ref": "math/vectors"
+            }
+          ]
         }
       ]
     },
@@ -3354,6 +3367,7 @@ const courseCatalog = {
     "math/map-estimation": "probability-linear-algebra",
     "math/hypothesis-tests": "probability-linear-algebra",
     "math/frequentist-bayesian": "probability-linear-algebra",
+    "math/vectors": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
