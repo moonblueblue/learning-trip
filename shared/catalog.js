@@ -1387,6 +1387,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "hci-graphics/specular-light"
+            },
+            {
+              "id": "38",
+              "ref": "hci-graphics/gamma-tone"
             }
           ]
         }
@@ -3915,6 +3919,20 @@ const courseCatalog = {
             "math/dot-product"
           ],
           "page": "hci-graphics/specular-light.html"
+        },
+        {
+          "id": "gamma-tone",
+          "title": "감마 보정",
+          "titleEn": "Gamma",
+          "question": "숫자로 두 배 밝게 칠한 칸이 눈에는 왜 두 배 밝아 보이지 않고, 햇빛과 그늘이 함께 있는 장면은 화면에 어떻게 담을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/contrast-color",
+            "hci-graphics/seeing-color",
+            "computing-basics/sound-depth",
+            "computing-basics/media"
+          ],
+          "page": "hci-graphics/gamma-tone.html"
         }
       ]
     },
@@ -4233,6 +4251,7 @@ const courseCatalog = {
     "hci-graphics/blending-framebuffer": "hci-graphics",
     "hci-graphics/diffuse-light": "hci-graphics",
     "hci-graphics/specular-light": "hci-graphics",
+    "hci-graphics/gamma-tone": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
