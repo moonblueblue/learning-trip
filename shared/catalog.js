@@ -1227,6 +1227,19 @@ const courseCatalog = {
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "평가",
+          "titleEn": "Evaluation",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "17",
+              "ref": "hci-graphics/qualitative-quantitative"
+            }
+          ]
         }
       ]
     },
@@ -3458,6 +3471,19 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/design-tradeoffs.html"
+        },
+        {
+          "id": "qualitative-quantitative",
+          "title": "질적·양적 연구",
+          "titleEn": "Qualitative and quantitative research",
+          "question": "참가자 여덟 명이 한 말 200줄과 할 일을 끝낸 시간 여덟 개는, 각각 어떻게 정리해야 결론이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/personas-journeys",
+            "math/center",
+            "math/spread"
+          ],
+          "page": "hci-graphics/qualitative-quantitative.html"
         }
       ]
     },
@@ -3749,6 +3775,7 @@ const courseCatalog = {
     "hci-graphics/personas-journeys": "hci-graphics",
     "hci-graphics/participatory-design": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
+    "hci-graphics/qualitative-quantitative": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };

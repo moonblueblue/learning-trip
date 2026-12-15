@@ -3956,10 +3956,10 @@ Stage.objects = (() => {
               lines = [words.slice(0, cut[0]).join(' '), words.slice(cut[0]).join(' ')];
             }
           }
-          const text = make('text', {'text-anchor': 'middle', y: lines.length > 1 ? -2 : size === 18 ? 5 : 4.5, 'font-size': size, 'font-weight': 850,
+          const text = make('text', {'text-anchor': 'middle', y: lines.length > 1 ? -2.5 : size === 18 ? 5 : 4.5, 'font-size': size, 'font-weight': 850,
             fill: selected ? Stage.tones.green[1] : INK, 'data-answer': 'stack-value'}, plane);
           if (lines.length === 1) text.textContent = said;
-          else lines.forEach((line, k) => (make('tspan', {x: 0, dy: k ? 13.5 : 0}, text).textContent = line));
+          else lines.forEach((line, k) => (make('tspan', {x: 0, dy: k ? 13 : 0}, text).textContent = line));
         }
         if (e.icon) icon(g, ...P(0, 0, base + pitch * cells.length), iconOf(e.icon, 'slots-stack'), .8);
         // nameSide 'below': the plate under the front corner, for a stack whose right side a line climbs past.

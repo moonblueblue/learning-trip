@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="참가자 여덟 명이 한 말 200줄과 할 일을 끝낸 시간 여덟 개는, 각각 어떻게 정리해야 결론이 될까요?">
+<title>질적·양적 연구</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=53af76f26a9335c8"></script>
+<script defer blocking="render" src="./qualitative-quantitative.en.js?v=79a45fd193715b6c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 좋은지 어떻게 아나</p>
+    <h1>질적·양적 연구</h1>
+    <p>참가자 여덟 명이 한 말 200줄과 할 일을 끝낸 시간 여덟 개는, 각각 어떻게 정리해야 결론이 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">말과 시간의 두 갈래</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">말과 시간의 두 갈래</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+// 세 값은 늘 켠다: motion(값이 흐른다), guide(칩 줄·역할·단계 줄), replay(새로고침 단추와 R 키).
+// predict, practice, 문항 파일(.items.js)은 쓰지 않는다. 레슨은 마지막 단계에서 끝난다.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: "sheet",
+  question: "참가자 여덟 명이 한 말 200줄과 할 일을 끝낸 시간 여덟 개는, 각각 어떻게 정리해야 결론이 될까요?",
+  terms: [{ term: "주제 분석", meaning: "말과 관찰에 붙인 짧은 꼬리표를 묶어 되풀이되는 주제를 찾는 방법", step: 4 }, { term: "질적 연구", meaning: "말과 행동을 해석해 왜 또는 어떻게 그런 일이 일어났는지 밝히는 연구", step: 3 }, { term: "양적 연구", meaning: "시간처럼 잰 수를 모아 통계로 얼마나 되는지 견주는 연구", step: 5 }],
+  steps: [
+    {
+      figure: {
+        custom: true
+      },
+      label: "자료 보기",
+      role: "문제",
+      title: "같은 여덟 명인데 기록은 두 갈래입니다",
+      body: "여덟 명이 화면에서 주소를 찾았습니다. 걸린 시간은 2초부터 8초까지이고, 면담 기록은 200줄이나 됩니다. 오래 걸린 두 사람에게 무슨 일이 있었을까요?",
+      takeaway: "말과 행동, 시간 여덟 칸에서 보고서로 선이 모입니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "말과 시간"]
+      ],
+      scene: {
+        tags: false,
+        theme: false,
+        words: false,
+        median: false,
+        low: false,
+        spread: false,
+        report: false,
+        persona: false
+      },
+      description: "면담 기록과 시간 값 두 줄에서 보고서로 두 선이 모인다. 시간은 2초부터 8초인데 이유는 비어 있다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "꼬리표 달기",
+      role: "해 보기",
+      title: "말과 행동에 짧은 이름을 붙입니다",
+      body: "7초 걸린 A는 “글씨가 작아요”라고 하며 화면을 키웠습니다. 8초 걸린 B도 “글자가 깨알 같아요”라고 말하고 확대했습니다. 두 사람의 말에는 작음, 행동에는 확대라고 붙입니다.",
+      takeaway: "면담 기록에 작음과 확대가 한 쌍씩 되풀이됩니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "두 쌍"]
+      ],
+      scene: {
+        tags: true,
+        theme: false,
+        words: false,
+        median: false,
+        low: false,
+        spread: false,
+        report: false,
+        persona: false
+      },
+      description: "면담 네 줄 옆에 작음과 확대 꼬리표가 두 번씩 짝지어진다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "말 해석",
+      role: "해 보기",
+      title: "말에서 이유를 찾습니다",
+      body: "말과 행동을 해석해 왜 그런 일이 생겼는지 살피는 것이 질적 연구입니다. 두 사람이 확대한 까닭은 알 수 있지만, 이 네 줄만으로 여덟 명의 시간을 견주기는 어렵습니다.",
+      takeaway: "면담 기록에서 작은 글씨라는 말과 확대 행동이 나란히 보입니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "왜"]
+      ],
+      scene: {
+        tags: true,
+        theme: false,
+        words: true,
+        median: false,
+        low: false,
+        spread: false,
+        report: false,
+        persona: false
+      },
+      description: "질적 연구 이름이 면담 기록에 붙고 두 사람의 말과 행동이 강조된다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "주제 찾기",
+      role: "해 보기",
+      title: "작은 글씨 때문에 확대했습니다",
+      body: "두 사람 모두 작은 글씨를 읽으려고 화면을 키웠습니다. 이렇게 말과 행동에 짧은 꼬리표를 붙이고 묶어서 되풀이되는 주제를 찾는 방법을 주제 분석이라고 합니다.",
+      takeaway: "한 테두리 안에 A와 B의 같은 꼬리표가 두 쌍 보입니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "작은 글씨"]
+      ],
+      scene: {
+        tags: true,
+        theme: true,
+        words: true,
+        median: false,
+        low: false,
+        spread: false,
+        report: false,
+        persona: false
+      },
+      description: "주제 분석 테두리가 두 사람이 작다고 말하고 확대한 두 쌍을 묶는다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "가운데 찾기",
+      role: "해 보기",
+      title: "가운데 두 시간은 모두 5초입니다",
+      body: "걸린 시간처럼 잰 수를 모아 통계로 견주는 것이 양적 연구입니다. 짧은 시간부터 놓으니 넷째와 다섯째가 모두 5초라 중앙값은 5초입니다.",
+      takeaway: "시간 값의 가운데 두 칸이 모두 5입니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "중앙값 5초"]
+      ],
+      scene: {
+        tags: true,
+        theme: true,
+        words: true,
+        median: true,
+        low: false,
+        spread: false,
+        report: false,
+        persona: false
+      },
+      description: "시간 비교 테두리에 양적 연구 이름이 붙는다. 첫 줄의 끝과 다음 줄의 시작이 모두 초록 5다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "짧은 쪽 보기",
+      role: "해 보기",
+      title: "짧은 쪽의 가운데는 3초입니다",
+      body: "짧은 쪽부터 네 값을 한 줄로 놓았습니다. 2, 3, 3, 5 가운데 두 수가 모두 3이므로 이쪽 중앙값은 3초입니다.",
+      takeaway: "짧은 쪽의 두 3에 초록 테두리가 생깁니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "짧은 쪽 3초"]
+      ],
+      scene: {
+        tags: true,
+        theme: true,
+        words: true,
+        median: true,
+        low: true,
+        spread: false,
+        report: false,
+        persona: false
+      },
+      description: "첫 줄의 두 3이 초록으로 바뀐다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "퍼짐 보기",
+      role: "답",
+      title: "가운데 절반의 폭은 4초입니다",
+      body: "짧은 쪽 네 값의 가운데는 3초, 긴 쪽 네 값의 가운데는 7초입니다. 사분위 범위는 7초에서 3초를 뺀 4초입니다. 이 수만으로는 A와 B가 왜 확대했는지 알 수 없습니다.",
+      takeaway: "초록색 3과 7 사이의 차이가 4초입니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "폭 4초"]
+      ],
+      scene: {
+        tags: true,
+        theme: true,
+        words: true,
+        median: true,
+        low: true,
+        spread: true,
+        report: false,
+        persona: false,
+        memo: {
+          title: "사분위 범위",
+          lines: ["긴 쪽 = 7초", "짧은 쪽 = 3초", "7 − 3 = 4초"]
+        }
+      },
+      description: "첫 줄 가운데 3과 다음 줄 가운데 7이 두 칸씩 초록으로 보이고 7 − 3 = 4라 가운데 절반의 폭이 4초다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "결과 쓰기",
+      role: "사례",
+      title: "보고서에 시간과 이유를 함께 씁니다",
+      body: "보고서에 중앙값 5초와 사분위 범위 4초를 적습니다. 이어 A와 B가 작은 글씨를 읽으려고 확대했다고 덧붙입니다. 두 사람의 이유를 여덟 명 모두에게 돌리지는 않습니다.",
+      takeaway: "보고서에서 시간 두 값 곁에 글씨 크기와 확대가 보입니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "보고서"]
+      ],
+      scene: {
+        tags: true,
+        theme: true,
+        words: true,
+        median: true,
+        low: true,
+        spread: true,
+        report: true,
+        persona: false
+      },
+      description: "보고서의 빈자리에 중앙값 5초와 폭 4초, 작은 글씨와 확대가 함께 적힌다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "인물 그리기",
+      role: "정리",
+      title: "페르소나에는 필요가 남습니다",
+      body: "보고서에는 여덟 명의 시간과 두 사람의 말을 함께 남깁니다. 페르소나 민지에게는 주소를 볼 때마다 확대하는 행동과 처음부터 큰 글씨가 필요하다는 점을 담습니다.",
+      takeaway: "민지의 카드에는 확대하는 행동과 큰 글씨가 함께 보입니다.",
+      chips: [
+        ["참가자", "8명"],
+        ["면담", "200줄"],
+        ["관찰", "페르소나"]
+      ],
+      scene: {
+        tags: true,
+        theme: true,
+        words: true,
+        median: true,
+        low: true,
+        spread: true,
+        report: true,
+        persona: true
+      },
+      description: "보고서 곁에 작은 글씨를 확대하는 민지의 페르소나 카드가 완성된다."
+    }
+  ]
+};
+const {card, sheet, label, zone} = Stage.objects;
+const types = {card, sheet, label, zone, 'slots-row': Stage.objects['slots-row']};
+const SPOT = {report:[0,0], notes:[0,16], times:[12.6,0], high:[19.2,0], persona:[0,-12.4]};
+function sceneOf(step) {
+  const s = step.scene;
+  const at = (id,props) => ({x: SPOT[id][0], y: SPOT[id][1], ...props});
+  const rows = s.tags ? ['A 글씨가 작아 · 작음','A 화면 키움 · 확대','B 깨알 같아 · 작음','B 글자 키움 · 확대'] : ['A 글씨가 작아','A 화면 키움','B 깨알 같아','B 글자 키움'];
+  const ents = {
+    report:at('report',{type:'sheet',tab:'보고서',w:148,topPad:true,rows:s.report?['중앙값 5초','폭 4초','A B 작아 확대']:['가운데 ?','퍼짐 ?','이유 ?'],rowTone:Array(3).fill(s.report?'green':'gray')}),
+    notes:at('notes',{type:'sheet',icon:'file-text',topPad:true,w:158,rows:[...rows,'… 196줄'],rowTone:Array(4).fill(s.words?'green':s.tags?'amber':null)}),
+    title:at('notes',{type:'label',at:s.words?[57,-181]:[54,-175],text:'면담 기록',sub:s.words?'질적 연구':null}),
+    times:at('times',{type:'slots-row',cells:['2','3','3','5'],icon:'clock-3',name:'시간 값 1–4 (초)',nameSide:'left',marked:s.low?[1,2]:[3]}),
+    highName:at('high',{type:'label',text:'시간 값 5–8 (초)',at:[55,18],align:'left'}),
+    high:at('high',{type:'slots-row',cells:['5','7','7','8'],icon:'clock-3',marked:s.spread?[1,2]:[0]})
+  };
+  const links = {
+    words:{from:'notes',to:'report',relation:true},
+    numbers:{from:'times',to:'report',relation:true}
+  };
+  ents.quant={type:'zone',x:16.25,y:0.8,w:11.3,d:19.5,name:s.median?'양적 연구':'시간 비교',nameSide:'below',clear:true};
+  if (s.theme) ents.theme={type:'zone',x:-5.1,y:20.75,w:23,d:9.6,name:'주제 분석',nameSide:'below',clear:true};
+   {
+    ents.persona=at('persona',{type:'card',tab:'페르소나',head:s.persona?'주소 확대':'주소 찾기',value:s.persona?'민지':'?',caption:s.persona?'큰 글씨 필요':'?',w:128});
+    links.profile={from:'report',to:'persona',relation:true};
+  }
+  return {ents,links,memo:s.persona?'왜 · 몇 초':s.memo ?? null};
+}
+Stage.create({steps:lesson.steps,scene:sceneOf,types,steadyCamera:true,pad:13,cornerGap:8,memoGap:16,numbers:false});
+</script>
+</body>
+</html>
