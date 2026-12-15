@@ -1332,6 +1332,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "hci-graphics/color-models"
+            },
+            {
+              "id": "32",
+              "ref": "hci-graphics/frame-rate"
             }
           ]
         }
@@ -3356,6 +3360,17 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "math/gaussian-elimination.html"
+        },
+        {
+          "id": "rate-of-change",
+          "title": "떨어지는 공의 빠르기, 변화율과 도함수",
+          "titleEn": "How fast is a falling ball: rate of change and derivative",
+          "question": "입력을 조금 바꾸면 출력은 얼마나 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/functions-math"
+          ],
+          "page": "math/rate-of-change.html"
         }
       ]
     },
@@ -3779,6 +3794,19 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "hci-graphics/color-models.html"
+        },
+        {
+          "id": "frame-rate",
+          "title": "프레임률",
+          "titleEn": "Frame rate",
+          "question": "정지한 그림을 1초에 24장씩 바꿔 보여 주면 왜 움직이는 것처럼 보이고, 그런 영상 10초는 메모리를 얼마나 차지할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/raster-images",
+            "computing-basics/units",
+            "computing-basics/analog-digital"
+          ],
+          "page": "hci-graphics/frame-rate.html"
         }
       ]
     },
@@ -4090,6 +4118,7 @@ const courseCatalog = {
     "hci-graphics/wellbeing-ai": "hci-graphics",
     "hci-graphics/raster-images": "hci-graphics",
     "hci-graphics/color-models": "hci-graphics",
+    "hci-graphics/frame-rate": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
