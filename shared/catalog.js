@@ -1179,6 +1179,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "hci-graphics/undo"
+            },
+            {
+              "id": "13",
+              "ref": "hci-graphics/error-messages"
             }
           ]
         }
@@ -3353,6 +3357,15 @@ const courseCatalog = {
             "programming/state-trace"
           ],
           "page": "hci-graphics/undo.html"
+        },
+        {
+          "id": "error-messages",
+          "title": "오류 메시지",
+          "titleEn": "Error message",
+          "question": "'오류 0x80070005'와 '이 폴더에 저장할 권한이 없습니다. 문서 폴더에 저장할까요?' 가운데 어느 쪽이 사용자를 다시 일하게 할까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/error-messages.html"
         }
       ]
     },
@@ -3637,6 +3650,7 @@ const courseCatalog = {
     "hci-graphics/conceptual-models": "hci-graphics",
     "hci-graphics/error-prevention": "hci-graphics",
     "hci-graphics/undo": "hci-graphics",
+    "hci-graphics/error-messages": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
