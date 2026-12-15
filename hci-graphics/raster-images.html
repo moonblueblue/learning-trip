@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="휴대폰으로 찍은 사진 한 장은 칸 몇 개로 되어 있고, 메모리를 얼마나 차지할까요?">
+<title>래스터 이미지</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8ee88dfa813d1dbe"></script>
+<script defer blocking="render" src="./raster-images.en.js?v=8a874fab83328521"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 그림과 숫자</p>
+    <h1>래스터 이미지</h1>
+    <p>휴대폰으로 찍은 사진 한 장은 칸 몇 개로 되어 있고, 메모리를 얼마나 차지할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">사진의 칸과 크기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사진의 칸과 크기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+// 세 값은 늘 켠다: motion(값이 흐른다), guide(칩 줄·역할·단계 줄), replay(새로고침 단추와 R 키).
+// predict, practice, 문항 파일(.items.js)은 쓰지 않는다. 레슨은 마지막 단계에서 끝난다.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: "slots-grid",
+  question: "휴대폰으로 찍은 사진 한 장은 칸 몇 개로 되어 있고, 메모리를 얼마나 차지할까요?",
+  terms: [{ term: "래스터 이미지", meaning: "격자의 칸마다 색을 하나씩 적은 그림", step: 2 }, { term: "해상도", meaning: "그림이나 화면을 이루는 픽셀 수. 여기서는 가로 칸 수와 세로 칸 수로 나타낸다.", step: 3 }, { term: "종횡비", meaning: "그림이나 화면의 가로 길이와 세로 길이의 비", step: 4 }],
+  steps: [
+    {
+      figure: {
+        custom: true
+      },
+      label: "사진 한 장",
+      role: "문제",
+      title: "사진 한 장은 몇 칸일까요?",
+      body: "휴대폰 사진에서 작은 부분을 골라 크게 봤습니다. 여기에 보이는 네 줄은 사진의 일부입니다. 사진 전체의 색을 메모리에 적으려면 무엇부터 알아야 할까요?",
+      takeaway: "압축하지 않은 색 정보만 셉니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "칸 수"]
+      ],
+      scene: {
+        n: 1
+      },
+      description: "사진의 일부를 나타낸 빈 픽셀 격자에서 가로와 세로가 물음표인 칸 판으로 선이 간다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "색 채우기",
+      role: "해 보기",
+      title: "칸마다 색 하나를 적습니다",
+      body: "하늘과 땅을 작은 네모로 나누고 각 칸에 색을 하나씩 적습니다. 이런 그림을 래스터 이미지라고 합니다. 색이 같은 이웃 칸도 각각 픽셀 하나입니다.",
+      takeaway: "한 칸에 색 하나가 들어갑니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "한 칸의 색"]
+      ],
+      scene: {
+        n: 2
+      },
+      description: "네 줄의 격자에 하늘과 땅의 색이 한 칸씩 들어가고 래스터 이미지가 붙는다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "가로 세로",
+      role: "해 보기",
+      title: "사진의 가로와 세로를 셉니다",
+      body: "사진 전체의 한 줄에는 픽셀이 1920개 있고 그런 줄이 1080개 있습니다. 그림을 이루는 칸 수를 나타내는 해상도를 가로부터 1920 × 1080이라고 씁니다.",
+      takeaway: "가로 칸 수를 먼저 씁니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "사진 전체"]
+      ],
+      scene: {
+        n: 3
+      },
+      description: "해상도 판에 가로 1920과 세로 1080이 들어간다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "비 줄이기",
+      role: "해 보기",
+      title: "가로와 세로의 비를 줄입니다",
+      body: "가로와 세로 길이의 비를 종횡비라고 합니다. 이 사진은 픽셀이 정사각형이어서 칸 수로 비교해도 됩니다. 두 수를 120으로 나누면 16:9가 됩니다.",
+      takeaway: "가로 16에 세로 9인 사진입니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "공약수 120"]
+      ],
+      scene: {
+        n: 4,
+        memo: {
+          title: "가로와 세로의 비",
+          lines: ["1920 ÷ 120 = 16", "1080 ÷ 120 = 9", "16:9"]
+        }
+      },
+      description: "비 칸에 16:9가 생기고 계산 카드에서 두 수를 120으로 나눈다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "한 칸 크기",
+      role: "해 보기",
+      title: "한 칸에는 세 빛의 세기가 듭니다",
+      body: "한 칸의 색은 빨강, 초록, 파랑 세 빛의 세기인 RGB로 적습니다. 각각 8비트씩 쓰면 24비트입니다. 8비트가 1바이트이므로 한 칸에 3바이트(B)가 듭니다.",
+      takeaway: "이 사진은 픽셀마다 3바이트입니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "비트 수"]
+      ],
+      scene: {
+        n: 5,
+        memo: {
+          title: "한 칸의 크기",
+          lines: ["8 + 8 + 8 = 24", "24 ÷ 8 = 3바이트"]
+        }
+      },
+      description: "격자에서 다른 판으로 갈라진다. RGB의 세 값에 각각 8비트를 써서 한 칸 24비트와 3바이트를 얻는다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "사진 크기",
+      role: "답",
+      title: "사진 한 장에 약 6.2 MB가 듭니다",
+      body: "가로와 세로를 곱하면 2,073,600칸입니다. 한 칸에 3바이트씩 쓰면 6,220,800바이트입니다. 100만 바이트를 1 MB로 보면 약 6.2 MB입니다.",
+      takeaway: "칸 수에 한 칸의 크기를 곱합니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "1 MB=100만B"]
+      ],
+      scene: {
+        n: 6,
+        memo: {
+          title: "사진 한 장",
+          lines: ["1920 × 1080 = 2,073,600", "2,073,600 × 3 = 6,220,800", "6,220,800 B ≈ 6.2 MB"]
+        }
+      },
+      description: "1920 × 1080은 2,073,600칸이다. 칸마다 3바이트라 6,220,800바이트이고 MB 칸에는 약 6.2가 보인다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "화면 한 줄",
+      role: "사례",
+      title: "화면의 1인치에 몇 칸이 있을까요?",
+      body: "화면 위에 가로로 자를 댑니다. 이 화면의 1인치 안에는 픽셀이 100개 들어갑니다. 같은 길이에 프린터는 점을 몇 개 찍을 수 있을까요?",
+      takeaway: "같은 길이에서 비교합니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "화면"]
+      ],
+      scene: {
+        n: 7
+      },
+      description: "격자에서 한 갈래가 더 생겨 1인치에 화면 100칸을 보인다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "인쇄 한 줄",
+      role: "사례",
+      title: "같은 길이에 점을 더 많이 찍습니다",
+      body: "프린터가 1인치에 찍는 점 수를 dpi로 적습니다. 이 프린터는 300 dpi입니다. 화면의 100칸 자리에 300점을 찍으니 점 사이 간격은 화면 한 칸 너비의 3분의 1입니다.",
+      takeaway: "이 프린터의 점 간격이 더 좁습니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "프린터"]
+      ],
+      scene: {
+        n: 8,
+        memo: {
+          title: "점 간격 비교",
+          lines: ["100 ÷ 300 = 1/3", "화면 한 칸 너비의 1/3"]
+        }
+      },
+      description: "같은 길이에 프린터 300점이 들어간다. 300 dpi와 화면 칸의 3분의 1인 점 간격을 견준다."
+    },
+    {
+      figure: {
+        custom: true
+      },
+      label: "크기 비교",
+      role: "정리",
+      title: "칸 수와 실제 크기의 차이",
+      body: "사진의 칸 수와 칸마다 쓰는 비트 수가 메모리 크기를 정합니다. 같은 사진을 보거나 인쇄할 때 1인치에 들어가는 칸이나 점이 많을수록 간격은 좁아집니다.",
+      takeaway: "사진의 칸 수는 그대로입니다.",
+      chips: [
+        ["색", "RGB"],
+        ["빛마다", "8비트"],
+        ["관찰", "차이"]
+      ],
+      scene: {
+        n: 9
+      },
+      description: "세 갈래에 사진의 가로와 세로, 메모리 크기, 화면과 인쇄의 촘촘함이 남는다."
+    }
+  ]
+};
+const types={'slots-grid':Stage.objects['slots-grid'],'slots-row':Stage.objects['slots-row']};
+function sceneOf(step){
+  const s=step.scene, n=s.n;
+  const colors=[['sky','sky','yellow','sky'],['sky','sky','sky','sky'],['green','green','green','green'],['green','brown','brown','green']];
+  const ents={
+    crop:{type:'slots-grid',x:0,y:0,icon:'grid-3x3',name:'픽셀 격자',nameSide:'below',sub:n>=2?'래스터 이미지':'사진 일부',tone:n>=2?'teal':'paper',cells:colors.map(row=>row.map(c=>n>=2?c:''))},
+    dimensions:{type:'slots-row',x:-19.7,y:0,name:n>=3?'해상도':'사진 전체',sub:n>=4?'종횡비 16:9':null,tone:n>=3?'teal':'paper',nameSide:'below',cells:[n>=3?'1920':'?',n>=3?'1080':'?',n>=4?'16:9':'?'],labels:['가로','세로','비'],wide:2,marked:n>=4?[2]:n===3?[0,1]:[]}
+  };
+  const link=to=>({from:'crop',to,relation:true});
+  const links={size:link('dimensions')};
+  if(n>=5){
+    ents.memory={type:'slots-row',x:0,y:22.4,name:n>=6?'2,073,600칸':'한 칸',sub:n>=6?'약 6.2 MB':'24비트 = 3바이트',nameSide:'below',cells:['24','3',n>=6?'6.2':'?'],labels:['비트','B','MB'],wide:true,marked:n>=6?[2]:[0,1]};
+    links.storage=link('memory');
+  }
+  if(n>=7){
+    ents.density={type:'slots-row',x:0,y:-20.8,name:'1인치',sub:n>=8?'300 dpi · 간격 1/3':'화면 100칸',nameSide:'below',cells:['100',n>=8?'300':'?'],labels:['화면','인쇄'],wide:true,marked:n>=8?[1]:[0]};
+    links.output=link('density');
+  }
+  return {ents,links,memo:s.memo??(n===9?'한 장 약 6.2 MB':null)};
+}
+Stage.create({steps:lesson.steps,scene:sceneOf,types,steadyCamera:true,pad:16,cornerGap:6,memoGap:14,numbers:false});
+</script>
+</body>
+</html>

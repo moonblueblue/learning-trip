@@ -1313,6 +1313,19 @@ const courseCatalog = {
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "이미지와 변환",
+          "titleEn": "Images & transforms",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "30",
+              "ref": "hci-graphics/raster-images"
+            }
+          ]
         }
       ]
     },
@@ -3723,6 +3736,18 @@ const courseCatalog = {
             "computing-basics/algorithmic-bias"
           ],
           "page": "hci-graphics/wellbeing-ai.html"
+        },
+        {
+          "id": "raster-images",
+          "title": "래스터 이미지",
+          "titleEn": "Raster image",
+          "question": "휴대폰으로 찍은 사진 한 장은 칸 몇 개로 되어 있고, 메모리를 얼마나 차지할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/media",
+            "computing-basics/units"
+          ],
+          "page": "hci-graphics/raster-images.html"
         }
       ]
     },
@@ -4031,6 +4056,7 @@ const courseCatalog = {
     "hci-graphics/keyboard-access": "hci-graphics",
     "hci-graphics/inclusive-design": "hci-graphics",
     "hci-graphics/wellbeing-ai": "hci-graphics",
+    "hci-graphics/raster-images": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
