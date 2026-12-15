@@ -1271,6 +1271,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "hci-graphics/contrast-color"
+            },
+            {
+              "id": "23",
+              "ref": "hci-graphics/keyboard-access"
             }
           ]
         }
@@ -3583,6 +3587,17 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "hci-graphics/contrast-color.html"
+        },
+        {
+          "id": "keyboard-access",
+          "title": "키보드 초점",
+          "titleEn": "Keyboard focus",
+          "question": "마우스를 쓸 수 없는 사람은 Tab 키 하나로 이 신청서를 처음부터 끝까지 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/wcag"
+          ],
+          "page": "hci-graphics/keyboard-access.html"
         }
       ]
     },
@@ -3881,6 +3896,7 @@ const courseCatalog = {
     "hci-graphics/wcag": "hci-graphics",
     "hci-graphics/screen-readers": "hci-graphics",
     "hci-graphics/contrast-color": "hci-graphics",
+    "hci-graphics/keyboard-access": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
