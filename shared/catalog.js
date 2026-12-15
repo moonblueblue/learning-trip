@@ -3018,6 +3018,17 @@ const courseCatalog = {
             "math/hypothesis-tests"
           ],
           "page": "math/frequentist-bayesian.html"
+        },
+        {
+          "id": "vectors",
+          "title": "화살표 두 개를 이어 가기, 벡터와 스칼라",
+          "titleEn": "Following two arrows: vectors and scalars",
+          "question": "화살표 두 개를 이어 가면 어디에 도착할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/product-power-set"
+          ],
+          "page": "math/vectors.html"
         }
       ]
     },
