@@ -1420,6 +1420,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "hci-graphics/time-step"
+            },
+            {
+              "id": "43",
+              "ref": "hci-graphics/collisions"
             }
           ]
         }
@@ -4027,6 +4031,17 @@ const courseCatalog = {
             "programming/loops"
           ],
           "page": "hci-graphics/time-step.html"
+        },
+        {
+          "id": "collisions",
+          "title": "충돌 감지",
+          "titleEn": "Collisions",
+          "question": "게임 속 공이 벽에 닿았는지, 컴퓨터는 매 순간 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/time-step"
+          ],
+          "page": "hci-graphics/collisions.html"
         }
       ]
     },
@@ -4351,6 +4366,7 @@ const courseCatalog = {
     "hci-graphics/mipmaps": "hci-graphics",
     "hci-graphics/keyframes": "hci-graphics",
     "hci-graphics/time-step": "hci-graphics",
+    "hci-graphics/collisions": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
