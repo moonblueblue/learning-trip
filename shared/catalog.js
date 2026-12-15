@@ -1253,14 +1253,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "18",
-              "ref": "hci-graphics/qualitative-quantitative"
+              "ref": "hci-graphics/usability"
             },
             {
               "id": "19",
-              "ref": "hci-graphics/study-design"
+              "ref": "hci-graphics/qualitative-quantitative"
             },
             {
               "id": "20",
+              "ref": "hci-graphics/study-design"
+            },
+            {
+              "id": "21",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -1273,23 +1277,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/inclusive-design"
             }
           ]
@@ -3559,6 +3563,18 @@ const courseCatalog = {
           "page": "hci-graphics/design-tradeoffs.html"
         },
         {
+          "id": "usability",
+          "title": "사용성 테스트",
+          "titleEn": "Usability testing",
+          "question": "다섯 사람에게 '내일 저녁 영화표를 예매해 보세요'라고 하고 옆에서 지켜보면 무엇을 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/usability-elements",
+            "hci-graphics/personas-journeys"
+          ],
+          "page": "hci-graphics/usability.html"
+        },
+        {
           "id": "qualitative-quantitative",
           "title": "질적·양적 연구",
           "titleEn": "Qualitative and quantitative research",
@@ -3939,6 +3955,7 @@ const courseCatalog = {
     "hci-graphics/personas-journeys": "hci-graphics",
     "hci-graphics/participatory-design": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
+    "hci-graphics/usability": "hci-graphics",
     "hci-graphics/qualitative-quantitative": "hci-graphics",
     "hci-graphics/study-design": "hci-graphics",
     "hci-graphics/research-ethics": "hci-graphics",
