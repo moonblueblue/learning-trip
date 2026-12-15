@@ -1101,6 +1101,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "computer-architecture/layers"
+            },
+            {
+              "id": "2",
+              "ref": "computer-architecture/five-components"
             }
           ]
         },
@@ -1112,7 +1116,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "2",
+              "id": "3",
               "ref": "computer-architecture/words"
             }
           ]
@@ -1125,7 +1129,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "3",
+              "id": "4",
               "ref": "computer-architecture/float"
             }
           ]
@@ -3297,6 +3301,18 @@ const courseCatalog = {
           "page": "computer-architecture/layers.html"
         },
         {
+          "id": "five-components",
+          "title": "어느 컴퓨터에나 있는 다섯 부품",
+          "titleEn": "Five parts in every computer",
+          "question": "어느 컴퓨터에나 들어 있는 다섯 부품은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/layers",
+            "computing-basics/cpu-io"
+          ],
+          "page": "computer-architecture/five-components.html"
+        },
+        {
           "id": "words",
           "title": "CPU 가 한 번에 다루는 비트 묶음, 워드",
           "titleEn": "Words: the bits a CPU handles at once",
@@ -3787,6 +3803,7 @@ const courseCatalog = {
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
+    "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
