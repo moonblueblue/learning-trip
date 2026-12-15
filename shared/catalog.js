@@ -1113,6 +1113,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "hci-graphics/not-the-user"
+            },
+            {
+              "id": "2",
+              "ref": "hci-graphics/usability-elements"
             }
           ]
         }
@@ -3169,6 +3173,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/not-the-user.html"
+        },
+        {
+          "id": "usability-elements",
+          "title": "영화표 예매 앱 비교",
+          "titleEn": "Comparing movie ticket apps",
+          "question": "같은 영화표 예매를 하는 두 앱 가운데 어느 쪽이 더 '쓰기 좋은지'는 무엇을 재어 견줄까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/usability-elements.html"
         }
       ]
     },
@@ -3441,6 +3454,7 @@ const courseCatalog = {
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
+    "hci-graphics/usability-elements": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
