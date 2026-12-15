@@ -800,6 +800,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "math/graphs"
+            },
+            {
+              "id": "34",
+              "ref": "math/degree-direction"
             }
           ]
         },
@@ -811,15 +815,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "math/sums"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/asymptotic"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/recurrences"
             }
           ]
@@ -832,27 +836,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/binomial"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/bijective-counting"
             }
           ]
@@ -865,11 +869,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/countable"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/diagonal"
             }
           ]
@@ -2873,6 +2877,17 @@ const courseCatalog = {
           "page": "math/graphs.html"
         },
         {
+          "id": "degree-direction",
+          "title": "일방통행이 섞인 길, 차수와 방향 그래프",
+          "titleEn": "One-way streets in the mix: degree and directed graphs",
+          "question": "일방통행 길이 섞이면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/graphs"
+          ],
+          "page": "math/degree-direction.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -4382,6 +4397,7 @@ const courseCatalog = {
     "math/modular-inverse": "discrete-math",
     "math/fermat-euler": "discrete-math",
     "math/graphs": "discrete-math",
+    "math/degree-direction": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",
