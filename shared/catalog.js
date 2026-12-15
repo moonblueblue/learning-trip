@@ -1428,6 +1428,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "hci-graphics/animation-principles"
+            },
+            {
+              "id": "45",
+              "ref": "hci-graphics/vis-pipeline"
             }
           ]
         }
@@ -4059,6 +4063,19 @@ const courseCatalog = {
             "hci-graphics/wcag"
           ],
           "page": "hci-graphics/animation-principles.html"
+        },
+        {
+          "id": "vis-pipeline",
+          "title": "시각 부호화",
+          "titleEn": "Encoding",
+          "question": "도시별 월 기온 표 한 장을 지도, 막대, 선 그림 가운데 무엇으로 그릴지는 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/data-information",
+            "math/histograms",
+            "math/population-sample"
+          ],
+          "page": "hci-graphics/vis-pipeline.html"
         }
       ]
     },
@@ -4385,6 +4402,7 @@ const courseCatalog = {
     "hci-graphics/time-step": "hci-graphics",
     "hci-graphics/collisions": "hci-graphics",
     "hci-graphics/animation-principles": "hci-graphics",
+    "hci-graphics/vis-pipeline": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
