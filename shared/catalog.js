@@ -1028,6 +1028,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "math/vectors"
+            },
+            {
+              "id": "28",
+              "ref": "math/dot-product"
             }
           ]
         }
@@ -3379,6 +3383,7 @@ const courseCatalog = {
     "math/hypothesis-tests": "probability-linear-algebra",
     "math/frequentist-bayesian": "probability-linear-algebra",
     "math/vectors": "probability-linear-algebra",
+    "math/dot-product": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
