@@ -1416,6 +1416,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "hci-graphics/keyframes"
+            },
+            {
+              "id": "42",
+              "ref": "hci-graphics/time-step"
             }
           ]
         }
@@ -4009,6 +4013,20 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "hci-graphics/keyframes.html"
+        },
+        {
+          "id": "time-step",
+          "title": "수치 적분과 시간 간격",
+          "titleEn": "Numerical integration and time steps",
+          "question": "한 장을 그리는 시간이 컴퓨터마다 달라도, 던진 공이 어디서나 같은 길로 날아가게 하려면 위치를 어떻게 계산해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/frame-rate",
+            "math/rate-of-change",
+            "programming/simulation",
+            "programming/loops"
+          ],
+          "page": "hci-graphics/time-step.html"
         }
       ]
     },
@@ -4332,6 +4350,7 @@ const courseCatalog = {
     "hci-graphics/texture-mapping": "hci-graphics",
     "hci-graphics/mipmaps": "hci-graphics",
     "hci-graphics/keyframes": "hci-graphics",
+    "hci-graphics/time-step": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
