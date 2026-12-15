@@ -1088,6 +1088,19 @@ const courseCatalog = {
       "titleEn": "Computer architecture",
       "chapters": [
         {
+          "id": "01",
+          "title": "층과 논리 게이트",
+          "titleEn": "Layers & gates",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "computer-architecture/layers"
+            }
+          ]
+        },
+        {
           "id": "02",
           "title": "정수의 표현",
           "titleEn": "Integers",
@@ -1095,7 +1108,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "1",
+              "id": "2",
               "ref": "computer-architecture/words"
             }
           ]
@@ -1108,7 +1121,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "2",
+              "id": "3",
               "ref": "computer-architecture/float"
             }
           ]
@@ -1204,6 +1217,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "hci-graphics/participatory-design"
+            },
+            {
+              "id": "16",
+              "ref": "hci-graphics/design-tradeoffs"
             }
           ]
         }
@@ -3232,6 +3249,18 @@ const courseCatalog = {
       "titleEn": "Computer architecture",
       "lessons": [
         {
+          "id": "layers",
+          "title": "코드에서 전기 신호까지, 컴퓨터의 층",
+          "titleEn": "From code to electric signals: the layers of a computer",
+          "question": "내가 쓴 코드는 어떤 층을 거쳐 전기 신호가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/os-layers",
+            "computing-basics/hardware-software"
+          ],
+          "page": "computer-architecture/layers.html"
+        },
+        {
           "id": "words",
           "title": "CPU 가 한 번에 다루는 비트 묶음, 워드",
           "titleEn": "Words: the bits a CPU handles at once",
@@ -3405,6 +3434,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/participatory-design.html"
+        },
+        {
+          "id": "design-tradeoffs",
+          "title": "여러 기기의 쇼핑 앱",
+          "titleEn": "Shopping across devices",
+          "question": "같은 쇼핑 앱을 휴대폰, 손목시계, 자동차 화면에 낼 때 무엇을 바꾸고 무엇을 지켜야 할까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/design-tradeoffs.html"
         }
       ]
     },
@@ -3676,6 +3714,7 @@ const courseCatalog = {
     "math/gaussian-elimination": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
+    "computer-architecture/layers": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
@@ -3693,6 +3732,7 @@ const courseCatalog = {
     "hci-graphics/error-messages": "hci-graphics",
     "hci-graphics/personas-journeys": "hci-graphics",
     "hci-graphics/participatory-design": "hci-graphics",
+    "hci-graphics/design-tradeoffs": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
