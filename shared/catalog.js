@@ -1295,6 +1295,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "hci-graphics/inclusive-design"
+            },
+            {
+              "id": "27",
+              "ref": "hci-graphics/wellbeing-ai"
             }
           ]
         }
@@ -3660,6 +3664,17 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/inclusive-design.html"
+        },
+        {
+          "id": "wellbeing-ai",
+          "title": "디지털 웰빙",
+          "titleEn": "Digital well-being",
+          "question": "끝없이 이어지는 피드와 저절로 다음 영상을 트는 화면은, 누구의 목표를 위해 설계된 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/algorithmic-bias"
+          ],
+          "page": "hci-graphics/wellbeing-ai.html"
         }
       ]
     },
@@ -3964,6 +3979,7 @@ const courseCatalog = {
     "hci-graphics/contrast-color": "hci-graphics",
     "hci-graphics/keyboard-access": "hci-graphics",
     "hci-graphics/inclusive-design": "hci-graphics",
+    "hci-graphics/wellbeing-ai": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
