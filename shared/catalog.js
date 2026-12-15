@@ -1146,6 +1146,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "hci-graphics/affordances-signifiers"
+            },
+            {
+              "id": "8",
+              "ref": "hci-graphics/mapping-feedback"
             }
           ]
         }
@@ -3261,6 +3265,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/affordances-signifiers.html"
+        },
+        {
+          "id": "mapping-feedback",
+          "title": "매핑과 피드백",
+          "titleEn": "Mapping and feedback",
+          "question": "화구 네 개와 손잡이 네 개를 어떻게 놓아야, 처음 보는 사람도 원하는 불을 한 번에 켤까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/mapping-feedback.html"
         }
       ]
     },
@@ -3539,6 +3552,7 @@ const courseCatalog = {
     "hci-graphics/recognition-recall": "hci-graphics",
     "hci-graphics/movement-targets": "hci-graphics",
     "hci-graphics/affordances-signifiers": "hci-graphics",
+    "hci-graphics/mapping-feedback": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
