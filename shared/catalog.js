@@ -1117,6 +1117,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "hci-graphics/usability-elements"
+            },
+            {
+              "id": "3",
+              "ref": "hci-graphics/seeing-color"
             }
           ]
         }
@@ -3182,6 +3186,17 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/usability-elements.html"
+        },
+        {
+          "id": "seeing-color",
+          "title": "색각과 대비",
+          "titleEn": "Color vision and contrast",
+          "question": "화면에 빨간 '거절'과 초록 '승인'을 색으로만 구별해 두면, 누가 둘을 가르지 못할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/media"
+          ],
+          "page": "hci-graphics/seeing-color.html"
         }
       ]
     },
@@ -3455,6 +3470,7 @@ const courseCatalog = {
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
+    "hci-graphics/seeing-color": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
