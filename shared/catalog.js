@@ -1267,6 +1267,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "hci-graphics/screen-readers"
+            },
+            {
+              "id": "22",
+              "ref": "hci-graphics/contrast-color"
             }
           ]
         }
@@ -3567,6 +3571,18 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/screen-readers.html"
+        },
+        {
+          "id": "contrast-color",
+          "title": "명암비",
+          "titleEn": "Contrast ratio",
+          "question": "흰 배경의 연한 회색 글자가 충분히 읽히는지, 숫자 하나로 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/seeing-color",
+            "computing-basics/media"
+          ],
+          "page": "hci-graphics/contrast-color.html"
         }
       ]
     },
@@ -3864,6 +3880,7 @@ const courseCatalog = {
     "hci-graphics/research-ethics": "hci-graphics",
     "hci-graphics/wcag": "hci-graphics",
     "hci-graphics/screen-readers": "hci-graphics",
+    "hci-graphics/contrast-color": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
