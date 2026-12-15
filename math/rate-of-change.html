@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="입력을 조금 바꾸면 출력은 얼마나 바뀔까요?">
+<title>떨어지는 공의 빠르기, 변화율과 도함수</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5f0c1785647c8cd8"></script>
+<script defer blocking="render" src="./rate-of-change.en.js?v=a1fc26af4bf89d32"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">21장 변화율과 미분</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>떨어지는 공의 빠르기, 변화율과 도함수</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>입력을 조금 바꾸면 출력은 얼마나 바뀔까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">거리 그래프와 빠르기 그래프</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">거리 그래프와 빠르기 그래프</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 공이 떨어진 거리 d = 5 × t × t (m, t 는 초). 1초에서 구간을 줄이며 기울기(바뀐 거리 ÷ 바뀐 시간)를 잰다:
+// 1초 → 2초 (20 − 5) ÷ 1 = 15, 1초 → 1.5초 (11.25 − 5) ÷ 0.5 = 12.5, 1초 → 1.1초 (6.05 − 5) ÷ 0.1 = 10.5, 0.01초면 10.05 → 10.
+// 순간의 변화율(접선의 기울기)은 시각 t 에서 10 × t: 0.5초 5, 1초 10, 1.5초 15, 2초 20.
+// 장면 값: left 는 왼쪽 화면('curve' 곡선과 1초의 점, 'one' 1초 구간 기울기, 'shrink' 구간 셋, 'tangent' 1초의 접선),
+// right 는 오른쪽 화면('' 빈 그래프, 'dots' 시각마다 기울기, 'line' 도함수, 'two' 2초 읽기), cut 은 선 글자 '미분', go 는 흐르는 값.
+const D = t => 5 * t * t;
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'left',
+  question: '입력을 조금 바꾸면 출력은 얼마나 바뀔까요?',
+  terms: [
+    {term: '변화율', meaning: '입력이 아주 조금 바뀔 때 출력이 바뀌는 비율. 바뀐 출력 ÷ 바뀐 입력을 구간을 아주 작게 해서 잰 값이고, 그래프에서는 그 점에 닿는 직선(접선)의 기울기다', step: 4},
+    {term: '미분', meaning: '함수의 각 입력에서 변화율을 구하는 일. 거리 그래프를 미분하면 시각마다의 빠르기 그래프가 나온다', step: 5},
+    {term: '도함수', meaning: '입력마다 그 입력에서의 변화율을 내주는 함수. f 의 도함수를 f′(x) 또는 dy/dx 로 쓴다', step: 6}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '떨어진 거리', role: '문제',
+    title: '1초에 공은 얼마나 빠를까',
+    body: '높은 곳에서 놓은 공은 t 초 동안 5 × t × t m 떨어집니다. 1초에 5m, 2초에 20m 입니다. 시간을 조금 바꾸면 떨어진 거리는 얼마나 바뀔까요? 딱 1초일 때 공은 얼마나 빠를까요?',
+    takeaway: "왼쪽 화면 '떨어진 거리' 의 곡선과 1초의 점, 빈 오른쪽 화면을 보세요.",
+    chips: [['시각', '1초'], ['구간', '?'], ['기울기', '?']],
+    scene: {left: 'curve', right: ''},
+    description: "왼쪽 아래 화면 '떨어진 거리' 에 가로축 시간 (초) 0~2.2, 세로축 거리 (m) 0~25 의 곡선이 오른쪽 위로 휘어 오르고, 1초의 마름모 점이 5 에 있습니다. 글자 '?' 가 붙은 회색 선이 오른쪽 위 빈 화면 '빠르기' 로 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '1초 구간', role: '해 보기',
+    title: '1초 동안 15m, 기울기 15',
+    body: '1초에서 2초까지 1초 동안 거리는 5m 에서 20m 로 15m 바뀝니다. 바뀐 거리 ÷ 바뀐 시간 = 15 ÷ 1 = 15 가 두 점을 잇는 직선의 기울기, 그동안의 평균 빠르기 15 m/s 입니다.',
+    takeaway: '1초와 2초의 두 점을 잇는 직선, 괄호 1초와 15m 를 보세요.',
+    chips: [['시각', '1초'], ['구간', '1초'], ['기울기', '15']],
+    scene: {left: 'one', right: ''},
+    description: "1단계 그림에서 왼쪽 화면에 2초의 점(20)과 1초·2초의 점을 잇는 흰 회색 직선이 생겼습니다. 가로축 아래 괄호 '1초', 세로축 옆 괄호 '15m' 가 바뀐 시간과 거리를 짚습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '구간 줄이기', role: '해 보기',
+    title: '구간을 줄일수록 기울기는 10 에 다가갑니다',
+    body: '구간을 0.5초로 줄이면 (11.25 − 5) ÷ 0.5 = 12.5, 0.1초로 줄이면 (6.05 − 5) ÷ 0.1 = 10.5 입니다. 0.01초면 10.05 입니다. 끝점이 1초에 다가갈수록 직선은 덜 기울고, 기울기는 10 에 다가갑니다.',
+    takeaway: '번호 1, 2, 3 의 끝점이 1초에 다가가며 직선이 눕는 것을 보세요.',
+    chips: [['시각', '1초'], ['구간', '1 → 0.1초'], ['기울기', '15 → 10.5']],
+    scene: {left: 'shrink', right: ''},
+    description: "2단계 그림에서 괄호가 빠지고, 1초의 점과 끝점 1번 2초(20), 2번 1.5초(11.25), 3번 1.1초(6.05) 를 지나는 직선 셋이 화면 끝까지 그려졌습니다. 번호가 클수록 직선이 덜 기웁니다."
+  },
+  {
+    figure: {custom: true},
+    label: '1초의 기울기', role: '답',
+    title: '1초의 변화율은 10, 접선의 기울기입니다',
+    body: '구간을 아주 작게 하면 직선은 1초의 점에 닿기만 하는 접선이 되고, 그 기울기는 1초 동안 10m 오르는 10 입니다. 입력을 아주 조금 바꿀 때 출력이 바뀌는 이 비율을 변화율이라 합니다. 1초에 공은 10 m/s 로 떨어집니다.',
+    takeaway: "직선 셋이 1초의 점에 닿는 접선 하나로 바뀌고, 괄호 1초 동안 10m 오르며, 그래프 이름이 청록 '변화율' 로 바뀐 것을 보세요.",
+    chips: [['시각', '1초'], ['구간', '0 에 가까움'], ['기울기', '10']],
+    scene: {left: 'tangent', right: ''},
+    description: "3단계 그림에서 왼쪽 화면의 직선 셋이 1초의 점에 닿는 접선 하나로 바뀌었습니다. 보라색 접선은 1초에서 2초까지 괄호 '1초' 동안 괄호 '10m' 올라 기울기가 10 입니다. 그래프 이름이 청록 '변화율 · 1초의 기울기 10' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '시각마다', role: '사례',
+    title: '시각마다 변화율을 구합니다',
+    body: '같은 방법으로 0.5초, 1.5초, 2초의 변화율을 구하면 5, 15, 20 입니다. 시각마다 변화율을 구하는 일을 미분이라 합니다. 구한 값을 오른쪽 화면에 시각마다 점으로 찍습니다.',
+    takeaway: "선 글자 '미분' 을 따라 주황 값이 오른쪽 화면으로 가, 점 넷이 찍히는 것을 보세요.",
+    chips: [['시각', '0~2초'], ['구간', '0 에 가까움'], ['기울기', '0~20']],
+    scene: {left: 'tangent', right: 'dots', cut: true, go: '시각마다 기울기'},
+    description: "4단계 그림에서 두 화면 사이 선의 글자 '?' 가 '미분' 으로 바뀌고, 주황 '시각마다 기울기' 가 왼쪽 화면에서 오른쪽 화면으로 가 0초 0, 0.5초 5, 1초 10, 1.5초 15, 2초 20 의 점 넷이 찍혔습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '점 잇기', role: '사례',
+    title: '점을 이으면 도함수 10 × t',
+    body: "점 넷은 한 직선 위에 있습니다. 시각 t 에서의 변화율은 10 × t 입니다. 이렇게 입력마다 변화율을 내주는 함수가 도함수이고, f′(t) 또는 dy/dx 로 씁니다.",
+    takeaway: "오른쪽 화면의 점 넷을 지나는 직선과 청록 이름 '도함수' 를 보세요.",
+    chips: [['시각', '0~2초'], ['구간', '0 에 가까움'], ['기울기', '10 × t']],
+    scene: {left: 'tangent', right: 'line', cut: true},
+    description: "5단계 그림에서 오른쪽 화면의 점 넷을 지나는 직선이 그려지고, 그래프 이름이 청록 '도함수 f′(t) = 10 × t' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '2초 읽기', role: '사례',
+    title: '2초의 빠르기는 도함수에서 20',
+    body: '2초일 때 공의 빠르기는 다시 구간을 줄일 필요 없이 도함수에서 바로 읽습니다. 10 × 2 = 20 m/s 입니다.',
+    takeaway: '오른쪽 화면 2초의 점에서 두 축으로 내린 점선과 20 을 보세요.',
+    chips: [['시각', '2초'], ['구간', '0 에 가까움'], ['기울기', '20']],
+    scene: {left: 'tangent', right: 'two', cut: true},
+    description: "6단계 그림에서 오른쪽 화면 2초의 점에서 가로축과 세로축으로 점선이 내려가고 점 안에 20 이 적혔습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '아주 작은 변화의 비율이 변화율',
+    body: '바뀐 출력 ÷ 바뀐 입력을 구간을 아주 작게 해서 재면 그 순간의 변화율, 곧 접선의 기울기가 나옵니다. 입력마다 변화율을 구하는 일이 미분이고, 그 결과가 도함수입니다.',
+    takeaway: '메모의 세 부분을 왼쪽 접선, 선 글자 미분, 오른쪽 직선에 차례로 맞춰 보세요.',
+    chips: [['시각', '2초'], ['구간', '0 에 가까움'], ['기울기', '20']],
+    scene: {left: 'tangent', right: 'two', cut: true, memo: '변화율 = 아주 작은 구간의 바뀐 거리 ÷ 바뀐 시간 · 미분 → 도함수 dy/dx = 10 × t'},
+    description: "7단계 그림에 메모 '변화율 = 아주 작은 구간의 바뀐 거리 ÷ 바뀐 시간 · 미분 → 도함수 dy/dx = 10 × t' 가 붙었습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 좌표 평면: 왼쪽 아래 돌려 세운 화면(거리 그래프) → 오른쪽 위 화면(빠르기 그래프). 바탕 물체 screen(v2.35).
+// 출발 자리는 math/continuous-normal(표 [-6, -8], 화면 [7, 1]). 왼쪽 화면 → 오른쪽 화면은 +x 로 간 뒤 +y 로 화면 받침 앞에 든다.
+// 용어 다는 곳(짝 표 491~493행): 변화율·도함수는 그래프 이름('물체 아님(곡선)'), 미분은 두 화면 사이 선 위 글자('물체 아님(선)').
+const {screen} = Stage.objects;
+const types = {screen};
+const SPOT = {left: [-6, -8], right: [6, 8]};
+const T = {name: '시간 (초)', min: 0, max: 2.2, ticks: [0, 1, 2]};
+
+function leftPlot(s) {
+  const y = {name: '거리 (m)', min: 0, max: 22, ticks: [0, 10, 20]};
+  const curve = {fn: D, from: 0, to: 2.08, kind: 'smooth', tone: 'amber'};
+  const at = {kind: 'dots', points: [[1, 5]], tone: 'amber', mark: 'diamond'};
+  const chord = (t, extra) => ({kind: 'line', points: [[1, 5], [t, D(t)]], tone: 'gray', dash: null, ...extra});
+  if (s.left === 'one') return {title: '떨어진 거리', x: T, y, series: [curve, chord(2), {kind: 'dots', points: [[2, 20]], tone: 'gray', mark: 'square', small: true}, at],
+    gaps: [{from: 1, to: 2, text: '1초'}, {axis: 'y', from: 5, to: 20, at: 2, text: '15m'}]};
+  // 3단계: 1초의 점과 끝점을 지나는 직선을 화면 끝(2.2초)까지 늘려, 기울기가 달라지는 것이 부채꼴로 보이게 한다.
+  const across = t => { const m = (D(t) - 5) / (t - 1); const end = Math.min(2.2, 1 + 17 / m); return {kind: 'line', points: [[1 - 5 / m, 0], [end, 5 + (end - 1) * m]], tone: 'gray', dash: null}; };
+  if (s.left === 'shrink') return {title: '떨어진 거리', x: T, y, series: [curve, across(2), across(1.5), across(1.1),
+    {kind: 'dots', points: [[2, 20], [1.5, 11.25], [1.1, 6.05]], tone: 'gray', mark: 'square', small: true, order: true}, at], gapRow: true};
+  if (s.left === 'tangent') return {title: '변화율 · 1초의 기울기 10', titleTone: 'teal', x: T, y, series: [curve,
+    {kind: 'line', points: [[0.5, 0], [2.2, 17]], tone: 'violet', dash: null}, at],
+    gaps: [{from: 1, to: 2, text: '1초'}, {axis: 'y', from: 5, to: 15, at: 2, text: '10m'}]};
+  return {title: '떨어진 거리', x: T, y, series: [curve, at], gapRow: true};
+}
+
+function rightPlot(s) {
+  const y = {name: '빠르기 (m/s)', min: 0, max: 25, ticks: [0, 10, 20]};
+  const dots = {kind: 'dots', points: [[0.5, 5], [1, 10], [1.5, 15], [2, 20]], tone: 'amber', mark: 'square', reveal: true};
+  if (s.right === 'dots') return {title: '빠르기', x: T, y, series: [dots], gapRow: true};
+  const line = {fn: t => 10 * t, from: 0, to: 2.2, kind: 'line', tone: 'green'};
+  if (s.right === 'line') return {title: '도함수 f′(t) = 10 × t', titleTone: 'teal', x: T, y, series: [line, {...dots, reveal: false}], gapRow: true};
+  if (s.right === 'two') return {title: '도함수 f′(t) = 10 × t', titleTone: 'teal', x: T, y, series: [line, {...dots, reveal: false},
+    {kind: 'dots', points: [[2, 20]], tone: 'amber', mark: 'square', drop: 'both', label: true}], gapRow: true};
+  return {title: '빠르기', x: T, y, series: [], gapRow: true};
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const ents = {
+    left: {type: 'screen', facing: 'viewer', x: SPOT.left[0], y: SPOT.left[1], w: 290, h: 250, plot: leftPlot(s), name: '거리 화면'},
+    right: {type: 'screen', facing: 'viewer', x: SPOT.right[0], y: SPOT.right[1], w: 290, h: 200, plot: rightPlot(s), name: '빠르기 화면'},
+  };
+  const links = {
+    diff: {from: 'left', to: 'right', via: [[SPOT.right[0], SPOT.left[1]]],
+      ...(s.go ? {carry: {value: s.go, tone: 'amber'}, phase: 0} : {reference: true}), label: s.cut ? '미분' : '?'},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, maxScale: 0.72, cornerGap: 6});
+</script>
+</body>
+</html>

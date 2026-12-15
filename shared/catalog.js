@@ -1071,6 +1071,19 @@ const courseCatalog = {
               "ref": "math/gaussian-elimination"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "미분 기초",
+          "titleEn": "Derivatives",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "34",
+              "ref": "math/rate-of-change"
+            }
+          ]
         }
       ]
     },
@@ -4119,6 +4132,7 @@ const courseCatalog = {
     "math/dot-product": "probability-linear-algebra",
     "math/matrices": "probability-linear-algebra",
     "math/gaussian-elimination": "probability-linear-algebra",
+    "math/rate-of-change": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
