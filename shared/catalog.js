@@ -932,6 +932,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "math/bayes"
+            },
+            {
+              "id": "11",
+              "ref": "math/independence"
             }
           ]
         },
@@ -943,27 +947,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "math/random-variables"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "math/cdf"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "math/uniform-binomial"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "math/geometric"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "math/continuous-normal"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "math/exponential"
             }
           ]
@@ -976,19 +980,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "math/expectation"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "math/variance"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "math/tail-bounds"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "math/lln-clt"
             }
           ]
@@ -1001,27 +1005,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "math/point-estimation"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "math/confidence-intervals"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "math/maximum-likelihood"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "math/map-estimation"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "math/hypothesis-tests"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "math/frequentist-bayesian"
             }
           ]
@@ -1034,15 +1038,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "math/vectors"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "math/dot-product"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "math/matrices"
             }
           ]
@@ -1055,7 +1059,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -3861,6 +3865,7 @@ const courseCatalog = {
     "math/tree-diagrams": "probability-linear-algebra",
     "math/conditional": "probability-linear-algebra",
     "math/bayes": "probability-linear-algebra",
+    "math/independence": "probability-linear-algebra",
     "math/random-variables": "probability-linear-algebra",
     "math/cdf": "probability-linear-algebra",
     "math/uniform-binomial": "probability-linear-algebra",
