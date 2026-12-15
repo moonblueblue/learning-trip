@@ -1324,6 +1324,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "hci-graphics/raster-images"
+            },
+            {
+              "id": "31",
+              "ref": "hci-graphics/color-models"
             }
           ]
         }
@@ -3188,6 +3192,18 @@ const courseCatalog = {
           "page": "math/expectation.html"
         },
         {
+          "id": "linearity",
+          "title": "동전 100개의 앞면 수, 기댓값의 선형성",
+          "titleEn": "Heads among 100 coins: linearity of expectation",
+          "question": "동전 100개 중 앞면 수의 기댓값을 쉽게 구하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/expectation",
+            "math/indicator"
+          ],
+          "page": "math/linearity.html"
+        },
+        {
           "id": "variance",
           "title": "평균에서 벗어난 정도, 분산과 표준편차",
           "titleEn": "How far from the mean: variance and standard deviation",
@@ -3748,6 +3764,17 @@ const courseCatalog = {
             "computing-basics/units"
           ],
           "page": "hci-graphics/raster-images.html"
+        },
+        {
+          "id": "color-models",
+          "title": "가법·감법 혼색",
+          "titleEn": "Color models",
+          "question": "화면에서 고른 선명한 초록을 종이에 인쇄하면 왜 탁해질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/media"
+          ],
+          "page": "hci-graphics/color-models.html"
         }
       ]
     },
@@ -4057,6 +4084,7 @@ const courseCatalog = {
     "hci-graphics/inclusive-design": "hci-graphics",
     "hci-graphics/wellbeing-ai": "hci-graphics",
     "hci-graphics/raster-images": "hci-graphics",
+    "hci-graphics/color-models": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
