@@ -1167,6 +1167,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "hci-graphics/constraints-conventions"
+            },
+            {
+              "id": "10",
+              "ref": "hci-graphics/conceptual-models"
             }
           ]
         }
@@ -3311,6 +3315,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/constraints-conventions.html"
+        },
+        {
+          "id": "conceptual-models",
+          "title": "멘탈 모델",
+          "titleEn": "Mental model",
+          "question": "냉장고 온도 조절기를 '가장 세게'로 돌리면 더 빨리 차가워진다고 믿는 사람은 무엇을 잘못 짐작한 걸까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/conceptual-models.html"
         }
       ]
     },
@@ -3592,6 +3605,7 @@ const courseCatalog = {
     "hci-graphics/affordances-signifiers": "hci-graphics",
     "hci-graphics/mapping-feedback": "hci-graphics",
     "hci-graphics/constraints-conventions": "hci-graphics",
+    "hci-graphics/conceptual-models": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
