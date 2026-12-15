@@ -1372,6 +1372,19 @@ const courseCatalog = {
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "조명과 텍스처",
+          "titleEn": "Light & texture",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "36",
+              "ref": "hci-graphics/diffuse-light"
+            }
+          ]
         }
       ]
     },
@@ -3874,6 +3887,18 @@ const courseCatalog = {
             "hci-graphics/depth-buffer"
           ],
           "page": "hci-graphics/blending-framebuffer.html"
+        },
+        {
+          "id": "diffuse-light",
+          "title": "확산 반사",
+          "titleEn": "Diffuse",
+          "question": "햇빛을 받는 공의 어느 쪽이 가장 밝고, 그 밝기는 무엇으로 계산할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/vectors",
+            "math/dot-product"
+          ],
+          "page": "hci-graphics/diffuse-light.html"
         }
       ]
     },
@@ -4190,6 +4215,7 @@ const courseCatalog = {
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
+    "hci-graphics/diffuse-light": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };

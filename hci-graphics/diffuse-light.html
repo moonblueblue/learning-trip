@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="햇빛을 받는 공의 어느 쪽이 가장 밝고, 그 밝기는 무엇으로 계산할까요?">
+<title>확산 반사</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d999c0da4896b7f3"></script>
+<script defer blocking="render" src="./diffuse-light.en.js?v=d08d8e8214474dae"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 표면은 얼마나 밝은가</p>
+    <h1>확산 반사</h1>
+    <p>햇빛을 받는 공의 어느 쪽이 가장 밝고, 그 밝기는 무엇으로 계산할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">햇빛과 공</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">햇빛과 공</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+// 세 값은 늘 켠다: motion(값이 흐른다), guide(칩 줄·역할·단계 줄), replay(새로고침 단추와 R 키).
+// predict, practice, 문항 파일(.items.js)은 쓰지 않는다. 레슨은 마지막 단계에서 끝난다.
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "hero": "screen",
+  "question": "햇빛을 받는 공의 어느 쪽이 가장 밝고, 그 밝기는 무엇으로 계산할까요?",
+  "terms": [
+    {
+      "term": "법선 벡터",
+      "meaning": "표면에 수직인 방향을 나타내는 벡터",
+      "step": 2
+    },
+    {
+      "term": "확산 반사",
+      "meaning": "빛이 표면에서 여러 방향으로 흩어져 나오는 현상",
+      "step": 6
+    },
+    {
+      "term": "음영 처리",
+      "meaning": "빛을 받는 정도에 따라 칸의 색을 정하는 일",
+      "step": 7
+    }
+  ],
+  "steps": [
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "공",
+      "title": "공의 어느 쪽이 밝을까요",
+      "body": "무광 회색 공에 오른쪽에서 햇빛이 비칩니다. 다른 빛은 없다고 합시다. 공을 가운데로 자른 원에서 햇빛을 정면으로 받는 곳과 비스듬히 받는 곳을 비교합니다.",
+      "takeaway": "원 아래 화살표는 해를 향합니다. 점 표의 흰 칸은 아직 칠하지 않은 칸입니다.",
+      "chips": [
+        [
+          "점과 각",
+          "A 0°"
+        ],
+        [
+          "내적",
+          "?"
+        ],
+        [
+          "밝기",
+          "?"
+        ],
+        [
+          "칸 색",
+          "?"
+        ]
+      ],
+      "scene": {
+        "n": 1
+      },
+      "description": "점 표에서 공 단면과 각도별 그래프로 길이 갈라진다. 해를 향한 화살표가 오른쪽을 가리킨다.",
+      "role": "문제"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "수직",
+      "title": "공에서 수직으로 나갑니다",
+      "body": "표면에 수직으로 선 화살표를 법선 벡터라고 합니다. 공에서는 중심에서 표면까지 간 방향으로 더 나가면 됩니다. A에서는 오른쪽으로 길이 1만큼 뻗습니다.",
+      "takeaway": "보라색 N의 시작은 가로 1, 끝은 2입니다.",
+      "chips": [
+        [
+          "점과 각",
+          "A 0°"
+        ],
+        [
+          "내적",
+          "?"
+        ],
+        [
+          "밝기",
+          "?"
+        ],
+        [
+          "칸 색",
+          "?"
+        ]
+      ],
+      "scene": {
+        "n": 2
+      },
+      "description": "공 오른쪽 끝에서 바깥으로 길이 1인 법선 벡터가 나온다.",
+      "role": "해 보기"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "정면",
+      "title": "두 방향이 나란합니다",
+      "body": "표면에서 해를 향하는 방향도 길이를 1로 맞춥니다. 이 화살표는 (1, 0)이므로 두 화살표의 내적에는 법선의 가로 성분만 남습니다. A에서는 그 값이 1입니다.",
+      "takeaway": "그래프의 가로축은 두 화살표 사이의 각입니다.",
+      "chips": [
+        [
+          "점과 각",
+          "A 0°"
+        ],
+        [
+          "내적",
+          "1"
+        ],
+        [
+          "밝기",
+          "?"
+        ],
+        [
+          "칸 색",
+          "?"
+        ]
+      ],
+      "scene": {
+        "n": 3
+      },
+      "description": "A의 각은 0도다. 두 화살표가 오른쪽을 가리키고 내적은 1이다.",
+      "role": "해 보기"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "비스듬히",
+      "title": "위를 향해 기울입니다",
+      "body": "B에서 법선은 해 방향과 60도를 이룹니다. 길이는 여전히 1이지만 오른쪽으로 나가는 길이는 절반입니다. 같은 면적에 햇빛도 절반만 들어옵니다.",
+      "takeaway": "그래프의 점이 높이 1에서 0.5로 내려갑니다.",
+      "chips": [
+        [
+          "점과 각",
+          "B 60°"
+        ],
+        [
+          "내적",
+          "0.5"
+        ],
+        [
+          "밝기",
+          "?"
+        ],
+        [
+          "칸 색",
+          "?"
+        ]
+      ],
+      "scene": {
+        "n": 4
+      },
+      "description": "B에서 법선이 60도 기울고 내적이 0.5로 줄어든다.",
+      "role": "해 보기"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "뒷면",
+      "title": "해를 등지는 점을 봅니다",
+      "body": "C에서 법선은 왼쪽 위로 뻗습니다. 해를 향한 화살표와 120도를 이루니 가로 성분은 −0.5입니다. 이 점에는 햇빛이 직접 닿지 않습니다.",
+      "takeaway": "그래프에서 C는 높이 0보다 아래에 있습니다.",
+      "chips": [
+        [
+          "점과 각",
+          "C 120°"
+        ],
+        [
+          "내적",
+          "−0.5"
+        ],
+        [
+          "밝기",
+          "?"
+        ],
+        [
+          "칸 색",
+          "?"
+        ]
+      ],
+      "scene": {
+        "n": 5
+      },
+      "description": "C의 화살표는 왼쪽 위로 향한다. 120도에서 내적은 −0.5다.",
+      "role": "해 보기"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "밝기",
+      "title": "음수인 구간은 0으로 둡니다",
+      "body": "빛이 여러 방향으로 흩어져 나오는 것을 확산 반사라고 합니다. 여기서는 그 밝기로 내적과 0 중 큰 값을 씁니다. 해를 정면으로 보는 쪽이 가장 밝고 90도부터는 빛을 받지 못합니다.",
+      "takeaway": "점 표에서 C가 0이 되고 그래프의 오른쪽도 평평해집니다.",
+      "chips": [
+        [
+          "점과 각",
+          "C 120°"
+        ],
+        [
+          "내적",
+          "−0.5"
+        ],
+        [
+          "밝기",
+          "0"
+        ],
+        [
+          "칸 색",
+          "?"
+        ]
+      ],
+      "scene": {
+        "n": 6
+      },
+      "description": "확산 반사 곡선은 90도부터 높이 0이다. A와 B와 C의 밝기는 1, 0.5, 0이다.",
+      "role": "답"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "색",
+      "title": "밝기를 칸의 색에 곱합니다",
+      "body": "표면이 빛을 받는 정도에 따라 칸의 색을 정하는 일이 음영 처리입니다. 검정이 0인 회색 눈금에서 공의 기본값을 200으로 놓고 각 칸의 밝기를 곱합니다. C는 검정입니다.",
+      "takeaway": "점 표의 칸은 왼쪽부터 A, B, C입니다. 맨 오른쪽 C가 검정입니다.",
+      "chips": [
+        [
+          "점과 각",
+          "C 120°"
+        ],
+        [
+          "내적",
+          "−0.5"
+        ],
+        [
+          "밝기",
+          "0"
+        ],
+        [
+          "칸 색",
+          "0"
+        ]
+      ],
+      "scene": {
+        "n": 7
+      },
+      "description": "음영 처리 선을 따라 회색 200을 칠하면 오른쪽 C 칸은 검정인 0이다.",
+      "role": "사례"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "반쪽",
+      "title": "비스듬한 칸을 칠합니다",
+      "body": "B의 밝기는 0.5입니다. 같은 회색 공이라도 이 칸에는 기본값 200의 절반인 100이 들어갑니다.",
+      "takeaway": "가운데 B 칸과 맨 오른쪽 C 칸의 회색을 비교하세요.",
+      "chips": [
+        [
+          "점과 각",
+          "B 60°"
+        ],
+        [
+          "내적",
+          "0.5"
+        ],
+        [
+          "밝기",
+          "0.5"
+        ],
+        [
+          "칸 색",
+          "100"
+        ]
+      ],
+      "scene": {
+        "n": 8
+      },
+      "description": "가운데 B 칸이 200의 절반인 회색 100이 된다.",
+      "role": "사례"
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "햇빛",
+      "title": "해를 바라보는 쪽이 가장 밝습니다",
+      "body": "길이 1인 바깥 법선과 해 방향의 내적을 구합니다. 음수는 0으로 바꾸고 남은 밝기를 칸의 기본 색에 곱합니다. 해를 정면으로 보는 A는 회색 200을 그대로 받습니다.",
+      "takeaway": "점 표에서 A와 B와 C의 회색 값을 차례로 읽어 보세요.",
+      "chips": [
+        [
+          "점과 각",
+          "A 0°"
+        ],
+        [
+          "내적",
+          "1"
+        ],
+        [
+          "밝기",
+          "1"
+        ],
+        [
+          "칸 색",
+          "200"
+        ]
+      ],
+      "scene": {
+        "n": 9
+      },
+      "description": "왼쪽 A 칸이 가장 밝다. 회색 200은 B에서 100, C에서 0으로 줄어든다.",
+      "role": "정리"
+    }
+  ]
+};
+const types={screen:Stage.objects.screen,sheet:Stage.objects.sheet};
+const cfg={left:[-23,0],right:[0,23],w:245,h:208,rw:194,rh:165,tw:176};
+const notes=[null,null,{title:'길이',lines:['2 − 1 = 1']},{title:'가로 성분',lines:['1 × 1 + 0 × 0','= 1']},{title:'가로 성분',lines:['0.5 × 1 + 0.866… × 0','= 0.5']},{title:'가로 성분',lines:['−0.5 × 1 + 0.866… × 0','= −0.5']},{title:'뒤쪽',lines:['−0.5 < 0','0']},{title:'회색',lines:['200 × 0 = 0']},{title:'회색',lines:['200 × 0.5 = 100']},'정면이 가장 밝음'];
+function sceneOf(step){
+  const n=step.scene.n;
+  const at=([x,y])=>({x,y});
+  const dir=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
+  const idx=[0,0,0,0,1,2,2,2,1,0][n];
+  const norm=dir(idx*60);
+  const gray=n>=7;
+  const clip=n>=6;
+  const dot=[1,0.5,-0.5][idx];
+  const series=[
+    {name:'면',points:Array.from({length:73},(_,i)=>dir(i*5)),tone:'paper'},
+    {name:'해',points:[[-.5,-1.55],[.5,-1.55]],tone:'amber',arrow:true},
+    ...(n<2?[]:[{name:'N',points:[norm,norm.map(x=>2*x)],tone:'violet',arrow:true,reveal:true}])
+  ];
+  const factor=gray?200:1;
+  const graph=[{name:clip?'확산 반사':'내적',points:Array.from({length:37},(_,i)=>[i*5,factor*Math.max(clip?0:-1,dir(i*5)[0])]),tone:'paper',reveal:true}];
+  if(n>=3)graph.push({kind:'scatter',name:'ABC'[idx],points:[[60*idx,factor*Math.max(clip?0:-1,dot)]],tone:'amber',mark:'circle',reveal:true});
+  const rows=['A    0°','B   60°','C 120°'].map((s,i)=>s+'   '+(n<3+i?'?':gray?(i<9-n?'?':[200,100,0][i]):i===2?(clip?'0':'−0.5'):[1,0.5][i]));
+  const ents={
+    table:{type:'sheet',x:0,y:0,w:cfg.tw,topPad:true,icon:'table',tab:'점 표',picture:[[200,100,0].map((v,i)=>gray&&i>=9-n?{gray:v}:'white')],rows:['A　　 B　　 C',gray?'각과 회색':clip?'각과 밝기':'각과 내적',...rows]},
+    left:{type:'screen',...at(cfg.left),name:'공 단면',facing:'viewer',w:cfg.w,h:cfg.h,plot:{title:'공',equal:true,x:{name:'x (m)',min:-2.3,max:2.3,ticks:[-2,0,2]},y:{zero:false,name:'y (m)',min:-2,max:2.3,ticks:[-1,0,1]},series}},
+    right:{type:'screen',...at(cfg.right),name:'그래프',facing:'viewer',w:cfg.rw,h:cfg.rh,plot:{title:'각',x:{name:'각 (°)',min:-24,max:194,ticks:[0,90,180]},y:{zero:false,name:gray?'회색 (값)':clip?'밝기 (배)':'내적 (배)',min:-1.2*factor,max:1.2*factor,ticks:gray?[-200,0,200]:[-1,0,1]},series:graph}}
+  };
+  const links={normal:{from:'table',to:'left',carry:{value:'N',tone:'amber'},...(n>=2?{label:'법선 벡터'}:{})},shade:{from:'table',to:'right',carry:{value:'값',tone:'amber'},...(gray?{label:'음영 처리'}:{})}};
+  return {ents,links,memo:notes[n]};
+}
+Stage.create({steps:lesson.steps,scene:sceneOf,types,steadyCamera:true,maxScale:.70,pad:8,memoGap:6,numbers:false,cornerGap:6});
+</script>
+</body>
+</html>
