@@ -1099,6 +1099,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "hci-graphics",
+      "title": "HCI·그래픽스",
+      "titleEn": "HCI & graphics",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "사람과 화면",
+          "titleEn": "People & screens",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "hci-graphics/not-the-user"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "linux",
       "title": "Linux",
       "titleEn": "Linux",
@@ -3137,6 +3157,22 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "hci-graphics",
+      "title": "HCI·그래픽스",
+      "titleEn": "HCI & graphics",
+      "lessons": [
+        {
+          "id": "not-the-user",
+          "title": "인간 중심 설계",
+          "titleEn": "Human-centered design",
+          "question": "앱을 만든 개발자는 한 번에 찾는 '보내기' 단추를, 처음 쓰는 사람은 왜 한참 찾을까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/not-the-user.html"
+        }
+      ]
+    },
+    {
       "id": "linux",
       "title": "리눅스",
       "titleEn": "Linux",
@@ -3404,6 +3440,7 @@ const courseCatalog = {
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
+    "hci-graphics/not-the-user": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
