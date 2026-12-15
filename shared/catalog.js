@@ -2943,6 +2943,18 @@ const courseCatalog = {
             "math/point-estimation"
           ],
           "page": "math/confidence-intervals.html"
+        },
+        {
+          "id": "maximum-likelihood",
+          "title": "가장 그럴듯한 값 고르기, 최대 가능도 추정",
+          "titleEn": "Picking the most plausible value: maximum likelihood",
+          "question": "동전을 열 번 던져 일곱 번 앞면이면 앞면 확률을 얼마로 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/point-estimation",
+            "math/uniform-binomial"
+          ],
+          "page": "math/maximum-likelihood.html"
         }
       ]
     },
