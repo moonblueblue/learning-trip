@@ -1150,6 +1150,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "hci-graphics/mapping-feedback"
+            },
+            {
+              "id": "9",
+              "ref": "hci-graphics/constraints-conventions"
             }
           ]
         }
@@ -3274,6 +3278,15 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/mapping-feedback.html"
+        },
+        {
+          "id": "constraints-conventions",
+          "title": "제약과 관례",
+          "titleEn": "Constraints and conventions",
+          "question": "USB 를 꽂을 때 세 번 뒤집어 보게 되는 플러그와 한 방향으로만 들어가는 플러그는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/constraints-conventions.html"
         }
       ]
     },
@@ -3553,6 +3566,7 @@ const courseCatalog = {
     "hci-graphics/movement-targets": "hci-graphics",
     "hci-graphics/affordances-signifiers": "hci-graphics",
     "hci-graphics/mapping-feedback": "hci-graphics",
+    "hci-graphics/constraints-conventions": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
