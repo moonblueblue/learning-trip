@@ -1043,6 +1043,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "상관과 회귀",
+          "titleEn": "Regression",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "31",
+              "ref": "math/correlation"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "벡터와 행렬",
           "titleEn": "Vectors & matrices",
@@ -1050,15 +1063,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "math/vectors"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "math/dot-product"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "math/matrices"
             }
           ]
@@ -1071,7 +1084,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -1084,7 +1097,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3427,6 +3440,18 @@ const courseCatalog = {
           "page": "math/frequentist-bayesian.html"
         },
         {
+          "id": "correlation",
+          "title": "함께 움직이는 두 양, 상관과 상관 계수",
+          "titleEn": "Moving together: correlation and its coefficient",
+          "question": "공부 시간과 점수는 함께 움직일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/variance",
+            "math/joint-distributions"
+          ],
+          "page": "math/correlation.html"
+        },
+        {
           "id": "vectors",
           "title": "화살표 두 개를 이어 가기, 벡터와 스칼라",
           "titleEn": "Following two arrows: vectors and scalars",
@@ -4346,6 +4371,7 @@ const courseCatalog = {
     "math/map-estimation": "probability-linear-algebra",
     "math/hypothesis-tests": "probability-linear-algebra",
     "math/frequentist-bayesian": "probability-linear-algebra",
+    "math/correlation": "probability-linear-algebra",
     "math/vectors": "probability-linear-algebra",
     "math/dot-product": "probability-linear-algebra",
     "math/matrices": "probability-linear-algebra",
