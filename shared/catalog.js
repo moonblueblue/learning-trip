@@ -1252,6 +1252,19 @@ const courseCatalog = {
               "ref": "hci-graphics/research-ethics"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "접근성과 영향",
+          "titleEn": "Access & impact",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "hci-graphics/wcag"
+            }
+          ]
         }
       ]
     },
@@ -3530,6 +3543,17 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "hci-graphics/research-ethics.html"
+        },
+        {
+          "id": "wcag",
+          "title": "웹 접근성 판정",
+          "titleEn": "Checking web accessibility",
+          "question": "웹 페이지가 '접근성을 지켰다'는 것을 무엇에 대어 판정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/web-http"
+          ],
+          "page": "hci-graphics/wcag.html"
         }
       ]
     },
@@ -3825,6 +3849,7 @@ const courseCatalog = {
     "hci-graphics/qualitative-quantitative": "hci-graphics",
     "hci-graphics/study-design": "hci-graphics",
     "hci-graphics/research-ethics": "hci-graphics",
+    "hci-graphics/wcag": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
