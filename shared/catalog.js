@@ -1349,6 +1349,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "hci-graphics/triangle-rasterization"
+            },
+            {
+              "id": "34",
+              "ref": "hci-graphics/depth-buffer"
             }
           ]
         }
@@ -3831,6 +3835,17 @@ const courseCatalog = {
             "hci-graphics/raster-images"
           ],
           "page": "hci-graphics/triangle-rasterization.html"
+        },
+        {
+          "id": "depth-buffer",
+          "title": "깊이 버퍼",
+          "titleEn": "Depth buffer",
+          "question": "두 삼각형이 겹쳐 있으면, 화면의 각 칸에는 어느 삼각형의 색이 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/search"
+          ],
+          "page": "hci-graphics/depth-buffer.html"
         }
       ]
     },
@@ -4144,6 +4159,7 @@ const courseCatalog = {
     "hci-graphics/color-models": "hci-graphics",
     "hci-graphics/frame-rate": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
+    "hci-graphics/depth-buffer": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
