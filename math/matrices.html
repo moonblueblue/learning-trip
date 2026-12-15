@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가게별·요일별 판매량에 가격을 한꺼번에 곱하려면 어떻게 할까요?">
+<title>판매량을 한꺼번에 셈하기, 행렬</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=41aa7ccd18a0076e"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7c7aec8cc60447c1"></script>
+<script defer blocking="render" src="./matrices.en.js?v=c87d629d66350e12"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 벡터와 행렬</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>판매량을 한꺼번에 셈하기, 행렬</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>가게별·요일별 판매량에 가격을 한꺼번에 곱하려면 어떻게 할까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">판매량 판, 가격 줄과 매출 판</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">판매량 판, 가격 줄과 매출 판</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 가게 둘(A점, B점)의 물건 둘(식빵, 우유) 판매량. 월 [[3, 2], [1, 4]] + 화 [[1, 1], [2, 0]] = 합 [[4, 3], [3, 4]].
+// 가격 식빵 2, 우유 1(천 원)을 가로 줄에서 세로 줄로 세우고(전치), 합 × 가격 = A점 4×2 + 3×1 = 11, B점 3×2 + 4×1 = 10.
+// 사례: 식빵이 3 이 되면 A점 4×3 + 3×1 = 15, B점 3×3 + 4×1 = 13.
+// 장면 값: sum 은 합 판을 채웠나, named 는 합 판의 용어, col 은 세운 가격 줄을 채웠나, out 은 매출 판의 값(0 없음, 1 처음, 2 사례),
+// bread 는 식빵 가격, add·trans·mul 은 이번 단계에 흐르는 값, memo 는 메모.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'slots-grid',
+  question: '가게별·요일별 판매량에 가격을 한꺼번에 곱하려면 어떻게 할까요?',
+  terms: [
+    {term: '행렬', meaning: '수를 행(가로 줄)과 열(세로 줄)에 맞춰 직사각형으로 늘어놓은 것. 같은 모양의 행렬끼리는 같은 자리끼리 더한다', step: 3},
+    {term: '전치', meaning: '행렬의 행과 열을 바꾸는 것. 가로 한 줄이 세로 한 줄이 된다. 행렬 A 를 전치한 것을 Aᵀ 로 적는다', step: 4},
+    {term: '행렬 곱셈', meaning: '앞 행렬의 행마다 뒤 행렬의 열과 같은 자리끼리 곱해 더하는 셈. 앞 행렬의 열 수와 뒤 행렬의 행 수가 같아야 곱할 수 있다', step: 5},
+  ],
+  steps: [
+    {
+      figure: {custom: true},
+      label: '두 요일', role: '문제',
+      title: '이틀 판매량에 가격을 한꺼번에 곱하려면 어떻게 할까요?',
+      body: '월요일과 화요일 판매량이 판 두 개에 적혀 있습니다. 줄은 가게(A점, B점), 칸은 물건(식빵, 우유)입니다. 가격은 식빵 2천 원, 우유 1천 원이고, 가게마다 이틀 매출을 알고 싶습니다.',
+      takeaway: '두 판매량 판의 같은 자리 칸과 가로로 적힌 가격 줄을 보세요.',
+      chips: [['식빵 가격', '2천 원'], ['A점 매출', '?'], ['B점 매출', '?']],
+      scene: {sum: false, col: false, out: 0, bread: 2},
+      description: "왼쪽 위에 판 '월 판매량'(줄 A점·B점, 칸 식빵·우유), 아래에 '화 판매량' 이 있습니다. 위쪽에 가로 줄 '가격' 식빵 2, 우유 1 이 있습니다. 가운데 '판매량 합', 그 위 '세운 가격', 오른쪽 '매출' 판은 칸이 ? 입니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '더하기', role: '해 보기',
+      title: '같은 자리끼리 더하면 이틀 판매량입니다',
+      body: '월요일 판과 화요일 판의 같은 칸끼리 더합니다. A점 식빵은 3 + 1 = 4, 우유는 2 + 1 = 3 이고, B점은 1 + 2 = 3, 4 + 0 = 4 입니다. 판의 모양은 그대로 2줄 2칸입니다.',
+      takeaway: '두 판에서 판매량 합 판으로 가는 값과 채워진 칸 4, 3, 3, 4 를 보세요.',
+      chips: [['식빵 가격', '2천 원'], ['A점 매출', '?'], ['B점 매출', '?']],
+      scene: {sum: true, col: false, out: 0, bread: 2, add: true},
+      description: "1단계 그림에서 주황 '3 2 · 1 4' 가 월 판매량에서, '1 1 · 2 0' 이 화 판매량에서 판매량 합 판으로 가고, 판매량 합의 칸이 4, 3, 3, 4 로 채워집니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '행렬', role: '해 보기',
+      title: '수를 직사각형으로 늘어놓은 것이 행렬입니다',
+      body: '판매량 합처럼 수를 행(가로 줄)과 열(세로 줄)에 맞춰 직사각형으로 놓은 것을 행렬이라 합니다. 이 판은 2행 2열 행렬이고, 같은 모양의 행렬끼리는 같은 자리끼리 더합니다.',
+      takeaway: "판매량 합 판 이름 아래 청록 '행렬' 과 2줄 2칸을 함께 보세요.",
+      chips: [['식빵 가격', '2천 원'], ['A점 매출', '?'], ['B점 매출', '?']],
+      scene: {sum: true, named: true, col: false, out: 0, bread: 2},
+      description: "2단계 그림에서 판매량 합 판의 이름 아래에 청록 '행렬' 이 붙습니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '세우기', role: '해 보기',
+      title: '행과 열을 바꾸는 것이 전치입니다',
+      body: '가격은 가로 한 줄(식빵 2, 우유 1)로 적혀 있습니다. 행과 열을 바꾸면 세로 한 줄이 되고, 줄 머리가 식빵, 우유가 됩니다. 행과 열을 바꾸는 것을 전치라 하고, 행렬 A 를 전치한 것을 Aᵀ 로 적습니다.',
+      takeaway: "선 위 '전치' 와, 가로 줄의 식빵·우유가 세운 가격의 줄 머리가 된 것을 보세요.",
+      chips: [['식빵 가격', '2천 원'], ['A점 매출', '?'], ['B점 매출', '?']],
+      scene: {sum: true, named: true, col: true, out: 0, bread: 2, trans: true},
+      description: "3단계 그림에서 주황 '2 1' 이 가로 줄 가격에서 세운 가격으로 가고, 세운 가격의 줄 식빵·우유가 2, 1 로 채워집니다. 두 판 사이 선에 '전치' 가 붙습니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '곱하기', role: '답',
+      title: '행마다 곱해 더하면 두 가게 매출이 한 번에 나옵니다',
+      body: '판매량 합의 한 행(초록 테두리, 식빵 4·우유 3)과 세운 가격의 열(초록 테두리, 식빵 2·우유 1)은 칸 수가 둘로 같아 칸끼리 짝지어 곱할 수 있습니다. A점은 4 × 2 + 3 × 1 = 11, B점은 3 × 2 + 4 × 1 = 10 천 원입니다. 행마다 이렇게 곱해 더하는 셈이 행렬 곱셈입니다.',
+      takeaway: '초록 테두리의 두 칸(식빵, 우유)과 두 칸(식빵, 우유)이 짝지어 매출 판 A점 칸 11 이 되는 것을 보세요.',
+      chips: [['식빵 가격', '2천 원'], ['A점 매출', '11천 원'], ['B점 매출', '10천 원']],
+      scene: {sum: true, named: true, col: true, out: 1, bread: 2, mul: true},
+      description: "4단계 그림에서 주황 '4 3 · 3 4' 가 판매량 합에서, '2 1' 이 세운 가격에서 매출 판으로 가고, 매출 판이 A점 11, B점 10 으로 채워집니다. 판매량 합에서 매출로 가는 선에 '행렬 곱셈' 이 붙고, 판매량 합의 A점 줄 두 칸, 세운 가격 두 칸, 매출 A점 칸에 초록 테두리가 생깁니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '가격 바꿈', role: '사례',
+      title: '식빵 가격이 오르면 같은 셈 한 번으로 두 가게 매출이 바뀝니다',
+      body: '가로 줄의 식빵 가격만 2 에서 3 으로 바꿉니다. 다시 전치하면 세운 가격이 식빵 3, 우유 1 이 되고, 같은 행렬 곱셈으로 A점은 4 × 3 + 3 × 1 = 15, B점은 3 × 3 + 4 × 1 = 13 천 원입니다. 가게가 늘어도 판매량 행렬의 행만 늘어날 뿐, 같은 곱셈 한 번이면 됩니다.',
+      takeaway: '가격 줄의 식빵 칸 3 과 매출 판의 15, 13 을 5단계의 11, 10 과 견주어 보세요.',
+      chips: [['식빵 가격', '3천 원'], ['A점 매출', '15천 원'], ['B점 매출', '13천 원']],
+      scene: {sum: true, named: true, col: true, out: 2, bread: 3, trans: true, mul: true, mulPhase: 1},
+      description: "5단계 그림에서 가로 줄 가격의 식빵이 3 이 됩니다. 주황 '3 1' 이 세운 가격으로 가서 식빵 칸이 3 이 되고, 이어서 '4 3 · 3 4' 와 '3 1' 이 매출 판으로 가서 매출 판이 A점 15, B점 13 으로 바뀝니다.",
+    },
+    {
+      figure: {custom: true},
+      label: '정리', role: '정리',
+      title: '행렬은 더하고, 전치하고, 곱합니다',
+      body: '같은 모양의 행렬은 같은 자리끼리 더합니다. 전치는 행과 열을 바꿉니다. 앞 행렬의 열 수와 뒤 행렬의 행 수가 같으면 행마다 곱해 더해 행렬 곱셈을 합니다.',
+      takeaway: '메모의 세 줄을 그림의 판 셋과 선 둘에 짝지어 보세요.',
+      chips: [['식빵 가격', '3천 원'], ['A점 매출', '15천 원'], ['B점 매출', '13천 원']],
+      scene: {sum: true, named: true, col: true, out: 2, bread: 3, memo: {title: '행렬', lines: ['더하기: 같은 자리끼리', '전치: 행과 열을 바꿈', '곱하기: 열 수 = 행 수']}},
+      description: "6단계 그림에 메모 '행렬: 더하기: 같은 자리끼리 / 전치: 행과 열을 바꿈 / 곱하기: 열 수 = 행 수' 가 붙습니다.",
+    },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+// 용어 다는 곳: 행렬은 짝 표 '칸 판'(slots-grid) 이라 판매량 합 판의 이름 둘째 줄(청록). 전치·행렬 곱셈은 짝 표
+// '물체 아님(선)' 이라 그 셈을 나르는 선의 글자(가이드 5.2 표 '선으로 오가는 것', 5.6-37).
+const types = {'slots-grid': Stage.objects['slots-grid']};
+const CFG = {mon: [-16, 7], monSide: 'right', tue: [7.5, -15], sum: [0, 0], viaM: [[-16, 0]], viaT: [[0, -15]], row: [-9, 25], viaR: [[2, 25]], col: [2, 17], colSide: 'right', out: [12, 8], viaS: [[12, 0]], viaC: [[12, 17]]};
+const MON = [['3', '2'], ['1', '4']], TUE = [['1', '1'], ['2', '0']], SUM = [['4', '3'], ['3', '4']];
+const OUT = [null, [['11'], ['10']], [['15'], ['13']]];
+const SHOPS = ['A점', 'B점'], GOODS = ['식빵', '우유'];
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  const cell = v => ({colour: 'white', value: v});
+  const grid = rows => rows.map(r => r.map(cell));
+  const q = (r, c) => Array.from({length: r}, () => Array.from({length: c}, () => cell('?')));
+  const price = [String(s.bread), '1'];
+  const ents = {
+    mon: {type: 'slots-grid', ...at('mon'), nameSide: CFG.monSide ?? 'below', name: '월 판매량', rowLabels: SHOPS, colLabels: GOODS, cells: grid(MON)},
+    tue: {type: 'slots-grid', ...at('tue'), nameSide: 'below', name: '화 판매량', ...(CFG.tueRows ? {rowLabels: SHOPS} : {}), colLabels: GOODS, cells: grid(TUE)},
+    sum: {type: 'slots-grid', ...at('sum'), nameSide: 'below', name: '판매량 합', ...(s.named ? {sub: '행렬', tone: 'teal'} : {}), colLabels: GOODS,
+      cells: s.sum ? grid(SUM) : q(2, 2), ...(s.sum ? {reveal: [[0, 0], [0, 1], [1, 0], [1, 1]]} : {}), ...(s.out ? {marked: [[0, 0], [0, 1]]} : {})},
+    row: {type: 'slots-grid', ...at('row'), nameSide: 'below', name: '가격', colLabels: GOODS, cells: [price.map(cell)]},
+    col: {type: 'slots-grid', ...at('col'), nameSide: CFG.colSide ?? 'below', name: '세운 가격', rowLabels: GOODS, cells: s.col ? price.map(v => [cell(v)]) : q(2, 1), ...(s.col ? {reveal: [[0, 0], [1, 0]]} : {}), ...(s.out ? {marked: [[0, 0], [1, 0]]} : {})},
+    out: {type: 'slots-grid', ...at('out'), nameSide: 'right', name: '매출', rowLabels: SHOPS,
+      cells: s.out ? grid(OUT[s.out]) : q(2, 1), ...(s.out ? {reveal: [[0, 0], [1, 0]], marked: [[0, 0]]} : {})},
+  };
+  const go = (on, value, phase = 0) => on ? {carry: {value, tone: 'amber'}, phase} : {reference: true};
+  const links = {
+    m2s: {from: 'mon', to: 'sum', via: CFG.viaM, ...go(s.add, '3 2 · 1 4', 0)},
+    t2s: {from: 'tue', to: 'sum', via: CFG.viaT, ...go(s.add, '1 1 · 2 0', 1)},
+    r2c: {from: 'row', to: 'col', ...(CFG.viaR ? {via: CFG.viaR} : {}), ...(s.col ? {label: '전치'} : {}), ...go(s.trans, `${s.bread} 1`)},
+    s2o: {from: 'sum', to: 'out', via: CFG.viaS, ...(s.out ? {label: '행렬 곱셈'} : {}), ...go(s.mul, '4 3 · 3 4', s.mulPhase ?? 0)},
+    c2o: {from: 'col', to: 'out', ...(CFG.viaC ? {via: CFG.viaC} : {}), ...go(s.mul, `${s.bread} 1`, s.mulPhase ?? 0)},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, memoGap: 14, cornerGap: 14, steadyCamera: true});
+</script>
+</body>
+</html>

@@ -1032,6 +1032,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "math/dot-product"
+            },
+            {
+              "id": "29",
+              "ref": "math/matrices"
             }
           ]
         }
@@ -3057,6 +3061,17 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "math/dot-product.html"
+        },
+        {
+          "id": "matrices",
+          "title": "판매량을 한꺼번에 셈하기, 행렬",
+          "titleEn": "Working out all the sales at once: matrices",
+          "question": "가게별·요일별 판매량에 가격을 한꺼번에 곱하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/dot-product"
+          ],
+          "page": "math/matrices.html"
         }
       ]
     },
@@ -3384,6 +3399,7 @@ const courseCatalog = {
     "math/frequentist-bayesian": "probability-linear-algebra",
     "math/vectors": "probability-linear-algebra",
     "math/dot-product": "probability-linear-algebra",
+    "math/matrices": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",
