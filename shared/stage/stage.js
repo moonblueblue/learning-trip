@@ -171,7 +171,10 @@ const Stage = (() => {
   }
   // A floor route with a filled arrowhead at its end. The arrowhead lies on the floor like every object: drawn
   // in floor units and projected, so its base runs along the other floor axis, at the angle of the grid lines.
-  function route(parent, points, {waiting, reference, cut} = {}) {
+  // relation (v2.55): a link that always stands, with a direction, and carries nothing (a relation a → b, a dependency,
+  // a reference to, an implication): the grey of a reference line, which says 'nothing moves here', with the head of an
+  // arrow, which says which way it points. A moving value keeps the ink line (math request 2026-12-14, relations).
+  function route(parent, points, {waiting, reference, cut, relation} = {}) {
     if (reference) {
       make('path', {d: smooth(points), fill: 'none', stroke: '#75847e', 'stroke-width': 2, 'stroke-linecap': 'round'}, parent);
       return;
@@ -184,7 +187,7 @@ const Stage = (() => {
         fill: 'none', stroke: CUT, 'stroke-width': 3, 'stroke-linecap': 'round', class: 'cg-cut-mark'}, parent);
       return;
     }
-    if (points.some(point => point[2])) return raisedRoute(parent, points, {waiting});
+    if (points.some(point => point[2])) return raisedRoute(parent, points, {waiting, relation});
     const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
     const length = Math.hypot(ex - lx, ey - ly) || 1;
     const dir = [(ex - lx) / length, (ey - ly) / length], side = [-dir[1], dir[0]];
@@ -195,7 +198,7 @@ const Stage = (() => {
     const stop = P(ex - dir[0] * LONG * .6, ey - dir[1] * LONG * .6);
     let d = smooth(points);
     d = d.slice(0, d.lastIndexOf(' L')) + ' L' + fmt(stop);
-    const color = waiting ? '#a5b3ad' : INK;
+    const color = waiting ? '#a5b3ad' : relation ? '#75847e' : INK;
     make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
     make('path', {d: `M${fmt(P(ex, ey))} L${fmt(corner(1))} L${fmt(corner(-1))} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
   }
@@ -204,7 +207,7 @@ const Stage = (() => {
   // in: its base runs along the line's last level stretch (the x axis when the line has none), so it leans with that
   // wall like a board's writing. Same size as the floor head: 12 long, 11 wide.
   const RISE = 12;  // screen units: the upright head's length
-  function raisedRoute(parent, points, {waiting} = {}) {
+  function raisedRoute(parent, points, {waiting, relation} = {}) {
     const LONG = .75, HALF = .36;
     const [ex, ey, ez = 0] = points.at(-1), [lx, ly, lz = 0] = points.at(-2);
     const level = Math.hypot(ex - lx, ey - ly);
@@ -226,7 +229,7 @@ const Stage = (() => {
     }
     let d = smooth(points);
     d = d.slice(0, d.lastIndexOf(' L')) + ' L' + fmt(stop);
-    const color = waiting ? '#a5b3ad' : INK;
+    const color = waiting ? '#a5b3ad' : relation ? '#75847e' : INK;
     make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
     make('path', {d: `M${fmt(P(ex, ey, ez))} L${fmt(corners[0])} L${fmt(corners[1])} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
   }
@@ -551,9 +554,10 @@ const Stage = (() => {
       // object's middle, across, and back along the same axis on the other side, so every stretch is on a floor axis
       // (guide 5.4). loop: true (side '-x', away from a node's name, which stands to its right), '+x', '-x', '+y' or '-y' (the side it
       // stands on; '+x' and '+y' run toward the name), or {side, reach, spread}: how far past
-      // the object's middle it reaches (3.4 floor units by default) and how far its two legs stand apart (1.4 by default).
+      // the object's middle it reaches (3.4 floor units by default) and how far its two legs stand apart (.7 by default; at 1.4
+      // the legs met a node's rim (radius 1.06) aslant and the head read as pointing past it, blind review of 2026-12-15).
       if (spec.loop) {
-        const {side = spec.loop === true ? '-x' : spec.loop, reach = 3.4, spread = 1.4} = typeof spec.loop === 'object' ? spec.loop : {};
+        const {side = spec.loop === true ? '-x' : spec.loop, reach = 3.4, spread = .7} = typeof spec.loop === 'object' ? spec.loop : {};
         const u = {'+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1]}[side];
         if (!u) throw new Error(`Stage loop: no side "${side}". Use '+x', '-x', '+y' or '-y'.`);
         if (spec.from !== spec.to) throw new Error(`Stage loop: a loop leaves and comes back to one object; "${spec.from}" and "${spec.to}" are two.`);
@@ -571,8 +575,9 @@ const Stage = (() => {
       // of its picture. A line that leaves a tall thing toward its hidden back (+y) or left (-x) side would otherwise
       // start where the picture's edge falls on the floor, off its body (review E); from the foot it runs under the
       // object (lines lie under the objects) and comes out from behind it. foot: true (both ends), 'from' or 'to'.
-      const foot = (e, end) => (spec.foot === true || spec.foot === end) && type(e).footprint
-        ? [boxOutline(e.x, e.y, type(e).footprint, type(e).footprint, 0)] : outlines(e);
+      const footOf = e => { const f = type(e).footprint; return typeof f === 'function' ? f(e) : f; };
+      const foot = (e, end) => (spec.foot === true || spec.foot === end) && footOf(e)
+        ? [boxOutline(e.x, e.y, footOf(e), footOf(e), 0)] : outlines(e);
       return [leave(pa, first, foot(a, 'from')), ...via, leave(pb, last, foot(b, 'to'))];
     }
     function drawLine(link, ents) {
@@ -580,7 +585,7 @@ const Stage = (() => {
       link.points = linePoints(link.spec, ents);
       route(link.el, link.points, link.spec);
       const marks = linkMarks(link.el, link.points, link.spec, link.spec.carry ? stage.order?.get(link.spec.phase ?? 0) : null);
-      link.el.dataset.flow = link.spec.waiting ? 'waiting' : link.spec.reference ? 'reference' : link.spec.cut ? 'cut' : link.spec.carry ? 'active' : 'unclassified';
+      link.el.dataset.flow = link.spec.waiting ? 'waiting' : link.spec.reference ? 'reference' : link.spec.cut ? 'cut' : link.spec.relation ? 'relation' : link.spec.carry ? 'active' : 'unclassified';
       link.el.dataset.from = link.spec.from;
       link.el.dataset.to = link.spec.to;
       link.el.dataset.phase = link.spec.phase ?? 0;
@@ -626,6 +631,18 @@ const Stage = (() => {
           if (other === zone || e.type === 'zone' || Math.abs(e.x - z.x) > w / 2 || Math.abs(e.y - z.y) > d / 2) continue;
           for (const shape of outlines(e)) make('polygon', {points: shape.map(([X, Y]) => `${(X - ZX).toFixed(1)},${(Y - ZY + (e.lift ?? 0)).toFixed(1)}`).join(' '),
             fill: '#000', stroke: '#000', 'stroke-width': CLEAR * 2, 'stroke-linejoin': 'round'}, mask);
+          // v2.55: and round the name plates of the objects standing in it. Reviewers failed F where the border ran
+          // behind or 'almost touched' a plate of an object inside the zone (159 of 279 F findings in lessons of v2.50
+          // and later were zone borders). The plates are where they are drawn now, read back into the border's space.
+          const back = border.getScreenCTM()?.inverse();
+          if (back) for (const plate of other.el.querySelectorAll('.cg-pill > rect')) {
+            const m = plate.getScreenCTM(), b = plate.getBBox();
+            if (!m || !b.width) continue;
+            const corners = [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]]
+              .map(([x, y]) => new DOMPoint(x, y).matrixTransform(m).matrixTransform(back));
+            make('polygon', {points: corners.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' '),
+              fill: '#000', stroke: '#000', 'stroke-width': CLEAR * 2, 'stroke-linejoin': 'round', class: 'cg-clear-plate'}, mask);
+          }
         }
         border.setAttribute('mask', `url(#${id})`);
       }

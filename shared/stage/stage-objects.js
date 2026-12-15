@@ -2227,7 +2227,8 @@ Stage.objects = (() => {
     padlock: e => e.open ? 'open' : 'closed',
     coin: e => e.side === 'tails' ? 'tails' : 'heads',
     'traffic-light': e => e.active ?? 'red',
-    dice: e => String(e.value ?? 5),
+    // small (v2.55): the code drawing at two thirds, for several dice in one scene (math request 2026-12-14, independence).
+    dice: e => e.small ? null : String(e.value ?? 5),
     'transmission-medium': e => e.kind === 'fiber' ? 'fiber' : 'copper',
     'food-bowl': e => (e.dish ?? 'rice') === 'rice' ? 'rice' : e.dish === 'dark-noodles' ? 'dark-noodles' : 'noodles',
     'range-sensor': e => e.force ? 'force' : 'laser',
@@ -3856,21 +3857,23 @@ Stage.objects = (() => {
     },
 
     // A die (subject 02): a rounded ivory cube with recessed pips on each visible face.
+    // small: true draws it at two thirds (4.4 floor units, 44 high) in code, for three or more dice in one scene; the
+    // name plates keep their size (guide 5.2), only the cube and its pips shrink.
     dice: {
-      footprint: 6.6,
-      outlines: e => [boxOutline(e.x, e.y, 6.6, 6.6, 66)],
+      footprint: e => e?.small ? 4.4 : 6.6,
+      outlines: e => e.small ? [boxOutline(e.x, e.y, 4.4, 4.4, 44)] : [boxOutline(e.x, e.y, 6.6, 6.6, 66)],
       draw(g, e) {
-        const w = 6.6, h = 66, face = e.value ?? 5;
+        const k = e.small ? 2 / 3 : 1, w = 6.6 * k, h = 66 * k, face = e.value ?? 5;
         const layouts = [[], [[0, 0]], [[-19, -16], [19, 16]], [[-19, -16], [0, 0], [19, 16]],
           [[-19, -16], [19, -16], [-19, 16], [19, 16]],
           [[-19, -16], [19, -16], [0, 0], [-19, 16], [19, 16]],
-          [[-19, -18], [-19, 0], [-19, 18], [19, -18], [19, 0], [19, 18]]];
+          [[-19, -18], [-19, 0], [-19, 18], [19, -18], [19, 0], [19, 18]]].map(set => set.map(([x, y]) => [x * k, y * k]));
         if (!Number.isInteger(face) || face < 1 || face > 6) throw new Error('Stage.objects.dice: value must be 1–6.');
         block(g, 0, 0, {w, d: w, h, color: 'paper', r: 9});
         const pips = (plane, positions) => {
           for (const [x, y] of positions) {
-            make('circle', {cx: x, cy: y, r: 6.4, fill: '#394646'}, plane);
-            make('path', {d: `M${x - 4} ${y + 3}q4 4 8 0`, fill: 'none', stroke: '#929e96', 'stroke-width': 1.2}, plane);
+            make('circle', {cx: x, cy: y, r: 6.4 * k, fill: '#394646'}, plane);
+            make('path', {d: `M${x - 4 * k} ${y + 3 * k}q${4 * k} ${4 * k} ${8 * k} 0`, fill: 'none', stroke: '#929e96', 'stroke-width': 1.2}, plane);
           }
         };
         pips(make('g', {class: 'cg-solid', transform: topMatrix(0, 0, h)}, g), layouts[face]);

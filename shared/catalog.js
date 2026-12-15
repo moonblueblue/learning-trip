@@ -1007,6 +1007,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "math/map-estimation"
+            },
+            {
+              "id": "25",
+              "ref": "math/hypothesis-tests"
             }
           ]
         }
@@ -2975,6 +2979,18 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "math/map-estimation.html"
+        },
+        {
+          "id": "hypothesis-tests",
+          "title": "새 약은 효과가 있을까, 가설 검정",
+          "titleEn": "Does the new drug work: hypothesis testing",
+          "question": "새 약이 효과가 있다고 말하려면 무엇을 보여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/confidence-intervals",
+            "math/uniform-binomial"
+          ],
+          "page": "math/hypothesis-tests.html"
         }
       ]
     },
@@ -3298,6 +3314,7 @@ const courseCatalog = {
     "math/confidence-intervals": "probability-linear-algebra",
     "math/maximum-likelihood": "probability-linear-algebra",
     "math/map-estimation": "probability-linear-algebra",
+    "math/hypothesis-tests": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/words": "computer-architecture",

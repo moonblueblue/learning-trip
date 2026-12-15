@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새 약이 효과가 있다고 말하려면 무엇을 보여야 할까요?">
+<title>새 약은 효과가 있을까, 가설 검정</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=28c04549bd1034c5"></script>
+<script src="../shared/stage/stage-objects.js?v=4b922672fb1a30e0"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=239abf4da381be4b"></script>
+<script defer blocking="render" src="./hypothesis-tests.en.js?v=cfae129bc02bb6e1"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 추정과 검정</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>새 약은 효과가 있을까, 가설 검정</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>새 약이 효과가 있다고 말하려면 무엇을 보여야 할까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">실험 표, 몫 그래프 화면과 연구자</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">실험 표, 몫 그래프 화면과 연구자</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 효과가 없으면 20명 저마다 반반 나음: 나은 사람 수 k 의 몫 = C(20, k) / 2^20 × 100(%)(설계 기록 '수치').
+// 15명 이상 2%(2.07), 12명 이상 25%(25.2).
+// 장면 값: obs 는 관측(15·12), go 는 표 → 화면으로 흐르는 값, null 은 가정 줄과 보라 막대, tail 은 관측 이상 막대를 초록과 p값 괄호로,
+// judged 는 연구자의 표시(화면 → 연구자 선은 이어짐만: 사람 표시는 도착을 기다리지 못함, 설계 기록 '엔진이 못 하는 것' 4), wait 는 값이 닿을 때 나타날 것, memo 는 메모.
+const N = 20;
+const C = k => { let c = 1; for (let i = 0; i < k; i++) c = c * (N - i) / (i + 1); return c; };
+const SHARE = Array.from({length: N + 1}, (_, k) => Math.round(C(k) / 2 ** N * 1000) / 10);
+const P_TEXT = {15: 'p값 2%', 12: 'p값 25%'};
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: '새 약이 효과가 있다고 말하려면 무엇을 보여야 할까요?',
+  terms: [
+    {term: '가설 검정', meaning: '가정을 하나 놓고, 그 가정 아래에서 관측이 얼마나 드문지 보아 가정을 버릴지 판단하는 과정', step: 1},
+    {term: '귀무가설', meaning: "'효과가 없다', '차이가 없다' 처럼 검정에서 먼저 놓는 가정. 여기서는 '약은 효과 없음, 저마다 반반 나음'", step: 2},
+    {term: 'p값', meaning: '귀무가설이 맞다고 놓았을 때, 관측만큼 또는 더 치우친 결과가 나올 몫. 15명 이상 나을 몫은 2% 다', step: 3},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '실험 결과', role: '문제',
+    title: '20명 중 15명이 나았습니다',
+    body: '새 약을 20명에게 먹였더니 15명이 나았습니다. 그런데 약이 없어도 저절로 낫는 사람이 있습니다. 15명이 나았다는 것만으로 약이 효과가 있다고 말할 수 있을까요?',
+    takeaway: "표의 '15명' 이 화면으로 가 가로축 15 자리에 괄호가 붙는 것을 보세요.",
+    chips: [['관측', '15명'], ['p값', '아직'], ['연구자', '아직']],
+    scene: {obs: 15, go: '15명', wait: true},
+    description: "왼쪽 아래 실험 표에 '약 먹은 20명: 15명 나음' 이 있습니다. 주황 '15명' 이 가운데 화면으로 가, 가로축(나은 사람 수 0~20) 15 자리에 주황 괄호 '관측 15명' 이 붙습니다. 화면과 선으로 이어진 오른쪽 연구자의 이름표 둘째 줄은 '가설 검정' 입니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '효과 없다고 놓기', role: '해 보기',
+    title: '효과가 없다면 10명 근처가 흔합니다',
+    body: '먼저 약이 효과가 없다고 놓습니다. 그러면 20명이 저마다 반반으로 낫습니다. 이때 나을 사람 수의 몫을 세우면 10명이 18% 로 가장 높고 양옆으로 낮아집니다. 이렇게 먼저 놓는 가정을 귀무가설이라고 합니다.',
+    takeaway: '표의 가정 줄에서 선 보라 막대가 10명에서 가장 높은 것을 보세요.',
+    chips: [['관측', '15명'], ['p값', '아직'], ['연구자', '아직']],
+    scene: {obs: 15, null: true, go: '반반', wait: true},
+    description: "표에 둘째 줄 '가정: 효과 없음 (반반 나음)' 과 청록 줄 표 '귀무가설' 이 붙습니다. 주황 '반반' 이 화면으로 가, 보라 막대 '효과 없을 때' 가 섭니다. 10명이 17.6 으로 가장 높고, 15명은 1.5 입니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '드문 정도', role: '해 보기',
+    title: '15명 이상은 2% 뿐입니다',
+    body: '관측한 15명과 그보다 더 많이 나은 경우의 몫을 더합니다. 15~20명 막대를 모두 더하면 2% 입니다. 효과가 없다고 놓았을 때 관측만큼 또는 더 치우친 결과가 나올 몫을 p값이라고 합니다.',
+    takeaway: '오른쪽 끝의 작은 초록 막대들과 청록 괄호 2% 를 보세요.',
+    chips: [['관측', '15명'], ['p값', '2%'], ['연구자', '아직']],
+    scene: {obs: 15, null: true, tail: true},
+    description: "15~20명 막대가 초록 '15명 이상' 으로 바뀌고, 가로축 아래 괄호가 청록 'p값 2%' 가 됩니다. 나머지 막대는 보라 그대로입니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '판단하기', role: '답',
+    title: '드물어서 효과가 있다고 봅니다',
+    body: '효과가 없다면 100번에 2번 꼴로만 나올 결과입니다. 흔히 5% 보다 드물면 효과가 없다는 가정을 버립니다. 그래서 연구자는 약이 효과가 있다고 봅니다. 이 판단 과정 전체가 가설 검정입니다.',
+    takeaway: '화면의 청록 괄호 2% 와 선으로 이어진 연구자에 붙은 ✓ 를 보세요.',
+    chips: [['관측', '15명'], ['p값', '2%'], ['연구자', '효과 있음']],
+    scene: {obs: 15, null: true, tail: true, judged: 'ok'},
+    description: '화면과 선으로 이어진 오른쪽 연구자의 가슴에 초록 ✓ 표시가 붙습니다.',
+  },
+  {
+    figure: {custom: true},
+    label: '12명이면', role: '사례',
+    title: '12명이면 p값은 25% 입니다',
+    body: '다른 약은 20명 중 12명이 나았습니다. 효과가 없다고 놓으면 12명 이상 나올 몫은 12~20명 막대를 더한 25%, 네 번에 한 번 꼴입니다. 연구자는 이 p값을 보고 다시 판단합니다.',
+    takeaway: '초록 막대가 12명부터로 넓어지고 괄호가 25% 가 된 것을 보세요.',
+    chips: [['관측', '12명'], ['p값', '25%'], ['연구자', '아직']],
+    scene: {obs: 12, null: true, tail: true, go: '12명', wait: true},
+    description: "표가 '약 먹은 20명: 12명 나음' 으로 바뀌고 주황 '12명' 이 화면으로 갑니다. 12~20명 막대가 초록이 되고 괄호가 'p값 25%' 가 됩니다. 연구자에는 아직 표시가 없습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: '다시 판단', role: '사례',
+    title: '흔해서 효과가 있다고 말할 수 없습니다',
+    body: '25% 는 흔히 볼 수 있는 결과라 효과가 없다는 가정을 버릴 수 없습니다. 연구자는 효과가 있다고 말하지 않습니다. 효과가 없다는 뜻이 아니라, 있다고 말할 근거가 모자란 것입니다.',
+    takeaway: '같은 화면과 이어진 연구자에 이번에는 ✗ 가 붙는 것을 보세요.',
+    chips: [['관측', '12명'], ['p값', '25%'], ['연구자', '말할 수 없음']],
+    scene: {obs: 12, null: true, tail: true, judged: 'no'},
+    description: '화면과 선으로 이어진 연구자의 가슴에 빨간 ✗ 표시가 붙습니다.',
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '드문지 보고 가정을 버립니다',
+    body: '효과가 없다고 놓고(귀무가설), 관측만큼 치우친 결과가 나올 몫(p값)을 봅니다. 그 몫이 작아 드물면 가정을 버리고 효과가 있다고 봅니다. 흔하면 효과가 있다고 말하지 않습니다.',
+    takeaway: '메모와 연구자의 ✗, 청록 괄호를 짝지어 보세요.',
+    chips: [['관측', '12명'], ['p값', '25%'], ['연구자', '말할 수 없음']],
+    scene: {obs: 12, null: true, tail: true, judged: 'no', memo: 'p값이 작으면(드물면) 효과 없다는 가정을 버린다'},
+    description: "6단계와 같은 그림에 메모 'p값이 작으면(드물면) 효과 없다는 가정을 버린다' 가 붙습니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 사람이 확인·판단 · 좌표 평면: 실험 표의 값이 화면으로, 화면의 p값이 연구자에게 간다. 출발 자리는 math/map-estimation(17.4)의
+// 표·화면에 연구자를 화면 오른쪽에 더함. 용어 다는 곳(5.2절 표): 가설 검정은 연구자 이름표 둘째 줄(하는 일. 세 물체를 두른 구역은
+// 배율 0.53 으로 글자가 11.5px 아래라 쓰지 않음), 귀무가설은 가정 줄의
+// lineTag, p값은 가로축 아래 청록 괄호. 눈금 글자는 0·5·10 만(괄호 끝과 닿지 않게, 설계 기록 '엔진이 못 하는 것' 3).
+const types = {screen: Stage.objects.screen, sheet: Stage.objects.sheet, person: Stage.objects.person};
+const CFG = {notes: [-17, -15], screen: [-17, 8], me: [-5.5, 8], w: 430, h: 215};
+
+function plotOf(s) {
+  const pts = keep => SHARE.map((v, k) => [k, v]).filter(([k]) => keep(k));
+  const series = [];
+  if (s.null) {
+    series.push({kind: 'bar', name: '효과 없을 때', points: pts(k => !s.tail || k < s.obs), tone: 'violet', reveal: !!(s.wait && !s.tail)});
+    if (s.tail) series.push({kind: 'bar', name: `${s.obs}명 이상`, points: pts(k => k >= s.obs), tone: 'green', reveal: !!s.wait});
+  }
+  const gap = s.tail ? {from: s.obs - 0.4, to: N + 0.4, text: P_TEXT[s.obs], tone: 'teal', reveal: !!s.wait}
+    : {from: s.obs - 0.4, to: s.obs + 0.4, text: `관측 ${s.obs}명`, tone: 'amber', reveal: !!(s.wait && !s.null)};
+  return {
+    x: {name: '나은 사람 수', min: 0, max: N, step: 1, ticks: [0, 5, 10], labels: v => String(v)},
+    y: {name: '몫 (%)', min: 0, max: 20, ticks: [0, 10, 20]},
+    series, gapRow: true, gaps: [gap]};
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  const ents = {
+    notes: {type: 'sheet', ...at('notes'), w: 210, dx: -30, topPad: true, icon: 'table', tab: '실험',
+      rows: [`약 먹은 20명: ${s.obs}명 나음`, ...(s.null ? ['가정: 효과 없음 (반반 나음)'] : [])],
+      ...(s.null ? {lineTag: {row: 1, text: '귀무가설'}} : {})},
+    screen: {type: 'screen', facing: 'viewer', ...at('screen'), w: CFG.w, h: CFG.h, plot: plotOf(s), name: '화면', nameSide: 'left'},
+    me: {type: 'person', ...at('me'), color: 'indigo', label: '연구자', sub: '가설 검정', tone: 'teal', ...(s.judged ? {mark: s.judged} : {})},
+  };
+  const links = {
+    notesScreen: {from: 'notes', to: 'screen', ...(s.go ? {carry: {value: s.go, tone: 'amber'}, phase: 0} : {reference: true})},
+    screenMe: {from: 'screen', to: 'me', reference: true},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, maxScale: 0.72, memoGap: 14, cornerGap: 14, steadyCamera: true});
+</script>
+</body>
+</html>
