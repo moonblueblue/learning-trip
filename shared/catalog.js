@@ -1338,6 +1338,19 @@ const courseCatalog = {
               "ref": "hci-graphics/frame-rate"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "투영과 래스터화",
+          "titleEn": "Projection",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "33",
+              "ref": "hci-graphics/triangle-rasterization"
+            }
+          ]
         }
       ]
     },
@@ -3807,6 +3820,17 @@ const courseCatalog = {
             "computing-basics/analog-digital"
           ],
           "page": "hci-graphics/frame-rate.html"
+        },
+        {
+          "id": "triangle-rasterization",
+          "title": "삼각형 칸 고르기",
+          "titleEn": "Rasterizing",
+          "question": "정점 세 개의 화면 좌표만 알 때, 삼각형 안에 드는 칸은 어떻게 골라낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/raster-images"
+          ],
+          "page": "hci-graphics/triangle-rasterization.html"
         }
       ]
     },
@@ -4119,6 +4143,7 @@ const courseCatalog = {
     "hci-graphics/raster-images": "hci-graphics",
     "hci-graphics/color-models": "hci-graphics",
     "hci-graphics/frame-rate": "hci-graphics",
+    "hci-graphics/triangle-rasterization": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
