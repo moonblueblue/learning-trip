@@ -1238,6 +1238,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "hci-graphics/qualitative-quantitative"
+            },
+            {
+              "id": "18",
+              "ref": "hci-graphics/study-design"
             }
           ]
         }
@@ -3484,6 +3488,19 @@ const courseCatalog = {
             "math/spread"
           ],
           "page": "hci-graphics/qualitative-quantitative.html"
+        },
+        {
+          "id": "study-design",
+          "title": "실험 설계",
+          "titleEn": "Study design",
+          "question": "새 키보드 배열이 더 빠른지 알아보려면, 한 사람에게 두 배열을 모두 써 보게 할까요, 사람을 두 무리로 나눌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/experiments",
+            "math/hypothesis-tests",
+            "math/sampling-bias"
+          ],
+          "page": "hci-graphics/study-design.html"
         }
       ]
     },
@@ -3776,6 +3793,7 @@ const courseCatalog = {
     "hci-graphics/participatory-design": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
     "hci-graphics/qualitative-quantitative": "hci-graphics",
+    "hci-graphics/study-design": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
