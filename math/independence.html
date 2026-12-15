@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 주사위의 결과는 서로 영향을 줄까요?">
+<title>주사위 세 개 던지기, 독립</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
+<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=665e0f4c56bb3bec"></script>
+<script defer blocking="render" src="./independence.en.js?v=b06fdd390497ec1d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 확률의 기초</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>주사위 세 개 던지기, 독립</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>두 주사위의 결과는 서로 영향을 줄까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주사위 세 개 던지기</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주사위 세 개 던지기</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 주사위 셋을 던진다. 둘째 주사위에 6 이 나올 확률은 1/6 이다. 첫째 주사위에 6 이 나온 것을 알아도 둘째 주사위의 여섯 면은
+// 그대로라 P(둘째 6 | 첫째 6) = 1/6 로 같다: 한 일이 다른 일의 확률을 바꾸지 않으면 두 일은 독립이다. 사례: 셋째 주사위까지
+// 6 이 나온 것을 알아도 둘째는 1/6 이다: 여럿이 서로 어느 것도 다른 것의 확률을 바꾸지 않으면 상호 독립이다.
+// 장면 값: b 는 둘째 주사위(언제나 켠다), a 는 첫째 주사위에 6 이 나왔나, ab 는 P(둘째 6 | 첫째 6) 을 구했나,
+// ind 는 구역 '독립', c 는 셋째 주사위에 6 이 나왔나, cb 는 P(둘째 6 | 첫째·셋째 6) 을 구했나, mut 는 구역 '상호 독립', flow 는 이 단계에 값이 가는 선, memo 는 메모.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'dice',
+  question: '두 주사위의 결과는 서로 영향을 줄까요?',
+  terms: [
+    {term: '독립', meaning: '한 일이 일어난 것을 알아도 다른 일이 일어날 확률이 바뀌지 않으면 두 일은 독립이다. P(B | A) = P(B) 이다. 첫째 주사위에 6 이 나와도 둘째 주사위에 6 이 나올 확률은 1/6 그대로라, 두 주사위의 결과는 독립이다.'},
+    {term: '상호 독립', meaning: '셋 이상의 일이 있을 때, 그 가운데 어느 것들이 일어난 것을 알아도 나머지의 확률이 바뀌지 않으면 그 일들은 상호 독립이다. 첫째와 셋째 주사위에 6 이 나온 것을 알아도 둘째 주사위에 6 이 나올 확률은 1/6 이다.'}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '주사위 셋', role: '문제',
+    title: '주사위 세 개를 던집니다',
+    body: '주사위 세 개(첫째, 둘째, 셋째)를 던집니다. 둘째 주사위만 보면 여섯 면 가운데 6 은 한 면이라 P(둘째 6) 은 1/6 이고, 첫째와 둘째의 합이 12 일 확률 P(합 12) 는 36 가지 가운데 (6, 6) 하나라 1/36 입니다. 첫째 주사위에 6 이 나온 것을 알면 이 확률들이 달라질까요?',
+    takeaway: "카드 'P(둘째 6)' 의 1/6, 'P(합 12)' 의 1/36 과 칸이 ? 인 세 판을 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {},
+    description: "주사위 셋이 왼쪽 위에서 오른쪽 아래로 한 줄로 놓여 있습니다: 첫째(윗면 3), 둘째(윗면 2), 셋째(윗면 4). 첫째와 둘째 주사위에서 회색 선이 둘 뒤의 판 'P(둘째 6 | 첫째 6)' 에, 첫째 주사위에서 왼쪽 아래로 회색 선이 판 'P(합 12 | 첫째 6)' 에, 셋째 주사위에서 회색 선이 그 뒤의 판 'P(둘째 6 | 첫째·셋째 6)' 에 닿습니다. 세 판의 칸은 ? 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '첫째에 6', role: '해 보기',
+    title: '첫째 주사위에 6 이 나왔습니다',
+    body: '첫째 주사위를 먼저 보니 6 이 나왔습니다. 이제 이것을 안 채로 둘째 주사위와 두 주사위의 합을 봅니다.',
+    takeaway: "첫째 주사위 윗면이 점 여섯 개, 6 으로 바뀐 것을 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true},
+    description: "1단계 그림에서 첫째 주사위 윗면이 3 에서 6 으로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: '둘째는 그대로', role: '답',
+    title: '첫째에 6 이 나와도 둘째에 6 이 나올 확률은 1/6 입니다',
+    body: '첫째 주사위에 6 이 나왔어도 둘째 주사위의 여섯 면은 그대로입니다. 그래서 첫째가 6 일 때 둘째에 6 이 나올 확률 P(둘째 6 | 첫째 6) 도 1/6 으로, 첫째를 모를 때와 같습니다.',
+    takeaway: "판 'P(둘째 6 | 첫째 6)' 의 칸 1/6 을 카드 'P(둘째 6)' 의 1/6 과 견주어 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true, ab: true, flow: 'bb'},
+    description: "2단계 그림에서 둘째 주사위에서 판 'P(둘째 6 | 첫째 6)' 으로 주황 값 '둘째도 6면 중 1' 이 가고, 닿을 때 그 칸이 ? 에서 1/6 이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: '합은 바뀜', role: '답',
+    title: '첫째에 6 이 나오면 합이 12 일 확률은 1/6 로 바뀝니다',
+    body: '첫째에 6 이 나왔으니 합이 12 가 되려면 둘째에 6 만 나오면 됩니다. 그래서 P(합 12 | 첫째 6) 은 1/6 로, 첫째를 모를 때의 1/36 보다 커집니다. 첫째 주사위가 합의 확률은 바꿉니다.',
+    takeaway: "판 'P(합 12 | 첫째 6)' 의 칸 1/6 을 카드 'P(합 12)' 의 1/36 과 견주어 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true, ab: true, as: true, flow: 'as'},
+    description: "3단계 그림에서 첫째 주사위에서 판 'P(합 12 | 첫째 6)' 으로 주황 값 '둘째만 6 이면 12' 가 가고, 닿을 때 그 칸이 ? 에서 1/6 이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: '독립', role: '답',
+    title: '확률을 바꾸지 않는 두 일, 독립',
+    body: '한 일(첫째에 6)이 일어난 것을 알아도 다른 일(둘째에 6)의 확률이 바뀌지 않으면 두 일은 독립이라고 합니다. P(둘째 6 | 첫째 6) = P(둘째 6) 입니다. 합이 12 인 일은 첫째를 알면 1/36 에서 1/6 로 바뀌므로 첫째에 6 이 나온 일과 독립이 아닙니다.',
+    takeaway: "첫째·둘째 주사위와 판 'P(둘째 6 | 첫째 6)' 을 두른 청록 구역 '독립' 과, 그 밖에 있는 판 'P(합 12 | 첫째 6)' 을 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true, ab: true, as: true, ind: true},
+    description: "4단계 그림에서 첫째·둘째 주사위와 판 'P(둘째 6 | 첫째 6)' 을 청록 구역 '독립' 이 두릅니다. 판 'P(합 12 | 첫째 6)' 은 구역 밖에 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '셋째에도 6', role: '사례',
+    title: '셋째 주사위에도 6 이 나왔습니다',
+    body: '이번에는 셋째 주사위도 보니 6 이 나왔습니다. 첫째와 셋째에 모두 6 이 나온 것을 안 채로 둘째 주사위를 봅니다.',
+    takeaway: "셋째 주사위 윗면이 점 여섯 개, 6 으로 바뀐 것을 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true, ab: true, as: true, ind: true, c: true},
+    description: "5단계 그림에서 셋째 주사위 윗면이 4 에서 6 으로 바뀝니다. 셋째 주사위는 구역 '독립' 밖에 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '첫째·셋째 6 일 때', role: '사례',
+    title: '첫째와 셋째에 6 이 나와도 둘째는 1/6 입니다',
+    body: '첫째와 셋째에 6 이 나왔어도 둘째 주사위의 여섯 면은 그대로라, 둘째에 6 이 나올 확률은 여전히 1/6 입니다.',
+    takeaway: "판 'P(둘째 6 | 첫째·셋째 6)' 의 칸이 ? 에서 1/6 이 된 것을 카드 'P(둘째 6)' 의 1/6 과 견주어 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true, ab: true, as: true, ind: true, c: true, cb: true},
+    description: "6단계 그림에서 판 'P(둘째 6 | 첫째·셋째 6)' 의 칸이 ? 에서 1/6 이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: '상호 독립', role: '사례',
+    title: '어느 것도 다른 것의 확률을 바꾸지 않는 여럿, 상호 독립',
+    body: '셋 이상의 일에서, 그 가운데 어느 것들이 일어난 것을 알아도 나머지의 확률이 바뀌지 않으면 그 일들은 상호 독립이라고 합니다. 세 주사위의 결과는 상호 독립입니다.',
+    takeaway: "구역 '독립' 바깥을 세 주사위와 두 판까지 두른 청록 구역 '상호 독립' 을 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true, ab: true, as: true, ind: true, c: true, cb: true, mut: true},
+    description: "7단계 그림에 세 주사위, 판 'P(둘째 6 | 첫째 6)' 과 'P(둘째 6 | 첫째·셋째 6)' 을 두른 청록 구역 '상호 독립' 이 구역 '독립' 바깥에 더해집니다. 판 'P(합 12 | 첫째 6)' 은 두 구역 밖에 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '알아도 확률이 그대로면 독립입니다',
+    body: '한 일이 일어난 것을 알아도 다른 일의 확률이 그대로이면 두 일은 독립이고, 셋 이상이 서로 그러면 상호 독립입니다. 확률이 바뀌면(합 12 의 1/36 → 1/6) 독립이 아닙니다.',
+    takeaway: "메모의 한 줄을 구역 안 판의 1/6 과 카드 'P(둘째 6)' 의 1/6, 구역 밖 판의 1/6 과 카드 'P(합 12)' 의 1/36 에 짝지어 보세요.",
+    chips: [['P(둘째 6)', '1/6'], ['P(합 12)', '1/36']],
+    scene: {a: true, ab: true, as: true, ind: true, c: true, cb: true, mut: true, memo: {title: '독립', lines: ['알아도 다른 일의 확률이 그대로다']}},
+    description: "8단계 그림 그대로입니다. 메모는 '독립: 알아도 다른 일의 확률이 그대로다' 입니다."
+  }
+  ]
+};
+
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 첫째(0,0)·둘째(10,0)·셋째(20,0)가 앞줄에 +x 로 서고, 판 'P(둘째 6 | 첫째 6)'(5,10)은 첫째와 둘째 뒤,
+// 'P(둘째 6 | 첫째·셋째 6)'(20,10)은 셋째 뒤, 'P(합 12 | 첫째 6)'(0,−14.5)은 첫째 앞(−y)에 둔다. 주사위는 작은 주사위(small, v2.55).
+// 구역 '독립' 은 첫째·둘째와 그 판만, '상호 독립' 은 그 바깥에 다섯 물체를 두른다(clear, v2.55). 구역 이름은 앞 꼭짓점 아래(nameSide 'below').
+// 주사위가 앞줄이라 키 큰 물체가 뒤 두 변(−x, +y)에서 멀다. 테두리는 clear 가 주사위 둘레를 비운다. 두 구역의 −x·+y 변은 2.5칸·2칸 떨어뜨린다(맥락 없는 검수 H).
+// '첫째' 이름은 주사위 왼쪽, 구역 '독립' 안: 아래에 두면 구역 '독립' 의 앞 변이 이름 밑을 지났다(맥락 없는 검수 F).
+const types = {dice: Stage.objects.dice, 'slots-row': Stage.objects['slots-row'], zone: Stage.objects.zone, label: Stage.objects.label};
+const CFG = {a: [0, 0], b: [10, 0], c: [20, 0], pa: [5, 10], pc: [20, 9.5], ps: [0, -14.5], psVia: null, side: 'below', inSide: 'below', outSide: 'below',
+  name: {pa: [0, -56, 'center'], pc: [0, -58, 'center'], ps: [0, 50, 'center'], a: [-70, 0, 'right'], b: [-60, 24, 'right'], c: [62, 20, 'left']},
+  ind: [7.5, 2, 5, 1.5], mut: [9.5, 1.5, 10, 5]};
+const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+const screenOf = key => [14 * (CFG[key][0] + CFG[key][1]), 7 * (CFG[key][0] - CFG[key][1])];
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const name = (key, text, sub) => {
+    const [X, Y] = screenOf(key);
+    const [dx, dy, align, two = 7] = CFG.name[key];
+    ents[`${key}Name`] = {type: 'label', x: 0, y: 0, at: [X + dx, Y + dy + (sub ? two : 0)], text, ...(sub ? {sub, tone: Stage.nameTone(text, sub)} : {}), align};
+  };
+  const box = (keys, [l, r, f, k]) => {
+    const xs = keys.map(k2 => CFG[k2][0]), ys = keys.map(k2 => CFG[k2][1]);
+    const x0 = Math.min(...xs) - l, x1 = Math.max(...xs) + r, y0 = Math.min(...ys) - f, y1 = Math.max(...ys) + k;
+    return {x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0};
+  };
+  if (s.mut) ents.mut = {type: 'zone', ...box(['a', 'b', 'c', 'pa', 'pc'], CFG.mut), name: '상호 독립', tone: 'teal', ...(CFG.outSide ? {nameSide: CFG.outSide} : {}), clear: true};
+  if (s.ind) ents.ind = {type: 'zone', ...box(['a', 'b', 'pa'], CFG.ind), name: '독립', tone: 'teal', ...(CFG.inSide ? {nameSide: CFG.inSide} : {}), clear: true};
+  // 주사위의 눈은 6 이 나온 단계부터 6 이다(나온 것을 안 상태).
+  ents.a = {type: 'dice', ...at('a'), value: s.a ? 6 : 3, small: true, name: ''};
+  ents.b = {type: 'dice', ...at('b'), value: 2, small: true, name: ''};
+  ents.c = {type: 'dice', ...at('c'), value: s.c ? 6 : 4, small: true, name: ''};
+  // 칸은 그 조건을 안 단계에 1/6 이 된다. 3단계에는 둘째 주사위에서 값 '둘째도 6면 중 1', 4단계에는 첫째 주사위에서 값 '둘째만 6 이면 12' 가 판으로 가고, 닿을 때 칸이 바뀐다(reveal).
+  const board = (key, known, go) => ({type: 'slots-row', ...at(key), cells: [known ? '1/6' : '?'], reveal: go ? [0] : []});
+  ents.pa = board('pa', s.ab, s.ab);
+  ents.ps = board('ps', s.as, s.as);
+  ents.pc = board('pc', s.cb, false);
+  name('a', '첫째');
+  name('b', '둘째');
+  name('c', '셋째');
+  name('pa', 'P(둘째 6 | 첫째 6)');
+  name('pc', 'P(둘째 6 | 첫째·셋째 6)');
+  name('ps', 'P(합 12 | 첫째 6)');
+  // 판은 그 확률에 드는 주사위와 회색 선으로 늘 이어져 있다: 판 'P(둘째 6 | 첫째 6)' 에는 첫째와 둘째, 판 'P(합 12 | 첫째 6)' 에는 첫째, 판 'P(둘째 6 | 첫째·셋째 6)' 에는 셋째.
+  links.ab = {from: 'a', to: 'pa', via: [[CFG.a[0], CFG.pa[1]]], foot: 'from', reference: true};
+  links.bb = {from: 'b', to: 'pa', via: [[CFG.b[0], CFG.pa[1]]], foot: 'from', ...(s.flow === 'bb' ? {carry: {value: '둘째도 6면 중 1', tone: 'amber'}} : {reference: true})};
+  links.as = {from: 'a', to: 'ps', ...(CFG.psVia ? {via: [CFG.psVia]} : {}), foot: 'from', ...(s.flow === 'as' ? {carry: {value: '둘째만 6 이면 12', tone: 'amber'}} : {reference: true})};
+  links.cb = {from: 'c', to: 'pc', via: [[CFG.c[0], CFG.pc[1]]], foot: 'from', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, memoGap: 20, cornerGap: 6});
+</script>
+</body>
+</html>
