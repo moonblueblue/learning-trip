@@ -1275,6 +1275,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "hci-graphics/keyboard-access"
+            },
+            {
+              "id": "24",
+              "ref": "hci-graphics/inclusive-design"
             }
           ]
         }
@@ -3598,6 +3602,15 @@ const courseCatalog = {
             "hci-graphics/wcag"
           ],
           "page": "hci-graphics/keyboard-access.html"
+        },
+        {
+          "id": "inclusive-design",
+          "title": "포용 설계",
+          "titleEn": "Inclusive design",
+          "question": "왼손잡이, 처음 스마트폰을 쓰는 노인, 한국어가 서툰 이주민이 모두 쓸 앱은 어디서부터 설계할까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "hci-graphics/inclusive-design.html"
         }
       ]
     },
@@ -3897,6 +3910,7 @@ const courseCatalog = {
     "hci-graphics/screen-readers": "hci-graphics",
     "hci-graphics/contrast-color": "hci-graphics",
     "hci-graphics/keyboard-access": "hci-graphics",
+    "hci-graphics/inclusive-design": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
