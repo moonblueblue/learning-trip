@@ -1265,14 +1265,18 @@ const courseCatalog = {
             },
             {
               "id": "20",
-              "ref": "hci-graphics/qualitative-quantitative"
+              "ref": "hci-graphics/heuristic-evaluation"
             },
             {
               "id": "21",
-              "ref": "hci-graphics/study-design"
+              "ref": "hci-graphics/qualitative-quantitative"
             },
             {
               "id": "22",
+              "ref": "hci-graphics/study-design"
+            },
+            {
+              "id": "23",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -1285,27 +1289,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -3610,6 +3614,19 @@ const courseCatalog = {
           "page": "hci-graphics/formative-summative.html"
         },
         {
+          "id": "heuristic-evaluation",
+          "title": "휴리스틱 평가",
+          "titleEn": "Heuristic evaluation",
+          "question": "사용자를 부르지 않고 전문가 세 명이 원칙 열 가지를 들고 화면을 훑으면, 무엇을 찾고 무엇을 놓칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/usability",
+            "hci-graphics/recognition-recall",
+            "hci-graphics/constraints-conventions"
+          ],
+          "page": "hci-graphics/heuristic-evaluation.html"
+        },
+        {
           "id": "qualitative-quantitative",
           "title": "질적·양적 연구",
           "titleEn": "Qualitative and quantitative research",
@@ -4004,6 +4021,7 @@ const courseCatalog = {
     "hci-graphics/design-tradeoffs": "hci-graphics",
     "hci-graphics/usability": "hci-graphics",
     "hci-graphics/formative-summative": "hci-graphics",
+    "hci-graphics/heuristic-evaluation": "hci-graphics",
     "hci-graphics/qualitative-quantitative": "hci-graphics",
     "hci-graphics/study-design": "hci-graphics",
     "hci-graphics/research-ethics": "hci-graphics",
