@@ -952,22 +952,26 @@ const courseCatalog = {
             },
             {
               "id": "13",
-              "ref": "math/cdf"
+              "ref": "math/indicator"
             },
             {
               "id": "14",
-              "ref": "math/uniform-binomial"
+              "ref": "math/cdf"
             },
             {
               "id": "15",
-              "ref": "math/geometric"
+              "ref": "math/uniform-binomial"
             },
             {
               "id": "16",
-              "ref": "math/continuous-normal"
+              "ref": "math/geometric"
             },
             {
               "id": "17",
+              "ref": "math/continuous-normal"
+            },
+            {
+              "id": "18",
               "ref": "math/exponential"
             }
           ]
@@ -980,19 +984,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "math/expectation"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "math/variance"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "math/tail-bounds"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "math/lln-clt"
             }
           ]
@@ -1005,27 +1009,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "math/point-estimation"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "math/confidence-intervals"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "math/maximum-likelihood"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "math/map-estimation"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "math/hypothesis-tests"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "math/frequentist-bayesian"
             }
           ]
@@ -1038,15 +1042,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "math/vectors"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "math/dot-product"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "math/matrices"
             }
           ]
@@ -1059,7 +1063,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -3084,6 +3088,17 @@ const courseCatalog = {
           "page": "math/random-variables.html"
         },
         {
+          "id": "indicator",
+          "title": "동전 열 번의 앞면 수, 지시 확률 변수",
+          "titleEn": "Heads in ten tosses: indicator random variables",
+          "question": "동전 열 번 중 앞면 수를 '앞면이면 1'을 더해 셀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/random-variables"
+          ],
+          "page": "math/indicator.html"
+        },
+        {
           "id": "cdf",
           "title": "합이 7 이하일 확률, 누적 분포 함수",
           "titleEn": "Sum at most 7: the cumulative distribution function",
@@ -3927,6 +3942,7 @@ const courseCatalog = {
     "math/bayes": "probability-linear-algebra",
     "math/independence": "probability-linear-algebra",
     "math/random-variables": "probability-linear-algebra",
+    "math/indicator": "probability-linear-algebra",
     "math/cdf": "probability-linear-algebra",
     "math/uniform-binomial": "probability-linear-algebra",
     "math/geometric": "probability-linear-algebra",
