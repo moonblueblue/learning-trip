@@ -1405,6 +1405,19 @@ const courseCatalog = {
               "ref": "hci-graphics/mipmaps"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "애니메이션과 시각화",
+          "titleEn": "Animation & vis",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "hci-graphics/keyframes"
+            }
+          ]
         }
       ]
     },
@@ -3983,6 +3996,19 @@ const courseCatalog = {
             "math/sums"
           ],
           "page": "hci-graphics/mipmaps.html"
+        },
+        {
+          "id": "keyframes",
+          "title": "키프레임",
+          "titleEn": "Keyframes",
+          "question": "공이 1초에는 왼쪽 끝, 3초에는 오른쪽 끝에 있다고만 정해 두면, 2초에는 어디에 그려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/frame-rate",
+            "hci-graphics/triangle-rasterization",
+            "math/vectors"
+          ],
+          "page": "hci-graphics/keyframes.html"
         }
       ]
     },
@@ -4305,6 +4331,7 @@ const courseCatalog = {
     "hci-graphics/gamma-tone": "hci-graphics",
     "hci-graphics/texture-mapping": "hci-graphics",
     "hci-graphics/mipmaps": "hci-graphics",
+    "hci-graphics/keyframes": "hci-graphics",
     "linux/linux-everywhere": "linux"
   }
 };
