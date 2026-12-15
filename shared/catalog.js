@@ -1261,14 +1261,18 @@ const courseCatalog = {
             },
             {
               "id": "19",
-              "ref": "hci-graphics/qualitative-quantitative"
+              "ref": "hci-graphics/formative-summative"
             },
             {
               "id": "20",
-              "ref": "hci-graphics/study-design"
+              "ref": "hci-graphics/qualitative-quantitative"
             },
             {
               "id": "21",
+              "ref": "hci-graphics/study-design"
+            },
+            {
+              "id": "22",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -1281,27 +1285,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -3594,6 +3598,18 @@ const courseCatalog = {
           "page": "hci-graphics/usability.html"
         },
         {
+          "id": "formative-summative",
+          "title": "형성·총괄 평가",
+          "titleEn": "Formative and summative evaluation",
+          "question": "만드는 중에 하는 사용성 테스트와 다 만든 뒤에 하는 사용성 테스트는 무엇을 알아내려는 것이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/usability",
+            "hci-graphics/usability-elements"
+          ],
+          "page": "hci-graphics/formative-summative.html"
+        },
+        {
           "id": "qualitative-quantitative",
           "title": "질적·양적 연구",
           "titleEn": "Qualitative and quantitative research",
@@ -3987,6 +4003,7 @@ const courseCatalog = {
     "hci-graphics/participatory-design": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
     "hci-graphics/usability": "hci-graphics",
+    "hci-graphics/formative-summative": "hci-graphics",
     "hci-graphics/qualitative-quantitative": "hci-graphics",
     "hci-graphics/study-design": "hci-graphics",
     "hci-graphics/research-ethics": "hci-graphics",
