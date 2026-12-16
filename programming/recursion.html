@@ -7,31 +7,22 @@
 <meta name="description" content="자기 자신을 부르는 함수는 언제 멈출까요?">
 <title>자기 자신을 부르다 기저 조건에서 멈추는 재귀</title>
 <meta name="lesson-frame" content="2">
-<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=572bc67aefd668f7"></script>
-<script src="../shared/stage/stage-objects.js?v=922224339ef2512b"></script>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=cb115db9a9c431d7"></script>
+<script src="../shared/stage/stage-objects.js?v=41046b7df2a62494"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=07fe009e4ec986f1">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=0575d44eafcdf41e"></script>
-<script defer blocking="render" src="./recursion.en.js?v=a66d2f785f683095"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bd9a985c7de49fa7"></script>
+<script defer blocking="render" src="./recursion.en.js?v=9692a717ad5a673b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
 <script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
 </head>
-<!--
-  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
-  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
-  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
-  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
-  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
-  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
-  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
--->
 <body>
 <main class="shell">
   <header>
@@ -42,10 +33,10 @@
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">코드 종이, 인터프리터, 부른 함수를 쌓는 칸, 출력 종이</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">쌓이는 순서와 돌아오는 순서</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">같은 함수가 n 을 하나씩 줄이며 칸에 쌓이다 기저 조건에서 멈추고 맨 위 칸부터 비는 흐름</title>
+            <title id="scene-title">쌓이는 순서와 돌아오는 순서</title>
             <desc id="scene-desc"></desc>
             <g id="figure" aria-hidden="true"></g>
           </svg>
@@ -76,154 +67,166 @@
 </main>
 <script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
-// 세기가 n 을 하나씩 줄이며 자기 자신을 부르면 같은 함수가 판에 위로 쌓이고(재귀), n 이 0 인 기저 조건에서 더 부르지 않고
-// 0 을 찍은 뒤 맨 위 칸부터 비며 부른 쪽의 다음 줄(print(n))로 돌아온다. 기저 조건 줄을 빼면 판의 칸이 모두 차 스택 넘침으로 멈춘다(사례).
-// 장면 값: lines 는 코드 종이의 줄(줄 끝 채움은 왼쪽 맞춤용), hot 은 주황 줄, read 는 인터프리터로 가는 줄, push 는 판에 넣는 함수,
-// pop 은 판에서 빠지며 인터프리터로 오는 값(push 와 함께 주지 않는다), gone · cell 은 빠진 칸과 그 자리, stack 은 판의 칸(아래부터), rec 는 판 이름표의 '재귀',
-// base 는 코드 종이 밑 '기저 조건' 이름표의 둘째 줄, over 는 맨 위 칸 옆 '스택 넘침', show 는 출력 종이로 가는 값, term 은 출력 종이의 줄.
-const A = ["def 세기(n):       ​", "└ if n > 0: 세기(n - 1)", "└ print(n)             ​", "세기(2)           ​"];
-const B = ["def 세기(n):    ​", "└ 세기(n - 1)", "└ print(n)  ​", "세기(2)        ​"];
 const lesson = {
-  motion: true,
-  guide: true,
-  replay: true,
-  hero: 'stack',
+  motion: true, guide: true, replay: true, hero: "stack",
   question: "자기 자신을 부르는 함수는 언제 멈출까요?",
   terms: [
-    {term: "재귀", meaning: "함수가 같은 모양의 더 작은 문제를 풀려고 자기 자신을 다시 부르는 것. 여기서는 세기가 n 을 하나 줄여 세기를 부른다", step: 3},
-    {term: "기저 조건", meaning: "더 작게 줄이지 않고 바로 답을 정하는 가장 작은 경우. 재귀 함수는 여기서 자기 자신을 더 부르지 않는다. 여기서는 n 이 0 이라 n > 0 이 거짓인 경우", step: 5},
-    {term: "스택 넘침", meaning: "함수 호출이 너무 깊이 쌓여 호출 스택에 쓰려고 정해 둔 자리를 넘어서는 일. 대개 프로그램이 멈춘다", step: 7}
+    {term: "재귀", meaning: "함수가 더 작은 문제를 풀려고 자기 자신을 부르는 방식입니다.", step: 1},
+    {term: "기저 조건", meaning: "자기 자신을 더 부르지 않고 바로 답할 수 있는 경우입니다.", step: 3},
+    {term: "스택 넘침", meaning: "함수 호출이 너무 많이 쌓여 다음 호출을 위한 자리가 없는 상태입니다.", step: 8}
   ],
   steps: [
-  {
-    figure: {custom: true},
-    label: "언제 멈추나", role: "문제",
-    title: "세기 안에서 또 세기를 부르면 언제 멈출까요",
-    body: "함수 세기는 둘째 줄에서 세기를 다시 부릅니다. 자기 자신을 부르는 함수입니다. 6.5 에서 함수를 부를 때마다 그 이름이 판의 맨 위 칸에 쌓이는 것을 보았습니다. 세기가 세기를 부르고, 그 세기가 또 세기를 부르면 판은 언제까지 쌓일까요?",
-    takeaway: "코드 종이 둘째 줄 └ if n > 0: 세기(n - 1) 과 빈 칸 넷을 보세요.",
-    chips: [['맨 위 칸', "없음"], ['출력', "없음"]],
-    scene: {lines: A},
-    description: "왼쪽 아래 코드 종이(탭 '코드')에 'def 세기(n):', '└ if n > 0: 세기(n - 1)', '└ print(n)', '세기(2)' 네 줄이 있습니다. 가운데 인터프리터, 그 왼쪽 위에 빈 칸 넷을 위로 쌓은 판(이름표 '부른 함수'), 오른쪽 위에 빈 출력 종이(탭 '출력')가 있고 선은 모두 회색입니다."
-  },
-  {
-    figure: {custom: true},
-    label: "세기(2)", role: "해 보기",
-    title: "세기(2) 를 부르면 맨 아래 칸에 들어갑니다",
-    body: "인터프리터가 마지막 줄 세기(2) 를 읽고 함수 세기를 부릅니다. 인자 2 가 매개변수 n 에 들어갑니다. 부른 함수 세기(2) 가 판의 맨 아래 칸에 쌓입니다.",
-    takeaway: "판의 맨 아래 칸에 든 세기(2) 를 보세요.",
-    chips: [['맨 위 칸', "세기(2)"], ['출력', "없음"]],
-    scene: {lines: A, hot: [4], read: '세기(2)', push: '세기(2)', stack: ['세기(2)']},
-    description: "코드 종이 넷째 줄 '세기(2)'가 주황이고, 주황 '세기(2)'가 인터프리터로 갑니다. 인터프리터에서 판 앞면으로 가는 선을 따라 주황 '세기(2)'가 들어가고, 맨 아래 칸이 초록으로 차며 세기(2)가 적힙니다."
-  },
-  {
-    figure: {custom: true},
-    label: "세기(1)", role: "해 보기",
-    title: "세기가 n 을 하나 줄여 자기 자신을 부릅니다",
-    body: "n 이 2 라서 n > 0 이 참이고, 세기(n - 1) 이 실행됩니다. n - 1 은 1 이므로 세기(1) 을 부릅니다. 같은 함수 세기가 n 만 하나 작아진 채 그 위 칸에 쌓입니다. 세기(2) 는 아직 끝나지 않았고 그 아래 칸에서 기다립니다. 이렇게 함수가 더 작은 문제로 자기 자신을 부르는 것을 재귀라고 합니다.",
-    takeaway: "세기(2) 위 칸에 쌓인 세기(1) 과 청록 '재귀'를 보세요.",
-    chips: [['맨 위 칸', "세기(1)"], ['출력', "없음"]],
-    scene: {lines: A, hot: [2], read: '세기(n - 1)', push: '세기(1)', stack: ['세기(2)', '세기(1)'], rec: true},
-    description: "코드 종이 둘째 줄 '└ if n > 0: 세기(n - 1)'이 주황이고, 주황 '세기(n - 1)'이 인터프리터로 갑니다. 인터프리터에서 판 앞면으로 가는 선을 따라 주황 '세기(1)'이 들어가고, 세기(2) 위 칸이 초록으로 차며 세기(1)이 적힙니다. 판의 이름표 아래에 청록 '재귀'가 붙습니다."
-  },
-  {
-    figure: {custom: true},
-    label: "세기(0)", role: "해 보기",
-    title: "같은 줄이 또 세기(0) 을 부릅니다",
-    body: "세기(1) 에서도 n > 0 이 참이라 같은 줄이 세기(0) 을 부릅니다. 세기(0) 이 셋째 칸에 쌓입니다. 넷째 칸은 아직 비어 있습니다. 부를 때마다 n 이 하나씩 작아져 0 에 다가갑니다.",
-    takeaway: "셋째 칸의 세기(0) 과 비어 있는 넷째 칸을 보세요.",
-    chips: [['맨 위 칸', "세기(0)"], ['출력', "없음"]],
-    scene: {lines: A, hot: [2], read: '세기(n - 1)', push: '세기(0)', stack: ['세기(2)', '세기(1)', '세기(0)'], rec: true},
-    description: "코드 종이 둘째 줄 '└ if n > 0: 세기(n - 1)'이 다시 주황이고, 주황 '세기(n - 1)'이 인터프리터로 갑니다. 인터프리터에서 판 앞면으로 가는 선을 따라 주황 '세기(0)'이 들어가고, 셋째 칸이 초록으로 차며 세기(0)이 적힙니다. 넷째 칸은 빈 칸입니다."
-  },
-  {
-    figure: {custom: true},
-    label: "n 이 0", role: "해 보기",
-    title: "n 이 0 이면 더 부르지 않고 0 을 출력합니다",
-    body: "세기(0) 에서는 n 이 0 이라 n > 0 이 거짓입니다. 그래서 세기(n - 1) 을 건너뛰어 세기를 더 부르지 않고 다음 줄 print(n) 으로 가서 0 을 출력합니다. 판에 더 쌓이지 않아 넷째 칸은 빈 채로 남습니다. 이처럼 더 줄이지 않고 바로 답을 정하는 가장 작은 경우를 기저 조건이라고 합니다.",
-    takeaway: "출력 종이의 0, 빈 채로 남은 넷째 칸, 코드 종이 밑 청록 '기저 조건'을 보세요.",
-    chips: [['맨 위 칸', "세기(0)"], ['출력', "0"]],
-    scene: {lines: A, hot: [2, 3], read: 'n > 0 거짓', push: '세기(0)', show: '0', term: ['0'], stack: ['세기(2)', '세기(1)', '세기(0)'], rec: true, base: 'n > 0 거짓'},
-    description: "코드 종이 둘째 줄 '└ if n > 0: 세기(n - 1)'과 셋째 줄 '└ print(n)'이 주황이고, 주황 'n > 0 거짓'이 인터프리터로, 초록 '0'이 출력 종이로 가서 출력 종이에 0 이 찍힙니다. 판의 세 칸과 빈 넷째 칸은 그대로입니다. 코드 종이 밑에 청록 '기저 조건 · n > 0 거짓'이 붙습니다."
-  },
-  {
-    figure: {custom: true},
-    label: "세기(0) 끝", role: "답",
-    title: "세기(0) 이 끝나면 맨 위 칸이 비고 세기(1) 로 돌아옵니다",
-    body: "0 을 출력한 세기(0) 은 할 일이 끝나 판의 맨 위 칸에서 빠집니다. 인터프리터는 그 아래 칸의 세기(1) 로 돌아와, 멈춘 자리 다음 줄 print(n) 을 실행해 1 을 출력합니다. 세기(1) 이 끝나면 세기(2) 로 돌아와 2 를 출력하고 판이 빕니다. 재귀는 기저 조건에서 멈추고, 쌓인 칸을 맨 위부터 비우며 돌아옵니다.",
-    takeaway: "회색 '✕ 세기(0) · 기저 조건에서 끝남'이 붙은 빈 셋째 칸, 판에서 인터프리터로 가는 초록 '세기(0) 끝', 출력 종이의 1 을 보세요.",
-    chips: [['맨 위 칸', "세기(1)"], ['출력', "0, 1"]],
-    scene: {lines: A, hot: [3], read: 'print(n)', pop: '세기(0) 끝', gone: '세기(0)', cell: 2, show: '1', term: ['0', '1'], stack: ['세기(2)', '세기(1)'], rec: true},
-    description: "판의 셋째 칸이 초록이 빠진 빈 칸으로 돌아가고 그 왼쪽 면에 닿게 회색 '✕ 세기(0) · 기저 조건에서 끝남'이 붙으며, 판 앞면에서 인터프리터로 초록 '세기(0) 끝'이 갑니다. 코드 종이 셋째 줄 '└ print(n)'이 주황이고, 초록 '1'이 출력 종이로 가서 0 아래에 1 이 찍힙니다. 아래 두 칸의 세기(2), 세기(1)은 그대로이고, 코드 종이 밑 이름표는 빠집니다."
-  },
-  {
-    figure: {custom: true},
-    label: "기저 조건 없음", role: "사례",
-    title: "기저 조건이 없으면 칸이 다 차서 멈춥니다",
-    body: "이번에는 코드에서 if n > 0 을 빼고 다시 실행합니다. 세기는 n 이 0 이 되어도 멈추지 않고 세기(-1), 세기(-2) 로 자기 자신을 계속 부릅니다. print(n) 까지 가지 못해 아무것도 출력하지 못합니다. 호출 스택에 쓰려고 정해 둔 칸이 다 차면 다음 세기(-2) 는 쌓을 자리가 없어 프로그램이 멈춥니다. 이것을 스택 넘침이라고 합니다. 실제 컴퓨터에서는 아주 많이 쌓인 뒤에 일어나지만, 그림의 판은 칸이 넷이라 넷째 칸에서 넘칩니다.",
-    takeaway: "다 찬 네 칸, 맨 위 칸 옆 빨강 '✕ 세기(-2) 자리 없음 · 스택 넘침', 코드 종이 밑 '기저 조건 · 없음'을 보세요.",
-    chips: [['맨 위 칸', "세기(-1)"], ['출력', "없음"]],
-    scene: {lines: B, hot: [2], read: '세기(n - 1)', push: '세기(-2)', stack: ['세기(2)', '세기(1)', '세기(0)', '세기(-1)'], rec: true, base: '없음', over: true},
-    description: "코드 종이가 'def 세기(n):', '└ 세기(n - 1)', '└ print(n)', '세기(2)' 네 줄로 바뀌고 둘째 줄이 주황입니다. 주황 '세기(n - 1)'이 인터프리터로 갑니다. 판의 네 칸이 모두 초록으로 차 아래부터 세기(2), 세기(1), 세기(0), 세기(-1)이 적혀 있고, 인터프리터에서 판으로 주황 '세기(-2)'가 가지만 들어갈 칸이 없습니다. 맨 위 칸 왼쪽 면에 빨강 '✕ 세기(-2) 자리 없음 · 스택 넘침'이 붙고, 코드 종이 밑 이름표는 '기저 조건 · 없음'이 되며 출력 종이는 비어 있습니다."
-  },
-  {
-    figure: {custom: true},
-    label: "정리", role: "정리",
-    title: "재귀는 기저 조건에서 멈추고 맨 위부터 돌아옵니다",
-    body: "재귀 함수는 더 작은 문제로 자기 자신을 부르며 호출 스택에 같은 함수를 쌓습니다. 기저 조건에 닿으면 더 부르지 않고, 쌓인 칸을 맨 위부터 비우며 돌아옵니다. 기저 조건이 없거나 닿지 못하면 칸이 다 차서 스택 넘침으로 멈춥니다.",
-    takeaway: "메모의 세 줄을 3·4단계의 쌓기, 5·6단계의 멈춤과 돌아옴, 7단계의 스택 넘침에 짝지어 보세요.",
-    chips: [['맨 위 칸', "세기(-1)"], ['출력', "없음"]],
-    scene: {lines: B, hot: [2], read: '세기(n - 1)', push: '세기(-2)', stack: ['세기(2)', '세기(1)', '세기(0)', '세기(-1)'], rec: true, base: '없음', over: true, memo: {title: '재귀: 더 작은 n 으로 자기 자신을 부른다', lines: ['기저 조건에서 멈추고 맨 위 칸부터 돌아온다', '기저 조건이 없으면 스택 넘침']}},
-    description: "7단계 그림 그대로입니다. 메모는 '재귀: 더 작은 n 으로 자기 자신을 부른다 / 기저 조건에서 멈추고 맨 위 칸부터 돌아온다 / 기저 조건이 없으면 스택 넘침'입니다."
-  }
+    {
+      figure: {custom: true},
+      label: "부른 함수 찾기",
+      role: "문제",
+      title: "세기 안에서 또 세기를 부릅니다",
+      body: "세기(2)가 n에서 1을 빼고 세기(1)을 불렀습니다. 두 호출 모두 아직 출력하지 못했습니다. 코드에서 가린 조건이 무엇이면 계속 쌓이는 걸 막을 수 있을까요?",
+      takeaway: "코드에서 자기에게 돌아오는 고리와 호출 스택의 두 초록 칸을 보세요.",
+      chips: [["맨 위", "세기(1)"], ["찬 칸", "2/4"], ["출력", "없음"]],
+      scene: {lines: ["def 세기(n):", "└ if ?:", "└─ print(n)", "└ else:", "└─ 세기(n - 1)", "└─ print(n)", "세기(2)"], calls: ["세기(2)", "세기(1)", "", ""], values: ["", "", ""], printing: null, ended: false, covered: true, guard: true, overflow: false, compare: false},
+      description: "코드의 조건에 물음표가 있고 고리가 같은 코드로 돌아옵니다. 호출 스택에 세기(2)와 세기(1)이 쌓였고 출력 기록은 비었습니다."
+    },
+    {
+      figure: {custom: true},
+      label: "한 칸 더 쌓기",
+      role: "해 보기",
+      title: "이번에는 세기(0)을 부릅니다",
+      body: "세기(1)도 n에서 1을 빼고 자기를 부릅니다. 세기(2)와 세기(1)은 각각 한 단계 더 작은 호출이 끝나기를 기다립니다.",
+      takeaway: "세 칸에 적힌 수를 아래부터 읽고 빈 출력 기록도 보세요.",
+      chips: [["맨 위", "세기(0)"], ["찬 칸", "3/4"], ["출력", "없음"]],
+      scene: {lines: ["def 세기(n):", "└ if ?:", "└─ print(n)", "└ else:", "└─ 세기(n - 1)", "└─ print(n)", "세기(2)"], calls: ["세기(2)", "세기(1)", "세기(0)", ""], values: ["", "", ""], printing: null, ended: false, covered: true, guard: true, overflow: false, compare: false},
+      description: "호출 스택에서 세기(1) 위에 세기(0)이 생깁니다. 네 번째 칸과 출력 기록은 비었습니다."
+    },
+    {
+      figure: {custom: true},
+      label: "조건 열기",
+      role: "해 보기",
+      title: "0에서는 더 부르지 않습니다",
+      body: "가린 조건은 n이 0인지 묻습니다. 세기(0)은 이 조건에 맞아 자기를 다시 부르지 않고 바로 0을 찍습니다.",
+      takeaway: "기저 조건이 붙은 줄과 비어 있는 네 번째 칸, 첫 출력을 짚어 보세요.",
+      chips: [["맨 위", "세기(0)"], ["찬 칸", "3/4"], ["출력", "0"]],
+      scene: {lines: ["def 세기(n):", "└ if n == 0:", "└─ print(n)", "└ else:", "└─ 세기(n - 1)", "└─ print(n)", "세기(2)"], calls: ["세기(2)", "세기(1)", "세기(0)", ""], values: ["0", "", ""], printing: 0, ended: false, covered: false, guard: true, overflow: false, compare: false},
+      description: "기저 조건이 붙은 줄에 n == 0이 보입니다. 코드와 호출 스택에서 인터프리터를 거쳐 출력 기록으로 화살표가 이어져 첫 칸에 0이 생깁니다."
+    },
+    {
+      figure: {custom: true},
+      label: "한 칸 돌아오기",
+      role: "해 보기",
+      title: "세기(1)이 이어서 1을 찍습니다",
+      body: "세기(0)이 끝나 맨 위 칸이 빕니다. 기다리던 세기(1)이 세기(0)을 부른 줄 다음의 print(n)으로 돌아와 1을 찍습니다.",
+      takeaway: "세기(1)이 맨 위에 있고 첫 출력 0 아래에 1이 생겼는지 보세요.",
+      chips: [["맨 위", "세기(1)"], ["찬 칸", "2/4"], ["출력", "0, 1"]],
+      scene: {lines: ["def 세기(n):", "└ if n == 0:", "└─ print(n)", "└ else:", "└─ 세기(n - 1)", "└─ print(n)", "세기(2)"], calls: ["세기(2)", "세기(1)", "", ""], values: ["0", "1", ""], printing: 1, ended: false, covered: false, guard: true, overflow: false, compare: false},
+      description: "세기(0)이 빠지면 맨 위는 세기(1)입니다. 코드와 호출 스택에서 인터프리터를 거쳐 출력 기록에 1이 더해집니다."
+    },
+    {
+      figure: {custom: true},
+      label: "처음으로 복귀",
+      role: "해 보기",
+      title: "처음 부른 세기(2)가 2를 찍습니다",
+      body: "이번에는 세기(1)이 끝났습니다. 세기(2)로 돌아와 같은 print(n)을 실행하니 이 호출이 갖고 있던 2가 찍힙니다.",
+      takeaway: "맨 아래 한 칸과 세 번째 출력에 적힌 수를 맞춰 보세요.",
+      chips: [["맨 위", "세기(2)"], ["찬 칸", "1/4"], ["출력", "0, 1, 2"]],
+      scene: {lines: ["def 세기(n):", "└ if n == 0:", "└─ print(n)", "└ else:", "└─ 세기(n - 1)", "└─ print(n)", "세기(2)"], calls: ["세기(2)", "", "", ""], values: ["0", "1", "2"], printing: 2, ended: false, covered: false, guard: true, overflow: false, compare: false},
+      description: "세기(1)이 빠지고 세기(2)만 남습니다. 코드와 호출 스택에서 인터프리터를 거쳐 출력 기록에 2가 더해집니다."
+    },
+    {
+      figure: {custom: true},
+      label: "끝까지 보기",
+      role: "답",
+      title: "호출이 모두 끝났습니다",
+      body: "0에서 더 부르지 않아 기다리던 호출로 돌아올 수 있었습니다. 마지막으로 세기(2)도 끝나면서 호출 스택이 비었습니다.",
+      takeaway: "빈 네 칸과 그대로 남은 출력 0, 1, 2를 보세요.",
+      chips: [["맨 위", "없음"], ["찬 칸", "0/4"], ["출력", "0, 1, 2"]],
+      scene: {lines: ["def 세기(n):", "└ if n == 0:", "└─ print(n)", "└ else:", "└─ 세기(n - 1)", "└─ print(n)", "세기(2)"], calls: ["", "", "", ""], values: ["0", "1", "2"], printing: null, ended: true, covered: false, guard: true, overflow: false, compare: false},
+      description: "세기(2) 끝 표시만 남고 스택이 빕니다. 인터프리터에는 완료 표시가 생기고 출력 기록에는 0, 1, 2가 남습니다."
+    },
+    {
+      figure: {custom: true},
+      label: "조건 빼기",
+      role: "사례",
+      title: "이번에는 0에서도 다시 부릅니다",
+      body: "기저 조건을 빼고 같은 2에서 다시 시작했습니다. 2단계처럼 세기(0)까지 쌓였습니다. 이제 0에서도 자기를 한 번 더 불러야 print(n)에 갈 수 있습니다.",
+      takeaway: "위에서 한 칸만 비어 있는 호출 스택과 세기(n - 1) 아래의 print(n)을 보세요.",
+      chips: [["맨 위", "세기(0)"], ["찬 칸", "3/4"], ["출력", "없음"]],
+      scene: {lines: ["def 세기(n):", "# 기저 조건 없음", "└ 세기(n - 1)", "└ print(n)", "", "", "세기(2)"], calls: ["세기(2)", "세기(1)", "세기(0)", ""], values: ["", "", ""], printing: null, ended: false, covered: false, guard: false, overflow: false, compare: false},
+      description: "세기(2), 세기(1), 세기(0)이 다시 쌓이고 출력 기록이 비었습니다. 코드에는 조건 없이 세기(n - 1) 다음에 print(n)이 있습니다."
+    },
+    {
+      figure: {custom: true},
+      label: "한 번 더 부르기",
+      role: "사례",
+      title: "다음 호출을 놓을 칸이 없습니다",
+      body: "세기(-1)이 마지막 칸을 채웁니다. 여기서는 네 칸만 쓰므로 세기(-2)를 부르려다 멈춥니다. 아무 호출도 돌아오지 못해 출력 기록이 비었습니다.",
+      takeaway: "네 번째 칸의 수와 빨간 인터프리터 위의 수를 견주고 빈 출력 기록을 보세요.",
+      chips: [["맨 위", "세기(-1)"], ["찬 칸", "4/4"], ["출력", "없음"]],
+      scene: {lines: ["def 세기(n):", "# 기저 조건 없음", "└ 세기(n - 1)", "└ print(n)", "", "", "세기(2)"], calls: ["세기(2)", "세기(1)", "세기(0)", "세기(-1)"], values: ["", "", ""], printing: null, ended: false, covered: false, guard: false, overflow: true, compare: false},
+      description: "세기(-1)이 마지막 칸을 채웁니다. 코드와 호출 스택에서 화살표가 모이는 인터프리터가 빨갛게 멈춥니다. 세기(-2)에는 ×가 붙고 출력 기록은 비었습니다."
+    },
+    {
+      figure: {custom: true},
+      label: "두 기록 비교",
+      role: "정리",
+      title: "더 부르지 않아야 돌아옵니다",
+      body: "기저 조건에 닿으면 더 부르지 않고 위에서부터 돌아옵니다. 이 조건이 없으면 자꾸 호출하다가 자리가 모자라 멈춥니다.",
+      takeaway: "두 실행의 기록을 나란히 놓았습니다. 오른쪽 열의 ×는 출력하지 못한 자리입니다.",
+      chips: [["맨 위", "세기(-1)"], ["찬 칸", "4/4"], ["출력", "0·1·2와 없음"]],
+      scene: {lines: ["def 세기(n):", "# 기저 조건 없음", "└ 세기(n - 1)", "└ print(n)", "", "", "세기(2)"], calls: ["세기(2)", "세기(1)", "세기(0)", "세기(-1)"], values: ["0", "1", "2"], printing: null, ended: false, covered: false, guard: false, overflow: true, compare: true},
+      description: "초록 테두리 안에는 n=0과 출력 0, 1, 2가 있습니다. 빨간 테두리 안에는 없음과 출력하지 못한 세 칸의 ×가 있습니다."
+    }
   ]
 };
-// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
-// 같은 동작의 반복 · 층 쌓기: 6.5 stack 의 자리 그대로다. 왼쪽 아래 코드 종이 → 가운데 인터프리터 → 오른쪽 위 출력 종이, 인터프리터
-// 왼쪽 위(-x)에 호출 스택(짝 표 '호출 스택': 위로 쌓은 칸 slots-stack, 아이콘 layers-2)이 선다. 칸은 넷이다: 기저 조건까지 셋이 차고
-// 한 칸이 남으며, 사례에서는 넷이 모두 찬다. 인터프리터와 스택 사이 선은 하나이고 한 단계에 한 방향이다: 부르기는 인터프리터 →
-// 스택, 끝나기는 스택 → 인터프리터. 선은 6.5 처럼 바닥 격자로 꺾여 스택 앞면 밑에 닿는다.
-const {sheet, label} = Stage.objects;
+const {sheet, device, label} = Stage.objects;
+const types = {sheet, device, stack: Stage.objects['slots-stack'], label};
 const {P, plus} = Stage;
-const types = {sheet, device: Stage.objects.device, stack: Stage.objects['slots-stack'], name: label};
-const HALF = Stage.objects.size.device.normal.half;
-const Z = Stage.objects.size.stack.z, FACE_X = Stage.objects.size.stack.w / 2, FACE_Y = Stage.objects.size.stack.d / 2;
-const SPOT = {code: [0, -20], interp: [0, 0], out: [0, 20], stack: [-12.5, 4.6]};
-const CODE_W = 155;
-const [SX, SY] = SPOT.stack;
-const climbAt = e => [[e.x, 0]];
-const climb = () => (a, b) => climbAt(b.type === 'stack' ? b : a);
-const climbBack = () => (a, b) => climbAt(a.type === 'stack' ? a : b).reverse();
+const size = Stage.objects.size.stack;
+const SX = -16.3, SY = 4.6;
 
 function sceneOf(step) {
-  const s = step.scene, ents = {}, links = {};
-  const tone = {};
-  for (const r of s.hot ?? []) tone[r] = 'amber';
-  ents.code = {type: 'sheet', x: SPOT.code[0], y: SPOT.code[1], w: CODE_W, dx: 0, rows: ['', ...[0, 1, 2, 3].map(i => s.lines[i] ?? '')], icon: 'code', tab: '코드',
-    rowTone: (s.hot ?? []).length ? tone : undefined};
-  ents.interp = {type: 'device', x: SPOT.interp[0], y: SPOT.interp[1], icon: 'file-play'};
-  ents.iname = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.interp[0] + HALF, SPOT.interp[1] - HALF, 0), 14, 14), text: '인터프리터', align: 'left'};
-  ents.out = {type: 'sheet', x: SPOT.out[0], y: SPOT.out[1], w: 104, dx: 0, rows: ['', ...[0, 1].map(i => (s.term ?? [])[i] ?? '')], icon: 'terminal', tab: '출력'};
-  const cells = [0, 1, 2, 3].map(i => (s.stack ?? [])[i] ?? '');
-  // 찬 칸은 초록 바탕(marked), 빈 칸은 그대로다. 같은 함수 세기가 쌓인 판이 재귀를 보이므로 '재귀'는 판 이름표의 둘째 줄이다.
-  ents.stack = {type: 'stack', x: SX, y: SY, cells, marked: cells.flatMap((v, i) => v ? [i] : []), icon: 'layers-2',
-    name: '부른 함수', ...(s.rec ? {sub: '재귀', tone: 'teal'} : {})};
-  // 끝나서 빈 칸, 넘친 맨 위 칸: 그 칸의 왼쪽 면에 닿게 이름표를 둔다(6.5 의 빠짐 이름표 자리, 최종 검수 1회 E: 틈을 두니 떠 보였다).
-  const side = i => plus(P(SX - FACE_X, SY - FACE_Y, Z(i)), -5, 4);
-  if (s.pop) ents.gone = {type: 'name', x: 0, y: 0, at: side(s.cell), text: `✕ ${s.gone}`, sub: '기저 조건에서 끝남', tone: 'gray', align: 'right'};
-  if (s.over) ents.over = {type: 'name', x: 0, y: 0, at: side(3), text: '✕ 세기(-2) 자리 없음', sub: '스택 넘침', tone: 'red', align: 'right'};
-  // 기저 조건: 코드 종이 밑변 바로 밑의 빈 바닥, 오른쪽 끝을 맞춘다(3.4 loops 의 용어 자리).
-  if (s.base) ents.base = {type: 'name', x: 0, y: 0, at: plus(P(SPOT.code[0] + CODE_W / 14 * .2, SPOT.code[1] - .25, 0), 0, 27),
-    text: '기저 조건', sub: s.base, tone: 'teal', align: 'right'};
-  links.read = s.read ? {from: 'code', to: 'interp', carry: {value: s.read, tone: 'amber'}, phase: s.pop ? 1 : 0} : {from: 'code', to: 'interp', reference: true};
-  if (s.push && !s.pop) links.sline = {from: 'interp', to: 'stack', carry: {value: s.push, tone: 'amber'}, phase: 1, via: climb()};
-  else if (s.pop) links.sline = {from: 'stack', to: 'interp', carry: {value: s.pop, tone: 'green'}, phase: 0, via: climbBack()};
-  else links.sline = {from: 'interp', to: 'stack', reference: true, via: climb()};
-  links.show = s.show ? {from: 'interp', to: 'out', carry: {value: s.show, tone: 'green'}, phase: 2} : {from: 'interp', to: 'out', reference: true};
-  return {ents, links, memo: s.memo ?? null};
+  const {lines, calls, values, printing, ended, overflow, compare, covered, guard} = step.scene;
+  const printingNow = printing != null;
+  const receiving = printingNow || (overflow && !compare) || ended;
+  const condition = guard && !covered;
+  const history = [condition || compare ? 'n=0' : '', ...values];
+  const failure = compare ? ['없음', '×', '×', '×'] : ['', '', '', ''];
+  const ents = {
+    code: {type: 'sheet', x: 0, y: -18.5, w: 131, dx: -28, topPad: true, tab: '코드', icon: 'code',
+      rows: lines, lineTag: condition ? {row: 1, text: '기저 조건'} : undefined,
+      rowTone: guard ? {2: printing === 0 ? 'green' : 'gray', 4: covered ? 'amber' : 'gray', 5: printing > 0 ? 'green' : 'gray'} : {1: 'teal', 2: 'red', 3: 'gray'}},
+    stack: {type: 'stack', x: SX, y: SY, cells: calls,
+      marked: calls.flatMap((v, i) => v ? [i] : []), icon: 'layers-2', name: '호출 스택'},
+    interp: {type: 'device', x: 0, y: 0, icon: 'file-play', name: '인터프리터', nameSide: 'below',
+      tag: overflow ? '× 세기(-2)' : printingNow ? 'n = ' + printing : ended ? '완료' : null,
+      tagTone: overflow ? 'red' : 'green', run: ended || overflow ? 'stopped' : 'running', harmed: overflow,
+      reveal: receiving ? ['tag'] : []},
+    out: {type: 'sheet', x: 0, y: 16, dx: -14, w: 153, icon: 'terminal', tab: '출력 기록',
+      head: ['조건', '첫째', '둘째', '셋째'], rows: [history, failure],
+      marked: compare ? [0] : [], wrong: compare ? [1] : [],
+      reveal: printingNow ? [[0, printing + 1]] : []}
+  };
+  if (ended) ents.end = {type: 'label', at: plus(P(SX - size.w / 2, SY - size.d / 2, size.z(0)), -7, 3),
+    x: 0, y: 0, text: '세기(2) 끝', tone: 'gray', align: 'right'};
+  if (overflow) ents.fail = {type: 'label', at: plus(P(SX - size.w / 2, SY - size.d / 2, size.z(3)), -7, 4),
+    x: 0, y: 0, text: '스택 넘침', sub: '× 세기(-2) 자리 없음', tone: 'red', align: 'right',
+    ...(compare ? {} : {reveal: 'interp'})};
+  const output = printingNow ? String(printing) : null;
+  const busy = printingNow || (overflow && !compare);
+  const call = overflow ? 'n = -1' : ended ? '세기(2) 끝' : 'n = ' + output;
+  const links = {
+    recur: {from: 'code', to: 'code', relation: true, loop: {side: '-y', reach: 5.4, spread: 3.0}, label: '재귀'},
+    read: {from: 'code', to: 'interp', ...(busy
+      ? {carry: {value: overflow ? '세기(n - 1)' : 'print(n)', tone: 'amber'}, phase: 0} : {reference: true})},
+    use: {from: 'stack', to: 'interp', via: [[SX, 0]], ...(busy || ended
+      ? {carry: {value: call, tone: 'green'}, phase: 0} : {reference: true})},
+    show: {from: 'interp', to: 'out', ...(printingNow
+      ? {carry: {value: output, tone: 'green'}, phase: 1} : {reference: true})}
+  };
+  return {ents, links};
 }
 
-Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, steadyCamera: true, cornerGap: 6});
+
 </script>
 </body>
 </html>
