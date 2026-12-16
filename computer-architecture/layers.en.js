@@ -2,6 +2,15 @@
 // Words the shared frame and stage show are in dist/shared/i18n.js, not here.
 // The key is the Korean text exactly as written. Check: python3 scripts/check-i18n.py computer-architecture/layers
 window.lessonText = {
+  "층 가리기": "Hide layers",
+  "어디까지 알면 될까요?": "How much do we need to know?",
+  "같은 층 넷을 왼쪽 종이에서 가로로 펼쳤습니다. 시스템은 시스템 소프트웨어를 줄인 말입니다. 물음표는 몰라도 되는 아래층의 속사정입니다. 명령까지 알아도 그 아래 회로가 A인지 B인지 알 필요는 없습니다.": "Read the four layers across the sheet. System stands for system software. Each question mark hides the workings of a layer below. Even if you know the order, you do not need to know whether circuit A or B carries it out.",
+  "응용에서 시작해 한 층씩 더 볼 때 물음표가 몇 개씩 남나요?": "Starting with the app, how many question marks remain as you reveal one more layer?",
+  "왼쪽 종이에서 응용 뒤 물음표는 셋, 시스템 뒤에는 둘, 명령 뒤에는 하나다. 오른쪽 네 칸에서 가려진 층을 짚는다.": "The sheet shows three question marks after the app, two after system software and one after the order. Match each hidden layer to the stack.",
+  "가린 층": "Hidden",
+  "응용 · ? · ? · ?": "App · ? · ? · ?",
+  "응용 · 시스템 · ? · ?": "App · System · ? · ?",
+  "응용 · 시스템 · 명령 · ?": "App · System · Order · ?",
   "코드에서 전기 신호까지, 컴퓨터의 층": "From code to electric signals: the layers of a computer",
   "1장 층으로 쌓인 컴퓨터": "Chapter 1 A computer built in layers",
   "코드 종이, 쌓인 층 넷, 전기 신호": "A code sheet, four stacked layers, an electric signal",
@@ -76,9 +85,9 @@ window.lessonText = {
   "회로": "Circuits",
   "회로 B": "Circuits B",
   "전기 신호": "Electric signal",
-  
   "흔한 경우를 빠르게 · 10장": "Common case · 10",
   "예측 · 11장": "Prediction · 11",
   "메모리 계층 · 12장": "Memory hierarchy · 12",
   "병렬 · 16장": "Parallelism · 16",
+  "층 ?": "Layer ?"
 };
