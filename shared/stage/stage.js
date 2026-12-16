@@ -1048,7 +1048,7 @@ const Stage = (() => {
       for (let i = first; i <= last; i++) steady.boxes.set(i, frame);
       return frame;
     }
-    function goTo(scene, {instant = false, index = null, reflow = false} = {}) {
+    function goTo(scene, {instant = false, index = null, reflow = false, replaying = false} = {}) {
       const elapsed = reflow ? flow.elapsed : null;
       if (!reflow) finish(true);
       stopFlow();
@@ -1075,6 +1075,11 @@ const Stage = (() => {
       const leaving = [...stage.ents.keys()].filter(key => !target[key]);
       const moving = Object.keys(target).filter(key => stage.ents.has(key) && differs(stage.ents.get(key).cur, target[key]));
       const entering = Object.keys(target).filter(key => !stage.ents.has(key)).sort((a, b) => depth(target[a]) - depth(target[b]));
+      // An existing board in a comparison shows the new step's facts as soon
+      // as its chips do. Only interpolate its position. Carried values must
+      // still wait for delivery, and the legacy player keeps its timing.
+      // An explicit replay starts from the preceding board so the change is visible.
+      const showCurrent = continuous && !replaying && !Object.values(scene.links).some(link => link.carry);
       const moveAt = leaving.length ? TIME.exit * .55 : 0;
       const enterAt = moving.length ? moveAt + TIME.move * .75 : leaving.length ? TIME.exit * .7 : 0;
       const settledAt = {};
@@ -1092,8 +1097,8 @@ const Stage = (() => {
         if (!stage.ents.has(key)) continue;
         const entity = stage.ents.get(key);
         if (moving.includes(key)) {
-          // What it shows switches halfway; where it stands moves all the way.
-          entity.tween = {from: {...entity.cur, opacity: 1, lift: 0}, to: {...target[key], opacity: 1, lift: 0}, start: now, delay: moveAt, dur: TIME.move, ease: ease.inOut};
+          // Keep each object’s travel and any exit delay independent of its content.
+          entity.tween = {showCurrent, from: {...entity.cur, opacity: 1, lift: 0}, to: {...target[key], opacity: 1, lift: 0}, start: now, delay: moveAt, dur: TIME.move, ease: ease.inOut};
           settledAt[key] = moveAt + TIME.move;
           end = Math.max(end, settledAt[key]);
         } else settledAt[key] = 0;
@@ -1173,10 +1178,9 @@ const Stage = (() => {
         const tween = entity.tween;
         if (!tween) continue;
         const raw = (now - tween.start - tween.delay) / tween.dur;
-        if (raw < 0) continue;
+        if (raw < 0 && !tween.showCurrent) continue;
         const t = clamp01(raw), e = tween.ease(t);
-        // Before halfway it still shows what it showed; after, the new content. Numbers move all the way.
-        const state = tween.remove || t >= .5 ? {...tween.to} : {...tween.from};
+        const state = tween.remove || tween.showCurrent || t >= .5 ? {...tween.to} : {...tween.from};
         for (const name of ['x', 'y', 'z', 'opacity', 'lift']) {
           const a = tween.from[name] ?? 0, b = tween.to[name] ?? 0;
           state[name] = lerp(a, b, name === 'lift' && tween.liftEase ? tween.liftEase(t) : e);
@@ -1284,7 +1288,7 @@ const Stage = (() => {
       }
       const scene = sceneOf(steps[index], options);
       showResults(!wantsMotion(), targets(scene));
-      goTo(scene, {index, instant: !wantsMotion()});
+      goTo(scene, {index, instant: !wantsMotion(), replaying: true});
     }
     // Words change with the language (and the translator is ready only once the page has loaded): draw every
     // object again in place, with the words the reader sees.
