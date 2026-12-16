@@ -257,9 +257,9 @@ const lessonFrame = (() => {
     }));
   }
 
-  // Flow motion (figure guide 3-1): a lesson with `motion: true` loops its figure's flow. The play/pause button
-  // beside the zoom buttons and the space bar stop and restart it; stopped, the figure is the reviewed still.
-  // Under reduced motion it starts stopped.
+  // Legacy lessons stop on a completed still. Guide 5.7 lessons can instead pause mid-hop.
+  // Under reduced motion both start on the completed still.
+  const continuous = figure?.dataset.flowMode === 'continuous';
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let playing = Boolean(lesson.motion) && !still.matches;
   const toggle = lesson.motion && document.querySelector('.view-controls')
@@ -268,10 +268,13 @@ const lessonFrame = (() => {
   function syncMotion() {
     if (!toggle) return;
     const translate = window.courseI18n?.translate ?? (text => text);
-    // A square button that says what it will do: '중지' while the flow plays, '재생' when it is stopped.
-    toggle.replaceChildren(create('span', playing ? '❚❚' : '▶', 'lesson-play-icon'), create('span', playing ? '중지' : '재생', 'lesson-play-text'));
+    const pause = continuous ? '일시정지' : '중지';
+    const icon = create('span', playing ? (continuous ? '' : '❚❚') : '▶', 'lesson-play-icon');
+    if (continuous) icon.setAttribute('aria-hidden', 'true');
+    toggle.replaceChildren(icon, create('span', playing ? pause : '재생', 'lesson-play-text'));
     toggle.setAttribute('aria-pressed', String(playing));
-    toggle.title = translate(playing ? '멈춤 (스페이스바)' : '재생 (스페이스바)');
+    const title = playing ? (continuous ? '일시정지 (스페이스바)' : '멈춤 (스페이스바)') : '재생 (스페이스바)';
+    toggle.title = translate(title);
     toggle.hidden = !lessonSteps[index];
     if (playing && motionOn()) window.IsoScene?.play(figure);
     else window.IsoScene?.stop();
@@ -281,6 +284,12 @@ const lessonFrame = (() => {
     syncMotion();
   }
   if (toggle) {
+    if (continuous) {
+      toggle.classList.add('is-continuous');
+      toggle.setAttribute('aria-pressed', String(playing));
+      toggle.setAttribute('aria-keyshortcuts', 'Space');
+      still.addEventListener('change', () => { if (still.matches) setPlaying(false); });
+    }
     document.querySelector('.view-controls').append(toggle);
     toggle.onclick = () => setPlaying(!playing);
     document.addEventListener('keydown', event => {
@@ -289,7 +298,7 @@ const lessonFrame = (() => {
       if (event.target.closest?.('button, a, input, textarea, select, summary, [contenteditable], [role="dialog"], dialog')) return;
       if (!motionOn()) return;
       event.preventDefault();
-      setPlaying(!playing);
+      if (!continuous || !event.repeat) setPlaying(!playing);
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncMotion(); });
   }
@@ -566,7 +575,7 @@ const lessonFrame = (() => {
         };
         const items = [item(['↑', '↓'], '레슨'), item(['←', '→'], '단계')];
         if (lesson.replay) items.push(item(['R'], '새로고침'));
-        if (lesson.motion) items.push(item(['Space'], '재생/중지'));
+        if (lesson.motion) items.push(item(['Space'], continuous ? '재생/일시정지' : '재생/중지'));
         items.push(item(['Esc'], '홈'));
         items.forEach((group, i) => hint.append(i ? ' · ' : '', group));
         explanation.append(hint);

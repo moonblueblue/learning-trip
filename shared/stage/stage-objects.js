@@ -280,6 +280,23 @@ Stage.objects = (() => {
   }
   // Which parts of an object wait for the flowing value (reveal: a part's name or a list of them).
   const waits = (e, part) => [].concat(e.reveal ?? []).includes(part);
+  // An explicit 'done' reveal waits for the incoming value. Keep the outline, icon and
+  // name in one place while the unchanged, idle device is still waiting.
+  function receivedBlock(g, e, options) {
+    if (e.done && !e.harmed && waits(e, 'done')) {
+      rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
+      return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
+    }
+    return rimBlock(g, 0, 0, options);
+  }
+  // A pair of physical push buttons needs more room than the digits on a bit strip.
+  // Output rows without place labels use the whole width. Space around the
+  // raised end keys keeps both the mint plate rim and their outlines visible.
+  const bareOutput = e => waits(e, 'bits') && Array.isArray(e.places) && e.places.every(word => word === '');
+  const switchKeys = e => bareOutput(e) ? {...SWITCH.key, x: 0, h: 7} : SWITCH.key;
+  const switchLength = e => SWITCH.length(e.bits.length) + (e.bits.length - 1) * buttonGap(e) + (bareOutput(e) ? 1.6 : 0);
+  const buttonGap = e => !e.separateButtons ? 0 : e.bits.length === 2 ? 1.7 : 1.05;
+  const keyPlace = (e, i) => SWITCH.slot(i, e.bits.length) + (i - (e.bits.length - 1) / 2) * buttonGap(e);
 
   // ---- Icons --------------------------------------------------------------------------------------------------
   // Outline icons for the tops of objects made from one template (docs/stage-objects.md 2.1 T2, T3): drawn in a
@@ -2686,7 +2703,7 @@ Stage.objects = (() => {
         // its pill). Off unless a lesson sets it, so published figures stay as they are (8.7 web-http).
         // harmed: the block turns red once something has harmed it (10.5 malware: the computer malware got into), the
         // same rule as done in the other colour.
-        const {top: [cx, cy]} = rimBlock(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: e.harmed ? 'red' : e.done ? 'green' : 'tripBlue', r: 10});
+        const {top: [cx, cy]} = receivedBlock(g, e, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: e.harmed ? 'red' : e.done ? 'green' : 'tripBlue', r: 10});
         // The icon and the name sit level on the block, like a label on it (as on the reference site); only writing on
         // a surface (a key's digit, a board's rows) follows the grid.
         // The same icon size and places as a device box's (docs/stage-objects.md 2.3).
@@ -2961,19 +2978,24 @@ Stage.objects = (() => {
     switches: {
       footprint: 7,
       outlines: e => {
-        const n = e.bits.length, K = SWITCH.key;
-        return [boxOutline(e.x, e.y, SWITCH.w, SWITCH.length(n), SWITCH.h),
-          boxOutline(e.x + K.x, e.y, K.w, SWITCH.slot(n - 1, n) - SWITCH.slot(0, n) + K.d, K.h, SWITCH.h)];
+        const n = e.bits.length, K = switchKeys(e);
+        return [boxOutline(e.x, e.y, SWITCH.w, switchLength(e), SWITCH.h),
+          boxOutline(e.x + K.x, e.y, K.w, keyPlace(e, n - 1) - keyPlace(e, 0) + K.d, K.h, SWITCH.h)];
       },
       draw(g, e) {
-        const n = e.bits.length, K = SWITCH.key, length = SWITCH.length(n);
+        const n = e.bits.length, K = switchKeys(e), length = switchLength(e);
         rimBlock(g, 0, 0, {w: SWITCH.w, d: length, h: SWITCH.h, color: 'tripBase', r: 6});
         // From the back (high y) to the front, so a nearer switch is drawn over a farther one.
         for (let i = n - 1; i >= 0; i--) {
-          const y = SWITCH.slot(i, n), on = e.bits[i] === '1';
-          block(g, K.x, y, {w: K.w, d: K.d, h: K.h, z: SWITCH.h, r: 4, color: on ? 'tripOn' : 'tripKey', shadow: false});
+          const y = keyPlace(e, i), on = e.bits[i] === '1';
+          // Output bits stay blank until the signal arrives. Keep the physical keys in view.
+          const key = {w: K.w, d: K.d, h: K.h, z: SWITCH.h, r: 4, shadow: false};
+          const delayed = waits(e, 'bits');
+          if (delayed) block(g, K.x, y, {...key, color: 'tripKey'});
+          const state = delayed ? Stage.result(g) : g;
+          if (!delayed || on) block(state, K.x, y, {...key, color: on ? 'tripOn' : 'tripKey'});
           // The switch's state is printed on its top: 1 framed when on, 0 when off (guide 5.3: colour and a mark).
-          const top = make('g', {transform: topMatrix(K.x, y, SWITCH.h + K.h)}, g);
+          const top = make('g', {transform: topMatrix(K.x, y, SWITCH.h + K.h)}, state);
           make('text', {x: 0, y: 6.3, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: on ? Stage.tones.green[1] : Stage.tones.gray[1], 'data-answer': 'bit'}, top).textContent = on ? '1' : '0';
           if (on) make('rect', {x: -11, y: -11, width: 22, height: 22, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           // The place value lies on the board in front of the switch: gray '?' while hidden.
@@ -3317,7 +3339,7 @@ Stage.objects = (() => {
       draw(g, e) {
         const D = deviceSize(e), half = D.half;
         if (e.run != null && !RUN[e.run]) throw new Error(`Stage.objects.device: no run "${e.run}". Use 'running' or 'stopped', or leave it out.`);
-        const {top: [cx, cy]} = rimBlock(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : 'tripBlue', r: D.r});  // done, harmed: as the computer's
+        const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : 'tripBlue', r: D.r});  // done, harmed: as the computer's
         if (e.run) runMark(g, e.run, half, D.h);
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const held = e.cells ? [].concat(e.cells) : null;
@@ -3508,7 +3530,10 @@ Stage.objects = (() => {
           if (![top, left, bottom, right].every(Number.isInteger) ||
               top < 0 || left < 0 || bottom < top || right < left || bottom >= rows || right >= cols)
             throw new Error('Stage.objects.slots-grid: the window needs ordered corners inside the grid.');
-          const pad = side * 7 + 3.5;
+          // A single tile has only 3.5–4.2 px of space to its neighbours. Keep the
+          // selection inside that tile rather than drawing across the next tile's edge.
+          const single = top === bottom && left === right;
+          const pad = side * 7 + (single ? -1.45 : 3.5);
           make('rect', {x: u(left) - pad, y: v(top) - pad,
             width: u(right) - u(left) + 2 * pad, height: v(bottom) - v(top) + 2 * pad, rx: 5,
             fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 3.2, class: 'cg-mark'}, face);
@@ -3538,10 +3563,23 @@ Stage.objects = (() => {
         // The back: its tab, then the back board over the tab's foot.
         block(g, -W / 2 + tab / 2 + .25, .15, {w: tab, d: .25, h: 12, z: h - 4, color: 'folder', r: 4, shadow: false});
         block(g, 0, .15, {w: W, d: .25, h, color: 'folder', r: 6});
-        // A sheet of paper standing in it, over the front.
-        block(g, .3, 0, {w: W - 1.4, d: .12, h: h - 4, color: 'paper', r: 3, shadow: false});
-        const lines = make('g', {class: 'cg-solid', transform: faceMatrix(.3, -.06, h - 10)}, g);
-        for (const k of [0, 1]) make('path', {d: `M${-(w - 40) / 2} ${k * 5}H${(w - 40) / 2 - k * 14}`, stroke: '#87b3a9', 'stroke-width': 1.6, 'stroke-linecap': 'round'}, lines);
+        // A received slip belongs inside the folder, with its example above its count.
+        // Until delivery, show an empty pocket. Existing folders keep their lined sheet.
+        if (e.slip !== undefined) {
+          if (e.slip !== null) {
+            if (!e.open || !Array.isArray(e.slip) || e.slip.length !== 2) throw new Error('Stage.objects.folder: slip needs an open folder and two lines.');
+            const page = e.reveal ? Stage.result(g) : g;
+            block(page, .3, 0, {w: W - 1.4, d: .12, h: h - 4, color: 'paper', r: 3, shadow: false});
+            const face = make('g', {class: 'cg-solid', transform: faceMatrix(.3, -.06, h - 4)}, page);
+            e.slip.forEach((text, i) => make('text', {x: 0, y: 16 + i * 18, fill: INK, 'font-size': 14, 'font-weight': 800,
+              'text-anchor': 'middle', 'data-answer': 'value'}, face).textContent = text);
+          }
+        } else {
+          // A sheet of paper standing in it, over the front.
+          block(g, .3, 0, {w: W - 1.4, d: .12, h: h - 4, color: 'paper', r: 3, shadow: false});
+          const lines = make('g', {class: 'cg-solid', transform: faceMatrix(.3, -.06, h - 10)}, g);
+          for (const k of [0, 1]) make('path', {d: `M${-(w - 40) / 2} ${k * 5}H${(w - 40) / 2 - k * 14}`, stroke: '#87b3a9', 'stroke-width': 1.6, 'stroke-linecap': 'round'}, lines);
+        }
         // The front board, lower than the back. open: true folds it down to under half the back, so the sheet inside
         // shows: a folder that was opened reads apart from a closed one without its plate (files-folders round 2 B 3).
         block(g, 0, -.15, {w: W, d: .25, h: e.open ? Math.round(h * .45) : h - 14, color: 'folder', r: 6, shadow: false});
@@ -3973,6 +4011,7 @@ Stage.objects = (() => {
       outlines: e => [boxOutline(e.x, e.y, STACK.w, STACK.d, STACK.base + STACK.pitch * e.cells.length)],
       // A height line can end on a cell: its last via point on this box, at the cell's height (size.stack.z).
       solid: e => ({w: STACK.w, d: STACK.d, h: STACK.base + STACK.pitch * e.cells.length}),
+      visibleExit: true,
       draw(g, e) {
         const {cells} = e;
         if (!Array.isArray(cells) || !cells.length || cells.length > 8) throw new Error('Stage.objects.slots-stack: give 1 to 8 cells.');
