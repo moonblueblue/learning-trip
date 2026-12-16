@@ -804,6 +804,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "math/degree-direction"
+            },
+            {
+              "id": "35",
+              "ref": "math/paths-cycles"
             }
           ]
         },
@@ -815,15 +819,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/sums"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/asymptotic"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/recurrences"
             }
           ]
@@ -836,27 +840,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/binomial"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/bijective-counting"
             }
           ]
@@ -869,11 +873,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/countable"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/diagonal"
             }
           ]
@@ -2888,6 +2892,17 @@ const courseCatalog = {
           "page": "math/degree-direction.html"
         },
         {
+          "id": "paths-cycles",
+          "title": "선을 따라가면, 경로와 사이클",
+          "titleEn": "Following the lines: paths and cycles",
+          "question": "두 역 사이에 길이 있는지, 출발한 곳으로 돌아오는 길이 있는지 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/degree-direction"
+          ],
+          "page": "math/paths-cycles.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -4398,6 +4413,7 @@ const courseCatalog = {
     "math/fermat-euler": "discrete-math",
     "math/graphs": "discrete-math",
     "math/degree-direction": "discrete-math",
+    "math/paths-cycles": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",
