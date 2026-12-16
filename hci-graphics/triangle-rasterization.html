@@ -7,20 +7,20 @@
 <meta name="description" content="정점 세 개의 화면 좌표만 알 때, 삼각형 안에 드는 칸은 어떻게 골라낼까요?">
 <title>삼각형 칸 고르기</title>
 <meta name="lesson-frame" content="2">
-<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=b456c43a39e47225"></script>
-<script src="../shared/stage/stage-objects.js?v=52df54d49ea36e97"></script>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=cb115db9a9c431d7"></script>
+<script src="../shared/stage/stage-objects.js?v=41046b7df2a62494"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
 <link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=fa548ef84f30593c"></script>
-<script defer blocking="render" src="./triangle-rasterization.en.js?v=23c57ddf22d15ff7"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bd9a985c7de49fa7"></script>
+<script defer blocking="render" src="./triangle-rasterization.en.js?v=e5b66a0afa785671"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
 <script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
 </head>
 <!--
@@ -134,7 +134,7 @@ const lesson = {
       "label": "가운데",
       "title": "두 번째 칸을 봅니다",
       "body": "각 변에서 맞은편 정점이 있는 쪽이 안쪽입니다. 여기서는 왼쪽 변보다 오른쪽이고 아래 변보다 위이며 빗변 아래여야 합니다. 빗변에서는 x + y가 7이고 그 아래에서는 7보다 작습니다.",
-      "takeaway": "아래 가운데 (4, 2)가 세 조건을 모두 만족하는지 보세요.",
+      "takeaway": "화면의 네모 점 (4, 2)와 격자의 테두리 친 칸을 짝지어 보세요.",
       "chips": [
         [
           "x > 0",
@@ -152,7 +152,7 @@ const lesson = {
       "scene": {
         "n": 2
       },
-      "description": "아래 줄 두 번째 칸에 안이 뜬다. 가운데 (4, 2)에서 세 변을 따진다.",
+      "description": "화면의 네모 점 (4, 2)와 같은 자리인 격자 아래 가운데 칸에 테두리가 생기고 안이 뜬다.",
       "role": "해 보기"
     },
     {
@@ -180,7 +180,7 @@ const lesson = {
       "scene": {
         "n": 3
       },
-      "description": "아래 오른쪽 (6, 2)는 빗변 너머여서 밖이 된다.",
+      "description": "네모 점이 빗변 너머 (6, 2)로 옮겨간다. 아래 오른쪽 칸에 테두리가 생기고 밖이 뜬다.",
       "role": "해 보기"
     },
     {
@@ -292,7 +292,7 @@ const lesson = {
       "scene": {
         "n": 7
       },
-      "description": "노란 칸이 (2, 4)로 옮겨지고 몫이 1, 2, 4가 되어 깊이 10이 나온다.",
+      "description": "(4, 2)의 깊이 8은 남는다. 네모 점과 테두리가 (2, 4)로 옮겨가고 몫이 1, 2, 4가 되어 깊이 10이 나온다.",
       "role": "사례"
     },
     {
@@ -360,6 +360,9 @@ function sceneOf(step){
   const n=step.scene.n;
   const at=(key,props)=>({x:SPOT[key][0],y:SPOT[key][1],...props});
   const target=[null,[1,1],[1,1],[1,2],[1,0],[1,1],[1,1],[0,0],[0,0],[0,0]][n];
+  const focus=[2,3,5,6,7,8].includes(n);
+  const points=[[2,2],[4,2],[6,2],[2,4],[4,4],[6,4]];
+  const index=(1-target[0])*3+target[1];
   const data=[['x',0,7,0],['y',0,0,7],n<8?['깊',0,7,14]:['빛',0,42,98],n<5?['÷7','?','?','?']:n<7?['÷7',1,4,2]:['÷7',1,2,4]];
   const cells=[[2,4,6],[2,4,6]].map((row,r)=>row.map((x,c)=>{
     const y=4-2*r,inside=x+y<7,chosen=r===target[0]&&c===target[1];
@@ -367,14 +370,17 @@ function sceneOf(step){
     if(!inside)return {colour:'silver',value:'밖'};
     const depth=x+2*y;
     if(n===9||(chosen&&n===8))return {colour:{gray:6*x+14*y},value:6*x+14*y};
-    return {colour:chosen&&n>=5?'yellow':'orange',value:n>=6&&chosen?depth:'안'};
+    return {colour:chosen&&n>=5?'yellow':'orange',value:((n===6&&chosen)||(n===7&&(chosen||(x===4&&y===2))))?depth:'안'};
   }));
   const ents={
     source:at('source',{type:'slots-grid',name:'삼각형',icon:'triangle',sub:n>=5?'무게중심 좌표':undefined,cells:data.map((row,r)=>row.map((value,c)=>({value,colour:r===3&&n>=5&&c?'yellow':'white'})))}),
-    grid:at('grid',{type:'slots-grid',name:'픽셀 격자',icon:'grid-3x3',nameSide:'right',cells,reveal:true}),
-    plot:at('plot',{type:'screen',name:'화면',facing:'viewer',w:190,h:165,plot:{title:'점',equal:true,x:{name:'가로 (칸)',min:-.5,max:7.5,ticks:[0,2,4,6]},y:{name:'세로 (칸)',min:-.5,max:7.5,ticks:[0,2,4,6]},series:[{points:[[0,0],[7,0],[0,7],[0,0]],name:'변',tone:'paper',reveal:true},{kind:'scatter',mark:'circle',points:[[2,2],[4,2],[6,2],[2,4],[4,4],[6,4]],small:true,name:'칸 중심',tone:'amber',reveal:true}]}})
+    grid:at('grid',{type:'slots-grid',name:'픽셀 격자',icon:'grid-3x3',nameSide:'right',cells,window:focus?[target,target]:undefined,reveal:true}),
+    plot:at('plot',{type:'screen',name:'화면',facing:'viewer',w:190,h:165,plot:{title:'점',equal:true,x:{name:'가로 (칸)',min:-.5,max:7.5,ticks:[0,2,4,6]},y:{name:'세로 (칸)',min:-.5,max:7.5,ticks:[0,2,4,6]},series:[{points:[[0,0],[7,0],[0,7],[0,0]],name:'변',tone:'paper',reveal:true},{kind:'scatter',mark:'circle',points:points.filter((_,i)=>!focus||i!==index),small:true,name:'칸 중심',tone:'amber',reveal:true},...(focus?[{kind:'scatter',mark:'square',points:[points[index]],tone:'green',small:true,reveal:true}]:[])]}})
   };
-  const links={position:{from:'source',to:'plot',carry:{value:'점',tone:'amber'}},pixel:{from:'source',to:'grid',via:[[0,19]],carry:{value:'값',tone:'amber'},...(n>=6?{label:'보간'}:{})}};
+  const pixel=n<=4
+    ? {from:'plot',to:'grid',phase:1,via:[[-22.5,19]],carry:{value:[null,'?','안','밖','안 · 밖'][n],tone:'amber'}}
+    : {from:'source',to:'grid',via:[[0,19]],carry:{value:'값',tone:'amber'},...(n>=6?{label:'보간'}:{})};
+  const links={position:{from:'source',to:'plot',carry:{value:'점',tone:'amber'}},pixel};
   return {ents,links,memo:notes[n]};
 }
 Stage.create({steps:lesson.steps,scene:sceneOf,types,steadyCamera:true,maxScale:.675,pad:8,memoGap:6,numbers:false,cornerGap:6});
