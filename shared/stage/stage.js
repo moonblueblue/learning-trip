@@ -804,12 +804,12 @@ const Stage = (() => {
     // last phase arrives, result parts show; after a rest the round starts again. Stopped (the motion button or
     // reduced motion), the figure is the end of a round: results shown, no dot on the way.
     const flow = {running: false, frame: 0, start: 0, dots: []};
-    function stopFlow() {
+    function stopFlow(scene = stage.scene) {
       cancelAnimationFrame(flow.frame);
       flow.running = false;
       for (const dot of flow.dots) dot.el.remove();
       flow.dots = [];
-      if (stage.layers) showResults(!wantsMotion(), targets(stage.scene));
+      if (stage.layers) showResults(!wantsMotion(), targets(scene));
     }
     function startFlow() {
       stopFlow();
@@ -922,7 +922,9 @@ const Stage = (() => {
     }
     function goTo(scene, {instant = false, index = null} = {}) {
       finish(true);
-      stopFlow();
+      // A retained result now belongs to the incoming scene. Using the old targets here
+      // flashes a lit lamp before its value arrives when leaving the recap.
+      stopFlow(scene);
       const L = layers();
       L.spots.replaceChildren();  // highlights belong to the step that just settled
       const scale = stepScale();
@@ -1108,7 +1110,6 @@ const Stage = (() => {
       // Results wait for the last value (when the flow plays). The first step, a resize and reduced motion put
       // the scene in place at once; any other change animates.
       const scene = sceneOf(steps[index], {hide, changed});
-      showResults(!wantsMotion(), targets(scene));
       goTo(scene, {instant: !previous || resized || still || stage.ents.size === 0, index});
       stage.index = index;
     }
@@ -1126,7 +1127,6 @@ const Stage = (() => {
         stage.links.clear();
       }
       const scene = sceneOf(steps[index], options);
-      showResults(!wantsMotion(), targets(scene));
       goTo(scene, {index});
     }
     // Words change with the language (and the translator is ready only once the page has loaded): draw every
