@@ -8,7 +8,7 @@
 <title>약을 먹은 사람이 더 나았다, 관측 연구와 실험</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
-<script src="../shared/stage/stage.js?v=cb115db9a9c431d7"></script>
+<script src="../shared/stage/stage.js?v=42c1c29d2d572ccd"></script>
 <script src="../shared/stage/stage-objects.js?v=41046b7df2a62494"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -19,7 +19,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
 <script defer blocking="render" src="../shared/catalog.js?v=bd9a985c7de49fa7"></script>
-<script defer blocking="render" src="./experiments.en.js?v=1203f8c4e32e30cc"></script>
+<script defer blocking="render" src="./experiments.en.js?v=28d5ec899664ad01"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
 <script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
 </head>
@@ -98,7 +98,7 @@ const lesson = {
       takeaway: "왼쪽 기록에서 두 무리의 경증 환자 수를 비교해 보세요.",
       chips: [["관측 연구", "80% · 60%"], ["제비뽑기", "?"], ["약 효과", "?"]],
       scene: {now: "a"},
-      description: "왼쪽 환자에서 기록으로 선이 이어지고, 기록이 닿으면 복용과 미복용의 전체 80%, 60%와 경증 환자 80명, 20명이 나타납니다. 오른쪽 기록은 물음표입니다."
+      description: "두 구역에 환자와 회복률 표가 한 쌍씩 있습니다. 왼쪽 환자의 기록이 표에 닿으면 복용과 미복용의 전체 회복률 80%, 60%와 경증 환자 수 80명, 20명이 나타납니다. 왼쪽 경증과 중증 회복률, 오른쪽 표의 값은 물음표입니다."
     },
     {
       figure: {custom: true},
@@ -178,29 +178,28 @@ const [PATIENT, NEXT_PATIENT] = Stage.objects.pickPersonColors(3).filter(c => c 
 function sceneOf(step) {
   const s = step.scene, ents = {}, links = {};
   const [px, py] = SPOT.pad;
-  const head = ['무리', '전체', '경증 수'];
   const grouped = ['무리', '전체', '경증', '중증', '경증 수'];
   const observed = s.split ? [['복용', '80%', '90%', '40%', '80명'], ['미복용', '60%', '100%', '50%', '20명']]
-    : [['복용', '80%', '80명'], ['미복용', '60%', '20명']];
+    : [['복용', '80%', '?', '?', '80명'], ['미복용', '60%', '?', '?', '20명']];
   const controls = ['무리', '배정', '진료', '전체', '경증 수'];
   const assigned = s.draw
     ? [['복용', '제비', '같음', s.other ? '60%' : '65%', s.other ? '40명' : '50명'],
        ['미복용', '제비', '같음', s.other ? '80%' : '75%', s.other ? '60명' : '50명']]
-    : [['복용', '?', '?'], ['미복용', '?', '?']];
+    : [['복용', '?', '?', '?', '?'], ['미복용', '?', '?', '?', '?']];
   function branch(k, [x, y], name, icon, sub, columns, rows, waiting) {
     const start = y + SPOT.p, end = y + SPOT.t;
-    ents['z' + k] = {type: 'zone', x: x - 2.18, y: (start + end) / 2, w: 2 * px, d: end - start + 2 * py, icon, name, nameSide: 'below', ...(name !== '다른 방법' ? {tone: 'teal'} : {})};
+    ents['z' + k] = {type: 'zone', clear: true, x: x - 2.55, y: (start + end) / 2, w: 2 * px, d: end - start + 2 * py, icon, name, nameSide: 'below', ...(name !== '다른 방법' ? {tone: 'teal'} : {})};
     ents['p' + k] = {type: 'person', x, y: start, color: s.other && k === 'b' ? NEXT_PATIENT : PATIENT, label: sub};
-    ents['t' + k] = {type: 'sheet', x, y: end, head: columns, rows, icon: 'table', tab: '회복률 · 각 100명', reveal: [0, 1]};
+    ents['t' + k] = {type: 'sheet', x, y: end, w: 180, head: columns, rows, icon: 'table', tab: '회복률 · 각 100명', reveal: [0, 1]};
     const path = s.now === k ? {carry: {value: '기록', tone: 'amber'}, phase: 0} : waiting ? {waiting: true} : {reference: true};
     links['l' + k] = {from: 'p' + k, to: 't' + k, ...path};
   }
-  branch('a', SPOT.a, '관측 연구 · 본인 선택', 'eye', '환자', s.split ? grouped : head, observed, false);
+  branch('a', SPOT.a, '관측 연구 · 본인 선택', 'eye', '환자', grouped, observed, false);
   branch('b', SPOT.b, s.done ? '실험 · 무작위 배정' : s.lottery || s.draw ? '무작위 배정 · 제비뽑기' : '다른 방법', 'dices',
-    s.other ? '새 환자' : '환자', s.draw ? controls : head, assigned, !s.draw);
+    s.other ? '새 환자들' : '첫 환자들', controls, assigned, !s.draw);
   return {ents, links, memo: s.memo ?? null};
 }
-Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, maxScale: 0.685, cornerGap: 24, memoGap: 20});
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, maxScale: 0.681, cornerGap: 24, memoGap: 20});
 
 </script>
 </body>
