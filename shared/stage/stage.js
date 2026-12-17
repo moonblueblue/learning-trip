@@ -160,11 +160,11 @@ const Stage = (() => {
   // ---- Lines ------------------------------------------------------------------------------------------------
   // The path through floor points with rounded bends. A point is [x, y] on the floor or [x, y, z] at height z (a
   // height line between objects that stand at different heights, guide 3.1 층 쌓기): the bends round the same way.
-  function smooth(points) {
+  function smooth(points, radius = 10) {
     const screen = points.map(point => P(...point));
     let d = 'M' + fmt(screen[0]);
     for (let i = 1; i < screen.length - 1; i++) {
-      const before = toward(screen[i], screen[i - 1], 10), after = toward(screen[i], screen[i + 1], 10);
+      const before = toward(screen[i], screen[i - 1], radius), after = toward(screen[i], screen[i + 1], radius);
       d += ' L' + fmt(before) + ' Q' + fmt(screen[i]) + ' ' + fmt(after);
     }
     return d + ' L' + fmt(screen.at(-1));
@@ -174,7 +174,7 @@ const Stage = (() => {
   // relation (v2.55): a link that always stands, with a direction, and carries nothing (a relation a → b, a dependency,
   // a reference to, an implication): the grey of a reference line, which says 'nothing moves here', with the head of an
   // arrow, which says which way it points. A moving value keeps the ink line (math request 2026-12-14, relations).
-  function route(parent, points, {waiting, reference, cut, relation, both} = {}) {
+  function route(parent, points, {waiting, reference, cut, relation, both, loop} = {}) {
     if (reference) {
       make('path', {d: smooth(points), fill: 'none', stroke: '#75847e', 'stroke-width': 2, 'stroke-linecap': 'round'}, parent);
       return;
@@ -189,7 +189,7 @@ const Stage = (() => {
     }
     if (points.some(point => point[2])) {
       if (both) throw new Error('Stage line: both (a head at each end) is drawn on the floor only, not on a height line.');
-      return raisedRoute(parent, points, {waiting, relation});
+      return raisedRoute(parent, points, {waiting, relation, upLoop: relation && (loop === 'up' || loop?.side === 'up')});
     }
     const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
     const length = Math.hypot(ex - lx, ey - ly) || 1;
@@ -220,7 +220,7 @@ const Stage = (() => {
   // in: its base runs along the line's last level stretch (the x axis when the line has none), so it leans with that
   // wall like a board's writing. Same size as the floor head: 12 long, 11 wide.
   const RISE = 12;  // screen units: the upright head's length
-  function raisedRoute(parent, points, {waiting, relation} = {}) {
+  function raisedRoute(parent, points, {waiting, relation, upLoop} = {}) {
     const LONG = .75, HALF = .36;
     const [ex, ey, ez = 0] = points.at(-1), [lx, ly, lz = 0] = points.at(-2);
     const level = Math.hypot(ex - lx, ey - ly);
@@ -238,9 +238,11 @@ const Stage = (() => {
         if (run > 1e-6) { across = [dx / run, dy / run]; break; }
       }
       corners = [1, -1].map(sign => P(ex + across[0] * HALF * sign, ey + across[1] * HALF * sign, ez - up * RISE));
-      stop = P(ex, ey, ez - up * RISE * .6);
+      // The 20-unit loop leg needs 12 straight units before the shaft ends.
+      // Overlap the opaque head by 9 and round only 5 at the crown.
+      stop = P(ex, ey, ez - up * RISE * (upLoop ? .25 : .6));
     }
-    let d = smooth(points);
+    let d = smooth(points, upLoop ? 5 : 10);
     d = d.slice(0, d.lastIndexOf(' L')) + ' L' + fmt(stop);
     const color = waiting ? '#a5b3ad' : relation ? '#75847e' : INK;
     make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
@@ -596,9 +598,8 @@ const Stage = (() => {
         const {side = spec.loop === true ? '-x' : spec.loop, reach = 3.4, spread = .7} = typeof spec.loop === 'object' ? spec.loop : {};
         // 'up' (v2.55, math request of 4.7 relations): a handle standing over the object, as relation diagrams draw a
         // reflexive loop over its point. It takes no floor direction, so a node keeps all four for its lines and its
-        // name (on the floor a node with a name, a loop and lines both ways ran out of directions). Its legs stand on
-        // the back of the object's top rim, 0.45 of its half width either side (lines on the floor leave from its sides,
-        // so their ends stay 12 px off), rise 26 px (reach, in screen px) and the head comes down onto the rim.
+        // name (on the floor a node with a name, a loop and lines both ways ran out of directions). Its legs align with the back
+        // rim at 0.45 of the half width on either side. Keep the crown in place to clear neighbouring nodes.
         if (side === 'up') {
           if (spec.from !== spec.to) throw new Error(`Stage loop: a loop leaves and comes back to one object; "${spec.from}" and "${spec.to}" are two.`);
           const [X, Y] = P(a.x, a.y), rim = outlines(a).flat();
@@ -607,7 +608,8 @@ const Stage = (() => {
           // A screen offset (sx, sy) at the top face as floor units: 14 (dx + dy) = sx, 7 (dx - dy) = sy.
           const at = (sx, sy, z) => [a.x + (sx / 14 + sy / 7) / 2, a.y + (sx / 14 - sy / 7) / 2, z];
           const sx = .45 * rx, sy = -Math.sqrt(1 - .45 * .45) * ry;  // on the back rim
-          return [at(-sx, sy, h), at(-sx, sy, h + rise), at(sx, sy, h + rise), at(sx, sy, h)];
+          const gap = spec.relation && !spec.carry ? Math.min(6, Math.max(0, rise - 20)) : 0;
+          return [at(-sx, sy, h + gap), at(-sx, sy, h + rise), at(sx, sy, h + rise), at(sx, sy, h + gap)];
         }
         const u = {'+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1]}[side];
         if (!u) throw new Error(`Stage loop: no side "${side}". Use '+x', '-x', '+y' or '-y'.`);

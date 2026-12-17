@@ -936,7 +936,9 @@ Stage.objects = (() => {
   // dashed line with square marks, the third a dotted line with diamond marks. tone: the colour of a series' marks
   // and line, from the site's tones (guide 5.3) or 'sky', a colour with no meaning kept for telling series apart.
   const SERIES = [{tone: 'amber', dash: null, mark: 'round'}, {tone: 'sky', dash: '8 5', mark: 'square'}, {tone: 'violet', dash: '2 5', mark: 'diamond'}];
-  const LINE = {amber: '#f5b83d', sky: '#b9e1fb', violet: '#c7a8f5', green: '#93d886', teal: '#7fd6c9', gray: '#b9c2be', red: '#f39a8a', paper: '#f4f1ea'};
+  // Plot lines, marks and legend samples share the front colours in guide 5.3.
+  // Keep the neutral series on paper and leave photo overlays on their own tones.
+  const LINE = {amber: '#fcc8a3', sky: '#adcef3', violet: '#cfc0f5', green: '#b7e9a3', teal: '#8ae5d0', gray: '#fffdf8', red: '#fbb1b0', paper: '#f4f1ea'};
   const MARK = {...Stage.tones, sky: ['#d9effd', '#174a66']};
   // Figure words carry no superscript or subscript letters (guide 3.1): write them out ('제곱미터', 'x 제곱').
   const SCRIPT = /[²³¹⁰-₟ᴬ-ᵪ]/;
@@ -990,7 +992,7 @@ Stage.objects = (() => {
   const markHalf = (words, small) => words ? Math.max(10.5, Stage.textWidth(words, 13.5, 800) / 2 + 3.5) : small ? 5 : 8;
   const reach = (shape, words, small) => markHalf(words, small) * (shape === 'diamond' ? 1.35 : 1);
   function mark(g, X, Y, shape, tone, words, small) {
-    const [fill, ink] = MARK[tone], half = markHalf(words, small), r = reach(shape, words, small);
+    const fill = LINE[tone], ink = MARK[tone][1], half = markHalf(words, small), r = reach(shape, words, small);
     const style = {fill, stroke: INK, 'stroke-width': 1.4, 'data-answer': 'mark'};
     if (shape === 'square') make('rect', {x: (X - half).toFixed(1), y: (Y - half).toFixed(1), width: (half * 2).toFixed(1), height: (half * 2).toFixed(1), rx: words ? 3 : 1.5, ...style}, g);
     else if (shape === 'diamond') make('polygon', {points: [[X, Y - r], [X + r, Y], [X, Y + r], [X - r, Y]].map(p => p.map(n => n.toFixed(1)).join(',')).join(' '), ...style}, g);
@@ -1077,7 +1079,7 @@ Stage.objects = (() => {
       const ly = gy + PAD + 10;
       if (s.kind === 'interval') {
         make('rect', {x: legend - 26, y: ly - 5, width: 26, height: 10, rx: 2,
-          fill: MARK[s.tone][0], stroke: INK, 'stroke-width': 1.2}, g);
+          fill: LINE[s.tone], stroke: INK, 'stroke-width': 1.2}, g);
       } else {
         if (s.kind !== 'scatter') make('path', {d: `M${(legend - 26).toFixed(1)} ${ly}H${legend.toFixed(1)}`, fill: 'none', stroke: LINE[s.tone], 'stroke-width': 2.4, 'stroke-dasharray': s.kind === 'bar' ? null : s.dash, 'stroke-linecap': 'round'}, g);
         // The sample shows a mark only when the series has marks: a bare curve's sample is its line alone.
@@ -1096,7 +1098,7 @@ Stage.objects = (() => {
             throw new Error('Stage.objects.screen: each interval needs [start, end, lane] within the plot.');
           make('rect', {x: X(from).toFixed(1), y: (Y(lane) - 8).toFixed(1),
             width: (X(to) - X(from)).toFixed(1), height: 16, rx: 2,
-            fill: MARK[s.tone][0], stroke: INK, 'stroke-width': 1.2, 'data-answer': 'interval'}, holder);
+            fill: LINE[s.tone], stroke: INK, 'stroke-width': 1.2, 'data-answer': 'interval'}, holder);
         }
         continue;
       }
@@ -1108,7 +1110,7 @@ Stage.objects = (() => {
           throw new Error('Stage.objects.screen: a series area gives one positive value for each point.');
         const most = Math.max(...s.area), R = (s.areaMax ?? 52) / 2;
         points.forEach(([px, py], i) => make('circle', {cx: X(px).toFixed(1), cy: Y(py).toFixed(1), r: (R * Math.sqrt(s.area[i] / most)).toFixed(1),
-          fill: MARK[s.tone][0], 'fill-opacity': .85, stroke: INK, 'stroke-width': 1.4, 'data-answer': 'area-mark'}, holder));
+          fill: LINE[s.tone], 'fill-opacity': .85, stroke: INK, 'stroke-width': 1.4, 'data-answer': 'area-mark'}, holder));
         continue;
       }
       if (s.kind === 'scatter') {
