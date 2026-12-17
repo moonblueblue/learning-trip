@@ -640,12 +640,27 @@ const Stage = (() => {
       }
       return [leave(pa, first, foot(a, 'from')), ...via, end];
     }
+    // Rebuilds of a line during the transition must retain its name's offset.
+    // Only changing offsets interpolate, on the same pausable clock as the scene.
+    const offsets = new Map();
+    let showOffsets = false;
+    function positionName(link, marks) {
+      if (!marks?.childElementCount) return;
+      const target = showOffsets ? offsets.get(link.key) : undefined;
+      if (target === null) marks.dataset.unplaced = '1';
+      const [x, y] = target ?? [0, 0];
+      const [a, b] = link.before ?? [x, y], t = stage.anim?.names ?? 1;
+      const dx = lerp(a, x, t), dy = lerp(b, y, t);
+      link.offset = [dx, dy];
+      if (dx || dy) marks.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+    }
     function drawLine(link, ents) {
       if (link.spec.both && (!link.spec.relation || link.spec.carry || link.spec.loop)) throw new Error(`Stage line "${link.spec.from} → ${link.spec.to}": both (a head at each end) is for a relation that holds both ways: give relation: true, and no carry or loop (a value goes one way).`);
       link.el.replaceChildren();
       link.points = linePoints(link.spec, ents);
       route(link.el, link.points, link.spec);
       const marks = linkMarks(link.el, link.points, link.spec, link.spec.carry ? stage.order?.get(link.spec.phase ?? 0) : null);
+      if (continuous) positionName(link, marks);
       link.el.dataset.flow = link.spec.waiting ? 'waiting' : link.spec.reference ? 'reference' : link.spec.cut ? 'cut' : link.spec.relation ? 'relation' : link.spec.carry ? 'active' : 'unclassified';
       link.el.dataset.from = link.spec.from;
       link.el.dataset.to = link.spec.to;
@@ -726,26 +741,29 @@ const Stage = (() => {
     // One scale for the whole lesson: the same object is the same size in every step. The scale is the largest at
     // which every step's drawing fits the panel with the same margin on all four sides. Each step is centred, and
     // the camera stays where it was when the new step still fits there.
-    function measure(scene, parts) {
+    function measure(scene, parts, plan) {
       const probe = make('g', {opacity: 0}, stage.holder);
-      for (const e of Object.values(scene.ents)) {
+      for (const [key, e] of Object.entries(scene.ents)) {
         // Screen-positioned plates have no floor coordinates. Match renderEntity when fitting the camera.
         const [ex, ey] = P(e.x ?? 0, e.y ?? 0, e.z ?? 0);
         const holder = make('g', {transform: `translate(${ex.toFixed(2)} ${ey.toFixed(2)})`}, probe);
         drawBody(holder, e);
-        if (parts) { const b = holder.getBBox(); if (b.width || b.height) parts.push({x: b.x + ex, y: b.y + ey, width: b.width, height: b.height}); }
+        if (plan) plan.bodies.push(holder);
+        if (parts) { const b = holder.getBBox(); if (b.width || b.height) parts.push({key, x: b.x + ex, y: b.y + ey, width: b.width, height: b.height}); }
       }
       // Order numbers are on for lessons made to standard v2 (numbers: true); older lessons keep their figures.
       const order = numbers ? phaseOrder(scene.links, scene.orderFrom ?? 1) : new Map();
-      for (const spec of Object.values(scene.links)) {
+      for (const [key, spec] of Object.entries(scene.links)) {
         const points = linePoints(spec, scene.ents);
         const line = make('g', {}, probe);
         route(line, points, spec);
         linkMarks(line, points, spec, spec.carry ? order.get(spec.phase ?? 0) : null);
+        if (plan) plan.links.push({key, spec, points, el: line});
         if (parts) parts.push(line.getBBox());
       }
       const box = probe.getBBox();
-      probe.remove();
+      if (plan) plan.probe = probe;
+      else probe.remove();
       return box;
     }
     let sceneScale = null;
@@ -900,12 +918,202 @@ const Stage = (() => {
       dot.pulse.setAttribute('r', (5 + 4 * ease.out(u)).toFixed(2));
       dot.pulse.setAttribute('opacity', (.8 * (1 - u)).toFixed(3));
     }
+    // Moving markers and their names must be readable together, even at half time.
+    // Compute a single resting place per label, not a label that chases the dot.
+    function clearTrails({links, bodies, probe}, scene, camera) {
+      const now = scene.ents;
+      const marked = links.filter(l => l.spec.carry).map(l => [l, l.el.querySelector('.cg-link-marks')])
+        .filter(([, g]) => g?.childElementCount);
+      if (!marked.length) return;
+      // The translation observer runs after this synchronous measurement.
+      // Size names and rotated row headings in the actual display language.
+      if (window.courseI18n?.lang === 'en') {
+        const walker = document.createTreeWalker(probe, NodeFilter.SHOW_TEXT);
+        for (let node; (node = walker.nextNode());) {
+          const word = say(node.data);
+          if (node.data !== word) node.data = word;
+        }
+      }
+      // SVG text metrics depend on screen scale. Neutralise the user's zoom.
+      // Keep the probe in its original parent for measure() so the camera's
+      // text metrics, including the reduced-motion still, remain unchanged.
+      drawing.append(probe);
+      const scale = camera.scale * viewport.viewBox.baseVal.width / viewWidth;
+      probe.setAttribute('transform', `scale(${scale})`);
+      const layer = probe.getScreenCTM();
+      if (!layer?.a || !layer.d) return;
+      const box = el => {
+        // The probe's link groups are untransformed. Measure them in SVG units
+        // so a badge exactly on a clearance threshold cannot flip sides on zoom.
+        if (el.classList.contains('cg-link-marks')) {
+          const b = el.getBBox();
+          return [b.x, b.y, b.x + b.width, b.y + b.height];
+        }
+        const b = el.getBoundingClientRect();
+        return [(b.left - layer.e) / layer.a, (b.top - layer.f) / layer.d,
+          (b.right - layer.e) / layer.a, (b.bottom - layer.f) / layer.d];
+      };
+      // Use the whole board, not the user's current zoom or pan. Corner controls
+      // have panel coordinates. The probe's SVG children already share world units.
+      const rect = ({l, t, r, b}) => [(l - camera.x) / camera.scale, (t - camera.y) / camera.scale,
+        (r - camera.x) / camera.scale, (b - camera.y) / camera.scale];
+      const frame = rect({l: 0, t: 0, r: viewWidth, b: viewHeight});
+      const blocked = cornerBoxes(scene).map(rect);
+      for (const body of bodies) for (const el of body.querySelectorAll('.cg-pill,text')) {
+        const r = box(el);
+        if (r[2] > r[0] && r[3] > r[1]) blocked.push(r);
+      }
+      const within = (r, p) => p[0] > r[0] && p[0] < r[2] && p[1] > r[1] && p[1] < r[3];
+      const overlaps = (r, q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1];
+      // Clip each segment against the label rectangle. A bent path's bounding
+      // box may contain a lot of free space that the path never crosses.
+      function crosses(r, a, b) {
+        let near = 0, far = 1;
+        for (let j = 0; j < 2; ++j) {
+          const d = b[j] - a[j];
+          if (!d) {
+            if (a[j] < r[j] || a[j] > r[j + 2]) return false;
+          } else {
+            const u = (r[j] - a[j]) / d, v = (r[j + 2] - a[j]) / d;
+            near = Math.max(near, Math.min(u, v));
+            far = Math.min(far, Math.max(u, v));
+            if (near > far) return false;
+          }
+        }
+        return true;
+      }
+      const polygons = Object.values(now).filter(e => e.type !== 'zone').flatMap(outlines);
+      const paths = [], rims = [];
+      for (const l of links) {
+        if (!l.spec.carry) {
+          const other = l.el.querySelector('.cg-link-marks');
+          if (other?.childElementCount) blocked.push(box(other));
+        }
+        const points = l.points.map(p => P(...p));
+        points.slice(1).forEach((p, i) => paths.push([points[i], p, !!l.spec.carry, l]));
+      }
+      // Only a zone's rim is an obstacle. Its interior still belongs to the lesson.
+      for (const e of Object.values(now)) {
+        if (e.type !== 'zone') continue;
+        const w = (e.w ?? 8) / 2, d = (e.d ?? 6) / 2;
+        const rim = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => P(e.x + x, e.y + y, e.z));
+        rims.push(rim);
+        rim.forEach((p, i) => paths.push([p, rim[(i + 1) % rim.length], false, null]));
+      }
+      const expand = ([x, y, u, v], k) => [x - k, y - k, u + k, v + k];
+      function distanceTo(x, y, a, b) {
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+      }
+      // A conservative rounded rectangle for a pill with its shadow. Reject
+      // the straight portions first, then test the four corner circles.
+      function nearPill(r, a, b, gap) {
+        const radius = 6, [l, t, u, v] = r;
+        if (crosses([l + radius, t - gap, u - radius, v + gap], a, b) ||
+            crosses([l - gap, t + radius, u + gap, v - radius], a, b)) return true;
+        for (const x of [l + radius, u - radius]) for (const y of [t + radius, v - radius]) {
+          if (distanceTo(x, y, a, b) < radius + gap) return true;
+        }
+        return false;
+      }
+      // A round badge fits between some parallel lines where its square
+      // corners would touch. Keep extra room along paths that carry a dot.
+      function free(r, badge) {
+        const pad = expand(r, 5), trail = expand(r, 9);
+        if (!within(frame, pad) || !within(frame, pad.slice(2)) || blocked.some(q => overlaps(pad, q))) return false;
+        for (const [a, b, active] of paths) {
+          if (badge) {
+            if (distanceTo(r[0] + 10.5, r[1] + 11.25, a, b) < (active ? 21 : 17)) return false;
+          } else if (crosses(active ? trail : pad, a, b) && nearPill(r, a, b, active ? 9 : 5)) return false;
+        }
+        return !polygons.some(q => inside(pad, q) || q.some((p, i) => crosses(pad, p, q[(i + 1) % q.length])));
+      }
+      const entries = marked.map(([l, g]) => {
+        const [x, y, u, v] = box(g);
+        const [mx, my, dx, dy] = along(l.points, .5);
+        const w = (u - x) / 2, h = (v - y) / 2;
+        const side = rims.map(q => inside([mx, my], q));
+        const options = [], badge = !l.spec.label;
+        // Keep the first open slot in each direction (every 7.5 degrees).
+        // Distance is in scene units. Prefer the same zone, near the right line.
+        const angle = Math.atan2(dy, dx) - Math.PI / 2;
+        for (let i = 0; i < 48; i++) {
+          const turn = i * Math.PI / 24;
+          const ax = Math.cos(angle + turn), ay = Math.sin(angle + turn);
+          for (let d = badge ? 21 : h + 10; d <= w + h + 76; d += 2) {
+            const cx = mx + d * ax, cy = my + d * ay;
+            const r = [cx - w, cy - h, cx + w, cy + h];
+            if (!free(r, badge)) continue;
+            // A label halfway between two neighbouring lines looks like it belongs
+            // to either one. Prefer a place visibly closer to its own line.
+            let mine = Infinity, other = Infinity;
+            for (const [a, b, , owner] of paths) {
+              if (!owner) continue;
+              const distance = distanceTo(cx, cy, a, b);
+              if (owner === l) mine = Math.min(mine, distance);
+              else other = Math.min(other, distance);
+            }
+            const ambiguity = Math.max(0, mine + 9 - other);
+            const outside = rims.some((q, i) => inside([cx, cy], q) !== side[i]);
+            options.push({r, score: d + 3 * ambiguity + (outside ? 150 : 0) + 6 * Math.abs(Math.sin(turn)) + (ay > 0 ? 1 : 0)});
+            break;
+          }
+        }
+        options.sort((a, b) => a.score - b.score);
+        return {key: l.key, g, x, y, options, cost: options[0]?.score ?? Infinity};
+      });
+      // Place the most constrained labels first. Try alternatives when two labels
+      // would otherwise compete for the same gap along parallel lines.
+      entries.sort((a, b) => a.options.length - b.options.length);
+      // Bound work even when the full set cannot fit. Fall back to placing
+      // individual names in the remaining space and flag any failures.
+      let best = [], limit = Infinity, budget = 450;
+      const choice = [];
+      function search(i, cost) {
+        if (cost >= limit || --budget < 0) return;
+        if (i === entries.length) {
+          best = choice.slice();
+          limit = cost;
+          return;
+        }
+        const entry = entries[i];
+        for (const o of entry.options) {
+          // Measure excess over the cheapest option. The sorted list and a
+          // nonnegative remainder let us stop as soon as this path cannot win.
+          const next = cost + (o.score - entry.cost);
+          if (next >= limit || budget < 0) break;
+          if (choice.some(q => overlaps(expand(o.r, 5), q.r))) continue;
+          choice.push(o);
+          search(i + 1, next);
+          choice.pop();
+        }
+      }
+      search(0, 0);
+      for (const {key, g, x, y, options} of entries) {
+        const place = best.shift() ?? options.find(o => blocked.every(q => !overlaps(expand(o.r, 5), q)));
+        if (!place) {
+          offsets.set(key, null);
+          blocked.push(box(g));
+          continue;
+        }
+        blocked.push(place.r);
+        offsets.set(key, [place.r[0] - x, place.r[1] - y]);
+      }
+    }
+
     function startFlow(elapsed = null) {
       stopFlow();
       if (!stage.scene || (!wantsMotion() && elapsed == null)) return;
       const now = states();
       const carrying = [...stage.links.values()].filter(link => link.el.dataset.flow === 'active' && now[link.spec.from] && now[link.spec.to]);
       if (!carrying.length) return showResults(true);
+      // A still opened with reduced motion keeps its original centred labels.
+      // On explicit Play switch them once. Do not add a second motion effect.
+      if (continuous && !showOffsets) {
+        showOffsets = true;
+        for (const l of carrying) positionName(l, l.el.querySelector('.cg-link-marks'));
+      }
       const phases = [...new Set(carrying.map(link => link.spec.phase ?? 0))].sort((a, b) => a - b);
       for (const link of carrying) {
         // Follow the whole visible stroke, including short first segments.
@@ -1056,9 +1264,21 @@ const Stage = (() => {
       if (!reflow) L.spots.replaceChildren();
       const scale = stepScale();
       stage.order = numbers ? phaseOrder(scene.links, scene.orderFrom ?? 1) : new Map();
-      const parts = [], box = measure(scene, parts);
+      // Reuse the target scene already being measured. Avoid a synchronous
+      // layout pass per animation frame and use the same offsets on Replay.
+      const plan = continuous && Object.values(scene.links).some(l => l.carry) ? {links: [], bodies: []} : null;
+      const parts = [], box = measure(scene, parts, plan);
       const frame = steadyFrame(index);
       const camera = keepClear(cameraFor(frame ?? box, scale, frame || instant ? null : stage.camera), box, parts, scene);
+      if (continuous) {
+        offsets.clear();
+        if (plan) {
+          try { clearTrails(plan, scene, camera); }
+          finally { plan.probe.remove(); }
+        }
+        showOffsets = wantsMotion() || elapsed != null || !!stage.anim;
+        if (!reflow) for (const link of stage.links.values()) link.before = link.offset;
+      }
       const target = scene.ents;
       if (reflow && stage.anim) {
         // Changing language or panel size mid-transition must not advance to the first hop.
@@ -1068,6 +1288,11 @@ const Stage = (() => {
         }
         renderLinks();
         showMemo(scene.memo);
+        if (stage.anim.waitingMemo) {
+          const note = drawing.querySelector(':scope > .cg-memo');
+          note?.classList.remove('is-on');
+          stage.anim.waitingMemo = note;
+        }
         return;
       }
       const timestamp = performance.now(), now = stageTime(timestamp);
@@ -1103,10 +1328,44 @@ const Stage = (() => {
           end = Math.max(end, settledAt[key]);
         } else settledAt[key] = 0;
       }
+      // Enter inside the visible part of the floor. The new corner labels and
+      // controls are already present while the camera is still moving.
+      const inset = continuous && !instant && entering.length ? cornerBoxes(scene) : [];
+      const cameraAt = leaving.length ? TIME.exit * .4 : 0;
+      function arrival(key, start, lift) {
+        if (!continuous || instant) return {start, lift};
+        const rect = parts.find(p => p.key === key);
+        if (!rect) return {start, lift};
+        const prev = stage.camera ?? camera;
+        // ease.back briefly carries the object below its final position.
+        // The maximum occurs where the cubic's derivative vanishes.
+        const overshoot = ease.back(1 - 2 * 1.35 / (3 * 2.35)) - 1;
+        const clear = (c, rise) => {
+          const l = c.x + rect.x * c.scale, r = l + rect.width * c.scale;
+          const top = c.y + (rect.y - rise) * c.scale;
+          const b = c.y + (rect.y + rect.height + rise * overshoot) * c.scale;
+          return l >= 2 && r <= viewWidth - 2 && top >= 2 && b <= viewHeight - 2 &&
+            !inset.some(k => l < k.r + 2 && r > k.l - 2 && top < k.b + 2 && b > k.t - 2);
+        };
+        // Find a clear stretch of the camera path, without delaying the
+        // whole group until the camera stops. Keep the original stagger.
+        let allowed = [lift, Math.min(lift, 16), 0].filter(h => clear(camera, h));
+        if (!allowed.length) allowed = [0];
+        for (let when = cameraAt + TIME.move; when > start; ) {
+          const last = when;
+          when = Math.max(start, when - 40);
+          const t = ease.inOut(clamp01((when - cameraAt) / TIME.move));
+          const c = {x: lerp(prev.x, camera.x, t), y: lerp(prev.y, camera.y, t), scale: lerp(prev.scale, camera.scale, t)};
+          const choice = allowed.filter(h => clear(c, h));
+          if (!choice.length) return {start: last, lift: allowed[0]};
+          allowed = choice;
+        }
+        return {start, lift: allowed[0]};
+      }
       entering.forEach((key, i) => {
-        const from = {...target[key], opacity: 0, lift: type(target[key]).overlay ? 14 : 120};
+        const {start: delay, lift} = arrival(key, enterAt + i * TIME.stagger, type(target[key]).overlay ? 14 : 120);
+        const from = {...target[key], opacity: 0, lift};
         const entity = addEntity(key, from);
-        const delay = enterAt + i * TIME.stagger;
         entity.tween = {from, to: {...target[key], opacity: 1, lift: 0}, start: now, delay, dur: TIME.enter, ease: ease.out, liftEase: ease.back};
         settledAt[key] = delay + TIME.enter * .8;
         end = Math.max(end, delay + TIME.enter);
@@ -1126,11 +1385,29 @@ const Stage = (() => {
         link.tween = {key: 'draw', from: 0, to: 1, start: now, delay, dur: TIME.draw};
         end = Math.max(end, delay + TIME.draw);
       }
-      const cameraAt = leaving.length ? TIME.exit * .4 : 0;
       end = Math.max(end, cameraAt + TIME.move);
       stage.scene = scene;
       stage.anim = {camera: {from: stage.camera ?? camera, to: camera, delay: cameraAt, dur: TIME.move}, start: now, end: now + end, spot: reflow ? [] : spot, elapsed};
       showMemo(scene.memo);
+      // Keep a new note off the objects as the camera moves into place.
+      // The underlying fact remains visible on the board.
+      if (continuous && !instant && scene.memo) {
+        const memo = memoBox(scene.memo);
+        const prev = stage.camera ?? camera;
+        for (const entity of stage.ents.values()) {
+          if (entity.cur.opacity === 0 || entity.cur.type === 'zone') continue;
+          const b = entity.el.getBBox();
+          const {x = 0, y = 0, z = 0} = entity.cur;
+          const [X, Y] = P(x, y, z);
+          if (prev.x + (X + b.x + b.width) * prev.scale > memo.x - 2 &&
+              prev.y + (Y + b.y + b.height) * prev.scale > memo.y - 2) {
+            const note = drawing.querySelector(':scope > .cg-memo');
+            note.classList.remove('is-on');
+            stage.anim.waitingMemo = note;
+            break;
+          }
+        }
+      }
       if (instant) finish();
       else tick(timestamp);
     }
@@ -1159,6 +1436,7 @@ const Stage = (() => {
           link.tween = null;
         }
       }
+      if (continuous) anim.names = 1;
       setCameraTo(anim.camera.to);
       sortDepth();
       renderLinks();
@@ -1184,6 +1462,15 @@ const Stage = (() => {
         for (const name of ['x', 'y', 'z', 'opacity', 'lift']) {
           const a = tween.from[name] ?? 0, b = tween.to[name] ?? 0;
           state[name] = lerp(a, b, name === 'lift' && tween.liftEase ? tween.liftEase(t) : e);
+        }
+        // A zone is a boundary around its members. Switching its size at the
+        // old center can put the new boundary outside the drawing or over
+        // unrelated members. Switch the extent and center together.
+        if (continuous && state.type === 'zone' &&
+            (tween.from.w !== tween.to.w || tween.from.d !== tween.to.d)) {
+          const extent = tween.showCurrent || t >= .5 ? tween.to : tween.from;
+          state.x = extent.x;
+          state.y = extent.y;
         }
         entity.cur = state;
         renderEntity(entity);
@@ -1212,6 +1499,7 @@ const Stage = (() => {
         }
       }
       if (moved) sortDepth();
+      if (continuous) anim.names = ease.inOut(clamp01((now - anim.start) / 220));
       renderLinks();
       if (continuous) showResults(false, targets(stage.scene));
       if (now >= anim.end) {
@@ -1224,6 +1512,7 @@ const Stage = (() => {
     }
     // The scene has settled: spotlight what is new or changed, then the values start to flow.
     function settle(anim) {
+      anim.waitingMemo?.classList.add('is-on');
       if (continuous && anim.elapsed == null && !wantsMotion()) return showResults(true);
       for (const key of anim.spot) {
         const entity = stage.ents.get(key);
