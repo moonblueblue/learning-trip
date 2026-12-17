@@ -2,6 +2,8 @@
 // Words the shared frame and stage show (단계, 다음, 새로고침, 관찰 포인트 …) are in dist/shared/i18n.js, not here.
 // The key is the Korean text exactly as written (same spaces, same punctuation). Check: python3 scripts/check-i18n.py programming/sets-tuples
 window.lessonText = {
+  "# 생일[0] = 5": "# bday[0] = 5",
+  "다시 실행": "Run again",
   "눈 = [3, 5, 3]  ​": "rolls = [3, 5, 3]   ​",
   "종류 = set(눈)​": "kinds = set(rolls)​",
   "생일 = (3, 14) ​": "bday = (3, 14)     ​",
@@ -29,13 +31,8 @@ window.lessonText = {
   "바꿀 수 없음": "cannot change",
   "이미 있음": "Already in",
   "읽은 줄": "Line read",
-  "결과": "Result",
   "아직 없음": "None yet",
   "없음": "None",
-  "종류 = set(눈)": "kinds = set(rolls)",
-  "생일 = (3, 14)": "bday = (3, 14)",
-  "생일[0] = 5": "bday[0] = 5",
-  "종류.add(5)": "kinds.add(5)",
   "set(눈)": "set(rolls)",
   "튜플 만들기": "Make tuple",
   "0 번에 5": "5 into No. 0",
@@ -60,17 +57,17 @@ window.lessonText = {
   "오른쪽 위 판의 3, 14 와 자물쇠를 보세요.": "See 3, 14 and the padlock on the board at the top right.",
   "코드 종이 셋째 줄 '생일 = (3, 14)'가 주황이고, 주황 '튜플 만들기'가 인터프리터로 갑니다. 인터프리터에서 오른쪽 위 자물쇠 판으로 초록 '3, 14'가 가서 칸 0, 1 에 3, 14 가 들어가고, 이름표가 '생일 · 튜플'로 바뀝니다. 리스트와 집합으로 가는 선은 회색으로 돌아갑니다.": "Line 3 of the code sheet, 'bday = (3, 14)', is orange, and an orange 'Make tuple' goes to the interpreter. A green '3, 14' goes from the interpreter to the padlocked board at the top right; slots 0 and 1 get 3 and 14, and its label becomes 'bday · Tuple'. The lines to the list and the set turn gray again.",
   "겹치면 안 되는 값은 집합에, 바뀌면 안 되는 값은 튜플에 담습니다": "Values that must not repeat go in a set, values that must not change in a tuple",
-  "생일[0] = 5 는 0 번 칸의 3 을 5 로 바꾸려 하지만, 튜플은 바꿀 수 없어 오류가 나고 칸은 3, 14 그대로입니다. 리스트라면 바뀌었을 칸입니다. 그래서 같은 값이 두 번 들어가면 안 되는 묶음은 집합에, 바뀌면 안 되는 묶음은 튜플에 담습니다.": "bday[0] = 5 tries to change the 3 in slot 0 to 5, but a tuple cannot change, so there is an error and the slots stay 3, 14. In a list the slot would have changed. So a collection where a value must not appear twice goes in a set, and one that must not change goes in a tuple.",
+  "생일[0] = 5 는 0 번 칸의 3 을 5 로 바꾸려 하지만, 오류가 나서 실행이 멈추고 칸은 3, 14 그대로입니다. 리스트라면 바뀌었을 칸입니다. 그래서 같은 값이 두 번 들어가면 안 되는 묶음은 집합에, 바뀌면 안 되는 묶음은 튜플에 담습니다.": "bday[0] = 5 tries to change the 3 in slot 0 to 5, but an error stops the program and the slots stay 3, 14. In a list the slot would have changed. So a collection where a value must not appear twice goes in a set, and one that must not change goes in a tuple.",
   "튜플로 가는 빨강 '5'와 판 위 빨강 '오류 · 바꿀 수 없음', 그대로인 3, 14 를 보세요.": "See the red '5' going to the tuple, the red 'Error · cannot change' above the board, and the 3, 14 that stay.",
   "코드 종이 넷째 줄 '생일[0] = 5'가 주황이고, 주황 '0 번에 5'가 인터프리터로 갑니다. 인터프리터에서 튜플 판으로 빨강 '5'가 가지만 칸은 3, 14 그대로이고, 판 위에 빨강 이름표 '오류 · 바꿀 수 없음'이 붙습니다. 집합은 3, 5 그대로입니다.": "Line 4 of the code sheet, 'bday[0] = 5', is orange, and an orange '5 into No. 0' goes to the interpreter. A red '5' goes from the interpreter to the tuple board, but its slots stay 3, 14, and a red label 'Error · cannot change' appears above the board. The set stays 3, 5.",
   "또 나온 5 를 넣어도 집합은 그대로입니다": "Putting in another 5 leaves the set as it is",
-  "주사위를 한 번 더 굴려 5 가 나왔습니다. 종류.add(5) 는 리스트의 append 처럼 값을 넣지만, 5 가 이미 있어 집합은 3, 5 그대로입니다. 나온 눈의 종류처럼 겹치면 안 되는 것을 모을 때 집합을 씁니다.": "The die is rolled once more and comes up 5. kinds.add(5) puts in a value like a list's append, but 5 is already there, so the set stays 3, 5. A set is used to collect things that must not repeat, such as the kinds of rolls.",
+  "넷째 줄 앞에 #을 붙여 그 줄을 건너뛰고 처음부터 다시 실행합니다. 주사위에서 또 나온 5를 종류.add(5)로 넣어 봅니다. 이미 5가 있어 집합에는 여전히 3과 5만 있습니다.": "Put # before line 4 to skip it and run the program again from the start. The next roll is another 5. We try kinds.add(5), but the set already contains 5, so it still holds only 3 and 5.",
   "집합으로 가는 초록 '5'와 5 칸 뒤의 회색 '이미 있음'을 보세요.": "See the green '5' going to the set and the gray 'Already in' behind the 5 slot.",
-  "코드 종이 다섯째 줄 '종류.add(5)'가 주황이고, 주황 '5 넣기'가 인터프리터로 갑니다. 인터프리터에서 집합으로 초록 '5'가 가지만 칸은 3, 5 그대로이고, 집합의 5 칸 뒤에 회색 이름표 '이미 있음'이 붙습니다. 튜플로 가는 선은 회색으로 돌아가고 오류 이름표는 사라집니다.": "Line 5 of the code sheet, 'kinds.add(5)', is orange, and an orange 'Put in 5' goes to the interpreter. A green '5' goes from the interpreter to the set, but its slots stay 3, 5, and a gray label 'Already in' appears behind the set's 5 slot. The line to the tuple turns gray again, and the error label goes.",
+  "'다시 실행' 탭의 코드 종이에서 넷째 줄은 '# 생일[0] = 5'로 주석 처리했고 다섯째 줄 '종류.add(5)'가 주황이고, 주황 '5 넣기'가 인터프리터로 갑니다. 인터프리터에서 집합으로 초록 '5'가 가지만 칸은 3, 5 그대로이고, 집합의 5 칸 뒤에 회색 이름표 '이미 있음'이 붙습니다. 튜플로 가는 선은 회색으로 돌아가고 오류 이름표는 사라집니다.": "On the 'Run again' sheet, line 4 is commented out as '# bday[0] = 5'. Line 5, 'kinds.add(5)', is orange, and an orange 'Put in 5' goes to the interpreter. A green '5' goes from the interpreter to the set, but its slots stay 3, 5, and a gray label 'Already in' appears behind the set's 5 slot. The line to the tuple turns gray again, and the error label goes.",
   "겹치면 안 되면 집합, 바뀌면 안 되면 튜플을 고릅니다": "Choose a set when values must not repeat, a tuple when they must not change",
   "리스트는 같은 값도 담고 칸을 바꿀 수 있습니다. 집합은 같은 값을 한 번만 담고, 튜플은 만든 뒤 바꿀 수 없습니다. 담을 값이 지켜야 할 규칙에 맞춰 묶음을 고릅니다.": "A list holds repeated values and its slots can change. A set holds each value only once, and a tuple cannot change once made. Choose the collection by the rule the values must keep.",
   "메모의 두 줄을 집합의 3, 5 와 튜플의 자물쇠에 짝지어 보세요.": "Match the memo's two lines with the set's 3, 5 and the tuple's padlock.",
   "같은 값을 한 번만 담으려면 집합": "To hold each value only once, a set",
   "바뀌면 안 되는 값을 묶으려면 튜플": "To group values that must not change, a tuple",
-  "5단계 그림 그대로입니다. 메모는 '같은 값을 한 번만 담으려면 집합 / 바뀌면 안 되는 값을 묶으려면 튜플'입니다.": "The picture is the same as in step 5. The memo reads 'To hold each value only once, a set / To group values that must not change, a tuple'."
+  "5단계의 코드와 두 묶음은 그대로이고 선은 모두 회색입니다. 메모는 '같은 값을 한 번만 담으려면 집합 / 바뀌면 안 되는 값을 묶으려면 튜플'입니다.": "The code and both collections stay as in step 5. All lines are gray. The memo reads 'To hold each value only once, a set / To group values that must not change, a tuple'."
 };
