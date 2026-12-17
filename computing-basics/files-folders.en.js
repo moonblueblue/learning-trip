@@ -44,7 +44,7 @@ window.lessonText = {
   "폴더 안에서 이름으로 고릅니다, 파일": "Pick by name inside the folder: a file",
   "여행 폴더 안에 바다가 있습니다. 이름을 하나 붙여 한 단위로 저장해 둔 내용의 묶음을 파일이라고 합니다. 사진 한 장, 문서 하나가 각각 파일입니다. 한 폴더 안에서는 이름이 겹치지 않아, 여행 폴더 안의 바다는 하나뿐입니다.": "Sea is in the Trip folder. A bundle of content saved as one unit under one name is called a file. One photo, one document: each is a file. Inside one folder no two names are the same, so there is only one Sea in the Trip folder.",
   "여행에서 '바다' 로 가는 선과 청록 이름표 '바다 파일' 을 보세요.": "Look at the line from Trip to 'Sea' and the teal plate 'Sea file'.",
-  "여행에서 종이 '바다' 로 주황 '바다' 가 가고, 그 위 이름표가 청록 '바다 파일' 이 됩니다.": "An amber 'Sea' goes from Trip to the sheet 'Sea', and the plate over it turns teal: 'Sea file'.",
+  "여행에서 종이 '바다' 로 주황 '바다' 가 가고, 그 위 이름표가 청록 '바다 파일' 이 됩니다. 그 종이의 사진 아래에 청록 글자 '지금 연 곳' 이 더해져 종이가 길어집니다.": "An amber 'Sea' goes from Trip to the sheet 'Sea', and the plate over it turns teal: 'Sea file'. Under the photo on that sheet the teal words 'Open now' are added, so the sheet grows taller.",
   "지나온 이름을 차례로 적습니다, 경로명": "Write the names passed, in order: the path name",
   "저장 장치에서 바다까지 지나온 이름을 차례로 적으면 사진 → 여행 → 바다 입니다. 파일이 어느 폴더 안의 어느 폴더에 있는지 차례로 적은 이 길을 경로명이라고 합니다. 가족 폴더의 바다는 사진 → 가족 → 바다 라서, 이름이 같아도 경로명이 달라 정확히 하나를 가리킵니다.": "Writing the names passed from storage to Sea in order gives Photos → Trip → Sea. This way, written in order of which folder inside which folder the file is in, is called the path name. The Sea in the Family folder is Photos → Family → Sea, so even with the same name the path names differ and each points to exactly one.",
   "찾은 바다 옆의 청록 '경로명' 과 가족 쪽 바다 옆의 다른 경로를 견주어 보세요.": "Compare the teal 'Path name' by the Sea we found with the other path by the Sea under Family.",
