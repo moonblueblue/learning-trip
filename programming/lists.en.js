@@ -2,6 +2,10 @@
 // Words the shared frame and stage show (단계, 다음, 새로고침, 관찰 포인트 …) are in dist/shared/i18n.js, not here.
 // The key is the Korean text exactly as written (same spaces, same punctuation). Check: python3 scripts/check-i18n.py programming/lists
 window.lessonText = {
+  "✕ 5 지워짐": "✕ 5 erased",
+  "✕ 1 빠짐": "✕ 1 removed",
+  "1 번 칸": "slot 1",
+  "3 번 칸": "slot 3",
   "7장 순서 있는 묶음": "Chapter 7 · Ordered collections",
   "값 여럿을 한 이름으로 다루려면 어떻게 할까요?": "How can several values be handled under one name?",
   "값 여럿을 순서대로 한 이름에 담는 리스트": "Lists: several values kept in order under one name",
@@ -60,12 +64,12 @@ window.lessonText = {
   "코드 종이 둘째 줄 'print(별점[1])'이 주황이고, 주황 'print(별점[1])'이 인터프리터로 갑니다. 판의 1 번 칸(5)이 초록 테두리로 표시되고, 첫 칸(3) 바로 뒤 판 밖에 청록 '원소'가 붙어 끝까지 그 칸을 가리키고, 판에서 인터프리터로 초록 '5'가 갑니다. 인터프리터에서 출력 종이로 초록 '5'가 가서 출력 종이에 5 가 찍힙니다.": "Line 2 of the code sheet, 'print(stars[1])', is orange, and an orange 'print(stars[1])' goes to the interpreter. Slot 1 of the board (5) is framed in green, a teal 'Element' stands just behind the first slot (3), outside the board, pointing at that slot to the end, and a green '5' goes from the board to the interpreter. A green '5' goes from the interpreter to the output sheet, which shows 5.",
   "1 번 칸의 값을 2 로 바꿉니다": "The value in slot 1 becomes 2",
   "별점[1] = 2 는 3.1 의 대입처럼 1 번 칸에 새 값 2 를 넣습니다. 칸에 있던 5 는 지워집니다. 다른 칸 3, 4 는 그대로입니다.": "stars[1] = 2 puts the new value 2 into slot 1, like assignment in 3.1. The 5 that was there is wiped out. The other slots, 3 and 4, stay as they are.",
-  "1 번 칸의 2 와 칸 위 회색 '✕ 5 지워짐'을 보세요.": "See 2 in slot 1 and the gray '✕ 5 wiped out' above it.",
-  "코드 종이 셋째 줄 '별점[1] = 2'가 주황이고, 주황 '별점[1] = 2'가 인터프리터로 갑니다. 인터프리터에서 판으로 주황 '2'가 가서 1 번 칸이 2 가 되고, 칸 위에 회색 '✕ 5 지워짐'이 붙습니다. 대입은 출력하지 않으므로 출력 종이로 가는 선은 회색 그대로이고 아무것도 가지 않으며, 출력 종이의 5 는 4단계 그대로입니다.": "Line 3 of the code sheet, 'stars[1] = 2', is orange, and an orange 'stars[1] = 2' goes to the interpreter. An orange '2' goes from the interpreter to the board; slot 1 becomes 2, and a gray '✕ 5 wiped out' appears above it. Assignment prints nothing, so the line to the output sheet stays gray with nothing on it, and the 5 on it stays as in step 4.",
+  "1 번 칸의 2 와 칸 위 회색 '✕ 5 지워짐 · 1 번 칸'을 보세요.": "See 2 in slot 1 and the gray '✕ 5 erased · slot 1' above it.",
+  "코드 종이 셋째 줄 '별점[1] = 2'가 주황이고, 주황 '별점[1] = 2'가 인터프리터로 갑니다. 인터프리터에서 판으로 주황 '2'가 가서 1 번 칸이 2 가 되고, 칸 위에 회색 '✕ 5 지워짐 · 1 번 칸'이 붙습니다. 대입은 출력하지 않으므로 출력 종이로 가는 선은 회색 그대로이고 아무것도 가지 않으며, 출력 종이의 5 는 4단계 그대로입니다.": "Line 3 of the code sheet, 'stars[1] = 2', is orange, and an orange 'stars[1] = 2' goes to the interpreter. An orange '2' goes from the interpreter to the board; slot 1 becomes 2, and a gray '✕ 5 erased · slot 1' appears above it. Assignment prints nothing, so the line to the output sheet stays gray with nothing on it, and the 5 on it stays as in step 4.",
   "append": "append",
   "pop": "pop",
   "pop 은 맨 끝 칸을 빼서 내놓습니다": "pop removes the last slot and hands it over",
-  "칸 셋으로 돌아간 판, 그 끝의 회색 '✕ 1 빠짐', 출력 종이의 1 을 보세요.": "See the board back to three slots, the gray '✕ 1 Removed' at its end and 1 on the output sheet.",
+  "칸 셋으로 돌아간 판, 그 끝의 회색 '✕ 1 빠짐 · 3 번 칸', 출력 종이의 1 을 보세요.": "See the board back to three slots, the gray '✕ 1 removed · slot 3' at its end and 1 on the output sheet.",
   "이름 하나로 리스트 전체를 다룹니다": "One name handles the whole list",
   "print(별점) 는 칸이 몇 개인지, 어떤 값이 들었는지 하나하나 적지 않고 이름 별점 하나로 리스트 전체를 출력합니다. 값 여럿을 리스트에 담아 이름을 붙이면, 칸의 세부를 몰라도 이름 하나로 다룰 수 있습니다.": "print(stars) prints the whole list with the one name stars, without writing out how many slots there are or what each holds. Put several values in a list and give it a name, and the one name handles them without the details of each slot.",
   "리스트는 값 여럿을 한 이름에 순서대로 담습니다": "A list keeps several values in order under one name",
@@ -84,5 +88,5 @@ window.lessonText = {
   "왼쪽 아래 코드 종이(탭 '코드')에 '별점 = [3, 5, 4]', 'print(별점[1])', '별점[1] = 2', 'print(별점)', '별점.append(1)', 'print(별점.pop())' 여섯 줄이 있습니다. 가운데 인터프리터, 그 왼쪽 위에 빈 칸 셋이 한 줄로 놓인 판(이름표 '별점'), 오른쪽 위에 빈 출력 종이(탭 '출력')가 있고 선은 모두 회색입니다.": "The code sheet at the lower left (tab 'Code') has six lines: 'stars = [3, 5, 4]', 'print(stars[1])', 'stars[1] = 2', 'print(stars)', 'stars.append(1)' and 'print(stars.pop())'. There is the interpreter in the middle, a board of three empty slots in a row at its upper left (plate 'stars') and an empty output sheet at the upper right (tab 'Output'); all lines are gray.",
   "코드 종이 넷째 줄 'print(별점)'가 주황이고, 주황 'print(별점)'가 인터프리터로 갑니다. 판에서 인터프리터로 초록 '[3, 2, 4]'가 가고, 인터프리터에서 출력 종이로 초록 '[3, 2, 4]'가 가서 출력 종이 5 아래에 [3, 2, 4] 가 찍힙니다.": "Line 4 of the code sheet, 'print(stars)', is orange, and an orange 'print(stars)' goes to the interpreter. A green '[3, 2, 4]' goes from the board to the interpreter, and a green '[3, 2, 4]' goes from the interpreter to the output sheet, which shows [3, 2, 4] under 5.",
   "코드 종이 다섯째 줄 '별점.append(1)'이 주황이고, 주황 '별점.append(1)'이 인터프리터로 갑니다. 인터프리터에서 판으로 주황 '1'이 가서 판 끝에 3 번 칸이 생기고 1 이 들어 있습니다. 칸은 3, 2, 4, 1 넷입니다. append 는 출력하지 않으므로 출력 종이로 가는 선은 회색 그대로이고 아무것도 가지 않습니다.": "Line 5 of the code sheet, 'stars.append(1)', is orange, and an orange 'stars.append(1)' goes to the interpreter. An orange '1' goes from the interpreter to the board; a slot 3 appears at the end of the board, holding 1. The slots are now four: 3, 2, 4 and 1. append prints nothing, so the line to the output sheet stays gray with nothing on it.",
-  "코드 종이 여섯째 줄 'print(별점.pop())'이 주황이고, 주황 'print(별점.pop())'이 인터프리터로 갑니다. 판 끝의 3 번 칸이 비어 점선 자리만 남아 칸이 3, 2, 4 셋이 되고, 그 점선 자리 위에 회색 '✕ 1 빠짐'이 붙습니다. 판에서 인터프리터로 초록 '1'이, 인터프리터에서 출력 종이로 초록 '1'이 가서 [3, 2, 4] 아래에 1 이 찍힙니다.": "Line 6 of the code sheet, 'print(stars.pop())', is orange, and an orange 'print(stars.pop())' goes to the interpreter. Slot 3 at the end of the board is emptied to a dashed place, leaving three slots, 3, 2 and 4, with a gray '✕ 1 Removed' above the dashed place. A green '1' goes from the board to the interpreter and a green '1' from the interpreter to the output sheet, which shows 1 under [3, 2, 4].",
+  "코드 종이 여섯째 줄 'print(별점.pop())'이 주황이고, 주황 'print(별점.pop())'이 인터프리터로 갑니다. 판 끝의 3 번 칸이 비어 점선 자리만 남아 칸이 3, 2, 4 셋이 되고, 그 점선 자리 위에 회색 '✕ 1 빠짐 · 3 번 칸'이 붙습니다. 판에서 인터프리터로 초록 '1'이, 인터프리터에서 출력 종이로 초록 '1'이 가서 [3, 2, 4] 아래에 1 이 찍힙니다.": "Line 6 of the code sheet, 'print(stars.pop())', is orange, and an orange 'print(stars.pop())' goes to the interpreter. Slot 3 at the end of the board is emptied to a dashed place, leaving three slots, 3, 2 and 4, with a gray '✕ 1 removed · slot 3' above the dashed place. A green '1' goes from the board to the interpreter and a green '1' from the interpreter to the output sheet, which shows 1 under [3, 2, 4].",
 };
