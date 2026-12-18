@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="돌아오는 길 없이 모두 이어진 그래프는 어떤 모양일까요?">
+<title>돌아오는 길 없이 모두 이어지면, 트리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=9d8527dc2d22a923"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3bf1345efa4e848a"></script>
+<script defer blocking="render" src="./trees-math.en.js?v=541f146a41860c1e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 그래프</p>
+    <h1>돌아오는 길 없이 모두 이어지면, 트리</h1>
+    <p>돌아오는 길 없이 모두 이어진 그래프는 어떤 모양일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">마을 다섯과 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">마을 다섯과 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 마을 다섯(시장 / 공원·학교 / 병원·항구)을 회색 길(간선 reference, 8.1)로 잇는다(갈라지는 비교 · 연결 그래프).
+// 배치는 공용 기준 T5 트리 배치(뿌리가 위, 같은 깊이가 같은 가로 줄): 한 줄 내려갈 때 바닥 축을 따라가게 놓아 길이 곧고,
+// 같은 줄의 병원–항구만 줄 아래에서 한 번 꺾는다(via). 2단계 한 바퀴(5.4절 '고리')의 길 하나(병원–항구)를 3단계에 지우고, 4단계 시장에서
+// 공원 쪽, 5단계 학교 쪽으로 길 둘씩 마을 둘씩에 닿는다(값이 닿은 마을은 초록, 5.3). 트리·숲은 원판과 길을 묶은 구역 이름이다(5.2절 표).
+// 장면 값: cyc 는 돌아오는 길을 만드는 병원–항구 길, walk 는 따라가는 길(round 한 바퀴, left 공원 쪽, right 학교 쪽), got 은 초록 마을,
+// more 는 사례의 과수원–목장, zone 은 구역(tree 첫 트리, forest 첫 트리와 두 트리를 함께 두른 숲), keep 은 회색 길이 그대로 둘 방향.
+const CFG = {h: 6, gap: 1, zt: [6, 5, 6, 6], zo: [3, 7, 6, 6], zf: 0.5, zn: 'corner', side: {mk: 'left', pk: 'left', sc: 'right', hp: 'left', hb: 'left', oc: 'right', rn: 'below'}};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'z',
+  question: "돌아오는 길 없이 모두 이어진 그래프는 어떤 모양일까요?",
+  terms: [
+    {term: "트리", meaning: "돌아오는 길(사이클) 없이 모든 정점이 이어진 그래프. 간선 수가 정점 수보다 하나 적다.", step: 6},
+    {term: "숲", meaning: "서로 떨어진 트리 여럿을 함께 본 그래프. 사이클이 없다.", step: 8},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "마을 지도", role: "문제",
+    title: "마을 다섯이 길 다섯으로 이어져 있습니다",
+    body: "맨 위에 시장, 그 아래 줄에 공원과 학교, 맨 아래 줄에 병원과 항구가 있습니다. 마을(정점)을 잇는 회색 선이 길(간선)입니다. 길을 몇 개까지 줄여도 모든 마을이 이어져 있을까요?",
+    takeaway: "어느 두 마을 사이에 길이 있는지 보세요.",
+    chips: [['길', "5개"], ['모두 이어짐', "?"], ['돌아오는 길', "?"]],
+    scene: {cyc: true},
+    description: "맨 위 원판 시장에서 아래 줄 공원과 학교로 회색 길이 갑니다. 공원에서 병원으로, 학교에서 항구로 길이 내려가고, 병원과 항구 사이에도 줄 아래에서 꺾인 길이 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "한 바퀴", role: "해 보기",
+    title: "길을 따라 시장으로 돌아올 수 있습니다",
+    body: "시장에서 공원, 병원, 항구, 학교를 지나 다시 시장으로 옵니다. 같은 길을 두 번 지나지 않고 처음 마을로 돌아왔으니 돌아오는 길(사이클)이 있습니다. 돌아온 시장이 초록이 됩니다.",
+    takeaway: "주황 '시장'의 마지막 화살촉이 시장에 닿는지 보세요.",
+    chips: [['길', "5개"], ['모두 이어짐', "?"], ['돌아오는 길', "있음"]],
+    scene: {cyc: true, walk: 'round', got: ['mk']},
+    description: "1단계 그림에서 주황 '시장'이 시장에서 공원, 병원, 항구, 학교를 지나 시장으로 돌아오고, 시장 원판이 초록이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "길 지우기", role: "해 보기",
+    title: "바퀴의 길 하나를 지웁니다",
+    body: "한 바퀴가 지난 길 가운데 병원과 항구 사이의 길을 지웁니다. 길은 네 개가 됩니다. 아직 모든 마을이 이어져 있을까요?",
+    takeaway: "병원과 항구 사이에 길이 없어진 것을 보세요.",
+    chips: [['길', "4개"], ['모두 이어짐', "?"], ['돌아오는 길', "?"]],
+    scene: {got: ['mk'], keep: 'round'},
+    description: "2단계 그림에서 주황 길이 회색으로 돌아가고, 병원과 항구 사이의 꺾인 길이 사라집니다. 시장은 초록 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "공원 쪽", role: "해 보기",
+    title: "시장에서 공원 쪽 길 둘로 두 마을에 닿습니다",
+    body: "시장에서 공원으로, 공원에서 병원으로 길을 따라 내려갑니다. 길 하나를 지날 때마다 새 마을 하나에 닿아, 길 둘로 공원과 병원이 초록이 됩니다.",
+    takeaway: "주황 길 둘과 새로 초록이 된 마을 둘을 세어 보세요.",
+    chips: [['길', "4개"], ['모두 이어짐', "?"], ['돌아오는 길', "?"]],
+    scene: {walk: 'left', got: ['mk', 'pk', 'hp'], keep: 'round'},
+    description: "3단계 그림에서 주황 '시장'이 시장에서 공원으로, 공원에서 병원으로 내려가고, 닿은 공원과 병원 원판이 초록이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "학교 쪽", role: "해 보기",
+    title: "학교 쪽 길 둘로 남은 두 마을에도 닿습니다",
+    body: "이번에는 시장에서 학교로, 학교에서 항구로 내려갑니다. 학교와 항구도 초록이 되어 다섯 마을이 모두 이어져 있습니다. 길 넷으로 네 마을에 하나씩 닿았고, 시장으로 돌아오는 값은 없습니다.",
+    takeaway: "주황 길 둘과 새로 초록이 된 학교와 항구를 보세요.",
+    chips: [['길', "4개"], ['모두 이어짐', "모두"], ['돌아오는 길', "없음"]],
+    scene: {walk: 'right', got: ['mk', 'pk', 'sc', 'hp', 'hb']},
+    description: "4단계 그림에서 주황 길이 회색으로 돌아가고, 주황 '시장'이 시장에서 학교로, 학교에서 항구로 내려가며, 닿은 학교와 항구 원판이 초록이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "트리란", role: "답",
+    title: "돌아오는 길 없이 모두 이어진 그래프가 트리입니다",
+    body: "돌아오는 길(사이클) 없이 모든 마을이 이어진 그래프를 트리라고 합니다. 처음 마을에서 길 하나가 새 마을 하나씩을 이으니, 트리의 길은 늘 마을보다 하나 적습니다. 마을 5, 길 4 입니다.",
+    takeaway: "다섯 마을을 두른 구역의 청록 이름 '트리'와 길 넷을 보세요.",
+    chips: [['길', "4개"], ['모두 이어짐', "모두"], ['돌아오는 길', "없음"]],
+    scene: {got: ['mk', 'pk', 'sc', 'hp', 'hb'], zone: 'tree'},
+    description: "5단계 그림에서 주황 길이 회색으로 돌아가고, 다섯 마을과 길 넷을 두른 구역이 생기며 이름이 청록 '트리 · 마을 5, 길 4'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "마을 둘 더", role: "사례",
+    title: "떨어진 마을 둘이 더해지면 길 = 마을 − 1 이 아닙니다",
+    body: "구역 밖 오른쪽 아래에 과수원과 목장이 길 하나로 이어져 있습니다. 이제 마을 7, 길 5 라 길이 마을보다 둘 적습니다. 시장에서 과수원으로 가는 길이 없어 모두 이어지지는 않았습니다.",
+    takeaway: "트리 구역과 과수원 사이의 빈 바닥을 보세요.",
+    chips: [['길', "5개"], ['모두 이어짐', "아니오"], ['돌아오는 길', "없음"]],
+    scene: {got: ['mk', 'pk', 'sc', 'hp', 'hb'], zone: 'tree', more: true},
+    description: "6단계 그림에서 구역 밖 오른쪽 아래에 회색 원판 과수원과 목장이 생기고, 둘 사이에 길 하나가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "숲이란", role: "사례",
+    title: "떨어진 트리 여럿이 숲입니다",
+    body: "과수원–목장도 길 하나로 모두 이어지고 돌아오는 길이 없어 트리입니다. 서로 떨어진 트리 여럿을 함께 본 것을 숲이라고 하고, 두 트리를 함께 두른 큰 구역이 숲입니다. 트리마다 길이 마을보다 하나 적어서, 숲에서는 길 = 마을 − 트리 수(7 − 2 = 5)입니다.",
+    takeaway: "큰 구역 이름의 '트리 2, 마을 7, 길 5'를 보세요.",
+    chips: [['길', "5개"], ['모두 이어짐', "아니오"], ['돌아오는 길', "없음"]],
+    scene: {got: ['mk', 'pk', 'sc', 'hp', 'hb'], zone: 'forest', more: true},
+    description: "7단계 그림에서 트리 구역 대신 다섯 마을과 과수원–목장을 함께 두른 큰 구역이 서고, 이름이 '숲 · 트리 2, 마을 7, 길 5'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "트리와 숲", role: "정리",
+    title: "트리의 길은 마을보다 하나 적습니다",
+    body: "돌아오는 길 없이 모두 이어진 그래프는 한 마을에서 길이 갈라져 나가는 모양, 트리입니다. 길 하나가 새 마을 하나씩을 이으니 길 = 마을 − 1 입니다. 떨어진 트리 여럿은 숲입니다.",
+    takeaway: "메모 카드의 세 줄을 구역 이름들과 함께 읽어 보세요.",
+    chips: [['길', "5개"], ['모두 이어짐', "아니오"], ['돌아오는 길', "없음"]],
+    scene: {got: ['mk', 'pk', 'sc', 'hp', 'hb'], zone: 'forest', more: true, memo: {title: '트리와 숲', lines: ['트리: 모두 이어짐, 돌아오는 길 없음', '트리의 길 = 마을 − 1 (5 − 1 = 4)', '숲: 떨어진 트리 여럿']}},
+    description: "8단계 그림 오른쪽 아래에 메모 카드 '트리와 숲'이 생기고 세 줄이 적힙니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+const types = {node: Stage.objects.node, zone: Stage.objects.zone};
+// T5 트리 배치(뿌리가 위, 같은 깊이가 같은 가로 줄). 아래 줄로 한 칸 내려갈 때 화면에서 가로 2 : 세로 1 로 가면 바닥 축과 겹친다:
+// 왼쪽 아래는 −y, 오른쪽 아래는 +x. 그래서 부모–자식 길이 모두 곧은 선이고 꺾지 않는다. 바닥 칸 H 하나가 깊이 하나다.
+const H = CFG.h;
+// 자리는 화면 칸(가로 X 한 칸 = 깊이 하나만큼 옆, 세로 Y 한 칸 = 깊이 하나)으로 적고 바닥 칸으로 바꾼다: x = (X + Y)/2, y = (X − Y)/2.
+const S2F = ([X, Y]) => [(X + Y) / 2 * H, (X - Y) / 2 * H];
+// 둘째 트리(과수원–목장)는 트리 구역 오른쪽 아래, 두 구역 사이에 바닥 두 칸(화면 약 20px)이 비도록 둔다.
+const AT = Object.fromEntries(Object.entries({mk: [0, 0], pk: [-1, 1], sc: [1, 1], hp: [-2, 2], hb: [0, 2]}).map(([k, v]) => [k, S2F(v)]));
+// 둘째 트리는 바닥 좌표로 둔다: 첫 구역 오른쪽 테두리(학교 x + 여백)에서 바닥 CFG.gap 칸 띄운 둘째 구역 안, 첫 줄은 학교와 같은 y.
+{ const x = H + CFG.zt[1] + CFG.gap + CFG.zo[0]; AT.oc = [x, 0]; AT.rn = [x, -H]; }
+const NAMES = {mk: '시장', pk: '공원', sc: '학교', hp: '병원', hb: '항구', oc: '과수원', rn: '목장'};
+const TREE = [['mk', 'pk'], ['mk', 'sc'], ['pk', 'hp'], ['sc', 'hb']];
+const WALK = {round: [['mk', 'pk'], ['pk', 'hp'], ['hp', 'hb'], ['hb', 'sc'], ['sc', 'mk']], left: [['mk', 'pk'], ['pk', 'hp']], right: [['mk', 'sc'], ['sc', 'hb']]};
+const PHASE = {};
+const GROUP = {tree: ['mk', 'pk', 'sc', 'hp', 'hb'], other: ['oc', 'rn']};
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const keys = s.more ? Object.keys(AT) : GROUP.tree;
+  // 길이 끝나는 마을은 값이 닿을 때 칠해진다(reveal). 앞 단계에서 닿은 마을은 그대로 둔다(5.4).
+  const ends = {round: ['mk'], left: ['pk', 'hp'], right: ['sc', 'hb']}[s.walk] || [];
+  for (const k of keys) {
+    const [x, y] = AT[k];
+    ents[k] = {type: 'node', x, y, icon: 'home', name: NAMES[k], nameSide: CFG.side[k], ...(CFG.side[k] === 'below' ? {nameGap: 21} : {}),
+      ...((s.got || []).includes(k) ? {colour: 'green', ...(ends.includes(k) ? {reveal: true} : {})} : {})};
+  }
+  // 구역은 트리마다 하나, 숲은 두 트리 구역을 함께 두른 큰 구역 하나다. 두 트리가 바닥 x 축으로 나란해 숲 구역은 그 축으로만 넓어진다.
+  const box = (keys, [l, r, f, b]) => {
+    const xs = keys.map(k => AT[k][0]), ys = keys.map(k => AT[k][1]);
+    return [Math.min(...xs) - l, Math.max(...xs) + r, Math.min(...ys) - f, Math.max(...ys) + b];
+  };
+  const zone = ([x0, x1, y0, y1], name, tone) => ({type: 'zone', x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0, name, nameSide: CFG.zn, clear: true, tone});
+  const bt = box(GROUP.tree, CFG.zt), bo = box(GROUP.other, CFG.zo), m = CFG.zf;
+  // 숲 단계에는 트리 구역을 지우고 숲 구역 하나만 둔다: 두 구역의 테두리가 나란히 붙어 달리지 않게(맥락 없는 검수 2회 H).
+  if (s.zone === 'tree') ents.z = zone(bt, '트리 · 마을 5, 길 4', 'teal');
+  if (s.zone === 'forest') ents.zf = zone([bt[0] - m, bo[1] + m, Math.min(bt[2], bo[2]) - m, Math.max(bt[3], bo[3]) + m], '숲 · 트리 2, 마을 7, 길 5', 'teal');
+  const walk = WALK[s.walk] || [], value = '시장';
+  const road = (a, b, via) => {
+    const i = walk.findIndex(([u, v]) => (u === a && v === b) || (u === b && v === a));
+    const bent = via ? {via: [via]} : {};
+    // 한 바퀴 뒤 3단계의 회색 길은 한 바퀴가 지난 방향 그대로 둔다(화살촉이 없어 방향은 보이지 않고, 끝이 바뀌면 변화로 센다).
+    const kept = (WALK[s.keep] || []).find(([u, v]) => u === b && v === a);
+    if (i < 0) return {from: kept ? b : a, to: kept ? a : b, ...bent, reference: true};
+    const [u, v] = walk[i];
+    return {from: u, to: v, ...bent, carry: {value, tone: 'amber'}, phase: PHASE[s.walk] ? PHASE[s.walk][i] : i};
+  };
+  for (const [a, b] of TREE) links[a + b] = road(a, b, null);
+  // 같은 줄의 병원–항구는 줄 아래(화면 Y 가 큰 쪽)에서 꺾는다: 병원에서 +x 로 내려가 항구 아래에서 +y 로 올라간다.
+  if (s.cyc) links.hphb = road('hp', 'hb', [AT.hb[0], AT.hp[1]]);
+  if (s.more) links.ocrn = road('oc', 'rn', null);
+  return {ents, links, ...(s.memo ? {memo: s.memo} : {})};
+}
+
+// 원판은 모든 단계에 같은 자리라 한 틀로 잡는다(가이드 5.1 steadyCamera). 7단계부터 오른쪽 아래에 원판 둘이 더해진다.
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, steadyCamera: true, memoGap: 20});
+</script>
+</body>
+</html>
