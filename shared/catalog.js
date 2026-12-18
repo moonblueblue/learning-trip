@@ -820,6 +820,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "math/bipartite-matching"
+            },
+            {
+              "id": "39",
+              "ref": "math/coloring"
             }
           ]
         },
@@ -831,15 +835,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/sums"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/asymptotic"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/recurrences"
             }
           ]
@@ -852,27 +856,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/binomial"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "math/bijective-counting"
             }
           ]
@@ -885,11 +889,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "math/countable"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "math/diagonal"
             }
           ]
@@ -2948,6 +2952,17 @@ const courseCatalog = {
           "page": "math/bipartite-matching.html"
         },
         {
+          "id": "coloring",
+          "title": "이웃은 다른 색으로, 그래프 색칠",
+          "titleEn": "Neighbours in different colours: graph coloring",
+          "question": "시험이 겹치지 않게 시간표를 짜려면 시간대가 몇 개 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/graphs"
+          ],
+          "page": "math/coloring.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -4462,6 +4477,7 @@ const courseCatalog = {
     "math/dags": "discrete-math",
     "math/trees-math": "discrete-math",
     "math/bipartite-matching": "discrete-math",
+    "math/coloring": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",

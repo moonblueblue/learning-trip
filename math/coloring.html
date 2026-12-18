@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="시험이 겹치지 않게 시간표를 짜려면 시간대가 몇 개 필요할까요?">
+<title>이웃은 다른 색으로, 그래프 색칠</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=9d8527dc2d22a923"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e665c436c956bb21"></script>
+<script defer blocking="render" src="./coloring.en.js?v=a7c7a761a5da4b63"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 그래프</p>
+    <h1>이웃은 다른 색으로, 그래프 색칠</h1>
+    <p>시험이 겹치지 않게 시간표를 짜려면 시간대가 몇 개 필요할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">함께 보는 학생이 있는 시험</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">함께 보는 학생이 있는 시험</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 시험 셋(수학·음악·과학)을, 함께 보는 학생이 있는 두 시험끼리 선으로 잇는다: 셋이 서로 모두 이웃한 그래프(같은 동작의 반복 · 연결 그래프).
+// 시간대를 색으로 칠한다: 1교시 파랑, 2교시 노랑, 3교시 보라. 원판 색은 그 정점의 값(그래프 색칠의 답, 가이드 node colour)이고,
+// 같은 단계에 이름표가 '수학 · 1교시'로 바뀌어 색의 뜻을 글로 보인다(relations 의 '하은 2반'과 같은 방식). 상태색 빨강·초록은 쓰지 않는다.
+// 선은 방향 없는 연결이라 reference(5.4 '개념이 선일 때'). 시험을 칠하는 단계에는 이미 칠한 이웃의 시간대가 그 선을 따라 와서(carry, 주황) 닿은 뒤 칠해진다(reveal). 장면 값: done 은 칠한 시험 수(차례 ORDER), go 는 이번에 이웃의 시간대가 오는 선(이웃 → 칠할 시험), more 는 사례의 미술,
+// zone 은 구역 이름(rule 그래프 색칠, num 색칠 수).
+const CFG = {zs: 'below', g: [11.5, 11.5], art: [5, 4], z: [6, 7.3, 6.5, 6.8], side: {m: 'left', e: 'below', s: 'right', a: 'right'}};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'z',
+  question: "시험이 겹치지 않게 시간표를 짜려면 시간대가 몇 개 필요할까요?",
+  terms: [
+    {term: "그래프 색칠", meaning: "그래프의 점마다 색을 하나씩 칠하되, 선으로 이은 두 점은 다른 색이 되게 칠하는 것.", step: 1},
+    {term: "색칠 수", meaning: "그래프를 색칠하는 데 필요한 가장 적은 색의 수. 서로 모두 이웃한 점이 셋 있으면 3 이상이다.", step: 5},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "겹치는 시험", role: "문제",
+    title: "함께 보는 학생이 있는 두 시험을 선으로 이었습니다",
+    body: "원판 셋은 시험 수학, 음악, 과학입니다. 두 시험을 함께 보는 학생이 있으면 선으로 이었는데, 세 시험은 둘씩 모두 함께 보는 학생이 있어 선 셋이 서로를 잇습니다. 선으로 이은 두 시험은 같은 시간대에 볼 수 없습니다. 시간대마다 색을 하나 정해 시험을 칠하면, 선으로 이은 두 원판은 다른 색이어야 합니다. 이렇게 이웃한 점이 다른 색이 되게 칠하는 것을 그래프 색칠이라고 합니다. 시간대는 몇 개 있어야 할까요?",
+    takeaway: "구역의 청록 이름 '시험 그래프 색칠'과 세 시험을 서로 잇는 선 셋을 보세요.",
+    chips: [['시간대', "0개"], ['방금 정한 시험', "?"]],
+    scene: {zone: 'rule', done: 0},
+    description: "원판 수학, 음악, 과학을 두른 구역의 이름이 청록 '시험 그래프 색칠'입니다. 회색 선 셋이 수학–음악, 음악–과학, 과학–수학을 잇습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "수학", role: "해 보기",
+    title: "수학을 1교시에 둡니다",
+    body: "아직 칠한 시험이 없으니 수학을 1교시에 둡니다. 1교시는 파랑입니다. 수학 원판이 파랑이 되고 이름이 '수학 · 1교시'가 됩니다. 시간대는 1개입니다.",
+    takeaway: "파랑이 된 수학과 이름 '수학 · 1교시'를 보세요.",
+    chips: [['시간대', "1개"], ['방금 정한 시험', "수학"]],
+    scene: {zone: 'rule', done: 1},
+    description: "1단계 그림에서 수학 원판이 파랑이 되고 이름표가 '수학 · 1교시'로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "음악", role: "해 보기",
+    title: "음악은 수학과 이웃이라 2교시입니다",
+    body: "수학의 1교시가 선을 따라 음악에 옵니다. 음악은 수학과 선으로 이어져 있어 1교시에 둘 수 없습니다. 새 시간대 2교시(노랑)에 둡니다. 시간대는 2개입니다.",
+    takeaway: "수학에서 온 '1교시'와, 수학–음악 선의 두 끝이 파랑과 노랑으로 다른 것을 보세요.",
+    chips: [['시간대', "2개"], ['방금 정한 시험', "음악"]],
+    scene: {zone: 'rule', done: 2, go: [['m', 'e']]},
+    description: "2단계 그림에서 수학–음악 선을 따라 '1교시'가 음악에 닿고, 음악 원판이 노랑이 되며 이름표가 '음악 · 2교시'로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "과학", role: "해 보기",
+    title: "과학은 1교시도 2교시도 안 되어 3교시입니다",
+    body: "수학의 1교시와 음악의 2교시가 차례로 선을 따라 과학에 옵니다. 과학은 두 시험과 모두 이어져 있어 두 시간대 모두 쓸 수 없습니다. 새 시간대 3교시(보라)에 둡니다. 시간대는 3개가 되었습니다.",
+    takeaway: "과학에 온 '1교시'·'2교시'와, 보라가 된 과학을 보세요.",
+    chips: [['시간대', "3개"], ['방금 정한 시험', "과학"]],
+    scene: {zone: 'rule', done: 3, go: [['m', 's'], ['e', 's']]},
+    description: "3단계 그림에서 수학–과학, 음악–과학 선을 따라 '1교시'와 '2교시'가 차례로 과학에 닿고, 과학 원판이 보라가 되며 이름표가 '과학 · 3교시'로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "색칠 수란", role: "답",
+    title: "시간대는 3개면 되고, 2개로는 안 됩니다",
+    body: "세 시험은 서로 모두 이웃이라, 어떤 차례로 칠해도 셋이 모두 다른 색이어야 합니다. 그래서 2개로는 모자라고, 3개면 칠할 수 있습니다. 이웃한 점이 다른 색이 되게 칠하는 데 필요한 가장 적은 색의 수를 색칠 수라고 합니다. 이 그래프의 색칠 수는 3이고, 시간대도 3개가 필요합니다.",
+    takeaway: "구역 이름이 '그래프 색칠 · 색칠 수 3'으로 바뀐 것과 원판 색 셋을 보세요.",
+    chips: [['시간대', "3개"], ['방금 정한 시험', "과학"]],
+    scene: {zone: 'num', done: 3},
+    description: "4단계 그림에서 구역 이름이 청록 '그래프 색칠 · 색칠 수 3'으로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "미술", role: "사례",
+    title: "겹치는 시험이 없는 미술은 1교시에 함께 둡니다",
+    body: "미술 시험이 더해졌습니다. 미술을 보는 학생은 다른 시험을 보지 않아 미술에는 선이 없습니다. 그래서 어느 시간대에나 둘 수 있고, 가장 앞의 1교시(파랑)에 둡니다. 시험은 넷이 되었지만 시간대는 3개 그대로입니다. 시간대 수를 정하는 것은 시험 수가 아니라 선입니다.",
+    takeaway: "선 없이 파랑이 된 미술과 칩 '시간대 3개'를 보세요.",
+    chips: [['시간대', "3개"], ['방금 정한 시험', "미술"]],
+    scene: {zone: 'num', done: 4, more: true},
+    description: "5단계 그림에서 구역 안에 파랑 원판 미술이 생기고 이름표는 '미술 · 1교시'입니다. 미술에는 선이 없습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "색칠 정리", role: "정리",
+    title: "이웃이 쓰지 않은 시간대 가운데 앞의 것을 고릅니다",
+    body: "이웃한 점이 다른 색이 되게 칠하는 것이 그래프 색칠이고, 필요한 가장 적은 색의 수가 색칠 수입니다. 시험을 하나씩 보며, 이웃이 쓰지 않은 시간대 가운데 앞의 것을 고르면 시간표가 됩니다. 서로 모두 이웃한 점이 셋이면 세 색이 듭니다.",
+    takeaway: "메모 카드의 세 줄을 구역 이름과 원판 색과 함께 읽어 보세요.",
+    chips: [['시간대', "3개"], ['방금 정한 시험', "미술"]],
+    scene: {zone: 'num', done: 4, more: true, memo: {title: '그래프 색칠과 색칠 수', lines: ['그래프 색칠: 이웃은 다른 색', '색칠 수: 가장 적은 색의 수', '서로 이웃한 셋은 세 색']}},
+    description: "6단계 그림 오른쪽 아래에 메모 카드 '그래프 색칠과 색칠 수'가 생기고 세 줄이 적힙니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+const types = {node: Stage.objects.node, zone: Stage.objects.zone};
+// 세 원판은 직사각형의 세 모서리에 서서 두 선이 이웃한 두 바닥 방향으로 나가고, 남은 이웃한 두 방향 쪽에 이름을 둔다.
+// 과학–수학 선은 빈 네 번째 모서리에서 꺾는다. 미술은 세 선 안쪽에 선 없이 선다.
+const [W, H] = CFG.g;
+const AT = {m: [0, 0], e: [W, 0], s: [W, H], a: CFG.art};
+const NAMES = {m: '수학', e: '음악', s: '과학', a: '미술'};
+const ORDER = ['m', 'e', 's', 'a'];
+const SLOT = {m: [1, 'blue'], e: [2, 'yellow'], s: [3, 'purple'], a: [1, 'blue']};
+const EDGES = [['m', 'e'], ['e', 's'], ['m', 's', [0, H]]];
+const ZONE = {rule: '시험 그래프 색칠', num: '그래프 색칠 · 색칠 수 3'};
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const keys = ORDER.filter(k => k !== 'a' || s.more);
+  for (const k of keys) {
+    const [x, y] = AT[k], i = ORDER.indexOf(k), painted = i < s.done, now = i === s.done - 1 && (s.go || []).length > 0;
+    ents[k] = {type: 'node', x, y, icon: 'file-text', name: painted ? `${NAMES[k]} · ${SLOT[k][0]}교시` : NAMES[k],
+      nameSide: CFG.side[k], ...(CFG.side[k] === 'below' ? {nameGap: 21} : {}), ...(painted ? {colour: SLOT[k][1], ...(now ? {reveal: true} : {})} : {})};
+  }
+  // 구역은 처음부터 사례의 미술 자리까지 두른다(bipartite-matching 검수 1회 D·F 의 교훈).
+  const [l, r, f, b] = CFG.z, x0 = -l, x1 = W + r, y0 = -f, y1 = H + b;
+  ents.z = {type: 'zone', x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0, name: ZONE[s.zone], nameSide: CFG.zs, clear: 'all', tone: 'teal'};
+  // go: 이번에 칠하는 시험으로 이웃의 시간대가 선을 따라 온다(carry, 여럿이면 차례대로 phase). 선은 그 방향으로 다시 그린다.
+  for (const [a, c, v] of EDGES) {
+    const g = (s.go || []).findIndex(([p, q]) => (p === a && q === c) || (p === c && q === a));
+    if (g < 0) { links[a + c] = {from: a, to: c, ...(v ? {via: [v]} : {}), reference: true}; continue; }
+    const [p, q] = s.go[g];
+    links[a + c] = {from: p, to: q, ...(v ? {via: [v]} : {}), carry: {value: `${SLOT[p][0]}교시`, tone: 'amber'}, phase: g};
+  }
+  return {ents, links, ...(s.memo ? {memo: s.memo} : {})};
+}
+
+// 원판은 모든 단계에 같은 자리라 한 틀로 잡는다(가이드 5.1 steadyCamera). 6단계부터 세 선 안쪽에 미술이 더해진다.
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, steadyCamera: true, memoGap: 20});
+</script>
+</body>
+</html>
