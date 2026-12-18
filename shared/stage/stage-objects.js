@@ -989,10 +989,16 @@ Stage.objects = (() => {
   // A mark with words grows to hold them; one without is 16 across, so a mark that is the answer keeps 14px on the
   // screen (guide 5.2). reach: how far it reaches up and down from Y.
   // small: a mark without words drawn smaller (a series' small: true), for marks that sit close to a steep curve.
-  const markHalf = (words, small) => words ? Math.max(10.5, Stage.textWidth(words, 13.5, 800) / 2 + 3.5) : small ? 5 : 8;
-  const reach = (shape, words, small) => markHalf(words, small) * (shape === 'diamond' ? 1.35 : 1);
-  function mark(g, X, Y, shape, tone, words, small) {
-    const fill = LINE[tone], ink = MARK[tone][1], half = markHalf(words, small), r = reach(shape, words, small);
+  // roomy (a series' roomy: true, v2.63): a mark with words keeps 4 px between the words' corners (half the width, 5 px
+  // up and down) and the inside of its rim. Without it the rim is 3.5 px past the words' sides, so a round mark's rim
+  // came within 2 to 3 px of the corners of '−5.8' and '1.1' and read as touching them (computing-basics request of
+  // 2026-12-17, sound-depth step 1 F). New lessons give it; lessons published before keep their marks.
+  const markHalf = (words, small, roomy) => words
+    ? Math.max(10.5, roomy ? Math.hypot(Stage.textWidth(words, 13.5, 800) / 2, 5) + 4.7 : Stage.textWidth(words, 13.5, 800) / 2 + 3.5)
+    : small ? 5 : 8;
+  const reach = (shape, words, small, roomy) => markHalf(words, small, roomy) * (shape === 'diamond' ? 1.35 : 1);
+  function mark(g, X, Y, shape, tone, words, small, roomy) {
+    const fill = LINE[tone], ink = MARK[tone][1], half = markHalf(words, small, roomy), r = reach(shape, words, small, roomy);
     const style = {fill, stroke: INK, 'stroke-width': 1.4, 'data-answer': 'mark'};
     if (shape === 'square') make('rect', {x: (X - half).toFixed(1), y: (Y - half).toFixed(1), width: (half * 2).toFixed(1), height: (half * 2).toFixed(1), rx: words ? 3 : 1.5, ...style}, g);
     else if (shape === 'diamond') make('polygon', {points: [[X, Y - r], [X + r, Y], [X, Y + r], [X - r, Y]].map(p => p.map(n => n.toFixed(1)).join(',')).join(' '), ...style}, g);
@@ -1161,13 +1167,13 @@ Stage.objects = (() => {
       marks.forEach((v, i) => {
         const h = valueAt(s, points, v);
         if (h == null) throw new Error(`Stage.objects.screen: the series "${s.name ?? s.index}" has no point at x = ${v}.`);
-        const mx = X(v), my = Y(h), said = s.label ? plain(number(h), 'mark') : null, out = reach(s.mark, said, s.small);
+        const mx = X(v), my = Y(h), said = s.label ? plain(number(h), 'mark') : null, out = reach(s.mark, said, s.small, s.roomy);
         // Dashed drops from the mark to the x axis and to the y axis, stopping at the mark's edge.
         const drop = s.drop === true ? 'x' : s.drop;
         const dash = {fill: 'none', stroke, 'stroke-width': 1.3, 'stroke-dasharray': '3 3'};
         if ((drop === 'x' || drop === 'both') && Math.abs(bottom - my) > out) make('path', {d: `M${mx.toFixed(1)} ${bottom}V${(my + (my < bottom ? out : -out)).toFixed(1)}`, ...dash}, holder);
         if ((drop === 'y' || drop === 'both') && mx - left > out) make('path', {d: `M${left} ${my.toFixed(1)}H${(mx - out).toFixed(1)}`, ...dash}, holder);
-        mark(holder, mx, my, s.mark, s.tone, said, s.small);
+        mark(holder, mx, my, s.mark, s.tone, said, s.small, s.roomy);
         // Order numbers (1, 2, 3) above the marks, the stage's one mark for order: only when the axis does not
         // already show the order.
         if (s.order) orderMark(holder, mx, my - out - 15, i + 1);
@@ -2132,9 +2138,9 @@ Stage.objects = (() => {
     'differential-drive': {w: 139.5, h: 111.5, ax: 69.2, ay: 76.5, body: [[0,58,4,51,8,48,12,46,16,44,20,38,24,36,28,34,32,32,36,30,40,28,44,26,48,24,52,23,56,24,60,26,64,26,68,26,72,28,76,27,80,24,84,13,88,8,92,6,96,4,100,2,104,2,108,2,112,3,116,5,120,8,124,11,128,16,132,23,136,23,136,52,132,52,128,56,124,58,120,67,116,72,112,76,108,78,104,81,100,82,96,84,92,85,88,86,84,86,80,87,76,88,72,88,68,88,64,88,60,88,56,88,52,88,48,96,44,98,40,100,36,102,32,103,28,103,24,102,20,101,16,99,12,96,8,92,4,86,0,76]]},
     'digital-thermometer': {w: 174.0, h: 100.0, ax: 75.7, ay: 51.1, spots: {'lcd': {face: 'top', x: -16.0, y: -22.7, w: 37.3, h: 16.0}}, body: [[0,16,4,12,8,10,12,8,16,6,20,4,24,2,28,2,32,2,36,4,40,6,44,8,48,10,52,13,56,15,60,18,64,20,68,22,72,24,76,26,80,28,84,30,88,32,92,34,96,38,100,40,104,42,108,44,112,46,116,49,120,51,124,54,128,60,132,62,136,64,140,67,144,70,148,72,152,75,156,78,160,80,164,82,168,84,172,84,172,95,168,95,164,96,160,96,156,94,152,92,148,90,144,88,140,87,136,86,132,84,128,82,124,81,120,80,116,78,112,76,108,76,104,76,100,74,96,72,92,70,88,69,84,67,80,66,76,64,72,62,68,60,64,58,60,56,56,54,52,53,48,51,44,50,40,48,36,46,32,44,28,42,24,40,20,38,16,37,12,35,8,34,4,32,0,28]]},
     'dirt': {w: 184.0, h: 98.0, ax: 88.8, ay: 50.0, body: [[4,42,8,40,12,38,16,36,20,34,24,32,28,30,32,28,36,26,40,24,44,22,48,20,52,18,56,16,60,14,64,12,68,10,72,8,76,6,80,4,84,2,88,2,92,4,96,6,100,8,104,10,108,12,112,14,116,16,120,18,124,20,128,22,132,24,136,26,140,28,144,30,148,32,152,34,156,36,160,38,164,40,168,42,172,44,176,44,176,51,172,51,168,54,164,56,160,58,156,60,152,62,148,64,144,66,140,68,136,70,132,72,128,74,124,76,120,78,116,80,112,82,108,84,104,86,100,88,96,90,92,92,88,93,84,92,80,91,76,89,72,87,68,85,64,83,60,81,56,79,52,77,48,75,44,73,40,71,36,69,32,67,28,65,24,63,20,61,16,59,12,57,8,55,4,53]]},
-    'display-cable': {w: 177.0, h: 105.0, ax: 88.6, ay: 61.2, body: [[0,78,4,76,8,74,12,64,16,64,20,62,24,60,28,58,32,56,36,54,40,54,44,54,48,56,52,48,56,44,60,42,64,40,68,38,72,38,76,36,80,36,84,36,88,36,92,36,96,36,100,36,104,35,108,20,112,16,116,14,120,12,124,10,128,8,132,4,136,4,140,5,144,6,148,4,152,2,156,2,160,4,164,6,168,8,172,10,176,10,176,22,172,22,168,24,164,27,160,39,156,40,152,42,148,44,144,46,140,48,136,49,132,49,128,48,124,46,120,47,116,48,112,50,108,52,104,52,100,52,96,52,92,52,88,52,84,52,80,52,76,54,72,66,68,72,64,85,60,88,56,90,52,92,48,94,44,96,40,99,36,99,32,98,28,96,24,97,20,99,16,100,12,98,8,96,4,94,0,92]]},
-    'display-cable.plugged': {w: 202.5, h: 134.5, ax: 88.7, ay: 91.4, body: [[0,108,4,106,8,104,12,94,16,94,20,92,24,90,28,88,32,86,36,84,40,84,44,84,48,86,52,78,56,74,60,72,64,70,68,68,72,68,76,67,80,66,84,66,88,66,92,67,96,68,100,66,104,64,108,41,112,38,116,36,120,34,124,12,128,10,132,8,136,6,140,4,144,2,148,2,152,2,156,4,160,6,164,8,168,10,172,12,176,14,180,16,184,18,188,20,192,22,196,22,196,62,192,62,188,64,184,66,180,68,176,70,172,72,168,72,164,71,160,69,156,67,152,65,148,65,144,67,140,69,136,70,132,70,128,70,124,68,120,72,116,77,112,80,108,82,104,83,100,83,96,83,92,83,88,82,84,82,80,82,76,84,72,96,68,102,64,115,60,118,56,120,52,122,48,124,44,126,40,128,36,129,32,128,28,126,24,127,20,129,16,130,12,128,8,126,4,124,0,122]]},
-    'display-cable.unplugged': {w: 217.0, h: 140.0, ax: 102.8, ay: 91.7, body: [[0,116,4,114,8,112,12,102,16,101,20,100,24,98,28,96,32,94,36,92,40,92,44,92,48,94,52,94,56,89,60,85,64,82,68,80,72,66,76,63,80,61,84,59,88,57,92,55,96,52,100,52,104,52,108,54,112,52,116,50,120,50,124,51,128,53,132,55,136,56,140,11,144,9,148,7,152,5,156,3,160,3,164,2,168,3,172,5,176,7,180,9,184,11,188,13,192,15,196,17,200,19,204,21,208,24,212,24,212,60,208,60,204,63,200,66,196,68,192,70,188,72,184,72,180,72,176,70,172,68,168,66,164,64,160,62,156,60,152,58,148,56,144,54,140,52,136,70,132,72,128,74,124,86,120,86,116,88,112,90,108,92,104,94,100,96,96,96,92,95,88,93,84,94,80,94,76,95,72,98,68,108,64,122,60,125,56,127,52,129,48,131,44,134,40,136,36,136,32,134,28,132,24,134,20,136,16,137,12,136,8,134,4,132,0,128]]},
+    'display-cable': {w: 177.0, h: 105.0, ax: 88.6, ay: 61.2, spots: {'end': {face: 'top', x: 70.0, y: -35.0, w: 17.9, h: 17.9}}, body: [[0,78,4,76,8,74,12,64,16,64,20,62,24,60,28,58,32,56,36,54,40,54,44,54,48,56,52,48,56,44,60,42,64,40,68,38,72,38,76,36,80,36,84,36,88,36,92,36,96,36,100,36,104,35,108,20,112,16,116,14,120,12,124,10,128,8,132,4,136,4,140,5,144,6,148,4,152,2,156,2,160,4,164,6,168,8,172,10,176,10,176,22,172,22,168,24,164,27,160,39,156,40,152,42,148,44,144,46,140,48,136,49,132,49,128,48,124,46,120,47,116,48,112,50,108,52,104,52,100,52,96,52,92,52,88,52,84,52,80,52,76,54,72,66,68,72,64,85,60,88,56,90,52,92,48,94,44,96,40,99,36,99,32,98,28,96,24,97,20,99,16,100,12,98,8,96,4,94,0,92]]},
+    'display-cable.plugged': {w: 202.5, h: 134.5, ax: 88.7, ay: 91.4, spots: {'end': {face: 'top', x: 70.0, y: -35.0, w: 17.9, h: 17.9}}, body: [[0,108,4,106,8,104,12,94,16,94,20,92,24,90,28,88,32,86,36,84,40,84,44,84,48,86,52,78,56,74,60,72,64,70,68,68,72,68,76,67,80,66,84,66,88,66,92,67,96,68,100,66,104,64,108,41,112,38,116,36,120,34,124,12,128,10,132,8,136,6,140,4,144,2,148,2,152,2,156,4,160,6,164,8,168,10,172,12,176,14,180,16,184,18,188,20,192,22,196,22,196,62,192,62,188,64,184,66,180,68,176,70,172,72,168,72,164,71,160,69,156,67,152,65,148,65,144,67,140,69,136,70,132,70,128,70,124,68,120,72,116,77,112,80,108,82,104,83,100,83,96,83,92,83,88,82,84,82,80,82,76,84,72,96,68,102,64,115,60,118,56,120,52,122,48,124,44,126,40,128,36,129,32,128,28,126,24,127,20,129,16,130,12,128,8,126,4,124,0,122]]},
+    'display-cable.unplugged': {w: 249.0, h: 157.5, ax: 134.9, ay: 91.2, spots: {'end': {face: 'top', x: 70.0, y: -35.0, w: 17.9, h: 17.9}}, body: [[0,132,4,130,8,127,12,118,16,117,20,115,24,113,28,111,32,109,36,108,40,108,44,108,48,110,52,100,56,96,60,94,64,93,68,92,72,90,76,90,80,90,84,90,88,90,92,90,96,90,100,90,104,86,108,64,112,60,116,58,120,56,124,54,128,52,132,50,136,49,140,50,144,51,148,49,152,47,156,47,160,48,164,50,168,52,172,10,176,8,180,6,184,4,188,2,192,2,196,2,200,2,204,4,208,6,212,8,216,10,220,12,224,14,228,16,232,18,236,20,240,23,244,23,244,60,240,60,236,63,232,65,228,67,224,69,220,71,216,72,212,72,208,70,204,68,200,66,196,64,192,62,188,60,184,58,180,56,176,54,172,67,168,70,164,72,160,84,156,84,152,86,148,88,144,90,140,92,136,94,132,94,128,93,124,91,120,96,116,100,112,102,108,104,104,106,100,106,96,106,92,106,88,106,84,106,80,106,76,106,72,118,68,124,64,138,60,140,56,142,52,144,48,146,44,149,40,152,36,152,32,151,28,149,24,150,20,152,16,152,12,152,8,150,4,148,0,146]]},
     'dog': {w: 107.5, h: 124.0, ax: 51.4, ay: 98.7, body: [[0,12,4,4,8,2,12,2,16,2,20,34,24,32,28,32,32,32,36,32,40,32,44,32,48,34,52,35,56,33,60,30,64,28,68,27,72,26,76,26,80,26,84,27,88,28,92,30,96,34,100,38,104,46,108,46,108,60,104,60,100,74,96,79,92,84,88,106,84,108,80,108,76,108,72,114,68,116,64,116,60,116,56,115,52,112,48,98,44,88,40,89,36,89,32,95,28,97,24,97,20,97,16,96,12,94,8,80,4,38,0,28]]},
     'domino': {w: 169.0, h: 134.0, ax: 87.0, ay: 92.9, body: [[0,56,4,48,8,40,12,33,16,26,20,18,24,14,28,12,32,10,36,8,40,6,44,4,48,2,52,2,56,2,60,2,64,4,68,6,72,25,76,23,80,21,84,19,88,18,92,18,96,20,100,23,104,40,108,38,112,36,116,34,120,34,124,34,128,36,132,56,136,54,140,52,144,50,148,49,152,48,156,50,160,52,164,52,164,118,160,118,156,120,152,122,148,124,144,126,140,128,136,130,132,130,128,130,124,128,120,108,116,110,112,112,108,114,104,115,100,115,96,114,92,112,88,92,84,94,80,96,76,98,72,100,68,100,64,98,60,95,56,78,52,80,48,82,44,84,40,84,36,84,32,82,28,62,24,64,20,66,16,68,12,69,8,69,4,68,0,63]]},
     'door.closed': {w: 98.5, h: 203.0, ax: 47.6, ay: 177.7, body: [[0,9,4,6,8,4,12,2,16,2,20,3,24,5,28,7,32,9,36,11,40,13,44,15,48,17,52,19,56,21,60,23,64,25,68,27,72,29,76,31,80,33,84,35,88,37,92,40,96,40,96,45,92,45,88,194,84,196,80,198,76,199,72,199,68,197,64,195,60,192,56,190,52,188,48,186,44,184,40,182,36,180,32,178,28,176,24,174,20,172,16,170,12,168,8,167,4,165,0,16]]},
@@ -2367,11 +2373,14 @@ Stage.objects = (() => {
       make('rect', {x: -8.5, y: -30, width: 17, height: 30, rx: 3, fill: '#2c3135', stroke: INK, 'stroke-width': 1.6}, phone);
       make('path', {d: 'M-5 -25L1 -16L-2 -8M1 -16L6 -12', fill: 'none', stroke: '#e9eef0', 'stroke-width': 1.3, 'stroke-linecap': 'round'}, phone);
     },
-    // A rough sound (sound: 'rough'): three jagged red lines out of the woofer's side, away from the cabinet.
+    // A rough sound (sound: 'rough'): three jagged red lines out of the woofer's side, away from the cabinet. Since
+    // v2.63 the nearest keeps 5 px from the cabinet's body (radii 33, 43, 53 about a point 4 px further left; they were
+    // 26, 36, 46 and its inner teeth met the front face's edge, computing-basics request of 2026-12-17, sound-depth
+    // steps 4 and 5 F). sound-depth is the one lesson that draws it.
     speaker(g, e) {
       if (e.sound !== 'rough') return;
-      const lines = e.reveal ? Stage.result(g) : g, [cx, cy] = [-20, -24];
-      for (const r of [26, 36, 46]) {
+      const lines = e.reveal ? Stage.result(g) : g, [cx, cy] = [-24, -24];
+      for (const r of [33, 43, 53]) {
         const pts = [];
         for (let k = 0; k <= 8; k++) {
           const a = (145 + k * 8.75) * Math.PI / 180, rr = r + (k % 2 ? 3 : -3);
@@ -2562,6 +2571,17 @@ Stage.objects = (() => {
       return state === null ? null : PICTURES[state === undefined ? name : `${name}.${state}`] ?? null;
     };
     return {...type,
+    // parts (v2.63): named floor points a line may leave from or come to (fromPart, toPart). A pictured type names
+    // them in floorSpots: spots its render records on the floor (z 0), so the point is where the picture shows it and
+    // moves with a new render.
+    ...type.floorSpots && {parts: e => {
+      const p = pictureOf(e), at = {};
+      for (const k of type.floorSpots) {
+        const s = p?.spots?.[k];
+        if (s) at[k] = [e.x + (s.x / 14 + s.y / 7) / 2, e.y + (s.x / 14 - s.y / 7) / 2];
+      }
+      return at;
+    }},
     // The shape a line stops at is the picture's own body (p.body, from its render), not a box given by hand: the two
     // used to live apart and drifted (a line ending in the air by mug 4.1 and network-cable 8.1; check-gallery found
     // 106 such objects, computing-basics request 119). An object drawn in code (no picture for this state) keeps its
@@ -2925,15 +2945,23 @@ Stage.objects = (() => {
     // nameSide: 'inside' by its front corner inside it, 'below' under that corner); icon: an icon's name (icons) at the front
     // of that name plate, as a standing object's tab (2.1 T3), so two zones in one scene are told apart by more than
     // their words (blind gate of 2026-12-02: a network and the Internet read the same; the pairing table gives each its
-    // icon, and the Internet, a network of networks, is drawn larger). Lines pass over it.
+    // icon, and the Internet, a network of networks, is drawn larger). Lines pass over it; clear: 'all' leaves its border
+    // out round them (v2.63).
     zone: {
       layer: -1e5,
       outlines: () => [],
       draw(g, e) {
         const w = e.w ?? 8, d = e.d ?? 6;
         const corners = [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
-        make('polygon', {points: corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: 'rgba(138, 229, 208, .21)',
-          stroke: '#388977', 'stroke-width': 1.9, 'stroke-dasharray': '8 5', 'stroke-linejoin': 'round', class: 'cg-zone'}, g);
+        const points = corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), floor = 'rgba(138, 229, 208, .21)';
+        const edge = {stroke: '#388977', 'stroke-width': 1.9, 'stroke-dasharray': '8 5', 'stroke-linejoin': 'round'};
+        // clear: 'all' (v2.63) draws the floor and its dashed edge apart, so the gaps cleared round lines and plates
+        // break only the edge: one polygon left a pale band along every line across the zone. The edge stays the
+        // element with class cg-zone alone; the floor is cg-zone cg-zone-fill (left out wherever a zone is).
+        if (e.clear === 'all') {
+          make('polygon', {points, fill: floor, class: 'cg-zone cg-zone-fill'}, g);
+          make('polygon', {points, fill: 'none', ...edge, class: 'cg-zone'}, g);
+        } else make('polygon', {points, fill: floor, ...edge, class: 'cg-zone'}, g);
         // The name is teal when it is one of the lesson's terms, as a name plate is (guide 5.3; computing-basics request 98:
         // '컴퓨팅 시스템' in 1.2 step 6); tone sets it.
         const tone = e.tone ?? Stage.nameTone(e.name);
@@ -2944,6 +2972,10 @@ Stage.objects = (() => {
         // dashed edges by the corner (math request 144, 10.1 sum-product-rules F in three rounds). Use 'corner'; 'inside'
         // stays as it was for the lessons published with it.
         if (e.nameSide != null && !['inside', 'corner', 'below'].includes(e.nameSide)) throw new Error(`Stage.objects.zone: no nameSide "${e.nameSide}". Use 'corner', 'inside' or 'below', or leave it out.`);
+        // clear: true leaves the border out round the objects standing in it and their plates; 'all' (v2.63) also round
+        // every line and plate over it (stage.js clearZones). New lessons use 'all'; true stays as it was for the lessons
+        // published with it.
+        if (e.clear != null && ![true, false, 'all'].includes(e.clear)) throw new Error(`Stage.objects.zone: no clear "${e.clear}". Use true, 'all' or leave it out.`);
         const plateWidth = !e.name ? 0 : (e.icon ? Stage.textWidth(e.name, 13.5, 750) + 22 + PLATE_ICON + 5 : Stage.textWidth(e.name, 13.5, 750) + 22);
         // The front edges climb half a pixel for each pixel across: the plate's lower corners, half its width out, stand
         // that much higher; 13.5 is half its height and its shadow, 6.7 the 6 px gap measured upright on those edges.
@@ -3868,8 +3900,12 @@ Stage.objects = (() => {
     // wide metal tip with the trapezoid opening of a display plug (plugCable). name ('화면 케이블'), socket (the socket's
     // name, with plugged), tag, tagTone,
     // reveal.
+    // Part 'end' (v2.63): the cable's screen end, 5 floor units +y of its point, on the socket when plugged is given and
+    // on the far plug's tip when the cable is alone. A line to the screen leaves it with fromPart: 'end', so the socket is
+    // that line's end (computing-basics request of 2026-12-17, troubleshooting E: the port stood apart, no line's end).
     'display-cable': {
       footprint: 7,
+      floorSpots: ['end'],
       outlines: e => plugOutlines(e, 'display'),
       draw(g, e) { plugCable(g, e, 'display', '화면 케이블'); },
     },

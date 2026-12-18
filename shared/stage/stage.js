@@ -555,10 +555,21 @@ const Stage = (() => {
     // A height line: an end stands off the floor (z, or a type's lineZ) or a via point is [x, y, z]. A via function
     // gets both objects with `level`, the height where their lines meet them (Stage.vertical uses it). Via points
     // without a z are on the floor. Lines on the floor keep the floor points they always had.
+    // fromPart, toPart (v2.63): the line leaves (comes to) a named part of the object, a floor point its type gives in
+    // parts (the display cable's socket), instead of its middle: a socket drawn with the cable is then the end of the
+    // line to the screen (computing-basics request of 2026-12-17, troubleshooting E). A floor line only.
+    function partOf(e, key, name) {
+      if (name == null) return null;
+      const at = type(e).parts?.(e)?.[name];
+      if (!at) throw new Error(`Stage line: the object "${key}" has no part "${name}"${type(e).parts ? ` (it has ${Object.keys(type(e).parts(e)).join(', ') || 'none'})` : ''}.`);
+      return at;
+    }
     function linePoints(spec, ents) {
       const a = ents[spec.from], b = ents[spec.to];
       const la = level(a), lb = level(b), sa = type(a).solid?.(a) ?? null, sb = type(b).solid?.(b) ?? null;
       const via = typeof spec.via === 'function' ? spec.via({...a, level: la, solid: sa}, {...b, level: lb, solid: sb}) : spec.via ?? [];
+      const partA = partOf(a, spec.from, spec.fromPart), partB = partOf(b, spec.to, spec.toPart);
+      if ((partA || partB) && (la || lb || via.some(point => point[2]) || spec.loop)) throw new Error(`Stage line "${spec.from} → ${spec.to}": fromPart and toPart are for a line on the floor, not a height line or a loop.`);
       if (la || lb || via.some(point => point[2])) {
         const points = via.map(([x, y, z = 0]) => [x, y, z]), A = [a.x, a.y, la], B = [b.x, b.y, lb];
         const boxOf = (e, s) => s && [e.x - s.w / 2, e.x + s.w / 2, e.y - s.d / 2, e.y + s.d / 2, e.z ?? 0, (e.z ?? 0) + s.h];
@@ -621,8 +632,8 @@ const Stage = (() => {
       }
       // A type with port (a bus) gives the place on it the line meets, from the point the line comes from, so lines
       // from several objects meet it each straight across instead of all at its middle.
-      const pa = type(a).port?.(a, via[0] ?? [b.x, b.y]) ?? [a.x, a.y];
-      const pb = type(b).port?.(b, via.at(-1) ?? pa) ?? [b.x, b.y];
+      const pa = partA ?? type(a).port?.(a, via[0] ?? partB ?? [b.x, b.y]) ?? [a.x, a.y];
+      const pb = partB ?? type(b).port?.(b, via.at(-1) ?? pa) ?? [b.x, b.y];
       const first = via[0] ?? pb, last = via.at(-1) ?? pa;
       // foot (2026-12-14, math request of 14.5): the line meets a tall object at its foot on the floor, not at the edge
       // of its picture. A line that leaves a tall thing toward its hidden back (+y) or left (-x) side would otherwise
@@ -696,10 +707,13 @@ const Stage = (() => {
       for (const zone of stage.ents.values()) {
         const z = zone.cur;
         if (z.type !== 'zone' || !z.clear) continue;
-        const border = zone.body.querySelector('.cg-zone');
+        const border = zone.body.querySelector('.cg-zone:not(.cg-zone-fill)');
         if (!border) continue;
         const w = z.w ?? 8, d = z.d ?? 6, [ZX, ZY] = P(z.x, z.y);
         const id = `cg-clear-${instance}-${zone.key}`;
+        // Round a line (clear: 'all') the gap keeps 1.5 px more than the 6 px reviewers ask, so it still measures 6 after
+        // the border's dashes are sampled (check-stage); round objects and plates it keeps the 6 px it always drew.
+        const pad = CLEAR, linePad = CLEAR + 1.5;
         let mask = zone.el.querySelector(`mask[id="${id}"]`);
         if (!mask) mask = make('mask', {id, maskUnits: 'userSpaceOnUse', x: -1e4, y: -1e4, width: 2e4, height: 2e4}, zone.el);
         mask.replaceChildren();
@@ -708,22 +722,53 @@ const Stage = (() => {
           const e = other.cur;
           if (other === zone || e.type === 'zone' || Math.abs(e.x - z.x) > w / 2 || Math.abs(e.y - z.y) > d / 2) continue;
           for (const shape of outlines(e)) make('polygon', {points: shape.map(([X, Y]) => `${(X - ZX).toFixed(1)},${(Y - ZY + (e.lift ?? 0)).toFixed(1)}`).join(' '),
-            fill: '#000', stroke: '#000', 'stroke-width': CLEAR * 2, 'stroke-linejoin': 'round'}, mask);
+            fill: '#000', stroke: '#000', 'stroke-width': pad * 2, 'stroke-linejoin': 'round'}, mask);
           // v2.55: and round the name plates of the objects standing in it. Reviewers failed F where the border ran
           // behind or 'almost touched' a plate of an object inside the zone (159 of 279 F findings in lessons of v2.50
           // and later were zone borders). The plates are where they are drawn now, read back into the border's space.
           const back = border.getScreenCTM()?.inverse();
-          if (back) for (const plate of other.el.querySelectorAll('.cg-pill > rect')) {
-            const m = plate.getScreenCTM(), b = plate.getBBox();
-            if (!m || !b.width) continue;
-            const corners = [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]]
-              .map(([x, y]) => new DOMPoint(x, y).matrixTransform(m).matrixTransform(back));
-            make('polygon', {points: corners.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' '),
-              fill: '#000', stroke: '#000', 'stroke-width': CLEAR * 2, 'stroke-linejoin': 'round', class: 'cg-clear-plate'}, mask);
+          if (back) for (const plate of other.el.querySelectorAll('.cg-pill > rect')) clearPlate(mask, plate, back, pad);
+        }
+        // v2.63, clear: 'all': and round every line over the border. A line leaving the zone has to cross it, and a dashed
+        // edge under a line read as running behind it. Only what is shown counts (a line still drawing in leaves no gap).
+        // A gap round an object or a plate does not make room: blind reviewers read a border broken round a computer, a
+        // card or a plate at the zone's edge as running under it (2026-12-18, computing-basics networks, distributed,
+        // phishing, computing-devices). The zone is laid out 6 px clear of them instead, and check-stage measures the
+        // border that would be drawn there, cleared or not.
+        if (z.clear === 'all') {
+          const back = border.getScreenCTM()?.inverse();
+          if (back) {
+            for (const link of stage.links.values()) {
+              if (link.draw < .97 || link.opacity < .02 || !link.el.isConnected) continue;
+              for (const path of link.el.querySelectorAll(':scope > path')) {
+                const m = path.getScreenCTM();
+                if (!m || !shown(path)) continue;
+                const t = back.multiply(m), width = parseFloat(getComputedStyle(path).strokeWidth) || 2;
+                make('path', {d: path.getAttribute('d'), transform: `matrix(${[t.a, t.b, t.c, t.d, t.e, t.f].map(n => n.toFixed(3)).join(' ')})`,
+                  fill: 'none', stroke: '#000', 'stroke-width': width + linePad * 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'cg-clear-line'}, mask);
+              }
+            }
           }
         }
         border.setAttribute('mask', `url(#${id})`);
       }
+    }
+    // A plate's box (a pill's rect, a line's order disc) read into the border's space, with the clear gap round it.
+    function clearPlate(mask, plate, back, pad = CLEAR) {
+      const m = plate.getScreenCTM(), b = plate.getBBox();
+      if (!m || !b.width) return;
+      const corners = [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]]
+        .map(([x, y]) => new DOMPoint(x, y).matrixTransform(m).matrixTransform(back));
+      make('polygon', {points: corners.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' '),
+        fill: '#000', stroke: '#000', 'stroke-width': pad * 2, 'stroke-linejoin': 'round', class: 'cg-clear-plate'}, mask);
+    }
+    // Whether an element of the figure is drawn: no ancestor up to the stage is hidden or at opacity 0.
+    function shown(el) {
+      for (let n = el; n && n !== stage.holder; n = n.parentElement) {
+        const o = n.getAttribute('opacity');
+        if ((o !== null && Number(o) < .02) || (n.style?.opacity && Number(n.style.opacity) < .02) || n.style?.display === 'none') return false;
+      }
+      return true;
     }
 
     // A floor highlight under an object that is new or shows something new, for 1.6 s once the step settles.
