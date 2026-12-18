@@ -981,6 +981,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "math/independence"
+            },
+            {
+              "id": "12",
+              "ref": "math/probability-paradoxes"
             }
           ]
         },
@@ -992,31 +996,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "math/random-variables"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "math/indicator"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "math/cdf"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "math/uniform-binomial"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "math/geometric"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "math/continuous-normal"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "math/exponential"
             }
           ]
@@ -1029,27 +1033,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "math/expectation"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "math/linearity"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "math/variance"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "math/tail-bounds"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "math/lln-clt"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "math/joint-distributions"
             }
           ]
@@ -1062,27 +1066,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "math/point-estimation"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "math/confidence-intervals"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "math/maximum-likelihood"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "math/map-estimation"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "math/hypothesis-tests"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "math/frequentist-bayesian"
             }
           ]
@@ -1095,11 +1099,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "math/correlation"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "math/least-squares"
             }
           ]
@@ -1112,15 +1116,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "math/vectors"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "math/dot-product"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/matrices"
             }
           ]
@@ -1133,7 +1137,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -1146,7 +1150,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3369,6 +3373,18 @@ const courseCatalog = {
           "page": "math/independence.html"
         },
         {
+          "id": "probability-paradoxes",
+          "title": "생일이 같은 두 사람, 확률의 역설",
+          "titleEn": "Two people, one birthday: probability paradoxes",
+          "question": "23명 중 생일이 같은 사람이 있을 확률은 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/bayes",
+            "math/independence"
+          ],
+          "page": "math/probability-paradoxes.html"
+        },
+        {
           "id": "random-variables",
           "title": "주사위 두 개의 합, 확률 변수와 분포",
           "titleEn": "Sum of two dice: random variables",
@@ -4533,6 +4549,7 @@ const courseCatalog = {
     "math/conditional": "probability-linear-algebra",
     "math/bayes": "probability-linear-algebra",
     "math/independence": "probability-linear-algebra",
+    "math/probability-paradoxes": "probability-linear-algebra",
     "math/random-variables": "probability-linear-algebra",
     "math/indicator": "probability-linear-algebra",
     "math/cdf": "probability-linear-algebra",
