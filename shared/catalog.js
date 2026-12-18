@@ -1055,6 +1055,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "math/joint-distributions"
+            },
+            {
+              "id": "26",
+              "ref": "math/probability-computing"
             }
           ]
         },
@@ -1066,27 +1070,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "math/point-estimation"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "math/confidence-intervals"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "math/maximum-likelihood"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "math/map-estimation"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "math/hypothesis-tests"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "math/frequentist-bayesian"
             }
           ]
@@ -1099,11 +1103,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "math/correlation"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "math/least-squares"
             }
           ]
@@ -1116,15 +1120,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "math/vectors"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/dot-product"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/matrices"
             }
           ]
@@ -1137,7 +1141,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -1150,7 +1154,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3535,6 +3539,18 @@ const courseCatalog = {
           "page": "math/joint-distributions.html"
         },
         {
+          "id": "probability-computing",
+          "title": "칸 100개에 공 20개, 컴퓨팅과 확률",
+          "titleEn": "Twenty balls in a hundred slots: chance in computing",
+          "question": "칸 100개에 공 20개를 아무렇게나 넣으면 같은 칸에 공 둘이 들어갈 확률은 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/linearity",
+            "math/probability-paradoxes"
+          ],
+          "page": "math/probability-computing.html"
+        },
+        {
           "id": "point-estimation",
           "title": "표본으로 어림하기, 점 추정",
           "titleEn": "Guessing from a sample: point estimation",
@@ -4563,6 +4579,7 @@ const courseCatalog = {
     "math/tail-bounds": "probability-linear-algebra",
     "math/lln-clt": "probability-linear-algebra",
     "math/joint-distributions": "probability-linear-algebra",
+    "math/probability-computing": "probability-linear-algebra",
     "math/point-estimation": "probability-linear-algebra",
     "math/confidence-intervals": "probability-linear-algebra",
     "math/maximum-likelihood": "probability-linear-algebra",

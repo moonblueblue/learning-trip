@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="칸 100개에 공 20개를 아무렇게나 넣으면 같은 칸에 공 둘이 들어갈 확률은 얼마일까요?">
+<title>칸 100개에 공 20개, 컴퓨팅과 확률</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=9d8527dc2d22a923"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=99e5ed4c5535cb9d"></script>
+<script defer blocking="render" src="./probability-computing.en.js?v=e5cc96974b0f3c31"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 기댓값, 분산, 큰 수의 법칙</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>칸 100개에 공 20개, 컴퓨팅과 확률</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>칸 100개에 공 20개를 아무렇게나 넣으면 같은 칸에 공 둘이 들어갈 확률은 얼마일까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">공 20개가 들어간 칸 번호</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">공 20개가 들어간 칸 번호</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 칸 100개, 공 20개를 하나씩 똑같은 확률로. k 개가 모두 다른 칸일 확률 = 100·99·…·(101 − k) / 100^k:
+// 5개 90.3%, 10개 62.8%, 15개 33.1%, 20개 13.0% → 겹칠 확률 87%. 그림의 칸 번호는 고정한 한 번의 결과이고, 열넷째 공이
+// 셋째 공과 같은 39번에 들어간다. 사례에서 1–10번 칸에 든 공은 7번·2번 둘 → 2 × 10 = 20개로 어림.
+// 장면 값: n 은 넣은 공 수(0·5·10·15·20), pick 은 1–10번 칸 열기, memo 는 메모.
+const BALL = {colour: 'blue', value: '공'};
+const SLOTS = [13, 76, 39, 52, 89, 7, 45, 93, 21, 68, 20, 84, 57, 39, 71, 2, 99, 50, 26, 63];  // 공 i 가 들어간 칸 번호(1–100)
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'slots-grid',
+  question: "칸 100개에 공 20개를 아무렇게나 넣으면 같은 칸에 공 둘이 들어갈 확률은 얼마일까요?",
+  terms: [],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "공 20개", role: "문제",
+    title: "공 20개를 넣으면 같은 칸에 둘이 들어갈까요",
+    body: "번호가 1부터 100까지인 칸 100개가 있습니다. 공 20개를 하나씩, 100칸 가운데 아무 칸에나 똑같은 확률로 넣습니다. 판 '공 20개 · 들어간 칸 번호'의 칸 하나가 공 하나이고, 그 공이 들어간 칸 번호를 적습니다. 컴퓨터가 값을 칸에 나눠 담을 때(해시) 두 값이 같은 칸에 들어가는 일이 이와 같습니다. 칸이 공보다 다섯 배 많은데, 같은 칸에 공 둘이 들어갈 확률은 얼마일까요?",
+    takeaway: "판 '공 20개 · 들어간 칸 번호'의 물음표 칸 20개를 보세요.",
+    chips: [["공 20개", "0/20"], ["모두 다른 칸", "100%"], ["겹칠 확률", "?"]],
+    scene: {"n": 0},
+    description: "왼쪽 앞에 판 '한 번에 넣는 공'(파란 공 다섯 칸), 오른쪽에 판 '공 20개 · 들어간 칸 번호'(4 × 5 칸, 칸마다 '?')이 있고, 두 판을 회색 선이 잇습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "공 5개", role: "해 보기",
+    title: "공 5개가 모두 다른 칸에 들어갈 확률은 90% 입니다",
+    body: "첫 공은 어디에 들어가도 빈 칸입니다. 둘째 공이 빈 칸에 들어갈 확률은 99/100, 셋째는 98/100, 넷째 97/100, 다섯째 96/100 입니다. 다섯 공이 모두 다른 칸일 확률은 이것을 곱한 100·99·98·97·96 / 100⁵ ≈ 90% 입니다. 이번에는 13, 76, 39, 52, 89번 칸으로 모두 달랐습니다.",
+    takeaway: "파랗게 바뀐 첫 줄 다섯 칸의 번호와 칩 '모두 다른 칸 90%'를 보세요.",
+    chips: [["공 20개", "5/20"], ["모두 다른 칸", "…× 96/100 = 90%"], ["겹칠 확률", "?"]],
+    scene: {"n": 5, "go": "공 5개"},
+    description: "1단계 그림에서 주황 '공 5개'가 선을 따라 가서 '공 20개 · 들어간 칸 번호'의 첫 줄 다섯 칸이 파랑이 되고 13, 76, 39, 52, 89 가 적힙니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "공 10개", role: "해 보기",
+    title: "공 10개면 모두 다른 칸일 확률이 63% 로 줄어듭니다",
+    body: "여섯째부터 열째 공은 빈 칸이 95, 94, 93, 92, 91개 남았을 때 들어갑니다. 곱이 하나 늘 때마다 1 보다 조금 작은 수가 곱해져, 열 공이 모두 다른 칸일 확률은 100·99·…·91 / 100¹⁰ ≈ 63% 입니다.",
+    takeaway: "파랗게 바뀐 둘째 줄과 칩 '모두 다른 칸 63%'를 보세요.",
+    chips: [["공 20개", "10/20"], ["모두 다른 칸", "…× 91/100 = 63%"], ["겹칠 확률", "?"]],
+    scene: {"n": 10, "go": "공 5개"},
+    description: "2단계 그림에서 주황 '공 5개'가 한 번 더 가서 둘째 줄 다섯 칸이 파랑이 되고 7, 45, 93, 21, 68 이 적힙니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "공 15개", role: "해 보기",
+    title: "열넷째 공이 셋째 공과 같은 39번 칸에 들어갔습니다",
+    body: "열하나째부터 열다섯째 공을 넣습니다. 열넷째 공이 셋째 공과 같은 39번 칸에 들어가, 그 칸에 공이 둘이 되었습니다. 열다섯 공이 모두 다른 칸일 확률은 100·99·…·86 / 100¹⁵ ≈ 33% 라, 이렇게 겹치는 일이 이미 더 잦습니다.",
+    takeaway: "빨강으로 바뀐 두 칸 '39'와 칩 '모두 다른 칸 33%'를 보세요.",
+    chips: [["공 20개", "15/20"], ["모두 다른 칸", "…× 86/100 = 33%"], ["겹칠 확률", "?"]],
+    scene: {"n": 15, "go": "공 5개"},
+    description: "3단계 그림에서 주황 '공 5개'가 가서 셋째 줄 다섯 칸에 20, 84, 57, 39, 71 이 적히고, 같은 39 인 첫 줄 셋째 칸과 셋째 줄 넷째 칸이 빨강, 나머지는 파랑이 됩니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "공 20개", role: "답",
+    title: "공 20개면 같은 칸에 둘이 들어갈 확률이 87% 입니다",
+    body: "스무 공이 모두 다른 칸일 확률은 100·99·…·81 / 100²⁰ ≈ 13% 입니다. 그러니 같은 칸에 공 둘이 들어갈 확률은 1 − 13% = 87% 입니다. 칸이 다섯 배 많아도, 공 하나하나가 앞의 공들과 모두 비켜 가야 해서 겹치기 쉽습니다.",
+    takeaway: "넷째 줄까지 찬 판과 칩 '모두 다른 칸 13%', '겹칠 확률 87%'를 보세요.",
+    chips: [["공 20개", "20/20"], ["모두 다른 칸", "…× 81/100 = 13%"], ["겹칠 확률", "1 − 13% = 87%"]],
+    scene: {"n": 20, "go": "공 5개"},
+    description: "4단계 그림에서 마지막 주황 '공 5개'가 가서 넷째 줄 다섯 칸이 파랑이 되고 2, 99, 50, 26, 63 이 적힙니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "10칸 열기", role: "사례",
+    title: "10칸만 열어 세어도 공이 약 20개라고 어림합니다",
+    body: "공이 몇 개 들었는지 모른다고 하고, 칸 100개 가운데 1–10번 10칸만 열어 봅니다. 공이 든 칸은 7번과 2번, 2개입니다. 10칸에 2개이니 100칸에는 약 2 × 10 = 20개라고 어림합니다. 일부만 세어 전체를 어림하는 것도 컴퓨터가 자주 쓰는 확률 계산입니다. 어느 10칸을 열지는 무작위로 정해야 어림이 한쪽으로 쏠리지 않습니다.",
+    takeaway: "테두리가 생긴 두 칸 '7', '2'와 판 이름 '공 20개 · 1–10번 칸에 2개'를 보세요.",
+    chips: [["공 20개", "20/20"], ["모두 다른 칸", "…× 81/100 = 13%"], ["겹칠 확률", "1 − 13% = 87%"]],
+    scene: {"n": 20, "pick": true},
+    description: "5단계 그림에서 '7'(둘째 줄 첫 칸)과 '2'(넷째 줄 첫 칸)에 테두리가 생기고, 판 이름이 '공 20개 · 1–10번 칸에 2개'로 바뀝니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "계산 정리", role: "정리",
+    title: "곱해서 겹칠 확률을 내고, 일부를 세어 전체를 어림합니다",
+    body: "공을 하나씩 넣을 때마다 빈 칸에 들어갈 확률을 곱하면, 모두 다른 칸일 확률이 빠르게 줄어 겹칠 확률이 커집니다. 또 일부만 세어 전체를 어림합니다. 해시 테이블과 무작위 표본 추정이 이 두 계산을 씁니다.",
+    takeaway: "메모 카드 세 줄을 6단계 그림의 판과 함께 보세요.",
+    chips: [["공 20개", "20/20"], ["모두 다른 칸", "…× 81/100 = 13%"], ["겹칠 확률", "1 − 13% = 87%"]],
+    scene: {"n": 20, "pick": true, "memo": {"title": "컴퓨팅과 확률", "lines": ["k번째 공이 빈 칸에: (101 − k)/100", "20개 모두 다른 칸 13%, 겹칠 확률 87%", "10칸만 열어 세면 전체를 어림한다"]}},
+    description: "5단계 그림에 오른쪽 아래 메모 '컴퓨팅과 확률'이 붙고 세 줄이 적힙니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 같은 동작의 반복 · 칸 판: 왼쪽 판 '한 번에 넣는 공'(공 다섯 칸, 바뀌지 않음)에서 판 '공 20개 · 들어간 칸 번호'(4 × 5)으로 '공 5개'가 간다. 칸 하나가 공 하나이고 그 공이 들어간 칸 번호를 적는다.
+// 단계마다 한 줄(공 5개)이 파랑으로 찬다. 번호가 같은 두 칸은 빨강. 칸 100개를 판으로 그리면 판 넷(칸 판은 8 × 8 까지)이
+// 한 단계에 함께 바뀌어(check-changes 4 changes) 공 쪽을 판으로 둔다. 새 용어가 없어 청록 이름은 쓰지 않는다.
+const types = {'slots-grid': Stage.objects['slots-grid']};
+const CFG = {"balls": [0, 0], "hand": [0, -28], "max": 0.95};
+
+function sceneOf(step) {
+  const s = step.scene, ents = {};
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  const slot = i => SLOTS[i];
+  const cells = Array.from({length: 4}, (_, r) => Array.from({length: 5}, (_, c) => {
+    const i = r * 5 + c;
+    if (i >= s.n) return {colour: 'white', value: '?'};
+    const twice = SLOTS.slice(0, s.n).filter(v => v === slot(i)).length > 1;
+    return {colour: twice ? 'red' : 'blue', value: String(slot(i))};
+  }));
+  const fresh = s.go ? [Math.floor((s.n - 1) / 5)].flatMap(r => [0, 1, 2, 3, 4].map(c => [r, c])) : [];
+  const marks = s.pick ? SLOTS.map((v, i) => v <= 10 ? [Math.floor(i / 5), i % 5] : null).filter(Boolean) : [];
+  ents.balls = {type: 'slots-grid', ...at('balls'), cells, nameSide: 'below',
+    name: s.pick ? '공 20개 · 1–10번 칸에 2개' : '공 20개 · 들어간 칸 번호', ...(s.pick ? {sub: '100칸에 약 2 × 10 = 20개'} : {}), ...(marks.length ? {marked: marks} : {}), ...(fresh.length ? {reveal: fresh} : {})};
+  ents.hand = {type: 'slots-grid', ...at('hand'), cells: [[BALL], [BALL], [BALL], [BALL], [BALL]], nameSide: 'below', name: '한 번에 넣는 공'};
+  const links = {drop: {from: 'hand', to: 'balls', ...(s.go ? {carry: {value: s.go, tone: 'amber'}, phase: 0} : {reference: true})}};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, memoGap: 20, cornerGap: 6, steadyCamera: true, maxScale: CFG.max});
+</script>
+</body>
+</html>
