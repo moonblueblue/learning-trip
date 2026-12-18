@@ -1146,6 +1146,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "39",
+              "ref": "math/linear-maps"
+            },
+            {
+              "id": "40",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -1158,7 +1162,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3705,6 +3709,18 @@ const courseCatalog = {
           "page": "math/adjacency-matrix.html"
         },
         {
+          "id": "linear-maps",
+          "title": "네모를 늘이고 돌리고 비틀기, 선형 변환",
+          "titleEn": "Stretch, turn and shear a square: linear maps",
+          "question": "행렬을 곱하면 평면 위의 모양은 어떻게 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/matrices",
+            "math/vectors"
+          ],
+          "page": "math/linear-maps.html"
+        },
+        {
           "id": "gaussian-elimination",
           "title": "세 식을 차례로 풀기, 가우스 소거법",
           "titleEn": "Solving three equations in turn: Gaussian elimination",
@@ -4608,6 +4624,7 @@ const courseCatalog = {
     "math/dot-product": "probability-linear-algebra",
     "math/matrices": "probability-linear-algebra",
     "math/adjacency-matrix": "probability-linear-algebra",
+    "math/linear-maps": "probability-linear-algebra",
     "math/gaussian-elimination": "probability-linear-algebra",
     "math/rate-of-change": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
