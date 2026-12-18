@@ -808,6 +808,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "math/paths-cycles"
+            },
+            {
+              "id": "36",
+              "ref": "math/dags"
             }
           ]
         },
@@ -819,15 +823,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/sums"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/asymptotic"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/recurrences"
             }
           ]
@@ -840,27 +844,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/binomial"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/bijective-counting"
             }
           ]
@@ -873,11 +877,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/countable"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "math/diagonal"
             }
           ]
@@ -2903,6 +2907,17 @@ const courseCatalog = {
           "page": "math/paths-cycles.html"
         },
         {
+          "id": "dags",
+          "title": "돌아오는 길이 없으면, 방향 비순환 그래프",
+          "titleEn": "No way back: directed acyclic graphs",
+          "question": "과목마다 먼저 들을 과목이 있을 때 듣는 순서를 정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/paths-cycles"
+          ],
+          "page": "math/dags.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -4414,6 +4429,7 @@ const courseCatalog = {
     "math/graphs": "discrete-math",
     "math/degree-direction": "discrete-math",
     "math/paths-cycles": "discrete-math",
+    "math/dags": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",
