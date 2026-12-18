@@ -1163,6 +1163,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "math/orthogonal-projection"
+            },
+            {
+              "id": "44",
+              "ref": "math/eigen"
             }
           ]
         },
@@ -1174,7 +1178,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3780,6 +3784,17 @@ const courseCatalog = {
           "page": "math/orthogonal-projection.html"
         },
         {
+          "id": "eigen",
+          "title": "곱해도 방향이 그대로인 화살표, 고유벡터",
+          "titleEn": "Arrows that keep their direction: eigenvectors",
+          "question": "행렬을 곱해도 방향이 바뀌지 않는 화살표가 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/linear-maps"
+          ],
+          "page": "math/eigen.html"
+        },
+        {
           "id": "rate-of-change",
           "title": "떨어지는 공의 빠르기, 변화율과 도함수",
           "titleEn": "How fast is a falling ball: rate of change and derivative",
@@ -4677,6 +4692,7 @@ const courseCatalog = {
     "math/inverse-matrix": "probability-linear-algebra",
     "math/basis-dimension": "probability-linear-algebra",
     "math/orthogonal-projection": "probability-linear-algebra",
+    "math/eigen": "probability-linear-algebra",
     "math/rate-of-change": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
