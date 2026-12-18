@@ -1159,6 +1159,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "math/basis-dimension"
+            },
+            {
+              "id": "43",
+              "ref": "math/orthogonal-projection"
             }
           ]
         },
@@ -1170,7 +1174,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3763,6 +3767,19 @@ const courseCatalog = {
           "page": "math/basis-dimension.html"
         },
         {
+          "id": "orthogonal-projection",
+          "title": "점에서 직선까지 가장 가까운 곳, 정사영",
+          "titleEn": "The closest point on a line: projection",
+          "question": "점에서 직선에 가장 가까운 곳은 어디일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/basis-dimension",
+            "math/dot-product",
+            "math/least-squares"
+          ],
+          "page": "math/orthogonal-projection.html"
+        },
+        {
           "id": "rate-of-change",
           "title": "떨어지는 공의 빠르기, 변화율과 도함수",
           "titleEn": "How fast is a falling ball: rate of change and derivative",
@@ -4659,6 +4676,7 @@ const courseCatalog = {
     "math/gaussian-elimination": "probability-linear-algebra",
     "math/inverse-matrix": "probability-linear-algebra",
     "math/basis-dimension": "probability-linear-algebra",
+    "math/orthogonal-projection": "probability-linear-algebra",
     "math/rate-of-change": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",

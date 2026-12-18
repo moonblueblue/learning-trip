@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="점에서 직선에 가장 가까운 곳은 어디일까요?">
+<title>점에서 직선까지 가장 가까운 곳, 정사영</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=9d8527dc2d22a923"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=438ebc32e07de536"></script>
+<script defer blocking="render" src="./orthogonal-projection.en.js?v=d3b47d227613737c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">20장 선형대수 심화</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>점에서 직선까지 가장 가까운 곳, 정사영</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>점에서 직선에 가장 가까운 곳은 어디일까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">점과 방향 판과 직선 화면</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">점과 방향 판과 직선 화면</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// P = (1, 3), d = (2, 1). Q = t·d 의 어긋남 P − Q 가 d 와 직교(내적 0)하는 t = (P·d)/(d·d) = 5/5 = 1, 정사영 (2, 1), 거리 √5 ≈ 2.24. Q = 2d 이면 √10 ≈ 3.16.
+// 장면 값: cols 는 판의 열(P·d·Q), q 는 Q 의 자리, ok 는 직교, shadow 는 정사영 화살표, eq 는 방정식 판, sub 는 이름표 둘째 줄, term 은 선의 글, go 는 흐르는 값, memo 는 메모.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: "점에서 직선에 가장 가까운 곳은 어디일까요?",
+  terms: [
+    {term: "직교", step: 3, meaning: "두 방향의 내적이 0 이어서 서로 직각을 이루는 것"},
+    {term: "정사영", step: 4, meaning: "점에서 직선(또는 평면)에 직교하게 내린 곳. 그 직선 위에서 점에 가장 가까운 곳"},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "점과 직선", role: "문제",
+    title: "점 P 에서 직선에 가장 가까운 곳은 어디일까요",
+    body: "점 P = (1, 3) 과 원점을 지나 방향 d = (2, 1) 로 가는 직선이 있습니다. 직선 위의 점은 모두 d 의 몇 배, t · d 입니다. 이 가운데 P 에 가장 가까운 점은 어디일까요?",
+    takeaway: "판의 흰 열 P·보라 열 d 와 화면의 흰 점 'P', 회색 직선을 보세요.",
+    chips: [["거리", "?"], ["어긋남 · d", "?"]],
+    scene: {"cols": ["P", "d"]},
+    description: "화면이 위에, 판 '점 P · 방향 d'(흰 열 P: 1 / 3, 보라 열 d: 2 / 1)가 아래에 놓이고 판에서 화면으로 선이 갑니다. 화면 그래프에 원점을 지나는 회색 직선 '직선'와 흰 점 'P'가 있습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "아무 점", role: "해 보기",
+    title: "직선 위의 점 Q = 2d 까지는 3.16 떨어져 있습니다",
+    body: "Q = 2 · d = (4, 2) 를 골라 봅니다. P 에서 Q 로 가는 어긋남은 P − Q = (−3, 1) 이고, 길이는 √10 ≈ 3.16 입니다. 어긋남과 d 의 내적은 (−3)·2 + 1·1 = −5 로 0 이 아닙니다. 어긋남이 직선과 비스듬해서 Q 를 직선을 따라 옮기면 더 가까워질 수 있습니다.",
+    takeaway: "주황 '+ Q = 2d'가 간 뒤 빨간 점선 '어긋남'와 칩 '거리' 3.16, '어긋남 · d' −5 를 보세요.",
+    chips: [["거리", "3.16"], ["어긋남 · d", "−5"]],
+    scene: {"cols": ["P", "d", "Q"], "q": [4, 2], "go": "+ Q = 2d"},
+    description: "1단계 그림에서 판에 빨간 열 Q(4 / 2)가 더해져 이름표가 '점 P · 방향 d · 점 Q'가 되고, 주황 '+ Q = 2d'가 화면으로 가 P 에서 (4, 2) 로 가는 빨간 점선 '어긋남'가 그려집니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "직각", role: "답",
+    title: "어긋남이 직선과 직교하는 Q = 1d 가 가장 가깝습니다",
+    body: "Q 를 1 · d = (2, 1) 로 옮기면 어긋남은 P − Q = (−1, 2) 입니다. d 와의 내적은 (−1)·2 + 2·1 = 0 입니다. 내적이 0 이면 두 방향이 직각을 이루고, 이를 직교라 합니다. 거리는 √5 ≈ 2.24 로 3.16 보다 짧습니다. 직선 위 다른 점은 직각삼각형의 빗변 쪽이라 언제나 더 멉니다.",
+    takeaway: "주황 'Q = 1d'가 간 뒤 초록 '직교 어긋남', 선의 글 '직교', 칩 '어긋남 · d' 0 을 보세요.",
+    chips: [["거리", "2.24"], ["어긋남 · d", "0"]],
+    scene: {"cols": ["P", "d", "Q"], "q": [2, 1], "ok": true, "term": "직교", "go": "Q = 1d"},
+    description: "2단계 그림에서 판의 빨간 열 Q 가 초록 열 Q(2 / 1)로 바뀌고, 판에서 화면으로 가는 선에 글 '직교'가 붙습니다. 주황 'Q = 1d'가 화면으로 가 빨간 점선 대신 P 에서 (2, 1) 로 가는 초록 선 '직교 어긋남'가 그려집니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "그림자", role: "답",
+    title: "직교하게 내린 그림자 1 · d 를 P 의 정사영이라 합니다",
+    body: "P 에서 직선으로 직각을 이루게 내린 곳 Q = 1 · d 를 P 의 정사영이라 합니다. 빛을 직선에 수직으로 비출 때 생기는 그림자입니다. 몇 배인지는 내적으로 셉니다: t = (P · d) / (d · d) = (1·2 + 3·1) / (2·2 + 1·1) = 5 / 5 = 1.",
+    takeaway: "주황 '그림자'가 간 뒤 보라 화살표 '정사영 1 · d'와 선의 글 '정사영'을 보세요.",
+    chips: [["거리", "2.24"], ["어긋남 · d", "0"]],
+    scene: {"cols": ["P", "d", "Q"], "q": [2, 1], "ok": true, "shadow": true, "term": "정사영", "go": "그림자"},
+    description: "3단계 그림에서 선의 글이 '정사영'으로 바뀌고, 주황 '그림자'가 화면으로 가 원점에서 (2, 1) 로 가는 보라 화살표 '정사영 1 · d'가 그려집니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "답 없는 식", role: "사례",
+    title: "방정식 x · d = P 는 답이 없습니다",
+    body: "x · d = P 를 풀어 봅니다. 2x = 1 이면 x = 0.5, x = 3 이면 x = 3 이라 두 줄이 맞는 x 가 없습니다. P 가 직선 위에 있지 않기 때문입니다. 이렇게 답이 없는 방정식은 실험 값이 조금씩 어긋날 때 흔히 생깁니다.",
+    takeaway: "판 '방정식 x · d = P'의 두 줄 2x = 1, x = 3 과 둘째 줄 '답 없음'을 보세요.",
+    chips: [["거리", "2.24"], ["어긋남 · d", "0"]],
+    scene: {"eq": true, "q": [2, 1], "ok": true, "shadow": true, "term": "정사영", "sub": "답 없음"},
+    description: "4단계 그림에서 판이 '방정식 x · d = P'로 바뀌어 보라 열 x · d(2x / x)와 흰 열 P(1 / 3)가 놓이고, 둘째 줄에 '답 없음'이 붙습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "가장 가까운 답", role: "답",
+    title: "정사영의 배수 x = 1 이 가장 가까운 답입니다",
+    body: "답이 없으면 x · d 가 P 에 가장 가까워지는 x 를 답으로 씁니다. 그 점이 바로 정사영이라 x = 1 입니다. 18.2 최소제곱이 어긋남의 제곱 합이 가장 작은 직선을 고른 것도 같은 일입니다.",
+    takeaway: "주황 'x = 1'이 간 뒤 판 둘째 줄 '가장 가까운 답 x = 1'과 화면의 보라 화살표를 보세요.",
+    chips: [["거리", "2.24"], ["어긋남 · d", "0"]],
+    scene: {"eq": true, "q": [2, 1], "ok": true, "shadow": true, "term": "정사영", "sub": "가장 가까운 답 x = 1", "go": "x = 1"},
+    description: "5단계 그림에서 판 둘째 줄이 '가장 가까운 답 x = 1'로 바뀌고, 주황 'x = 1'이 화면으로 가 보라 화살표 '정사영 1 · d'에 닿습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "점에서 직선에 가장 가까운 곳은 직교하게 내린 그림자, 정사영입니다",
+    body: "직선 위 아무 점까지의 어긋남은 비스듬하면 더 줄일 수 있습니다. 어긋남이 직선과 직교할 때(내적 0) 가장 가깝고, 그 점이 정사영입니다. 답이 없는 방정식은 정사영을 가장 가까운 답으로 씁니다.",
+    takeaway: "메모 세 줄을 3단계, 4단계, 6단계 그림에 짝지어 보세요.",
+    chips: [["거리", "2.24"], ["어긋남 · d", "0"]],
+    scene: {"eq": true, "q": [2, 1], "ok": true, "shadow": true, "term": "정사영", "sub": "가장 가까운 답 x = 1", "memo": {"title": "정사영", "lines": ["직교: 내적이 0, 직각", "정사영: 직교하게 내린 그림자", "답 없는 식: 정사영이 가장 가까운 답"]}},
+    description: "6단계 그림에 메모 '정사영'이 붙고 세 줄이 적힙니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 좌표 평면: 판 '점 P · 방향 d'의 열을 선으로 화면에 잇는다. 비스듬한 어긋남(Q = 2d)과 직교하는 어긋남(Q = 1d)이 갈린다.
+// 출발 자리는 math/basis-dimension(판에서 화면으로 흐르는 값, equal 좌표 평면). 직교·정사영은 짝 표가 선으로 그려 선의 글이다(가이드 5.2).
+const types = {screen: Stage.objects.screen, 'slots-grid': Stage.objects['slots-grid']};
+const CFG = {"a": [-6, -10], "screen": [-6, 10], "w": 300, "h": 200, "max": 0.72, "mg": 20, "cg": 32};
+const P = [1, 3], D = [2, 1];
+
+function plotOf(s) {
+  const series = [{name: '직선', points: [[-0.5, -0.25], [4.5, 2.25]], tone: 'gray', dash: null}];
+  if (s.q) series.push({name: s.ok ? '직교 어긋남' : '어긋남', points: [P, s.q], tone: s.ok ? 'green' : 'red', dash: s.ok ? null : '6 5', marks: [P[0], s.q[0]], mark: 'round',
+    ...(s.go === '+ Q = 2d' || s.go === 'Q = 1d' ? {reveal: true} : {})});
+  else series.push({name: 'P', points: [P], kind: 'scatter', mark: 'round', tone: 'paper', dash: null});
+  if (s.shadow) series.push({name: '정사영 1 · d', points: [[0, 0], [D[0] * 0.9, D[1] * 0.9]], tone: 'violet', dash: null, arrow: true, ...(s.go === '그림자' || s.go === 'x = 1' ? {reveal: true} : {})});
+  return {equal: true, x: {min: -0.5, max: 4.5, ticks: [0, 1, 2, 3, 4]}, y: {min: -0.5, max: 3.5, ticks: [0, 1, 2, 3], zero: false}, series};
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  let cells, name;
+  if (s.eq) {
+    cells = [[{colour: 'purple', value: '2x'}, {colour: 'white', value: '1'}], [{colour: 'purple', value: 'x'}, {colour: 'white', value: '3'}]];
+    name = '방정식 x · d = P';
+  } else {
+    const COL = {P: ['white', P], d: ['purple', D], Q: [s.ok ? 'green' : 'red', s.q]};
+    cells = [0, 1].map(r => s.cols.map(c => ({colour: COL[c][0], value: String(COL[c][1][r])})));
+    name = s.cols.includes('Q') ? '점 P · 방향 d · 점 Q' : '점 P · 방향 d';
+  }
+  const ents = {
+    a: {type: 'slots-grid', ...at('a'), cells, name, nameSide: CFG.aside ?? 'below', ...(s.sub ? {sub: s.sub, tone: 'teal'} : {})},
+    screen: {type: 'screen', facing: 'viewer', ...at('screen'), w: CFG.w, h: CFG.h, name: '화면', plot: plotOf(s)},
+  };
+  const links = {
+    aScreen: {from: 'a', to: 'screen', ...(s.term ? {label: s.term} : {}), ...(s.go ? {carry: {value: s.go, tone: 'amber'}, phase: 0} : {reference: true})},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, maxScale: CFG.max, memoGap: CFG.mg ?? 20, cornerGap: CFG.cg ?? 12, steadyCamera: true});
+</script>
+</body>
+</html>
