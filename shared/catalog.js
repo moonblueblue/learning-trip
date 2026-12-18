@@ -1130,6 +1130,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "math/matrices"
+            },
+            {
+              "id": "38",
+              "ref": "math/adjacency-matrix"
             }
           ]
         },
@@ -1141,7 +1145,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/gaussian-elimination"
             }
           ]
@@ -1154,7 +1158,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3689,6 +3693,18 @@ const courseCatalog = {
           "page": "math/matrices.html"
         },
         {
+          "id": "adjacency-matrix",
+          "title": "역 넷을 표로, 인접 행렬",
+          "titleEn": "Four stations as a table: the adjacency matrix",
+          "question": "그래프를 행렬로 적으면 무엇을 계산할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/matrices",
+            "math/paths-cycles"
+          ],
+          "page": "math/adjacency-matrix.html"
+        },
+        {
           "id": "gaussian-elimination",
           "title": "세 식을 차례로 풀기, 가우스 소거법",
           "titleEn": "Solving three equations in turn: Gaussian elimination",
@@ -4591,6 +4607,7 @@ const courseCatalog = {
     "math/vectors": "probability-linear-algebra",
     "math/dot-product": "probability-linear-algebra",
     "math/matrices": "probability-linear-algebra",
+    "math/adjacency-matrix": "probability-linear-algebra",
     "math/gaussian-elimination": "probability-linear-algebra",
     "math/rate-of-change": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
