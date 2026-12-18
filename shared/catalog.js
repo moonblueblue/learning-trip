@@ -1151,6 +1151,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "math/gaussian-elimination"
+            },
+            {
+              "id": "41",
+              "ref": "math/inverse-matrix"
             }
           ]
         },
@@ -1162,7 +1166,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3732,6 +3736,18 @@ const courseCatalog = {
           "page": "math/gaussian-elimination.html"
         },
         {
+          "id": "inverse-matrix",
+          "title": "30° 돌린 것을 되돌리기, 역행렬",
+          "titleEn": "Undoing a 30° turn: the inverse matrix",
+          "question": "점을 30° 돌린 행렬을 되돌리는 행렬이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/linear-maps",
+            "math/gaussian-elimination"
+          ],
+          "page": "math/inverse-matrix.html"
+        },
+        {
           "id": "rate-of-change",
           "title": "떨어지는 공의 빠르기, 변화율과 도함수",
           "titleEn": "How fast is a falling ball: rate of change and derivative",
@@ -4626,6 +4642,7 @@ const courseCatalog = {
     "math/adjacency-matrix": "probability-linear-algebra",
     "math/linear-maps": "probability-linear-algebra",
     "math/gaussian-elimination": "probability-linear-algebra",
+    "math/inverse-matrix": "probability-linear-algebra",
     "math/rate-of-change": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
