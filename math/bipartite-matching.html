@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="학생과 동아리를 모두 짝지을 수 있을까요?">
+<title>두 무리 사이의 짝, 이분 그래프와 짝짓기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=9d8527dc2d22a923"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=20d71be72c2a4877"></script>
+<script defer blocking="render" src="./bipartite-matching.en.js?v=1c48b4ffef78a2b0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 그래프</p>
+    <h1>두 무리 사이의 짝, 이분 그래프와 짝짓기</h1>
+    <p>학생과 동아리를 모두 짝지을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">학생 셋과 동아리 셋</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">학생 셋과 동아리 셋</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 학생 셋(준호·민지·서연)과 동아리 셋(축구·미술·코딩)을 가고 싶은 선으로 잇는다(같은 동작의 반복 · 연결 그래프).
+// 배치는 공용 기준 T5 층 그래프(같은 무리가 같은 줄): 학생은 바닥 y 축 한 줄, 동아리는 그 옆 줄에 엇갈려 선다.
+// 가고 싶은 선은 아직 짝이 아닌 길이라 waiting(회색 점선, 5.4 '막힘·아직 못 간 길'), 지은 짝은 방향 없는 연결이라 reference
+// (5.4 '개념이 선일 때' 표의 짝짓기), 짝을 짓는 순간은 학생 이름이 동아리로 가는 carry. 학생 이름이 닿은 동아리는 초록, 막힌 학생은 빨강(5.3).
+// 장면 값: pair 는 지은 짝, go 는 이번 단계에 짓는 짝(carry, 차례대로 phase), stuck 은 막힌 학생, more 는 사례의 하준,
+// zone 은 구역 이름(two 이분 그래프, match 짝짓기), move 는 민지가 축구에서 미술로 옮기는 흐름 하나(축구 → 민지 → 미술).
+const CFG = {s: 4, d: 6, z: [6, 8, 6, 3], ss: 'left', cs: 'below'};
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'z',
+  question: "학생과 동아리를 모두 짝지을 수 있을까요?",
+  terms: [
+    {term: "이분 그래프", meaning: "정점이 두 무리로 나뉘고, 간선이 두 무리 사이에만 있는 그래프. 같은 무리끼리는 간선이 없다.", step: 1},
+    {term: "짝짓기", meaning: "이분 그래프의 간선 가운데 끝점을 함께 쓰지 않는 간선들의 모음. 한 정점은 짝을 하나까지만 가진다.", step: 7},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "가고 싶은 곳", role: "문제",
+    title: "학생 셋이 가고 싶은 동아리를 선으로 이었습니다",
+    body: "왼쪽 줄에 학생 준호, 민지, 서연이, 오른쪽 줄에 동아리 축구, 미술, 코딩이 있습니다. 회색 점선은 학생이 가고 싶은 동아리이고, 모두 학생 한 명과 동아리 하나를 잇습니다. 이렇게 정점이 두 무리로 나뉘고 선이 두 무리 사이에만 있는 그래프를 이분 그래프라고 합니다. 한 동아리에는 학생 한 명만 들어갈 때, 세 학생 모두 짝을 지을 수 있을까요?",
+    takeaway: "구역의 청록 이름 '이분 그래프'와 점선 다섯의 두 끝을 보세요.",
+    chips: [['짝', "0쌍"], ['막힌 학생', "?"]],
+    scene: {zone: 'two'},
+    description: "왼쪽 줄 원판 준호, 민지, 서연과 오른쪽 줄 원판 축구, 미술, 코딩을 두른 구역의 이름이 청록 '이분 그래프 · 학생과 동아리'입니다. 회색 점선 다섯이 준호에서 축구로, 민지에서 축구와 미술로, 서연에서 미술과 코딩으로 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "민지 먼저", role: "해 보기",
+    title: "민지를 축구와 짝짓습니다",
+    body: "민지가 먼저 고릅니다. 가고 싶은 두 곳 가운데 축구로 갑니다. 축구가 초록이 되고 민지–축구 선이 실선이 됩니다. 짝은 1쌍입니다.",
+    takeaway: "주황 '민지'가 닿은 축구와 실선이 된 민지–축구 선을 보세요.",
+    chips: [['짝', "1쌍"], ['막힌 학생', "?"]],
+    scene: {zone: 'two', go: [['mj', 'fb']]},
+    description: "1단계 그림에서 주황 '민지'가 민지에서 축구로 가고, 축구 원판이 초록, 민지–축구 선이 실선이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "준호 막힘", role: "해 보기",
+    title: "준호가 갈 곳이 없습니다",
+    body: "준호가 가고 싶은 곳은 축구 하나뿐인데, 축구는 이미 민지의 짝입니다. 한 동아리에 한 명만 들어가니 준호는 짝을 지을 수 없어 빨강이 됩니다.",
+    takeaway: "빨강 준호의 점선 하나가 초록 축구에 닿는 것과 칩 '막힌 학생 준호'를 보세요.",
+    chips: [['짝', "1쌍"], ['막힌 학생', "준호"]],
+    scene: {zone: 'two', pair: [['mj', 'fb']], stuck: ['jh']},
+    description: "2단계 그림에서 준호 원판이 빨강이 됩니다. 준호의 점선 하나는 이미 초록인 축구로 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "자리 옮기기", role: "해 보기",
+    title: "민지가 축구에서 미술로 옮겨 축구를 비웁니다",
+    body: "민지는 미술에도 가고 싶습니다. 민지가 축구를 떠나 미술로 갑니다. 축구는 비어 회색으로 돌아가고, 미술이 초록이 되며 민지–미술 선이 실선이 됩니다. 짝은 여전히 1쌍입니다.",
+    takeaway: "주황 '민지'가 축구에서 민지를 거쳐 미술로 가고, 축구가 회색으로 돌아간 것을 보세요.",
+    chips: [['짝', "1쌍"], ['막힌 학생', "준호"]],
+    scene: {zone: 'two', move: true, stuck: ['jh']},
+    description: "3단계 그림에서 주황 '민지'가 축구에서 민지로, 민지에서 미술로 갑니다. 축구 원판은 회색으로 돌아가고 민지–축구 선은 점선, 미술 원판은 초록, 민지–미술 선은 실선이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "준호도", role: "해 보기",
+    title: "준호를 빈 축구와 짝짓습니다",
+    body: "비어 있는 축구로 준호가 갑니다. 축구가 초록이 되고 준호–축구 선이 실선이 됩니다. 막힌 학생이 없어졌고 짝은 2쌍입니다.",
+    takeaway: "주황 '준호'가 닿은 축구와 칩 '막힌 학생 없음'을 보세요.",
+    chips: [['짝', "2쌍"], ['막힌 학생', "없음"]],
+    scene: {zone: 'two', pair: [['mj', 'ar']], go: [['jh', 'fb']]},
+    description: "4단계 그림에서 준호 원판이 빨강에서 돌아오고, 주황 '준호'가 준호에서 축구로 가며 축구 원판이 초록, 준호–축구 선이 실선이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "서연도", role: "해 보기",
+    title: "서연을 코딩과 짝짓습니다",
+    body: "서연이 가고 싶은 미술은 민지의 짝이라 코딩으로 갑니다. 코딩이 초록이 되어 동아리 셋이 모두 초록입니다. 짝 3쌍으로 세 학생이 모두 짝을 지었습니다.",
+    takeaway: "주황 '서연'이 닿은 코딩과 초록 동아리 셋, 칩 '짝 3쌍'을 보세요.",
+    chips: [['짝', "3쌍"], ['막힌 학생', "없음"]],
+    scene: {zone: 'two', pair: [['mj', 'ar'], ['jh', 'fb']], go: [['sy', 'cd']]},
+    description: "5단계 그림에서 주황 '서연'이 서연에서 코딩으로 가고, 코딩 원판이 초록, 서연–코딩 선이 실선이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "짝짓기란", role: "답",
+    title: "겹치지 않는 짝의 모음이 짝짓기입니다",
+    body: "실선 셋은 끝점을 함께 쓰지 않습니다. 학생도 동아리도 짝이 하나씩입니다. 이렇게 이분 그래프에서 끝점이 겹치지 않는 선들의 모음을 짝짓기라고 합니다. 막혔을 때 앞의 짝을 가고 싶은 다른 곳으로 옮겨 자리를 비우니 모두 짝을 지을 수 있었습니다.",
+    takeaway: "구역 이름이 '이분 그래프 · 짝짓기 3쌍'으로 바뀐 것과 실선 셋을 보세요.",
+    chips: [['짝', "3쌍"], ['막힌 학생', "없음"]],
+    scene: {zone: 'match', pair: [['mj', 'ar'], ['jh', 'fb'], ['sy', 'cd']]},
+    description: "6단계 그림에서 구역 이름이 청록 '이분 그래프 · 짝짓기 3쌍'으로 바뀝니다. 실선 셋이 준호–축구, 민지–미술, 서연–코딩을 잇습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "하준", role: "사례",
+    title: "학생이 동아리보다 많으면 모두 짝지을 수는 없습니다",
+    body: "구역 안 위쪽에 하준이 왔고, 하준은 코딩에만 가고 싶습니다. 코딩은 서연의 짝이고, 서연을 미술로 옮기면 민지가 축구로, 준호는 다시 갈 곳이 없습니다. 학생 넷에 동아리 셋이라 누군가 한 명은 짝이 없습니다.",
+    takeaway: "빨강 하준과 칩 '막힌 학생 하준'을 보세요.",
+    chips: [['짝', "3쌍"], ['막힌 학생', "하준"]],
+    scene: {zone: 'match', pair: [['mj', 'ar'], ['jh', 'fb'], ['sy', 'cd']], more: true, stuck: ['hj']},
+    description: "7단계 그림에서 구역 안 위쪽에 빨강 원판 하준이 생기고, 하준에서 코딩으로 회색 점선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "짝짓기 정리", role: "정리",
+    title: "막히면 앞의 짝을 옮겨 자리를 비웁니다",
+    body: "선이 두 무리 사이에만 있는 이분 그래프에서, 끝점이 겹치지 않는 짝의 모음이 짝짓기입니다. 하나씩 짝을 짓다가 막히면 앞의 짝을 가고 싶은 다른 곳으로 옮겨 자리를 비웁니다. 학생이 동아리보다 많으면 모두 짝지을 수는 없습니다.",
+    takeaway: "메모 카드의 세 줄을 구역 이름과 실선 셋과 함께 읽어 보세요.",
+    chips: [['짝', "3쌍"], ['막힌 학생', "하준"]],
+    scene: {zone: 'match', pair: [['mj', 'ar'], ['jh', 'fb'], ['sy', 'cd']], more: true, stuck: ['hj'], memo: {title: '이분 그래프와 짝짓기', lines: ['이분 그래프: 선은 두 무리 사이에만', '짝짓기: 끝점이 겹치지 않는 짝', '막히면 앞의 짝을 옮겨 자리 비우기']}},
+    description: "8단계 그림 오른쪽 아래에 메모 카드 '이분 그래프와 짝짓기'가 생기고 세 줄이 적힙니다."
+  },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+const types = {node: Stage.objects.node, zone: Stage.objects.zone};
+// T5 층 그래프: 학생은 바닥 y 축 한 줄(x = 0), 동아리는 바닥 x 로 S 칸 옆 줄에 학생과 엇갈려 선다.
+// 학생에서 위 동아리로 가는 선은 +y 로 S 칸 올라가 +x 로, 아래 동아리로 가는 선은 +x 로 S 칸 가서 −y 로 내려온다.
+// 그래서 한 학생의 두 선이 다른 면에서 나가고, 꺾는 점은 물체에서 S 칸 떨어지며, 선끼리 겹치거나 엇갈리지 않는다.
+const S = CFG.s;
+const AT = {jh: [0, 0], mj: [0, 2 * S], sy: [0, 4 * S], hj: [0, 6 * S], fb: [CFG.d, S], ar: [CFG.d, 3 * S], cd: [CFG.d, 5 * S]};
+const NAMES = {jh: '준호', mj: '민지', sy: '서연', hj: '하준', fb: '축구', ar: '미술', cd: '코딩'};
+const STUDENT = new Set(['jh', 'mj', 'sy', 'hj']);
+const WANT = [['jh', 'fb'], ['mj', 'fb'], ['mj', 'ar'], ['sy', 'ar'], ['sy', 'cd']];
+const ZONE = {two: '이분 그래프 · 학생과 동아리', match: '이분 그래프 · 짝짓기 3쌍'};
+const same = ([a, b], [c, d]) => a === c && b === d;
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // move: 민지가 축구에서 떠나 미술로 가는 흐름 하나. '민지'가 축구 → 민지(phase 0), 민지 → 미술(phase 1)로 가고 미술이 새 짝이다.
+  const go = s.move ? [['mj', 'ar']] : s.go || [], pair = [...(s.pair || []), ...go];
+  const keys = Object.keys(AT).filter(k => k !== 'hj' || s.more);
+  // 짝이 된 동아리는 초록이고, 이번 단계에 짝을 짓는 동아리는 학생 이름이 닿을 때 칠해진다(reveal). 학생은 이름을 보내는 쪽이라
+  // 칠하지 않는다(값이 닿지 않는 원판의 색이 바뀌면 까닭이 보이지 않는다). 막힌 학생은 빨강이고 칩 '막힌 학생'이 그 까닭이다.
+  for (const k of keys) {
+    const [x, y] = AT[k], inPair = pair.find(p => p.includes(k)), now = go.find(p => p.includes(k));
+    const colour = (s.stuck || []).includes(k) ? {colour: 'red'} : inPair && !STUDENT.has(k) ? {colour: 'green', ...(now ? {reveal: true} : {})} : {};
+    ents[k] = {type: 'node', x, y, icon: STUDENT.has(k) ? 'user-round' : 'users', name: NAMES[k],
+      nameSide: STUDENT.has(k) ? CFG.ss : CFG.cs, ...((STUDENT.has(k) ? CFG.ss : CFG.cs) === 'below' ? {nameGap: 21} : {}), ...colour};
+  }
+  // 구역은 학생과 동아리를 함께 두르고, 사례에 하준이 올 자리(위쪽)까지 처음부터 두른다: 하준도 이분 그래프의 학생이다
+  // (맥락 없는 검수 1회 D·F: 구역 밖 하준은 이분 그래프에 드는지 애매하고 그 선이 테두리를 가로지른다).
+  if (s.zone) {
+    const [l, r, f, b] = CFG.z, x0 = -l, x1 = CFG.d + r, y0 = -f, y1 = AT.hj[1] + b;
+    ents.z = {type: 'zone', x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0, name: ZONE[s.zone], nameSide: 'corner', clear: 'all', tone: 'teal'};
+  }
+  const line = ([a, c]) => {
+    const [ax, ay] = AT[a], [cx, cy] = AT[c];
+    const via = cy > ay ? [ax, cy] : [cx, ay];
+    if (s.move && a === 'mj' && c === 'fb') return {from: 'fb', to: 'mj', via: [via], carry: {value: NAMES.mj, tone: 'amber'}, phase: 0};
+    const i = go.findIndex(p => same(p, [a, c]));
+    if (i >= 0) return {from: a, to: c, via: [via], carry: {value: NAMES[a], tone: 'amber'}, phase: s.move ? 1 : i};
+    if (pair.find(p => same(p, [a, c]))) return {from: a, to: c, via: [via], reference: true};
+    return {from: a, to: c, via: [via], waiting: true};
+  };
+  for (const w of WANT) links[w[0] + w[1]] = line(w);
+  if (s.more) links.hjcd = line(['hj', 'cd']);
+  return {ents, links, ...(s.memo ? {memo: s.memo} : {})};
+}
+
+// 원판은 모든 단계에 같은 자리라 한 틀로 잡는다(가이드 5.1 steadyCamera). 8단계부터 구역 안 위쪽에 하준이 더해진다.
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, steadyCamera: true, memoGap: 20});
+</script>
+</body>
+</html>

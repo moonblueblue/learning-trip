@@ -816,6 +816,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "math/trees-math"
+            },
+            {
+              "id": "38",
+              "ref": "math/bipartite-matching"
             }
           ]
         },
@@ -827,15 +831,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/sums"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/asymptotic"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/recurrences"
             }
           ]
@@ -848,27 +852,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/binomial"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "math/bijective-counting"
             }
           ]
@@ -881,11 +885,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "math/countable"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "math/diagonal"
             }
           ]
@@ -2933,6 +2937,17 @@ const courseCatalog = {
           "page": "math/trees-math.html"
         },
         {
+          "id": "bipartite-matching",
+          "title": "두 무리 사이의 짝, 이분 그래프와 짝짓기",
+          "titleEn": "Pairs between two groups: bipartite graphs and matching",
+          "question": "학생과 동아리를 모두 짝지을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/graphs"
+          ],
+          "page": "math/bipartite-matching.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -4446,6 +4461,7 @@ const courseCatalog = {
     "math/paths-cycles": "discrete-math",
     "math/dags": "discrete-math",
     "math/trees-math": "discrete-math",
+    "math/bipartite-matching": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",
