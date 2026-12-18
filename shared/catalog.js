@@ -1155,6 +1155,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "math/inverse-matrix"
+            },
+            {
+              "id": "42",
+              "ref": "math/basis-dimension"
             }
           ]
         },
@@ -1166,7 +1170,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/rate-of-change"
             }
           ]
@@ -3748,6 +3752,17 @@ const courseCatalog = {
           "page": "math/inverse-matrix.html"
         },
         {
+          "id": "basis-dimension",
+          "title": "화살표 몇 개면 평면 전체에 닿을까, 기저와 차원",
+          "titleEn": "How many arrows reach the whole plane: basis and dimension",
+          "question": "화살표 몇 개로 평면의 모든 점에 갈 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/linear-maps"
+          ],
+          "page": "math/basis-dimension.html"
+        },
+        {
           "id": "rate-of-change",
           "title": "떨어지는 공의 빠르기, 변화율과 도함수",
           "titleEn": "How fast is a falling ball: rate of change and derivative",
@@ -4643,6 +4658,7 @@ const courseCatalog = {
     "math/linear-maps": "probability-linear-algebra",
     "math/gaussian-elimination": "probability-linear-algebra",
     "math/inverse-matrix": "probability-linear-algebra",
+    "math/basis-dimension": "probability-linear-algebra",
     "math/rate-of-change": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
