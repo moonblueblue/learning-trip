@@ -824,6 +824,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "math/coloring"
+            },
+            {
+              "id": "40",
+              "ref": "math/isomorphism"
             }
           ]
         },
@@ -835,15 +839,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/sums"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/asymptotic"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/recurrences"
             }
           ]
@@ -856,27 +860,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/sum-product-rules"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/permutations-combinations"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/binomial"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "math/pigeonhole"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "math/inclusion-exclusion"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "math/bijective-counting"
             }
           ]
@@ -889,11 +893,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "math/countable"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "math/diagonal"
             }
           ]
@@ -2963,6 +2967,18 @@ const courseCatalog = {
           "page": "math/coloring.html"
         },
         {
+          "id": "isomorphism",
+          "title": "이름만 다른 같은 그래프, 동형",
+          "titleEn": "Same graph, different names: isomorphism",
+          "question": "모양이 달라 보이는 두 그래프가 같은 그래프일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/degree-direction",
+            "math/injective-surjective"
+          ],
+          "page": "math/isomorphism.html"
+        },
+        {
           "id": "induction",
           "title": "첫 카드에서 모든 n 까지, 수학적 귀납법",
           "titleEn": "From the first card to every n: mathematical induction",
@@ -4478,6 +4494,7 @@ const courseCatalog = {
     "math/trees-math": "discrete-math",
     "math/bipartite-matching": "discrete-math",
     "math/coloring": "discrete-math",
+    "math/isomorphism": "discrete-math",
     "math/sums": "discrete-math",
     "math/asymptotic": "discrete-math",
     "math/recurrences": "discrete-math",
