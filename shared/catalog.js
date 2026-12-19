@@ -1553,6 +1553,10 @@ const courseCatalog = {
             },
             {
               "id": "3",
+              "ref": "linux/free-software"
+            },
+            {
+              "id": "4",
               "ref": "linux/sysadmin"
             }
           ]
@@ -4439,6 +4443,17 @@ const courseCatalog = {
           "page": "linux/distributions.html"
         },
         {
+          "id": "free-software",
+          "title": "고친 리눅스와 자유 소프트웨어",
+          "titleEn": "Modified Linux and free software",
+          "question": "공유기 회사가 리눅스를 고쳐 제품에 넣어 팔았다면, 고친 코드를 사람들에게 내놓아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/distributions"
+          ],
+          "page": "linux/free-software.html"
+        },
+        {
           "id": "sysadmin",
           "title": "화면 없는 서버와 시스템 관리자",
           "titleEn": "Headless servers and the sysadmin",
@@ -4778,6 +4793,7 @@ const courseCatalog = {
     "hci-graphics/vis-pipeline": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
+    "linux/free-software": "linux",
     "linux/sysadmin": "linux"
   }
 };
