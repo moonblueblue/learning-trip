@@ -1558,6 +1558,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "linux/sysadmin"
+            },
+            {
+              "id": "5",
+              "ref": "linux/terminal"
             }
           ]
         }
@@ -4463,6 +4467,18 @@ const courseCatalog = {
             "linux/linux-everywhere"
           ],
           "page": "linux/sysadmin.html"
+        },
+        {
+          "id": "terminal",
+          "title": "터미널과 프롬프트",
+          "titleEn": "The terminal and the prompt",
+          "question": "글자 창을 처음 열면 `kim@web01:~$` 같은 글이 떠 있는데, 이 글은 무엇을 알려 주고 명령은 어디에 칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/sysadmin",
+            "computing-basics/cpu-io"
+          ],
+          "page": "linux/terminal.html"
         }
       ]
     },
@@ -4794,6 +4810,7 @@ const courseCatalog = {
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",
-    "linux/sysadmin": "linux"
+    "linux/sysadmin": "linux",
+    "linux/terminal": "linux"
   }
 };

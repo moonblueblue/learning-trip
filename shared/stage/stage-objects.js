@@ -287,6 +287,12 @@ Stage.objects = (() => {
       rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
       return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
     }
+    // reveal: 'run' makes the run state (its colour; the mark, see the device) wait for the flowing value, as 'done'
+    // does (linux/terminal: SIGHUP reaches the shell, and only then it stops).
+    if (e.run && !e.done && !e.harmed && waits(e, 'run')) {
+      rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
+      return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
+    }
     return rimBlock(g, 0, 0, options);
   }
   // A pair of physical push buttons needs more room than the digits on a bit strip.
@@ -1324,9 +1330,9 @@ Stage.objects = (() => {
     const paint = (left, top, wide, tall, fill, stroke = INK) => make('rect', {
       x: left, y: top, width: wide, height: tall, rx: 5, fill, stroke, 'stroke-width': 1.25,
     }, face);
-    const text = (left, top, value, size = 16, fill = INK, anchor = 'start') => {
+    const text = (left, top, value, size = 16, fill = INK, anchor = 'start', holder = face) => {
       make('text', {x: left, y: top, 'font-size': size, 'font-weight': 750, fill, 'text-anchor': anchor},
-        face).textContent = plain(value, 'ui text');
+        holder).textContent = plain(value, 'ui text');
     };
     const line = (d, stroke = INK, sw = 1.7, fill = 'none') => make('path', {d, fill, stroke,
       'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, face);
@@ -1392,17 +1398,25 @@ Stage.objects = (() => {
       return;
     }
     if (['window','menu','dialog','form','terminal'].includes(ui.kind)) {
-      const left = x + 19, top = y + 16, wide = w - 38, tall = h - 32;
+      // Without the title bar (bar: false) the window fills the glass but for a narrow margin.
+      const edge = ui.bar === false ? [8, 8] : [19, 16];
+      const left = x + edge[0], top = y + edge[1], wide = w - edge[0] * 2, tall = h - edge[1] * 2;
       paint(left, top, wide, tall, ui.kind === 'terminal' ? '#344941' : '#fbfcf7', '#758f83');
-      paint(left + 2, top + 2, wide - 4, 26, '#cadcd3', 'none');
-      if (ui.icon) icon(face, left + 16, top + 15, iconOf(ui.icon, 'screen'), .52);
-      if (ui.label) text(left + (ui.icon ? 29 : 10), top + 20, ui.label);
+      // bar: false leaves out the title bar (no label or icon), and the rows start at the top (linux/terminal: a
+      // terminal window that shows only its lines, so a long command line fits a smaller screen).
+      const bar = ui.bar !== false;
+      if (bar) paint(left + 2, top + 2, wide - 4, 26, '#cadcd3', 'none');
+      if (bar && ui.icon) icon(face, left + 16, top + 15, iconOf(ui.icon, 'screen'), .52);
+      if (bar && ui.label) text(left + (ui.icon ? 29 : 10), top + 20, ui.label);
       const rows = ui.rows ?? [];
       rows.forEach((value, i) => {
-        const at = top + 35 + i * (ui.kind === 'menu' ? 21 : 25);
+        const at = top + (bar ? 35 : 9) + i * (ui.kind === 'menu' ? 21 : 25);
         if (ui.kind === 'form') paint(left + 10, at, wide - 20, 23, '#f0f5f0', '#a9bfb4');
         if (ui.kind === 'menu' && i === ui.selected) paint(left + 6, at, wide - 12, 23, '#d1e5d7', 'none');
-        text(left + 15, at + 17, value, 15, ui.kind === 'terminal' ? '#edf4e8' : INK);
+        // reveal: n makes the rows from index n on wait for the flowing value (linux/terminal: the shell's answer shows
+        // in the window when it arrives; the line typed before it shows at once).
+        const holder = Number.isInteger(ui.reveal) && i >= ui.reveal ? Stage.result(face) : face;
+        text(left + 15, at + 17, value, 15, ui.kind === 'terminal' ? '#edf4e8' : INK, 'start', holder);
       });
       return;
     }
@@ -1512,9 +1526,14 @@ Stage.objects = (() => {
       make('text', {x: 0, y: gy + h / 2 + 11, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 850, fill: '#fff'}, holder).textContent = plain(e.result, 'result');
     }
     // Its name beside the foot, as on the shared screen (not on the glass: the glass holds the plot's own name).
+    // sub, tone: the pill's second line and tone, as the side screen's (linux/terminal: '터미널' teal, its second line
+    // '터미널 에뮬레이터 · pty'). Left out, the pill is as before.
     if (e.name) {
-      if (e.nameSide === 'left') pill(g, -foot - 12, -3, e.name, {align: 'right'});
-      else pill(g, foot + 12, -3, e.name, {align: 'left'});
+      // A two-line pill stands further out, clear of the foot's corner, where a line leaving the foot is already
+      // further down (linux/terminal 1st blind review F: it touched the foot's corner when lifted).
+      const look = {sub: e.sub, tone: e.tone}, y = -3, out = e.sub ? 24 : 12;
+      if (e.nameSide === 'left') pill(g, -foot - out, y, e.name, {align: 'right', ...look});
+      else pill(g, foot + out, y, e.name, {align: 'left', ...look});
     }
   }
 
@@ -2750,6 +2769,7 @@ Stage.objects = (() => {
     // arrives: values come to it, its lines meet its foot from the front (the -y or +x side; behind it a line would
     // pass under the glass).
     // ui: contents of the viewer glass: controls, a window or menu, text, geometry, or a photo overlay (D10/D16/D17).
+    //   A window's rows: bar: false leaves out its title bar; reveal: n makes rows n, n + 1, … wait for the flowing value.
     // plot: {title, titleTone, x, y, series, gaps, reveal}
     //   title: the plot's name, top left on the glass (a level word; titleTone puts it on a pill of that tone).
     //   x, y: the axes, {name, unit, min, max, ticks, labels, step, zero}: name and unit are written 'name (unit)';
@@ -3368,7 +3388,7 @@ Stage.objects = (() => {
     // run: 'running' (it is carrying out the code: a green box with a play mark on its front face) or 'stopped' (it has
     // stopped: a gray box with a stop mark), the state in colour and a mark (guide 5.3; final review of programming
     // syntax-errors, state-trace, functions, loop-termination B: the interpreter's state showed only in the chips).
-    // Left out, the box is as before.
+    // Left out, the box is as before. reveal: 'run' (or a list with it) makes the state wait for the flowing value.
     device: {
       footprint: e => deviceSize(e).half * 2 + 1.2,
       outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, D.h)]; },
@@ -3376,7 +3396,7 @@ Stage.objects = (() => {
         const D = deviceSize(e), half = D.half;
         if (e.run != null && !RUN[e.run]) throw new Error(`Stage.objects.device: no run "${e.run}". Use 'running' or 'stopped', or leave it out.`);
         const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : 'tripBlue', r: D.r});  // done, harmed: as the computer's
-        if (e.run) runMark(g, e.run, half, D.h);
+        if (e.run) runMark(waits(e, 'run') ? Stage.result(g) : g, e.run, half, D.h);
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const held = e.cells ? [].concat(e.cells) : null;
         if (held && held.length !== 1) throw new Error('Stage.objects.device: cells holds one value (a cell on its top).');
