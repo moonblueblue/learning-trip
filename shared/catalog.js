@@ -1576,6 +1576,19 @@ const courseCatalog = {
               "ref": "linux/command-lookup"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "파일과 권한",
+          "titleEn": "Files & permissions",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "9",
+              "ref": "linux/paths"
+            }
+          ]
         }
       ]
     }
@@ -4526,6 +4539,18 @@ const courseCatalog = {
             "programming/functions"
           ],
           "page": "linux/command-lookup.html"
+        },
+        {
+          "id": "paths",
+          "title": "작업 폴더와 경로명",
+          "titleEn": "The working directory and pathnames",
+          "question": "같은 `cat notes.txt` 가 어떤 때는 열리고 어떤 때는 `No such file or directory` 가 나는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/command-lookup",
+            "computing-basics/files-folders"
+          ],
+          "page": "linux/paths.html"
         }
       ]
     },
@@ -4861,6 +4886,7 @@ const courseCatalog = {
     "linux/terminal": "linux",
     "linux/command-syntax": "linux",
     "linux/manual-pages": "linux",
-    "linux/command-lookup": "linux"
+    "linux/command-lookup": "linux",
+    "linux/paths": "linux"
   }
 };
