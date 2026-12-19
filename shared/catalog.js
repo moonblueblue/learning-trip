@@ -1591,6 +1591,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "linux/long-listing"
+            },
+            {
+              "id": "11",
+              "ref": "linux/copy-move-remove"
             }
           ]
         }
@@ -4567,6 +4571,17 @@ const courseCatalog = {
             "computing-basics/metadata"
           ],
           "page": "linux/long-listing.html"
+        },
+        {
+          "id": "copy-move-remove",
+          "title": "복사, 이동, 삭제",
+          "titleEn": "Copy, move and remove",
+          "question": "보고서 파일을 백업 폴더에 복사하고 옛 파일은 지웠다면, 지운 파일은 휴지통에서 되살릴 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/long-listing"
+          ],
+          "page": "linux/copy-move-remove.html"
         }
       ]
     },
@@ -4904,6 +4919,7 @@ const courseCatalog = {
     "linux/manual-pages": "linux",
     "linux/command-lookup": "linux",
     "linux/paths": "linux",
-    "linux/long-listing": "linux"
+    "linux/long-listing": "linux",
+    "linux/copy-move-remove": "linux"
   }
 };

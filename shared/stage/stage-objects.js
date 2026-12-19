@@ -126,9 +126,9 @@ Stage.objects = (() => {
     const given = keys.filter(k => e[k]);
     if (given.length > 1) throw new Error(`Stage.objects.${who}: ${given.join(' and ')} both name it (guide 5.2: name it once). Give it one of ${keys.join(', ')}.`);
   }
-  function standingSheet(g, width, height, dx, card = false) {
+  function standingSheet(g, width, height, dx, card = false, color = null) {
     const x = dx / 14;
-    block(g, x, 0, {w: width / 14, d: SHEET.depth, h: height, color: card ? 'tripCard' : 'paper', r: card ? 8 : 5});
+    block(g, x, 0, {w: width / 14, d: SHEET.depth, h: height, color: color ?? (card ? 'tripCard' : 'paper'), r: card ? 8 : 5});
     // The face's own plane: (0, 0) is its middle, u runs across it and v down it, in screen units.
     const face = make('g', {class: 'cg-face', transform: faceMatrix(x, -SHEET.depth / 2, height / 2)}, g);
     // The face's area, unpainted: what the checks measure the writing's margins against.
@@ -2854,6 +2854,8 @@ Stage.objects = (() => {
     // that row's height, the row's words in the tag's ink (tone: a pill tone, teal by default as a term's). A term that
     // names one line of code (a breakpoint, a base case, an elif, a function's definition) goes there, not under the
     // sheet (guide 5.2, v2.29).
+    // harmed: true paints the board itself the red of a thing harmed or lost (guide 5.3 red), so a sheet whose state
+    // changed reads apart by its colour, not by red words alone (linux/copy-move-remove round 1 B: a freed inode).
     // wrong: a table's row indexes marked red with a frame, the one that came out false or failed (a counterexample, guide
     // 5.3; math/why-proof 2026-12-08: an unmarked false column read as one not checked yet).
     sheet: {
@@ -2863,7 +2865,7 @@ Stage.objects = (() => {
         oneName('sheet', e, ['title', 'tab', 'name']);
         for (const gone of ['cols', 'edge']) if (e[gone] != null) throw new Error(`Stage.objects.sheet: no ${gone} any more. A table sizes its columns by their words; give w for a wider board.`);
         const {w, h, columns, fields, spare} = sheetSize(e), dx = e.dx ?? 0, half = w / 2;
-        const board = standingSheet(g, w, h, dx), {face, words} = board;
+        const board = standingSheet(g, w, h, dx, false, e.harmed ? 'red' : null), {face, words} = board;
         let y = -h / 2;
         if (e.title) {
           faceText(board, words, 0, y + 20, e.title, 14, 800, INK);
