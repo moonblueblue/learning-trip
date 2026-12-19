@@ -1550,6 +1550,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "linux/distributions"
+            },
+            {
+              "id": "3",
+              "ref": "linux/sysadmin"
             }
           ]
         }
@@ -4433,6 +4437,17 @@ const courseCatalog = {
             "linux/linux-everywhere"
           ],
           "page": "linux/distributions.html"
+        },
+        {
+          "id": "sysadmin",
+          "title": "화면 없는 서버와 시스템 관리자",
+          "titleEn": "Headless servers and the sysadmin",
+          "question": "모니터도 키보드도 없이 데이터 센터에 꽂혀 있는 서버를, 관리자는 어디서 무엇으로 다룰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/linux-everywhere"
+          ],
+          "page": "linux/sysadmin.html"
         }
       ]
     },
@@ -4762,6 +4777,7 @@ const courseCatalog = {
     "hci-graphics/animation-principles": "hci-graphics",
     "hci-graphics/vis-pipeline": "hci-graphics",
     "linux/linux-everywhere": "linux",
-    "linux/distributions": "linux"
+    "linux/distributions": "linux",
+    "linux/sysadmin": "linux"
   }
 };

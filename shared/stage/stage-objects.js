@@ -2647,14 +2647,16 @@ Stage.objects = (() => {
         // turned away) shows on the person itself and not only in its pill (blind review of 2026-12-06, B).
         // mark: {text, tone} instead puts a short word or number on the badge in that pill tone (amber by default), for
         // what the person holds now (3 photos handed to them; crowdsourcing round 1 B).
+        // reveal: 'mark' makes the badge wait for the flowing value, as a device's tag does (linux free-software 4).
+        const markHolder = waits(e, 'mark') ? Stage.result(body) : body;
         if (e.mark && typeof e.mark === 'object') {
           const [bg, fg] = Stage.tones[e.mark.tone ?? 'amber'];
-          const badge = make('g', {class: 'cg-mark', 'data-answer': 'person-mark'}, body);
+          const badge = make('g', {class: 'cg-mark', 'data-answer': 'person-mark'}, markHolder);
           make('circle', {cx: x, cy: y - 13, r: 11, fill: bg, stroke: fg, 'stroke-width': 2}, badge);
           make('text', {x, y: y - 8, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 850, fill: fg}, badge).textContent = String(e.mark.text);
         } else if (e.mark) {
           const ok = e.mark === 'ok', [bg, fg] = Stage.tones[ok ? 'green' : 'red'];
-          const badge = make('g', {class: 'cg-mark', 'data-answer': 'person-mark'}, body);
+          const badge = make('g', {class: 'cg-mark', 'data-answer': 'person-mark'}, markHolder);
           make('circle', {cx: x, cy: y - 12, r: 8.5, fill: bg, stroke: fg, 'stroke-width': 2}, badge);
           const d = ok ? `M${x - 4} ${y - 12}L${x - 1} ${y - 9}L${x + 4.5} ${y - 15}` : `M${x - 3.5} ${y - 15.5}L${x + 3.5} ${y - 8.5}M${x + 3.5} ${y - 15.5}L${x - 3.5} ${y - 8.5}`;
           make('path', {d, fill: 'none', stroke: fg, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, badge);
