@@ -1587,6 +1587,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "linux/paths"
+            },
+            {
+              "id": "10",
+              "ref": "linux/long-listing"
             }
           ]
         }
@@ -4551,6 +4555,18 @@ const courseCatalog = {
             "computing-basics/files-folders"
           ],
           "page": "linux/paths.html"
+        },
+        {
+          "id": "long-listing",
+          "title": "ls -l 한 줄 읽기",
+          "titleEn": "Reading an ls -l line",
+          "question": "`ls -l` 이 찍은 한 줄의 칸들은 파일에 대해 각각 무엇을 알려 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/paths",
+            "computing-basics/metadata"
+          ],
+          "page": "linux/long-listing.html"
         }
       ]
     },
@@ -4887,6 +4903,7 @@ const courseCatalog = {
     "linux/command-syntax": "linux",
     "linux/manual-pages": "linux",
     "linux/command-lookup": "linux",
-    "linux/paths": "linux"
+    "linux/paths": "linux",
+    "linux/long-listing": "linux"
   }
 };
