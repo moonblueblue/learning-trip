@@ -1599,6 +1599,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "linux/wildcards"
+            },
+            {
+              "id": "13",
+              "ref": "linux/fhs"
             }
           ]
         }
@@ -4597,6 +4601,17 @@ const courseCatalog = {
             "linux/copy-move-remove"
           ],
           "page": "linux/wildcards.html"
+        },
+        {
+          "id": "fhs",
+          "title": "폴더 표준",
+          "titleEn": "FHS",
+          "question": "처음 들어간 서버에서 웹 서버의 구성 파일, 오늘의 기록, 실행 파일은 각각 어느 폴더부터 찾아봐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/wildcards"
+          ],
+          "page": "linux/fhs.html"
         }
       ]
     },
@@ -4936,6 +4951,7 @@ const courseCatalog = {
     "linux/paths": "linux",
     "linux/long-listing": "linux",
     "linux/copy-move-remove": "linux",
-    "linux/wildcards": "linux"
+    "linux/wildcards": "linux",
+    "linux/fhs": "linux"
   }
 };
