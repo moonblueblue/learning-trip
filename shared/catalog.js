@@ -1566,6 +1566,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "linux/command-syntax"
+            },
+            {
+              "id": "7",
+              "ref": "linux/manual-pages"
             }
           ]
         }
@@ -4495,6 +4499,17 @@ const courseCatalog = {
             "programming/parameters-return"
           ],
           "page": "linux/command-syntax.html"
+        },
+        {
+          "id": "manual-pages",
+          "title": "매뉴얼 페이지",
+          "titleEn": "Man pages",
+          "question": "옵션 이름이 생각나지 않을 때, 인터넷 없이 그 서버 안에서 어디를 찾아볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/command-syntax"
+          ],
+          "page": "linux/manual-pages.html"
         }
       ]
     },
@@ -4828,6 +4843,7 @@ const courseCatalog = {
     "linux/free-software": "linux",
     "linux/sysadmin": "linux",
     "linux/terminal": "linux",
-    "linux/command-syntax": "linux"
+    "linux/command-syntax": "linux",
+    "linux/manual-pages": "linux"
   }
 };
