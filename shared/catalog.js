@@ -1562,6 +1562,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "linux/terminal"
+            },
+            {
+              "id": "6",
+              "ref": "linux/command-syntax"
             }
           ]
         }
@@ -4479,6 +4483,18 @@ const courseCatalog = {
             "computing-basics/cpu-io"
           ],
           "page": "linux/terminal.html"
+        },
+        {
+          "id": "command-syntax",
+          "title": "명령 줄 읽기",
+          "titleEn": "Reading a command line",
+          "question": "`ls -l -a /etc` 와 `ls -la /etc` 와 `ls /etc -la` 는 모두 같은 일을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/terminal",
+            "programming/parameters-return"
+          ],
+          "page": "linux/command-syntax.html"
         }
       ]
     },
@@ -4811,6 +4827,7 @@ const courseCatalog = {
     "linux/distributions": "linux",
     "linux/free-software": "linux",
     "linux/sysadmin": "linux",
-    "linux/terminal": "linux"
+    "linux/terminal": "linux",
+    "linux/command-syntax": "linux"
   }
 };

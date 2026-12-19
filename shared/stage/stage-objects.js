@@ -289,6 +289,12 @@ Stage.objects = (() => {
     }
     // reveal: 'run' makes the run state (its colour; the mark, see the device) wait for the flowing value, as 'done'
     // does (linux/terminal: SIGHUP reaches the shell, and only then it stops).
+    // reveal: 'harmed' makes the red wait for the flowing value in the same way (linux/command-syntax: a Mac's ls turns
+    // red only when the command line that it reads differently reaches it).
+    if (e.harmed && waits(e, 'harmed')) {
+      rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
+      return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
+    }
     if (e.run && !e.done && !e.harmed && waits(e, 'run')) {
       rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
       return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
