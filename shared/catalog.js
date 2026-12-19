@@ -1570,6 +1570,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "linux/manual-pages"
+            },
+            {
+              "id": "8",
+              "ref": "linux/command-lookup"
             }
           ]
         }
@@ -4510,6 +4514,18 @@ const courseCatalog = {
             "linux/command-syntax"
           ],
           "page": "linux/manual-pages.html"
+        },
+        {
+          "id": "command-lookup",
+          "title": "명령 찾기",
+          "titleEn": "Command lookup",
+          "question": "`ls` 라고만 쳤는데, 셸은 컴퓨터의 수많은 파일 가운데 어느 것을 실행할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/command-syntax",
+            "programming/functions"
+          ],
+          "page": "linux/command-lookup.html"
         }
       ]
     },
@@ -4844,6 +4860,7 @@ const courseCatalog = {
     "linux/sysadmin": "linux",
     "linux/terminal": "linux",
     "linux/command-syntax": "linux",
-    "linux/manual-pages": "linux"
+    "linux/manual-pages": "linux",
+    "linux/command-lookup": "linux"
   }
 };
