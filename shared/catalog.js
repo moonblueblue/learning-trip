@@ -1546,6 +1546,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "linux/linux-everywhere"
+            },
+            {
+              "id": "2",
+              "ref": "linux/distributions"
             }
           ]
         }
@@ -4418,6 +4422,17 @@ const courseCatalog = {
             "computing-basics/os-layers"
           ],
           "page": "linux/linux-everywhere.html"
+        },
+        {
+          "id": "distributions",
+          "title": "Ubuntu 와 Fedora, 리눅스 배포판",
+          "titleEn": "Ubuntu and Fedora: Linux distributions",
+          "question": "같은 리눅스라는데 Ubuntu 와 Fedora 는 왜 프로그램을 까는 명령부터 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/linux-everywhere"
+          ],
+          "page": "linux/distributions.html"
         }
       ]
     },
@@ -4746,6 +4761,7 @@ const courseCatalog = {
     "hci-graphics/collisions": "hci-graphics",
     "hci-graphics/animation-principles": "hci-graphics",
     "hci-graphics/vis-pipeline": "hci-graphics",
-    "linux/linux-everywhere": "linux"
+    "linux/linux-everywhere": "linux",
+    "linux/distributions": "linux"
   }
 };
