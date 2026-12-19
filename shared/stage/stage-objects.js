@@ -1624,9 +1624,13 @@ Stage.objects = (() => {
   // green or red). A tag alone stands where the role would.
   // reveal: 'tag' (or a list with it) makes the tag wait for the flowing value, as a real thing's tag does (computing-basics
   // requests 99, 106: the job or result showed before the value that brings it arrived).
+  // tagGap: the tag's rise over the role (28 by default); 31 leaves the 6 px a new lesson keeps between plates at a scale of 0.66 (guide
+  // 5.6-35; linux filters 1~9: the role and the tag stood 4.5 px apart). Left out, the plates stand as before.
+  const NAME_DROP = 6;  // device nameSide 'right-low'
+
   function rolePlates(g, e, x, y) {
     if (e.role) pill(g, x, y, e.role);
-    if (e.tag) pill(waits(e, 'tag') ? Stage.result(g) : g, x, y - (e.role ? 28 : 0), e.tag, {tone: e.tagTone ?? 'amber'});
+    if (e.tag) pill(waits(e, 'tag') ? Stage.result(g) : g, x, y - (e.role ? e.tagGap ?? 28 : 0), e.tag, {tone: e.tagTone ?? 'amber'});
   }
 
   // ---- Slot boards (the template of the shared switch row) --------------------------------------------------------
@@ -3427,6 +3431,9 @@ Stage.objects = (() => {
         // under the front corner. Left out, as before.
         else if (e.name && e.nameSide === 'left') pill(g, ...plus(P(-half, -half, D.h * .5), -10, 0), e.name, {align: 'right'});
         else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(half, -half), 0, 22), e.name);
+        // 'right-low' (v2.67): past the right corner as the default, NAME_DROP px lower, so it keeps the 6 px of a new
+        // lesson from the +y line at the scale a full scene takes (linux/filters: the default stood 3.0 px off at 0.66).
+        else if (e.name && e.nameSide === 'right-low') pill(g, ...plus(P(half, half, D.h * .5), 10, NAME_DROP), e.name, {align: 'left'});
         else if (e.name) pill(g, ...plus(P(half, half, D.h * .5), 10, 0), e.name, {align: 'left'});
         gapMark(g, e, half, D.h);
         rolePlates(g, e, cx, P(-half, half, D.h)[1] - 20);

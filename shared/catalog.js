@@ -1609,6 +1609,19 @@ const courseCatalog = {
               "ref": "linux/find-files"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "텍스트와 셸",
+          "titleEn": "Text & shell",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "linux/filters"
+            }
+          ]
         }
       ]
     }
@@ -4627,6 +4640,17 @@ const courseCatalog = {
             "linux/fhs"
           ],
           "page": "linux/find-files.html"
+        },
+        {
+          "id": "filters",
+          "title": "필터",
+          "titleEn": "Filter",
+          "question": "기록 파일에서 ERROR 가 든 줄만 골라 정렬한 뒤 파일로 남기려면, 명령을 어떻게 이을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/long-listing"
+          ],
+          "page": "linux/filters.html"
         }
       ]
     },
@@ -4968,6 +4992,7 @@ const courseCatalog = {
     "linux/copy-move-remove": "linux",
     "linux/wildcards": "linux",
     "linux/fhs": "linux",
-    "linux/find-files": "linux"
+    "linux/find-files": "linux",
+    "linux/filters": "linux"
   }
 };

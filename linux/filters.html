@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="기록 파일에서 ERROR 가 든 줄만 골라 정렬한 뒤 파일로 남기려면, 명령을 어떻게 이을까요?">
+<title>필터</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=e2d6aaad402b4ba3"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=dea06459c46e4e0e"></script>
+<script defer blocking="render" src="./filters.en.js?v=173a58f43945b60d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 명령 잇기와 텍스트 다루기</p>
+    <h1>필터</h1>
+    <p>기록 파일에서 ERROR 가 든 줄만 골라 정렬한 뒤 파일로 남기려면, 명령을 어떻게 이을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">필터를 잇는 파이프</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">필터를 잇는 파이프</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const C = ['이은 것', '고른 줄', '보낸 곳'];
+const LOG = ['INFO start', 'ERROR disk', 'INFO login', 'ERROR auth'];
+const lesson = {
+  title: '필터',
+  motion: true,
+  guide: true,
+  replay: true,
+  chapter: '5장 명령 잇기와 텍스트 다루기',
+  hero: 'device',
+  terms: [
+    {term: '필터', meaning: '표준 입력으로 받은 줄을 고르거나 바꿔 표준 출력으로 내는 작은 명령. grep, sort 처럼 파이프로 이어 쓴다', step: 1},
+  ],
+  question: '기록 파일에서 ERROR 가 든 줄만 골라 정렬한 뒤 파일로 남기려면, 명령을 어떻게 이을까요?',
+  steps: [
+  {
+    figure: {custom: true},
+    label: '남길 줄', role: '문제',
+    title: 'ERROR 줄만 정렬해 파일로 남깁니다',
+    body: '서버의 기록 파일 app.log 에 여러 줄이 쌓였습니다. ERROR 가 든 줄만 골라 알파벳 차례로 정렬한 뒤 errors.txt 로 남기려 합니다. 프로세스 둘은 표준 입력(stdin)으로 줄을 받아 표준 출력(stdout)으로 내는 작은 명령, 필터를 하나씩 맡습니다. 명령을 어떻게 이을까요?',
+    takeaway: 'app.log 의 네 줄 가운데 ERROR 가 든 두 줄과, 아직 ? 인 errors.txt 를 보세요.',
+    description: '왼쪽 위 기록 파일 app.log 에 INFO start, ERROR disk, INFO login, ERROR auth 네 줄이 있습니다. 오른쪽 위 명령 줄 종이와 오른쪽 결과 파일 errors.txt 는 ? 입니다. 가운데에 필터인 앞 프로세스와 뒤 프로세스가 있고, 왼쪽 아래에 빈 터미널이 있습니다.',
+    chips: [[C[0], '?'], [C[1], '?'], [C[2], '?']],
+    scene: {line: ['?'], out: ['?'], term: [' '], walk: []},
+  },
+  {
+    figure: {custom: true},
+    label: '파이프로', role: '해 보기',
+    title: '앞 명령의 출력이 뒤 명령의 입력이 됩니다',
+    body: 'grep ERROR app.log 는 ERROR 가 든 줄만 골라 표준 출력으로 냅니다. 파이프 | 는 그 출력을 sort 의 표준 입력으로 넘기고, sort 는 받은 줄을 정렬해 터미널로 냅니다. 둘 다 받은 줄을 고르거나 바꿔 내보내는 필터입니다.',
+    takeaway: '기록 파일에서 앞 프로세스, 뒤 프로세스를 거쳐 터미널로 두 줄이 가는 것을 보세요.',
+    description: '명령 줄이 grep ERROR app.log | sort 가 됩니다. 명령 줄과 app.log 에서 앞 프로세스로 값이 가고, 앞 프로세스(grep ERROR)에서 뒤 프로세스(sort)로 두 줄이, 뒤 프로세스에서 터미널로 정렬한 두 줄이 갑니다. 터미널에 ERROR auth, ERROR disk 가 나옵니다.',
+    chips: [[C[0], '| sort'], [C[1], '2줄'], [C[2], '터미널']],
+    scene: {line: ['grep ERROR app.log', '| sort'], tags: {p1: 'grep ERROR', p2: 'sort'}, out: ['?'], term: ['ERROR auth', 'ERROR disk'],
+      walk: [['line', 'p1', 'grep', 0], ['log', 'p1', '4줄', 0], ['p1', 'p2', '2줄', 1], ['p2', 'term', '정렬', 2]]},
+  },
+  {
+    figure: {custom: true},
+    label: '파일로', role: '답',
+    title: '> 로 터미널 대신 파일에 남깁니다',
+    body: '끝에 > errors.txt 를 붙이면 sort 의 표준 출력이 터미널 대신 errors.txt 로 갑니다. grep ERROR app.log | sort > errors.txt 가 ERROR 줄만 골라 정렬해 파일로 남기는 명령입니다. 한 일씩 맡은 필터를 파이프로 이었습니다.',
+    takeaway: '뒤 프로세스에서 errors.txt 로 두 줄이 가는 것을 보세요.',
+    description: '명령 줄이 grep ERROR app.log, | sort, > errors.txt 세 줄이 됩니다. 앞 프로세스에서 뒤 프로세스로, 뒤 프로세스에서 결과 파일 errors.txt 로 값이 가고, errors.txt 에 ERROR auth, ERROR disk 가 적힙니다. 터미널은 비어 있습니다.',
+    chips: [[C[0], '> 파일'], [C[1], '2줄'], [C[2], 'errors.txt']],
+    scene: {line: ['grep ERROR app.log', '| sort', '> errors.txt'], tags: {p1: 'grep ERROR', p2: 'sort'}, out: ['ERROR auth', 'ERROR disk'], term: [' '],
+      walk: [['line', 'p1', 'grep', 0], ['log', 'p1', '4줄', 0], ['p1', 'p2', '2줄', 1], ['p2', 'out', '정렬', 2]]},
+  },
+  {
+    figure: {custom: true},
+    label: '오류는 따로', role: '사례',
+    title: '표준 오류는 따로 터미널로 갑니다',
+    body: '없는 파일 x.log 도 함께 읽게 하면 grep 은 오류 글을 표준 출력이 아닌 표준 오류(stderr)로 냅니다. > 는 표준 출력만 옮기므로 오류는 파이프를 타지 않고 터미널로 바로 옵니다. 2> 파일 로 쓰면 오류만 따로 파일에 남깁니다.',
+    takeaway: '앞 프로세스에서 터미널로 빨간 오류 한 줄이 따로 가는 것을 보세요.',
+    description: '명령 줄이 grep ERROR app.log x.log 와 | sort > errors.txt 가 됩니다. 앞 프로세스에서 뒤 프로세스를 거쳐 errors.txt 로 두 줄이 가고, 앞 프로세스에서 터미널로 빨간 오류가 따로 갑니다. 터미널에 grep: x.log: 없음 이 나옵니다.',
+    chips: [[C[0], '오류 따로'], [C[1], '2줄'], [C[2], '파일과 터미널']],
+    scene: {line: ['grep ERROR', 'app.log x.log', '| sort > errors.txt'], tags: {p1: 'grep ERROR', p2: 'sort'}, out: ['ERROR auth', 'ERROR disk'], term: ['grep: x.log: 없음'], termTone: 'red',
+      walk: [['line', 'p1', 'grep', 0], ['log', 'p1', '4줄', 0], ['p1', 'p2', '2줄', 1], ['p2', 'out', '정렬', 2], ['p1', 'term', '오류', 1, 'red']]},
+  },
+  {
+    figure: {custom: true},
+    label: '버리기', role: '사례',
+    title: '2>/dev/null 은 오류를 버립니다',
+    body: '/dev/null 은 받은 것을 모두 버리는 장치 파일입니다. 앞 명령 끝에 2>/dev/null 을 붙여 표준 오류를 보내면 오류 글은 터미널에도 파일에도 남지 않습니다. errors.txt 에는 표준 출력의 두 줄만 남습니다.',
+    takeaway: '앞 프로세스에서 터미널로 가던 오류의 선이 끊기고 터미널이 빈 것을 보세요.',
+    description: '명령 줄에 셋째 줄 2>/dev/null 이 생기고, 앞 프로세스에서 터미널로 가는 선에 2>/dev/null 이 붙어 ✕ 로 끊깁니다. 앞 프로세스에서 뒤 프로세스를 거쳐 errors.txt 로 두 줄이 가고, 터미널은 비어 있습니다.',
+    chips: [[C[0], '/dev/null'], [C[1], '2줄'], [C[2], 'errors.txt']],
+    scene: {line: ['grep ERROR', 'app.log x.log', '2>/dev/null', '| sort > errors.txt'], tags: {p1: 'grep ERROR', p2: 'sort'}, out: ['ERROR auth', 'ERROR disk'], term: [' '], drop: true,
+      walk: [['line', 'p1', 'grep', 0], ['log', 'p1', '4줄', 0], ['p1', 'p2', '2줄', 1], ['p2', 'out', '정렬', 2]]},
+  },
+  {
+    figure: {custom: true},
+    label: '함께 보내기', role: '사례',
+    title: '2>&1 은 오류를 출력과 함께 보냅니다',
+    body: '앞 명령 끝에 붙인 2>&1 은 표준 오류(2)를 표준 출력(1)이 가는 곳으로 보냅니다. 그래서 오류 글도 파이프를 타고 sort 를 거쳐 errors.txt 에 섞여 남습니다. 파이프 없이 출력과 오류를 한 파일로 보낼 때는 &> 파일 로 줄여 씁니다.',
+    takeaway: '앞 프로세스에서 뒤 프로세스로 세 줄이 가고, errors.txt 셋째 줄에 오류가 남는 것을 보세요.',
+    description: '명령 줄 셋째 줄이 2>&1 이 됩니다. 앞 프로세스에서 터미널로 가는 선은 회색이 되고, 앞 프로세스에서 뒤 프로세스로 가는 선에 2>&1 이 붙어 세 줄이 갑니다. 뒤 프로세스에서 errors.txt 로 정렬한 세 줄이 가고, errors.txt 에 ERROR auth, ERROR disk, 빨간 grep: x.log: 없음 이 적힙니다.',
+    chips: [[C[0], '2>&1'], [C[1], '3줄'], [C[2], 'errors.txt']],
+    scene: {line: ['grep ERROR', 'app.log x.log', '2>&1', '| sort > errors.txt'], pipeLabel: '2>&1', tags: {p1: 'grep ERROR', p2: 'sort'}, out: ['ERROR auth', 'ERROR disk', 'grep: x.log: 없음'], outTone: {2: 'red'}, term: [' '],
+      walk: [['line', 'p1', 'grep', 0], ['log', 'p1', '4줄', 0], ['p1', 'p2', '3줄', 1], ['p2', 'out', '정렬', 2]]},
+  },
+  {
+    figure: {custom: true},
+    label: '화면과 파일', role: '사례',
+    title: 'tee 는 화면과 파일에 함께 보냅니다',
+    body: 'tee 는 받은 줄을 터미널로 내면서 파일에도 씁니다. tee -a 는 파일을 덮어쓰지 않고 끝에 덧붙이고, 리디렉션으로는 >> 가 같은 일을 합니다. 출력이 길면 | less 로 이어 한 화면씩 넘겨 봅니다.',
+    takeaway: '뒤 프로세스에서 터미널과 errors.txt 로 두 갈래가 가고, errors.txt 가 세 줄에서 다섯 줄이 된 것을 보세요.',
+    description: '명령 줄이 grep ERROR app.log, | sort, | tee -a errors.txt 가 됩니다. 뒤 프로세스(tee)에서 터미널과 errors.txt 로 함께 갑니다. 터미널에 ERROR auth, ERROR disk 가 나오고, 세 줄이던 errors.txt 끝에 ERROR auth, ERROR disk 가 덧붙어 다섯 줄이 됩니다.',
+    chips: [[C[0], 'tee -a'], [C[1], '2줄'], [C[2], '둘 다']],
+    scene: {line: ['grep ERROR app.log', '| sort', '| tee -a errors.txt'], tags: {p1: 'grep ERROR', p2: 'sort | tee -a'}, out: ['ERROR auth', 'ERROR disk', 'grep: x.log: 없음', 'ERROR auth', 'ERROR disk'], outTone: {2: 'red'}, term: ['ERROR auth', 'ERROR disk'],
+      walk: [['line', 'p1', 'grep', 0], ['log', 'p1', '4줄', 0], ['p1', 'p2', '2줄', 1], ['p2', 'out', '덧붙임', 2], ['p2', 'term', '정렬', 2]]},
+  },
+  {
+    figure: {custom: true},
+    label: '인자로', role: '사례',
+    title: 'xargs 는 받은 줄을 인자로 바꿉니다',
+    body: 'grep -l ERROR *.log 는 ERROR 가 든 파일의 이름을 한 줄씩 냅니다. xargs ls -l 은 받은 줄을 ls -l 의 인자로 붙여 ls -l app.log 를 실행합니다. 표준 입력을 읽지 않고 인자만 받는 명령에 줄을 넘길 때 씁니다.',
+    takeaway: '뒤 프로세스의 알약이 xargs ls -l app.log 가 되고, 터미널에 ls -l 의 한 줄이 나온 것을 보세요.',
+    description: '명령 줄이 grep -l ERROR *.log 와 | xargs ls -l 이 됩니다. 앞 프로세스(grep -l ERROR)에서 뒤 프로세스로 app.log 한 줄이 가고, 뒤 프로세스의 알약이 xargs ls -l app.log 가 됩니다. 터미널에 -rw-r--r-- kim 2K app.log 가 나옵니다.',
+    chips: [[C[0], 'xargs'], [C[1], 'app.log'], [C[2], '터미널']],
+    scene: {line: ['grep -l ERROR *.log', '| xargs ls -l'], tags: {p1: 'grep -l ERROR', p2: 'xargs ls -l app.log'}, out: ['ERROR auth', 'ERROR disk', 'grep: x.log: 없음', 'ERROR auth', 'ERROR disk'], outTone: {2: 'red'}, term: ['-rw-r--r-- kim', '2K app.log'],
+      walk: [['line', 'p1', 'grep', 0], ['log', 'p1', '4줄', 0], ['p1', 'p2', 'app.log', 1], ['p2', 'term', 'ls -l', 2]]},
+  },
+  {
+    figure: {custom: true},
+    label: '잇는 법', role: '정리',
+    title: '작은 필터를 이어 한 일을 합니다',
+    body: '필터는 표준 입력을 받아 표준 출력으로 내는 작은 명령이고, | 로 이어 큰 일을 합니다. 출력은 > 로 덮어쓰고 >> 로 덧붙이며, 오류는 2> 로 따로, 2>&1 로 함께, 2>/dev/null 로 버립니다. tee 는 화면과 파일에 함께, xargs 는 받은 줄을 인자로 넘깁니다.',
+    takeaway: '기록 파일에서 두 프로세스를 거쳐 터미널과 결과 파일로 가는 길과 메모를 견주어 보세요.',
+    description: '흐름이 멈춰 있습니다. 명령 줄, 기록 파일, 앞 프로세스, 뒤 프로세스, errors.txt, 터미널이 함께 보이고, 메모에 | 다음 명령으로, > 파일 >> 덧붙임 2>&1 함께가 적혀 있습니다.',
+    chips: [[C[0], '| 로 잇기'], [C[1], '줄'], [C[2], '둘 다']],
+    scene: {line: ['grep -l ERROR *.log', '| xargs ls -l'], tags: {p1: 'grep -l ERROR', p2: 'xargs ls -l app.log'}, out: ['ERROR auth', 'ERROR disk', 'grep: x.log: 없음', 'ERROR auth', 'ERROR disk'], outTone: {2: 'red'}, term: ['-rw-r--r-- kim', '2K app.log'], walk: [],
+      memo: {title: '잇는 법', lines: ['| 다음 명령으로', '> 파일 · >> 덧붙임 · 2>&1 함께']}},
+  },
+  ],
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 물체 장면(본보기 computing-basics/computer: K 16). 값은 기록 파일 → 앞 프로세스 → 뒤 프로세스 → 결과
+// 파일이나 터미널로 간다. 표준 오류는 앞 프로세스에서 터미널로 따로(via), 버리면 끊긴 선(cut).
+const types = {sheet: Stage.objects.sheet, device: Stage.objects.device, screen: Stage.objects.screen};
+const SPOT = {line: [0, 16], log: [-16, 0], p1: [0, 0], p2: [16, 0], out: [16, 15], term: [16, -17]};
+const at = key => ({x: SPOT[key][0], y: SPOT[key][1]});
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const walked = {};
+  s.walk.forEach(([from, to, value, phase, tone]) => { walked[from + '>' + to] = {from, to, carry: {value, tone: tone ?? 'amber'}, phase}; });
+  const got = key => Object.keys(walked).some(k => k.endsWith('>' + key));
+  ents.line = {type: 'sheet', ...at('line'), w: 170, dx: 0, rows: s.line, topPad: true, icon: 'terminal', tab: '명령 줄'};
+  ents.log = {type: 'sheet', ...at('log'), w: 124, dx: 0, rows: LOG, topPad: true, icon: 'scroll-text', tab: 'app.log', rowTone: {1: 'amber', 3: 'amber'}};
+  const tags = s.tags ?? {};
+  ['p1', 'p2'].forEach(k => {
+    ents[k] = {type: 'device', icon: 'app-window', nameSide: k === 'p1' ? 'below' : 'right-low', name: k === 'p1' ? '앞 프로세스' : '뒤 프로세스', role: '필터', tagGap: 31, ...at(k),
+      ...(tags[k] ? {tag: tags[k], ...(got(k) ? {reveal: 'tag'} : {})} : {})};
+  });
+  ents.out = {type: 'sheet', ...at('out'), w: 170, dx: 0, rows: s.out, topPad: true, icon: 'file', tab: 'errors.txt',
+    ...(s.outTone ? {rowTone: s.outTone} : {}), ...(got('out') ? {reveal: s.out.map((_, k) => k)} : {})};
+  ents.term = {type: 'screen', facing: 'viewer', ...at('term'), w: 170, h: 92, name: '터미널',
+    ui: {kind: 'terminal', bar: false, rows: s.term, ...(got('term') ? {reveal: 0} : {})}};
+  const edge = (from, to, extra = {}) => ({...(walked[from + '>' + to] ?? {from, to, reference: true}), ...extra});
+  links.cmd = edge('line', 'p1');
+  links.in = edge('log', 'p1');
+  links.pipe = edge('p1', 'p2', s.pipeLabel ? {label: s.pipeLabel} : {});
+  links.toOut = edge('p2', 'out');
+  links.toTerm = edge('p2', 'term');
+  links.err = s.drop ? {from: 'p1', to: 'term', via: [[0, -17]], cut: true, label: '2>/dev/null'} : edge('p1', 'term', {via: [[0, -17]]});
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true});
+</script>
+</body>
+</html>
