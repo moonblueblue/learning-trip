@@ -1595,6 +1595,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "linux/copy-move-remove"
+            },
+            {
+              "id": "12",
+              "ref": "linux/wildcards"
             }
           ]
         }
@@ -4582,6 +4586,17 @@ const courseCatalog = {
             "linux/long-listing"
           ],
           "page": "linux/copy-move-remove.html"
+        },
+        {
+          "id": "wildcards",
+          "title": "와일드카드",
+          "titleEn": "Wildcards",
+          "question": "rm *.log 한 줄로 기록 파일 300개를 지울 때, 그 300개의 이름 목록은 누가 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/copy-move-remove"
+          ],
+          "page": "linux/wildcards.html"
         }
       ]
     },
@@ -4920,6 +4935,7 @@ const courseCatalog = {
     "linux/command-lookup": "linux",
     "linux/paths": "linux",
     "linux/long-listing": "linux",
-    "linux/copy-move-remove": "linux"
+    "linux/copy-move-remove": "linux",
+    "linux/wildcards": "linux"
   }
 };
