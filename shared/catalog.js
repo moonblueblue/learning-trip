@@ -1603,6 +1603,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "linux/fhs"
+            },
+            {
+              "id": "14",
+              "ref": "linux/find-files"
             }
           ]
         }
@@ -4612,6 +4616,17 @@ const courseCatalog = {
             "linux/wildcards"
           ],
           "page": "linux/fhs.html"
+        },
+        {
+          "id": "find-files",
+          "title": "파일 찾기",
+          "titleEn": "Finding files",
+          "question": "어제 이후 누군가 고친, 100MB 가 넘는 파일을 서버 전체에서 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/fhs"
+          ],
+          "page": "linux/find-files.html"
         }
       ]
     },
@@ -4952,6 +4967,7 @@ const courseCatalog = {
     "linux/long-listing": "linux",
     "linux/copy-move-remove": "linux",
     "linux/wildcards": "linux",
-    "linux/fhs": "linux"
+    "linux/fhs": "linux",
+    "linux/find-files": "linux"
   }
 };
