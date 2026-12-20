@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="이 서버의 IP 주소와 기본 게이트웨이는 어디서 보고, 다시 부팅해도 남게 하려면 어디에 적을까요?">
+<title>인터페이스</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=ff27b3357ae21a99"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=990ee6154d3a92cc"></script>
+<script defer blocking="render" src="./interfaces.en.js?v=c1abb9b73a643854"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 서버의 네트워크</p>
+    <h1>인터페이스</h1>
+    <p>이 서버의 IP 주소와 기본 게이트웨이는 어디서 보고, 다시 부팅해도 남게 하려면 어디에 적을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">서버의 네트워크 인터페이스와 경로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">서버의 네트워크 인터페이스와 경로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const C = ['주소', '루프백 주소', '기본 게이트웨이', '다시 부팅 뒤'];
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'device',
+  question: '이 서버의 IP 주소와 기본 게이트웨이는 어디서 보고, 다시 부팅해도 남게 하려면 어디에 적을까요?',
+  terms: [
+    {term: '네트워크 인터페이스', meaning: '커널이 보는 네트워크 접속 장치 하나. 유선 eth0, 무선 wlan0, 자기 자신에게 돌아오는 lo, 두 선을 하나로 묶은 bond0 처럼 이름이 있고, 거기에 주소가 붙는다', step: 1},
+    {term: '루프백 주소', meaning: '자기 자신에게 돌아오는 주소. lo 에 붙은 127.0.0.1(IPv6 는 ::1)로 보내면 밖으로 나가지 않고 같은 서버로 돌아온다', step: 2}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: 'ip addr', role: '문제',
+    title: 'ip addr 는 인터페이스마다 붙은 주소를 보여 줍니다',
+    body: 'ip addr 를 치면 커널이 보는 네트워크 접속 장치가 하나씩 나옵니다. 이것을 네트워크 인터페이스라고 합니다. 이 서버 web1 에는 lo 와, 유선 eth0 과 eth1 을 하나로 묶은 bond0 이 있고, bond0 에 10.0.0.5/24 가 붙어 있습니다. 무선 wlan0 은 꺼져 있어 DOWN 으로 나옵니다. /24 는 앞 세 자리가 같은 서브넷이라는 뜻입니다. ip link 는 주소 없이 인터페이스와 켜짐·꺼짐만 보여 줍니다.',
+    takeaway: '서버에서 나가는 선의 이름표 네트워크 인터페이스 bond0 과 고리 lo, 터미널의 bond0 10.0.0.5/24 줄을 보세요.',
+    description: '가운데 서버 web1 에서 왼쪽 위 기본 게이트웨이 라우터로 청록 이름표 네트워크 인터페이스 bond0 이 붙은 선이 나가고, 서버 위로는 서버에서 나가 서버로 돌아오는 고리 lo 가 있습니다. 서버에서 오른쪽 위 터미널로 값이 가고, 터미널에 $ ip addr, lo 127.0.0.1/8, bond0 10.0.0.5/24, 유선 eth0+eth1=bond0, 무선 wlan0 DOWN 이 적힙니다. 칩 주소는 10.0.0.5/24 입니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '?'], [C[2], '?'], [C[3], '?']],
+    scene: {cmd: 'ip addr', out: ['lo 127.0.0.1/8', 'bond0 10.0.0.5/24', '유선 eth0+eth1=bond0', '무선 wlan0 DOWN'], walk: ['읽기', '주소']},
+  },
+  {
+    figure: {custom: true},
+    label: '루프백', role: '해 보기',
+    title: '127.0.0.1 로 보내면 같은 서버로 돌아옵니다',
+    body: 'ping -c1 127.0.0.1 은 lo 로 나가 밖으로 나가지 않고 같은 서버 web1 으로 돌아옵니다. lo 에 붙은 127.0.0.1(IPv6 는 ::1)을 루프백 주소라고 합니다. 서버 안의 프로그램끼리 네트워크로 이야기할 때 씁니다.',
+    takeaway: '서버 위 고리 lo 를 도는 값 ping 과, 칩 루프백 주소의 127.0.0.1 을 보세요.',
+    description: '값 ping 이 서버 web1 에서 고리 lo 를 돌아 같은 서버로 돌아옵니다. 서버에서 터미널로 가 $ ping -c1 127.0.0.1, 64 bytes from 127.0.0.1, 1 received 가 적히고, 칩 루프백 주소가 127.0.0.1 이 됩니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '127.0.0.1'], [C[2], '?'], [C[3], '?']],
+    scene: {cmd: 'ping -c1 127.0.0.1', loop: true, out: ['64 bytes from 127.0.0.1', '1 received'], walk: ['ping', '돌아옴']},
+  },
+  {
+    figure: {custom: true},
+    label: 'ip route', role: '해 보기',
+    title: 'ip route 의 default 줄이 기본 게이트웨이입니다',
+    body: 'ip route 는 이 서버의 포워딩 테이블을 보여 줍니다. default via 10.0.0.1 dev bond0 은 다른 줄에 맞지 않는 목적지는 모두 bond0 으로 내보내 10.0.0.1 에 넘긴다는 뜻이고, 그 10.0.0.1 이 기본 게이트웨이입니다. 10.0.0.0/24 dev bond0 은 같은 서브넷이라 게이트웨이 없이 바로 보낸다는 줄입니다.',
+    takeaway: 'bond0 선 끝의 기본 게이트웨이 라우터와, 터미널의 default via 10.0.0.1 줄을 보세요.',
+    description: '서버에서 터미널로 값이 가고, 터미널에 $ ip route, default via 10.0.0.1, 10.0.0.0/24 dev bond0 이 적힙니다. 서버와 bond0 선으로 이어진 왼쪽 위 라우터의 이름표는 기본 게이트웨이이고, 칩 기본 게이트웨이가 10.0.0.1 이 됩니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '127.0.0.1'], [C[2], '10.0.0.1'], [C[3], '?']],
+    scene: {cmd: 'ip route', gw: true, out: ['default via 10.0.0.1', '10.0.0.0/24 dev bond0'], walk: ['읽기', 'default']},
+  },
+  {
+    figure: {custom: true},
+    label: '줄 더하기', role: '해 보기',
+    title: 'ip route add 로 줄을 손으로 더합니다',
+    body: 'ip route add 192.168.50.0/24 via 10.0.0.254 는 192.168.50.0/24 로 가는 것은 10.0.0.254 로 보내라는 줄을 포워딩 테이블에 더합니다. 이렇게 손으로 넣은 줄이 정적 라우팅입니다. ip addr add 로 주소를 더할 수도 있습니다.',
+    takeaway: '터미널에 초록으로 더해진 192.168.50.0/24 와 via 10.0.0.254 두 줄을 보세요.',
+    description: '서버에서 터미널로 값이 가고, 터미널에 $ ip route add …, default via 10.0.0.1, 초록 192.168.50.0/24, via 10.0.0.254 가 적힙니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '127.0.0.1'], [C[2], '10.0.0.1'], [C[3], '?']],
+    scene: {cmd: 'ip route add …', gw: true, out: ['default via 10.0.0.1', '192.168.50.0/24', 'via 10.0.0.254'], added: 1, walk: ['더하기', '줄 셋']},
+  },
+  {
+    figure: {custom: true},
+    label: '다시 부팅', role: '답',
+    title: '손으로 바꾼 값은 다시 부팅하면 사라집니다',
+    body: 'IP 주소와 기본 게이트웨이는 ip addr 와 ip route 로 봅니다. 그런데 ip 로 손으로 바꾼 값은 커널의 메모리에만 있어, 다시 부팅하고 ip route 를 치면 더한 줄이 없습니다. 남기려면 부팅할 때 읽는 배포판의 네트워크 설정 파일에 적어야 합니다.',
+    takeaway: '터미널에서 192.168.50.0/24 줄이 빠진 것과 칩의 사라짐을 보세요.',
+    description: '서버에서 터미널로 값이 가고, 터미널에 $ ip route (부팅 뒤), default via 10.0.0.1 만 적힙니다. 4단계의 초록 두 줄 자리는 비어 있습니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '127.0.0.1'], [C[2], '10.0.0.1'], [C[3], '사라짐']],
+    scene: {cmd: 'ip route (부팅 뒤)', gw: true, out: ['default via 10.0.0.1'], gone: true, walk: ['부팅', '줄 둘']},
+  },
+  {
+    figure: {custom: true},
+    label: 'netplan', role: '사례',
+    title: 'netplan 파일에 적으면 부팅할 때마다 다시 넣습니다',
+    body: 'Ubuntu 는 /etc/netplan/ 의 파일에 주소와 경로를 적고 netplan apply 로 적용합니다. 이 파일은 부팅할 때마다 읽히므로, 다시 부팅해도 192.168.50.0/24 줄이 다시 들어갑니다. 옛 Debian 은 /etc/network/interfaces 에 적습니다.',
+    takeaway: '왼쪽 아래 설정 파일에서 서버로 가는 값과, 부팅 뒤에도 터미널에 남은 192.168.50.0/24 줄을 보세요.',
+    description: '왼쪽 아래에 설정 파일 종이가 나타나 /etc/netplan/, to: 192.168.50.0/24, via: 10.0.0.254 가 적혀 있고, 값이 서버로 갑니다. 서버에서 터미널로 가 $ ip route (부팅 뒤), default via 10.0.0.1, 192.168.50.0/24, via 10.0.0.254 가 적힙니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '127.0.0.1'], [C[2], '10.0.0.1'], [C[3], '남음']],
+    scene: {cmd: 'ip route (부팅 뒤)', gw: true, file: ['/etc/netplan/', 'to: 192.168.50.0/24', 'via: 10.0.0.254'], out: ['default via 10.0.0.1', '192.168.50.0/24', 'via 10.0.0.254'], walk: ['읽기', '남음']},
+  },
+  {
+    figure: {custom: true},
+    label: 'nmcli', role: '사례',
+    title: 'NetworkManager 를 쓰는 배포판은 nmcli 가 적습니다',
+    body: 'RHEL 처럼 NetworkManager 가 네트워크를 맡는 배포판에서는 파일을 직접 고치지 않고 nmcli con mod 로 바꿉니다. nmcli 가 /etc/NetworkManager/ 아래의 연결 파일 bond0.nmconnection 에 적고, 다시 부팅해도 그 파일이 읽힙니다. 이름은 hostnamectl set-hostname 으로 같은 방식으로 남깁니다.',
+    takeaway: '설정 파일의 첫 줄이 bond0.nmconnection 으로 바뀌고, 부팅 뒤에도 192.168.50.0/24 줄이 남은 것을 보세요.',
+    description: '설정 파일 종이가 bond0.nmconnection, route1=, 192.168.50.0/24 가 되고, 값이 서버로 갑니다. 서버에서 터미널로 가 $ nmcli con mod …, $ ip route (부팅 뒤), 192.168.50.0/24, via 10.0.0.254 가 적힙니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '127.0.0.1'], [C[2], '10.0.0.1'], [C[3], '남음']],
+    scene: {cmd: 'nmcli con mod …', gw: true, file: ['bond0.nmconnection', 'route1=', '192.168.50.0/24'], out: ['$ ip route (부팅 뒤)', '192.168.50.0/24', 'via 10.0.0.254'], walk: ['route1', '남음']},
+  },
+  {
+    figure: {custom: true},
+    label: '묶어 보기', role: '정리',
+    title: 'ip 로 보고, 설정 파일에 적어 남깁니다',
+    body: '네트워크 인터페이스마다 붙은 주소는 ip addr, 기본 게이트웨이와 정적 라우팅은 ip route 로 봅니다. lo 의 127.0.0.1 은 자기 자신으로 돌아오는 루프백 주소입니다. ip 로 바꾼 값은 다시 부팅하면 사라지므로, netplan 파일이나 nmcli 처럼 배포판의 네트워크 설정 도구에 적습니다.',
+    takeaway: '6단계 그림의 서버, 기본 게이트웨이, 설정 파일과 메모를 보세요.',
+    description: '6단계 그림에 흐름이 멈춰 있습니다. 서버 web1, 네트워크 인터페이스 bond0 선 끝의 기본 게이트웨이, 고리 lo, 설정 파일 종이, 터미널의 default via 10.0.0.1 과 192.168.50.0/24, via 10.0.0.254 줄이 있습니다. 메모에 ip 로 보고 · 설정 파일에 적는다가 적혀 있습니다.',
+    chips: [[C[0], '10.0.0.5/24'], [C[1], '127.0.0.1'], [C[2], '10.0.0.1'], [C[3], '남음']],
+    scene: {cmd: 'ip route (부팅 뒤)', gw: true, file: ['/etc/netplan/', 'to: 192.168.50.0/24', 'via: 10.0.0.254'], out: ['default via 10.0.0.1', '192.168.50.0/24', 'via 10.0.0.254'], walk: [],
+      memo: ['ip 로 보고 · 설정 파일에 적는다']},
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 물체 장면. 가운데 서버 web1(장치 상자). 네트워크 인터페이스는 짝 표에서 이름표라, 서버에서 나가는 선의
+// 이름표로 단다: bond0 선은 기본 게이트웨이 라우터(+x)로, lo 는 서버로 돌아오는 고리(-y). 터미널(+y)에 친 명령과 그
+// 출력이, 설정 파일(-x)은 6단계부터. 터미널 줄 수는 넷으로 고정한다.
+const types = {sheet: Stage.objects.sheet, device: Stage.objects.device, router: Stage.objects.router};
+const SPOT = {web: [0, 0], term: [0, 12.5], gw: [-24, 0], file: [0, -16]};
+const W = {term: 180, file: 172};
+const at = key => ({x: SPOT[key][0], y: SPOT[key][1]});
+const NB = '\u00a0';
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {}, i = lesson.steps.indexOf(step), w = s.walk;
+  ents.web = {type: 'device', ...at('web'), icon: 'server', name: 'web1', nameSide: 'below'};
+  ents.gw = {type: 'router', ...at('gw'), name: '기본 게이트웨이'};
+  const rows = ['$ ' + s.cmd, ...s.out];
+  ents.term = {type: 'sheet', ...at('term'), w: W.term, dx: 0, rows: [...rows, ...Array(5 - rows.length).fill(NB)], topPad: true, icon: 'terminal', tab: '터미널',
+    ...(s.added != null ? {rowTone: {[s.added + 1]: 'green', [s.added + 2]: 'green'}} : {}),
+    ...(w.length ? {reveal: [1, 2, 3, 4]} : {})};
+  if (s.file) ents.file = {type: 'sheet', ...at('file'), w: W.file, dx: 0, rows: s.file, topPad: true, icon: 'file-text', tab: '설정 파일'};
+  links.bond = {from: 'web', to: 'gw', reference: true, label: '네트워크 인터페이스 bond0', labelTone: 'teal'};
+  links.lo = {from: 'web', to: 'web', loop: {side: 'up', reach: 80}, label: 'lo',
+    ...(s.loop ? {carry: {value: 'ping', tone: 'amber'}, phase: 0} : {reference: true})};
+  if (s.file) links.fw = w.length ? {from: 'file', to: 'web', carry: {value: w[0], tone: 'amber'}, phase: 0} : {from: 'file', to: 'web', reference: true};
+  links.wt = w.length ? {from: 'web', to: 'term', carry: {value: w[1], tone: 'green'}, phase: s.loop || s.file ? 1 : 0} : {from: 'web', to: 'term', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, steadyCamera: true});
+</script>
+</body>
+</html>

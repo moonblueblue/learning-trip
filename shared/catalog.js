@@ -1680,6 +1680,19 @@ const courseCatalog = {
               "ref": "linux/partitions"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "네트워크와 원격 접속",
+          "titleEn": "Network & SSH",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "26",
+              "ref": "linux/interfaces"
+            }
+          ]
         }
       ]
     }
@@ -4824,6 +4837,17 @@ const courseCatalog = {
             "linux/block-devices"
           ],
           "page": "linux/partitions.html"
+        },
+        {
+          "id": "interfaces",
+          "title": "인터페이스",
+          "titleEn": "Interfaces",
+          "question": "이 서버의 IP 주소와 기본 게이트웨이는 어디서 보고, 다시 부팅해도 남게 하려면 어디에 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/sysadmin"
+          ],
+          "page": "linux/interfaces.html"
         }
       ]
     },
@@ -5176,6 +5200,7 @@ const courseCatalog = {
     "linux/locale": "linux",
     "linux/process-hunt": "linux",
     "linux/block-devices": "linux",
-    "linux/partitions": "linux"
+    "linux/partitions": "linux",
+    "linux/interfaces": "linux"
   }
 };
