@@ -1636,6 +1636,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "linux/shell-variables"
+            },
+            {
+              "id": "20",
+              "ref": "linux/expansions"
             }
           ]
         }
@@ -4714,6 +4718,18 @@ const courseCatalog = {
             "programming/scope"
           ],
           "page": "linux/shell-variables.html"
+        },
+        {
+          "id": "expansions",
+          "title": "셸 확장",
+          "titleEn": "Shell expansion",
+          "question": "`echo \"오늘은 $(date +%F), 홈은 $HOME\"` 은 실행되기 전에 어떤 글로 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/shell-variables",
+            "linux/wildcards"
+          ],
+          "page": "linux/expansions.html"
         }
       ]
     },
@@ -5060,6 +5076,7 @@ const courseCatalog = {
     "linux/fields": "linux",
     "linux/grep-sed": "linux",
     "linux/editors": "linux",
-    "linux/shell-variables": "linux"
+    "linux/shell-variables": "linux",
+    "linux/expansions": "linux"
   }
 };
