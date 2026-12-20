@@ -1632,6 +1632,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "linux/editors"
+            },
+            {
+              "id": "19",
+              "ref": "linux/shell-variables"
             }
           ]
         }
@@ -4698,6 +4702,18 @@ const courseCatalog = {
             "programming/dev-tools"
           ],
           "page": "linux/editors.html"
+        },
+        {
+          "id": "shell-variables",
+          "title": "셸 변수",
+          "titleEn": "Shell variable",
+          "question": "셸에서 `GREETING=hello` 라고 정했는데, 그 셸에서 띄운 `bash -c 'echo $GREETING'` 은 왜 빈 줄만 찍을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/command-lookup",
+            "programming/scope"
+          ],
+          "page": "linux/shell-variables.html"
         }
       ]
     },
@@ -5043,6 +5059,7 @@ const courseCatalog = {
     "linux/filters": "linux",
     "linux/fields": "linux",
     "linux/grep-sed": "linux",
-    "linux/editors": "linux"
+    "linux/editors": "linux",
+    "linux/shell-variables": "linux"
   }
 };

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="셸에서 GREETING=hello 라고 정했는데, 그 셸에서 띄운 bash -c 'echo $GREETING' 은 왜 빈 줄만 찍을까요?">
+<title>셸 변수</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=12d900113225a604"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=298ab987b7dfeca0"></script>
+<script defer blocking="render" src="./shell-variables.en.js?v=7d12fb965f5025eb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 셸이 명령 줄을 읽는 방법과 환경</p>
+    <h1>셸 변수</h1>
+    <p>셸에서 GREETING=hello 라고 정했는데, 그 셸에서 띄운 bash -c 'echo $GREETING' 은 왜 빈 줄만 찍을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">변수가 가는 곳</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">변수가 가는 곳</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const C = ['친 명령', '찍힌 줄', '셸의 GREETING'];
+const lesson = {
+  title: '셸 변수',
+  motion: true,
+  guide: true,
+  replay: true,
+  chapter: '6장 셸이 명령 줄을 읽는 방법과 환경',
+  hero: 'device',
+  terms: [
+    {term: '셸 변수', meaning: '셸 안에서 이름=값 으로 만든 변수입니다. $이름 으로 꺼내 쓰고, 그 셸 안에만 있어 셸이 띄운 자식 프로세스에는 복사되지 않습니다.', step: 1}
+  ],
+  question: "셸에서 GREETING=hello 라고 정했는데, 그 셸에서 띄운 bash -c 'echo $GREETING' 은 왜 빈 줄만 찍을까요?",
+  steps: [
+  {
+    figure: {custom: true},
+    label: '자식에게 묻기', role: '문제',
+    title: '자식은 빈 줄을 찍었습니다',
+    body: "셸에서 GREETING=hello 로 변수를 만들고, bash -c 'echo $GREETING' 으로 새 셸을 자식 프로세스로 띄워 그 값을 찍게 했습니다. 그런데 빈 줄만 나왔습니다. 자식 프로세스에는 무엇이 건너갔을까요?",
+    takeaway: '셸의 환경 변수 판이 비어 자식 프로세스의 환경 변수로 없음 이 가고, 셸 변수 판에서 자식 프로세스 쪽으로 가는 선은 없는 것을 보세요.',
+    chips: [[C[0], 'bash -c'], [C[1], '빈 줄'], [C[2], 'hello']],
+    scene: {sv: 'hello', pe: null, ce: null, flow: 'copy', val: '없음'},
+    description: '가운데 위 셸 왼쪽에 셸 변수 GREETING 판이 있고 칸에 hello 가 들어 있습니다. 셸 아래 셸의 환경 변수 GREETING 판은 칸이 비어 점선입니다. 셸의 환경 변수 판에서 오른쪽 아래 자식의 환경 변수 판으로 없음 이 가고, 자식의 칸도 점선입니다. 셸 변수 판에서 자식 프로세스 쪽으로 가는 선은 없습니다. 셸과 자식 프로세스는 회색 선으로 이어져 있습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '셸에서 꺼내기', role: '해 보기',
+    title: '같은 셸에서는 hello 가 찍힙니다',
+    body: '같은 셸에서 echo $GREETING 을 치면 hello 가 찍힙니다. $GREETING 은 셸이 셸 변수에서 GREETING 의 값을 꺼내 쓰라는 뜻입니다. 값은 셸 안에 분명히 있습니다.',
+    takeaway: '셸 변수의 GREETING 칸에서 셸로 hello 가 가는 것을 보세요.',
+    chips: [[C[0], 'echo'], [C[1], 'hello'], [C[2], 'hello']],
+    scene: {sv: 'hello', pe: null, ce: null, flow: 'read', val: 'hello', mark: 'sv'},
+    description: '셸 변수 GREETING 판의 hello 가 셸로 갑니다. 환경 변수 판은 비어 있고, 자식의 환경 변수 판도 1단계 그대로 비어 있습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '내보내기', role: '답',
+    title: 'export 는 셸 변수를 환경 변수로 옮깁니다',
+    body: '자식 프로세스는 셸의 환경 변수만 복사해 받습니다. 셸 변수는 셸 안에만 있어 건너가지 않습니다. export GREETING 은 GREETING 을 환경 변수로 옮겨, 이제부터 띄우는 자식에게 복사되게 합니다.',
+    takeaway: 'GREETING 칸이 셸 변수에서 환경 변수로 옮겨, 셸 변수 칸이 빈 것을 보세요.',
+    chips: [[C[0], 'export'], [C[1], '—'], [C[2], 'hello']],
+    scene: {sv: null, pe: 'hello', ce: null, flow: 'export', val: 'GREETING', reveal: [0]},
+    description: '셸 변수 GREETING 판에서 꺾인 선을 따라 아래 셸의 환경 변수 GREETING 판으로 GREETING 이 가고, 환경 변수 칸에 hello 가 들어옵니다. 셸 변수 칸은 점선으로 비었습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '다시 묻기', role: '사례',
+    title: '이제 자식이 hello 를 받습니다',
+    body: "다시 bash -c 'echo $GREETING' 을 치면 hello 가 찍힙니다. 자식 프로세스가 셸의 환경 변수 GREETING 을 복사해 받았기 때문입니다. env 나 printenv 는 이렇게 복사되는 환경 변수만 보여 줍니다.",
+    takeaway: '자식 프로세스의 환경 변수에 GREETING hello 가 생긴 것을 보세요.',
+    chips: [[C[0], 'bash -c'], [C[1], 'hello'], [C[2], 'hello']],
+    scene: {sv: null, pe: 'hello', ce: 'hello', flow: 'copy', val: 'hello', reveal: [0]},
+    description: '셸의 환경 변수 판에서 자식의 환경 변수 판으로 hello 가 가고, 자식의 칸에 hello 가 들어옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '한 명령에만', role: '사례',
+    title: '앞에 붙인 값은 그 명령에만 갑니다',
+    body: "GREETING=hi bash -c 'echo $GREETING' 처럼 명령 앞에 이름=값 을 붙이면, 셸이 자식 프로세스를 띄울 때 그 값을 자식의 환경 변수로 넣어 줍니다. 이 명령의 자식에만 가서 자식은 hi 를 찍고, 셸의 GREETING 은 그대로 hello 입니다.",
+    takeaway: '셸에서 자식 프로세스로 GREETING=hi 가 가서 자식의 칸이 hi 가 되고, 셸의 환경 변수 칸은 hello 그대로인 것을 보세요.',
+    chips: [[C[0], '값 붙여 실행'], [C[1], 'hi'], [C[2], 'hello']],
+    scene: {sv: null, pe: 'hello', ce: 'hi', flow: 'one', val: 'GREETING=hi', set: 'hi'},
+    description: '셸에서 오른쪽 자식 프로세스로 GREETING=hi 가 가고(1), 자식 프로세스에서 자기 환경 변수 판으로 hi 가 갑니다(2). 자식의 칸은 hi, 셸의 환경 변수 칸은 hello 그대로입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '자식이 바꾸기', role: '사례',
+    title: '자식은 받은 복사본을 바꿉니다',
+    body: "bash -c 'GREETING=bye' 로 띄운 자식 프로세스는 셸의 환경 변수에서 GREETING hello 를 복사해 받은 뒤, 그 값을 bye 로 바꿉니다. 바뀐 것은 자식 프로세스의 환경 변수입니다.",
+    takeaway: '자식 프로세스의 GREETING 이 bye 가 되고, 셸의 환경 변수는 hello 그대로인 것을 보세요.',
+    chips: [[C[0], 'bash -c'], [C[1], '—'], [C[2], 'hello']],
+    scene: {sv: null, pe: 'hello', ce: 'bye', flow: 'copy', val: 'hello', set: 'bye'},
+    description: '셸의 환경 변수 판에서 자식의 환경 변수 판으로 hello 가 먼저 가고(1), 자식 프로세스에서 자기 환경 변수 판으로 bye 가 갑니다(2). 자식의 칸은 bye, 셸의 환경 변수 칸은 hello 입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '돌아오지 않음', role: '사례',
+    title: '자식이 바꾼 값은 부모로 돌아오지 않습니다',
+    body: '자식 프로세스가 끝난 뒤 셸에서 echo $GREETING 을 치면 여전히 hello 입니다. 복사는 셸이 자식을 띄울 때 부모에서 자식으로 한 번만 가고, 자식에서 부모로 가는 길은 없습니다.',
+    takeaway: '자식 프로세스에서 셸로 가는 선이 끊겨 있고, 셸의 GREETING 은 hello 인 것을 보세요.',
+    chips: [[C[0], 'echo'], [C[1], 'hello'], [C[2], 'hello']],
+    scene: {sv: null, pe: 'hello', ce: 'bye', flow: null, cut: true},
+    description: '자식 프로세스에서 셸로 가는 빨간 점선이 ✕ 로 끊겨 있습니다. 셸의 환경 변수 칸은 hello, 자식의 칸은 bye 입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '지우기', role: '사례',
+    title: 'unset 은 변수를 지웁니다',
+    body: 'unset GREETING 은 셸에서 GREETING 을 지웁니다. 셸 변수든 환경 변수든 지워지고, 이제부터 띄우는 자식에게도 가지 않습니다. set 은 셸 변수와 환경 변수를 모두 보여 줘, 지워졌는지 확인할 수 있습니다.',
+    takeaway: '셸의 환경 변수에서 GREETING 칸이 빈 것을 보세요.',
+    chips: [[C[0], 'unset'], [C[1], '—'], [C[2], '없음']],
+    scene: {sv: null, pe: null, ce: 'bye', flow: 'unset', val: 'unset', cut: true},
+    description: '셸에서 아래 셸의 환경 변수 판으로 unset 이 가고, 환경 변수 칸이 점선으로 비었습니다. 자식 프로세스의 칸은 bye 이고, 자식에서 셸로 가는 선은 끊긴 그대로입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '정리', role: '정리',
+    title: '자식은 환경 변수만 복사해 받습니다',
+    body: '이름=값 은 셸 안에만 있는 셸 변수를 만들고, $이름 으로 꺼내 씁니다. export 로 환경 변수로 옮겨야 자식 프로세스가 복사해 받습니다. 명령 앞에 붙인 값은 그 명령에만 가고, 자식이 바꾼 값은 부모로 돌아오지 않습니다.',
+    takeaway: '메모의 세 가지를 보고, 셸 변수에서는 나가는 선이 없고 환경 변수에서만 자식으로 가는 것을 견주어 보세요.',
+    chips: [[C[0], '—'], [C[1], '—'], [C[2], '—']],
+    scene: {sv: null, pe: null, ce: 'bye', cut: true, still: true, memo: ['셸 변수는 셸 안에만 · export 로 환경 변수 · 자식은 복사본만']},
+    description: '셸 변수 판과 셸의 환경 변수 판은 비었고, 자식 프로세스의 칸은 bye 입니다. 선은 모두 회색이고 자식에서 셸로 가는 선은 끊겨 있습니다. 오른쪽 아래 메모에 셸 변수는 셸 안에만 · export 로 환경 변수 · 자식은 복사본만 이 적혀 있습니다.'
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 둘 사이의 주고받기 · 물체 장면. 셸 아래 바닥 한 줄에 셸 변수 → 환경 변수 → 자식의 환경 변수 판이 x 축으로 늘어서고,
+// 셸과 자식 프로세스가 그 위(같은 줄)에 선다. 자식에게 가는 복사는 두 환경 변수 판 사이로만 간다: 셸 변수 판에서는
+// 자식으로 가는 선이 없다.
+const types = {device: Stage.objects.device, row: Stage.objects['slots-row']};
+const SPOT = {sh: [0, 0], sv: [-12, 0], pe: [0, -11], kid: [14, 0], ce: [14, -11]};
+const at = key => ({x: SPOT[key][0], y: SPOT[key][1]});
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {}, flow = s.still ? null : s.flow;
+  const carry = (from, to, tone, phase = 0) => ({from, to, carry: {value: s.val, tone}, phase});
+  ents.sh = {type: 'device', icon: 'square-terminal', ...at('sh'), name: '셸', nameSide: 'right-low'};
+  ents.kid = {type: 'device', size: 'small', icon: 'child-process', ...at('kid'), name: '자식 프로세스', nameSide: 'right-low'};
+  const row = (key, v, icon, name, more) => ({type: 'row', ...at(key), cells: [v], icon, name, sub: 'GREETING', ...more});
+  ents.sv = row('sv', s.sv, 'terminal', '셸 변수', {tone: 'teal', nameSide: 'below'});
+  ents.pe = row('pe', s.pe, 'variable', '셸의 환경 변수', {nameSide: 'below', ...(flow === 'export' ? {reveal: [0]} : {}), ...(flow === 'unset' ? {reveal: [0]} : {})});
+  ents.ce = row('ce', s.ce, 'variable', '자식의 환경 변수', {nameSide: 'below', ...((flow === 'copy' && s.ce) || s.set ? {reveal: [0]} : {})});
+  if (flow === 'read') links.sv = {from: 'sv', to: 'sh', carry: {value: s.val, tone: 'amber'}, phase: 0};
+  links.pe = flow === 'unset' ? {from: 'sh', to: 'pe', carry: {value: s.val, tone: 'red'}, phase: 0} : {from: 'pe', to: 'sh', reference: true};
+  const bend = {via: [[SPOT.sv[0], SPOT.pe[1]]]};
+  links.exp = flow === 'export' ? {...carry('sv', 'pe', 'amber'), ...bend} : {from: 'sv', to: 'pe', reference: true, ...bend};
+  links.copy = flow === 'copy' ? carry('pe', 'ce', 'amber') : {from: 'pe', to: 'ce', reference: true};
+  links.ce = s.set && flow ? {from: 'kid', to: 'ce', carry: {value: s.set, tone: 'amber'}, phase: 1} : {from: 'kid', to: 'ce', reference: true};
+  links.run = s.cut ? {from: 'kid', to: 'sh', cut: true} : flow === 'one' ? {from: 'sh', to: 'kid', carry: {value: s.val, tone: 'amber'}, phase: 0}
+    : {from: 'sh', to: 'kid', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true});
+</script>
+</body>
+</html>
