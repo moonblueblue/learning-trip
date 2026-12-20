@@ -1628,6 +1628,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "linux/grep-sed"
+            },
+            {
+              "id": "18",
+              "ref": "linux/editors"
             }
           ]
         }
@@ -4682,6 +4686,18 @@ const courseCatalog = {
             "algorithms/regular-languages"
           ],
           "page": "linux/grep-sed.html"
+        },
+        {
+          "id": "editors",
+          "title": "vi 편집기",
+          "titleEn": "vi editor",
+          "question": "서버의 구성 파일을 `vi` 로 열어 글자를 쳤는데, 왜 글은 써지지 않고 커서만 엉뚱하게 움직일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/fhs",
+            "programming/dev-tools"
+          ],
+          "page": "linux/editors.html"
         }
       ]
     },
@@ -5026,6 +5042,7 @@ const courseCatalog = {
     "linux/find-files": "linux",
     "linux/filters": "linux",
     "linux/fields": "linux",
-    "linux/grep-sed": "linux"
+    "linux/grep-sed": "linux",
+    "linux/editors": "linux"
   }
 };

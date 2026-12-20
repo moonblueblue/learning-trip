@@ -1611,11 +1611,14 @@ Stage.objects = (() => {
   // A device's run state (guide 5.3: a colour and a mark): its face colour, and a round mark on its front face (-y),
   // a play triangle while it runs, a stop square once it has stopped.
   Stage.palette.stopped = [['#eceeee', '#dfe3e3'], ['#c9cfcf', '#b7bebe']];
-  const RUN = {running: {color: 'green', tone: 'green'}, stopped: {color: 'stopped', tone: 'gray'}};
+  // typing (v2.70, linux/editors): it takes keys as letters (an editor in insert mode): a green box with a text-cursor
+  // mark (a bar with serifs), so the mode shows on the box, not on its plate alone (guide 5.6-28).
+  const RUN = {running: {color: 'green', tone: 'green'}, stopped: {color: 'stopped', tone: 'gray'}, typing: {color: 'green', tone: 'green'}};
   function runMark(g, run, half, h) {
     const face = onFace(0, -half, h / 2, g), [fill, ink] = Stage.tones[RUN[run].tone], r = Math.min(11, h * .3);
     make('circle', {cx: 0, cy: 0, r, fill, stroke: ink, 'stroke-width': 1.8, class: 'cg-mark', 'data-answer': run}, face);
     if (run === 'running') make('path', {d: `M${-r * .3} ${-r * .45} L${r * .5} 0 L${-r * .3} ${r * .45} Z`, fill: ink}, face);
+    else if (run === 'typing') make('path', {d: `M0 ${-r * .5} V${r * .5} M${-r * .25} ${-r * .5} H${r * .25} M${-r * .25} ${r * .5} H${r * .25}`, fill: 'none', stroke: ink, 'stroke-width': 2, 'stroke-linecap': 'round'}, face);
     else make('rect', {x: -r * .38, y: -r * .38, width: r * .76, height: r * .76, rx: 1.5, fill: ink}, face);
   }
 
@@ -1629,7 +1632,8 @@ Stage.objects = (() => {
   const NAME_DROP = 6;  // device nameSide 'right-low'
 
   function rolePlates(g, e, x, y) {
-    if (e.role) pill(g, x, y, e.role);
+    // reveal: 'role' (v2.70, linux/editors: '끝남' with the stop mark) makes the role wait for the flowing value too.
+    if (e.role) pill(waits(e, 'role') ? Stage.result(g) : g, x, y, e.role);
     if (e.tag) pill(waits(e, 'tag') ? Stage.result(g) : g, x, y - (e.role ? e.tagGap ?? 28 : 0), e.tag, {tone: e.tagTone ?? 'amber'});
   }
 
@@ -3400,13 +3404,14 @@ Stage.objects = (() => {
     // run: 'running' (it is carrying out the code: a green box with a play mark on its front face) or 'stopped' (it has
     // stopped: a gray box with a stop mark), the state in colour and a mark (guide 5.3; final review of programming
     // syntax-errors, state-trace, functions, loop-termination B: the interpreter's state showed only in the chips).
+    // typing: it takes keys as letters (an editor in insert mode): a green box with a text-cursor mark.
     // Left out, the box is as before. reveal: 'run' (or a list with it) makes the state wait for the flowing value.
     device: {
       footprint: e => deviceSize(e).half * 2 + 1.2,
       outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, D.h)]; },
       draw(g, e) {
         const D = deviceSize(e), half = D.half;
-        if (e.run != null && !RUN[e.run]) throw new Error(`Stage.objects.device: no run "${e.run}". Use 'running' or 'stopped', or leave it out.`);
+        if (e.run != null && !RUN[e.run]) throw new Error(`Stage.objects.device: no run "${e.run}". Use 'running', 'stopped' or 'typing', or leave it out.`);
         const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : 'tripBlue', r: D.r});  // done, harmed: as the computer's
         if (e.run) runMark(waits(e, 'run') ? Stage.result(g) : g, e.run, half, D.h);
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];

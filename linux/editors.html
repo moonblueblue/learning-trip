@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="서버의 구성 파일을 vi 로 열어 글자를 쳤는데, 왜 글은 써지지 않고 커서만 엉뚱하게 움직일까요?">
+<title>vi 편집기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=12d900113225a604"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=69d0ab4dca44f941"></script>
+<script defer blocking="render" src="./editors.en.js?v=094a1d8f3591babe"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 명령 잇기와 텍스트 다루기</p>
+    <h1>vi 편집기</h1>
+    <p>서버의 구성 파일을 vi 로 열어 글자를 쳤는데, 왜 글은 써지지 않고 커서만 엉뚱하게 움직일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">키가 가는 곳</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">키가 가는 곳</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const C = ['친 키', '화면 글', '커서'];
+const FILE = ['# web.conf', 'port 80', 'root /www'];
+const SAVED = ['# web.conf', 'port 8080', 'root /www'];
+const lesson = {
+  title: 'vi 편집기',
+  motion: true,
+  guide: true,
+  replay: true,
+  chapter: '5장 명령 잇기와 텍스트 다루기',
+  hero: 'device',
+  terms: [
+    {term: '명령 모드', meaning: 'vi 같은 편집기에서 누르는 키가 글자로 들어가지 않고 이동·찾기·지우기·저장 같은 명령으로 읽히는 상태입니다. vi 를 처음 열면 이 상태입니다.', step: 2},
+    {term: '입력 모드', meaning: 'vi 같은 편집기에서 누르는 키가 그대로 글자로 들어가는 상태입니다. i 로 들어가고 Esc 로 명령 모드로 돌아옵니다.', step: 3}
+  ],
+  question: '서버의 구성 파일을 vi 로 열어 글자를 쳤는데, 왜 글은 써지지 않고 커서만 엉뚱하게 움직일까요?',
+  steps: [
+  {
+    figure: {custom: true},
+    label: 'j 두 번', role: '문제',
+    title: '글은 그대로이고 커서만 내려갔습니다',
+    body: 'vi web.conf 로 구성 파일을 열고 j 를 두 번 쳤습니다. 터미널 화면의 글은 한 글자도 늘지 않고, 줄 앞의 커서 ▶ 만 첫 줄에서 셋째 줄로 내려갔습니다. 친 키는 어디로 간 것일까요?',
+    takeaway: '터미널 화면의 세 줄이 web.conf 와 같고, ▶ 만 셋째 줄 root /www 앞에 있는 것을 보세요.',
+    chips: [[C[0], 'jj'], [C[1], '그대로'], [C[2], '셋째 줄']],
+    scene: {keys: 'jj', by: 'vi', buf: FILE, cur: 2, status: '', back: '커서 ↓'},
+    description: '위 터미널에서 친 jj 가 아래 vi 편집기로 가고, vi 편집기에서 다시 터미널로 돌아옵니다. 터미널에는 # web.conf, port 80, root /www 세 줄이 있고 ▶ 가 셋째 줄 root /www 앞에 있습니다. 왼쪽 아래 web.conf 는 같은 세 줄이고 vi 편집기와 회색 선으로 이어져 있습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '찾기', role: '해 보기',
+    title: '명령 모드에서는 키가 명령입니다',
+    body: 'vi 를 처음 열면 명령 모드라서, 누르는 키가 글자가 아니라 이동·찾기·지우기 같은 명령으로 읽힙니다. j 는 아래로, k 는 위로, /80 은 80 을 찾아 커서를 옮기고, u 는 방금 한 일을 되돌립니다. 그래서 /80 을 치면 화면 아래 줄에 /80 이 보이고 커서가 port 80 줄로 갑니다.',
+    takeaway: 'vi 편집기 위 청록 명령 모드와, 터미널 아래 줄의 /80, port 80 줄 앞으로 옮긴 ▶ 를 보세요.',
+    chips: [[C[0], '/80'], [C[1], '그대로'], [C[2], 'port 줄']],
+    scene: {keys: '/80', by: 'vi', mode: '명령 모드', buf: FILE, cur: 1, status: '/80', back: '커서 이동'},
+    description: '터미널에서 /80 이 vi 편집기로 가고, vi 편집기에서 터미널로 돌아옵니다. vi 편집기 위에 청록 명령 모드가 있습니다. 터미널의 ▶ 는 port 80 줄 앞에 있고, 아래 줄에 /80 이 보입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: 'i 로 입력', role: '답',
+    title: '입력 모드에서는 키가 글자로 들어갑니다',
+    body: 'i 를 누르면 입력 모드로 들어가고, 화면 아래 줄에 -- INSERT -- 가 떠서 지금 상태를 알려 줍니다. 이제 친 80 은 명령이 아니라 글자로 커서 앞에 들어가 port 80 이 port 8080 이 됩니다. 1단계의 jj 는 명령 모드에서 쳐서 커서만 움직였던 것입니다.',
+    takeaway: 'vi 편집기가 글자 커서 표시를 단 초록 상자로 바뀌고 위가 입력 모드인 것, 터미널 아래 줄 -- INSERT -- 와 port 8080 줄을 보세요.',
+    chips: [[C[0], 'i 80'], [C[1], 'port 8080'], [C[2], 'port 줄']],
+    scene: {keys: 'i 80', by: 'vi', mode: '입력 모드', run: 'typing', fresh: true, buf: SAVED, cur: 1, status: '-- INSERT --', back: '글자 80'},
+    description: '터미널에서 i 80 이 vi 편집기로 가고, vi 편집기에서 터미널로 돌아옵니다. vi 편집기는 앞면에 글자 커서 표시가 있는 초록 상자이고, 위는 청록 입력 모드입니다. 터미널 둘째 줄이 port 8080 이 되었고, 아래 줄에 -- INSERT -- 가 보입니다. web.conf 는 아직 port 80 입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '저장하고 끝', role: '사례',
+    title: ':wq 는 저장하고 끝냅니다',
+    body: 'Esc 를 누르면 명령 모드로 돌아오고, :wq 를 치면 화면의 글을 web.conf 에 저장하고 vi 를 끝냅니다. :w 는 저장만, :q 는 끝내기만 합니다. 저장한 뒤에야 web.conf 도 port 8080 이 됩니다.',
+    takeaway: 'vi 편집기 위가 다시 명령 모드이고, vi 편집기에서 web.conf 로 저장이 간 뒤 web.conf 둘째 줄이 port 8080 이 되고 vi 편집기가 멈춤 표시의 회색 상자로 끝난 것을 보세요.',
+    chips: [[C[0], 'Esc :wq'], [C[1], '저장'], [C[2], '끝']],
+    scene: {keys: 'Esc :wq', by: 'vi', mode: '명령 모드', buf: SAVED, cur: 1, status: ':wq', back: ':wq', save: SAVED, saved: 1, file: SAVED, run: 'stopped', fresh: true},
+    description: '터미널에서 Esc :wq 가 vi 편집기로 가고, vi 편집기에서 터미널과 web.conf 로 갑니다. vi 편집기 위는 명령 모드이고, 상자는 앞면에 멈춤 표시가 있는 회색으로 끝났습니다. 터미널 아래 줄은 :wq 이고, web.conf 의 둘째 줄이 port 8080 이 되었습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '버리고 끝', role: '사례',
+    title: ':q! 는 저장하지 않고 끝냅니다',
+    body: '다시 열어 셋째 줄에서 명령 dd 로 줄 하나를 지웠더니 화면에서 root /www 줄이 빠졌습니다. 잘못 지웠으면 :q! 로 저장하지 않고 끝냅니다. web.conf 로 가는 저장이 없어서 web.conf 에는 root /www 가 그대로 남습니다.',
+    takeaway: 'vi 편집기가 회색 상자로 끝났고 터미널에는 root /www 줄이 없지만, web.conf 에는 그 줄이 그대로이고 vi 편집기에서 web.conf 로 가는 흐름이 없는 것을 보세요.',
+    chips: [[C[0], 'dd :q!'], [C[1], '한 줄 지움'], [C[2], '끝']],
+    scene: {keys: 'dd :q!', by: 'vi', mode: '명령 모드', buf: ['# web.conf', 'port 8080'], cur: 1, status: ':q!', back: ':q!', file: SAVED, run: 'stopped', drop: true, fresh: false},
+    description: '터미널에서 dd :q! 가 vi 편집기로 가고, vi 편집기에서 빨간 :q! 가 터미널로 돌아옵니다. vi 편집기는 멈춤 표시의 회색 상자로 끝났습니다. 터미널에는 # web.conf 와 port 8080 두 줄만 있고 아래 줄은 :q! 입니다. web.conf 는 root /www 까지 세 줄 그대로이고, vi 편집기와 회색 선으로만 이어져 있습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '사본 남기기', role: '사례',
+    title: '고치기 전에 사본을 남깁니다',
+    body: '다른 편집기로 web.conf 를 다시 고치기 전에, cp web.conf web.conf.bak 으로 사본을 먼저 남깁니다. 고친 뒤 서버가 이상하면 사본을 다시 복사해 되돌릴 수 있습니다. 사본은 지금 web.conf 와 같은 세 줄입니다.',
+    takeaway: '끝난 vi 편집기는 그대로이고, web.conf 에서 web.conf.bak 으로 cp 가 가서 두 종이의 세 줄이 같은 것을 보세요.',
+    chips: [[C[0], 'cp'], [C[1], '사본'], [C[2], '—']],
+    scene: {copy: true, bak: true, by: 'vi', mode: '명령 모드', run: 'stopped', buf: ['# web.conf', 'port 8080'], cur: 1, status: ':q!', file: SAVED},
+    description: '왼쪽 아래 web.conf 에서 그 왼쪽 web.conf.bak 으로 cp 가 갑니다. 두 종이 모두 # web.conf, port 8080, root /www 세 줄입니다. 터미널과 끝남 판의 회색 vi 편집기는 5단계 그대로 회색 선으로만 이어져 있습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: 'nano 로 열기', role: '사례',
+    title: 'nano 는 단축키가 화면 아래에 보입니다',
+    body: '사본을 남긴 뒤 nano web.conf 로 엽니다. nano 는 명령 모드가 없어, 늘 입력 모드처럼 처음부터 친 키가 글자로 들어갑니다. 저장 ^O(Ctrl+O)와 끝내기 ^X(Ctrl+X) 같은 단축키가 화면 아래에 늘 보입니다. 그래도 vi(넓힌 판 vim)는 거의 모든 서버에 있어 꼭 알아 둡니다.',
+    takeaway: 'vi 편집기 자리에 선 nano 편집기는 3단계 입력 모드와 같은 초록 상자이고, 위에 명령 모드 없음 · 늘 입력 모드가 있습니다. # 이 바로 들어간 셋째 줄과 아래 줄의 ^O 쓰기 · ^X 나가기 를 보세요.',
+    chips: [[C[0], '#'], [C[1], '# root /www'], [C[2], '셋째 줄']],
+    scene: {keys: '#', by: 'nano', bak: true, buf: ['# web.conf', 'port 8080', '# root /www'], cur: 2, status: '^O 쓰기  ^X 나가기', back: '글자 #', file: SAVED},
+    description: '터미널에서 친 # 이 vi 편집기가 있던 자리의 nano 편집기로 가고, nano 편집기에서 터미널로 돌아옵니다. nano 편집기는 글자 커서 표시가 있는 초록 상자이고, 위에 명령 모드 없음과 청록 늘 입력 모드가 있습니다. 터미널 셋째 줄이 # root /www 가 되었고, 아래 줄에 ^O 쓰기  ^X 나가기 가 보입니다. 왼쪽의 web.conf 와 web.conf.bak 은 6단계 그대로입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '모드 정리', role: '정리',
+    title: '키가 명령인지 글자인지는 모드가 정합니다',
+    body: 'vi 는 명령 모드에서 열리고, 그때 친 키는 이동·찾기·지우기 명령입니다. i 로 입력 모드에 들어가 글자를 넣고, Esc 로 나와 :wq 로 저장하고 끝내거나 :q! 로 버리고 끝냅니다. 지금 상태는 화면 아래 줄로 알아봅니다.',
+    takeaway: '메모의 두 모드와 키를 보고, 2~5단계의 vi 편집기 위 모드 알약과 터미널 아래 줄을 떠올려 견주어 보세요.',
+    chips: [[C[0], 'i · Esc'], [C[1], '—'], [C[2], '—']],
+    scene: {bak: true, by: 'nano', file: SAVED, buf: ['# web.conf', 'port 8080', '# root /www'], cur: 2, status: '^O 쓰기  ^X 나가기', still: true, memo: ['vi: i 입력 모드 · Esc 명령 모드 · :wq 저장 · :q! 버림']},
+    description: '7단계와 같은 터미널, nano 편집기, web.conf, web.conf.bak 이 회색 선으로 이어져 있고 흐름은 멈췄습니다. 메모에 vi: i 입력 모드 · Esc 명령 모드 · :wq 저장 · :q! 버림 이 적혀 있습니다.'
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 물체 장면. 2.1 terminal 과 같은 짜임: 터미널에서 친 키가 편집기로 가고, 편집기가 그린 화면이 터미널로
+// 돌아온다. 저장하는 단계만 편집기 → web.conf. 6단계에 사본을 먼저 남기고, 7단계부터 같은 자리의 편집기가 nano 다.
+// 모드는 vi 위 상태 알약과 터미널 아래 줄.
+const types = {device: Stage.objects.device, screen: Stage.objects.screen, sheet: Stage.objects.sheet};
+const SPOT = {term: [0, 0], ed: [13, -13], conf: [13, -26], bak: [-2, -26]};
+const TERM_W = 166, TERM_H = 166, CONF_W = 112;
+const at = key => ({x: SPOT[key][0], y: SPOT[key][1]});
+const screenRows = s => {
+  const lines = s.buf.map((t, i) => (i === s.cur ? '▶ ' : '   ') + t);
+  return [...lines, ...Array(4 - lines.length).fill(''), s.status];
+};
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {}, flow = !s.still, live = flow && !s.copy;
+  const nano = s.by === 'nano';
+  ents.term = {type: 'screen', facing: 'viewer', ...at('term'), w: TERM_W, h: TERM_H, name: '터미널',
+    ui: {kind: 'terminal', bar: false, rows: screenRows(s), ...(live ? {reveal: 0} : {})}};
+  ents.ed = {type: 'device', icon: 'pencil', ...at('ed'), name: nano ? 'nano 편집기' : 'vi 편집기', nameSide: 'right-low',
+    ...(s.mode && !nano ? {tag: s.mode, tagTone: 'teal', ...(live && s.fresh !== false ? {reveal: 'tag'} : {})} : {}),
+    ...(s.run && !nano ? {run: s.run, ...(s.run === 'stopped' ? {role: '끝남', tagGap: 30.5} : {}), ...(live && s.fresh ? {reveal: ['tag', 'run', 'role']} : {})} : {})};
+  // nano 는 모드를 바꾸지 않는다: 명령 모드가 없고 친 키가 늘 글자로 들어간다(vi 의 입력 모드와 같은 초록 상자).
+  if (nano) Object.assign(ents.ed, {role: '명령 모드 없음', tag: '늘 입력 모드', tagTone: 'teal', tagGap: 30.5, run: 'typing'});
+  ents.conf = {type: 'sheet', ...at('conf'), w: CONF_W, dx: 0, rows: s.file ?? FILE, topPad: true, name: 'web.conf',
+    ...(s.saved != null && live ? {reveal: [s.saved]} : {})};
+  if (s.bak) ents.bak = {type: 'sheet', ...at('bak'), w: CONF_W, dx: 0, rows: SAVED, topPad: true, name: 'web.conf.bak', ...(s.copy ? {reveal: [0, 1, 2]} : {})};
+  links.key = {from: 'term', to: 'ed', via: [[SPOT.ed[0], SPOT.term[1]]], ...(live ? {carry: {value: s.keys, tone: 'amber'}, phase: 0} : {reference: true})};
+  links.show = {from: 'ed', to: 'term', via: [[SPOT.term[0], SPOT.ed[1]]], ...(live ? {carry: {value: s.back, tone: s.drop ? 'red' : 'green'}, phase: 1} : {reference: true})};
+  links.file = s.save && live ? {from: 'ed', to: 'conf', carry: {value: '저장', tone: 'green'}, phase: 1} : {from: 'conf', to: 'ed', reference: true};
+  if (s.bak) links.copy = s.copy ? {from: 'conf', to: 'bak', carry: {value: 'cp', tone: 'green'}, phase: 0} : {from: 'conf', to: 'bak', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true});
+</script>
+</body>
+</html>
