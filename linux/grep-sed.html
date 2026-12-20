@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="수천 줄 기록에서 'ERROR' 가 든 줄은 고르고 'ERRORS' 는 빼려면, 무늬를 어떻게 적어야 할까요?">
+<title>grep과 sed</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=e2d6aaad402b4ba3"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5a276992572ba78f"></script>
+<script defer blocking="render" src="./grep-sed.en.js?v=b200340026b8c950"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 명령 잇기와 텍스트 다루기</p>
+    <h1>grep과 sed</h1>
+    <p>수천 줄 기록에서 'ERROR' 가 든 줄은 고르고 'ERRORS' 는 빼려면, 무늬를 어떻게 적어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">무늬로 줄 고르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">무늬로 줄 고르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const C = ['명령', '무늬', '고른 줄'];
+const LOG = ['ERROR disk', 'INFO ERRORS 12', 'ERROR net', 'WARN slow', 'ERRORS 3', 'INFO ok'];
+const X = ' ✕';
+const lesson = {
+  title: 'grep과 sed',
+  motion: true,
+  guide: true,
+  replay: true,
+  chapter: '5장 명령 잇기와 텍스트 다루기',
+  hero: 'device',
+  terms: [
+    {term: '기본 정규 표현식', meaning: 'grep 과 sed 가 따로 말하지 않으면 쓰는 정규 표현식의 적는 법입니다. 되풀이 + 나 묶음 ( ) 을 특별한 뜻으로 쓰려면 앞에 역슬래시를 붙여 \\+ 처럼 적습니다.', step: 4},
+    {term: '확장 정규 표현식', meaning: 'grep -E 로 켜는 정규 표현식의 적는 법입니다. + ? | ( ) { } 를 역슬래시 없이 바로 특별한 뜻으로 씁니다.', step: 5},
+    {term: '스트림 편집기', meaning: '파일을 화면에 열지 않고, 들어오는 줄을 차례로 읽으며 적어 둔 편집 명령을 줄마다 해서 내보내는 프로그램입니다(sed).', step: 7}
+  ],
+  question: "수천 줄 기록에서 'ERROR' 가 든 줄은 고르고 'ERRORS' 는 빼려면, 무늬를 어떻게 적어야 할까요?",
+  steps: [
+  {
+    figure: {custom: true},
+    label: 'ERROR 고르기', role: '문제',
+    title: 'ERRORS 가 든 줄까지 골랐습니다',
+    body: "기록 app.log 여섯 줄에서 grep 'ERROR' app.log 로 ERROR 가 든 줄을 골랐습니다. 결과 네 줄 가운데 INFO ERRORS 12 와 ERRORS 3 은 ERROR 가 아니라 ERRORS 가 든 줄입니다. 무늬를 어떻게 적어야 ERROR 줄만 남을까요?",
+    takeaway: '결과 종이의 빨강 ✕ 두 줄이 모두 ERRORS 가 든 줄인 것을 보세요.',
+    chips: [[C[0], 'grep'], [C[1], 'ERROR'], [C[2], '4줄']],
+    scene: {cmd: ["grep 'ERROR' app.log"], out: ['ERROR disk', 'INFO ERRORS 12' + X, 'ERROR net', 'ERRORS 3' + X], wrong: [1, 3], go: '6줄', back: '4줄'},
+    description: "왼쪽 아래 명령 줄에 grep 'ERROR' app.log 가 적혀 있습니다. 왼쪽 위 app.log 여섯 줄이 가운데 grep 으로 가고, grep 이 고른 네 줄이 오른쪽 위 결과로 갑니다. 결과는 ERROR disk, INFO ERRORS 12 ✕, ERROR net, ERRORS 3 ✕ 이고, ✕ 두 줄은 빨강입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '줄의 처음', role: '해 보기',
+    title: '^ 는 줄의 처음에 붙습니다',
+    body: "무늬 앞에 ^ 를 붙인 '^ERROR' 는 ERROR 가 줄의 처음에 있을 때만 맞습니다. 그래서 줄 가운데에 ERRORS 가 든 INFO ERRORS 12 는 빠집니다. 하지만 ERRORS 3 은 줄이 ERROR 로 시작하므로 그대로 남습니다.",
+    takeaway: '결과가 세 줄로 줄고, ✕ 가 ERRORS 3 한 줄에만 남은 것을 보세요.',
+    chips: [[C[0], 'grep'], [C[1], '^ERROR'], [C[2], '3줄']],
+    scene: {cmd: ["grep '^ERROR' app.log"], out: ['ERROR disk', 'ERROR net', 'ERRORS 3' + X], wrong: [2], go: '6줄', back: '3줄'},
+    description: "왼쪽 아래 명령 줄에 grep '^ERROR' app.log 가 적혀 있습니다. app.log 여섯 줄이 grep 으로 가고, 세 줄이 결과로 갑니다. 결과는 ERROR disk, ERROR net, ERRORS 3 ✕ 이고, ✕ 줄은 빨강입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '낱말 경계', role: '답',
+    title: '\\b 로 낱말의 앞뒤를 막습니다',
+    body: "\\b 는 낱말 글자와 낱말이 아닌 것 사이의 경계에 맞습니다. '\\bERROR\\b' 는 ERROR 뒤에 S 같은 낱말 글자가 붙으면 맞지 않아, ERROR 가 낱말로 선 두 줄만 고릅니다. \\<ERROR\\> 로 적어도 같은 두 줄입니다.",
+    takeaway: '결과에 ERROR disk 와 ERROR net 두 줄만 남고 ✕ 가 없어진 것을 보세요.',
+    chips: [[C[0], 'grep'], [C[1], '\\bERROR\\b'], [C[2], '2줄']],
+    scene: {cmd: ["grep '\\bERROR\\b' app.log"], out: ['ERROR disk', 'ERROR net'], go: '6줄', back: '2줄'},
+    description: "왼쪽 아래 명령 줄에 grep '\\bERROR\\b' app.log 가 적혀 있습니다. app.log 여섯 줄이 grep 으로 가고, 두 줄이 결과로 갑니다. 결과는 ERROR disk 와 ERROR net 이고 ✕ 는 없습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '끝과 되풀이', role: '사례',
+    title: '$ 는 줄의 끝, \\+ 는 한 번 이상입니다',
+    body: "' [0-9]\\+$' 는 빈칸 하나 뒤에 숫자가 한 번 이상 이어지고 거기서 줄이 끝나는 줄을 고릅니다. grep 이 따로 말하지 않으면 쓰는 기본 정규 표현식에서는 되풀이 + 앞에 역슬래시를 붙여 \\+ 로 적습니다. 숫자로 끝나는 INFO ERRORS 12 와 ERRORS 3 이 나오고, 12 처럼 두 자리 숫자도 \\+ 가 되풀이로 잡습니다.",
+    takeaway: '명령 줄의 \\+ 가 든 줄에 기본 정규 표현식 꼬리표가 붙고, 결과가 숫자로 끝나는 두 줄인 것을 보세요.',
+    chips: [[C[0], 'grep'], [C[1], '[0-9]\\+$'], [C[2], '2줄']],
+    scene: {cmd: ["grep ' [0-9]\\+$' app.log"], tags: [{row: 0, text: '기본 정규 표현식'}], out: ['INFO ERRORS 12', 'ERRORS 3'], go: '6줄', back: '2줄'},
+    description: "왼쪽 아래 명령 줄에 grep ' [0-9]\\+$' app.log 가 적혀 있고, 그 줄 오른쪽 끝에 기본 정규 표현식 꼬리표가 붙어 있습니다. app.log 여섯 줄이 grep 으로 가고, 숫자로 끝나는 INFO ERRORS 12 와 ERRORS 3 두 줄이 결과로 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '-E 로 적기', role: '사례',
+    title: '확장 정규 표현식은 + 를 그대로 씁니다',
+    body: "grep -E 는 확장 정규 표현식으로 무늬를 읽어, 같은 되풀이를 역슬래시 없이 + 로 적습니다. 두 명령은 같은 두 줄을 고릅니다. 기본 정규 표현식에서 + 만 적으면 + 글자 자체를 찾아, 이 기록에서는 한 줄도 나오지 않습니다.",
+    takeaway: '명령 줄 두 줄의 \\+ 와 + 에 꼬리표가 하나씩 붙고, 결과가 4단계와 같은 두 줄인 것을 보세요.',
+    chips: [[C[0], 'grep -E'], [C[1], '[0-9]+$'], [C[2], '2줄']],
+    scene: {cmd: ["grep ' [0-9]\\+$' app.log", '', "grep -E ' [0-9]+$' app.log"], tags: [{row: 0, text: '기본 정규 표현식'}, {row: 2, text: '확장 정규 표현식'}], out: ['INFO ERRORS 12', 'ERRORS 3'], go: '6줄', back: '2줄'},
+    description: "왼쪽 아래 명령 줄 첫 줄 grep ' [0-9]\\+$' app.log 에 기본 정규 표현식, 둘째 줄 grep -E ' [0-9]+$' app.log 에 확장 정규 표현식 꼬리표가 붙어 있습니다. app.log 여섯 줄이 grep 으로 가고, 같은 두 줄 INFO ERRORS 12 와 ERRORS 3 이 결과로 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: '빼고 고르기', role: '사례',
+    title: '-v 는 맞지 않는 줄을 고릅니다',
+    body: "grep -v 는 3단계와 거꾸로 무늬에 맞지 않는 네 줄을 고르고, 이 무늬의 특별한 글자는 \\b 뿐이라 기본·확장 정규 표현식 두 줄이 같은 네 줄을 냅니다. -i 는 대소문자를 가리지 않고, -n 은 줄 번호를 붙이며, -r 은 폴더 안의 파일을 모두 찾습니다. 와일드카드의 * 는 이름 아무 글자이지만, 무늬의 * 는 앞 글자를 0번 이상 되풀이합니다.",
+    takeaway: '두 명령 줄이 같은 결과를 내고, 결과가 3단계의 두 줄을 뺀 나머지 네 줄인 것을 보세요.',
+    chips: [[C[0], 'grep -v'], [C[1], '\\bERROR\\b'], [C[2], '4줄']],
+    scene: {cmd: ["grep -v '\\bERROR\\b' app.log", '', "grep -Ev '\\bERROR\\b' app.log"], tags: [{row: 0, text: '기본 정규 표현식'}, {row: 2, text: '확장 정규 표현식'}], out: ['INFO ERRORS 12', 'WARN slow', 'ERRORS 3', 'INFO ok'], go: '6줄', back: '4줄'},
+    description: "왼쪽 아래 명령 줄 첫 줄 grep -v '\\bERROR\\b' app.log 에 기본 정규 표현식, 둘째 줄 grep -Ev '\\bERROR\\b' app.log 에 확장 정규 표현식 꼬리표가 붙어 있습니다. app.log 여섯 줄이 grep 으로 가고, 네 줄이 결과로 갑니다. 결과는 INFO ERRORS 12, WARN slow, ERRORS 3, INFO ok 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '글자 바꾸기', role: '사례',
+    title: 'sed 는 받은 줄의 글자를 바꿔 내보냅니다',
+    body: "grep 이 고른 두 줄을 파이프로 sed -E 's/ERROR/FAIL/' 에 넘기면, sed 가 줄마다 ERROR 를 FAIL 로 바꿔 내보내고, -E 를 준 sed 도 확장 정규 표현식으로 무늬를 읽습니다. 이렇게 파일을 열지 않고 들어오는 줄을 고쳐 내보내는 프로그램이 스트림 편집기이고, 줄 안의 모두를 바꾸려면 끝에 g 를 붙입니다. app.log 는 그대로이고, 파일 자체를 고치려면 sed -i 를 씁니다.",
+    takeaway: 'grep 뒤에 선 스트림 편집기를 지나 결과가 FAIL disk 와 FAIL net 이 되고, app.log 는 ERROR 그대로인 것을 보세요.',
+    chips: [[C[0], '| sed -E'], [C[1], 'FAIL 로 바꿈'], [C[2], '2줄']],
+    scene: {cmd: ["grep '\\bERROR\\b' app.log |", '', "sed -E 's/ERROR/FAIL/'"], tags: [{row: 0, text: '기본 정규 표현식'}, {row: 2, text: '확장 정규 표현식'}], sed: true, out: ['FAIL disk', 'FAIL net'], go: '6줄', mid: '2줄', back: '2줄'},
+    description: "왼쪽 아래 명령 줄 첫 줄 grep '\\bERROR\\b' app.log | 에 기본 정규 표현식, 둘째 줄 sed -E 's/ERROR/FAIL/' 에 확장 정규 표현식 꼬리표가 붙어 있습니다. app.log 여섯 줄이 grep 으로, grep 이 고른 두 줄이 오른쪽 위 스트림 편집기로, 스트림 편집기가 바꾼 두 줄이 결과로 갑니다. 결과는 FAIL disk 와 FAIL net 이고, app.log 는 ERROR disk 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '무늬 정리', role: '정리',
+    title: '처음, 끝, 경계, 되풀이를 적어 줄을 고릅니다',
+    body: '무늬는 글자가 줄 어디에든 들어 있으면 맞습니다. 그래서 ^ 로 처음을, $ 로 끝을, \\b 로 낱말 경계를 막고, 기본 정규 표현식은 \\+, 확장 정규 표현식은 + 로 되풀이를 적습니다. 고른 줄의 글자는 스트림 편집기 sed 가 파일을 열지 않고 바꿉니다.',
+    takeaway: '메모의 네 표시를 보고, 명령 줄의 두 꼬리표와 스트림 편집기를 다시 짚어 보세요.',
+    chips: [[C[0], '| sed -E'], [C[1], 'FAIL 로 바꿈'], [C[2], '2줄']],
+    scene: {cmd: ["grep '\\bERROR\\b' app.log |", '', "sed -E 's/ERROR/FAIL/'"], tags: [{row: 0, text: '기본 정규 표현식'}, {row: 2, text: '확장 정규 표현식'}], sed: true, out: ['FAIL disk', 'FAIL net'], still: true, memo: ['^ 처음 · $ 끝 · \\b 경계 · \\+ 되풀이']},
+    description: "7단계의 명령 줄 두 줄과 꼬리표, app.log, grep, 스트림 편집기, 결과 FAIL disk 와 FAIL net 이 회색 선으로 이어져 있습니다. 오른쪽 아래 메모에 ^ 처음 · $ 끝 · \\b 경계 · \\+ 되풀이 가 적혀 있습니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교(한 줄 흐름) · 세운 종이·표. 출발 자리는 programming/conditionals(코드 위·인터프리터·결과 아래). 값은 app.log →
+// grep → (7단계 스트림 편집기 →) 결과로 간다. 결과 종이는 네 줄 높이로 고정, 잘못 고른 줄은 빨강 글자와 ✕.
+const types = {sheet: Stage.objects.sheet, device: Stage.objects.device};
+const SPOT = {cmd: [0, -17.5], log: [-16, 0], grep: [0, 0], sed: [0, 11], out: [0, 20.5]};
+const CMD_W = 214, LOG_W = 134, OUT_W = 150;
+const at = key => ({x: SPOT[key][0], y: SPOT[key][1]});
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {}, flow = !s.still;
+  // 명령 줄 종이는 늘 네 줄 높이: 명령은 0·2번 줄, 그 아래는 비워 두어 줄 꼬리표가 종이 아래 모서리가 아니라 오른쪽 끝
+  // 가운데에 붙는다(2회 검수 D·F: 꼬리표가 모서리 밖에 쌓여 어느 줄인지 짚이지 않았다).
+  ents.cmd = {type: 'sheet', ...at('cmd'), w: CMD_W, dx: 0, rows: [...s.cmd, ...Array(4 - s.cmd.length).fill('')], topPad: true, icon: 'terminal', tab: '명령 줄',
+    ...(s.tags ? {lineTag: s.tags} : {})};
+  ents.log = {type: 'sheet', ...at('log'), w: LOG_W, dx: 0, rows: LOG, topPad: true, icon: 'scroll-text', name: 'app.log', nameSide: 'left'};
+  ents.grep = {type: 'device', icon: 'app-window', size: 'small', ...at('grep'), name: 'grep', nameSide: 'below'};
+  if (s.sed) ents.sed = {type: 'device', icon: 'app-window', size: 'small', ...at('sed'), name: '스트림 편집기', nameSide: 'left'};
+  const out = [...s.out, ...Array(4 - s.out.length).fill('')];
+  ents.out = {type: 'sheet', ...at('out'), w: OUT_W, dx: 0, rows: out, topPad: true, name: '결과', nameSide: 'right',
+    ...(s.wrong ? {rowTone: Object.fromEntries(s.wrong.map(i => [i, 'red']))} : {}),
+    ...(flow ? {reveal: s.out.map((_, k) => k)} : {})};
+  links.cmd = flow ? {from: 'cmd', to: 'grep', carry: {value: step.chips[1][1]}, phase: 0} : {from: 'cmd', to: 'grep', reference: true};
+  links.in = flow ? {from: 'log', to: 'grep', carry: {value: s.go}, phase: 0} : {from: 'log', to: 'grep', reference: true};
+  if (s.sed) {
+    links.mid = flow ? {from: 'grep', to: 'sed', carry: {value: s.mid}, phase: 1} : {from: 'grep', to: 'sed', reference: true};
+    links.toOut = flow ? {from: 'sed', to: 'out', carry: {value: s.back, tone: 'green'}, phase: 2} : {from: 'sed', to: 'out', reference: true};
+  } else {
+    links.toOut = {from: 'grep', to: 'out', ...(flow ? {carry: {value: s.back, tone: 'green'}, phase: 1} : {reference: true})};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, steadyCamera: true});
+</script>
+</body>
+</html>

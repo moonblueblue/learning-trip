@@ -1624,6 +1624,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "linux/fields"
+            },
+            {
+              "id": "17",
+              "ref": "linux/grep-sed"
             }
           ]
         }
@@ -4666,6 +4670,18 @@ const courseCatalog = {
             "linux/filters"
           ],
           "page": "linux/fields.html"
+        },
+        {
+          "id": "grep-sed",
+          "title": "grep과 sed",
+          "titleEn": "grep and sed",
+          "question": "수천 줄 기록에서 'ERROR' 가 든 줄은 고르고 'ERRORS' 는 빼려면, 무늬를 어떻게 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/fields",
+            "algorithms/regular-languages"
+          ],
+          "page": "linux/grep-sed.html"
         }
       ]
     },
@@ -5009,6 +5025,7 @@ const courseCatalog = {
     "linux/fhs": "linux",
     "linux/find-files": "linux",
     "linux/filters": "linux",
-    "linux/fields": "linux"
+    "linux/fields": "linux",
+    "linux/grep-sed": "linux"
   }
 };
