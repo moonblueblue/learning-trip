@@ -1674,6 +1674,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "linux/block-devices"
+            },
+            {
+              "id": "25",
+              "ref": "linux/partitions"
             }
           ]
         }
@@ -4809,6 +4813,17 @@ const courseCatalog = {
             "linux/long-listing"
           ],
           "page": "linux/block-devices.html"
+        },
+        {
+          "id": "partitions",
+          "title": "파티션",
+          "titleEn": "Partitions",
+          "question": "새로 붙인 빈 디스크를 마운트하려 하면, 왜 '파일 시스템 종류를 알 수 없다'고 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/block-devices"
+          ],
+          "page": "linux/partitions.html"
         }
       ]
     },
@@ -5160,6 +5175,7 @@ const courseCatalog = {
     "linux/quoting": "linux",
     "linux/locale": "linux",
     "linux/process-hunt": "linux",
-    "linux/block-devices": "linux"
+    "linux/block-devices": "linux",
+    "linux/partitions": "linux"
   }
 };

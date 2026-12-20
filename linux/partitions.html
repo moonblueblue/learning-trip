@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새로 붙인 빈 디스크를 마운트하려 하면, 왜 '파일 시스템 종류를 알 수 없다'고 할까요?">
+<title>파티션</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=ff27b3357ae21a99"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=117baf55b36c50a2"></script>
+<script defer blocking="render" src="./partitions.en.js?v=3c6f416e71b80e12"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 디스크와 파일 시스템 쓰기</p>
+    <h1>파티션</h1>
+    <p>새로 붙인 빈 디스크를 마운트하려 하면, 왜 '파일 시스템 종류를 알 수 없다'고 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">새 디스크에 구역과 파일 시스템 만들기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">새 디스크에 구역과 파일 시스템 만들기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const C = ['디스크 앞', '구역 안', '마운트'];
+const FS = ['슈퍼블록', '아이노드', '데이터'];
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'slots-row',
+  question: '새로 붙인 빈 디스크를 마운트하려 하면, 왜 \'파일 시스템 종류를 알 수 없다\'고 할까요?',
+  terms: [
+    {term: '파티션 테이블', meaning: '디스크 맨 앞에 구역(파티션)마다 시작 자리와 크기를 적어 둔 표. GPT 와 옛 방식 MBR 이 있다', step: 2}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '마운트 해 보기', role: '문제',
+    title: '빈 디스크는 마운트되지 않습니다',
+    body: '서버에 4TB 디스크 sdc 를 새로 붙이고 mount /dev/sdc /data 를 쳤습니다. 커널이 디스크 앞을 읽었지만 아무것도 적혀 있지 않아, wrong fs type(파일 시스템 종류가 맞지 않음)으로 실패합니다.',
+    takeaway: '디스크의 빈 자리 칸 넷과 출력의 빨간 wrong fs type 을 보세요.',
+    description: '왼쪽 위 명령 줄 종이에 mount /dev/sdc /data 가 있고, 값이 아래 가운데 디스크 sdc 4TB 로 갑니다. 디스크의 칸 넷은 비어 있고 그 앞에 빈 자리가 적혀 있습니다. 디스크에서 오른쪽 위 출력 종이로 값이 가고, 출력에 빨간 mount: wrong fs type, bad superblock on /dev/sdc 가 적힙니다.',
+    chips: [[C[0], '빔'], [C[1], '빔'], [C[2], '실패']],
+    scene: {cmd: 'mount /dev/sdc|/data', cells: ['', '', '', ''], out: ['mount: wrong fs type,', 'bad superblock', 'on /dev/sdc'], bad: true, walk: ['읽기', '?']},
+  },
+  {
+    figure: {custom: true},
+    label: '표 만들기', role: '해 보기',
+    title: 'parted 가 디스크 앞에 파티션 테이블을 적습니다',
+    body: 'parted /dev/sdc mklabel gpt 는 디스크 맨 앞에 표를 적고, 이어서 mkpart data 1MiB 100% 가 그 표에 구역 하나를 더합니다. 표에는 구역 sdc1 이 어디서 시작해 얼마나 큰지가 적힙니다. 이 표를 파티션 테이블이라고 하고, GPT 는 그 새 방식입니다.',
+    takeaway: '디스크 첫 칸의 GPT 와 그 앞의 파티션 테이블, 틀 하나로 묶인 뒤의 칸 셋 sdc1, 출력의 Partition Table: gpt 를 보세요.',
+    description: '명령 줄 종이의 parted /dev/sdc mklabel gpt 가 디스크로 갑니다. 디스크 첫 칸에 GPT 가, 그 앞에 파티션 테이블이 적히고, 뒤의 빈 칸 셋이 틀 하나로 묶여 그 앞에 sdc1 이 적힙니다. 디스크에서 출력 종이로 가 Partition Table: gpt, Number Start Size, 1 1049kB 4001GB 가 적힙니다.',
+    chips: [[C[0], 'GPT'], [C[1], 'sdc1 빔'], [C[2], '아직']],
+    scene: {cmd: 'parted /dev/sdc|mklabel gpt', table: 'GPT', part: true, out: ['Partition Table: gpt', 'Number Start Size', '1 1049kB 4001GB'], walk: ['GPT', 'sdc1']},
+  },
+  {
+    figure: {custom: true},
+    label: '파일 시스템', role: '해 보기',
+    title: 'mkfs.ext4 가 구역 안에 파일 시스템을 깝니다',
+    body: 'mkfs.ext4 /dev/sdc1 은 sdc1 안에 ext4 파일 시스템을 만듭니다. 맨 앞에 파일 시스템 전체를 적은 슈퍼블록을, 그 뒤에 파일마다 정보를 적을 아이노드 자리와 내용을 담을 데이터 자리를 깝니다.',
+    takeaway: 'sdc1 칸 셋에 ext4 가 들고, 그 앞에 슈퍼블록, 아이노드, 데이터가 적힌 것을 보세요.',
+    description: '명령 줄 종이의 mkfs.ext4 /dev/sdc1 이 디스크로 갑니다. 틀에 묶인 sdc1 의 칸 셋에 ext4 가 들고, 그 앞에 슈퍼블록, 아이노드, 데이터가 적힙니다. 출력에 Creating filesystem, Writing inode tables: done, Writing superblocks: done 이 적힙니다.',
+    chips: [[C[0], 'GPT'], [C[1], 'ext4 · 줄일 수 있음'], [C[2], '아직']],
+    scene: {cmd: 'mkfs.ext4|/dev/sdc1', table: 'GPT', fs: true, out: ['Creating filesystem', 'Writing inode tables: done', 'Writing superblocks: done'], walk: ['ext4', '완료']},
+  },
+  {
+    figure: {custom: true},
+    label: '다시 마운트', role: '답',
+    title: '표와 파일 시스템이 있어야 마운트됩니다',
+    body: '이제 mount /dev/sdc1 /data 는 성공합니다. 커널이 파티션 테이블에서 sdc1 을 찾고, 그 앞의 슈퍼블록에서 ext4 라는 것을 읽기 때문입니다. 빈 디스크는 이 둘이 없어서 종류를 알 수 없었습니다.',
+    takeaway: '초록이 된 sdc1 칸 셋과, 출력의 /dev/sdc1 3.6T /data 를 보세요.',
+    description: '명령 줄 종이의 mount /dev/sdc1 /data 가 디스크로 갑니다. 디스크의 sdc1 칸 셋이 초록이 됩니다. 디스크에서 출력으로 가 Filesystem Size Mounted on, /dev/sdc1 3.6T /data 가 적힙니다.',
+    chips: [[C[0], 'GPT'], [C[1], 'ext4'], [C[2], '/data']],
+    scene: {cmd: 'mount /dev/sdc1|/data', table: 'GPT', fs: true, mounted: true, out: ['Filesystem Size Mounted on', '/dev/sdc1 3.6T /data'], walk: ['읽기', 'ext4']},
+  },
+  {
+    figure: {custom: true},
+    label: 'MBR', role: '사례',
+    title: '옛 방식 MBR 은 2 TiB 까지만 적습니다',
+    body: '같은 디스크에 옛 방식 mklabel msdos(MBR)로 표를 적고 mkpart 로 끝까지 구역을 잡으면, 표가 구역의 크기를 2 TiB 까지만 적을 수 있습니다. 4TB 디스크의 뒤쪽 절반은 어느 구역에도 들지 못해 쓸 수 없습니다.',
+    takeaway: '첫 칸의 MBR 과, 틀에 든 sdc1 한 칸, 그 틀에 들지 못한 회색 칸 둘을 보세요.',
+    description: '명령 줄 종이의 parted /dev/sdc mklabel msdos 가 디스크로 갑니다. 디스크 첫 칸에 MBR 이 적히고, 둘째 칸만 틀에 묶여 그 앞에 sdc1 이, 뒤의 두 칸은 회색이 되어 그 앞에 쓸 수 없음이 적힙니다. 출력에 Partition Table: msdos, 1 1049kB 2199GB 가 적힙니다.',
+    chips: [[C[0], 'MBR'], [C[1], '2 TiB 까지'], [C[2], '아직']],
+    scene: {cmd: 'parted /dev/sdc|mklabel msdos', table: 'MBR', mbr: true, out: ['Partition Table: msdos', 'Number Start Size', '1 1049kB 2199GB'], walk: ['MBR', '2 TiB']},
+  },
+  {
+    figure: {custom: true},
+    label: 'XFS', role: '사례',
+    title: 'XFS 는 다른 종류의 파일 시스템입니다',
+    body: 'mkfs.xfs /dev/sdc1 은 같은 구역에 XFS 를 깝니다. XFS 는 큰 파일과 동시에 많이 쓰는 서버에 흔히 쓰지만 크기를 줄일 수 없고, ext4 는 줄일 수 있습니다. 쓰임과 줄일 일이 있는지로 고릅니다.',
+    takeaway: 'sdc1 칸 셋이 XFS 로 바뀌고, 칩에 ext4 는 줄일 수 있고 XFS 는 못 줄인다고 적힌 것을 보세요.',
+    description: '명령 줄 종이의 mkfs.xfs /dev/sdc1 이 디스크로 갑니다. sdc1 의 칸 셋에 XFS 가 듭니다. 출력에 meta-data agcount=4, data bsize=4096 이 적힙니다.',
+    chips: [[C[0], 'GPT'], [C[1], 'XFS · 못 줄임'], [C[2], '아직']],
+    scene: {cmd: 'mkfs.xfs|/dev/sdc1', table: 'GPT', fs: true, kind: 'XFS', out: ['meta-data agcount=4', 'data bsize=4096'], walk: ['XFS', '완료']},
+  },
+  {
+    figure: {custom: true},
+    label: '다시 만들기', role: '사례',
+    title: '쓰던 구역에 다시 만들면 내용이 사라집니다',
+    body: 'XFS 에 파일이 든 sdc1 에 mkfs.ext4 를 치면, mkfs 가 이미 파일 시스템이 있다고 묻습니다. y 로 넘어가면 새 슈퍼블록과 빈 아이노드 자리가 깔려 전에 쓰던 파일을 더는 찾을 수 없습니다.',
+    takeaway: '출력의 빨간 contains a xfs file system 경고와, 데이터 칸이 빈 칸으로 바뀐 것을 보세요.',
+    description: '명령 줄 종이의 mkfs.ext4 /dev/sdc1 이 디스크로 갑니다. 디스크의 데이터 칸이 ext4 없이 빈 칸이 되고 그 앞에 빈 데이터가 적힙니다. 출력에 빨간 /dev/sdc1 contains a xfs file system, Proceed anyway? (y,N) y 가 적힙니다.',
+    chips: [[C[0], 'GPT'], [C[1], '새 ext4'], [C[2], '파일 잃음']],
+    scene: {cmd: 'mkfs.ext4|/dev/sdc1', table: 'GPT', fs: true, lost: true, out: ['/dev/sdc1 contains', 'a xfs file system', 'Proceed anyway? (y,N) y'], walk: ['ext4', '경고']},
+  },
+  {
+    figure: {custom: true},
+    label: '묶어 보기', role: '정리',
+    title: '표를 적고, 파일 시스템을 깔고, 마운트합니다',
+    body: '빈 디스크에는 파티션 테이블(GPT, 2 TiB 가 넘으면 꼭 GPT)을 먼저 적고, 구역마다 mkfs 로 파일 시스템을 깐 뒤에야 마운트할 수 있습니다. fdisk 와 gdisk 도 parted 처럼 표를 적습니다. 파일이 든 구역에 다시 mkfs 하면 내용이 사라집니다.',
+    takeaway: '4단계 그림의 GPT, 슈퍼블록, /data 와 메모를 보세요.',
+    description: '4단계 그림에 흐름이 멈춰 있습니다. 디스크의 sdc1 칸 셋이 초록이고 출력에 /dev/sdc1 3.6T /data 가 있습니다. 메모에 표 → 파일 시스템 → 마운트가 적혀 있습니다.',
+    chips: [[C[0], 'GPT'], [C[1], 'ext4'], [C[2], '/data']],
+    scene: {cmd: 'mount /dev/sdc1|/data', table: 'GPT', fs: true, mounted: true, out: ['Filesystem Size Mounted on', '/dev/sdc1 3.6T /data'], walk: [],
+      memo: ['표 → 파일 시스템 → 마운트']},
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판. 명령 줄 → 디스크(칸 판, 칸 넷: 맨 앞이 파티션 테이블, 뒤 셋이 구역 sdc1) → 출력.
+// 칸 앞 글자는 그 칸이 무엇인지(파티션 테이블·sdc1). 파일 시스템을 깔면 sdc1 의 칸 셋에 슈퍼블록·아이노드·데이터.
+const types = {sheet: Stage.objects.sheet, 'slots-row': Stage.objects['slots-row']};
+const SPOT = {line: [-23.5, 0], disk: [0, 0], out: [0, 21.5]};
+const W = {line: 138, out: 207};
+const at = key => ({x: SPOT[key][0], y: SPOT[key][1]});
+
+const NB = '\u00a0';
+const TABLE = NB + NB + '파티션 테이블';
+// 1단계 첫 칸 앞 글자를 파티션 테이블과 같은 폭으로 채워, 칸 앞 자리(판 크기)가 모든 단계에서 같다.
+const pad = (word, like) => word + NB.repeat(Math.max(0, Math.round((Stage.textWidth(like, 15, 800) - Stage.textWidth(word, 15, 800)) / Stage.textWidth(NB, 15, 800))));
+const EMPTY = pad('빈 자리', NB + NB + '파티션 테이블');
+const blank = word => NB.repeat(Math.ceil(Stage.textWidth(word, 15, 800) / Stage.textWidth(NB, 15, 800)));
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // 칸 = 디스크의 자리 넷(첫 칸이 파티션 테이블, 뒤 셋이 구역 sdc1 — 틀 하나로 묶는다). 칸 값 = 그 자리에 든 것
+  // (빈 칸 → ext4·xfs → 마운트하면 초록 → 다시 만들면 데이터 칸이 빈 칸). 칸 앞 글자 = 그 자리의 이름. 칸 앞 글자는 모든
+  // 단계에서 같은 폭을 두어 판 크기가 같다(빈 단계는 같은 폭의 빈칸). 파티션 테이블 앞의 빈칸 둘은 글자를 칸 모서리에서 띄운다.
+  const fs = s.kind ?? 'ext4';
+  const cells = !s.table ? ['', '', '', ''] : s.mbr ? [s.table, '', '', ''] : s.fs ? [s.table, fs, fs, s.lost ? '' : fs] : [s.table, '', '', ''];
+  const words = !s.table ? [EMPTY, '빈 자리', '빈 자리', '빈 자리'] : s.mbr ? [TABLE, 'sdc1', '쓸 수 없음', '쓸 수 없음'] : s.fs ? [TABLE, '슈퍼블록', '아이노드', s.lost ? '빈 데이터' : '데이터'] : [TABLE, '', 'sdc1', ''];
+  const labels = [0, 1, 2, 3].map(i => words[i] || blank([TABLE, '슈퍼블록', '아이노드', '쓸 수 없음'][i]));
+  ents.line = {type: 'sheet', ...at('line'), w: W.line, dx: 0, rows: s.cmd.split('|'), topPad: true, icon: 'terminal', tab: '명령 줄'};
+  ents.disk = {type: 'slots-row', ...at('disk'), wide: 2, cells, labels, icon: 'hard-drive', name: 'sdc', sub: '4TB', nameSide: 'below',
+    ...(s.table ? {window: s.mbr ? [1, 1] : [1, 3], labelTones: {0: 'teal'}} : {}), ...(s.mbr ? {dropped: [2, 3]} : {}),
+    ...(s.mounted ? {marked: [1, 2, 3]} : {}),
+    ...(s.walk.length ? {reveal: [0, 1, 2, 3]} : {})};
+  ents.out = {type: 'sheet', ...at('out'), w: W.out, dx: 0, rows: [...s.out, ...Array(3 - s.out.length).fill(NB)], topPad: true, icon: 'table', tab: '출력',
+    ...(s.bad ? {rowTone: {0: 'red', 1: 'red'}} : {}), ...(s.lost ? {rowTone: {0: 'red', 1: 'red'}} : {}),
+    ...(s.walk.length ? {reveal: [0, 1, 2]} : {})};
+  links.ld = s.walk.length ? {from: 'line', to: 'disk', carry: {value: s.walk[0], tone: 'amber'}, phase: 0} : {from: 'line', to: 'disk', reference: true};
+  links.do = s.walk.length ? {from: 'disk', to: 'out', carry: {value: s.walk[1], tone: s.bad || s.lost ? 'red' : 'green'}, phase: 1} : {from: 'disk', to: 'out', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, steadyCamera: true});
+</script>
+</body>
+</html>

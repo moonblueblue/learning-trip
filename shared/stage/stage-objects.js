@@ -3511,7 +3511,9 @@ Stage.objects = (() => {
           if (e.labels) {
             const word = e.labels === true ? String(i) : e.labels[i];
             const print = make('g', {transform: topMatrix(cx + cw / 2 + slotLabel(e) / 2 + .05, y, SLOT.board.h)}, g);
-            if (word != null) make('text', {x: 0, y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: Stage.tones.gray[1]}, print).textContent = word;
+            // labelTones: {index: tone} paints one cell's label in a tone, as a term that names that cell (guide 5.3 teal).
+            const tone = e.labelTones?.[i];
+            if (word != null) make('text', {x: 0, y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: tone ? Stage.tones[tone][1] : Stage.tones.gray[1]}, print).textContent = word;
           }
         }
         if (e.head != null) {
