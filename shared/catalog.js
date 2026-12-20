@@ -1691,6 +1691,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "linux/interfaces"
+            },
+            {
+              "id": "27",
+              "ref": "linux/name-lookup"
             }
           ]
         }
@@ -4848,6 +4852,17 @@ const courseCatalog = {
             "linux/sysadmin"
           ],
           "page": "linux/interfaces.html"
+        },
+        {
+          "id": "name-lookup",
+          "title": "이름 찾기",
+          "titleEn": "Name lookup",
+          "question": "ping 8.8.8.8 은 되는데 ping example.com 은 안 된다면, 서버는 이름을 주소로 바꾸려고 어디를 차례로 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/interfaces"
+          ],
+          "page": "linux/name-lookup.html"
         }
       ]
     },
@@ -5201,6 +5216,7 @@ const courseCatalog = {
     "linux/process-hunt": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
-    "linux/interfaces": "linux"
+    "linux/interfaces": "linux",
+    "linux/name-lookup": "linux"
   }
 };
