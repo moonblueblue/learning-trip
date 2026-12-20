@@ -1699,6 +1699,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "linux/listening"
+            },
+            {
+              "id": "29",
+              "ref": "linux/packet-capture"
             }
           ]
         }
@@ -4878,6 +4882,17 @@ const courseCatalog = {
             "linux/interfaces"
           ],
           "page": "linux/listening.html"
+        },
+        {
+          "id": "packet-capture",
+          "title": "패킷 캡처",
+          "titleEn": "Packet capture",
+          "question": "다른 컴퓨터의 요청이 이 서버의 네트워크 카드까지 닿기는 했는지, 선 위의 패킷을 직접 보려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/listening"
+          ],
+          "page": "linux/packet-capture.html"
         }
       ]
     },
@@ -5233,6 +5248,7 @@ const courseCatalog = {
     "linux/partitions": "linux",
     "linux/interfaces": "linux",
     "linux/name-lookup": "linux",
-    "linux/listening": "linux"
+    "linux/listening": "linux",
+    "linux/packet-capture": "linux"
   }
 };
