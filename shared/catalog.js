@@ -1644,6 +1644,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "linux/quoting"
+            },
+            {
+              "id": "22",
+              "ref": "linux/locale"
             }
           ]
         }
@@ -4745,6 +4749,18 @@ const courseCatalog = {
             "linux/expansions"
           ],
           "page": "linux/quoting.html"
+        },
+        {
+          "id": "locale",
+          "title": "로케일",
+          "titleEn": "Locale",
+          "question": "같은 파일을 같은 `sort` 로 정렬했는데, 내 노트북과 서버의 결과 차례가 다른 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/shell-variables",
+            "linux/fields"
+          ],
+          "page": "linux/locale.html"
         }
       ]
     },
@@ -5093,6 +5109,7 @@ const courseCatalog = {
     "linux/editors": "linux",
     "linux/shell-variables": "linux",
     "linux/expansions": "linux",
-    "linux/quoting": "linux"
+    "linux/quoting": "linux",
+    "linux/locale": "linux"
   }
 };
