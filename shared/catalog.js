@@ -1640,6 +1640,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "linux/expansions"
+            },
+            {
+              "id": "21",
+              "ref": "linux/quoting"
             }
           ]
         }
@@ -4730,6 +4734,17 @@ const courseCatalog = {
             "linux/wildcards"
           ],
           "page": "linux/expansions.html"
+        },
+        {
+          "id": "quoting",
+          "title": "인용",
+          "titleEn": "Quoting",
+          "question": "이름에 빈칸이 든 파일 `my report.txt` 를 `rm $f` 로 지우려 하면, 셸은 왜 엉뚱한 파일 두 개를 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/expansions"
+          ],
+          "page": "linux/quoting.html"
         }
       ]
     },
@@ -5077,6 +5092,7 @@ const courseCatalog = {
     "linux/grep-sed": "linux",
     "linux/editors": "linux",
     "linux/shell-variables": "linux",
-    "linux/expansions": "linux"
+    "linux/expansions": "linux",
+    "linux/quoting": "linux"
   }
 };
