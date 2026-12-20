@@ -1695,6 +1695,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "linux/name-lookup"
+            },
+            {
+              "id": "28",
+              "ref": "linux/listening"
             }
           ]
         }
@@ -4863,6 +4867,17 @@ const courseCatalog = {
             "linux/interfaces"
           ],
           "page": "linux/name-lookup.html"
+        },
+        {
+          "id": "listening",
+          "title": "수신 대기",
+          "titleEn": "Listening",
+          "question": "서버 안에서는 curl localhost:8080 이 되는데 다른 컴퓨터에서는 접속이 안 된다면, 웹 서버는 어느 주소에서 기다리고 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/interfaces"
+          ],
+          "page": "linux/listening.html"
         }
       ]
     },
@@ -5217,6 +5232,7 @@ const courseCatalog = {
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/interfaces": "linux",
-    "linux/name-lookup": "linux"
+    "linux/name-lookup": "linux",
+    "linux/listening": "linux"
   }
 };
