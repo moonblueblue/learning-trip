@@ -1650,6 +1650,32 @@ const courseCatalog = {
               "ref": "linux/locale"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "프로세스와 패키지",
+          "titleEn": "Jobs & packages",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "23",
+              "ref": "linux/process-hunt"
+            }
+          ]
+        },
+        {
+          "id": "07",
+          "title": "디스크",
+          "titleEn": "Disks",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "24",
+              "ref": "linux/block-devices"
+            }
+          ]
         }
       ]
     }
@@ -4761,6 +4787,28 @@ const courseCatalog = {
             "linux/fields"
           ],
           "page": "linux/locale.html"
+        },
+        {
+          "id": "process-hunt",
+          "title": "프로세스 찾기",
+          "titleEn": "Processes",
+          "question": "갑자기 느려진 서버에서 지금 무엇이 돌고 있고, 어느 것이 CPU 를 가장 많이 쓰는지 어떻게 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/fields"
+          ],
+          "page": "linux/process-hunt.html"
+        },
+        {
+          "id": "block-devices",
+          "title": "장치 이름",
+          "titleEn": "Block devices",
+          "question": "이 서버에 디스크가 몇 개 있고, 각각 어떤 파티션으로 나뉘어 어디에 붙어 있는지 어떻게 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/long-listing"
+          ],
+          "page": "linux/block-devices.html"
         }
       ]
     },
@@ -5110,6 +5158,8 @@ const courseCatalog = {
     "linux/shell-variables": "linux",
     "linux/expansions": "linux",
     "linux/quoting": "linux",
-    "linux/locale": "linux"
+    "linux/locale": "linux",
+    "linux/process-hunt": "linux",
+    "linux/block-devices": "linux"
   }
 };
