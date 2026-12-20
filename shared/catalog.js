@@ -1620,6 +1620,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "linux/filters"
+            },
+            {
+              "id": "16",
+              "ref": "linux/fields"
             }
           ]
         }
@@ -4651,6 +4655,17 @@ const courseCatalog = {
             "linux/long-listing"
           ],
           "page": "linux/filters.html"
+        },
+        {
+          "id": "fields",
+          "title": "구분 문자",
+          "titleEn": "Delimiter",
+          "question": "접속 기록 10만 줄에서 가장 많이 들어온 IP 주소 다섯 개를 뽑으려면, 명령을 어떤 차례로 이을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/filters"
+          ],
+          "page": "linux/fields.html"
         }
       ]
     },
@@ -4993,6 +5008,7 @@ const courseCatalog = {
     "linux/wildcards": "linux",
     "linux/fhs": "linux",
     "linux/find-files": "linux",
-    "linux/filters": "linux"
+    "linux/filters": "linux",
+    "linux/fields": "linux"
   }
 };
