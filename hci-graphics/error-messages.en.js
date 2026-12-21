@@ -1,6 +1,7 @@
 window.lessonText = {
   "오류 메시지": "Error message",
   "'오류 0x80070005'와 '이 폴더에 저장할 권한이 없습니다. 문서 폴더에 저장할까요?' 가운데 어느 쪽이 사용자를 다시 일하게 할까요?": "Which helps you continue, “Error 0x80070005” or “No permission here. Save in Documents?”",
+  "대상": "Item",
   "왼쪽": "Left",
   "오른쪽": "Right",
   "오류 번호": "Error code",
