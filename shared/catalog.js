@@ -1261,6 +1261,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "algorithms/best-worst-average"
+            },
+            {
+              "id": "8",
+              "ref": "algorithms/complexity"
             }
           ]
         },
@@ -1272,11 +1276,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4202,6 +4206,18 @@ const courseCatalog = {
           "page": "algorithms/best-worst-average.html"
         },
         {
+          "id": "complexity",
+          "title": "천 배가 될 때 몇 배가 되나, 시간 복잡도",
+          "titleEn": "A thousand times more input: time complexity",
+          "question": "입력이 천 배가 될 때, 반씩 줄이는 일과 하나씩 세는 일과 둘씩 짝짓는 일은 각각 몇 배가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/best-worst-average",
+            "math/asymptotic"
+          ],
+          "page": "algorithms/complexity.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5415,6 +5431,7 @@ const courseCatalog = {
     "algorithms/recursive-correctness": "algorithms",
     "algorithms/counting-operations": "algorithms",
     "algorithms/best-worst-average": "algorithms",
+    "algorithms/complexity": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
