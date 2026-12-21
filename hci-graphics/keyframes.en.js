@@ -1,7 +1,7 @@
 window.lessonText = {
   "공이 1초에는 왼쪽 끝, 3초에는 오른쪽 끝에 있다고만 정해 두면, 2초에는 어디에 그려야 할까요?": "If a ball is at the left end at 1 second and the right end at 3 seconds, where should it be at 2 seconds?",
   "키프레임": "Keyframes",
-  "16장 움직이는 그림": "Chapter 16 · Animation",
+  "16장 애니메이션과 시각화": "Chapter 16 · Animation and visualization",
   "공의 자리와 방향": "Ball position and direction",
   "문제": "Problem",
   "해 보기": "Try",
@@ -11,7 +11,6 @@ window.lessonText = {
   "공": "Ball",
   "그래프": "Graph",
   "값": "Value",
-  "시간": "Time",
   "시각": "Time",
   "직선": "Line",
   "비율": "Ratio",
