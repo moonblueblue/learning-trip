@@ -62,4 +62,7 @@ window.lessonText = {
   "운동장 · 20명": "Yard · 20",
   "전교생 300명 · 모집단": "300 students · population",
   "학생": "Student",
+  "도서관 앞": "At library",
+  "운동장": "In yard",
+  "제비뽑기": "By lot",
 };
