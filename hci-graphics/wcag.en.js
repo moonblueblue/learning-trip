@@ -37,7 +37,11 @@ window.lessonText = {
   "성공 기준 2.4.2": "Criterion 2.4.2",
   "제목이 주제를 알린다.": "Title tells topic.",
   "✓ 오늘 급식": "✓ Today’s lunch",
-  "쪽 전체 판정": "Full page",
+  "쪽 전체 · 가정": "Assume full page",
+  "재검사": "Retest",
+  "✓ 자동 · 제목 있음": "✓ Auto: title set",
+  "✓ 사람 · 주제 일치": "✓ Human: topic fits",
+  "쪽 전체 재검사": "Retest full page",
   "적합성 수준": "Conformance level",
   "문제": "Problem",
   "제목 보기": "Page title",
@@ -77,11 +81,11 @@ window.lessonText = {
   "이 페이지는 AA까지 지켰습니다": "The page reaches AA",
   "급식 안내 전체를 살펴봅니다. 제목과 글자 확대를 비롯해 A와 AA 기준은 모두 지켰지만 긴 글을 나눌 소제목이 없어 AAA 기준 한 건을 놓쳤다고 합시다. 다른 적합성 조건도 갖췄다면 AA입니다.": "Suppose the full page passes all A and AA criteria, including its title and text resizing. The long lunch guide lacks section headings, failing one AAA test. With other requirements met, it reaches AA.",
   "오른쪽에서 체크가 붙은 가장 높은 수준을 찾아보세요.": "Find the highest checked level on the right.",
-  "쪽 전체 판정에서 A와 AA는 제목과 확대 예시 옆에 체크가 붙고 AAA는 소제목 없음 옆에 가위표가 붙습니다.": "The full page passes A and AA with title and zoom examples. Missing section headings get a cross under AAA.",
+  "쪽 전체에 대한 가정에서 A와 AA는 제목과 확대 예시 옆에 체크가 붙고 AAA는 소제목 없음 옆에 가위표가 붙습니다.": "Assume the full page passes A and AA with title and zoom examples. Missing section headings get a cross under AAA.",
   "정리": "Summary",
   "수정 뒤 검사": "Retest",
   "고칠 때마다 다시 확인합니다": "Check each change",
   "개발자가 페이지를 고칠 때마다 성공 기준을 다시 시험합니다. 제목이 비었는지는 자동으로 검사하고, 제목이 실제 주제를 알려 주는지는 사람이 확인합니다. 고치기 전의 AA가 그대로 이어지지는 않습니다.": "Retest the criteria at each edit. Software can flag an empty title. A person checks whether the title describes the topic. The old AA result does not guarantee the next one.",
-  "개발자에게 붙은 표시와 제목을 확인할 때 쓴 목록을 보세요.": "Check the developer’s badge and the list used for the title.",
-  "개발자에게 초록 체크와 수정마다 테스트라는 표시가 붙습니다. 두 기록과 페이지가 남습니다.": "The developer gains a green check and a test-at-each-edit label. Both records and the page remain."
+  "목록에서 자동 검사와 사람이 확인할 항목을 하나씩 찾아보세요.": "Find one check for software and one for a person on the list.",
+  "수정마다 테스트하는 목록에 자동으로 제목 유무를 확인하고 사람이 주제 일치를 확인한 두 체크가 보입니다. 쪽 전체는 A, AA, AAA 수준에 대어 다시 검사합니다.": "The checklist shows two checks after an edit. Software finds a title and a person verifies the topic. Retest the full page against levels A, AA and AAA."
 };
