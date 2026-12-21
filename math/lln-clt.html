@@ -7,20 +7,20 @@
 <meta name="description" content="많이 할수록 평균은 어디로 모이고, 흩어짐은 어떤 모양이 될까요?">
 <title>많이 할수록, 큰 수의 법칙과 중심극한정리</title>
 <meta name="lesson-frame" content="2">
-<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=4e40d5e2609c09ee"></script>
-<script src="../shared/stage/stage-objects.js?v=4c938aca5b6e817a"></script>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=ff27b3357ae21a99"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
 <link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=b8b701d245e2bd48"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2509eca9e80c0cd7"></script>
 <script defer blocking="render" src="./lln-clt.en.js?v=6f5a042c995d8d36"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
 <script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
 </head>
 <!--
@@ -190,6 +190,11 @@ const {sheet, screen} = Stage.objects;
 const types = {sheet, screen};
 const CFG = {table: [-9, -8], screen: [8, 2], w: 400, h: 240};
 
+function ticksOf(mu, sd) {
+  const ticks = [1, 2, 3, 4, 5, 6].filter(v => Math.abs(v - (mu - sd)) > 0.3 && Math.abs(v - (mu + sd)) > 0.3);
+  return ticks.some(v => Math.abs(v - mu) < 0.6) ? ticks : [...ticks, mu].sort((p, q) => p - q);
+}
+
 function plotOf(s) {
   const d = DICE[s.die];
   const sd = d.sd[s.n];
@@ -204,7 +209,9 @@ function plotOf(s) {
   if (s.bell) series.unshift({kind: 'smooth', name: '중심극한정리', fn: bell(d.mu, d.sd8), from: d.mu - 1.8 * d.sd8, to: Math.min(6, d.mu + 1.8 * d.sd8), tone: 'violet', dash: '2 5'});
   if (s.n > 1) series.push({kind: 'dots', name: `${s.n}개 평균`, points: pts, tone: 'green', mark: 'square', dash: '8 5', small: s.n === 8, reveal: !!s.go});
   return {
-    x: {name: '평균', min: 0.5, max: 6.5, ticks: [1, 2, 3, 4, 5, 6]},  // 1 과 6 의 점이 축에 닿지 않게 반 칸씩 넓힘(2회 검수 F)
+    // 1 과 6 의 점이 축에 닿지 않게 반 칸씩 넓힘(2회 검수 F). 구간 괄호의 세로 점선이 눈금 글자를 지나지 않게, 구간 끝에서 0.3 안의 눈금은 빼고
+    // 그 자리에 기댓값 눈금을 둔다(재검수 2026-12-19 1회 F: ±0.60 점선이 3 · 4 에 닿음). 기댓값 옆 0.6 안에 눈금이 남으면 기댓값은 적지 않는다.
+    x: {name: '평균', min: 0.5, max: 6.5, ticks: ticksOf(d.mu, sdNum)},
     y: {name: '확률 밀도', min: 0, max: 0.8, ticks: [0, 0.4, 0.8]},
     series,
     gaps: [{from: d.mu - sdNum, to: d.mu + sdNum, text: s.law ? `큰 수의 법칙 ±${sd}` : `±${sd}`, tone: s.law ? 'teal' : 'amber'}],
