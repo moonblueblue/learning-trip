@@ -1240,6 +1240,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "algorithms/loop-invariants"
+            },
+            {
+              "id": "5",
+              "ref": "algorithms/recursive-correctness"
             }
           ]
         },
@@ -1251,11 +1255,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4143,6 +4147,21 @@ const courseCatalog = {
           "page": "algorithms/loop-invariants.html"
         },
         {
+          "id": "recursive-correctness",
+          "title": "반으로 줄여도 맞다, 재귀 알고리즘의 정확성",
+          "titleEn": "Right even when halved: correctness of recursive algorithms",
+          "question": "반씩 줄여 찾는 이진 탐색을 재귀로 쓰면, 값이 몇 개든 맞는 자리를 찾는다는 것을 어떻게 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/loop-invariants",
+            "computing-basics/search",
+            "programming/recursion",
+            "math/strong-induction",
+            "math/recursive-definitions"
+          ],
+          "page": "algorithms/recursive-correctness.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5353,6 +5372,7 @@ const courseCatalog = {
     "algorithms/problems": "algorithms",
     "algorithms/choosing-algorithms": "algorithms",
     "algorithms/loop-invariants": "algorithms",
+    "algorithms/recursive-correctness": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
