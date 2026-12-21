@@ -3,7 +3,7 @@ window.lessonText = {
   "흰 배경의 연한 회색 글자가 충분히 읽히는지, 숫자 하나로 판정할 수 있을까요?": "Can one number tell us whether pale gray text on white has enough contrast?",
   "8장 접근성과 영향": "Chapter 8 · Access and impact",
   "두 가지 회색 글자": "Two shades of gray",
-  "밝은 쪽과 어두운 쪽의 상대 휘도에 각각 0.05를 더한 뒤 앞의 값을 뒤의 값으로 나눈 비": "The lighter relative luminance plus 0.05 divided by the darker relative luminance plus 0.05",
+  "밝은 쪽과 어두운 쪽의 상대 휘도에 각각 0.05를 더한 뒤 앞의 값을 뒤의 값으로 나눈 비": "Add 0.05 to each relative luminance, then divide the larger result by the smaller one.",
   "글자 보기": "Compare text",
   "문제": "Problem",
   "두 회색이 비슷해 보입니다": "Two similar grays",
