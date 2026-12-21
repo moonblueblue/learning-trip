@@ -1109,6 +1109,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "math/least-squares"
+            },
+            {
+              "id": "35",
+              "ref": "math/multiple-regression"
             }
           ]
         },
@@ -1120,19 +1124,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "math/vectors"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "math/dot-product"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "math/matrices"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "math/adjacency-matrix"
             }
           ]
@@ -1145,31 +1149,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "math/linear-maps"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/gaussian-elimination"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/inverse-matrix"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/basis-dimension"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/orthogonal-projection"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/eigen"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/svd"
             }
           ]
@@ -1182,23 +1186,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "math/rate-of-change"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "math/tangent-slope"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "math/extrema"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "math/chain-rule"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "math/partial-gradient"
             }
           ]
@@ -5239,6 +5243,7 @@ const courseCatalog = {
     "math/frequentist-bayesian": "probability-linear-algebra",
     "math/correlation": "probability-linear-algebra",
     "math/least-squares": "probability-linear-algebra",
+    "math/multiple-regression": "probability-linear-algebra",
     "math/vectors": "probability-linear-algebra",
     "math/dot-product": "probability-linear-algebra",
     "math/matrices": "probability-linear-algebra",
