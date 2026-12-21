@@ -7,20 +7,20 @@
 <meta name="description" content="주사위 두 개를 던진 합이 7 이하일 확률을 한 번에 읽으려면 어떻게 할까요?">
 <title>합이 7 이하일 확률, 누적 분포 함수</title>
 <meta name="lesson-frame" content="2">
-<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=4e40d5e2609c09ee"></script>
-<script src="../shared/stage/stage-objects.js?v=4c938aca5b6e817a"></script>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=ff27b3357ae21a99"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=99200263124033c5">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
 <link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=589d9b1781674f1b"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=b73d67befb856f5f"></script>
-<script defer blocking="render" src="./cdf.en.js?v=4bc7d741c9cd360a"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=290b11a0cc6efda0"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2509eca9e80c0cd7"></script>
+<script defer blocking="render" src="./cdf.en.js?v=5ddc8bbe08cbf45c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
 <script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
 </head>
 <!--
@@ -154,7 +154,7 @@ const lesson = {
     takeaway: '합 4 자리 점의 점선과 세로축 눈금 6, 칩 합 4 이하 6/36 을 보세요.',
     chips: [['결과', '36가지'], ['합 7 이하', '21/36'], ['합 4 이하', '6/36']],
     scene: {upto: 12, named: true, read: 4},
-    description: "5단계 그림에서 읽는 점이 합 4 자리로 옮겨 점선이 그 점에서 두 축으로 내려가고, 세로축 눈금이 6 이 되었습니다. 칩 합 4 이하가 6/36 이 되었습니다."
+    description: "5단계 그림에서 읽는 점이 합 4 자리로 옮겨 점선이 그 점에서 가로축으로 내려가고, 그 점과 같은 높이의 세로축 눈금이 6 이 되었습니다. 칩 합 4 이하가 6/36 이 되었습니다."
   },
   {
     figure: {custom: true},
@@ -175,7 +175,7 @@ const lesson = {
 // 그래프의 이름(화면 안 왼쪽 위 제목 '누적 분포 함수', 4.2-22), 표기 F(x) 는 세로축 이름. 짝 표 415행 '물체 아님(곡선)' 이라 화면(`screen` `facing: 'viewer'`)에 둔다.
 const {screen} = Stage.objects;
 const types = {screen, 'slots-row': Stage.objects['slots-row']};
-const CFG = {counts: [0, -4.5], screen: [-11, 10.5], w: 260, h: 165, via: {toF: [[-11, -4.5]]}};
+const CFG = {counts: [0, -4.5], screen: [-11, 10.5], w: 300, h: 165, via: {toF: [[-11, -4.5]]}};
 
 function plotOf(s) {
   const dots = KS.filter(k => k <= s.upto).map(k => [k, F(k)]);
@@ -185,11 +185,13 @@ function plotOf(s) {
   // 하나씩 찍는 단계(2·3)는 새 점에 값을 적는다: 세로축 눈금(12 간격)으로는 1 과 3 을 읽을 수 없다.
   if (s.upto && s.upto <= 3) series.push({kind: 'dots', points: [[s.upto, F(s.upto)]], tone: 'amber', label: true, reveal: true});
   // 읽는 점: 값은 점 안이 아니라 점선이 닿는 세로축 눈금으로 적는다(검수 2회 F: 점 안 값 상자가 이웃 점에 닿음).
-  if (s.read) series.push({kind: 'dots', points: [[s.read, F(s.read)]], tone: 'amber', drop: 'both'});
+  // 가로 점선은 바로 앞 점과 높이 차가 작으면 그 점 윗부분을 스친다(재검수 2회 F: F(4) 읽기에서 x=3 점). 그때는 세로 점선만 두고,
+  // 값은 같은 높이에 적힌 세로축 눈금(F(read))으로 읽는다.
+  if (s.read) series.push({kind: 'dots', points: [[s.read, F(s.read)]], tone: 'amber', drop: F(s.read) - F(s.read - 1) >= 5 ? 'both' : 'x'});
   return {
     title: s.named ? '누적 분포 함수' : '합 이하 확률', ...(s.named ? {titleTone: 'teal'} : {}),
     x: {name: '합 x', min: 1, max: 12, ticks: [2, 4, 6, 8, 10, 12]},
-    y: {name: s.named ? 'F(x) (× 1/36)' : '확률 (× 1/36)', min: -5, max: 36, ticks: s.read ? [...[0, 12, 24, 36].filter(t => Math.abs(t - F(s.read)) > 9), F(s.read)].sort((p, q) => p - q) : [0, 12, 24, 36], zero: false},
+    y: {name: s.named ? 'F(x) (× 1/36)' : '확률 (× 1/36)', min: -8, max: 36, ticks: s.read ? [...[0, 12, 24, 36].filter(t => Math.abs(t - F(s.read)) > 9), F(s.read)].sort((p, q) => p - q) : [0, 12, 24, 36], zero: false},
     series,
   };
 }
