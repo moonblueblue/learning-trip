@@ -2,7 +2,7 @@ window.lessonText = {
   "회색 (값)": "Gray (level)",
   "햇빛을 받는 공의 어느 쪽이 가장 밝고, 그 밝기는 무엇으로 계산할까요?": "Which side of a ball in sunlight is brightest, and how can we calculate its brightness?",
   "확산 반사": "Diffuse",
-  "14장 표면은 얼마나 밝은가": "Chapter 14 · Surface brightness",
+  "14장 조명과 텍스처": "Chapter 14 · Light and texture",
   "햇빛과 공": "Sunlight on a ball",
   "문제": "Problem",
   "해 보기": "Try",
