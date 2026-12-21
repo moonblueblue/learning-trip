@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사진 한 장을 숫자 몇 개만으로 거의 그대로 남길 수 있을까요?">
+<title>사진을 큰 조각만 남겨 줄이기, 특잇값 분해</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=ff27b3357ae21a99"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d719358cd33428e7"></script>
+<script defer blocking="render" src="./svd.en.js?v=871dac96c79b6361"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">20장 선형대수 심화</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>사진을 큰 조각만 남겨 줄이기, 특잇값 분해</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>사진 한 장을 숫자 몇 개만으로 거의 그대로 남길 수 있을까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">사진 판과 조각 판</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사진 판과 조각 판</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 사진 P = 2 × (1, 2, 2, 1)(1, 2, 2, 1) + (1, 0, 0, −1)(1, 0, 0, −1). 두 벡터가 직교라 이것이 특잇값 분해(특잇값 20, 2). 큰 조각만 남기면 귀퉁이 차이 1.
+// 장면 값: half 는 반만 남긴 판, big·small 은 조각 판, drop 은 작은 조각 버림, term 은 선의 글, sub 는 이름표 둘째 줄, go 는 흐르는 값, memo 는 메모.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'photo',
+  question: "사진 한 장을 숫자 몇 개만으로 거의 그대로 남길 수 있을까요?",
+  terms: [
+    {term: "특잇값 분해", step: 3, meaning: "행렬을 \"줄 하나 × 열 하나 × 크기\" 조각의 합으로 크기 순서대로 나누는 방법. SVD"},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "사진 한 장", role: "문제",
+    title: "숫자 16 개짜리 사진을 더 적은 숫자로 거의 그대로 남길 수 있을까요",
+    body: "사진은 칸마다 밝기 숫자가 든 판입니다. 4 × 4 사진이면 숫자가 16 개입니다. 숫자를 줄여서 저장하되, 다시 펼쳤을 때 사진이 거의 그대로이게 할 수 있을까요?",
+    takeaway: "판 '사진'의 16 칸과 칩 '숫자' 16 을 보세요.",
+    chips: [["숫자", "16"], ["가장 큰 차이", "?"]],
+    scene: {"half": false},
+    description: "판 '사진'(흰 칸 4 × 4: 3 4 4 1 / 4 8 8 4 / 4 8 8 4 / 1 4 4 3)이 왼쪽 위에 놓입니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "반만 남김", role: "해 보기",
+    title: "윗줄 둘만 남기면 숫자는 8 개지만 아래가 0 이 됩니다",
+    body: "숫자를 반으로 줄이려고 윗줄 둘만 남기고 아랫줄은 버려 봅니다. 숫자는 8 개가 되지만 아랫줄은 모두 0 이 되어, 8 이던 칸은 8 만큼 틀립니다. 사진의 절반이 사라졌습니다.",
+    takeaway: "주황 '반'이 간 뒤 판 '반만 남긴 사진'의 빨간 0 칸과 칩 '가장 큰 차이' 8 을 보세요.",
+    chips: [["숫자", "8"], ["가장 큰 차이", "8"]],
+    scene: {"half": true, "go": "반"},
+    description: "1단계 그림 아래에 판 '반만 남긴 사진'(윗줄 둘 흰 칸 3 4 4 1 / 4 8 8 4, 아랫줄 둘 빨간 칸 0)이 더해지고, 주황 '반'이 '사진'에서 그 판으로 갑니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "큰 조각", role: "답",
+    title: "특잇값 분해는 사진에서 가장 큰 조각 하나를 먼저 떼어 냅니다",
+    body: "특잇값 분해(SVD)는 사진을 \"줄 하나 × 열 하나 × 크기\" 꼴 조각으로 나누되, 가장 큰 조각부터 뗍니다. 이 사진의 가장 큰 조각은 2 × (1, 2, 2, 1) × (1, 2, 2, 1) 입니다. 칸 (2, 3) 은 2 × 2 × 2 = 8 입니다. 사진과 거의 같고 네 귀퉁이만 다릅니다.",
+    takeaway: "주황 '나눔'이 간 뒤 초록 판 '큰 조각'과 선의 글 '특잇값 분해'를 보세요. 칸 값이 둘째 줄의 줄 값 × 열 값 × 2 인지 견줘 보세요.",
+    chips: [["숫자", "16"], ["가장 큰 차이", "?"]],
+    scene: {"big": true, "go": "나눔", "term": true},
+    description: "2단계 그림에서 '반만 남긴 사진'이 사라지고, 아래에 초록 판 '큰 조각'(2 4 4 2 / 4 8 8 4 / 4 8 8 4 / 2 4 4 2, 둘째 줄 청록 '(1 2 2 1) × (1 2 2 1) × 2')이 놓입니다. 주황 '나눔'이 '사진'에서 '큰 조각'으로 가고, 그 선에 글 '특잇값 분해'가 붙습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "작은 조각", role: "답",
+    title: "남은 것은 작은 조각이고, 두 조각을 더하면 사진과 똑같습니다",
+    body: "사진에서 큰 조각을 빼면 작은 조각 (1, 0, 0, −1) × (1, 0, 0, −1) 이 남습니다. 귀퉁이에만 1 이나 −1 이 있습니다. 큰 조각과 작은 조각을 칸마다 더하면 사진과 똑같아, 차이는 0 입니다.",
+    takeaway: "주황 '나머지'가 간 뒤 보라 판 '작은 조각'과 칩 '가장 큰 차이' 0 을 보세요.",
+    chips: [["숫자", "16"], ["가장 큰 차이", "0"]],
+    scene: {"big": true, "small": true, "term": true, "go": "나머지"},
+    description: "3단계 그림 오른쪽에 보라 판 '작은 조각'(1 0 0 −1 / 0 0 0 0 / 0 0 0 0 / −1 0 0 1)이 더해지고, 주황 '나머지'가 '사진'에서 그 판으로 갑니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "작은 조각 버림", role: "답",
+    title: "작은 조각을 버리면 숫자 9 개로 거의 같은 사진이 남습니다",
+    body: "큰 조각만 남깁니다. 큰 조각은 (1, 2, 2, 1) 네 개, (1, 2, 2, 1) 네 개, 크기 2 하나, 숫자 9 개로 다시 만들 수 있습니다. 사진과 다른 곳은 네 귀퉁이뿐이고 차이는 1 입니다. 반만 남길 때의 8 보다 훨씬 작습니다.",
+    takeaway: "판 '작은 조각 · 버림'의 회색 칸, '큰 조각' 둘째 줄의 숫자 4 + 4 + 1 개, 판 '큰 조각'과 '사진'의 네 귀퉁이(2 와 3, 2 와 1), 칩 '숫자' 9, '가장 큰 차이' 1 을 보세요.",
+    chips: [["숫자", "9"], ["가장 큰 차이", "1"]],
+    scene: {"big": true, "small": true, "term": true, "drop": true, "go": "버림"},
+    description: "4단계 그림에서 주황 '버림'이 '사진'에서 '작은 조각'으로 가고, '작은 조각' 칸이 회색이 되며 이름이 '작은 조각 · 버림'이 됩니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "큰 사진", role: "사례",
+    title: "100 × 100 사진도 큰 조각 10 개면 숫자 2010 개로 줄어듭니다",
+    body: "실제 사진은 100 × 100 처럼 커서 숫자가 1 만 개입니다. 조각 하나는 줄 100 개, 열 100 개, 크기 1 개로 숫자 201 개입니다. 큰 조각 10 개만 남기면 숫자 2010 개로, 원래의 5 분의 1 로 사진이 거의 그대로 남습니다.",
+    takeaway: "판 '큰 조각' 이름표 둘째 줄 '100 × 100: 1만 → 2010'와 칩 '숫자' 2010 을 보세요.",
+    chips: [["숫자", "2010"], ["가장 큰 차이", "?"]],
+    scene: {"big": true, "small": true, "term": true, "drop": true, "sub": "100 × 100: 1만 → 2010"},
+    description: "5단계 그림에서 '큰 조각' 이름표 둘째 줄이 '100 × 100: 1만 → 2010'로 바뀌고, 칩 '가장 큰 차이'는 '?'가 됩니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "특잇값 분해로 나눈 뒤 작은 조각을 버리면 적은 숫자로 사진을 남깁니다",
+    body: "반만 남기면 사진의 절반이 사라졌습니다. 특잇값 분해는 사진을 크기 순서의 조각으로 나눠, 작은 조각부터 버리게 해 줍니다. 그래서 숫자를 많이 줄여도 사진이 거의 그대로입니다.",
+    takeaway: "메모 세 줄을 4단계, 5단계, 3단계 그림에 짝지어 보세요.",
+    chips: [["숫자", "2010"], ["가장 큰 차이", "?"]],
+    scene: {"big": true, "small": true, "term": true, "drop": true, "sub": "100 × 100: 1만 → 2010", "memo": {"title": "특잇값 분해", "lines": ["사진 = 큰 조각 + 작은 조각", "작은 조각 버려도 거의 같음", "조각 하나 = 줄 × 열 × 크기"]}},
+    description: "6단계 그림에 메모 '특잇값 분해'가 붙고 세 줄이 적힙니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 칸 판: 판 '사진'에서 반만 남김(2)과 특잇값 분해의 두 조각(3·4)으로 갈라 숫자 개수와 가장 큰 차이를 견준다.
+// 출발 자리는 math/eigen(칸 판, 흐르는 값). 특잇값 분해는 짝 표가 선으로 그려 선의 글이다.
+const types = {'slots-grid': Stage.objects['slots-grid']};
+const CFG = {"photo": [-11, 0], "big": [11, -10], "small": [11, 10], "mg": 12, "photoName": "right", "max": 0.675, "cg": 32, "via": {"big": [[-11, -10]], "small": [[-11, 10]]}};
+const neg = v => v < 0 ? `−${-v}` : String(v);
+const P = [[3, 4, 4, 1], [4, 8, 8, 4], [4, 8, 8, 4], [1, 4, 4, 3]];
+const BIG = [[2, 4, 4, 2], [4, 8, 8, 4], [4, 8, 8, 4], [2, 4, 4, 2]];
+const SMALL = [[1, 0, 0, -1], [0, 0, 0, 0], [0, 0, 0, 0], [-1, 0, 0, 1]];
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  const ents = {
+    photo: {type: 'slots-grid', ...at('photo'), cells: P.map(r => r.map(v => ({colour: 'white', value: neg(v)}))), name: '사진', nameSide: CFG.photoName ?? 'below', ...(s.psub ? {sub: s.psub, tone: 'teal'} : {})},
+  };
+  const links = {};
+  const flow = (to, go, label) => ({from: 'photo', to, ...(CFG.via ? {via: CFG.via[to === 'small' ? 'small' : 'big']} : {}), ...(label ? {label} : {}), ...(go ? {carry: {value: go, tone: 'amber'}, phase: 0} : {reference: true})});
+  if (s.half) {
+    ents.half = {type: 'slots-grid', ...at('big'), cells: P.map((r, i) => r.map(v => i < 2 ? {colour: 'white', value: neg(v)} : {colour: 'red', value: '0'})), name: '반만 남긴 사진', nameSide: 'below'};
+    links.toHalf = flow('half', s.go);
+  }
+  if (s.big) {
+    ents.big = {type: 'slots-grid', ...at('big'), cells: BIG.map(r => r.map(v => ({colour: 'green', value: neg(v)}))), name: '큰 조각', nameSide: 'below', sub: s.sub ?? '(1 2 2 1) × (1 2 2 1) × 2', tone: 'teal'};
+    links.toBig = flow('big', s.go === '나눔' ? s.go : null, '특잇값 분해');
+  }
+  if (s.small) {
+    ents.small = {type: 'slots-grid', ...at('small'), cells: SMALL.map(r => r.map(v => ({colour: s.drop ? 'gray' : 'purple', value: neg(v)}))), name: s.drop ? '작은 조각 · 버림' : '작은 조각', nameSide: 'below'};
+    links.toSmall = flow('small', s.go === '나머지' || s.go === '버림' ? s.go : null);
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, maxScale: CFG.max, memoGap: CFG.mg ?? 20, cornerGap: CFG.cg ?? 12, steadyCamera: true});
+</script>
+</body>
+</html>
