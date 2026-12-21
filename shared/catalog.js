@@ -1236,6 +1236,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "algorithms/choosing-algorithms"
+            },
+            {
+              "id": "4",
+              "ref": "algorithms/loop-invariants"
             }
           ]
         },
@@ -1247,11 +1251,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "5",
+              "id": "6",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4127,6 +4131,18 @@ const courseCatalog = {
           "page": "algorithms/choosing-algorithms.html"
         },
         {
+          "id": "loop-invariants",
+          "title": "본 칸 중 가장 큰 값, 반복 불변식",
+          "titleEn": "The largest of the cells seen: loop invariants",
+          "question": "리스트에서 가장 큰 값을 찾는 반복이 맞다고 보이려면, 반복을 시작할 때와 한 바퀴 돌 때와 끝날 때 각각 무엇을 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/problems",
+            "math/correctness"
+          ],
+          "page": "algorithms/loop-invariants.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5336,6 +5352,7 @@ const courseCatalog = {
     "algorithms/what-algorithms-do": "algorithms",
     "algorithms/problems": "algorithms",
     "algorithms/choosing-algorithms": "algorithms",
+    "algorithms/loop-invariants": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
