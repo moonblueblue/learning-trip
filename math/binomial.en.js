@@ -53,6 +53,6 @@ window.lessonText = {
   "판 '고른 글자' 에서 주황 '6' 이 '앞의 수' 로 가서 aabb 옆 칸이 6 이 됩니다.": "From the board 'Picks', an orange '6' goes to 'Numbers', and the cell next to aabb becomes 6.",
   "주황 'b 0 · 1 · 3 · 4개' 가 '앞의 수' 에 닿아 오른쪽 칸이 1, 4, 6, 4, 1 이 되는 것을 보세요.": "See the orange 'b 0 · 1 · 3 · 4' reach 'Numbers' and the right cells become 1, 4, 6, 4, 1.",
   "판 '고른 글자' 에서 주황 'b 0 · 1 · 3 · 4개' 가 '앞의 수' 로 가서 오른쪽 칸이 aaaa 1, aaab 4, aabb 6, abbb 4, bbbb 1 이 됩니다.": "From the board 'Picks', an orange 'b 0 · 1 · 3 · 4' goes to 'Numbers', and the right cells become aaaa 1, aaab 4, aabb 6, abbb 4, bbbb 1.",
-  "판 '고른 글자' 의 칸이 bbba, bbab, babb, abbb 넷(나머지 두 칸은 빈 칸)이 되고, 주황 '4' 가 '앞의 수' 로 가서 abbb 옆 칸 4 에 초록 테두리가 붙습니다.": "The cells of the board 'Picks' become bbba, bbab, babb, abbb (the other two cells are blank), and an orange '4' goes to 'Numbers', where the cell 4 next to abbb gets a green frame.",
-  "판 '고른 글자' 의 네 칸과, 초록 테두리가 붙는 abbb 옆 칸 4 를 보세요.": "See the four cells of the board 'Picks', and the cell 4 next to abbb with its green frame."
+  "판 '고른 글자' 의 칸이 bbba, bbab, babb, abbb 넷(나머지 두 칸은 빈 칸)이 되고, 주황 '4' 가 '앞의 수' 로 가서 abbb 옆 칸 4 가 초록으로 칠해집니다.": "The cells of the board 'Picks' become bbba, bbab, babb, abbb (the other two cells are blank), and an orange '4' goes to 'Numbers', where the cell 4 next to abbb turns green.",
+  "판 '고른 글자' 의 네 칸과, 초록으로 칠해지는 abbb 옆 칸 4 를 보세요.": "See the four cells of the board 'Picks', and the cell 4 next to abbb, now green."
 };
