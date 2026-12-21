@@ -1265,6 +1265,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "algorithms/complexity"
+            },
+            {
+              "id": "9",
+              "ref": "algorithms/space-time"
             }
           ]
         },
@@ -1276,11 +1280,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4218,6 +4222,17 @@ const courseCatalog = {
           "page": "algorithms/complexity.html"
         },
         {
+          "id": "space-time",
+          "title": "칸을 더 쓰면 빨라지나, 시간-공간 교환",
+          "titleEn": "More cells, less time: the time-space tradeoff",
+          "question": "기억 공간을 더 쓰면 시간을 줄일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity"
+          ],
+          "page": "algorithms/space-time.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5432,6 +5447,7 @@ const courseCatalog = {
     "algorithms/counting-operations": "algorithms",
     "algorithms/best-worst-average": "algorithms",
     "algorithms/complexity": "algorithms",
+    "algorithms/space-time": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
