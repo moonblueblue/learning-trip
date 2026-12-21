@@ -1108,6 +1108,7 @@ Stage.objects = (() => {
     // Each series, in its own group (in Stage.result when it waits for the flowing value).
     const holderOf = item => item.reveal || spec.reveal ? Stage.result(g) : g;
     const base = y.min <= 0 && y.max >= 0 ? 0 : y.min;
+    const marked = [], tagged = [];  // every mark drawn ([x, y, reach]) and the marks with a tag, placed after all series
     for (const s of series) {
       const holder = holderOf(s), stroke = LINE[s.tone];
       if (s.kind === 'interval') {
@@ -1186,10 +1187,38 @@ Stage.objects = (() => {
         if ((drop === 'x' || drop === 'both') && Math.abs(bottom - my) > out) make('path', {d: `M${mx.toFixed(1)} ${bottom}V${(my + (my < bottom ? out : -out)).toFixed(1)}`, ...dash}, holder);
         if ((drop === 'y' || drop === 'both') && mx - left > out) make('path', {d: `M${left} ${my.toFixed(1)}H${(mx - out).toFixed(1)}`, ...dash}, holder);
         mark(holder, mx, my, s.mark, s.tone, said, s.small, s.roomy);
+        marked.push([mx, my, out]);
+        if (s.tag != null) tagged.push({holder, mx, my, out, text: plain(String(s.tag), 'tag'), tone: s.tone});
         // Order numbers (1, 2, 3) above the marks, the stage's one mark for order: only when the axis does not
         // already show the order.
         if (s.order) orderMark(holder, mx, my - out - 15, i + 1);
       });
+    }
+    // Tags (v2.71, guide 5.6-41): a mark's own name on the glass, beside it on the first side with room (right, left,
+    // above, below, the four corners, then the same a step further out): inside the axes, 4 units off every mark and every other tag. A small screen has no room for a
+    // legend, and marks told apart by shape alone were failed as unnamed points in all three blind reviews of
+    // math/rotation-translation (2026-12-21). No side with room stops with an error naming the tag.
+    const placedTags = [];
+    for (const t of tagged) {
+      const w = Stage.textWidth(t.text, 13.5, 800), gap = t.out + 5;  // gap: from the mark's centre to the words
+      // The eight places round the mark, then the same eight a step further out (where a close mark blocks the near ones).
+      // Above and below, the words also start at the mark's left edge or end at its right one (a long name on a narrow glass).
+      const ring = (gap, d) => [[t.mx + gap, t.my + 4.7, 'start'], [t.mx - gap, t.my + 4.7, 'end'], [t.mx, t.my - gap - 3, 'middle'], [t.mx, t.my + gap + 12, 'middle'],
+        [t.mx - t.out, t.my - gap - 3, 'start'], [t.mx + t.out, t.my - gap - 3, 'end'], [t.mx - t.out, t.my + gap + 12, 'start'], [t.mx + t.out, t.my + gap + 12, 'end'],
+        [t.mx + d, t.my - d - 3, 'start'], [t.mx - d, t.my - d - 3, 'end'], [t.mx + d, t.my + d + 12, 'start'], [t.mx - d, t.my + d + 12, 'end']];
+      const sides = [...ring(gap, t.out * .7 + 3), ...ring(gap + 12, t.out * .7 + 12)];
+      const boxOf = ([bx, by, anchor]) => {
+        const l = anchor === 'start' ? bx : anchor === 'end' ? bx - w : bx - w / 2;
+        return [l, by - 10.5, l + w, by + 3];
+      };
+      // Inside the axes (right of the y axis, above the x axis), where no tick's words or axis line stand.
+      const clear = ([l, t2, r, b]) => l >= left + 3 && r <= gx + gw - 3 && t2 >= gy + 3 && b <= bottom - 3
+        && marked.every(([mx, my, out]) => mx + out + 4 <= l || mx - out - 4 >= r || my + out + 4 <= t2 || my - out - 4 >= b)
+        && placedTags.every(([l2, t3, r2, b2]) => r2 + 4 <= l || l2 - 4 >= r || b2 + 4 <= t2 || t3 - 4 >= b);
+      const side = sides.find(place => clear(boxOf(place)));
+      if (!side) throw new Error(`Stage.objects.screen: no room on the glass beside its mark for the tag "${t.text}": make the screen larger, the axes wider, or the tag shorter.`);
+      placedTags.push(boxOf(side));
+      make('text', {x: side[0].toFixed(1), y: side[1].toFixed(1), 'text-anchor': side[2], 'font-size': 13.5, 'font-weight': 800, fill: LINE[t.tone], 'data-answer': 'tag'}, t.holder).textContent = t.text;
     }
     // Gaps: a bracket between two places on an axis, with its words (along x under the ticks' words, along y beside
     // x = at). Along x the bracket stands in its own row with its words right under it, and faint lines join its ends
@@ -2798,7 +2827,9 @@ Stage.objects = (() => {
     //     lines and dots; marks selects the x values that get a mark, or true for every point.
     //     label: write each mark's value in it (or each bar's over it); drop: 'x' (or true), 'y' or 'both', a dashed
     //     line from each mark to that axis; order: number the marks 1, 2, 3 in the order given (only when the axis
-    //     does not show the order); tone: its colour; name: its name, top right with a sample of its line and mark.
+    //     does not show the order); tone: its colour; name: its name, top right with a sample of its line and mark;
+    //     tag (v2.71): words written beside each of its marks on the glass, on a side with room (a point's own name,
+    //     'P', '돌린 점', where a small screen has no room for the names' legend).
     //   gaps: brackets with words: {from, to, text} in a row of their own under the x ticks' words, the words right
     //     under the bracket (say what it is: '간격 0.001초'), or {axis: 'y', from, to, at, text} beside x = at; tone
     //     (amber).
