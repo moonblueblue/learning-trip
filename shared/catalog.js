@@ -1273,6 +1273,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "03",
+          "title": "기본 구조와 탐색",
+          "titleEn": "Structures & search",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "10",
+              "ref": "algorithms/arrays"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "계산 모델과 한계",
           "titleEn": "Computability",
@@ -1280,11 +1293,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4233,6 +4246,18 @@ const courseCatalog = {
           "page": "algorithms/space-time.html"
         },
         {
+          "id": "arrays",
+          "title": "자리로 바로 읽는다, 배열",
+          "titleEn": "Straight to the place: arrays",
+          "question": "배열에서 i 번째 값을 바로 읽을 수 있는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity",
+            "programming/lists"
+          ],
+          "page": "algorithms/arrays.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5448,6 +5473,7 @@ const courseCatalog = {
     "algorithms/best-worst-average": "algorithms",
     "algorithms/complexity": "algorithms",
     "algorithms/space-time": "algorithms",
+    "algorithms/arrays": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
