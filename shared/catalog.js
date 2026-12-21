@@ -1248,6 +1248,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "02",
+          "title": "알고리즘 분석",
+          "titleEn": "Analysis",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "6",
+              "ref": "algorithms/counting-operations"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "계산 모델과 한계",
           "titleEn": "Computability",
@@ -1255,11 +1268,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4162,6 +4175,18 @@ const courseCatalog = {
           "page": "algorithms/recursive-correctness.html"
         },
         {
+          "id": "counting-operations",
+          "title": "기계 없이 견주는 일의 양, 연산 세기",
+          "titleEn": "The work without the machine: counting operations",
+          "question": "빠른 컴퓨터와 느린 컴퓨터에서 잰 시간이 다른데, 두 정렬 방법의 일을 어떻게 견줘야 공정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/problems",
+            "programming/efficiency"
+          ],
+          "page": "algorithms/counting-operations.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5373,6 +5398,7 @@ const courseCatalog = {
     "algorithms/choosing-algorithms": "algorithms",
     "algorithms/loop-invariants": "algorithms",
     "algorithms/recursive-correctness": "algorithms",
+    "algorithms/counting-operations": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
