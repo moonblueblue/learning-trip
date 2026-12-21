@@ -1232,6 +1232,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "algorithms/problems"
+            },
+            {
+              "id": "3",
+              "ref": "algorithms/choosing-algorithms"
             }
           ]
         },
@@ -1243,11 +1247,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "3",
+              "id": "4",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "4",
+              "id": "5",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4112,6 +4116,17 @@ const courseCatalog = {
           "page": "algorithms/problems.html"
         },
         {
+          "id": "choosing-algorithms",
+          "title": "빠른 것만 보지 않는다, 알고리즘 고르기",
+          "titleEn": "Not only the fastest: choosing an algorithm",
+          "question": "가장 빠른 알고리즘이 늘 가장 좋은 선택일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/problems"
+          ],
+          "page": "algorithms/choosing-algorithms.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5320,6 +5335,7 @@ const courseCatalog = {
     "math/chain-rule": "probability-linear-algebra",
     "algorithms/what-algorithms-do": "algorithms",
     "algorithms/problems": "algorithms",
+    "algorithms/choosing-algorithms": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
