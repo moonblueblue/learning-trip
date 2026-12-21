@@ -1228,6 +1228,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "algorithms/what-algorithms-do"
+            },
+            {
+              "id": "2",
+              "ref": "algorithms/problems"
             }
           ]
         },
@@ -1239,11 +1243,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "2",
+              "id": "3",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "3",
+              "id": "4",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4096,6 +4100,18 @@ const courseCatalog = {
           "page": "algorithms/what-algorithms-do.html"
         },
         {
+          "id": "problems",
+          "title": "다섯 수 정렬은 한 사례, 문제와 문제 사례",
+          "titleEn": "Sorting five numbers is one instance: problems and instances",
+          "question": "'정렬 문제'와 '이 다섯 수를 정렬하기'는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/what-algorithms-do",
+            "computing-basics/repeatable-instructions"
+          ],
+          "page": "algorithms/problems.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5303,6 +5319,7 @@ const courseCatalog = {
     "math/extrema": "probability-linear-algebra",
     "math/chain-rule": "probability-linear-algebra",
     "algorithms/what-algorithms-do": "algorithms",
+    "algorithms/problems": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
