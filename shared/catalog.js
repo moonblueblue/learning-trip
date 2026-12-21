@@ -1219,6 +1219,19 @@ const courseCatalog = {
       "titleEn": "Algorithms",
       "chapters": [
         {
+          "id": "01",
+          "title": "알고리즘과 정확성",
+          "titleEn": "Correctness",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "algorithms/what-algorithms-do"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "계산 모델과 한계",
           "titleEn": "Computability",
@@ -1226,11 +1239,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "1",
+              "id": "2",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "2",
+              "id": "3",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4069,6 +4082,20 @@ const courseCatalog = {
       "titleEn": "Data structures and algorithms",
       "lessons": [
         {
+          "id": "what-algorithms-do",
+          "title": "모든 길을 견주면 36년, 알고리즘이 하는 일",
+          "titleEn": "Comparing every route takes 36 years: what algorithms do",
+          "question": "길 찾기 앱은 갈 수 있는 길을 모두 하나씩 견줘 보고 가장 빠른 길을 내놓을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/search",
+            "computing-basics/compress-lossless",
+            "programming/efficiency",
+            "math/graphs"
+          ],
+          "page": "algorithms/what-algorithms-do.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5275,6 +5302,7 @@ const courseCatalog = {
     "math/tangent-slope": "probability-linear-algebra",
     "math/extrema": "probability-linear-algebra",
     "math/chain-rule": "probability-linear-algebra",
+    "algorithms/what-algorithms-do": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
