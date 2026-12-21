@@ -1167,6 +1167,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "math/eigen"
+            },
+            {
+              "id": "45",
+              "ref": "math/svd"
             }
           ]
         },
@@ -1178,8 +1182,24 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/rate-of-change"
+            },
+            {
+              "id": "47",
+              "ref": "math/tangent-slope"
+            },
+            {
+              "id": "48",
+              "ref": "math/extrema"
+            },
+            {
+              "id": "49",
+              "ref": "math/chain-rule"
+            },
+            {
+              "id": "50",
+              "ref": "math/partial-gradient"
             }
           ]
         }
@@ -3952,6 +3972,18 @@ const courseCatalog = {
           "page": "math/eigen.html"
         },
         {
+          "id": "svd",
+          "title": "사진을 큰 조각만 남겨 줄이기, 특잇값 분해",
+          "titleEn": "Keeping only the big piece of a picture: SVD",
+          "question": "사진 한 장을 숫자 몇 개만으로 거의 그대로 남길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/orthogonal-projection",
+            "math/eigen"
+          ],
+          "page": "math/svd.html"
+        },
+        {
           "id": "rate-of-change",
           "title": "떨어지는 공의 빠르기, 변화율과 도함수",
           "titleEn": "How fast is a falling ball: rate of change and derivative",
@@ -3961,6 +3993,54 @@ const courseCatalog = {
             "math/functions-math"
           ],
           "page": "math/rate-of-change.html"
+        },
+        {
+          "id": "tangent-slope",
+          "title": "곡선 위 한 점의 가파른 정도, 접선과 기울기",
+          "titleEn": "How steep a curve is at one point: tangent line and slope",
+          "question": "곡선의 한 점에서 얼마나 가파른가요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/rate-of-change"
+          ],
+          "page": "math/tangent-slope.html"
+        },
+        {
+          "id": "extrema",
+          "title": "공이 가장 높이 오른 순간, 극값",
+          "titleEn": "The moment a ball is highest: extrema",
+          "question": "위로 던진 공이 가장 높이 오른 순간, 높이 그래프의 접선은 어떤 모양일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/tangent-slope",
+            "math/maximum-likelihood",
+            "math/least-squares"
+          ],
+          "page": "math/extrema.html"
+        },
+        {
+          "id": "chain-rule",
+          "title": "페달 한 바퀴에 몇 m 가나, 연쇄 법칙",
+          "titleEn": "One pedal turn: the chain rule",
+          "question": "함수를 이어 붙이면 변화율은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/tangent-slope",
+            "math/function-composition"
+          ],
+          "page": "math/chain-rule.html"
+        },
+        {
+          "id": "partial-gradient",
+          "title": "가장 가파르게 오르는 쪽, 기울기 벡터",
+          "titleEn": "The steepest way up: the gradient",
+          "question": "입력이 둘인 함수에서 가장 가파르게 오르는 쪽은 어디일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/chain-rule",
+            "math/vectors"
+          ],
+          "page": "math/partial-gradient.html"
         }
       ]
     },
@@ -5128,6 +5208,7 @@ const courseCatalog = {
     "math/histograms": "probability-linear-algebra",
     "math/center": "probability-linear-algebra",
     "math/spread": "probability-linear-algebra",
+    "math/partial-gradient": "probability-linear-algebra",
     "math/sampling-bias": "probability-linear-algebra",
     "math/experiments": "probability-linear-algebra",
     "math/sample-space": "probability-linear-algebra",
@@ -5168,7 +5249,11 @@ const courseCatalog = {
     "math/basis-dimension": "probability-linear-algebra",
     "math/orthogonal-projection": "probability-linear-algebra",
     "math/eigen": "probability-linear-algebra",
+    "math/svd": "probability-linear-algebra",
     "math/rate-of-change": "probability-linear-algebra",
+    "math/tangent-slope": "probability-linear-algebra",
+    "math/extrema": "probability-linear-algebra",
+    "math/chain-rule": "probability-linear-algebra",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
