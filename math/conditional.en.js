@@ -22,6 +22,7 @@ window.lessonText = {
   "첫 카드를 모를 때 둘째 카드가 하트일 확률은, 갈래마다 (갈래의 확률 × 그 갈래일 때 둘째가 하트일 확률) 을 구해 더합니다. 1/4 × 12/51 + 3/4 × 13/51 = 12/204 + 39/204 = 51/204 = 1/4 입니다. 두 갈래는 함께 일어날 수 없어 더할 수 있습니다.": "When we don't know the first card, the probability that the second card is a heart is found by working out (the branch's probability × the probability the second is a heart in that branch) for each branch and adding them. 1/4 × 12/51 + 3/4 × 13/51 = 12/204 + 39/204 = 51/204 = 1/4. The two branches cannot both happen, so we may add them.",
   "1/4 × 12/51": "1/4 × 12/51",
   "3/4 × 13/51": "3/4 × 13/51",
+  "+ 3/4 × 13/51": "+ 3/4 × 13/51",
   "갈래로 나눠 곱해 더하는 규칙, 전확률 법칙": "Split into branches, multiply and add: the law of total probability",
   "이렇게 일어날 수 있는 경우를 겹치지 않는 갈래(첫 카드가 하트, 하트 아님)로 나누고, 갈래마다 갈래의 확률과 조건부 확률을 곱해 더하는 규칙을 전확률 법칙이라고 합니다. P(B) = P(A) × P(B | A) + P(A 아님) × P(B | A 아님) 입니다.": "Splitting what can happen into branches that do not overlap (the first card is a heart, is not a heart) and adding, over the branches, the branch's probability times the conditional probability is called the law of total probability. P(B) = P(A) × P(B | A) + P(not A) × P(B | not A).",
   "카드 한 벌부터 판 'P(B)' 까지 두 갈래를 모두 두른 청록 구역 '전확률 법칙' 을 보세요.": "Look at the teal zone 'Law of total probability' round both branches, from the deck to the board 'P(B)'.",
