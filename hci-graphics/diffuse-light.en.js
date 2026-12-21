@@ -31,7 +31,6 @@ window.lessonText = {
   "각과 밝기": "Angle · light",
   "각과 회색": "Angle · gray",
   "점과 각": "Angle",
-  "칸 색": "Gray",
   "밝기": "Light",
   "표면에 수직인 방향을 나타내는 벡터": "A vector perpendicular to a surface",
   "빛이 표면에서 여러 방향으로 흩어져 나오는 현상": "Light scattering from a surface in many directions",
