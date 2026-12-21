@@ -1257,6 +1257,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "algorithms/counting-operations"
+            },
+            {
+              "id": "7",
+              "ref": "algorithms/best-worst-average"
             }
           ]
         },
@@ -1268,11 +1272,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4187,6 +4191,17 @@ const courseCatalog = {
           "page": "algorithms/counting-operations.html"
         },
         {
+          "id": "best-worst-average",
+          "title": "같은 찾기, 다른 횟수: 최선·최악·평균의 경우",
+          "titleEn": "Same search, different counts: best, worst and average cases",
+          "question": "같은 알고리즘인데 입력에 따라 일의 양이 다른 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/counting-operations"
+          ],
+          "page": "algorithms/best-worst-average.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5399,6 +5414,7 @@ const courseCatalog = {
     "algorithms/loop-invariants": "algorithms",
     "algorithms/recursive-correctness": "algorithms",
     "algorithms/counting-operations": "algorithms",
+    "algorithms/best-worst-average": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
