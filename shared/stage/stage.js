@@ -42,9 +42,19 @@ const Stage = (() => {
   // The page font (lesson-frame.css): pills are measured in the font they are drawn in.
   const FAMILY = "'Pretendard Variable', system-ui, sans-serif";
   const ruler = document.createElement('canvas').getContext('2d');
+  // A stage made with create({bothLanguages: true}) sizes every plate, label and note for the longer of its Korean
+  // and English words, so both languages share one layout and only the words inside change (guide 5.6-38).
+  let bothLanguages = false;
+  const forms = text => {
+    const parts = [].concat(text).map(String);
+    const shown = parts.map(say).join(' ');
+    const english = window.courseI18n?.english;
+    return bothLanguages && english ? [parts.join(' '), parts.map(english).join(' '), shown] : [shown];
+  };
+  // text may be a list: its parts are translated one by one and joined with spaces, as a note shows them.
   const textWidth = (text, size, weight = 700) => {
     ruler.font = `${weight} ${size}px ${FAMILY}`;
-    return ruler.measureText(say(text)).width;
+    return Math.max(...forms(text).map(words => ruler.measureText(words).width));
   };
 
   // ---- Drawing parts ----------------------------------------------------------------------------------------
@@ -141,11 +151,12 @@ const Stage = (() => {
   // face, a key's top — follows the grid (faceMatrix, topMatrix).
   const tones = {paper: ['#fffdf8', INK], amber: ['#fbe5bd', '#6d4a0c'], green: ['#dcefd2', '#24521c'], teal: ['#d5efeb', '#0f5a52'], gray: ['#e9ece7', '#55625d'], red: ['#f8d5cf', '#8f2a22'], violet: ['#e7ddf5', '#47306f']};
   // subWeight: the second line's weight; a long name broken over two lines keeps the name's weight on both.
-  function pill(parent, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, subWeight = 600, align = 'center'} = {}) {
+  function pill(parent, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, subWeight = 600, align = 'center', width: given} = {}) {
     const [bg, fg] = tones[tone];
     // The second line is at least name-plate size (13.5), so it stays 11.5px on the screen wherever the plates do.
     const small = Math.max(size - 1, 13.5);
-    const width = Math.max(textWidth(text, size, weight), sub ? textWidth(sub, small, subWeight) : 0) + 22;
+    // given: a width worked out by the caller (a name broken over two lines in each language, sized for the wider).
+    const width = given ?? Math.max(textWidth(text, size, weight), sub ? textWidth(sub, small, subWeight) : 0) + 22;
     const height = sub ? 38 : 23;
     if (align === 'left') x += width / 2;
     if (align === 'right') x -= width / 2;
@@ -450,8 +461,9 @@ const Stage = (() => {
   // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
   // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
   let stagesMade = 0;  // each stage's own number, for the ids of the masks it makes (several stages on one page: the gallery)
-  function create({steps, scene: sceneOf, types, terms, flowMode = 'continuous', numbers = false, cornerGap = -1, memoGap = -1, steadyCamera = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+  function create({steps, scene: sceneGiven, types, terms, bothLanguages: both = false, flowMode = 'continuous', numbers = false, cornerGap = -1, memoGap = -1, steadyCamera = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
     // terms: the lesson's terms; by default the page's lesson.terms (the lesson frame's global).
+    bothLanguages = both;
     const given = terms ?? (typeof lesson !== 'undefined' ? lesson.terms : null) ?? [];
     termNames = new Set(given.map(term => String(term?.term ?? term).trim()));
     const viewWidth = viewport.viewBox.baseVal.width || 620;
@@ -521,6 +533,101 @@ const Stage = (() => {
       };
       return stage.layers;
     }
+    // A zone with around: [keys] is sized and placed by the stage, not by hand: it holds the drawn bodies and name plates
+    // of those objects, in every step it is in, with `room` screen px (8 by default; check-stage asks 6) between them and
+    // its dashed border. Measured on the screen as check-stage measures it: a standing object counts by its whole
+    // drawing, so a monitor's top stays inside the zone's back edges and the border never runs behind it
+    // (math/rotation-translation: 1.7 hours of hand-set zone sizes, 2026-12-21; guide 5.6-39). One size for the
+    // lesson, so the zone does not change when what it holds does (a step changes one thing, guide 4.2). It takes
+    // clear: 'all' unless given, and its name below. An object outside the list whose drawing reaches the zone is reported
+    // with its name and how far to move it.
+    const FLOOR_PX = 196 / Math.hypot(14, 7);  // stage px across one floor unit, square to a zone's edge
+    const toFloor = (X, Y) => [(X / 14 + Y / 7) / 2, (X / 14 - Y / 7) / 2];
+    let zoneFit = null, zoneScale = .75;  // zoneScale: screen px per stage px the fit assumed (stepScale corrects it)
+    function drawnPoints(e) {
+      const probe = make('g', {opacity: 0}, stage.holder), back = stage.holder.getScreenCTM().inverse(), points = [];
+      const [ex, ey] = P(e.x ?? 0, e.y ?? 0, e.z ?? 0);
+      const holder = make('g', {transform: `translate(${ex} ${ey})`}, probe);
+      drawBody(holder, e);
+      for (const el of holder.querySelectorAll('path, rect, circle, ellipse, polygon, polyline, line, text')) {
+        if (el.hasAttribute('filter') || el.matches('.cg-seat, .cg-seated, .cg-foot, .cg-face-area')) continue;
+        const m = back.multiply(el.getScreenCTM());
+        // A rect counts by its four corners, rounded or not: check-stage takes a name plate as its box (quadOf).
+        if (el instanceof SVGGeometryElement && !(el instanceof SVGRectElement)) {
+          const length = el.getTotalLength();
+          for (let i = 0; i <= 32; i++) { const p = el.getPointAtLength(length * i / 32).matrixTransform(m); points.push([p.x, p.y]); }
+        } else {
+          const b = el.getBBox();
+          for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]]) {
+            const p = new DOMPoint(x, y).matrixTransform(m); points.push([p.x, p.y]);
+          }
+        }
+      }
+      probe.remove();
+      return points;
+    }
+    function zoneBounds() {
+      if (zoneFit) return zoneFit;
+      if (!stage.holder) layers();
+      const found = {}, outside = [];
+      for (const step of steps) {
+        const scene = sceneGiven(step, {hide: [], changed: []});
+        for (const [key, zone] of Object.entries(scene?.ents ?? {})) {
+          if (zone.type !== 'zone' || !zone.around) continue;
+          // The name goes below (the default). A fitted zone with its name inside by the front corner stood 5.7 px off its
+          // own border in math/hypothesis-tests (2026-12-21), under the 6 px check-stage asks.
+          if (zone.nameSide && zone.nameSide !== 'below') throw new Error(`Stage.objects.zone "${key}": around takes nameSide 'below' (leave it out), not '${zone.nameSide}'`);
+          const f = found[key] ??= {zone, drawn: []};
+          for (const member of zone.around) {
+            if (!scene.ents[member]) throw new Error(`Stage.objects.zone "${key}": around names "${member}", which is not in the scene`);
+            f.drawn.push(...drawnPoints(scene.ents[member]));
+          }
+          for (const [other, e] of Object.entries(scene.ents)) {
+            if (other !== key && !zone.around.includes(other) && e.type !== 'zone' && !type(e).overlay) outside.push([key, other, e]);
+          }
+        }
+      }
+      zoneFit = {};
+      const px = room => room / zoneScale;  // screen px to stage px at the scale the lesson is drawn at
+      for (const [key, {zone, drawn}] of Object.entries(found)) {
+        const room = px(zone.room ?? 8) / FLOOR_PX;
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (const [X, Y] of drawn) {
+          const [fx, fy] = toFloor(X, Y);
+          x0 = Math.min(x0, fx); x1 = Math.max(x1, fx); y0 = Math.min(y0, fy); y1 = Math.max(y1, fy);
+        }
+        x0 -= room; x1 += room; y0 -= room; y1 += room;
+        zoneFit[key] = {x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: +(x1 - x0).toFixed(2), d: +(y1 - y0).toFixed(2)};
+      }
+      // What stands outside a fitted zone keeps 6 screen px off its border (check-stage); said once for the lesson.
+      const told = new Set();
+      for (const [key, other, e] of outside) {
+        const z = zoneFit[key], m = px(6) / FLOOR_PX, ax = z.w / 2 + m, ay = z.d / 2 + m;
+        let depth = 0;
+        for (const [X, Y] of drawnPoints(e)) {
+          const [fx, fy] = toFloor(X, Y), dx = ax - Math.abs(fx - z.x), dy = ay - Math.abs(fy - z.y);
+          if (dx > 0 && dy > 0) depth = Math.max(depth, Math.min(dx, dy));
+        }
+        if (depth > 0 && !told.has(`${key} ${other}`)) {
+          told.add(`${key} ${other}`);
+          const message = `Stage.objects.zone "${key}": the drawing of "${other}" reaches into the zone fitted round ${zone(key)}, or within 6 px of its border. Add "${other}" to around, or move it about ${depth.toFixed(1)} floor units out.`;
+          setTimeout(() => { throw new Error(message); });
+        }
+      }
+      return zoneFit;
+      function zone(key) { return found[key].zone.around.join(', '); }
+    }
+    function fitZones(scene) {
+      const fits = Object.entries(scene?.ents ?? {}).filter(([, e]) => e.type === 'zone' && e.around);
+      if (!fits.length) return scene;
+      const bounds = zoneBounds(), ents = {...scene.ents};
+      for (const [key, zone] of fits) {
+        const {around, ...rest} = zone;
+        ents[key] = {clear: 'all', nameSide: 'below', ...rest, ...bounds[key]};
+      }
+      return {...scene, ents};
+    }
+    const sceneOf = (step, options) => fitZones(sceneGiven(step, options));
     function renderEntity(entity) {
       const sig = signature(entity.cur);
       if (sig !== entity.sig) {
@@ -829,6 +936,14 @@ const Stage = (() => {
         const parts = [], box = measure(scene, parts), floor = value * .6;
         while (value > floor && !keepClear(cameraFor(box, value, null), box, parts, scene, true)) value *= .97;
       }
+      // A fitted zone keeps its room in screen px, so it was fitted at an assumed scale: fit again at the scale found,
+      // and measure again, until the two agree (a few rounds: the zone is a small part of the scene).
+      const screen = value * ((viewport.getBoundingClientRect().width / viewWidth) || 1);
+      if (zoneFit && Object.keys(zoneFit).length && Math.abs(screen - zoneScale) > .005 && (stepScale.tries = (stepScale.tries ?? 0) + 1) <= 6) {
+        zoneScale = screen; zoneFit = null; sceneScale = null;
+        return stepScale();
+      }
+      stepScale.tries = 0;
       sceneScale = {height: viewHeight, value};
       return value;
     }
@@ -1244,11 +1359,11 @@ const Stage = (() => {
       if (!lines) return null;
       if (lines.title) {
         const rows = lines.lines ?? [];
-        const width = Math.max(textWidth(say(lines.title), 12, 700), ...rows.map(row => textWidth(say(row), 13, 650))) + 28;
+        const width = Math.max(textWidth(lines.title, 12, 700), ...rows.map(row => textWidth(row, 13, 650))) + 28;
         const height = 16 + 18 + rows.length * 19 + 4;
         return {x: viewWidth - width - 14, y: viewHeight - height - 16, width, height};
       }
-      const width = textWidth([].concat(lines).map(say).join(' '), 13, 750) + 26, height = 30;
+      const width = textWidth(lines, 13, 750) + 26, height = 30;
       return {x: viewWidth - width - 14, y: viewHeight - height - 16, width, height};
     }
     function showMemo(lines) {
@@ -1631,7 +1746,7 @@ const Stage = (() => {
     function redrawWords() {
       for (const entity of stage.ents.values()) { entity.sig = null; renderEntity(entity); }
       if (continuous) steady = null;
-      if (last) { sceneScale = null; stage.camera = null; draw(...last); }
+      if (last) { sceneScale = null; zoneFit = null; stage.camera = null; draw(...last); }
     }
     addEventListener('DOMContentLoaded', () => {
       const toggle = document.querySelector('.lesson-play');
@@ -1687,7 +1802,7 @@ const Stage = (() => {
     return {draw, replay, get index() { return stage.index; }};
   }
 
-  const Stage = {create, nameTone, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, palette, tones, say, textWidth,
+  const Stage = {create, nameTone, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, palette, tones, say, textWidth, forms,
     vertical, place, INK, GLASS, GAP, TIME, page: null};
   return Stage;
 })();

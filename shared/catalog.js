@@ -1137,6 +1137,10 @@ const courseCatalog = {
             },
             {
               "id": "39",
+              "ref": "math/rotation-translation"
+            },
+            {
+              "id": "40",
               "ref": "math/adjacency-matrix"
             }
           ]
@@ -1149,31 +1153,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "math/linear-maps"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "math/gaussian-elimination"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "math/inverse-matrix"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "math/basis-dimension"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "math/orthogonal-projection"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "math/eigen"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "math/svd"
             }
           ]
@@ -1186,23 +1190,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "math/rate-of-change"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "math/tangent-slope"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "math/extrema"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "math/chain-rule"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "math/partial-gradient"
             }
           ]
@@ -3894,6 +3898,17 @@ const courseCatalog = {
           "page": "math/matrices.html"
         },
         {
+          "id": "rotation-translation",
+          "title": "점을 돌리고 옮기기, 회전 행렬과 동차 좌표",
+          "titleEn": "Turning and moving a point: rotation matrices and homogeneous coordinates",
+          "question": "점 (1, 2)를 30° 돌린 다음 옮기면 어디로 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/matrices"
+          ],
+          "page": "math/rotation-translation.html"
+        },
+        {
           "id": "adjacency-matrix",
           "title": "역 넷을 표로, 인접 행렬",
           "titleEn": "Four stations as a table: the adjacency matrix",
@@ -5247,6 +5262,7 @@ const courseCatalog = {
     "math/vectors": "probability-linear-algebra",
     "math/dot-product": "probability-linear-algebra",
     "math/matrices": "probability-linear-algebra",
+    "math/rotation-translation": "probability-linear-algebra",
     "math/adjacency-matrix": "probability-linear-algebra",
     "math/linear-maps": "probability-linear-algebra",
     "math/gaussian-elimination": "probability-linear-algebra",

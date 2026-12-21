@@ -300,7 +300,9 @@
     setLang(lang === 'ko' ? 'en' : 'ko');
   });
 
-  window.courseI18n = { get lang() { return lang; }, setLang, langKey, translate: (text) => (lang === 'en' ? translate(text) ?? text : text), buildSwitch, register };
+  window.courseI18n = { get lang() { return lang; }, setLang, langKey, translate: (text) => (lang === 'en' ? translate(text) ?? text : text),
+    // The English of a text whatever the page shows now (the stage sizes plates for both languages).
+    english: (text) => translate(String(text)) ?? String(text), buildSwitch, register };
   document.querySelectorAll('[data-lang-switch]').forEach(buildSwitch);
   apply();
 })();

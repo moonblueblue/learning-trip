@@ -2984,7 +2984,8 @@ Stage.objects = (() => {
     // of that name plate, as a standing object's tab (2.1 T3), so two zones in one scene are told apart by more than
     // their words (blind gate of 2026-12-02: a network and the Internet read the same; the pairing table gives each its
     // icon, and the Internet, a network of networks, is drawn larger). Lines pass over it; clear: 'all' leaves its border
-    // out round them (v2.63).
+    // out round them (v2.63). around: ['key', …] (v2.71) leaves the size and place to the stage (stage.js fitZones): w, d, x
+    // and y are not written, and the name goes below.
     zone: {
       layer: -1e5,
       outlines: () => [],
@@ -3271,14 +3272,20 @@ Stage.objects = (() => {
           if (at) return pill(g, ...at, e.name, look);
           // A long name with no sub breaks over two lines at the space that makes the wider line shortest, both lines
           // in the name's weight (kubernetes 'Container Storage Interface (CSI)', 215 px on one line, 2026-12-09).
-          // It breaks in the page's language, so the English name breaks at its own spaces.
-          const words = Stage.say(e.name).split(' ');
-          if (!e.sub && words.length > 1) {
-            const lines = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+          // It breaks in the page's language, so the English name breaks at its own spaces. With bothLanguages the plate
+          // takes the wider of each language's own best break, so both languages keep one layout (Stage.forms).
+          const split = text => {
+            const words = text.split(' ');
+            if (words.length < 2) return null;
+            return words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
               .map(([a, b]) => ({a, b, width: Math.max(Stage.textWidth(a, 13.5, 750), Stage.textWidth(b, 13.5, 750)) + 22}))
               .sort((x, y) => x.width - y.width)[0];
-            const two = find(lines.width, 38);
-            if (two) return pill(g, ...two, lines.a, {...look, sub: lines.b, subWeight: 750});
+          };
+          const lines = split(Stage.say(e.name));
+          if (!e.sub && lines) {
+            const width = Math.max(...Stage.forms(e.name).map(text => split(text)?.width ?? Stage.textWidth(text, 13.5, 750) + 22));
+            const two = find(width, 38);
+            if (two) return pill(g, ...two, lines.a, {...look, sub: lines.b, subWeight: 750, width});
           }
           // No place keeps the plate on the top: it is drawn in the middle as before, so the page still reads, and the
           // error is thrown apart from drawing, so every check that reads page errors stops the lesson (os-layers in
@@ -3622,7 +3629,10 @@ Stage.objects = (() => {
         const look = {sub: e.sub, tone: e.tone ?? 'paper'};
         if (e.nameSide != null && !['below', 'right'].includes(e.nameSide)) throw new Error(`Stage.objects.slots-grid: no nameSide "${e.nameSide}". Use 'below' or 'right', or leave it out.`);
         if (e.name && e.nameSide === 'below') pill(g, ...plus(P(W / 2, -D / 2 - cap), 0, e.sub ? 27 : 19), e.name, look);
-        else if (e.name && e.nameSide === 'right') pill(g, ...plus(P(W / 2, D / 2), 1, 6), e.name, {align: 'left', ...look});
+        // nameGap (v2.71, new lessons): how far past the corner the 'right' plate starts. Left out it is 1, as published
+        // lessons drew it (0.9 to 1.2 px off the corner on the screen, which the blind review of math/rotation-translation
+        // failed as touching); a new lesson gives 10, as a sheet's 'right' name stands (guide 5.6-40).
+        else if (e.name && e.nameSide === 'right') pill(g, ...plus(P(W / 2, D / 2), e.nameGap ?? 1, 6), e.name, {align: 'left', ...look});
         else if (e.name) pill(g, ...plus(P(-W / 2, -D / 2 - cap / 2), -6, e.sub ? 30 : 22), e.name, {align: 'right', ...look});
       },
     },
