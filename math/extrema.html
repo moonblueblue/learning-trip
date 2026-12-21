@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="위로 던진 공이 가장 높이 오른 순간, 높이 그래프의 접선은 어떤 모양일까요?">
+<title>공이 가장 높이 오른 순간, 극값</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=5bb794f90c553ed7"></script>
+<script src="../shared/stage/stage-objects.js?v=ff27b3357ae21a99"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d719358cd33428e7"></script>
+<script defer blocking="render" src="./extrema.en.js?v=e6b91791a8219069"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=d5023b734f11387f"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">21장 변화율과 미분</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>공이 가장 높이 오른 순간, 극값</h1>                                      <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>위로 던진 공이 가장 높이 오른 순간, 높이 그래프의 접선은 어떤 모양일까요?</p>           <!-- 레슨: 질문 (lesson.question 과 같게) -->
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">공의 높이 판과 높이 그래프 화면</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">공의 높이 판과 높이 그래프 화면</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// h(t) = 20t − 5t², 기울기 h'(t) = 20 − 10t. t = 1 에서 15m·10, t = 3 에서 15m·−10, t = 2 에서 20m·0(극값). 가능도 L(p) = 120 p^7 (1 − p)^3 은 p = 0.7 에서 약 26.7%.
+// 장면 값: rows 는 판의 줄 수, slope 는 줄마다 기울기 칸, tan 은 접선을 그릴 t, go 는 판에서 화면으로 흐르는 값, lik 는 가능도 화면, go2 는 그 화면으로 흐르는 값, memo 는 메모.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: "위로 던진 공이 가장 높이 오른 순간, 높이 그래프의 접선은 어떤 모양일까요?",
+  terms: [
+    {term: "극값", step: 4, meaning: "접선이 평평한(기울기 0) 자리의 값. 가장 크거나 작은 값의 후보"},
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "던진 공", role: "문제",
+    title: "위로 던진 공은 언제 가장 높을까요",
+    body: "공을 위로 던지면 t 초 뒤 높이가 h(t) = 20t − 5t² 미터입니다. 1초와 3초에는 똑같이 15m 높이에 있습니다. 올라가다 내려오니 그 사이 어딘가에서 가장 높습니다. 그 순간 높이 그래프의 접선은 어떤 모양일까요?",
+    takeaway: "화면 곡선 위 두 점과 판의 시각 t, 높이 열을 보세요.",
+    chips: [["자리", "1 · 3"], ["기울기", "?"]],
+    scene: {"rows": 2, "slope": ["?", "?"]},
+    description: "왼쪽에 판 '공 t · 높이'(줄마다 흰 t 1 / 3, 노란 높이 15 / 15, 흰 칸 ?)가, 위에 화면 '공의 높이'가 놓입니다. 화면에는 흰 곡선과 그 위 흰 점 두 개(1, 15)·(3, 15)가 있습니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "오르는 중", role: "해 보기",
+    title: "1초에는 접선이 오르막이라 기울기가 10 입니다",
+    body: "21.2 에서 본 대로 한 점의 가파른 정도는 접선의 기울기입니다. 1초의 접선은 1초 가면 10m 오르니 기울기 10 입니다. 기울기가 양수면 아직 올라가는 중이라, 이 순간은 가장 높은 때가 아닙니다.",
+    takeaway: "주황 '접선'이 간 뒤 화면의 초록 '접선'과 판의 초록 기울기 10 을 보세요.",
+    chips: [["자리", "1"], ["기울기", "10"]],
+    scene: {"rows": 2, "slope": ["10", "?"], "tan": [1], "go": "접선"},
+    description: "1단계 그림에서 판 이름이 '공 t · 높이 · 기울기'로 바뀌고 첫 줄 칸이 초록 10 이 됩니다. 주황 '접선'이 화면으로 가 (1, 15) 에서 곡선에 닿는 오르막 초록 직선 '접선'이 그려집니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "내려오는 중", role: "해 보기",
+    title: "3초에는 접선이 내리막이라 기울기가 −10 입니다",
+    body: "3초의 접선은 1초 가면 10m 내려가니 기울기 −10 입니다. 기울기가 음수면 이미 내려오는 중이라, 가장 높은 때는 지났습니다. 그러니 가장 높은 순간은 기울기가 양수에서 음수로 바뀌는 사이에 있습니다.",
+    takeaway: "주황 '접선'이 간 뒤 3초의 초록 접선과 판의 두 기울기 10 과 −10 을 보세요.",
+    chips: [["자리", "3"], ["기울기", "−10"]],
+    scene: {"rows": 2, "slope": ["10", "−10"], "tan": [1, 3], "go": "접선"},
+    description: "2단계 그림에서 주황 '접선'이 화면으로 가 (3, 15) 에서 곡선에 닿는 내리막 초록 접선이 더해집니다. 판 둘째 줄 칸이 초록 −10 이 됩니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "평평한 접선", role: "답",
+    title: "2초에 접선이 평평해 기울기 0 이고, 그때 높이 20m 가 가장 높습니다",
+    body: "기울기 20 − 10t 가 0 이 되는 때는 t = 2초입니다. 그 순간의 접선은 오르지도 내리지도 않는 평평한 직선이고, 높이는 20m 로 가장 높습니다. 이렇게 접선이 평평한 자리의 값을 극값이라 하고, 가장 크거나 작은 값의 후보로 씁니다.",
+    takeaway: "판 셋째 줄 2 · 20 · 보라 0, 판 둘째 줄 '극값 20m', 화면의 평평한 보라 접선과 점을 보세요.",
+    chips: [["자리", "2"], ["기울기", "0"]],
+    scene: {"rows": 3, "slope": ["10", "−10", "0"], "tan": [1, 3, 2], "go": "기울기 0"},
+    description: "3단계 그림에서 판에 셋째 줄(흰 2, 노란 20, 보라 0)과 이름 둘째 줄 '극값 20m'이 더해지고, 주황 '기울기 0'이 화면으로 가 (2, 20) 에서 곡선에 닿는 평평한 보라 접선과 보라 점이 더해집니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "가능도", role: "사례",
+    title: "17.3 의 가능도가 가장 큰 0.7 에서도 접선이 평평합니다",
+    body: "17.3 에서 동전을 열 번 던져 일곱 번 앞면이면 앞면 확률 0.7 의 가능도가 약 27% 로 가장 컸습니다. 가능도 그래프도 0.7 에서 접선이 평평합니다. 18.2 의 제곱 합이 가장 작은 직선도 제곱 합 그래프의 접선이 평평한 자리입니다.",
+    takeaway: "주황 '가능도'가 간 뒤 화면 '동전 가능도'의 0.7 에 놓인 평평한 보라 접선을 보세요.",
+    chips: [["자리", "0.7"], ["기울기", "0"]],
+    scene: {"rows": 3, "slope": ["10", "−10", "0"], "tan": [1, 3, 2], "lik": true, "go": "가능도"},
+    description: "4단계 그림에서 주황 '가능도'가 판에서 화면으로 가, 화면이 '동전 가능도'로 바뀝니다. 0.7 에서 가장 높은 가능도 곡선 위에 평평한 보라 접선과 보라 점이 그려집니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "제곱 합", role: "사례",
+    title: "18.2 의 제곱 합이 가장 작은 기울기 8 에서도 접선이 평평합니다",
+    body: "18.2 에서 점 다섯을 가장 잘 지나는 직선 y = 8x + 46 은 제곱 합이 360 으로 가장 작았습니다. 높이 46 을 두고 기울기만 바꾸며 제곱 합을 그리면, 기울기 8 에서 가장 낮고 그 자리의 접선이 평평합니다. 가장 작은 값도 기울기 0 인 자리에서 찾습니다.",
+    takeaway: "주황 '제곱 합'이 간 뒤 화면 '최소제곱 제곱 합'의 기울기 8 에 놓인 평평한 보라 접선을 보세요.",
+    chips: [["자리", "8"], ["기울기", "0"]],
+    scene: {"rows": 3, "slope": ["10", "−10", "0"], "tan": [1, 3, 2], "sq": true, "go": "제곱 합"},
+    description: "5단계 그림에서 주황 '제곱 합'이 판에서 화면으로 가, 화면이 '최소제곱 제곱 합'으로 바뀝니다. 기울기 8 에서 가장 낮은 곡선 바닥에 평평한 보라 접선과 보라 점이 그려집니다.",
+  },
+  {
+    figure: {custom: true},
+    label: "정리", role: "정리",
+    title: "가장 크거나 작은 값은 접선이 평평한 곳, 기울기 0 인 곳에서 찾습니다",
+    body: "오르는 동안 기울기는 양수, 내려오는 동안 음수이고, 바뀌는 순간 0 입니다. 접선이 평평한 그 자리의 값이 극값이고, 가장 크거나 작은 값의 후보입니다. 가능도가 가장 큰 값과 제곱 합이 가장 작은 직선도 그런 자리입니다.",
+    takeaway: "메모 세 줄을 4단계, 4단계, 5·6단계 그림에 짝지어 보세요.",
+    chips: [["자리", "8"], ["기울기", "0"]],
+    scene: {"rows": 3, "slope": ["10", "−10", "0"], "tan": [1, 3, 2], "sq": true, "memo": {"title": "극값", "lines": ["접선이 평평 = 기울기 0", "공: 2초에 가장 높은 20m", "가능도 최대 · 제곱 합 최소"]}},
+    description: "6단계 그림에 메모 '극값'이 붙고 세 줄이 적힙니다.",
+  },
+  ],
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 좌표 평면: 오르막 접선(10)과 내리막 접선(−10) 사이에서 평평한 접선(0)을 찾고, 같은 모양을 가능도 그래프에서 다시 본다.
+// 출발 자리는 math/tangent-slope(판에서 화면으로 흐르는 값). 극값은 짝 표가 점으로 그려 화면의 보라 점이고, 이름은 판 이름 둘째 줄 '극값 20m'이다.
+const types = {screen: Stage.objects.screen, 'slots-grid': Stage.objects['slots-grid']};
+const CFG = {"a": [-4, -7], "max": 0.72, "mg": 20, "cg": 32, "screen": [-4, 13], "w": 280, "h": 200};
+const neg = v => v < 0 ? `−${-v}` : String(v);
+const TS = [1, 3, 2];
+const h = t => 20 * t - 5 * t * t;
+const d = t => 20 - 10 * t;
+const L = p => 100 * 120 * p ** 7 * (1 - p) ** 3;
+
+function plotOf(s) {
+  const series = [{kind: 'smooth', fn: h, from: 0, to: 4, tone: 'paper'}];
+  for (const t of s.tan ?? []) {
+    const [a, b] = t === 2 ? [1.3, 2.7] : [t - 0.35, t + 0.35];
+    const flat = t === 2;
+    series.push({...(t === 1 ? {name: '접선'} : {}), points: [[a, h(t) + d(t) * (a - t)], [b, h(t) + d(t) * (b - t)]], tone: flat ? 'violet' : 'green', dash: null, ...(s.go && t === s.tan[s.tan.length - 1] ? {reveal: true} : {})});
+  }
+  series.push({kind: 'dots', points: [1, 3].map(t => [t, h(t)]), tone: 'gray', mark: 'diamond'});
+  if ((s.tan ?? []).includes(2)) series.push({kind: 'dots', points: [[2, 20]], tone: 'violet', mark: 'diamond', ...(s.go ? {reveal: true} : {})});
+  return {x: {min: 0, max: 4.2, ticks: [0, 1, 2, 3, 4], name: '시각 (초)'}, y: {min: 0, max: 26, ticks: [0, 10, 20], name: '높이 (m)'}, series};
+}
+
+function likOf(s) {
+  const series = [{kind: 'smooth', fn: L, from: 0.3, to: 1, tone: 'paper'},
+    {points: [[0.5, L(0.7)], [0.9, L(0.7)]], tone: 'violet', dash: null, ...(s.go ? {reveal: true} : {})},
+    {kind: 'dots', points: [[0.7, L(0.7)]], tone: 'violet', mark: 'diamond'}];
+  return {x: {min: 0.3, max: 1, ticks: [0.5, 0.7, 1], name: '앞면 확률'}, y: {min: 0, max: 32, ticks: [0, 10, 20, 30], name: '가능도 (%)'}, series};
+}
+
+const SQ = a => 360 + 55 * (a - 8) ** 2;
+function sqOf(s) {
+  const series = [{kind: 'smooth', fn: SQ, from: 5, to: 11, tone: 'paper'},
+    {points: [[6.6, 360], [9.4, 360]], tone: 'violet', dash: null, ...(s.go ? {reveal: true} : {})},
+    {kind: 'dots', points: [[8, 360]], tone: 'violet', mark: 'diamond'}];
+  return {x: {min: 4.8, max: 11.2, ticks: [5, 8, 11], name: '직선 기울기'}, y: {min: 0, max: 900, ticks: [0, 300, 600, 900], name: '제곱 합'}, series};
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = key => ({x: CFG[key][0], y: CFG[key][1]});
+  const cells = TS.slice(0, s.rows).map((t, r) => [
+    {colour: 'white', value: neg(t)},
+    {colour: 'yellow', value: neg(h(t))},
+    {colour: s.slope[r] === '?' ? 'white' : s.slope[r] === '0' ? 'purple' : 'green', value: s.slope[r]},
+  ]);
+  const ents = {
+    a: {type: 'slots-grid', ...at('a'), cells, name: s.slope.some(v => v !== '?') ? '공 t · 높이 · 기울기' : '공 t · 높이', nameSide: CFG.aside ?? 'below', ...((s.tan ?? []).includes(2) ? {sub: '극값 20m'} : {})},
+    screen: {type: 'screen', facing: 'viewer', ...at('screen'), w: CFG.w, h: CFG.h, name: s.sq ? '최소제곱 제곱 합' : s.lik ? '동전 가능도' : '공의 높이', plot: s.sq ? sqOf(s) : s.lik ? likOf(s) : plotOf(s)},
+  };
+  const links = {
+    aScreen: {from: 'a', to: 'screen', ...(s.go ? {carry: {value: s.go, tone: 'amber'}, phase: 0} : {reference: true})},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, maxScale: CFG.max, memoGap: CFG.mg ?? 20, cornerGap: CFG.cg ?? 12, steadyCamera: true});
+</script>
+</body>
+</html>
