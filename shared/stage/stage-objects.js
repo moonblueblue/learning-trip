@@ -3456,7 +3456,11 @@ Stage.objects = (() => {
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const held = e.cells ? [].concat(e.cells) : null;
         if (held && held.length !== 1) throw new Error('Stage.objects.device: cells holds one value (a cell on its top).');
-        const base = cy + (e.icon ? D.base : 5), onTop = e.name && !e.size && !held && fitsOn(top, cx, base, e.name);
+        // sub (2026-12-23, os/restart-and-storage): the name plate's second line (a term naming a property of this one object,
+        // guide 5.2 '용어 다는 곳'), teal when it is a term, as a person's or a board's. A name with a second line is never
+        // written on the top: it stands on a plate past the corner nameSide gives. Left out, as before.
+        const look = e.sub ? {sub: e.sub, tone: e.nameTone ?? Stage.nameTone(e.name, e.sub)} : {};
+        const base = cy + (e.icon ? D.base : 5), onTop = e.name && !e.sub && !e.size && !held && fitsOn(top, cx, base, e.name);
         if (held) {
           // The cell keeps a wide margin behind it and on the far side (its top stands SLOT.h over the box), a
           // little in front, so its top stays clear of the box top's edges.
@@ -3473,12 +3477,12 @@ Stage.objects = (() => {
         // nameSide (v2.55, check-objects.py): the name past the right corner runs along a line leaving in the flow's
         // direction (+y) and stands 5.3 px from it whatever the name; 'left' puts it past the left corner, 'below'
         // under the front corner. Left out, as before.
-        else if (e.name && e.nameSide === 'left') pill(g, ...plus(P(-half, -half, D.h * .5), -10, 0), e.name, {align: 'right'});
-        else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(half, -half), 0, 22), e.name);
+        else if (e.name && e.nameSide === 'left') pill(g, ...plus(P(-half, -half, D.h * .5), -10, 0), e.name, {align: 'right', ...look});
+        else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(half, -half), 0, e.sub ? 29.5 : 22), e.name, look);
         // 'right-low' (v2.67): past the right corner as the default, NAME_DROP px lower, so it keeps the 6 px of a new
         // lesson from the +y line at the scale a full scene takes (linux/filters: the default stood 3.0 px off at 0.66).
-        else if (e.name && e.nameSide === 'right-low') pill(g, ...plus(P(half, half, D.h * .5), 10, NAME_DROP), e.name, {align: 'left'});
-        else if (e.name) pill(g, ...plus(P(half, half, D.h * .5), 10, 0), e.name, {align: 'left'});
+        else if (e.name && e.nameSide === 'right-low') pill(g, ...plus(P(half, half, D.h * .5), 10, NAME_DROP), e.name, {align: 'left', ...look});
+        else if (e.name) pill(g, ...plus(P(half, half, D.h * .5), 10, 0), e.name, {align: 'left', ...look});
         gapMark(g, e, half, D.h);
         rolePlates(g, e, cx, P(-half, half, D.h)[1] - 20);
       },
@@ -3541,7 +3545,11 @@ Stage.objects = (() => {
           } else {
             const on = marked.includes(i);
             const C = slotCard(cx, y, cw), room = (cw - SLOT.cell.inset) / (SLOT.w - SLOT.cell.inset);
-            block(g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'tripOn' : 'tripKey', shadow: false});
+            // A marked cell whose value waits for the flowing value (reveal) turns green on arrival too, not before it
+            // (guide 5.4 '결과는 점이 닿을 때', os/restart-and-storage: memory refilled on restart was green while empty).
+            const late = on && waits.includes(i);
+            block(g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on && !late ? 'tripOn' : 'tripKey', shadow: false});
+            if (late) block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
             seatMark(g, 'cg-seated', C.x, C.y, C.w, C.d, SLOT.board.h + SLOT.h);
             seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
             const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);

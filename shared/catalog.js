@@ -1618,6 +1618,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "computer-architecture/memory-regions"
+            },
+            {
+              "id": "31",
+              "ref": "computer-architecture/toolchain"
             }
           ]
         }
@@ -1638,6 +1642,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "os/what-os-does"
+            },
+            {
+              "id": "2",
+              "ref": "os/restart-and-storage"
             }
           ]
         }
@@ -5281,6 +5289,18 @@ const courseCatalog = {
             "computer-architecture/call-return"
           ],
           "page": "computer-architecture/memory-regions.html"
+        },
+        {
+          "id": "toolchain",
+          "title": "코드가 메모리에 오르기까지",
+          "titleEn": "From code to memory",
+          "question": "내가 적은 코드가 실행 파일이 되어 메모리에 올라가기까지 무슨 일이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/assembly",
+            "programming/interpreter-run"
+          ],
+          "page": "computer-architecture/toolchain.html"
         }
       ]
     },
@@ -5302,6 +5322,19 @@ const courseCatalog = {
             "computing-basics/files-folders"
           ],
           "page": "os/what-os-does.html"
+        },
+        {
+          "id": "restart-and-storage",
+          "title": "껐다 켜도 남는 것",
+          "titleEn": "What is left after a restart",
+          "question": "전원을 껐다 켜면, 메모리의 운영체제와 사진 앱, 편집 중인 사진은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/what-os-does",
+            "computing-basics/computer",
+            "computing-basics/files-folders"
+          ],
+          "page": "os/restart-and-storage.html"
         }
       ]
     },
@@ -6486,7 +6519,9 @@ const courseCatalog = {
     "computer-architecture/branches": "computer-architecture",
     "computer-architecture/call-return": "computer-architecture",
     "computer-architecture/memory-regions": "computer-architecture",
+    "computer-architecture/toolchain": "computer-architecture",
     "os/what-os-does": "operating-systems",
+    "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
