@@ -1507,6 +1507,10 @@ const courseCatalog = {
             {
               "id": "55",
               "ref": "algorithms/heuristic-search"
+            },
+            {
+              "id": "56",
+              "ref": "algorithms/amortized"
             }
           ]
         },
@@ -1518,11 +1522,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5282,6 +5286,19 @@ const courseCatalog = {
             "algorithms/shortest"
           ],
           "page": "algorithms/heuristic-search.html"
+        },
+        {
+          "id": "amortized",
+          "title": "가끔 비싼 한 번을 나눠 셈하기, 분할 상환 분석",
+          "titleEn": "Sharing out the rare costly step: amortized analysis",
+          "question": "가끔 비싼 한 번이 섞여도, 그 비용을 넣기 전체에 나눠 셈하면 넣기 한 번에 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/arrays",
+            "algorithms/space-time",
+            "algorithms/rehashing"
+          ],
+          "page": "algorithms/amortized.html"
         }
       ]
     },
@@ -7090,6 +7107,7 @@ const courseCatalog = {
     "algorithms/backtracking": "algorithms",
     "algorithms/branch-and-bound": "algorithms",
     "algorithms/heuristic-search": "algorithms",
+    "algorithms/amortized": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
