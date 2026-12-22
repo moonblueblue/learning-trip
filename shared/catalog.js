@@ -1327,6 +1327,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "algorithms/heaps"
+            },
+            {
+              "id": "20",
+              "ref": "algorithms/heapsort"
             }
           ]
         },
@@ -1338,7 +1342,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "algorithms/hash"
             }
           ]
@@ -1351,11 +1355,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4489,6 +4493,18 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "algorithms/heaps.html"
+        },
+        {
+          "id": "heapsort",
+          "title": "맨 위를 꺼내 줄 세우기, 힙 정렬",
+          "titleEn": "Sorting by taking the top: heapsort",
+          "question": "힙으로 정렬하면 비교를 몇 번 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/heaps",
+            "algorithms/merge-sort"
+          ],
+          "page": "algorithms/heapsort.html"
         }
       ]
     },
@@ -5788,6 +5804,7 @@ const courseCatalog = {
     "algorithms/quick-sort": "algorithms",
     "algorithms/stable-sort": "algorithms",
     "algorithms/heaps": "algorithms",
+    "algorithms/heapsort": "algorithms",
     "algorithms/hash": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
