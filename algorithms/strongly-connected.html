@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="일방통행 길만 있는 도시에서 서로 오갈 수 있는 동네 무리는 어떻게 찾을까요?">
+<title>가고 또 돌아올 수 있는 무리, 강한 연결 요소</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=513eb71414198d4d"></script>
+<script defer blocking="render" src="./strongly-connected.en.js?v=14eda4b132369de3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 그래프 탐색</p>
+    <h1>가고 또 돌아올 수 있는 무리, 강한 연결 요소</h1>
+    <p>일방통행 길만 있는 도시에서 서로 오갈 수 있는 동네 무리는 어떻게 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">일방통행 도시의 무리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">일방통행 도시의 무리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/strongly-connected.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 동네 A, B, C. 일방통행 A→B, B→A(서로 다른 길), B→C. 닿는 짝 AB, AC, BA, BC 넷. C 에서는 나가는 길이 없어 CA, CB 없음. 맞짝은 AB 와 BA. 강한 연결 요소는 {A, B} 와 {C}. 사례: C→B 를 더하면 CB, CA(C→B→A) 도 생겨 여섯, 무리는 하나.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "일방통행 길만 있는 도시에서 서로 오갈 수 있는 동네 무리는 어떻게 찾을까요?",
+ "terms": [
+  {
+   "term": "추이적 폐포",
+   "meaning": "여러 간선을 거쳐서라도 닿을 수 있는 정점 짝을 모두 모은 관계",
+   "step": 4
+  },
+  {
+   "term": "강한 연결 요소",
+   "meaning": "방향을 지키며 서로 오갈 수 있는 정점을 더 넣을 것이 없을 때까지 모은 무리",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일방통행 도시",
+   "role": "문제",
+   "title": "갈 수 있어도 돌아오지 못할 수 있습니다",
+   "body": "동네 셋이 일방통행 길로 이어져 있습니다. 화살표를 거슬러 갈 수는 없습니다. 이어져 있다고 모두 한 무리라 할 수 있을까요?",
+   "takeaway": "A 에서 떠나 A 로 돌아올 수 있는지, C 에서도 그런지 짚어 보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "?"
+    ],
+    [
+     "닿는 짝",
+     "?"
+    ],
+    [
+     "찾은 무리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "right"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "name": "닿는 짝",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        6,
+        0
+       ]
+      ]
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        6,
+        13
+       ]
+      ]
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 A, B, C 가 있고, 회색 화살표가 A 에서 B, 다른 길로 B 에서 A, 그리고 B 에서 C 로 향합니다. 닿는 짝이라는 판의 여섯 칸은 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 에서 닿는 곳",
+   "role": "해 보기",
+   "title": "A 에서 떠나 닿는 짝을 적습니다",
+   "body": "A 에서 화살표를 따라가면 B 에 닿고, B 를 거쳐 C 에도 닿습니다. 칸의 AB 는 A 에서 B 로 갈 수 있다는 뜻입니다. A 에서 C 로 바로 가는 길은 없어도 AC 를 적습니다.",
+   "takeaway": "A 에서 나간 화살표가 C 까지 이어지는 길을 따라가 보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A"
+    ],
+    [
+     "닿는 짝",
+     "2개"
+    ],
+    [
+     "찾은 무리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 출발",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "map-pin"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "right"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "name": "닿는 짝",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "via": [
+       [
+        0,
+        6
+       ]
+      ],
+      "carry": {
+       "value": "A"
+      },
+      "phase": 0
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        6,
+        0
+       ]
+      ]
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "via": [
+       [
+        6,
+        13
+       ]
+      ],
+      "carry": {
+       "value": "A"
+      },
+      "phase": 1
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "carry": {
+       "value": "AB, AC"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "A 에 안쪽 고리와 핀이 붙고 이름이 A · 출발이 되며, 진한 화살표가 A 에서 B, B 에서 C, C 에서 판으로 이어집니다. 판의 처음 두 칸에 AB, AC 가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나머지에서도",
+   "role": "해 보기",
+   "title": "B 와 C 에서도 떠나 봅니다",
+   "body": "B 에서는 A 와 C 로 가는 길이 하나씩 있어 BA 와 BC 를 적습니다. C 는 나가는 화살표가 없어 막힌 곳이니 적을 짝이 없습니다.",
+   "takeaway": "B 에서 갈라져 나가는 화살표 둘을 보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A, B, C"
+    ],
+    [
+     "닿는 짝",
+     "4개"
+    ],
+    [
+     "찾은 무리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 막힘",
+      "nameSide": "right",
+      "shape": "double-circle",
+      "icon": "circle-x"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "BA",
+       "BC",
+       "",
+       ""
+      ],
+      "name": "닿는 짝",
+      "nameSide": "below",
+      "reveal": [
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "via": [
+       [
+        6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "B"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "via": [
+       [
+        6,
+        13
+       ]
+      ],
+      "carry": {
+       "value": "B"
+      },
+      "phase": 0
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "carry": {
+       "value": "BA, BC"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "A 와 B 에 안쪽 고리와 확인 표시가, C 에 안쪽 고리와 가위표가 붙고 C 의 이름이 C · 막힘이 됩니다. 진한 화살표가 B 에서 A 와 C 로, C 에서 판으로 이어집니다. 판에 BA, BC 가 더 적히고 두 칸이 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "짝을 다 모으면",
+   "role": "해 보기",
+   "title": "닿을 수 있는 짝이 빠짐없이 모였습니다",
+   "body": "남은 두 칸은 C 에서 떠나는 짝의 자리인데 갈 길이 없습니다. 이렇게 거쳐서라도 닿는 짝을 모두 모은 것을 추이적 폐포라고 합니다.",
+   "takeaway": "회색으로 가라앉은 두 칸이 어느 동네의 자리인지 보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A, B, C"
+    ],
+    [
+     "닿는 짝",
+     "4개"
+    ],
+    [
+     "찾은 무리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 막힘",
+      "nameSide": "right",
+      "shape": "double-circle",
+      "icon": "circle-x"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "BA",
+       "BC",
+       "",
+       ""
+      ],
+      "name": "추이적 폐포",
+      "nameSide": "below",
+      "dropped": [
+       4,
+       5
+      ],
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        6,
+        0
+       ]
+      ]
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        6,
+        13
+       ]
+      ]
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "판의 마지막 두 칸이 회색으로 낮아지고, 판의 이름이 추이적 폐포로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맞짝 고르기",
+   "role": "해 보기",
+   "title": "가는 짝과 오는 짝이 다 있는지 봅니다",
+   "body": "AB 에는 거꾸로 가는 BA 가 있습니다. AC 에는 CA 가 없고, BC 에는 CB 가 없습니다. 서로 오갈 수 있는 것은 A 와 B 뿐입니다.",
+   "takeaway": "글자 순서가 뒤집힌 짝을 찾아보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A, B, C"
+    ],
+    [
+     "닿는 짝",
+     "4개"
+    ],
+    [
+     "찾은 무리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 막힘",
+      "nameSide": "right",
+      "shape": "double-circle",
+      "icon": "circle-x"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "BA",
+       "BC",
+       "",
+       ""
+      ],
+      "name": "추이적 폐포",
+      "nameSide": "below",
+      "dropped": [
+       4,
+       5
+      ],
+      "tone": "teal",
+      "marked": [
+       0,
+       2
+      ],
+      "sub": "초록 = 맞짝"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        6,
+        0
+       ]
+      ]
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        6,
+        13
+       ]
+      ]
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "판의 AB 칸과 BA 칸이 초록이 되고, 판 이름 아래에 초록은 맞짝이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무리는 둘",
+   "role": "답",
+   "title": "서로 오갈 수 있는 A 와 B 가 한 무리입니다",
+   "body": "방향을 지키며 서로 오갈 수 있는 정점의 무리를 강한 연결 요소라고 합니다. A 와 B 가 하나이고, 갈 수는 있어도 돌아오지 못하는 C 는 혼자 하나입니다.",
+   "takeaway": "구역 안을 도는 화살표와 구역 밖으로 나가는 화살표를 가려 보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A, B, C"
+    ],
+    [
+     "닿는 짝",
+     "4개"
+    ],
+    [
+     "찾은 무리",
+     "2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 막힘",
+      "nameSide": "right",
+      "shape": "double-circle",
+      "icon": "circle-x"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "BA",
+       "BC",
+       "",
+       ""
+      ],
+      "name": "추이적 폐포",
+      "nameSide": "below",
+      "dropped": [
+       4,
+       5
+      ],
+      "tone": "teal",
+      "marked": [
+       0,
+       2
+      ],
+      "sub": "초록 = 맞짝"
+     },
+     "z": {
+      "type": "zone",
+      "name": "강한 연결 요소",
+      "tone": "teal",
+      "around": [
+       "a",
+       "b"
+      ],
+      "room": 10
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        6,
+        0
+       ]
+      ]
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        6,
+        13
+       ]
+      ]
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A 와 B 를 점선 구역이 두르고, 구역의 이름은 강한 연결 요소입니다. C 는 구역 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 하나 더하면",
+   "role": "사례",
+   "title": "C 에서 B 로 가는 길이 생기면 모든 짝이 맞습니다",
+   "body": "C 에서 B 로 가고, 이어서 A 에도 닿습니다. 남은 두 칸에 CA 와 CB 가 적혀 모든 짝에 거꾸로 가는 짝이 생겼습니다. 무리를 다시 세어야 합니다.",
+   "takeaway": "새 길을 지나 C 에서 A 까지 가는 길을 짚어 보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A, B, C"
+    ],
+    [
+     "닿는 짝",
+     "6개"
+    ],
+    [
+     "찾은 무리",
+     "다시 세기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "right",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "BA",
+       "BC",
+       "CA",
+       "CB"
+      ],
+      "name": "추이적 폐포",
+      "nameSide": "below",
+      "tone": "teal",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "sub": "초록 = 맞짝",
+      "reveal": [
+       4,
+       5
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "강한 연결 요소",
+      "tone": "teal",
+      "around": [
+       "a",
+       "b"
+      ],
+      "room": 10
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "via": [
+       [
+        6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "C"
+      },
+      "phase": 1
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        6,
+        13
+       ]
+      ]
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "carry": {
+       "value": "CA, CB"
+      },
+      "phase": 2
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "via": [
+       [
+        13,
+        6
+       ]
+      ],
+      "carry": {
+       "value": "C"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "C 의 가위표가 확인 표시로 바뀌고, C 에서 B 로 가는 새 화살표가 생깁니다. 진한 화살표가 C 에서 B, B 에서 A, C 에서 판으로 이어지고, 판의 여섯 칸이 모두 초록이 됩니다. 구역은 아직 A 와 B 만 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 묶기",
+   "role": "사례",
+   "title": "이제 A, B, C 가 모두 한 무리입니다",
+   "body": "세 동네가 모두 서로 오갈 수 있으니 강한 연결 요소는 하나입니다. 서로 링크로 오갈 수 있는 웹 페이지 무리도 이렇게 찾습니다.",
+   "takeaway": "구역 안에 어떤 동네가 새로 들어왔는지 보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A, B, C"
+    ],
+    [
+     "닿는 짝",
+     "6개"
+    ],
+    [
+     "찾은 무리",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "right",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "BA",
+       "BC",
+       "CA",
+       "CB"
+      ],
+      "name": "추이적 폐포",
+      "nameSide": "below",
+      "tone": "teal",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "sub": "초록 = 맞짝"
+     },
+     "z2": {
+      "type": "zone",
+      "name": "강한 연결 요소",
+      "tone": "teal",
+      "x": 6.5,
+      "y": 6.5,
+      "w": 21.5,
+      "d": 21.5,
+      "clear": "all",
+      "nameSide": "corner"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        6,
+        0
+       ]
+      ]
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        6,
+        13
+       ]
+      ]
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "reference": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        13,
+        6
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "구역 강한 연결 요소가 넓어져 A, B, C 를 모두 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "닿는 짝을 모두 적고 두 방향이 다 있는지 봅니다",
+   "body": "정점마다 탐색해 닿는 짝을 모두 적고, 두 방향이 다 있는 정점끼리 묶습니다. 정점이 많으면 짝이 정점 수의 제곱만큼 늘어납니다. 무리만 필요할 때는 깊이 우선 탐색을 두 번 해 더 빨리 찾는 방법을 씁니다.",
+   "takeaway": "구역 안의 화살표를 따라 모든 동네를 돌아보세요.",
+   "chips": [
+    [
+     "출발한 동네",
+     "A, B, C"
+    ],
+    [
+     "닿는 짝",
+     "6개"
+    ],
+    [
+     "찾은 무리",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "left",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "right",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "grid",
+      "cells": [
+       "AB",
+       "AC",
+       "BA",
+       "BC",
+       "CA",
+       "CB"
+      ],
+      "name": "추이적 폐포",
+      "nameSide": "below",
+      "tone": "teal",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "sub": "초록 = 맞짝"
+     },
+     "z2": {
+      "type": "zone",
+      "name": "강한 연결 요소",
+      "tone": "teal",
+      "x": 6.5,
+      "y": 6.5,
+      "w": 21.5,
+      "d": 21.5,
+      "clear": "all",
+      "nameSide": "corner"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        0,
+        6
+       ]
+      ]
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        6,
+        0
+       ]
+      ]
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        6,
+        13
+       ]
+      ]
+     },
+     "cr": {
+      "from": "c",
+      "to": "r",
+      "toPart": "cell-3",
+      "reference": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true,
+      "via": [
+       [
+        13,
+        6
+       ]
+      ]
+     }
+    },
+    "memo": "가고 오면 한 무리"
+   },
+   "description": "앞 단계 그림에 메모 가고 오면 한 무리가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [6, 6], "c": [13, 13], "r": [23.4, 11.55]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

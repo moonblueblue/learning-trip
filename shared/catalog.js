@@ -1405,6 +1405,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "algorithms/topological-sort"
+            },
+            {
+              "id": "35",
+              "ref": "algorithms/strongly-connected"
             }
           ]
         },
@@ -1416,11 +1420,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4784,6 +4788,17 @@ const courseCatalog = {
             "math/dags"
           ],
           "page": "algorithms/topological-sort.html"
+        },
+        {
+          "id": "strongly-connected",
+          "title": "가고 또 돌아올 수 있는 무리, 강한 연결 요소",
+          "titleEn": "Go and come back: strongly connected components",
+          "question": "일방통행 길만 있는 도시에서 서로 오갈 수 있는 동네 무리는 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/connected-components"
+          ],
+          "page": "algorithms/strongly-connected.html"
         }
       ]
     },
@@ -6224,6 +6239,7 @@ const courseCatalog = {
     "algorithms/dfs": "algorithms",
     "algorithms/connected-components": "algorithms",
     "algorithms/topological-sort": "algorithms",
+    "algorithms/strongly-connected": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
