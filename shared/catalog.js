@@ -1352,6 +1352,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "algorithms/rehashing"
+            },
+            {
+              "id": "24",
+              "ref": "algorithms/binary-trees"
             }
           ]
         },
@@ -1363,11 +1367,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4545,6 +4549,19 @@ const courseCatalog = {
             "algorithms/space-time"
           ],
           "page": "algorithms/rehashing.html"
+        },
+        {
+          "id": "binary-trees",
+          "title": "둘씩 갈라지는 가지, 이진 트리",
+          "titleEn": "Branches in twos: binary trees",
+          "question": "가계도처럼 갈라지는 자료는 어떻게 담을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/linked",
+            "algorithms/heaps",
+            "math/trees-math"
+          ],
+          "page": "algorithms/binary-trees.html"
         }
       ]
     },
@@ -5871,6 +5888,7 @@ const courseCatalog = {
     "algorithms/hash": "algorithms",
     "algorithms/hash-collisions": "algorithms",
     "algorithms/rehashing": "algorithms",
+    "algorithms/binary-trees": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
