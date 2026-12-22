@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="길마다 걸리는 시간이 다를 때 가장 빠른 길은 어떻게 찾을까요?">
+<title>가까운 곳부터 확정하기, 최단 경로</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=41b395ee3ba5eb29"></script>
+<script defer blocking="render" src="./shortest.en.js?v=49ea2f9aa52763b0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 최단 경로</p>
+    <h1>가까운 곳부터 확정하기, 최단 경로</h1>
+    <p>길마다 걸리는 시간이 다를 때 가장 빠른 길은 어떻게 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">집에서 역까지 가장 빠른 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">집에서 역까지 가장 빠른 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/shortest.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 길 다섯: 집–A 2분, 집–B 5분, A–B 2분, A–역 5분, B–역 6분. A 를 거치면 역까지 7분, B 를 거치면 10분. B 는 5분에서 4분으로 고쳐진다. 확정한 차례 집 0, A 2, B 4, 역 7. 사례에서 B–역이 4분으로 줄어도 4 + 4 = 8 이라 고치지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "길마다 걸리는 시간이 다를 때 가장 빠른 길은 어떻게 찾을까요?",
+ "terms": [
+  {
+   "term": "간선 완화",
+   "meaning": "간선 하나를 거쳐 가는 길이 알던 거리보다 짧으면 그 정점의 거리를 더 짧은 값으로 고치는 일",
+   "step": 3
+  },
+  {
+   "term": "다익스트라 알고리즘",
+   "meaning": "가장 가까운 정점을 확정하고 거기서 나가는 간선을 완화하기를 되풀이해 최단 경로를 구하는 방법",
+   "step": 6
+  },
+  {
+   "term": "최단 경로",
+   "meaning": "두 정점을 잇는 길 가운데 간선에 붙은 수의 합이 가장 작은 길",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길마다 다른 분",
+   "role": "문제",
+   "title": "집에서 역까지 어느 길이 가장 빠를까요",
+   "body": "선 위의 수는 그 길을 지나는 데 걸리는 분입니다. 역에는 A 를 거쳐도, B 를 거쳐도, A 와 B 를 차례로 거쳐도 갈 수 있습니다. 길을 하나하나 다 더해 보지 않고 찾을 수 있을까요?",
+   "takeaway": "집에서 바로 갈 수 있는 두 곳과 거기까지의 수를 찾아보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "?"
+    ],
+    [
+     "역까지",
+     "?"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "left"
+     },
+     "t": {
+      "type": "node",
+      "name": "역",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ]
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "reference": true,
+      "label": "6",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 집, A, B, 역이 놓여 있고 선 다섯이 잇습니다. 집과 A 는 2, 집과 B 는 5, A 와 B 는 2, A 와 역은 5, B 와 역은 6입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "집에서 출발",
+   "role": "해 보기",
+   "title": "집은 0분으로 정하고 이웃까지 셈합니다",
+   "body": "집은 출발한 곳이니 0분으로 확정합니다. 집에서 바로 가면 A 는 2분, B 는 5분입니다. 아직은 지금까지 아는 시간일 뿐이라 확인 표시가 없습니다.",
+   "takeaway": "확인 표시가 붙은 곳과 시간만 적힌 곳을 가려 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "집"
+    ],
+    [
+     "역까지",
+     "?"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 5분",
+      "nameSide": "left"
+     },
+     "t": {
+      "type": "node",
+      "name": "역",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "label": "2",
+      "carry": {
+       "value": "0 + 2 = 2분"
+      },
+      "phase": 0
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "label": "5",
+      "carry": {
+       "value": "0 + 5 = 5분"
+      },
+      "phase": 0
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ]
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "reference": true,
+      "label": "6",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "집에 안쪽 고리와 확인 표시, 0분이 붙습니다. 진한 화살표 둘이 집에서 A 와 B 로 가고 A 의 이름에 2분, B 의 이름에 5분이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 를 확정",
+   "role": "해 보기",
+   "title": "가장 가까운 A 를 확정하니 B 가 4분으로 줄었습니다",
+   "body": "A 는 2분으로 가장 가까우니 다른 길로 돌아와도 더 줄지 않습니다. A 를 거치면 B 는 2 + 2, 4분이라 알던 5분을 고칩니다. 이렇게 간선 하나를 거쳐 더 짧아지면 고치는 일을 간선 완화라고 합니다. 역도 2 + 5, 7분으로 적습니다.",
+   "takeaway": "B 의 시간을 고친 길에 새로 붙은 이름을 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "집, A"
+    ],
+    [
+     "역까지",
+     "7분"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 5 → 4분",
+      "nameSide": "left"
+     },
+     "t": {
+      "type": "node",
+      "name": "역 · 7분",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "label": "5",
+      "carry": {
+       "value": "2 + 5 = 7분"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "간선 완화 · 2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ],
+      "labelTone": "teal",
+      "carry": {
+       "value": "2 + 2 = 4분"
+      },
+      "phase": 0
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "reference": true,
+      "label": "6",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "A 에 안쪽 고리와 확인 표시가 붙고, 진한 화살표 둘이 A 에서 B 와 역으로 갑니다. A 와 B 를 잇는 선의 글자가 간선 완화 · 2가 되고, B 의 이름이 5분에서 4분으로 바뀌며 역의 이름에 7분이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 를 확정",
+   "role": "해 보기",
+   "title": "B 를 거치면 10분이라 역은 고치지 않습니다",
+   "body": "다음으로 가까운 B 를 4분으로 확정합니다. B 에서 역까지는 4 + 6, 10분입니다. 알던 7분이 더 짧으니 역의 시간은 그대로 둡니다.",
+   "takeaway": "화살표가 닿았는데도 역의 7분이 그대로인 까닭을 말해 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "집, A, B"
+    ],
+    [
+     "역까지",
+     "7분"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 4분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "t": {
+      "type": "node",
+      "name": "역 · 7 < 10분",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "간선 완화 · 2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ],
+      "labelTone": "teal"
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "label": "6",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ],
+      "carry": {
+       "value": "4 + 6 = 10분"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "B 에 안쪽 고리와 확인 표시, 4분이 붙고, 진한 화살표가 B 에서 역으로 갑니다. 역의 이름이 7 < 10분이 되어 두 시간을 견줍니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "역을 확정",
+   "role": "해 보기",
+   "title": "남은 곳은 역뿐이니 7분으로 확정합니다",
+   "body": "집, A, B 에서 나가는 길을 모두 살폈습니다. 역까지 더 짧게 갈 길은 남지 않았으니 7분이 답입니다.",
+   "takeaway": "확인 표시가 붙은 차례대로 시간을 읽어 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "4곳 모두"
+    ],
+    [
+     "역까지",
+     "7분"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 4분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "t": {
+      "type": "node",
+      "name": "역 · 7분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "간선 완화 · 2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ],
+      "labelTone": "teal"
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "reference": true,
+      "label": "6",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "역에 안쪽 고리와 확인 표시, 7분이 붙습니다. 원판 넷이 모두 확정되었습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방법의 이름",
+   "role": "해 보기",
+   "title": "가까운 곳부터 확정하며 고치는 일을 되풀이했습니다",
+   "body": "가장 가까운 곳을 확정하고 거기서 나가는 길로 시간을 고치는 일을 되풀이했습니다. 이 방법을 다익스트라 알고리즘이라고 합니다.",
+   "takeaway": "점선 안의 모든 곳에 시간과 확인 표시가 있는지 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "4곳 모두"
+    ],
+    [
+     "역까지",
+     "7분"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 4분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "t": {
+      "type": "node",
+      "name": "역 · 7분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "dz": {
+      "type": "zone",
+      "around": [
+       "h",
+       "a",
+       "t",
+       "b"
+      ],
+      "name": "다익스트라 알고리즘",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "간선 완화 · 2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ],
+      "labelTone": "teal"
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "reference": true,
+      "label": "6",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "점선 구역이 원판 넷과 선을 모두 두르고 다익스트라 알고리즘이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 쪽 7분",
+   "role": "답",
+   "title": "가장 빠른 길은 집에서 A 를 거쳐 역으로 갑니다",
+   "body": "역의 7분은 A 에서 왔고, A 의 2분은 집에서 왔습니다. 거꾸로 따라가면 길이 나옵니다. 걸리는 시간의 합이 가장 작은 이 길을 최단 경로라고 합니다.",
+   "takeaway": "구역에 남은 두 선의 수를 더해 역의 시간과 견주어 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "4곳 모두"
+    ],
+    [
+     "역까지",
+     "7분"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 4분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "t": {
+      "type": "node",
+      "name": "역 · 7분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "sp": {
+      "type": "zone",
+      "around": [
+       "h",
+       "a",
+       "t"
+      ],
+      "name": "다익스트라 알고리즘의 최단 경로",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "간선 완화 · 2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ],
+      "labelTone": "teal"
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "reference": true,
+      "label": "6",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "점선 구역이 집, A, 역과 그 사이 두 선만 두르게 좁아지고 이름이 다익스트라 알고리즘의 최단 경로로 바뀝니다. B 는 이 구역 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 빨라지면",
+   "role": "사례",
+   "title": "B 쪽 길이 4분으로 줄어도 답은 그대로입니다",
+   "body": "공사가 끝나 B 에서 역까지 4분이 되었습니다. 4 + 4, 8분이라 알던 7분보다 짧지 않으니 고치지 않습니다. 내비게이션도 길 사정이 바뀌면 이렇게 다시 셈합니다.",
+   "takeaway": "몇 분까지 줄어야 B 쪽이 이기는지 셈해 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "4곳 모두"
+    ],
+    [
+     "역까지",
+     "7분"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 4분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "t": {
+      "type": "node",
+      "name": "역 · 7 < 8분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "sp": {
+      "type": "zone",
+      "around": [
+       "h",
+       "a",
+       "t"
+      ],
+      "name": "다익스트라 알고리즘의 최단 경로",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "간선 완화 · 2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ],
+      "labelTone": "teal"
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "label": "4",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ],
+      "carry": {
+       "value": "4 + 4 = 8분"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "B 와 역을 잇는 선의 글자가 6에서 4로 바뀌고 진한 화살표가 B 에서 역으로 갑니다. 역의 이름이 7 < 8분이 되어 두 시간을 견줍니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "가장 가까운 곳을 확정하고, 더 짧으면 고칩니다",
+   "body": "확정하지 않은 곳 가운데 가장 가까운 곳을 고르는 일은 우선순위 큐에 맡기면 빠릅니다. 다만 길에 붙은 수가 0보다 작지 않아야 합니다. 작을 수 있다면 확정한 시간이 나중에 더 줄 수 있기 때문입니다.",
+   "takeaway": "확인 표시마다 그 시간이 어느 길로 왔는지 되짚어 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "4곳 모두"
+    ],
+    [
+     "역까지",
+     "7분"
+    ],
+    [
+     "적힌 수",
+     "분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "집 · 0분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "a": {
+      "type": "node",
+      "name": "A · 2분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 4분",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "t": {
+      "type": "node",
+      "name": "역 · 7분",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "sp": {
+      "type": "zone",
+      "around": [
+       "h",
+       "a",
+       "t"
+      ],
+      "name": "다익스트라 알고리즘의 최단 경로",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "reference": true,
+      "label": "2"
+     },
+     "hb": {
+      "from": "h",
+      "to": "b",
+      "reference": true,
+      "label": "5"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true,
+      "label": "5"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "간선 완화 · 2",
+      "via": [
+       [
+        9.7,
+        -16
+       ]
+      ],
+      "labelTone": "teal"
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "reference": true,
+      "label": "4",
+      "via": [
+       [
+        0,
+        -18.8
+       ],
+       [
+        19.4,
+        -18.8
+       ]
+      ]
+     }
+    },
+    "memo": "가까운 곳부터 확정"
+   },
+   "description": "화살표가 옅은 선으로 돌아오고 메모 가까운 곳부터 확정이 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"h": [0, 0], "a": [9.7, 0], "t": [19.4, 0], "b": [0, -16]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

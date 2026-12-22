@@ -1409,6 +1409,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "algorithms/strongly-connected"
+            },
+            {
+              "id": "36",
+              "ref": "algorithms/shortest"
             }
           ]
         },
@@ -1420,11 +1424,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4803,6 +4807,18 @@ const courseCatalog = {
             "algorithms/connected-components"
           ],
           "page": "algorithms/strongly-connected.html"
+        },
+        {
+          "id": "shortest",
+          "title": "가까운 곳부터 확정하기, 최단 경로",
+          "titleEn": "Settle the nearest first: shortest paths",
+          "question": "길마다 걸리는 시간이 다를 때 가장 빠른 길은 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/graph-representation",
+            "algorithms/heaps"
+          ],
+          "page": "algorithms/shortest.html"
         }
       ]
     },
@@ -6256,6 +6272,7 @@ const courseCatalog = {
     "algorithms/connected-components": "algorithms",
     "algorithms/topological-sort": "algorithms",
     "algorithms/strongly-connected": "algorithms",
+    "algorithms/shortest": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
