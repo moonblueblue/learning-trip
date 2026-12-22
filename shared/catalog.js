@@ -1668,6 +1668,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "computer-architecture/hardware-exceptions"
+            },
+            {
+              "id": "36",
+              "ref": "computer-architecture/performance"
             }
           ]
         }
@@ -5431,6 +5435,17 @@ const courseCatalog = {
             "programming/exceptions"
           ],
           "page": "computer-architecture/hardware-exceptions.html"
+        },
+        {
+          "id": "performance",
+          "title": "같은 일을 끝내는 시간",
+          "titleEn": "Time to finish the same task",
+          "question": "어느 컴퓨터가 더 빠르다는 말은 무엇을 잰 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/datapath-implementation"
+          ],
+          "page": "computer-architecture/performance.html"
         }
       ]
     },
@@ -6657,6 +6672,7 @@ const courseCatalog = {
     "computer-architecture/datapath-implementation": "computer-architecture",
     "computer-architecture/control-unit": "computer-architecture",
     "computer-architecture/hardware-exceptions": "computer-architecture",
+    "computer-architecture/performance": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",

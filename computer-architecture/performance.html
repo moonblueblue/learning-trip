@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="어느 컴퓨터가 더 빠르다는 말은 무엇을 잰 것일까요?">
+<title>같은 일을 끝내는 시간</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=591c8a0ff2573861"></script>
+<script defer blocking="render" src="./performance.en.js?v=8f5d687e8c5f90c4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 성능</p>
+    <h1>같은 일을 끝내는 시간</h1>
+    <p>어느 컴퓨터가 더 빠르다는 말은 무엇을 잰 것일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 컴퓨터의 실행 시간</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 컴퓨터의 실행 시간</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/performance.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 같은 일을 서로 다른 명령으로 하는 가상의 CPU 두 대다. 처음에는 재어 둔 시간을 먼저 보이고 한 열씩 근거를 연다. 마지막 두 번은 B의 평균 박자 수만 바꾼다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "어느 컴퓨터가 더 빠르다는 말은 무엇을 잰 것일까요?",
+ "terms": [
+  {
+   "term": "실행 시간",
+   "meaning": "일을 시작해서 끝낼 때까지 걸린 시간입니다.",
+   "step": 1
+  },
+  {
+   "term": "클록 주파수",
+   "meaning": "CPU가 1초에 치는 박자 수입니다. 1 GHz는 1초에 10억 번입니다.",
+   "step": 1
+  },
+  {
+   "term": "CPI",
+   "meaning": "명령 하나를 실행하는 데 드는 평균 박자 수입니다.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시간 재기",
+   "role": "문제",
+   "title": "박자가 느린 B가 먼저 끝납니다",
+   "body": "두 컴퓨터에 같은 일을 맡겼습니다. 1초에 치는 박자 수인 클록 주파수는 A가 4 GHz로 B의 두 배입니다. 그런데 시작부터 끝까지 잰 실행 시간은 A가 6 ns, B가 3 ns입니다. 왜 순서가 뒤집혔을까요?",
+   "takeaway": "표 위의 4와 2, 막대의 끝 6과 3을 견주세요.",
+   "chips": [
+    [
+     "A 시간",
+     "6 ns"
+    ],
+    [
+     "B 시간",
+     "3 ns"
+    ],
+    [
+     "명령당 박자",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "클록 주파수 · A 4 GHz · B 2 GHz",
+      "w": 140,
+      "head": [
+       "CPU",
+       "명령 수",
+       "명령당 박자",
+       "× ns/박자"
+      ],
+      "rows": [
+       [
+        "A",
+        "?",
+        "?",
+        "?"
+       ],
+       [
+        "B",
+        "?",
+        "?",
+        "?"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "실행 시간",
+      "facing": "viewer",
+      "w": 205,
+      "h": 116,
+      "plot": {
+       "title": "실행 시간",
+       "x": {
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         3
+        ],
+        "labels": {
+         "3": "A",
+         "1": "B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           6,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           3,
+           1
+          ]
+         ],
+         "reveal": false
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "match": {
+      "from": "paper",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표 위의 4와 2, 막대의 끝 6과 3을 견주세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "명령 세기",
+   "role": "해 보기",
+   "title": "같은 일에 쓴 명령 수가 다릅니다",
+   "body": "같은 계산도 컴퓨터마다 쓸 수 있는 명령이 달라 여러 방법으로 나눌 수 있습니다. A는 명령 8개를 실행했고 B는 6개를 실행했습니다.",
+   "takeaway": "명령 수 줄에서 8과 6을 찾으세요.",
+   "chips": [
+    [
+     "A 시간",
+     "6 ns"
+    ],
+    [
+     "B 시간",
+     "3 ns"
+    ],
+    [
+     "명령당 박자",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "클록 주파수 · A 4 GHz · B 2 GHz",
+      "w": 140,
+      "head": [
+       "CPU",
+       "명령 수",
+       "명령당 박자",
+       "× ns/박자"
+      ],
+      "rows": [
+       [
+        "A",
+        "8",
+        "?",
+        "?"
+       ],
+       [
+        "B",
+        "6",
+        "?",
+        "?"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "실행 시간",
+      "facing": "viewer",
+      "w": 205,
+      "h": 116,
+      "plot": {
+       "title": "실행 시간",
+       "x": {
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         3
+        ],
+        "labels": {
+         "3": "A",
+         "1": "B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           6,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           3,
+           1
+          ]
+         ],
+         "reveal": false
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "match": {
+      "from": "paper",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "명령 수 줄에서 8과 6을 찾으세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "박자 세기",
+   "role": "해 보기",
+   "title": "A는 24번, B는 6번 박자를 씁니다",
+   "body": "명령 하나에 드는 평균 박자 수를 CPI라고 합니다. A는 명령 8개에 평균 세 박자씩 써서 모두 24박자입니다. B는 6개에 한 박자씩이면 됩니다.",
+   "takeaway": "명령 수와 그 아래 CPI를 세로로 곱해 보세요.",
+   "chips": [
+    [
+     "A 시간",
+     "6 ns"
+    ],
+    [
+     "B 시간",
+     "3 ns"
+    ],
+    [
+     "명령당 박자",
+     "CPI"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "클록 주파수 · A 4 GHz · B 2 GHz",
+      "w": 140,
+      "head": [
+       "CPU",
+       "명령 수",
+       "× CPI",
+       "× ns/박자"
+      ],
+      "rows": [
+       [
+        "A",
+        "8",
+        "3",
+        "?"
+       ],
+       [
+        "B",
+        "6",
+        "1",
+        "?"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "실행 시간",
+      "facing": "viewer",
+      "w": 205,
+      "h": 116,
+      "plot": {
+       "title": "실행 시간",
+       "x": {
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         3
+        ],
+        "labels": {
+         "3": "A",
+         "1": "B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           6,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           3,
+           1
+          ]
+         ],
+         "reveal": false
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "match": {
+      "from": "paper",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "전체 박자 수",
+     "lines": [
+      "A  8 × 3 = 24",
+      "B  6 × 1 = 6"
+     ]
+    }
+   },
+   "description": "명령 수와 그 아래 CPI를 세로로 곱해 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 구하기",
+   "role": "해 보기",
+   "title": "한 박자가 몇 초일까요?",
+   "body": "1 GHz는 1초에 10억 박자입니다. 1초의 10억분의 1인 1 ns 동안 A는 네 박자, B는 두 박자를 칩니다. 1 ns를 각각 4와 2로 나누면 한 박자의 길이가 나옵니다.",
+   "takeaway": "맨 아래 줄의 0.25 ns와 0.5 ns를 보세요.",
+   "chips": [
+    [
+     "A 시간",
+     "6 ns"
+    ],
+    [
+     "B 시간",
+     "3 ns"
+    ],
+    [
+     "명령당 박자",
+     "CPI"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "클록 주파수 · A 4 GHz · B 2 GHz",
+      "w": 140,
+      "head": [
+       "CPU",
+       "명령 수",
+       "× CPI",
+       "× ns/박자"
+      ],
+      "rows": [
+       [
+        "A",
+        "8",
+        "3",
+        "0.25"
+       ],
+       [
+        "B",
+        "6",
+        "1",
+        "0.5"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "실행 시간",
+      "facing": "viewer",
+      "w": 205,
+      "h": 116,
+      "plot": {
+       "title": "실행 시간",
+       "x": {
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         3
+        ],
+        "labels": {
+         "3": "A",
+         "1": "B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           6,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           3,
+           1
+          ]
+         ],
+         "reveal": false
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "match": {
+      "from": "paper",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 아래 줄의 0.25 ns와 0.5 ns를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 값 곱하기",
+   "role": "답",
+   "title": "박자 수에 길이를 곱하면 시간이 됩니다",
+   "body": "명령 수에 CPI와 한 박자의 길이를 곱하면 실행 시간이 됩니다. A는 24박자에 0.25 ns씩 써서 6 ns, B는 6박자에 0.5 ns씩 써서 3 ns입니다. B는 박자가 길어도 총 박자 수가 훨씬 적습니다.",
+   "takeaway": "두 곱셈의 답이 막대 끝과 맞는지 보세요.",
+   "chips": [
+    [
+     "A 시간",
+     "6 ns"
+    ],
+    [
+     "B 시간",
+     "3 ns"
+    ],
+    [
+     "명령당 박자",
+     "CPI"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "클록 주파수 · A 4 GHz · B 2 GHz",
+      "w": 140,
+      "head": [
+       "CPU",
+       "명령 수",
+       "× CPI",
+       "× ns/박자"
+      ],
+      "rows": [
+       [
+        "A",
+        "8",
+        "3",
+        "0.25"
+       ],
+       [
+        "B",
+        "6",
+        "1",
+        "0.5"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "실행 시간",
+      "facing": "viewer",
+      "w": 205,
+      "h": 116,
+      "plot": {
+       "title": "실행 시간",
+       "x": {
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         3
+        ],
+        "labels": {
+         "3": "A",
+         "1": "B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           6,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           3,
+           1
+          ]
+         ],
+         "reveal": false
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "match": {
+      "from": "paper",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "실행 시간 (ns)",
+     "lines": [
+      "A  8 × 3 × 0.25 = 6",
+      "B  6 × 1 × 0.5 = 3"
+     ]
+    }
+   },
+   "description": "두 곱셈의 답이 막대 끝과 맞는지 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 박자 쓰기",
+   "role": "사례",
+   "title": "B도 명령마다 세 박자를 쓴다면요?",
+   "body": "표에서 B의 CPI만 3으로 바꿔 화면에 보내 봅시다. 명령 6개에 18박자, 한 박자에 0.5 ns여서 9 ns가 걸립니다. 이제 같은 일을 A가 먼저 끝냅니다.",
+   "takeaway": "B의 CPI와 9까지 늘어난 막대를 보세요.",
+   "chips": [
+    [
+     "A 시간",
+     "6 ns"
+    ],
+    [
+     "B 시간",
+     "9 ns"
+    ],
+    [
+     "명령당 박자",
+     "CPI"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "클록 주파수 · A 4 GHz · B 2 GHz",
+      "w": 140,
+      "head": [
+       "CPU",
+       "명령 수",
+       "× CPI",
+       "× ns/박자"
+      ],
+      "rows": [
+       [
+        "A",
+        "8",
+        "3",
+        "0.25"
+       ],
+       [
+        "B",
+        "6",
+        "3",
+        "0.5"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "실행 시간",
+      "facing": "viewer",
+      "w": 205,
+      "h": 116,
+      "plot": {
+       "title": "실행 시간",
+       "x": {
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         3
+        ],
+        "labels": {
+         "3": "A",
+         "1": "B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           6,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           9,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "match": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "CPI 3",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": {
+     "title": "실행 시간 (ns)",
+     "lines": [
+      "A  8 × 3 × 0.25 = 6",
+      "B  6 × 3 × 0.5 = 9"
+     ]
+    }
+   },
+   "description": "B의 CPI와 9까지 늘어난 막대를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같아지는 때",
+   "role": "정리",
+   "title": "주파수가 달라도 동시에 끝납니다",
+   "body": "B의 CPI를 2로 바꿔 보내면 6개에 두 박자씩, 모두 12박자입니다. 여기에 0.5 ns를 곱하면 A와 같은 6 ns입니다. 두 컴퓨터를 견줄 때는 같은 일을 끝내는 시간을 비교하세요.",
+   "takeaway": "표의 아래 세 줄을 컴퓨터별로 곱하고 두 막대 끝을 보세요.",
+   "chips": [
+    [
+     "A 시간",
+     "6 ns"
+    ],
+    [
+     "B 시간",
+     "6 ns"
+    ],
+    [
+     "명령당 박자",
+     "CPI"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "클록 주파수 · A 4 GHz · B 2 GHz",
+      "w": 140,
+      "head": [
+       "CPU",
+       "명령 수",
+       "× CPI",
+       "× ns/박자"
+      ],
+      "rows": [
+       [
+        "A",
+        "8",
+        "3",
+        "0.25"
+       ],
+       [
+        "B",
+        "6",
+        "2",
+        "0.5"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "실행 시간",
+      "facing": "viewer",
+      "w": 205,
+      "h": 116,
+      "plot": {
+       "title": "실행 시간",
+       "x": {
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         3
+        ],
+        "labels": {
+         "3": "A",
+         "1": "B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           6,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           6,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "match": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "CPI 2",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": "6 × 2 × 0.5 = 6 ns"
+   },
+   "description": "표의 아래 세 줄을 컴퓨터별로 곱하고 두 막대 끝을 보세요."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"paper": [-39.4], "view": [-5.6, -2.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
