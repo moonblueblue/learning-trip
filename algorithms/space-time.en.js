@@ -83,5 +83,9 @@ window.lessonText = {
   "표에서 종이로 가는 칸 2n 개로 n 번과, 종이 셋째 줄의 나: 시간-공간 교환을 보세요.": "See n steps with 2n cells going from the table to the sheet and B: time-space tradeoff on the sheet's third line.",
   "표에서 종이로 칸 2n 개로 n 번이 가고, 닿으면 종이 셋째 줄이 나: 시간-공간 교환으로 바뀝니다.": "n steps with 2n cells goes from the table to the sheet, and on arrival the sheet's third line becomes B: time-space tradeoff.",
   "표의 초록 칸 1, 3, 5, 6 과 종이 셋째 줄의 청록 나: 4번 · 8칸을 보세요.": "See the green table cells 1, 3, 5, 6 and the teal B: 4 · 8 cells on the sheet's third line.",
-  "표의 칸 1, 3, 5, 6 이 초록이 됩니다. 표에서 종이로 4번 · 8칸이 가고, 닿으면 종이 셋째 줄이 청록 나: 4번 · 8칸이 됩니다.": "Table cells 1, 3, 5, 6 turn green. 4 · 8 cells goes from the table to the sheet, and on arrival the sheet's third line turns teal B: 4 · 8 cells."
+  "표의 칸 1, 3, 5, 6 이 초록이 됩니다. 표에서 종이로 4번 · 8칸이 가고, 닿으면 종이 셋째 줄이 청록 나: 4번 · 8칸이 됩니다.": "Table cells 1, 3, 5, 6 turn green. 4 · 8 cells goes from the table to the sheet, and on arrival the sheet's third line turns teal B: 4 · 8 cells.",
+  "공간 복잡도": "Space complexity",
+  "입력 크기 n 이 커질 때 알고리즘이 쓰는 칸이 느는 꼴.": "How the cells an algorithm uses grow as the input size n grows.",
+  "시간-공간 교환": "Time-space tradeoff",
+  "칸을 더 써서 시간을 줄이거나, 시간을 더 들여 칸을 아끼는 일.": "Using more cells to cut the time, or more time to save cells.",
 };
