@@ -1664,6 +1664,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "computer-architecture/control-unit"
+            },
+            {
+              "id": "35",
+              "ref": "computer-architecture/hardware-exceptions"
             }
           ]
         }
@@ -5415,6 +5419,18 @@ const courseCatalog = {
             "computer-architecture/hardware-state-machines"
           ],
           "page": "computer-architecture/control-unit.html"
+        },
+        {
+          "id": "hardware-exceptions",
+          "title": "나눌 수 없을 때의 다음 주소",
+          "titleEn": "Where to go when division fails",
+          "question": "명령을 실행하다 잘못되면 CPU 는 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cpu",
+            "programming/exceptions"
+          ],
+          "page": "computer-architecture/hardware-exceptions.html"
         }
       ]
     },
@@ -6640,6 +6656,7 @@ const courseCatalog = {
     "computer-architecture/cpu": "computer-architecture",
     "computer-architecture/datapath-implementation": "computer-architecture",
     "computer-architecture/control-unit": "computer-architecture",
+    "computer-architecture/hardware-exceptions": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
