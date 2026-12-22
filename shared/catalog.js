@@ -1499,6 +1499,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "algorithms/backtracking"
+            },
+            {
+              "id": "54",
+              "ref": "algorithms/branch-and-bound"
             }
           ]
         },
@@ -1510,11 +1514,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5239,6 +5243,17 @@ const courseCatalog = {
             "algorithms/dfs"
           ],
           "page": "algorithms/backtracking.html"
+        },
+        {
+          "id": "branch-and-bound",
+          "title": "어림값으로 갈래 잘라 내기, 분기 한정",
+          "titleEn": "Cutting branches by an estimate: branch and bound",
+          "question": "더 나을 수 없는 갈래를 미리 잘라 내려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/backtracking"
+          ],
+          "page": "algorithms/branch-and-bound.html"
         }
       ]
     },
@@ -7010,6 +7025,7 @@ const courseCatalog = {
     "algorithms/brute-force": "algorithms",
     "algorithms/transform-conquer": "algorithms",
     "algorithms/backtracking": "algorithms",
+    "algorithms/branch-and-bound": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
