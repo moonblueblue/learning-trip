@@ -1809,6 +1809,10 @@ const courseCatalog = {
             },
             {
               "id": "2",
+              "ref": "os/sharing-cpu"
+            },
+            {
+              "id": "3",
               "ref": "os/restart-and-storage"
             }
           ]
@@ -5876,6 +5880,18 @@ const courseCatalog = {
             "computing-basics/files-folders"
           ],
           "page": "os/restart-and-storage.html"
+        },
+        {
+          "id": "sharing-cpu",
+          "title": "코어 하나를 번갈아 쓰기",
+          "titleEn": "Taking turns on one core",
+          "question": "CPU 코어가 하나뿐인데, 사진 앱과 음악 앱은 어떻게 동시에 도는 것처럼 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/what-os-does",
+            "computer-architecture/power-wall"
+          ],
+          "page": "os/sharing-cpu.html"
         }
       ]
     },
@@ -7094,6 +7110,7 @@ const courseCatalog = {
     "computer-architecture/locality": "computer-architecture",
     "computer-architecture/cache-mapping": "computer-architecture",
     "os/what-os-does": "operating-systems",
+    "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
