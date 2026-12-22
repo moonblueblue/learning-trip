@@ -1519,6 +1519,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "algorithms/tries"
+            },
+            {
+              "id": "59",
+              "ref": "algorithms/substring-search"
             }
           ]
         },
@@ -1530,11 +1534,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5352,6 +5356,18 @@ const courseCatalog = {
             "programming/strings"
           ],
           "page": "algorithms/tries.html"
+        },
+        {
+          "id": "substring-search",
+          "title": "맞춘 곳은 다시 보지 않기, KMP",
+          "titleEn": "Never rechecking a match: KMP",
+          "question": "긴 글에서 낱말 하나를 빨리 찾으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/brute-force",
+            "programming/strings"
+          ],
+          "page": "algorithms/substring-search.html"
         }
       ]
     },
@@ -7198,6 +7214,7 @@ const courseCatalog = {
     "algorithms/amortized": "algorithms",
     "algorithms/randomized": "algorithms",
     "algorithms/tries": "algorithms",
+    "algorithms/substring-search": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
