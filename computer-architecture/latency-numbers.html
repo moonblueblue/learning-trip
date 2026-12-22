@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="메모리, 디스크, 네트워크에서 값을 가져오는 데 각각 얼마나 걸릴까요?">
+<title>첫 값과 마지막 값이 오는 시간</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d93af6ef3882f701"></script>
+<script defer blocking="render" src="./latency-numbers.en.js?v=2cc97727ce6f327d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 성능</p>
+    <h1>첫 값과 마지막 값이 오는 시간</h1>
+    <p>메모리, 디스크, 네트워크에서 값을 가져오는 데 각각 얼마나 걸릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">기다린 뒤 실어 나르는 시간</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">기다린 뒤 실어 나르는 시간</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/latency-numbers.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 특정 제품의 실측이 아닌 가상의 세 경로다. 한 번 요청한 뒤 일정한 대역폭으로 연속해서 받는다. 1 MB는 100만 바이트다. 그래프는 1 ns를 시작점으로 상용로그를 써서 매 눈금이 1000배다. 메모리는 초 단위에서 소수 넷째 자리까지 어림한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "메모리, 디스크, 네트워크에서 값을 가져오는 데 각각 얼마나 걸릴까요?",
+ "terms": [
+  {
+   "term": "지연 시간",
+   "meaning": "값을 요청한 때부터 첫 값이 올 때까지 기다리는 시간입니다.",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 값 기다리기",
+   "role": "문제",
+   "title": "메모리에서 첫 값이 옵니다",
+   "body": "값을 요청한 뒤 첫 값이 올 때까지가 지연 시간입니다. 이 예에서 메모리는 100 ns를 기다립니다. 대역폭은 1초에 나르는 양입니다. 첫 값이 빨리 오면 큰 파일도 먼저 다 받을까요? 가로 눈금은 1 ns에서 한 칸 갈 때마다 1000배입니다.",
+   "takeaway": "메모리 막대가 1 ns와 1 µs 사이에서 끝납니다.",
+   "chips": [
+    [
+     "경로",
+     "메모리"
+    ],
+    [
+     "첫 값",
+     "100 ns"
+    ],
+    [
+     "전체 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "메모리",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 100 ns",
+       "대역폭 10000 MB/s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "100 ns",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "메모리 막대가 1 ns와 1 µs 사이에서 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "디스크 읽기",
+   "role": "해 보기",
+   "title": "디스크는 10 ms를 기다립니다",
+   "body": "이 디스크의 첫 값은 10 ms 뒤에 옵니다. 1 ms는 1000 µs이고 1 µs는 1000 ns입니다. 따라서 10 ms는 1000만 ns로, 메모리 100 ns의 10만 배입니다.",
+   "takeaway": "디스크 막대 끝은 1 ms 눈금 오른쪽입니다.",
+   "chips": [
+    [
+     "경로",
+     "디스크"
+    ],
+    [
+     "첫 값",
+     "10 ms"
+    ],
+    [
+     "전체 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "디스크",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 10 ms",
+       "대역폭 100 MB/s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ],
+          [
+           0,
+           7.0,
+           4
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "10 ms",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "디스크 막대 끝은 1 ms 눈금 오른쪽입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네트워크로 받기",
+   "role": "해 보기",
+   "title": "네트워크는 시작이 더 늦습니다",
+   "body": "멀리서 받아 오는 첫 값은 100 ms가 걸립니다. 디스크의 열 배, 메모리의 백만 배입니다. 하지만 이 네트워크는 1초에 200 MB를 나릅니다. 디스크의 100 MB보다 두 배 많습니다.",
+   "takeaway": "네트워크의 100 ms와 200 MB/s를 구분하세요.",
+   "chips": [
+    [
+     "경로",
+     "네트워크"
+    ],
+    [
+     "첫 값",
+     "100 ms"
+    ],
+    [
+     "전체 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "네트워크",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 100 ms",
+       "대역폭 200 MB/s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ],
+          [
+           0,
+           7.0,
+           4
+          ],
+          [
+           0,
+           8.0,
+           2
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "100 ms",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "네트워크의 100 ms와 200 MB/s를 구분하세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "메모리에서 받기",
+   "role": "해 보기",
+   "title": "1000 MB를 한 번에 요청합니다",
+   "body": "이번에는 첫 값부터 끝까지 모두 받는 시간을 봅니다. 메모리는 초당 10000 MB를 나르므로 1000 MB를 옮기는 데 0.1초가 걸립니다. 처음 기다린 100 ns를 더해도 약 0.1초입니다. 아래 막대는 처음 기다린 시간도 포함합니다.",
+   "takeaway": "메모리의 첫 값과 1000 MB 막대를 견주어 보세요.",
+   "chips": [
+    [
+     "경로",
+     "메모리"
+    ],
+    [
+     "첫 값",
+     "100 ns"
+    ],
+    [
+     "전체 시간",
+     "0.1 s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "메모리",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 100 ns",
+       "대역폭 10000 MB/s",
+       "1000 ÷ 10000 = 0.1 s",
+       "100 ns + 0.1 s",
+       "≈ 0.1 s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ],
+          [
+           0,
+           7.0,
+           4
+          ],
+          [
+           0,
+           8.0,
+           2
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "name": "1000 MB",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           8.000000434294265,
+           5
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "0.1 s",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "메모리의 첫 값과 1000 MB 막대를 견주어 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "디스크에서 받기",
+   "role": "해 보기",
+   "title": "디스크에서는 10초가 더 듭니다",
+   "body": "디스크는 1000 MB를 초당 100 MB씩 옮기므로 10초가 듭니다. 지연 시간 10 ms를 초로 바꾸면 0.01초입니다. 둘을 더하면 10.01초입니다.",
+   "takeaway": "표의 나눗셈 뒤에 10 ms를 더한 줄을 보세요.",
+   "chips": [
+    [
+     "경로",
+     "디스크"
+    ],
+    [
+     "첫 값",
+     "10 ms"
+    ],
+    [
+     "전체 시간",
+     "10.01 s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "디스크",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 10 ms",
+       "대역폭 100 MB/s",
+       "1000 ÷ 100 = 10 s",
+       "10 ms + 10 s",
+       "= 10.01 s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ],
+          [
+           0,
+           7.0,
+           4
+          ],
+          [
+           0,
+           8.0,
+           2
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "name": "1000 MB",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           8.000000434294265,
+           5
+          ],
+          [
+           0,
+           10.00043407747932,
+           3
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "10.01 s",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 나눗셈 뒤에 10 ms를 더한 줄을 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝나는 때 견주기",
+   "role": "답",
+   "title": "늦게 시작한 네트워크가 먼저 마칩니다",
+   "body": "자료의 양을 대역폭으로 나눈 뒤 지연 시간을 더합니다. 네트워크는 1000 MB를 200 MB씩 5초에 나릅니다. 100 ms를 더한 5.1초는 디스크의 10.01초보다 짧습니다. 한 번 기다리는 시간만 보면 이 차이를 놓칩니다.",
+   "takeaway": "디스크와 네트워크의 위아래 막대 끝을 따로 견주세요.",
+   "chips": [
+    [
+     "경로",
+     "네트워크"
+    ],
+    [
+     "첫 값",
+     "100 ms"
+    ],
+    [
+     "전체 시간",
+     "5.1 s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "네트워크",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 100 ms",
+       "대역폭 200 MB/s",
+       "1000 ÷ 200 = 5 s",
+       "100 ms + 5 s",
+       "= 5.1 s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ],
+          [
+           0,
+           7.0,
+           4
+          ],
+          [
+           0,
+           8.0,
+           2
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "name": "1000 MB",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           8.000000434294265,
+           5
+          ],
+          [
+           0,
+           10.00043407747932,
+           3
+          ],
+          [
+           0,
+           9.707570176097937,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "5.1 s",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "디스크와 네트워크의 위아래 막대 끝을 따로 견주세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1 MB 받기",
+   "role": "사례",
+   "title": "작은 요청에서는 기다림이 더 큽니다",
+   "body": "1 MB만 가져오면 네트워크에서 옮기는 시간은 0.005초입니다. 처음 0.1초를 기다려 모두 0.105초입니다. 디스크는 0.01초를 기다리고 0.01초 동안 옮겨 먼저 끝냅니다.",
+   "takeaway": "네트워크의 두 막대가 거의 같은 곳에서 끝납니다.",
+   "chips": [
+    [
+     "경로",
+     "네트워크"
+    ],
+    [
+     "첫 값",
+     "100 ms"
+    ],
+    [
+     "전체 시간",
+     "0.105 s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "네트워크",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 100 ms",
+       "대역폭 200 MB/s",
+       "1 ÷ 200 = 0.005 s",
+       "100 ms + 0.005 s",
+       "= 0.105 s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ],
+          [
+           0,
+           7.0,
+           4
+          ],
+          [
+           0,
+           8.0,
+           2
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "name": "1 MB",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           5.000434077479318,
+           5
+          ],
+          [
+           0,
+           7.301029995663981,
+           3
+          ],
+          [
+           0,
+           8.021189299069938,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "0.105 s",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "네트워크의 두 막대가 거의 같은 곳에서 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 크게 받기",
+   "role": "정리",
+   "title": "첫 값과 전체를 구분합니다",
+   "body": "다시 1000 MB씩 한 번에 받습니다. 첫 값은 메모리, 디스크, 네트워크 순서입니다. 다 받는 시간은 약 0.1초, 10.01초, 5.1초입니다. 실제 값은 기기와 거리에 따라 달라지므로 두 값을 함께 재야 합니다.",
+   "takeaway": "세 경로에서 첫 값과 전체 시간을 짝지어 보세요.",
+   "chips": [
+    [
+     "경로",
+     "네트워크"
+    ],
+    [
+     "첫 값",
+     "100 ms"
+    ],
+    [
+     "전체 시간",
+     "5.1 s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "paper": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "네트워크",
+      "w": 184,
+      "topPad": true,
+      "rows": [
+       "지연 시간 100 ms",
+       "대역폭 200 MB/s",
+       "1000 ÷ 200 = 5 s",
+       "100 ms + 5 s",
+       "= 5.1 s"
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "한 칸 1000배",
+      "w": 380,
+      "h": 216,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "labels": {
+         "0": "1 ns",
+         "3": "1 µs",
+         "6": "1 ms",
+         "9": "1 s"
+        },
+        "name": "시간"
+       },
+       "y": {
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         6,
+         4,
+         2
+        ],
+        "labels": {
+         "6": "메모리",
+         "4": "디스크",
+         "2": "네트워크"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "지연 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2.0,
+           6
+          ],
+          [
+           0,
+           7.0,
+           4
+          ],
+          [
+           0,
+           8.0,
+           2
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "name": "1000 MB",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           8.000000434294265,
+           5
+          ],
+          [
+           0,
+           10.00043407747932,
+           3
+          ],
+          [
+           0,
+           9.707570176097937,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "paper",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "5.1 s",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": "1000 MB ÷ 200 MB/s = 5 s"
+   },
+   "description": "세 경로에서 첫 값과 전체 시간을 짝지어 보세요."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"paper": [-29.3], "view": [-0.4, -1.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -1688,6 +1688,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "computer-architecture/amdahl"
+            },
+            {
+              "id": "39",
+              "ref": "computer-architecture/latency-numbers"
             }
           ]
         }
@@ -5509,6 +5513,19 @@ const courseCatalog = {
             "computing-basics/parallel-limit"
           ],
           "page": "computer-architecture/amdahl.html"
+        },
+        {
+          "id": "latency-numbers",
+          "title": "첫 값과 마지막 값이 오는 시간",
+          "titleEn": "The first and last values",
+          "question": "메모리, 디스크, 네트워크에서 값을 가져오는 데 각각 얼마나 걸릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/performance",
+            "computing-basics/units",
+            "computing-basics/networks"
+          ],
+          "page": "computer-architecture/latency-numbers.html"
         }
       ]
     },
@@ -6740,6 +6757,7 @@ const courseCatalog = {
     "computer-architecture/performance": "computer-architecture",
     "computer-architecture/benchmarks": "computer-architecture",
     "computer-architecture/amdahl": "computer-architecture",
+    "computer-architecture/latency-numbers": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
