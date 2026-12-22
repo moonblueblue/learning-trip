@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 비트를 더하면 올림수는 어떻게 생길까요?">
+<title>한 자리에서 생기는 올림수</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3d568d16759e5e2c"></script>
+<script defer blocking="render" src="./adder.en.js?v=3124a09414da1400"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 조합 회로와 산술</p>
+    <h1>한 자리에서 생기는 올림수</h1>
+    <p>두 비트를 더하면 올림수는 어떻게 생길까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이 자리에 남는 값과 넘기는 값</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이 자리에 남는 값과 넘기는 값</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/adder.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 반가산기 위에 그 안의 두 게이트를 적고 각각에 넣은 입력을 두 갈래로 펼친다. 전가산기의 두 자리 표시는 왼쪽부터 새 올림수와 합이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "두 비트를 더하면 올림수는 어떻게 생길까요?",
+ "terms": [
+  {
+   "term": "올림수",
+   "meaning": "한 자리에서 다 담지 못해 바로 윗자리에 더하는 값입니다.",
+   "step": 2
+  },
+  {
+   "term": "반가산기",
+   "meaning": "두 비트를 더해 합 한 비트와 올림수 한 비트를 내는 회로입니다.",
+   "step": 3
+  },
+  {
+   "term": "전가산기",
+   "meaning": "두 비트와 아랫자리의 올림수를 더해 합과 다음 올림수를 내는 회로입니다.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합 읽기",
+   "role": "문제",
+   "title": "1을 두 번 넣었는데 0입니다",
+   "body": "두 비트가 다를 때만 1을 내는 XOR에 1과 1을 넣습니다. 두 값이 같아서 합이 0입니다. 그럼 두 개를 더한 값은 어디에 있을까요?",
+   "takeaway": "오른쪽 XOR의 합 한 비트에는 2를 쓸 수 없습니다.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 1"
+    ],
+    [
+     "남는 값",
+     "0"
+    ],
+    [
+     "넘길 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "입력",
+      "role": null,
+      "tagGap": 33,
+      "icon": "help-circle",
+      "nameSide": "below",
+      "tag": "1 + 1",
+      "done": true
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": false,
+      "role": "1 XOR 1",
+      "tag": "합 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "level": "add"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 1에서 오른쪽 합은 0입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "윗자리 찾기",
+   "role": "해 보기",
+   "title": "두 개를 한 묶음으로 넘깁니다",
+   "body": "두 입력이 모두 1일 때만 AND가 1을 냅니다. 이 1을 윗자리에 더합니다. 이렇게 넘기는 값이 올림수입니다. 왼쪽 1과 오른쪽 0을 이어 읽은 이진수 10은 십진수 2입니다.",
+   "takeaway": "왼쪽 AND에서 두 1을 받아 얻은 올림수 1을 찾으세요.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 1"
+    ],
+    [
+     "남는 값",
+     "0"
+    ],
+    [
+     "넘길 값",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "입력",
+      "role": null,
+      "tagGap": 33,
+      "icon": "help-circle",
+      "nameSide": "below",
+      "tag": "1 + 1",
+      "done": true
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": false,
+      "role": "1 XOR 1",
+      "tag": "합 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "level": "add"
+     },
+     "up": {
+      "type": "device",
+      "icon": "logic-gate-and",
+      "name": "AND",
+      "done": true,
+      "role": "1 AND 1",
+      "tag": "올림수 1",
+      "tagGap": 33,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below",
+      "column": "add"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "upward": {
+      "from": "add",
+      "to": "up",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 1에서 오른쪽 합은 0입니다. 왼쪽 올림수는 1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길 묶기",
+   "role": "해 보기",
+   "title": "같은 두 비트를 두 게이트에 넣습니다",
+   "body": "입력 두 개를 XOR에도 AND에도 연결합니다. XOR는 이 자리의 합을 내고 AND는 올림수를 냅니다. 이 두 게이트로 만든 회로를 반가산기라고 합니다.",
+   "takeaway": "반가산기 위의 AND와 XOR를 두 화살표 끝에서 하나씩 찾으세요.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 1"
+    ],
+    [
+     "남는 값",
+     "0"
+    ],
+    [
+     "넘길 값",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "반가산기",
+      "role": "AND + XOR",
+      "tagGap": 33,
+      "icon": "plus",
+      "nameSide": "below",
+      "tag": "1 + 1",
+      "done": true
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": false,
+      "role": "1 XOR 1",
+      "tag": "합 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "level": "add"
+     },
+     "up": {
+      "type": "device",
+      "icon": "logic-gate-and",
+      "name": "AND",
+      "done": true,
+      "role": "1 AND 1",
+      "tag": "올림수 1",
+      "tagGap": 33,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below",
+      "column": "add"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "upward": {
+      "from": "add",
+      "to": "up",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 1에서 오른쪽 합은 0입니다. 왼쪽 올림수는 1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나 빼기",
+   "role": "해 보기",
+   "title": "한쪽만 1이면 묶음이 없습니다",
+   "body": "둘째 비트를 0으로 바꿉니다. 이제 두 비트가 달라 XOR는 1입니다. 둘 다 1은 아니므로 AND는 0입니다.",
+   "takeaway": "왼쪽 0과 오른쪽 1을 이어 읽으면 01입니다.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 0"
+    ],
+    [
+     "남는 값",
+     "1"
+    ],
+    [
+     "넘길 값",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "반가산기",
+      "role": "AND + XOR",
+      "tagGap": 33,
+      "icon": "plus",
+      "nameSide": "below",
+      "tag": "1 + 0",
+      "done": false
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": true,
+      "role": "1 XOR 0",
+      "tag": "합 1",
+      "tagGap": 33,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below",
+      "level": "add"
+     },
+     "up": {
+      "type": "device",
+      "icon": "logic-gate-and",
+      "name": "AND",
+      "done": false,
+      "role": "1 AND 0",
+      "tag": "올림수 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "column": "add"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,0",
+       "tone": "amber"
+      }
+     },
+     "upward": {
+      "from": "add",
+      "to": "up",
+      "phase": 0,
+      "carry": {
+       "value": "1,0",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 0에서 오른쪽 합은 1입니다. 왼쪽 올림수는 0입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 자리 잇기",
+   "role": "해 보기",
+   "title": "윗자리에는 입력이 셋입니다",
+   "body": "윗자리의 두 비트 1과 0에 아래에서 온 0까지 더합니다. 세 비트를 받는 회로가 전가산기입니다. 첫 두 비트를 반가산기로 더하고 그 합과 넘어온 값을 두 번째 반가산기로 더합니다.",
+   "takeaway": "전가산기의 01은 새 올림수 0과 이 자리의 합 1입니다.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 0"
+    ],
+    [
+     "남는 값",
+     "1"
+    ],
+    [
+     "넘길 값",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "반가산기",
+      "role": "AND + XOR",
+      "tagGap": 33,
+      "icon": "plus",
+      "nameSide": "below",
+      "tag": "1 + 0",
+      "done": false
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": true,
+      "role": "1 XOR 0",
+      "tag": "합 1",
+      "tagGap": 33,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below",
+      "level": "add"
+     },
+     "up": {
+      "type": "device",
+      "icon": "logic-gate-and",
+      "name": "AND",
+      "done": false,
+      "role": "1 AND 0",
+      "tag": "올림수 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "column": "add"
+     },
+     "next": {
+      "type": "device",
+      "name": "전가산기",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 0",
+      "tag": "01",
+      "tagGap": 33,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "level": "up",
+      "column": "bit",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,0",
+       "tone": "amber"
+      }
+     },
+     "upward": {
+      "from": "add",
+      "to": "up",
+      "phase": 0,
+      "carry": {
+       "value": "1,0",
+       "tone": "amber"
+      }
+     },
+     "pass": {
+      "from": "up",
+      "to": "next",
+      "phase": 1,
+      "carry": {
+       "value": "0",
+       "tone": "amber"
+      },
+      "label": "올림수"
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 0에서 오른쪽 합은 1입니다. 왼쪽 올림수는 0입니다. 윗자리 덧셈은 1 + 0 + 0입니다. 결과는 01입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1 넘기기",
+   "role": "답",
+   "title": "두 번째 덧셈에서도 올림수가 생깁니다",
+   "body": "아랫자리를 1과 1로 되돌리면 1이 넘어갑니다. 윗자리에서는 1과 0의 합 1에 그 1을 더해 10이 됩니다. 두 반가산기의 올림수 중 하나라도 1이면 새 올림수는 1이므로 OR로 합칩니다.",
+   "takeaway": "윗자리의 두 비트는 그대로인데 마지막 입력이 1로 바뀝니다.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 1"
+    ],
+    [
+     "남는 값",
+     "0"
+    ],
+    [
+     "넘길 값",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "반가산기",
+      "role": "AND + XOR",
+      "tagGap": 33,
+      "icon": "plus",
+      "nameSide": "below",
+      "tag": "1 + 1",
+      "done": true
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": false,
+      "role": "1 XOR 1",
+      "tag": "합 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "level": "add"
+     },
+     "up": {
+      "type": "device",
+      "icon": "logic-gate-and",
+      "name": "AND",
+      "done": true,
+      "role": "1 AND 1",
+      "tag": "올림수 1",
+      "tagGap": 33,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below",
+      "column": "add"
+     },
+     "next": {
+      "type": "device",
+      "name": "전가산기",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 1",
+      "tag": "10",
+      "tagGap": 33,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "level": "up",
+      "column": "bit",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "upward": {
+      "from": "add",
+      "to": "up",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "pass": {
+      "from": "up",
+      "to": "next",
+      "phase": 1,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "label": "올림수"
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 1에서 오른쪽 합은 0입니다. 왼쪽 올림수는 1입니다. 윗자리 덧셈은 1 + 0 + 1입니다. 결과는 10입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 개씩",
+   "role": "사례",
+   "title": "두 통에 구슬이 하나씩 있습니다",
+   "body": "두 통의 구슬 수를 두 자리 이진수로 적으면 각각 01입니다. 아랫자리의 두 1은 한 묶음이 됩니다. 윗자리에서는 0과 0에 그 한 묶음을 더합니다.",
+   "takeaway": "전가산기의 01 뒤에 오른쪽 합 0을 붙이면 010입니다.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 1"
+    ],
+    [
+     "남는 값",
+     "0"
+    ],
+    [
+     "넘길 값",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "반가산기",
+      "role": "AND + XOR",
+      "tagGap": 33,
+      "icon": "plus",
+      "nameSide": "below",
+      "tag": "1 + 1",
+      "done": true
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": false,
+      "role": "1 XOR 1",
+      "tag": "합 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "level": "add"
+     },
+     "up": {
+      "type": "device",
+      "icon": "logic-gate-and",
+      "name": "AND",
+      "done": true,
+      "role": "1 AND 1",
+      "tag": "올림수 1",
+      "tagGap": 33,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below",
+      "column": "add"
+     },
+     "next": {
+      "type": "device",
+      "name": "전가산기",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "01",
+      "tagGap": 33,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "level": "up",
+      "column": "bit",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "upward": {
+      "from": "add",
+      "to": "up",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "pass": {
+      "from": "up",
+      "to": "next",
+      "phase": 1,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "label": "올림수"
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 1에서 오른쪽 합은 0입니다. 왼쪽 올림수는 1입니다. 윗자리 덧셈은 0 + 0 + 1입니다. 결과는 01입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 개씩",
+   "role": "정리",
+   "title": "두 자리 모두에서 1을 넘깁니다",
+   "body": "두 통에 세 개씩 담습니다. 세 개는 이진수 11입니다. 아랫자리의 두 1이 다시 한 묶음이 됩니다. 윗자리에서는 1과 1에 그 묶음까지 더합니다. 새 올림수와 남는 값이 모두 1입니다.",
+   "takeaway": "윗자리 결과 11 뒤에 오른쪽 0을 붙이면 110, 곧 여섯입니다.",
+   "chips": [
+    [
+     "아랫자리",
+     "1 + 1"
+    ],
+    [
+     "남는 값",
+     "0"
+    ],
+    [
+     "넘길 값",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "add": {
+      "type": "device",
+      "name": "반가산기",
+      "role": "AND + XOR",
+      "tagGap": 33,
+      "icon": "plus",
+      "nameSide": "below",
+      "tag": "1 + 1",
+      "done": true
+     },
+     "bit": {
+      "type": "device",
+      "icon": "logic-gate-xor",
+      "name": "XOR",
+      "done": false,
+      "role": "1 XOR 1",
+      "tag": "합 0",
+      "tagGap": 33,
+      "reveal": "tag",
+      "nameSide": "below",
+      "level": "add"
+     },
+     "up": {
+      "type": "device",
+      "icon": "logic-gate-and",
+      "name": "AND",
+      "done": true,
+      "role": "1 AND 1",
+      "tag": "올림수 1",
+      "tagGap": 33,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below",
+      "column": "add"
+     },
+     "next": {
+      "type": "device",
+      "name": "전가산기",
+      "icon": "circle-plus",
+      "role": "1 + 1 + 1",
+      "tag": "11",
+      "tagGap": 33,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "level": "up",
+      "column": "bit",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "total": {
+      "from": "add",
+      "to": "bit",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "upward": {
+      "from": "add",
+      "to": "up",
+      "phase": 0,
+      "carry": {
+       "value": "1,1",
+       "tone": "amber"
+      }
+     },
+     "pass": {
+      "from": "up",
+      "to": "next",
+      "phase": 1,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "label": "올림수"
+     }
+    },
+    "memo": null
+   },
+   "description": "1 + 1에서 오른쪽 합은 0입니다. 왼쪽 올림수는 1입니다. 윗자리 덧셈은 1 + 1 + 1입니다. 결과는 11입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"add": [-8, 8], "bit": [8, 8], "up": [-8, -8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

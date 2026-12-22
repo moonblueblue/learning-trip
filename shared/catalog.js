@@ -1430,6 +1430,10 @@ const courseCatalog = {
             },
             {
               "id": "11",
+              "ref": "computer-architecture/adder"
+            },
+            {
+              "id": "12",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4604,6 +4608,17 @@ const courseCatalog = {
             "computer-architecture/gates"
           ],
           "page": "computer-architecture/combinational.html"
+        },
+        {
+          "id": "adder",
+          "title": "한 자리에서 생기는 올림수",
+          "titleEn": "Carry from one position",
+          "question": "두 비트를 더하면 올림수는 어떻게 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/combinational"
+          ],
+          "page": "computer-architecture/adder.html"
         }
       ]
     },
@@ -5753,6 +5768,7 @@ const courseCatalog = {
     "computer-architecture/twos-complement": "computer-architecture",
     "computer-architecture/data-layout": "computer-architecture",
     "computer-architecture/combinational": "computer-architecture",
+    "computer-architecture/adder": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
