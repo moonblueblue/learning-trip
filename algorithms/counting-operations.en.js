@@ -75,5 +75,7 @@ window.lessonText = {
   "두 칸 견주기": "Compare two cells",
   "n = 10, 20": "n = 10, 20",
   "가: n × (n − 1) ÷ 2": "A: n × (n − 1) ÷ 2",
-  "나 69": "B 69"
+  "나 69": "B 69",
+  "일의 양을 셀 때 한 번을 1로 세는 단순한 동작. 여기서는 두 칸의 값을 견주는 것이다.": "A simple action counted as one when measuring work. Here it is comparing the values of two cells.",
+  "입력이 얼마나 큰지 나타내는 수로, 보통 값의 개수를 n 으로 적는다.": "A number for how large the input is, usually the count of values, written n.",
 };
