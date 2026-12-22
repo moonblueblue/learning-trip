@@ -1360,6 +1360,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "algorithms/tree-traversal"
+            },
+            {
+              "id": "26",
+              "ref": "algorithms/bst"
             }
           ]
         },
@@ -1371,11 +1375,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4582,6 +4586,18 @@ const courseCatalog = {
             "programming/traversal"
           ],
           "page": "algorithms/tree-traversal.html"
+        },
+        {
+          "id": "bst",
+          "title": "갈림길마다 한쪽만 보기, 이진 탐색 트리",
+          "titleEn": "Only one side at each fork: binary search tree",
+          "question": "왼쪽엔 작은 값, 오른쪽엔 큰 값을 두는 트리에서 37을 찾으려면 갈림길마다 어느 쪽으로 내려가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/binary-trees",
+            "algorithms/search-analysis"
+          ],
+          "page": "algorithms/bst.html"
         }
       ]
     },
@@ -5921,6 +5937,7 @@ const courseCatalog = {
     "algorithms/rehashing": "algorithms",
     "algorithms/binary-trees": "algorithms",
     "algorithms/tree-traversal": "algorithms",
+    "algorithms/bst": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

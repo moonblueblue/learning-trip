@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="왼쪽엔 작은 값, 오른쪽엔 큰 값을 두는 트리에서 37을 찾으려면 갈림길마다 어느 쪽으로 내려가야 할까요?">
+<title>갈림길마다 한쪽만 보기, 이진 탐색 트리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b3c2b87106148639"></script>
+<script defer blocking="render" src="./bst.en.js?v=08e07c95bca36d9b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 트리</p>
+    <h1>갈림길마다 한쪽만 보기, 이진 탐색 트리</h1>
+    <p>왼쪽엔 작은 값, 오른쪽엔 큰 값을 두는 트리에서 37을 찾으려면 갈림길마다 어느 쪽으로 내려가야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">37 을 찾아 내려가기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">37 을 찾아 내려가기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/bst.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 값 50(맨 위), 30(왼쪽), 70(오른쪽), 30 아래에 20 과 40. 37 은 처음에 없다. 50, 30, 40 과 견주고 40 의 왼쪽이 빈자리다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "왼쪽엔 작은 값, 오른쪽엔 큰 값을 두는 트리에서 37을 찾으려면 갈림길마다 어느 쪽으로 내려가야 할까요?",
+ "terms": [
+  {
+   "term": "이진 탐색 트리",
+   "meaning": "모든 노드에서 왼쪽에는 더 작은 값만, 오른쪽에는 더 큰 값만 두는 이진 트리.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맨 위에서",
+   "role": "문제",
+   "title": "50 에서 37 은 왼쪽일까요, 오른쪽일까요?",
+   "body": "수를 담은 트리에서 37 을 찾습니다. 맨 위 50 부터 봅니다. 37 은 50 이 아니니 아래로 내려가야 하는데, 길이 왼쪽 30 과 오른쪽 70 으로 갈라집니다. 두 쪽을 다 뒤져야 할까요?",
+   "takeaway": "50 아래 두 길에 모두 물음표가 있는 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "37 찾기"
+    ],
+    [
+     "이번 견줌",
+     "37 과 50"
+    ],
+    [
+     "견준 횟수",
+     "아직"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "group": "tree",
+      "name": "50 · 1번째"
+     },
+     "b": {
+      "type": "node",
+      "group": "tree",
+      "name": "30",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "group": "tree",
+      "name": "70"
+     },
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "20"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree",
+      "name": "40"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "37?"
+     },
+     "l2": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "37?"
+     },
+     "l3": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "l4": {
+      "from": "b",
+      "to": "e",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 위 원판 50 에서 왼쪽 30 과 오른쪽 70 으로 화살표가 둘 나가고 둘 다 37? 라고 적혀 있습니다. 30 아래로 왼쪽에 20, 오른쪽에 40 이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "50 과 견주기",
+   "role": "해 보기",
+   "title": "37 은 50 보다 작으니 왼쪽만 봅니다",
+   "body": "이 트리는 노드마다 더 작은 값은 왼쪽에, 더 큰 값은 오른쪽에 두었습니다. 37 은 50 보다 작으니 있다면 왼쪽에 있습니다. 오른쪽 70 은 보지 않아도 됩니다. 왼쪽 30 으로 내려갑니다.",
+   "takeaway": "70 으로 가는 길은 쉬고 30 으로 가는 길만 진한 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "37 찾기"
+    ],
+    [
+     "이번 견줌",
+     "37 < 50"
+    ],
+    [
+     "견준 횟수",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "group": "tree",
+      "name": "50 · 1번째"
+     },
+     "b": {
+      "type": "node",
+      "group": "tree",
+      "name": "30 · 2번째",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "group": "tree",
+      "name": "70"
+     },
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "20"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree",
+      "name": "40"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "b",
+      "label": "< 50",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "l3": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "l4": {
+      "from": "b",
+      "to": "e",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "50 에서 30 으로 37 이 가고 선에 < 50 이 적혀 있습니다. 원판 30 의 이름이 30 · 2번째로 바뀝니다. 70 으로 가는 선은 화살촉 없는 옅은 선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "30 과 견주기",
+   "role": "해 보기",
+   "title": "37 은 30 보다 크니 오른쪽만 봅니다",
+   "body": "30 에서도 똑같이 합니다. 37 은 30 보다 크니 이번에는 오른쪽 40 으로 내려갑니다. 왼쪽 20 은 보지 않습니다. 갈림길마다 한 번 견주고 한쪽을 버립니다.",
+   "takeaway": "이번에는 오른쪽으로 내려간 것을 앞 단계와 견줘 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "37 찾기"
+    ],
+    [
+     "이번 견줌",
+     "37 > 30"
+    ],
+    [
+     "견준 횟수",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "group": "tree",
+      "name": "50 · 1번째"
+     },
+     "b": {
+      "type": "node",
+      "group": "tree",
+      "name": "30 · 2번째",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "group": "tree",
+      "name": "70"
+     },
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "20"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree",
+      "name": "40 · 3번째"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "< 50"
+     },
+     "l2": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "l3": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "l4": {
+      "from": "b",
+      "to": "e",
+      "label": "> 30",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "30 에서 40 으로 37 이 가고 선에 > 30 이 적혀 있습니다. 원판 40 의 이름이 40 · 3번째로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈자리",
+   "role": "해 보기",
+   "title": "왼쪽이 비었으니 37 은 없습니다",
+   "body": "37 은 40 보다 작으니 왼쪽으로 가야 합니다. 그런데 40 의 왼쪽에는 아무 노드도 없습니다. 있었다면 이 자리에 있었을 테니, 트리에 37 은 없습니다. 세 번만 견주고 알았습니다.",
+   "takeaway": "40 의 왼쪽에 점선으로 그린 빈자리를 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "37 찾기"
+    ],
+    [
+     "이번 견줌",
+     "37 < 40"
+    ],
+    [
+     "견준 횟수",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "group": "tree",
+      "name": "50 · 1번째"
+     },
+     "b": {
+      "type": "node",
+      "group": "tree",
+      "name": "30 · 2번째",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "group": "tree",
+      "name": "70"
+     },
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "20"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree",
+      "name": "40 · 3번째"
+     },
+     "v": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "빈자리",
+      "shape": "dashed-ellipse"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "< 50"
+     },
+     "l2": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "l3": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "l4": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "> 30"
+     },
+     "l5": {
+      "from": "e",
+      "to": "v",
+      "label": "< 40",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "40 에서 왼쪽 아래 점선 원판 빈자리로 37 이 가고 선에 < 40 이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 보기",
+   "role": "답",
+   "title": "작으면 왼쪽, 크면 오른쪽이면 됩니다",
+   "body": "어느 노드에서나 왼쪽은 더 작은 값, 오른쪽은 더 큰 값입니다. 이렇게 값을 둔 이진 트리를 이진 탐색 트리라 합니다. 그래서 갈림길마다 한 번만 견주면 갈 쪽이 정해지고, 다른 쪽은 통째로 건너뜁니다.",
+   "takeaway": "50, 30, 40 에서 적힌 부등호와 내려간 쪽을 짝지어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "37 찾기"
+    ],
+    [
+     "이번 견줌",
+     "작으면 왼쪽"
+    ],
+    [
+     "견준 횟수",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "group": "tree",
+      "name": "50 · 1번째"
+     },
+     "b": {
+      "type": "node",
+      "group": "tree",
+      "name": "30 · 2번째",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "group": "tree",
+      "name": "70"
+     },
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "20"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree",
+      "name": "40 · 3번째"
+     },
+     "v": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "빈자리",
+      "shape": "dashed-ellipse"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "v"
+      ],
+      "name": "이진 탐색 트리",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "< 50"
+     },
+     "l2": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "l3": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "l4": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "> 30"
+     },
+     "l5": {
+      "from": "e",
+      "to": "v",
+      "reference": true,
+      "label": "< 40"
+     }
+    },
+    "memo": null
+   },
+   "description": "원판과 선 전체를 이진 탐색 트리라는 구역이 두릅니다. 선 셋에 < 50, > 30, < 40 이 그대로 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "37 넣기",
+   "role": "사례",
+   "title": "찾다가 멈춘 빈자리에 37 을 넣습니다",
+   "body": "새 회원 번호 37 을 넣는다고 합시다. 맨 위부터 찾을 때와 똑같이 50, 30, 40 과 견주며 내려가 빈자리에 37 을 답니다. 다음에 37 을 찾으면 같은 길로 와서 만납니다. 다른 노드는 하나도 옮기지 않습니다.",
+   "takeaway": "1, 2, 3번 길을 따라 점선이던 자리가 37 이 되는 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "37 넣기"
+    ],
+    [
+     "이번 견줌",
+     "37 < 40"
+    ],
+    [
+     "견준 횟수",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "group": "tree",
+      "name": "50 · 1번째"
+     },
+     "b": {
+      "type": "node",
+      "group": "tree",
+      "name": "30 · 2번째",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "group": "tree",
+      "name": "70"
+     },
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "20"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree",
+      "name": "40 · 3번째"
+     },
+     "v": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "37"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "v"
+      ],
+      "name": "이진 탐색 트리",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "b",
+      "label": "< 50",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "l3": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "l4": {
+      "from": "b",
+      "to": "e",
+      "label": "> 30",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l5": {
+      "from": "e",
+      "to": "v",
+      "label": "< 40",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "37 이 50, 30, 40 을 차례로 지나 40 의 왼쪽으로 갑니다. 점선이던 원판이 다른 원판과 같은 모양이 되고 이름이 37 로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "찾기도 넣기도 한쪽으로만 내려갑니다",
+   "body": "이진 탐색 트리에서는 갈림길마다 한 번 견주고 한쪽으로만 내려갑니다. 만나면 찾은 것이고, 빈자리에 닿으면 없는 것이라 그 자리에 넣습니다. 노드를 지우는 방법은 다음 레슨에서 봅니다.",
+   "takeaway": "37 까지 온 길과 지나치지 않은 20, 70 을 견줘 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "찾고 넣기"
+    ],
+    [
+     "이번 견줌",
+     "작으면 왼쪽"
+    ],
+    [
+     "견준 횟수",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "group": "tree",
+      "name": "50 · 1번째"
+     },
+     "b": {
+      "type": "node",
+      "group": "tree",
+      "name": "30 · 2번째",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "group": "tree",
+      "name": "70"
+     },
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "20"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree",
+      "name": "40 · 3번째"
+     },
+     "v": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "37"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "v"
+      ],
+      "name": "이진 탐색 트리",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "< 50"
+     },
+     "l2": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "l3": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "l4": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "> 30"
+     },
+     "l5": {
+      "from": "e",
+      "to": "v",
+      "reference": true,
+      "label": "< 40"
+     }
+    },
+    "memo": "작으면 왼쪽, 크면 오른쪽"
+   },
+   "description": "6단계 그림 그대로이고, 메모 작으면 왼쪽, 크면 오른쪽이 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"tree": [0, 0], "a": [0, 0], "b": [0, -11.6], "c": [11.6, 0], "d": [0, -22.8], "e": [11.2, -11.6], "v": [11.2, -23.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
