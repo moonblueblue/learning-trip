@@ -1543,6 +1543,19 @@ const courseCatalog = {
               "ref": "computer-architecture/hardware-state-machines"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "명령어와 프로그램",
+          "titleEn": "Instructions",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "23",
+              "ref": "computer-architecture/stored-program"
+            }
+          ]
         }
       ]
     },
@@ -4984,6 +4997,18 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "computer-architecture/hardware-state-machines.html"
+        },
+        {
+          "id": "stored-program",
+          "title": "메모리에 담는 프로그램",
+          "titleEn": "Programs in memory",
+          "question": "회로를 다시 잇지 않고도 한 컴퓨터로 여러 프로그램을 돌릴 수 있는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/memory",
+            "computer-architecture/five-components"
+          ],
+          "page": "computer-architecture/stored-program.html"
         }
       ]
     },
@@ -6157,6 +6182,7 @@ const courseCatalog = {
     "computer-architecture/registers": "computer-architecture",
     "computer-architecture/memory": "computer-architecture",
     "computer-architecture/hardware-state-machines": "computer-architecture",
+    "computer-architecture/stored-program": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
