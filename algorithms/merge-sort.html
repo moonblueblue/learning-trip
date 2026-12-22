@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="반씩 나눠 정렬한 뒤 합치면 비교가 얼마나 줄까요?">
+<title>나눠 정렬하고 합치기, 병합 정렬</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=667af5d678e4243a"></script>
+<script defer blocking="render" src="./merge-sort.en.js?v=c7b4e1569728c26c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 정렬</p>
+    <h1>나눠 정렬하고 합치기, 병합 정렬</h1>
+    <p>반씩 나눠 정렬한 뒤 합치면 비교가 얼마나 줄까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">묶음을 합치며 센 비교</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">묶음을 합치며 센 비교</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/merge-sort.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 카드 8, 4, 6, 2, 7, 3, 5, 1. 합칠 때 두 묶음의 맨 앞 카드끼리 견줘 작은 쪽을 놓는다. 한 묶음이 비면 남은 카드는 견주지 않고 놓는다. 4 + 6 + 7 = 17번은 8장에서 가장 많은 횟수. 삽입 정렬의 28번도 가장 많은 횟수(8 × 7 ÷ 2).
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "반씩 나눠 정렬한 뒤 합치면 비교가 얼마나 줄까요?",
+ "terms": [
+  {
+   "term": "병합 정렬",
+   "meaning": "반씩 나눈 묶음을 저마다 정렬한 뒤, 정렬된 두 묶음을 하나로 합치기를 되풀이하는 정렬.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "카드 여덟 장",
+   "role": "문제",
+   "title": "카드 여덟 장을 반씩 나눠 정렬해 보려 합니다",
+   "body": "섞인 카드 8장을 삽입 정렬로 놓으면 최악에는 28번 비교합니다. 이번에는 반으로, 또 반으로 나눠 한 장짜리 묶음 여덟으로 만들었습니다. 한 장은 이미 정렬된 셈이니, 둘씩 합쳐 가면 비교는 몇 번일까요?",
+   "takeaway": "카드마다 묶음 A 부터 H 까지 이름이 하나씩 붙은 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "묶음 합치기"
+    ],
+    [
+     "이번 비교",
+     "?"
+    ],
+    [
+     "모두",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "4",
+       "6",
+       "2",
+       "7",
+       "3",
+       "5",
+       "1"
+      ],
+      "labels": [
+       "묶음 A",
+       "묶음 B",
+       "묶음 C",
+       "묶음 D",
+       "묶음 E",
+       "묶음 F",
+       "묶음 G",
+       "묶음 H"
+      ],
+      "name": "합칠 카드",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "slots-row",
+      "level": "src",
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "labels": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "name": "합친 카드",
+      "nameSide": "below"
+     },
+     "table": {
+      "type": "sheet",
+      "w": 186,
+      "tab": "비교한 횟수",
+      "head": [
+       "",
+       "삽입 정렬",
+       "나눠 합치기"
+      ],
+      "rows": [
+       [
+        "8장 최악",
+        "28",
+        "?"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "move": {
+      "from": "src",
+      "to": "out",
+      "waiting": true
+     },
+     "count": {
+      "from": "out",
+      "to": "table",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽 칸 판 합칠 카드에 8, 4, 6, 2, 7, 3, 5, 1 이 있고 칸 앞에 묶음 A 부터 묶음 H 가 적혀 있습니다. 아래쪽 칸 판 합친 카드의 여덟 자리는 점선으로 비어 있습니다. 표 비교한 횟수에는 8장 최악 칸에 삽입 정렬 28, 나눠 합치기 ? 가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 장씩 합치기",
+   "role": "해 보기",
+   "title": "한 장짜리 묶음을 합치면 비교는 네 번입니다",
+   "body": "묶음 A 의 8 과 묶음 B 의 4 를 견줘 작은 4 를 먼저 놓고, 남은 8 은 견줄 것이 없으니 그냥 놓습니다. 다른 세 쌍도 똑같이 합치니 한 쌍에 한 번씩, 모두 네 번입니다.",
+   "takeaway": "합친 카드에서 초록 칸을 세어 보세요. 견줘서 놓은 카드입니다.",
+   "chips": [
+    [
+     "할 일",
+     "한 장씩"
+    ],
+    [
+     "이번 비교",
+     "4번"
+    ],
+    [
+     "모두",
+     "4번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "4",
+       "6",
+       "2",
+       "7",
+       "3",
+       "5",
+       "1"
+      ],
+      "labels": [
+       "묶음 A",
+       "묶음 B",
+       "묶음 C",
+       "묶음 D",
+       "묶음 E",
+       "묶음 F",
+       "묶음 G",
+       "묶음 H"
+      ],
+      "name": "합칠 카드",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "slots-row",
+      "level": "src",
+      "cells": [
+       "4",
+       "8",
+       "2",
+       "6",
+       "3",
+       "7",
+       "1",
+       "5"
+      ],
+      "labels": [
+       "1번째",
+       "그냥",
+       "1번째",
+       "그냥",
+       "1번째",
+       "그냥",
+       "1번째",
+       "그냥"
+      ],
+      "name": "합친 카드",
+      "nameSide": "below",
+      "marked": [
+       0,
+       2,
+       4,
+       6
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "table": {
+      "type": "sheet",
+      "w": 186,
+      "tab": "비교한 횟수",
+      "head": [
+       "",
+       "삽입 정렬",
+       "나눠 합치기"
+      ],
+      "rows": [
+       [
+        "8장 최악",
+        "28",
+        "4"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        2
+       ]
+      ]
+     }
+    },
+    "links": {
+     "move": {
+      "from": "src",
+      "to": "out",
+      "carry": {
+       "value": "8장",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "count": {
+      "from": "out",
+      "to": "table",
+      "carry": {
+       "value": "4번",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "카드가 합친 카드로 가 4, 8, 2, 6, 3, 7, 1, 5 가 됩니다. 둘마다 앞의 4, 2, 3, 1 은 1번째라고 적힌 초록 칸이고 뒤의 8, 6, 7, 5 는 그냥이라고 적혀 있습니다. 4번이 표로 가고 나눠 합치기 줄이 4 가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 장씩 합치기",
+   "role": "해 보기",
+   "title": "두 장짜리 묶음을 합치면 비교는 여섯 번입니다",
+   "body": "묶음 A 는 4, 8 이고 묶음 B 는 2, 6 입니다. 저마다 정렬돼 있어 맨 앞 카드끼리만 견주면 2, 4, 6 이 차례로 놓이고, 남은 8 은 그냥 놓습니다. 세 번씩 두 쌍이니 여섯 번입니다.",
+   "takeaway": "1번째부터 3번째까지가 두 번 되풀이되고, 넷째 카드는 그냥인 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "두 장씩"
+    ],
+    [
+     "이번 비교",
+     "6번"
+    ],
+    [
+     "모두",
+     "10번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "8",
+       "2",
+       "6",
+       "3",
+       "7",
+       "1",
+       "5"
+      ],
+      "labels": [
+       "묶음 A",
+       "묶음 A",
+       "묶음 B",
+       "묶음 B",
+       "묶음 C",
+       "묶음 C",
+       "묶음 D",
+       "묶음 D"
+      ],
+      "name": "합칠 카드",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "slots-row",
+      "level": "src",
+      "cells": [
+       "2",
+       "4",
+       "6",
+       "8",
+       "1",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "1번째",
+       "2번째",
+       "3번째",
+       "그냥",
+       "1번째",
+       "2번째",
+       "3번째",
+       "그냥"
+      ],
+      "name": "합친 카드",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "table": {
+      "type": "sheet",
+      "w": 186,
+      "tab": "비교한 횟수",
+      "head": [
+       "",
+       "삽입 정렬",
+       "나눠 합치기"
+      ],
+      "rows": [
+       [
+        "8장 최악",
+        "28",
+        "4+6"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        2
+       ]
+      ]
+     }
+    },
+    "links": {
+     "move": {
+      "from": "src",
+      "to": "out",
+      "carry": {
+       "value": "8장",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "count": {
+      "from": "out",
+      "to": "table",
+      "carry": {
+       "value": "6번",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "합칠 카드가 묶음 A 부터 D 까지 두 장씩 4, 8, 2, 6, 3, 7, 1, 5 입니다. 합친 카드는 2, 4, 6, 8, 1, 3, 5, 7 이 되고 넷마다 앞의 셋이 1번째, 2번째, 3번째 초록 칸, 넷째가 그냥입니다. 6번이 표로 가고 나눠 합치기 줄이 4 + 6 이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 장씩 합치기",
+   "role": "해 보기",
+   "title": "네 장짜리 둘을 합치면 모두 열일곱 번입니다",
+   "body": "이번에도 맨 앞 카드끼리 견줘 일곱 장을 놓고, 마지막 8 은 그냥 놓습니다. 이렇게 나눠 정렬한 묶음을 합쳐 가는 정렬을 병합 정렬이라 합니다. 비교는 4 + 6 + 7 = 17번이고, 8장에서는 이보다 많아지지 않습니다.",
+   "takeaway": "초록 칸 일곱과, 표의 병합 정렬 줄에 적힌 4 + 6 + 7 = 17 을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "네 장씩"
+    ],
+    [
+     "이번 비교",
+     "7번"
+    ],
+    [
+     "모두",
+     "17번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "slots-row",
+      "cells": [
+       "2",
+       "4",
+       "6",
+       "8",
+       "1",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B"
+      ],
+      "name": "합칠 카드",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "slots-row",
+      "level": "src",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "labels": [
+       "1번째",
+       "2번째",
+       "3번째",
+       "4번째",
+       "5번째",
+       "6번째",
+       "7번째",
+       "그냥"
+      ],
+      "name": "합친 카드",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "table": {
+      "type": "sheet",
+      "w": 186,
+      "tab": "비교한 횟수",
+      "head": [
+       "",
+       "삽입 정렬",
+       "병합 정렬"
+      ],
+      "rows": [
+       [
+        "8장 최악",
+        "28",
+        "4+6+7 = 17"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        2
+       ]
+      ]
+     }
+    },
+    "links": {
+     "move": {
+      "from": "src",
+      "to": "out",
+      "carry": {
+       "value": "8장",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "병합 정렬",
+      "labelTone": "teal"
+     },
+     "count": {
+      "from": "out",
+      "to": "table",
+      "carry": {
+       "value": "7번",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "합칠 카드가 묶음 A 의 2, 4, 6, 8 과 묶음 B 의 1, 3, 5, 7 입니다. 합친 카드는 1 부터 8 까지 차례이고 앞의 일곱이 1번째부터 7번째 초록 칸, 8 은 그냥입니다. 카드가 가는 선에 병합 정렬이라고 적혀 있습니다. 7번이 표로 가고 병합 정렬 줄이 4 + 6 + 7 = 17 이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "견주기",
+   "role": "답",
+   "title": "카드가 많을수록 비교가 크게 줄어듭니다",
+   "body": "한 차례에 드는 비교는 카드 수보다 늘 적고, 묶음은 두 배씩 커지니 8장은 세 차례면 끝납니다. 1,000장도 열 차례라 10,000번 아래인데, 삽입 정렬은 많게는 499,500번입니다. n 장이면 log₂ n 차례라 O(n log n) 입니다.",
+   "takeaway": "표에서 8장일 때와 1,000장일 때 두 줄의 차이를 견줘 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "둘을 견주기"
+    ],
+    [
+     "이번 비교",
+     "28번 · 17번"
+    ],
+    [
+     "모두",
+     "O(n log n)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "slots-row",
+      "cells": [
+       "2",
+       "4",
+       "6",
+       "8",
+       "1",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B"
+      ],
+      "name": "합칠 카드",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "slots-row",
+      "level": "src",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "labels": [
+       "1번째",
+       "2번째",
+       "3번째",
+       "4번째",
+       "5번째",
+       "6번째",
+       "7번째",
+       "그냥"
+      ],
+      "name": "합친 카드",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     },
+     "table": {
+      "type": "sheet",
+      "w": 186,
+      "tab": "비교한 횟수",
+      "head": [
+       "",
+       "삽입 정렬",
+       "병합 정렬"
+      ],
+      "rows": [
+       [
+        "8장 최악",
+        "28",
+        "17"
+       ],
+       [
+        "1,000장",
+        "499,500",
+        "10,000 아래"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "move": {
+      "from": "src",
+      "to": "out",
+      "reference": true
+     },
+     "count": {
+      "from": "out",
+      "to": "table",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 8장 최악 칸은 삽입 정렬 28, 병합 정렬 17 이고, 새로 생긴 1,000장 칸은 499,500 과 10,000 아래입니다. 칸 판 둘은 4단계와 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례로 든 카드",
+   "role": "사례",
+   "title": "이미 차례로 놓인 카드는 삽입 정렬이 적습니다",
+   "body": "번호순 명단처럼 이미 차례로 놓인 8장이면 묶음 A 의 네 장만 견주고 묶음 B 는 그냥 놓습니다. 차례마다 네 번씩 4 + 4 + 4 = 12번입니다. 삽입 정렬은 바로 앞 카드하고만 견줘 7번이니, 병합 정렬이 늘 더 적은 것은 아닙니다.",
+   "takeaway": "초록 칸이 묶음 A 의 네 장뿐인 것과, 표의 마지막 칸 7 과 12 를 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "차례로 든 8장"
+    ],
+    [
+     "이번 비교",
+     "7번 · 12번"
+    ],
+    [
+     "모두",
+     "삽입이 적음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "labels": [
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B"
+      ],
+      "name": "합칠 카드",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "slots-row",
+      "level": "src",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "labels": [
+       "1번째",
+       "2번째",
+       "3번째",
+       "4번째",
+       "그냥",
+       "그냥",
+       "그냥",
+       "그냥"
+      ],
+      "name": "합친 카드",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "table": {
+      "type": "sheet",
+      "w": 186,
+      "tab": "비교한 횟수",
+      "head": [
+       "",
+       "삽입 정렬",
+       "병합 정렬"
+      ],
+      "rows": [
+       [
+        "8장 최악",
+        "28",
+        "17"
+       ],
+       [
+        "차례로 8장",
+        "7",
+        "12"
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     }
+    },
+    "links": {
+     "move": {
+      "from": "src",
+      "to": "out",
+      "carry": {
+       "value": "8장",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "병합 정렬",
+      "labelTone": "teal"
+     },
+     "count": {
+      "from": "out",
+      "to": "table",
+      "carry": {
+       "value": "차례마다 4번",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "합칠 카드가 묶음 A 의 1, 2, 3, 4 와 묶음 B 의 5, 6, 7, 8 이 됩니다. 합친 카드는 앞의 넷이 1번째부터 4번째 초록 칸, 뒤의 넷이 그냥입니다. 표의 마지막 칸이 차례로 8장이 되고 삽입 정렬은 7, 병합 정렬은 12 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "반씩 나눠 합치면 많아도 n log n 번쯤입니다",
+   "body": "병합 정렬은 카드가 어떻게 놓였든 O(n log n) 을 넘지 않습니다. 대신 합친 카드를 놓을 판이 하나 더 필요합니다. 다음 레슨에서는 합치는 일 없이 나누기만으로 정렬합니다.",
+   "takeaway": "카드를 놓을 판이 하나 더 필요했던 것을 다시 짚어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "둘을 견주기"
+    ],
+    [
+     "이번 비교",
+     "7번 · 12번"
+    ],
+    [
+     "모두",
+     "최악 O(n log n)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "labels": [
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 A",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B",
+       "묶음 B"
+      ],
+      "name": "합칠 카드",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "slots-row",
+      "level": "src",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "labels": [
+       "1번째",
+       "2번째",
+       "3번째",
+       "4번째",
+       "그냥",
+       "그냥",
+       "그냥",
+       "그냥"
+      ],
+      "name": "합친 카드",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "table": {
+      "type": "sheet",
+      "w": 186,
+      "tab": "비교한 횟수",
+      "head": [
+       "",
+       "삽입 정렬",
+       "병합 정렬"
+      ],
+      "rows": [
+       [
+        "8장 최악",
+        "28",
+        "17"
+       ],
+       [
+        "차례로 8장",
+        "7",
+        "12"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "move": {
+      "from": "src",
+      "to": "out",
+      "reference": true
+     },
+     "count": {
+      "from": "out",
+      "to": "table",
+      "reference": true
+     }
+    },
+    "memo": "많아도 n log n 번쯤"
+   },
+   "description": "6단계 그대로 칸 판 둘과 표가 있습니다. 메모 많아도 n log n 번쯤이 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"src": [-9.6, 0], "out": [9.3, 0], "table": [9.1, -31.1]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

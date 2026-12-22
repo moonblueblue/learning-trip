@@ -1311,6 +1311,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "algorithms/simple-sorts"
+            },
+            {
+              "id": "16",
+              "ref": "algorithms/merge-sort"
             }
           ]
         },
@@ -1322,7 +1326,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "algorithms/hash"
             }
           ]
@@ -1335,11 +1339,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4410,6 +4414,18 @@ const courseCatalog = {
             "computing-basics/search"
           ],
           "page": "algorithms/simple-sorts.html"
+        },
+        {
+          "id": "merge-sort",
+          "title": "나눠 정렬하고 합치기, 병합 정렬",
+          "titleEn": "Split, sort and merge: merge sort",
+          "question": "반씩 나눠 정렬한 뒤 합치면 비교가 얼마나 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/simple-sorts",
+            "math/recurrences"
+          ],
+          "page": "algorithms/merge-sort.html"
         }
       ]
     },
@@ -5658,6 +5674,7 @@ const courseCatalog = {
     "algorithms/abstract-data-types": "algorithms",
     "algorithms/search-analysis": "algorithms",
     "algorithms/simple-sorts": "algorithms",
+    "algorithms/merge-sort": "algorithms",
     "algorithms/hash": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
