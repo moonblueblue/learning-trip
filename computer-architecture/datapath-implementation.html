@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가장 느린 명령에 박자를 맞추면 빠른 명령은 손해를 볼까요?">
+<title>한 박자와 여러 박자</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a7d2a6969d9e7a62"></script>
+<script defer blocking="render" src="./datapath-implementation.en.js?v=838d31d95a21a437"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 CPU: 데이터패스와 제어</p>
+    <h1>한 박자와 여러 박자</h1>
+    <p>가장 느린 명령에 박자를 맞추면 빠른 명령은 손해를 볼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 명령의 시간 비교</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 명령의 시간 비교</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/datapath-implementation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가상의 기계에서 메모리 읽기에 4단계, 덧셈에 3단계가 필요하고 각 단계의 일은 200 ns로 같다. 겹쳐 실행하지 않는다. 여러 박자로 나누며 붙는 시간만 따로 바꾼다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "가장 느린 명령에 박자를 맞추면 빠른 명령은 손해를 볼까요?",
+ "terms": [
+  {
+   "term": "단일 사이클 구현",
+   "meaning": "명령마다 같은 길이의 한 박자를 쓰고, 가장 느린 명령에 그 길이를 맞추는 방식입니다.",
+   "step": 2
+  },
+  {
+   "term": "다중 사이클 구현",
+   "meaning": "명령을 몇 단계로 나누어 단계마다 한 박자를 쓰는 방식입니다. 명령에 따라 박자 수가 달라질 수 있습니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 보기",
+   "role": "문제",
+   "title": "덧셈이 먼저 끝날까요?",
+   "body": "이 기계에서 메모리 읽기에는 800 ns, 덧셈에는 600 ns만큼의 일이 있습니다. 가로 한 눈금은 200나노초(ns)입니다. 두 명령을 차례로 하나씩 실행하면 이 차이가 그대로 남을까요?",
+   "takeaway": "읽기와 덧셈의 끝이 한 눈금 떨어져 있습니다.",
+   "chips": [
+    [
+     "긴 박자",
+     "?"
+    ],
+    [
+     "짧은 박자",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "table": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "필요한 시간",
+      "w": 134,
+      "head": [
+       "명령",
+       "ns"
+      ],
+      "rows": [
+       [
+        "읽기",
+        "800"
+       ],
+       [
+        "덧셈",
+        "600"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "걸린 시간",
+      "facing": "viewer",
+      "w": 486,
+      "h": 196,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 1000,
+        "ticks": [
+         0,
+         200,
+         400,
+         600,
+         800,
+         1000
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         2,
+         5
+        ],
+        "labels": {
+         "2": "덧셈",
+         "5": "읽기"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "필요한 시간",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           800,
+           5
+          ],
+          [
+           0,
+           600,
+           2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "table",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "읽기와 덧셈의 끝이 한 눈금 떨어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "박자 정하기",
+   "role": "해 보기",
+   "title": "읽기에 맞춰 한 박자를 정합니다",
+   "body": "CPU가 일을 맞추는 시간 간격을 박자라고 합시다. 단일 사이클 구현은 어떤 명령이든 한 박자에 끝냅니다. 두 명령 중 더 오래 걸리는 읽기가 끝나려면 그 길이가 적어도 800 ns여야 합니다.",
+   "takeaway": "표의 읽기의 막대가 800에 닿습니다.",
+   "chips": [
+    [
+     "긴 박자",
+     "800 ns"
+    ],
+    [
+     "짧은 박자",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "table": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "필요한 시간",
+      "w": 134,
+      "head": [
+       "명령",
+       "ns"
+      ],
+      "rows": [
+       [
+        "읽기",
+        "800"
+       ],
+       [
+        "덧셈",
+        "600"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "걸린 시간",
+      "facing": "viewer",
+      "w": 486,
+      "h": 196,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 1000,
+        "ticks": [
+         0,
+         200,
+         400,
+         600,
+         800,
+         1000
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         2,
+         5
+        ],
+        "labels": {
+         "2": "덧셈",
+         "5": "읽기"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "단일 사이클 구현 · 긴 한 박자 800 ns",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           800,
+           5
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "table",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 읽기의 막대가 800에 닿습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈 시간 찾기",
+   "role": "해 보기",
+   "title": "덧셈도 800까지 기다립니다",
+   "body": "덧셈의 일은 600 ns에 끝나도 다음 명령은 800 ns가 지나야 시작합니다. 한 가지 길이만 쓰면 차례를 정하기 쉽지만 여기서는 200 ns가 남습니다.",
+   "takeaway": "표의 600과 아래 막대 끝 800을 견주어 보세요.",
+   "chips": [
+    [
+     "긴 박자",
+     "800 ns"
+    ],
+    [
+     "짧은 박자",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "table": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "필요한 시간",
+      "w": 134,
+      "head": [
+       "명령",
+       "ns"
+      ],
+      "rows": [
+       [
+        "읽기",
+        "800"
+       ],
+       [
+        "덧셈",
+        "600"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "걸린 시간",
+      "facing": "viewer",
+      "w": 486,
+      "h": 196,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 1000,
+        "ticks": [
+         0,
+         200,
+         400,
+         600,
+         800,
+         1000
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         2,
+         5
+        ],
+        "labels": {
+         "2": "덧셈",
+         "5": "읽기"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "단일 사이클 구현 · 긴 한 박자 800 ns",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           800,
+           5
+          ],
+          [
+           0,
+           800,
+           2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "table",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 600과 아래 막대 끝 800을 견주어 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "박자 나누기",
+   "role": "해 보기",
+   "title": "단계를 하나씩 마칩니다",
+   "body": "다중 사이클 구현은 명령을 여러 단계로 쪼개 한 단계에 한 박자를 씁니다. 여기서는 각 단계가 200 ns 걸린다고 합시다. 읽기는 네 박자, 덧셈은 세 박자면 됩니다.",
+   "takeaway": "두 긴 막대 아래에서 각각 네 칸과 세 칸을 세어 보세요.",
+   "chips": [
+    [
+     "긴 박자",
+     "800 ns"
+    ],
+    [
+     "짧은 박자",
+     "200 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "table": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "필요한 시간",
+      "w": 134,
+      "head": [
+       "명령",
+       "ns"
+      ],
+      "rows": [
+       [
+        "읽기",
+        "800"
+       ],
+       [
+        "덧셈",
+        "600"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "걸린 시간",
+      "facing": "viewer",
+      "w": 486,
+      "h": 196,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 1000,
+        "ticks": [
+         0,
+         200,
+         400,
+         600,
+         800,
+         1000
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         2,
+         5
+        ],
+        "labels": {
+         "2": "덧셈",
+         "5": "읽기"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "단일 사이클 구현 · 긴 한 박자 800 ns",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           800,
+           5
+          ],
+          [
+           0,
+           800,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "다중 사이클 구현 · 여러 박자로 분할",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           200,
+           4
+          ],
+          [
+           200,
+           400,
+           4
+          ],
+          [
+           400,
+           600,
+           4
+          ],
+          [
+           600,
+           800,
+           4
+          ],
+          [
+           0,
+           200,
+           1
+          ],
+          [
+           200,
+           400,
+           1
+          ],
+          [
+           400,
+           600,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "table",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 긴 막대 아래에서 각각 네 칸과 세 칸을 세어 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합계 견주기",
+   "role": "답",
+   "title": "두 명령에서 200 ns를 아낍니다",
+   "body": "한 박자씩 쓰면 두 번에 1600 ns입니다. 짧은 박자를 쓰면 일곱 번에 1400 ns입니다. 읽기는 두 방식이 같고 덧셈에서 한 눈금만큼 차이가 납니다.",
+   "takeaway": "두 합계의 차이가 덧셈 막대의 차이와 같습니다.",
+   "chips": [
+    [
+     "긴 박자",
+     "800 ns"
+    ],
+    [
+     "짧은 박자",
+     "200 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "table": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "필요한 시간",
+      "w": 134,
+      "head": [
+       "명령",
+       "ns"
+      ],
+      "rows": [
+       [
+        "읽기",
+        "800"
+       ],
+       [
+        "덧셈",
+        "600"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "걸린 시간",
+      "facing": "viewer",
+      "w": 486,
+      "h": 196,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 1000,
+        "ticks": [
+         0,
+         200,
+         400,
+         600,
+         800,
+         1000
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         2,
+         5
+        ],
+        "labels": {
+         "2": "덧셈",
+         "5": "읽기"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "단일 사이클 구현 · 긴 한 박자 800 ns",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           800,
+           5
+          ],
+          [
+           0,
+           800,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "다중 사이클 구현 · 여러 박자로 분할",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           200,
+           4
+          ],
+          [
+           200,
+           400,
+           4
+          ],
+          [
+           400,
+           600,
+           4
+          ],
+          [
+           600,
+           800,
+           4
+          ],
+          [
+           0,
+           200,
+           1
+          ],
+          [
+           200,
+           400,
+           1
+          ],
+          [
+           400,
+           600,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "table",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "합계 (ns)",
+     "lines": [
+      "800 × 2 = 1600",
+      "200 × 7 = 1400"
+     ]
+    }
+   },
+   "description": "두 합계의 차이가 덧셈 막대의 차이와 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "덧시간 넣기",
+   "role": "사례",
+   "title": "나눌 때마다 시간이 더 든다면요?",
+   "body": "단계마다 결과를 잠시 담는 데 50 ns가 더 든다고 합시다. 짧은 박자 하나가 250 ns가 되어 일곱 박자는 1750 ns입니다. 이번에는 1600 ns 쪽이 150 ns 더 빠릅니다.",
+   "takeaway": "네 칸짜리 막대가 1000까지 늘어납니다.",
+   "chips": [
+    [
+     "긴 박자",
+     "800 ns"
+    ],
+    [
+     "짧은 박자",
+     "250 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "table": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "필요한 시간",
+      "w": 134,
+      "head": [
+       "명령",
+       "ns"
+      ],
+      "rows": [
+       [
+        "읽기",
+        "800"
+       ],
+       [
+        "덧셈",
+        "600"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "걸린 시간",
+      "facing": "viewer",
+      "w": 486,
+      "h": 196,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 1000,
+        "ticks": [
+         0,
+         200,
+         400,
+         600,
+         800,
+         1000
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         2,
+         5
+        ],
+        "labels": {
+         "2": "덧셈",
+         "5": "읽기"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "단일 사이클 구현 · 긴 한 박자 800 ns",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           800,
+           5
+          ],
+          [
+           0,
+           800,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "다중 사이클 구현 · 여러 박자로 분할",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           250,
+           4
+          ],
+          [
+           250,
+           500,
+           4
+          ],
+          [
+           500,
+           750,
+           4
+          ],
+          [
+           750,
+           1000,
+           4
+          ],
+          [
+           0,
+           250,
+           1
+          ],
+          [
+           250,
+           500,
+           1
+          ],
+          [
+           500,
+           750,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "table",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "합계 (ns)",
+     "lines": [
+      "800 × 2 = 1600",
+      "250 × 7 = 1750"
+     ]
+    }
+   },
+   "description": "네 칸짜리 막대가 1000까지 늘어납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "덧시간 줄이기",
+   "role": "정리",
+   "title": "한 박자에 20 ns만 더 든다면요?",
+   "body": "같은 두 명령에 짧은 박자 하나를 220 ns로 줄이면 일곱 박자에 1540 ns입니다. 이제 1600 ns보다 60 ns 짧습니다. 박자를 나눠 아낀 시간과 매번 더 드는 시간을 함께 견주어야 합니다.",
+   "takeaway": "읽기는 880 ns, 덧셈은 660 ns입니다.",
+   "chips": [
+    [
+     "긴 박자",
+     "800 ns"
+    ],
+    [
+     "짧은 박자",
+     "220 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "table": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "필요한 시간",
+      "w": 134,
+      "head": [
+       "명령",
+       "ns"
+      ],
+      "rows": [
+       [
+        "읽기",
+        "800"
+       ],
+       [
+        "덧셈",
+        "600"
+       ]
+      ],
+      "column": "view"
+     },
+     "view": {
+      "type": "screen",
+      "name": "걸린 시간",
+      "facing": "viewer",
+      "w": 486,
+      "h": 196,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 1000,
+        "ticks": [
+         0,
+         200,
+         400,
+         600,
+         800,
+         1000
+        ],
+        "name": "시간 (ns)"
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         2,
+         5
+        ],
+        "labels": {
+         "2": "덧셈",
+         "5": "읽기"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "단일 사이클 구현 · 긴 한 박자 800 ns",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           800,
+           5
+          ],
+          [
+           0,
+           800,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "다중 사이클 구현 · 여러 박자로 분할",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           220,
+           4
+          ],
+          [
+           220,
+           440,
+           4
+          ],
+          [
+           440,
+           660,
+           4
+          ],
+          [
+           660,
+           880,
+           4
+          ],
+          [
+           0,
+           220,
+           1
+          ],
+          [
+           220,
+           440,
+           1
+          ],
+          [
+           440,
+           660,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "table",
+      "to": "view",
+      "relation": true
+     }
+    },
+    "memo": "220 × 7 = 1540 ns"
+   },
+   "description": "읽기는 880 ns, 덧셈은 660 ns입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"table": [-25], "view": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

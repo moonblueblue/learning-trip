@@ -1648,6 +1648,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "computer-architecture/cpu"
+            },
+            {
+              "id": "33",
+              "ref": "computer-architecture/datapath-implementation"
             }
           ]
         }
@@ -5353,6 +5357,17 @@ const courseCatalog = {
             "computer-architecture/registers"
           ],
           "page": "computer-architecture/cpu.html"
+        },
+        {
+          "id": "datapath-implementation",
+          "title": "한 박자와 여러 박자",
+          "titleEn": "One cycle or several",
+          "question": "가장 느린 명령에 박자를 맞추면 빠른 명령은 손해를 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cpu"
+          ],
+          "page": "computer-architecture/datapath-implementation.html"
         }
       ]
     },
@@ -6574,6 +6589,7 @@ const courseCatalog = {
     "computer-architecture/memory-regions": "computer-architecture",
     "computer-architecture/toolchain": "computer-architecture",
     "computer-architecture/cpu": "computer-architecture",
+    "computer-architecture/datapath-implementation": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
