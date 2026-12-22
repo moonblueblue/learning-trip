@@ -1364,6 +1364,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "algorithms/bst"
+            },
+            {
+              "id": "27",
+              "ref": "algorithms/bst-delete"
             }
           ]
         },
@@ -1375,11 +1379,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4598,6 +4602,17 @@ const courseCatalog = {
             "algorithms/search-analysis"
           ],
           "page": "algorithms/bst.html"
+        },
+        {
+          "id": "bst-delete",
+          "title": "지운 자리 메우기, 자식 수로 고르는 세 방법",
+          "titleEn": "Filling the gap: three ways chosen by the children",
+          "question": "트리에서 값을 지우면 빈자리를 어떻게 메울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/bst"
+          ],
+          "page": "algorithms/bst-delete.html"
         }
       ]
     },
@@ -5938,6 +5953,7 @@ const courseCatalog = {
     "algorithms/binary-trees": "algorithms",
     "algorithms/tree-traversal": "algorithms",
     "algorithms/bst": "algorithms",
+    "algorithms/bst-delete": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
