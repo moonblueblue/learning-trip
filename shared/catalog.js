@@ -1582,6 +1582,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "computer-architecture/operands"
+            },
+            {
+              "id": "26",
+              "ref": "computer-architecture/machine"
             }
           ]
         }
@@ -5119,6 +5123,18 @@ const courseCatalog = {
             "computer-architecture/registers"
           ],
           "page": "computer-architecture/operands.html"
+        },
+        {
+          "id": "machine",
+          "title": "명령어의 칸과 길이",
+          "titleEn": "Instruction fields and lengths",
+          "question": "명령 하나는 비트로 어떻게 생겼을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/operands",
+            "computer-architecture/hexadecimal"
+          ],
+          "page": "computer-architecture/machine.html"
         }
       ]
     },
@@ -6300,6 +6316,7 @@ const courseCatalog = {
     "computer-architecture/stored-program": "computer-architecture",
     "computer-architecture/isa": "computer-architecture",
     "computer-architecture/operands": "computer-architecture",
+    "computer-architecture/machine": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
