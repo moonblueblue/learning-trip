@@ -1586,6 +1586,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "computer-architecture/machine"
+            },
+            {
+              "id": "27",
+              "ref": "computer-architecture/assembly"
             }
           ]
         }
@@ -5135,6 +5139,17 @@ const courseCatalog = {
             "computer-architecture/hexadecimal"
           ],
           "page": "computer-architecture/machine.html"
+        },
+        {
+          "id": "assembly",
+          "title": "비트와 기호로 쓴 명령어",
+          "titleEn": "Instructions in bits and symbols",
+          "question": "비트로 된 명령을 사람이 읽을 수 있게 적으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/machine"
+          ],
+          "page": "computer-architecture/assembly.html"
         }
       ]
     },
@@ -6317,6 +6332,7 @@ const courseCatalog = {
     "computer-architecture/isa": "computer-architecture",
     "computer-architecture/operands": "computer-architecture",
     "computer-architecture/machine": "computer-architecture",
+    "computer-architecture/assembly": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
