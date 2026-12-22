@@ -1529,6 +1529,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "computer-architecture/registers"
+            },
+            {
+              "id": "21",
+              "ref": "computer-architecture/memory"
             }
           ]
         }
@@ -4935,6 +4939,19 @@ const courseCatalog = {
             "computer-architecture/latches"
           ],
           "page": "computer-architecture/registers.html"
+        },
+        {
+          "id": "memory",
+          "title": "번호로 골라 읽고 쓰기",
+          "titleEn": "Reading and writing by number",
+          "question": "번호로 칸을 골라 읽고 쓰는 기억 장치는 어떻게 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/registers",
+            "computer-architecture/combinational",
+            "computing-basics/units"
+          ],
+          "page": "computer-architecture/memory.html"
         }
       ]
     },
@@ -6105,6 +6122,7 @@ const courseCatalog = {
     "computer-architecture/precision": "computer-architecture",
     "computer-architecture/latches": "computer-architecture",
     "computer-architecture/registers": "computer-architecture",
+    "computer-architecture/memory": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
