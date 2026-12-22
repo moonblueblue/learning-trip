@@ -1533,6 +1533,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "computer-architecture/memory"
+            },
+            {
+              "id": "22",
+              "ref": "computer-architecture/hardware-state-machines"
             }
           ]
         }
@@ -4952,6 +4956,18 @@ const courseCatalog = {
             "computing-basics/units"
           ],
           "page": "computer-architecture/memory.html"
+        },
+        {
+          "id": "hardware-state-machines",
+          "title": "신호등을 바꾸는 회로",
+          "titleEn": "A circuit for traffic lights",
+          "question": "회로로 만든 상태 기계는 다음 상태를 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/registers",
+            "math/state-machines"
+          ],
+          "page": "computer-architecture/hardware-state-machines.html"
         }
       ]
     },
@@ -6123,6 +6139,7 @@ const courseCatalog = {
     "computer-architecture/latches": "computer-architecture",
     "computer-architecture/registers": "computer-architecture",
     "computer-architecture/memory": "computer-architecture",
+    "computer-architecture/hardware-state-machines": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
