@@ -1425,6 +1425,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "algorithms/prim-kruskal"
+            },
+            {
+              "id": "40",
+              "ref": "algorithms/union-find"
             }
           ]
         },
@@ -1436,11 +1440,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4906,6 +4910,18 @@ const courseCatalog = {
             "algorithms/heaps"
           ],
           "page": "algorithms/prim-kruskal.html"
+        },
+        {
+          "id": "union-find",
+          "title": "대표만 보고 같은 무리인지 알기, 유니온-파인드",
+          "titleEn": "Check the leader to know the group: union-find",
+          "question": "두 마을이 이미 이어졌는지 빨리 알려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/prim-kruskal",
+            "math/set-operations"
+          ],
+          "page": "algorithms/union-find.html"
         }
       ]
     },
@@ -6437,6 +6453,7 @@ const courseCatalog = {
     "algorithms/bellman-ford": "algorithms",
     "algorithms/mst": "algorithms",
     "algorithms/prim-kruskal": "algorithms",
+    "algorithms/union-find": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
