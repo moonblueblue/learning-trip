@@ -1839,6 +1839,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "computer-architecture/page-tables"
+            },
+            {
+              "id": "55",
+              "ref": "computer-architecture/protection-virtualization"
             }
           ]
         }
@@ -6030,6 +6034,17 @@ const courseCatalog = {
             "computer-architecture/cache"
           ],
           "page": "computer-architecture/page-tables.html"
+        },
+        {
+          "id": "protection-virtualization",
+          "title": "쓸 수 있는 칸과 없는 칸",
+          "titleEn": "Which locations can change?",
+          "question": "주소 바꾸기로 한 프로그램이 다른 프로그램의 메모리를 건드리지 못하게 막을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/page-tables"
+          ],
+          "page": "computer-architecture/protection-virtualization.html"
         }
       ]
     },
@@ -7304,6 +7319,7 @@ const courseCatalog = {
     "computer-architecture/cache-aware-code": "computer-architecture",
     "computer-architecture/address-translation": "computer-architecture",
     "computer-architecture/page-tables": "computer-architecture",
+    "computer-architecture/protection-virtualization": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
