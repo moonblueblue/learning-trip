@@ -1574,6 +1574,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "computer-architecture/isa"
+            },
+            {
+              "id": "25",
+              "ref": "computer-architecture/operands"
             }
           ]
         }
@@ -5087,6 +5091,18 @@ const courseCatalog = {
             "computer-architecture/stored-program"
           ],
           "page": "computer-architecture/isa.html"
+        },
+        {
+          "id": "operands",
+          "title": "피연산자를 찾는 세 가지 길",
+          "titleEn": "Three ways to find an operand",
+          "question": "명령은 계산할 값을 어디서 가져올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/isa",
+            "computer-architecture/registers"
+          ],
+          "page": "computer-architecture/operands.html"
         }
       ]
     },
@@ -6266,6 +6282,7 @@ const courseCatalog = {
     "computer-architecture/hardware-state-machines": "computer-architecture",
     "computer-architecture/stored-program": "computer-architecture",
     "computer-architecture/isa": "computer-architecture",
+    "computer-architecture/operands": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
