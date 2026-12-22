@@ -1344,6 +1344,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "algorithms/hash"
+            },
+            {
+              "id": "22",
+              "ref": "algorithms/hash-collisions"
             }
           ]
         },
@@ -1355,11 +1359,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4509,6 +4513,18 @@ const courseCatalog = {
             "algorithms/merge-sort"
           ],
           "page": "algorithms/heapsort.html"
+        },
+        {
+          "id": "hash-collisions",
+          "title": "같은 칸으로 간 두 이름, 해시 충돌",
+          "titleEn": "Two names for one cell: hash collisions",
+          "question": "두 이름이 같은 칸으로 가면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/hash",
+            "math/probability-computing"
+          ],
+          "page": "algorithms/hash-collisions.html"
         }
       ]
     },
@@ -5822,6 +5838,7 @@ const courseCatalog = {
     "algorithms/heaps": "algorithms",
     "algorithms/heapsort": "algorithms",
     "algorithms/hash": "algorithms",
+    "algorithms/hash-collisions": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
