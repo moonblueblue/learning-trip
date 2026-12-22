@@ -1511,6 +1511,10 @@ const courseCatalog = {
             {
               "id": "56",
               "ref": "algorithms/amortized"
+            },
+            {
+              "id": "57",
+              "ref": "algorithms/randomized"
             }
           ]
         },
@@ -1522,11 +1526,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5299,6 +5303,18 @@ const courseCatalog = {
             "algorithms/rehashing"
           ],
           "page": "algorithms/amortized.html"
+        },
+        {
+          "id": "randomized",
+          "title": "운에 맡겨 고르기, 무작위 알고리즘",
+          "titleEn": "Leaving the choice to chance: randomized algorithms",
+          "question": "무작위를 넣으면 알고리즘이 더 나아질 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/quick-sort",
+            "math/linearity"
+          ],
+          "page": "algorithms/randomized.html"
         }
       ]
     },
@@ -7108,6 +7124,7 @@ const courseCatalog = {
     "algorithms/branch-and-bound": "algorithms",
     "algorithms/heuristic-search": "algorithms",
     "algorithms/amortized": "algorithms",
+    "algorithms/randomized": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
