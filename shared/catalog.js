@@ -1339,6 +1339,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "computer-architecture/circuit-simplification"
+            },
+            {
+              "id": "5",
+              "ref": "computer-architecture/nand-universal"
             }
           ]
         },
@@ -1350,7 +1354,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "computer-architecture/words"
             }
           ]
@@ -1363,7 +1367,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4394,6 +4398,17 @@ const courseCatalog = {
             "math/normal-forms"
           ],
           "page": "computer-architecture/circuit-simplification.html"
+        },
+        {
+          "id": "nand-universal",
+          "title": "NAND 하나로",
+          "titleEn": "NAND only",
+          "question": "NAND 게이트 하나로 다른 모든 게이트를 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/gates"
+          ],
+          "page": "computer-architecture/nand-universal.html"
         }
       ]
     },
@@ -5530,6 +5545,7 @@ const courseCatalog = {
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
     "computer-architecture/circuit-simplification": "computer-architecture",
+    "computer-architecture/nand-universal": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
