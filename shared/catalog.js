@@ -1512,6 +1512,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "computer-architecture/latches"
+            },
+            {
+              "id": "20",
+              "ref": "computer-architecture/registers"
             }
           ]
         }
@@ -4894,6 +4898,17 @@ const courseCatalog = {
             "computer-architecture/combinational"
           ],
           "page": "computer-architecture/latches.html"
+        },
+        {
+          "id": "registers",
+          "title": "같은 순간에 네 비트 담기",
+          "titleEn": "Capturing four bits together",
+          "question": "클록에 맞춰서만 값을 바꾸는 칸은 어떻게 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/latches"
+          ],
+          "page": "computer-architecture/registers.html"
         }
       ]
     },
@@ -6062,6 +6077,7 @@ const courseCatalog = {
     "computer-architecture/float-format": "computer-architecture",
     "computer-architecture/precision": "computer-architecture",
     "computer-architecture/latches": "computer-architecture",
+    "computer-architecture/registers": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
