@@ -1389,6 +1389,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "algorithms/graph-representation"
+            },
+            {
+              "id": "31",
+              "ref": "algorithms/bfs"
             }
           ]
         },
@@ -1400,11 +1404,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4703,6 +4707,18 @@ const courseCatalog = {
             "math/graphs"
           ],
           "page": "algorithms/graph-representation.html"
+        },
+        {
+          "id": "bfs",
+          "title": "가까운 곳부터 차례로, 너비 우선 탐색",
+          "titleEn": "Nearest first: breadth-first search",
+          "question": "출발점에서 가까운 곳부터 차례로 방문하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/graph-representation",
+            "programming/queues"
+          ],
+          "page": "algorithms/bfs.html"
         }
       ]
     },
@@ -6116,6 +6132,7 @@ const courseCatalog = {
     "algorithms/tree-balance": "algorithms",
     "algorithms/balanced-trees": "algorithms",
     "algorithms/graph-representation": "algorithms",
+    "algorithms/bfs": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="출발점에서 가까운 곳부터 차례로 방문하려면 어떻게 할까요?">
+<title>가까운 곳부터 차례로, 너비 우선 탐색</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=10882d1f93fda745"></script>
+<script defer blocking="render" src="./bfs.en.js?v=748173dfe263d310"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 그래프 탐색</p>
+    <h1>가까운 곳부터 차례로, 너비 우선 탐색</h1>
+    <p>출발점에서 가까운 곳부터 차례로 방문하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가까운 역부터 방문</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가까운 역부터 방문</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/bfs.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 역 A~E, 선 A–B, A–C, B–D, C–E, D–E. A 에서 거리 A 0, B·C 1, D·E 2. 큐에 넣은 차례 A, B, C, D, E. B 를 꺼내면 D, C 를 꺼내면 E 가 새로 들고, D 를 꺼내면 E 는 이미 찾은 역이다. A–C–E 는 2칸, A–B–D–E 는 3칸.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "출발점에서 가까운 곳부터 차례로 방문하려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "너비 우선 탐색",
+   "meaning": "큐로 출발점에서 가까운 정점부터 넓혀 가며 모두 방문하는 방법",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "역 다섯",
+   "role": "문제",
+   "title": "A 역에서 가까운 역부터 가 보려 합니다",
+   "body": "역 다섯이 선으로 이어져 있습니다. A 에서 출발해 가까운 역부터 빠짐없이 방문하려 합니다. 사람은 그림을 한눈에 보지만 프로그램은 바로 이어진 이웃만 압니다. 어떤 차례로 가야 할까요?",
+   "takeaway": "A 에서 한 칸에 가는 역과 두 칸에 가는 역을 찾아보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "?"
+    ],
+    [
+     "찾은 역",
+     "?"
+    ],
+    [
+     "가장 먼 거리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "node",
+      "name": "D",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "reference": true
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 다섯이 선으로 이어집니다. A 는 B 와 C 에, B 는 D 에, C 는 E 에, D 는 E 에 이어집니다. 원판에는 역 이름만 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 꺼내기",
+   "role": "해 보기",
+   "title": "A 를 꺼내고 이웃 B, C 를 큐에 넣습니다",
+   "body": "먼저 넣은 것이 먼저 나오는 큐를 씁니다. A 를 꺼내 이웃 B 와 C 를 찾고, 둘을 큐 뒤에 넣습니다. A 에서 한 칸이니 거리는 1 입니다.",
+   "takeaway": "A 에서 나간 화살표가 닿은 역과 큐에 든 칸을 짝지어 보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "A"
+    ],
+    [
+     "찾은 역",
+     "3곳"
+    ],
+    [
+     "가장 먼 거리",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 0",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 1",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 1",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "d": {
+      "type": "node",
+      "name": "D",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "arrow-right-left",
+      "nameSide": "below",
+      "name": "큐 · 회색은 꺼냄",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "",
+       "",
+       ""
+      ],
+      "dropped": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 1
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 1
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "reference": true
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "carry": {
+       "value": "A"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 여섯인 큐가 나타나고 A, B, C 가 들어 있습니다. 꺼낸 A 칸은 회색입니다. 화살표가 큐에서 A 로, A 에서 B 와 C 로 가고, 세 원판에 확인 표시와 거리 0, 1, 1 이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 꺼내기",
+   "role": "해 보기",
+   "title": "맨 앞 B 를 꺼내 이웃 D 를 맨 뒤에 넣습니다",
+   "body": "큐 맨 앞은 B 입니다. B 를 꺼내 아직 찾지 않은 이웃 D 를 큐 뒤에 넣습니다. B 가 거리 1 이니 D 는 1 을 더해 2 입니다. 먼저 넣은 C 가 D 보다 앞에 서 있습니다.",
+   "takeaway": "큐에서 C 가 D 보다 앞에 있는지 보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "B"
+    ],
+    [
+     "찾은 역",
+     "4곳"
+    ],
+    [
+     "가장 먼 거리",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 0",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 1",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 1",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "d": {
+      "type": "node",
+      "name": "D · 2",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "arrow-right-left",
+      "nameSide": "below",
+      "name": "큐 · 회색은 꺼냄",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "",
+       ""
+      ],
+      "dropped": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 1
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "reference": true
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "reference": true
+     },
+     "qb": {
+      "from": "q",
+      "to": "b",
+      "fromPart": "cell-5",
+      "carry": {
+       "value": "B"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "큐의 B 칸이 회색이 되고 D 가 뒤에 들어갑니다. 화살표가 큐에서 B 로, B 에서 D 로 가고 D 에 확인 표시와 거리 2 가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "C 꺼내기",
+   "role": "해 보기",
+   "title": "다음은 C 를 꺼내 이웃 E 를 맨 뒤에 넣습니다",
+   "body": "D 가 아니라 C 가 먼저 나옵니다. 이웃 A 는 이미 확인 표시가 있으니 다시 넣지 않고, 새로 찾은 E 만 뒤에 넣습니다. 이 표시 덕분에 같은 역을 두 번 가지 않습니다.",
+   "takeaway": "D 보다 C 를 먼저 꺼낸 것을 큐의 회색 칸으로 확인해 보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "C"
+    ],
+    [
+     "찾은 역",
+     "5곳"
+    ],
+    [
+     "가장 먼 거리",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 0",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 1",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 1",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "d": {
+      "type": "node",
+      "name": "D · 2",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "e": {
+      "type": "node",
+      "name": "E · 2",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "arrow-right-left",
+      "nameSide": "below",
+      "name": "큐 · 회색은 꺼냄",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       ""
+      ],
+      "dropped": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 1
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "reference": true
+     },
+     "qb": {
+      "from": "q",
+      "to": "b",
+      "reference": true,
+      "fromPart": "cell-5"
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "fromPart": "cell-0",
+      "carry": {
+       "value": "C"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "큐의 C 칸이 회색이 되고 E 가 뒤에 들어갑니다. 화살표가 큐에서 C 로, C 에서 E 로 가고 E 에 확인 표시와 거리 2 가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큐 비우기",
+   "role": "해 보기",
+   "title": "D, E 를 꺼내면 큐가 비고 끝납니다",
+   "body": "D 를 꺼내면 이웃 E 는 이미 찾은 역입니다. E 를 꺼내도 새로 넣을 것이 없습니다. 큐에 남은 것이 없으니 끝입니다. 꺼낸 차례는 A, B, C, D, E 입니다.",
+   "takeaway": "글자가 든 큐의 칸이 모두 회색인지 보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "D, E"
+    ],
+    [
+     "찾은 역",
+     "5곳"
+    ],
+    [
+     "가장 먼 거리",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 0",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 1",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 1",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "d": {
+      "type": "node",
+      "name": "D · 2",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "e": {
+      "type": "node",
+      "name": "E · 2",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "arrow-right-left",
+      "nameSide": "below",
+      "name": "큐 · 회색은 꺼냄",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       ""
+      ],
+      "dropped": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "reference": true
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "reference": true
+     },
+     "qb": {
+      "from": "q",
+      "to": "b",
+      "reference": true,
+      "fromPart": "cell-5"
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true,
+      "fromPart": "cell-0"
+     }
+    },
+    "memo": null
+   },
+   "description": "큐의 D, E 칸도 회색이 되어 글자가 든 다섯 칸이 모두 회색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례와 거리",
+   "role": "답",
+   "title": "큐를 쓰면 가까운 역부터 넓혀 갑니다",
+   "body": "꺼낸 차례대로 거리를 읽으면 0, 1, 1, 2, 2 입니다. 먼저 찾은 곳을 먼저 꺼내니 가까운 곳이 앞섭니다. 이렇게 넓혀 가는 방법을 너비 우선 탐색이라 하고 BFS 로 줄여 씁니다.",
+   "takeaway": "큐의 칸을 앞에서부터 읽으며 원판에 적힌 거리를 따라가 보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "A → E"
+    ],
+    [
+     "찾은 역",
+     "5곳"
+    ],
+    [
+     "가장 먼 거리",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 0",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 1",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 1",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "d": {
+      "type": "node",
+      "name": "D · 2",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "e": {
+      "type": "node",
+      "name": "E · 2",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "arrow-right-left",
+      "nameSide": "below",
+      "name": "큐 · 회색은 꺼냄",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       ""
+      ],
+      "dropped": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "a",
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "name": "너비 우선 탐색 · BFS",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "reference": true
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "reference": true
+     },
+     "qb": {
+      "from": "q",
+      "to": "b",
+      "reference": true,
+      "fromPart": "cell-5"
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true,
+      "fromPart": "cell-0"
+     }
+    },
+    "memo": null
+   },
+   "description": "큐와 원판 다섯을 점선 구역이 함께 두르고 너비 우선 탐색 · BFS 라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "E 까지 몇 칸",
+   "role": "사례",
+   "title": "지하철 앱은 이 거리로 정거장 수를 알려 줍니다",
+   "body": "A 에서 E 까지 몇 정거장일까요? E 에 적힌 거리 2 가 답입니다. C 를 거치면 선 두 개를 지납니다. B 와 D 로 돌면 선 세 개라 더 멉니다.",
+   "takeaway": "진한 화살표를 세고, 반대쪽으로 도는 선도 세어 견주어 보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "A → E"
+    ],
+    [
+     "찾은 역",
+     "5곳"
+    ],
+    [
+     "가장 먼 거리",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 0",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 1",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 1",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "d": {
+      "type": "node",
+      "name": "D · 2",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "e": {
+      "type": "node",
+      "name": "E · 2",
+      "nameSide": "below",
+      "icon": "map-pin"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "arrow-right-left",
+      "nameSide": "below",
+      "name": "큐 · 회색은 꺼냄",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       ""
+      ],
+      "dropped": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "a",
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "name": "너비 우선 탐색 · BFS",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 1
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "reference": true
+     },
+     "qb": {
+      "from": "q",
+      "to": "b",
+      "reference": true,
+      "fromPart": "cell-5"
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true,
+      "fromPart": "cell-0"
+     }
+    },
+    "memo": null
+   },
+   "description": "A 에서 C 로, C 에서 E 로 가는 화살표가 진해지고 값 1 과 2 가 지나갑니다. E 의 확인 표시가 지도 핀으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "맨 앞을 꺼내고 새 이웃을 맨 뒤에 넣습니다",
+   "body": "큐 맨 앞을 꺼내고 새 이웃을 맨 뒤에 넣는 일을 큐가 빌 때까지 되풀이합니다. 정점마다 한 번 꺼내고 간선마다 양 끝에서 한 번씩 살피므로 시간은 정점 수와 간선 수를 더한 만큼 듭니다.",
+   "takeaway": "큐의 차례와 원판의 거리를 마지막으로 견주어 보세요.",
+   "chips": [
+    [
+     "꺼낸 역",
+     "A → E"
+    ],
+    [
+     "찾은 역",
+     "5곳"
+    ],
+    [
+     "가장 먼 거리",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A · 0",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "b": {
+      "type": "node",
+      "name": "B · 1",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "c": {
+      "type": "node",
+      "name": "C · 1",
+      "nameSide": "below",
+      "icon": "check"
+     },
+     "d": {
+      "type": "node",
+      "name": "D · 2",
+      "nameSide": "right",
+      "icon": "check"
+     },
+     "e": {
+      "type": "node",
+      "name": "E · 2",
+      "nameSide": "below",
+      "icon": "map-pin"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "arrow-right-left",
+      "nameSide": "below",
+      "name": "큐 · 회색은 꺼냄",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       ""
+      ],
+      "dropped": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "a",
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "name": "너비 우선 탐색 · BFS",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "reference": true
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "reference": true
+     },
+     "qb": {
+      "from": "q",
+      "to": "b",
+      "reference": true,
+      "fromPart": "cell-5"
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true,
+      "fromPart": "cell-0"
+     }
+    },
+    "memo": "앞에서 꺼내 뒤에 넣기"
+   },
+   "description": "7단계 그림에서 화살표가 옅은 선으로 돌아오고, 메모 앞에서 꺼내 뒤에 넣기가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 7.25], "c": [0, -7.25], "d": [7, 7.25], "e": [7, -7.25], "q": [-9, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
