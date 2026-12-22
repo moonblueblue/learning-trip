@@ -1290,6 +1290,27 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "algorithms/stack-queue-impl"
+            },
+            {
+              "id": "13",
+              "ref": "algorithms/abstract-data-types"
+            },
+            {
+              "id": "14",
+              "ref": "algorithms/search-analysis"
+            }
+          ]
+        },
+        {
+          "id": "05",
+          "title": "해시와 트리",
+          "titleEn": "Hashing & trees",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "algorithms/hash"
             }
           ]
         },
@@ -1301,11 +1322,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "16",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "14",
+              "id": "17",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -1356,6 +1377,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "computer-architecture/words"
+            },
+            {
+              "id": "7",
+              "ref": "computer-architecture/hexadecimal"
             }
           ]
         },
@@ -1367,7 +1392,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4318,6 +4343,44 @@ const courseCatalog = {
             "algorithms/finite-automata"
           ],
           "page": "algorithms/regular-languages.html"
+        },
+        {
+          "id": "hash",
+          "title": "이름을 칸 번호로, 해시 테이블",
+          "titleEn": "From a name to a cell number: hash tables",
+          "question": "이름 하나로 그 이름이 든 칸을 한 번에 찾으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/arrays",
+            "math/modular",
+            "programming/dictionaries"
+          ],
+          "page": "algorithms/hash.html"
+        },
+        {
+          "id": "search-analysis",
+          "title": "찾기가 빠르면 넣기가 느리다, 탐색의 분석",
+          "titleEn": "Fast to find, slow to insert: analysing search",
+          "question": "정렬해 둔 값 백만 개에서는 20번 견주면 찾는데, 새 값을 하나 넣으려면 몇 개를 옮겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/arrays",
+            "algorithms/complexity",
+            "computing-basics/search"
+          ],
+          "page": "algorithms/search-analysis.html"
+        },
+        {
+          "id": "abstract-data-types",
+          "title": "약속은 하나, 만드는 법은 둘, 추상 자료형",
+          "titleEn": "One promise, two ways to build it: abstract data types",
+          "question": "배열로 만든 스택과 연결 리스트로 만든 스택은 쓰는 사람에게 무엇이 같고 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/stack-queue-impl",
+            "programming/choose-structure"
+          ],
+          "page": "algorithms/abstract-data-types.html"
         }
       ]
     },
@@ -4409,6 +4472,18 @@ const courseCatalog = {
             "computer-architecture/gates"
           ],
           "page": "computer-architecture/nand-universal.html"
+        },
+        {
+          "id": "hexadecimal",
+          "title": "네 비트를 한 자리로",
+          "titleEn": "Four bits per digit",
+          "question": "긴 이진수를 짧게 적으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/words",
+            "computing-basics/binary-numbers"
+          ],
+          "page": "computer-architecture/hexadecimal.html"
         }
       ]
     },
@@ -5539,6 +5614,9 @@ const courseCatalog = {
     "algorithms/arrays": "algorithms",
     "algorithms/linked": "algorithms",
     "algorithms/stack-queue-impl": "algorithms",
+    "algorithms/abstract-data-types": "algorithms",
+    "algorithms/search-analysis": "algorithms",
+    "algorithms/hash": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
@@ -5547,6 +5625,7 @@ const courseCatalog = {
     "computer-architecture/circuit-simplification": "computer-architecture",
     "computer-architecture/nand-universal": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
+    "computer-architecture/hexadecimal": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
