@@ -1348,6 +1348,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "algorithms/hash-collisions"
+            },
+            {
+              "id": "23",
+              "ref": "algorithms/rehashing"
             }
           ]
         },
@@ -1359,11 +1363,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4529,6 +4533,18 @@ const courseCatalog = {
             "math/probability-computing"
           ],
           "page": "algorithms/hash-collisions.html"
+        },
+        {
+          "id": "rehashing",
+          "title": "표가 차면 키워서 다시 담기, 재해싱",
+          "titleEn": "Grow the full table and store again: rehashing",
+          "question": "칸이 거의 다 차면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/hash-collisions",
+            "algorithms/space-time"
+          ],
+          "page": "algorithms/rehashing.html"
         }
       ]
     },
@@ -5854,6 +5870,7 @@ const courseCatalog = {
     "algorithms/heapsort": "algorithms",
     "algorithms/hash": "algorithms",
     "algorithms/hash-collisions": "algorithms",
+    "algorithms/rehashing": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
