@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="더하기, 빼기, AND를 한 회로에서 골라 하려면 어떻게 할까요?">
+<title>계산을 고르고 상태 읽기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=daba2174a7749b0e"></script>
+<script defer blocking="render" src="./alu.en.js?v=89dfbdff828482a6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 조합 회로와 산술</p>
+    <h1>계산을 고르고 상태 읽기</h1>
+    <p>더하기, 빼기, AND를 한 회로에서 골라 하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">네 자리 결과와 세 가지 표시</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">네 자리 결과와 세 가지 표시</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/alu.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 네 비트 부호 있는 정수의 예다. 연산을 고르는 신호는 기호로 나타낸다. AND에서는 넘침을 0으로 두는 회로다. 음수 표시는 결과의 맨 왼쪽 비트다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "더하기, 빼기, AND를 한 회로에서 골라 하려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "산술 논리 장치",
+   "meaning": "신호에 따라 산술 연산이나 논리 연산 하나를 골라 결과를 내는 회로입니다.",
+   "step": 3
+  },
+  {
+   "term": "상태 플래그",
+   "meaning": "결과가 0인지, 음수인지, 넘침이 있는지 등을 한 비트씩 알리는 표시입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "3 더하기",
+   "role": "문제",
+   "title": "두 수가 같은 회로에 들어갑니다",
+   "body": "두 판에 3을 뜻하는 0011이 있습니다. 더하기를 고르면 6인 0110이 나옵니다. 두 판을 그대로 두고 빼기를 고르면 어떻게 될까요?",
+   "takeaway": "결과에서 가운데 두 스위치만 켜집니다.",
+   "chips": [
+    [
+     "첫째 수",
+     "3"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "+"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "회로",
+      "role": "+",
+      "tag": "3 + 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": false,
+      "reveal": "tag"
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "0110",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "표시",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "0",
+       "0",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "0110",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "000",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "3 + 3의 네 비트 결과는 0110입니다. 영, 음수, 넘침 순서로 000입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "3 빼기",
+   "role": "해 보기",
+   "title": "두 수를 그대로 두고 뺍니다",
+   "body": "빼기를 고르면 둘째 수를 뒤집고 1을 더합니다. 3에서 3을 빼니 결과는 0000입니다. 세 칸 중 첫 칸에 검은 점이 나타납니다. 점은 1입니다. 결과가 0이라는 표시입니다.",
+   "takeaway": "결과가 모두 0일 때 첫 칸은 오히려 1입니다.",
+   "chips": [
+    [
+     "첫째 수",
+     "3"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "−"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "회로",
+      "role": "−",
+      "tag": "3 − 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "0000",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "표시",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "●",
+       "0",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "0000",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "3 − 3의 네 비트 결과는 0000입니다. 영, 음수, 넘침 순서로 100입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "AND 고르기",
+   "role": "해 보기",
+   "title": "이번에는 같은 자리끼리 봅니다",
+   "body": "AND는 두 비트가 모두 1인 자리에만 1을 냅니다. 0011과 0011에서는 오른쪽 두 자리입니다. 이렇게 신호에 따라 연산 하나를 고르는 회로가 산술 논리 장치입니다. 줄여서 ALU라고 합니다.",
+   "takeaway": "상자 위의 AND와 결과 0011을 보세요.",
+   "chips": [
+    [
+     "첫째 수",
+     "3"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "AND"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "role": "AND",
+      "tag": "3 AND 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": false,
+      "reveal": "tag"
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "0011",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "표시",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "0",
+       "0",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "000",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "3 AND 3의 네 비트 결과는 0011입니다. 영, 음수, 넘침 순서로 000입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0 찾기",
+   "role": "해 보기",
+   "title": "한 칸은 한 가지를 알립니다",
+   "body": "다시 빼기를 골라 0000을 만듭니다. 결과가 0이면 첫 칸, 맨 왼쪽 비트가 1이면 둘째 칸, 부호 있는 범위를 넘으면 셋째 칸에 1을 씁니다. 이런 표시를 상태 플래그라고 합니다.",
+   "takeaway": "영, 음수, 넘침 순서로 1, 0, 0입니다.",
+   "chips": [
+    [
+     "첫째 수",
+     "3"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "−"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "role": "−",
+      "tag": "3 − 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "0000",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "상태 플래그",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "●",
+       "0",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "0000",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "3 − 3의 네 비트 결과는 0000입니다. 영, 음수, 넘침 순서로 100입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 더하기",
+   "role": "답",
+   "title": "선택은 하나이고 출력은 두 갈래입니다",
+   "body": "산술 논리 장치는 고르는 신호에 따라 더하기, 빼기, AND 중 하나를 합니다. 같은 두 수를 더하면 6입니다. 결과 0110과 함께 상태 플래그 000도 나옵니다.",
+   "takeaway": "결과가 0이 아니어도 세 표시가 모두 0일 수 있습니다.",
+   "chips": [
+    [
+     "첫째 수",
+     "3"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "+"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "role": "+",
+      "tag": "3 + 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": false,
+      "reveal": "tag"
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "0110",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "상태 플래그",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "0",
+       "0",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "0110",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "000",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "3 + 3의 네 비트 결과는 0110입니다. 영, 음수, 넘침 순서로 000입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위 넘기기",
+   "role": "사례",
+   "title": "5와 3을 더하면 8입니다",
+   "body": "첫째 수를 5로 올립니다. 부호 있는 네 비트에는 −8부터 7까지만 들어갑니다. 8을 담지 못해 1000이 남습니다. 맨 왼쪽이 1이고 넘침도 있어 두 칸이 함께 1입니다.",
+   "takeaway": "넘침이 있으므로 1000을 실제 합 −8로 읽으면 안 됩니다.",
+   "chips": [
+    [
+     "첫째 수",
+     "5"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "+"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "role": "+",
+      "tag": "5 + 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "0",
+       "1"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "1000",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "상태 플래그",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "0",
+       "●",
+       "●"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0101",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "1000",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "011",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "5 + 3의 네 비트 결과는 1000입니다. 영, 음수, 넘침 순서로 011입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "5에서 빼기",
+   "role": "사례",
+   "title": "같은 두 수로 범위 안에 돌아옵니다",
+   "body": "5에서 3을 빼면 2입니다. 0010의 맨 왼쪽이 0이고 2는 범위에 듭니다. 음수와 넘침 표시가 함께 꺼집니다.",
+   "takeaway": "결과의 1은 하나지만 상태 플래그는 000입니다.",
+   "chips": [
+    [
+     "첫째 수",
+     "5"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "−"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "role": "−",
+      "tag": "5 − 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": false,
+      "reveal": "tag"
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "0",
+       "1"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "0010",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "상태 플래그",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "0",
+       "0",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0101",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "0010",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "000",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "5 − 3의 네 비트 결과는 0010입니다. 영, 음수, 넘침 순서로 000입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "2에서 빼기",
+   "role": "사례",
+   "title": "음수도 범위에 들 수 있습니다",
+   "body": "2에서 3을 빼면 −1입니다. 결과 1111의 맨 왼쪽은 1입니다. −1은 네 비트로 나타낼 수 있어 넘침은 0입니다.",
+   "takeaway": "이번에는 세 칸에서 가운데만 1입니다.",
+   "chips": [
+    [
+     "첫째 수",
+     "2"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "−"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "role": "−",
+      "tag": "2 − 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       2
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "1111",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "상태 플래그",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "0",
+       "●",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0010",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "1111",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "010",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "2 − 3의 네 비트 결과는 1111입니다. 영, 음수, 넘침 순서로 010입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같게 맞추기",
+   "role": "정리",
+   "title": "두 출력판을 함께 읽습니다",
+   "body": "첫째 수도 3으로 맞추면 산술 논리 장치가 3에서 3을 뺍니다. 결과판은 0000입니다. 상태 플래그는 가운데가 0으로 돌아가고 첫 칸이 1이 됩니다.",
+   "takeaway": "네 자리의 값과 세 자리의 상태를 구별하세요.",
+   "chips": [
+    [
+     "첫째 수",
+     "3"
+    ],
+    [
+     "둘째 수",
+     "3"
+    ],
+    [
+     "연산",
+     "−"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "box": {
+      "type": "device",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "role": "−",
+      "tag": "3 − 3",
+      "tagGap": 31,
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "first": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "첫째 수",
+      "nameSide": "right",
+      "column": "box"
+     },
+     "second": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "name": "둘째 수",
+      "nameSide": "below",
+      "column": "box"
+     },
+     "out": {
+      "type": "switches",
+      "bits": "0000",
+      "name": "결과",
+      "places": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "separateButtons": true,
+      "reveal": "bits",
+      "level": "box"
+     },
+     "state": {
+      "type": "slots-row",
+      "name": "상태 플래그",
+      "icon": "flag",
+      "sub": "0 · 음수 · 넘침 (●=1)",
+      "cells": [
+       "●",
+       "0",
+       "0"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "nameSide": "below",
+      "level": "box"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "first",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "b": {
+      "from": "second",
+      "to": "box",
+      "phase": 0,
+      "carry": {
+       "value": "0011",
+       "tone": "amber"
+      }
+     },
+     "answer": {
+      "from": "box",
+      "to": "out",
+      "phase": 1,
+      "carry": {
+       "value": "0000",
+       "tone": "amber"
+      }
+     },
+     "signals": {
+      "from": "box",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "3 − 3의 네 비트 결과는 0000입니다. 영, 음수, 넘침 순서로 100입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row", "switches"].map(name => [name, Stage.objects[name]]));
+const CFG = {"box": [0, 0], "first": [0, 18.5], "second": [0, -16], "out": [-15, 0], "state": [16, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

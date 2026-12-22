@@ -1446,6 +1446,10 @@ const courseCatalog = {
             },
             {
               "id": "13",
+              "ref": "computer-architecture/alu"
+            },
+            {
+              "id": "14",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4667,6 +4671,18 @@ const courseCatalog = {
             "computer-architecture/twos-complement"
           ],
           "page": "computer-architecture/subtraction.html"
+        },
+        {
+          "id": "alu",
+          "title": "계산을 고르고 상태 읽기",
+          "titleEn": "Choosing an operation and reading its flags",
+          "question": "더하기, 빼기, AND를 한 회로에서 골라 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/subtraction",
+            "computer-architecture/combinational"
+          ],
+          "page": "computer-architecture/alu.html"
         }
       ]
     },
@@ -5820,6 +5836,7 @@ const courseCatalog = {
     "computer-architecture/combinational": "computer-architecture",
     "computer-architecture/adder": "computer-architecture",
     "computer-architecture/subtraction": "computer-architecture",
+    "computer-architecture/alu": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
