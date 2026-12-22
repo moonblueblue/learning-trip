@@ -66,5 +66,9 @@ window.lessonText = {
   "종이 지시에서 배열 A 로 5 → A[0] 이 가고, 닿으면 배열이 값 천 개짜리 판 5, 3, 8, 1, 5, …, 2(번호 0, 1, 2, 3, 4, …, 1000)가 되며 맨 앞에 넣은 5 위에 머리 표시 A[0] 이 서고 그 뒤의 칸이 모두 초록 틀이 됩니다. 이어서 배열에서 카드로 1,000개가 가고, 닿으면 카드가 1,000개, 맨 앞에 넣기가 됩니다.": "5 → A[0] goes from the sheet Instructions to array A, and on arrival the array becomes a board of a thousand values 5, 3, 8, 1, 5, …, 2 (numbers 0, 1, 2, 3, 4, …, 1000); the head marker A[0] stands over the 5 put at the front, and every cell after it gets a green frame. Then 1,000 goes from the array to the card, and on arrival the card shows 1,000, put at the front.",
   "머리 표시 A[3] 아래 새 값 5, 한 칸씩 밀린 초록 칸 셋, 카드의 3개를 보세요.": "See the new value 5 under the head marker A[3], the three green cells moved one along and the 3 on the card.",
   "종이 지시에서 오른쪽 위로 새 칸 격자 다차원 배열 B 에 B[1][2] 가 갑니다. 격자는 2행 3열이고 4, 8, 1 과 6, 2, 7 이 들어 있습니다. 닿으면 행 1 을 두른 틀이 서고 칸 7 이 초록 틀이 되며, 이름표 둘째 줄에 행 1 · 열 2 가 적혀 있습니다. 이어서 격자에서 카드 나온 결과로 7 이 가고, 닿으면 카드가 7, 읽은 값이 됩니다.": "B[1][2] goes from the sheet Instructions up to the right to a new grid, Multidimensional array B. The grid has 2 rows and 3 columns holding 4, 8, 1 and 6, 2, 7. On arrival a frame encloses row 1 and cell 7 gets a green frame, and the name's second line reads Row 1 · Col 2. Then 7 goes from the grid to the card Result, and on arrival the card shows 7, value read.",
-  "3개": "3"
+  "3개": "3",
+  "배열": "Array",
+  "같은 크기의 칸을 빈틈없이 이어 붙여 값을 담고, 번호로 어느 칸이든 바로 읽는 구조.": "A structure of same-size cells joined without gaps, where a number goes straight to any cell.",
+  "다차원 배열": "Multidimensional array",
+  "칸 하나를 가리키는 데 행 번호와 열 번호처럼 번호가 둘 이상 필요한 배열.": "An array that needs two or more numbers, such as a row and a column, to name one cell.",
 };
