@@ -1413,6 +1413,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "algorithms/shortest"
+            },
+            {
+              "id": "37",
+              "ref": "algorithms/bellman-ford"
             }
           ]
         },
@@ -1424,11 +1428,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4831,6 +4835,17 @@ const courseCatalog = {
             "algorithms/heaps"
           ],
           "page": "algorithms/shortest.html"
+        },
+        {
+          "id": "bellman-ford",
+          "title": "돌려받는 길이 있을 때, 벨만-포드 알고리즘",
+          "titleEn": "When a road pays you back: the Bellman-Ford algorithm",
+          "question": "지나가면 오히려 돈을 돌려받는 길이 섞여 있으면, 가장 싼 길은 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/shortest"
+          ],
+          "page": "algorithms/bellman-ford.html"
         }
       ]
     },
@@ -6321,6 +6336,7 @@ const courseCatalog = {
     "algorithms/topological-sort": "algorithms",
     "algorithms/strongly-connected": "algorithms",
     "algorithms/shortest": "algorithms",
+    "algorithms/bellman-ford": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
