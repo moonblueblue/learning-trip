@@ -1433,6 +1433,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "분할·탐욕·동적 계획",
+          "titleEn": "Design methods",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "algorithms/divide-conquer"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "계산 모델과 한계",
           "titleEn": "Computability",
@@ -1440,11 +1453,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4930,6 +4943,19 @@ const courseCatalog = {
             "math/set-operations"
           ],
           "page": "algorithms/union-find.html"
+        },
+        {
+          "id": "divide-conquer",
+          "title": "나누고 풀고 합치는 하나의 짜임, 분할 정복",
+          "titleEn": "One plan, split, solve and combine: divide and conquer",
+          "question": "병합 정렬, 퀵 정렬, 이진 탐색은 어떤 점이 똑같이 생겼을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/merge-sort",
+            "algorithms/quick-sort",
+            "algorithms/search-analysis"
+          ],
+          "page": "algorithms/divide-conquer.html"
         }
       ]
     },
@@ -6487,6 +6513,7 @@ const courseCatalog = {
     "algorithms/mst": "algorithms",
     "algorithms/prim-kruskal": "algorithms",
     "algorithms/union-find": "algorithms",
+    "algorithms/divide-conquer": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

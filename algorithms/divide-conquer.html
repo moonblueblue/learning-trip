@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="병합 정렬, 퀵 정렬, 이진 탐색은 어떤 점이 똑같이 생겼을까요?">
+<title>나누고 풀고 합치는 하나의 짜임, 분할 정복</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3d3420d93c0ec4b8"></script>
+<script defer blocking="render" src="./divide-conquer.en.js?v=531f2bd9de85a08c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 나눠 풀기</p>
+    <h1>나누고 풀고 합치는 하나의 짜임, 분할 정복</h1>
+    <p>병합 정렬, 퀵 정렬, 이진 탐색은 어떤 점이 똑같이 생겼을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 방법의 같은 짜임</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 방법의 같은 짜임</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/divide-conquer.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 정렬할 수 4 2 1 3. 병합 정렬: 4 2 / 1 3 → 2 4 / 1 3 → 1 2 3 4. 퀵 정렬 기준 3: 2 1 / 4 → 1 2 / 4 → 1 2 3 4. 이진 탐색 1 2 3 4 에서 4 찾기: 가운데 2 와 견주고 3 4 만 본다. 사례 3 4 의 가운데 3 과 견주고 4 만 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "병합 정렬, 퀵 정렬, 이진 탐색은 어떤 점이 똑같이 생겼을까요?",
+ "terms": [
+  {
+   "term": "분할 정복",
+   "meaning": "문제를 작은 문제로 나누고, 같은 방법으로 풀고, 그 답을 합쳐 큰 문제를 푸는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 방법",
+   "role": "문제",
+   "title": "앞에서 배운 세 방법은 어디가 닮았을까요",
+   "body": "병합 정렬, 퀵 정렬, 이진 탐색을 나란히 놓았습니다. 하는 일은 정렬과 찾기로 다릅니다. 그런데 그림의 모양은 똑같습니다. 물음표가 붙은 조각에 무엇이 오는지 하나씩 채워 보겠습니다.",
+   "takeaway": "세 그림에서 선이 갈라지는 모양을 견주어 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "?"
+    ],
+    [
+     "풀기",
+     "?"
+    ],
+    [
+     "합치기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "br": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "m",
+      "to": "ml",
+      "reference": true
+     },
+     "mr": {
+      "from": "m",
+      "to": "mr",
+      "reference": true
+     },
+     "ql": {
+      "from": "q",
+      "to": "ql",
+      "reference": true
+     },
+     "qr": {
+      "from": "q",
+      "to": "qr",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 셋에 병합 정렬, 퀵 정렬, 이진 탐색이라는 이름이 있고, 저마다 조각과 물음표가 적힌 원판 둘로 선이 갈라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "절반씩",
+   "role": "해 보기",
+   "title": "병합 정렬은 절반씩 나눕니다",
+   "body": "병합 정렬에 4, 2, 1, 3을 넣었습니다. 앞에서부터 절반씩 잘라 4 2와 1 3으로 나눕니다. 수는 견주지 않고 자르기만 합니다.",
+   "takeaway": "네 수가 어떻게 둘로 갈렸는지 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "반으로"
+    ],
+    [
+     "풀기",
+     "?"
+    ],
+    [
+     "합치기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 4 2 1 3",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "4 2",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "br": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "m",
+      "to": "ml",
+      "carry": {
+       "value": "4 2"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "m",
+      "to": "mr",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "q",
+      "to": "ql",
+      "reference": true
+     },
+     "qr": {
+      "from": "q",
+      "to": "qr",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "병합 정렬 옆에 4 2 1 3이 적히고, 진한 화살표가 4 2와 1 3을 아래 원판 둘로 나릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맞춰 합치기",
+   "role": "해 보기",
+   "title": "절반을 정렬한 뒤 맞춰 합칩니다",
+   "body": "절반마다 같은 방법으로 정렬하면 2 4와 1 3입니다. 두 줄의 앞을 견주며 작은 것부터 옮기면 1 2 3 4가 됩니다. 병합 정렬은 합칠 때 일을 합니다.",
+   "takeaway": "화살표가 어느 쪽으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "반으로"
+    ],
+    [
+     "풀기",
+     "둘 다"
+    ],
+    [
+     "합치기",
+     "맞춰 합침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "2 4",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "br": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "ml",
+      "to": "m",
+      "carry": {
+       "value": "2 4"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "mr",
+      "to": "m",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "q",
+      "to": "ql",
+      "reference": true
+     },
+     "qr": {
+      "from": "q",
+      "to": "qr",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 원판이 2 4와 1 3이 되고, 화살표가 위로 바뀌어 두 답을 나릅니다. 병합 정렬 옆은 1 2 3 4가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기준으로",
+   "role": "해 보기",
+   "title": "퀵 정렬은 기준보다 작은지로 나눕니다",
+   "body": "같은 네 수를 퀵 정렬에 넣었습니다. 끝의 3을 기준으로 작은 2 1과 큰 4로 나눕니다. 이번에는 나누면서 수를 견주었습니다.",
+   "takeaway": "3보다 작은 수와 큰 수가 어느 쪽에 있는지 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "기준 3으로"
+    ],
+    [
+     "풀기",
+     "?"
+    ],
+    [
+     "합치기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "2 4",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬 · 4 2 1 3",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "2 1",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "br": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "ml",
+      "to": "m",
+      "carry": {
+       "value": "2 4"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "mr",
+      "to": "m",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "q",
+      "to": "ql",
+      "carry": {
+       "value": "2 1"
+      },
+      "phase": 0
+     },
+     "qr": {
+      "from": "q",
+      "to": "qr",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "퀵 정렬 옆에 4 2 1 3이 적히고, 진한 화살표가 2 1과 4를 아래 원판 둘로 나릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로 잇기",
+   "role": "해 보기",
+   "title": "퀵 정렬은 합칠 때 그대로 이으면 됩니다",
+   "body": "양쪽을 같은 방법으로 정렬하면 1 2와 4입니다. 1 2, 기준 3, 4를 차례로 잇기만 하면 1 2 3 4입니다. 나눌 때 일을 해 두어서 합칠 때 할 일이 없습니다.",
+   "takeaway": "병합 정렬과 퀵 정렬의 화살표 모양이 같은지 견주어 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "기준 3으로"
+    ],
+    [
+     "풀기",
+     "둘 다"
+    ],
+    [
+     "합치기",
+     "그대로 이음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "2 4",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "1 2",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     },
+     "br": {
+      "type": "node",
+      "name": "조각 ?",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "ml",
+      "to": "m",
+      "carry": {
+       "value": "2 4"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "mr",
+      "to": "m",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "ql",
+      "to": "q",
+      "carry": {
+       "value": "1 2"
+      },
+      "phase": 0
+     },
+     "qr": {
+      "from": "qr",
+      "to": "q",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 원판이 1 2와 4가 되고, 화살표가 위로 바뀌어 두 답을 나릅니다. 퀵 정렬 옆은 1 2 3 4가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한쪽만",
+   "role": "해 보기",
+   "title": "이진 탐색은 한쪽만 풀면 됩니다",
+   "body": "정렬된 1 2 3 4에서 4를 찾습니다. 가운데 2와 견주면 왼쪽 1과 오른쪽 3 4로 나뉩니다. 4는 2보다 크니 3 4만 같은 방법으로 찾습니다. 거기서 나온 답이 그대로 전체의 답입니다.",
+   "takeaway": "진한 화살표가 앞의 두 방법과 달리 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "가운데 2로"
+    ],
+    [
+     "풀기",
+     "한쪽"
+    ],
+    [
+     "합치기",
+     "할 일 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "2 4",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "1 2",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색 · 4 찾기",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "1 · 버림",
+      "nameSide": "below",
+      "icon": "circle-x",
+      "shape": "double-circle"
+     },
+     "br": {
+      "type": "node",
+      "name": "3 4",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "ml",
+      "to": "m",
+      "carry": {
+       "value": "2 4"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "mr",
+      "to": "m",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "ql",
+      "to": "q",
+      "carry": {
+       "value": "1 2"
+      },
+      "phase": 0
+     },
+     "qr": {
+      "from": "qr",
+      "to": "q",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "이진 탐색 옆에 4 찾기가 적히고, 아래 원판은 1 · 버림과 3 4가 됩니다. 버린 원판에는 안쪽 고리와 가위표가 있고, 진한 화살표는 3 4로만 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 짜임",
+   "role": "답",
+   "title": "나누고 풀고 합치는 짜임이 같습니다",
+   "body": "셋 모두 문제를 작게 나누고, 작은 것을 같은 방법으로 풀고, 그 답을 모읍니다. 이런 풀이를 분할 정복이라고 합니다. 다른 것은 어디에서 일을 하는지와 몇 쪽을 푸는지뿐입니다.",
+   "takeaway": "세 그림을 하나로 두른 구역의 이름을 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "작은 문제로"
+    ],
+    [
+     "풀기",
+     "같은 방법"
+    ],
+    [
+     "합치기",
+     "답을 모음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "2 4",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "1 2",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색 · 4 찾기",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "1 · 버림",
+      "nameSide": "below",
+      "icon": "circle-x",
+      "shape": "double-circle"
+     },
+     "br": {
+      "type": "node",
+      "name": "3 4",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "ml",
+       "mr",
+       "q",
+       "ql",
+       "qr",
+       "b",
+       "bl",
+       "br"
+      ],
+      "name": "분할 정복",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "ml",
+      "to": "m",
+      "carry": {
+       "value": "2 4"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "mr",
+      "to": "m",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "ql",
+      "to": "q",
+      "carry": {
+       "value": "1 2"
+      },
+      "phase": 0
+     },
+     "qr": {
+      "from": "qr",
+      "to": "q",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "점선 구역이 세 그림을 모두 두르고 분할 정복이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 더",
+   "role": "사례",
+   "title": "남은 3 4도 같은 방법으로 다시 풉니다",
+   "body": "남은 3 4의 가운데 3과 견주면 4가 더 크니, 이번에는 4 하나만 남습니다. 더 나눌 것이 없으니 바로 답입니다. 가나다순 전화번호부에서 이름을 찾을 때도 펼친 쪽을 기준으로 한쪽만 거듭 뒤집습니다.",
+   "takeaway": "3 4에서 나온 화살표가 어디서 멈추는지 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "가운데 3으로"
+    ],
+    [
+     "풀기",
+     "한쪽"
+    ],
+    [
+     "합치기",
+     "할 일 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "2 4",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "1 2",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색 · 4 찾기",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "1 · 버림",
+      "nameSide": "below",
+      "icon": "circle-x",
+      "shape": "double-circle"
+     },
+     "br": {
+      "type": "node",
+      "name": "3 4",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "ml",
+       "mr",
+       "q",
+       "ql",
+       "qr",
+       "b",
+       "bl",
+       "br",
+       "f"
+      ],
+      "name": "분할 정복",
+      "tone": "teal"
+     },
+     "f": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below",
+      "icon": "check"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "ml",
+      "to": "m",
+      "carry": {
+       "value": "2 4"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "mr",
+      "to": "m",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "ql",
+      "to": "q",
+      "carry": {
+       "value": "1 2"
+      },
+      "phase": 0
+     },
+     "qr": {
+      "from": "qr",
+      "to": "q",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "f": {
+      "from": "br",
+      "to": "f",
+      "reference": null,
+      "carry": {
+       "value": "4"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "이진 탐색의 3 4에서 새 원판 4로 진한 화살표가 갑니다. 새 원판에는 확인 표시가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "풀이를 볼 때 세 가지를 물어봅니다",
+   "body": "어떻게 나누는지, 몇 쪽을 푸는지, 어떻게 합치는지를 물으면 세 방법을 한 틀로 설명할 수 있습니다. 더 나눌 수 없을 만큼 작아지면 바로 답이 나옵니다. 다음 레슨에서는 문제를 나누는 대신 줄여 가는 풀이를 봅니다.",
+   "takeaway": "세 방법에서 일을 가장 많이 하는 때가 언제인지 골라 보세요.",
+   "chips": [
+    [
+     "나누기",
+     "작은 문제로"
+    ],
+    [
+     "풀기",
+     "같은 방법"
+    ],
+    [
+     "합치기",
+     "답을 모음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "node",
+      "name": "병합 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ml": {
+      "type": "node",
+      "name": "2 4",
+      "nameSide": "below"
+     },
+     "mr": {
+      "type": "node",
+      "name": "1 3",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "name": "퀵 정렬 · 1 2 3 4",
+      "nameSide": "right"
+     },
+     "ql": {
+      "type": "node",
+      "name": "1 2",
+      "nameSide": "below"
+     },
+     "qr": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "node",
+      "name": "이진 탐색 · 4 찾기",
+      "nameSide": "right"
+     },
+     "bl": {
+      "type": "node",
+      "name": "1 · 버림",
+      "nameSide": "below",
+      "icon": "circle-x",
+      "shape": "double-circle"
+     },
+     "br": {
+      "type": "node",
+      "name": "3 4",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "ml",
+       "mr",
+       "q",
+       "ql",
+       "qr",
+       "b",
+       "bl",
+       "br",
+       "f"
+      ],
+      "name": "분할 정복",
+      "tone": "teal"
+     },
+     "f": {
+      "type": "node",
+      "name": "4",
+      "nameSide": "below",
+      "icon": "check"
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "ml",
+      "to": "m",
+      "carry": {
+       "value": "2 4"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "mr",
+      "to": "m",
+      "carry": {
+       "value": "1 3"
+      },
+      "phase": 0
+     },
+     "ql": {
+      "from": "ql",
+      "to": "q",
+      "carry": {
+       "value": "1 2"
+      },
+      "phase": 0
+     },
+     "qr": {
+      "from": "qr",
+      "to": "q",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "bl": {
+      "from": "b",
+      "to": "bl",
+      "reference": true
+     },
+     "br": {
+      "from": "b",
+      "to": "br",
+      "carry": {
+       "value": "4"
+      },
+      "phase": 0
+     },
+     "f": {
+      "from": "br",
+      "to": "f",
+      "reference": null,
+      "carry": {
+       "value": "4"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "나누고, 풀고, 합치기"
+   },
+   "description": "앞 그림에 메모 나누고, 풀고, 합치기가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "ml": [0, -6.4], "mr": [6.4, 0], "q": [11.7, 0], "ql": [11.7, -6.4], "qr": [18.1, 0], "b": [23.4, 0], "bl": [23.4, -6.4], "br": [29.8, 0], "f": [29.8, -6.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
