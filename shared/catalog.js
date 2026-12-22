@@ -1401,6 +1401,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "algorithms/connected-components"
+            },
+            {
+              "id": "34",
+              "ref": "algorithms/topological-sort"
             }
           ]
         },
@@ -1412,11 +1416,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4764,6 +4768,18 @@ const courseCatalog = {
             "math/paths-cycles"
           ],
           "page": "algorithms/connected-components.html"
+        },
+        {
+          "id": "topological-sort",
+          "title": "선후를 지켜 한 줄로, 위상 정렬",
+          "titleEn": "One line that keeps the order: topological sort",
+          "question": "선후 관계를 지키며 할 일을 한 줄로 늘어놓으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/dfs",
+            "math/dags"
+          ],
+          "page": "algorithms/topological-sort.html"
         }
       ]
     },
@@ -6192,6 +6208,7 @@ const courseCatalog = {
     "algorithms/bfs": "algorithms",
     "algorithms/dfs": "algorithms",
     "algorithms/connected-components": "algorithms",
+    "algorithms/topological-sort": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

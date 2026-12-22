@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="선후 관계를 지키며 할 일을 한 줄로 늘어놓으려면 어떻게 할까요?">
+<title>선후를 지켜 한 줄로, 위상 정렬</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2db735f2331047ea"></script>
+<script defer blocking="render" src="./topological-sort.en.js?v=35dbc4e9bfa6743f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 그래프 탐색</p>
+    <h1>선후를 지켜 한 줄로, 위상 정렬</h1>
+    <p>선후 관계를 지키며 할 일을 한 줄로 늘어놓으려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">선후를 지켜 한 줄로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">선후를 지켜 한 줄로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/topological-sort.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 할 일 다섯(구입, 썰기, 밥, 볶기, 섞기)과 먼저 관계 다섯: 구입→썰기, 구입→밥, 썰기→볶기, 밥→섞기, 볶기→섞기. 고른 차례 구입 1, 썰기 2, 밥 3, 볶기 4, 섞기 5. 다른 답: 구입, 밥, 썰기, 볶기, 섞기.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "선후 관계를 지키며 할 일을 한 줄로 늘어놓으려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "위상 정렬",
+   "meaning": "화살표가 모두 앞에서 뒤로 향하도록 방향 비순환 그래프의 정점을 한 줄로 늘어놓는 일",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "할 일 다섯",
+   "role": "문제",
+   "title": "비빔밥을 만들 일 다섯을 어떤 차례로 할까요",
+   "body": "화살표는 먼저 할 일에서 나중에 할 일로 향합니다. 섞기는 볶기와 밥이 둘 다 끝난 뒤에 할 수 있습니다. 화살표를 따라가면 제자리로 돌아오지 않는 방향 비순환 그래프입니다. 혼자 요리하니 한 번에 하나씩 합니다.",
+   "takeaway": "들어오는 화살표가 하나도 없는 일을 찾아보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "?"
+    ],
+    [
+     "끝낸 일",
+     "0개"
+    ],
+    [
+     "남은 일",
+     "5개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입",
+      "nameSide": "left"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기",
+      "nameSide": "left"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥",
+      "nameSide": "below"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기",
+      "nameSide": "left"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "relation": true
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "relation": true
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 구입, 썰기, 밥, 볶기, 섞기가 있고, 회색 화살표 다섯이 구입에서 썰기와 밥으로, 썰기에서 볶기로, 볶기와 밥에서 섞기로 향합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구입부터",
+   "role": "해 보기",
+   "title": "들어오는 화살표가 없는 구입을 먼저 합니다",
+   "body": "기다릴 앞 일이 없는 것은 구입뿐입니다. 구입을 1번으로 끝내고 화살표를 따라 알립니다. 썰기와 밥은 앞 일이 모두 끝났으니 이제 할 수 있습니다.",
+   "takeaway": "끝을 받은 두 일의 이름이 어떻게 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "썰기, 밥"
+    ],
+    [
+     "끝낸 일",
+     "1개"
+    ],
+    [
+     "남은 일",
+     "4개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 가능",
+      "nameSide": "left",
+      "icon": "play"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 가능",
+      "nameSide": "below",
+      "icon": "play"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기",
+      "nameSide": "left"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 0
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "relation": true
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "relation": true
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "구입에 안쪽 고리와 확인 표시, 번호 1이 붙고, 진한 화살표 둘이 썰기와 밥으로 끝을 나릅니다. 두 원판의 이름에 가능이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "썰기 고르기",
+   "role": "해 보기",
+   "title": "할 수 있는 일 가운데 썰기를 고릅니다",
+   "body": "썰기와 밥 가운데 어느 쪽을 먼저 해도 됩니다. 썰기를 2번으로 끝내면 볶기도 할 수 있게 됩니다. 이제 할 수 있는 일은 밥과 볶기입니다.",
+   "takeaway": "썰기에서 나간 화살표가 어느 일에 닿는지 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "밥, 볶기"
+    ],
+    [
+     "끝낸 일",
+     "2개"
+    ],
+    [
+     "남은 일",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 2",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 가능",
+      "nameSide": "below",
+      "icon": "play"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기 · 가능",
+      "nameSide": "left",
+      "icon": "play"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 0
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "relation": true
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "썰기에 안쪽 고리와 확인 표시, 번호 2가 붙고, 진한 화살표가 볶기로 끝을 나릅니다. 볶기의 이름에 가능이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞기는 대기",
+   "role": "해 보기",
+   "title": "하나만 끝나서는 섞을 수 없습니다",
+   "body": "밥을 3번으로 끝내고 섞기에 알립니다. 그러나 섞기에는 볶기에서 오는 화살표가 하나 더 있습니다. 볶기가 끝나지 않았으니 섞기는 기다립니다.",
+   "takeaway": "섞기로 들어오는 화살표 둘 가운데 끝이 온 것을 가려 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "볶기"
+    ],
+    [
+     "끝낸 일",
+     "3개"
+    ],
+    [
+     "남은 일",
+     "2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 2",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 3",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기 · 가능",
+      "nameSide": "left",
+      "icon": "play"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기 · 대기",
+      "nameSide": "right",
+      "icon": "clock"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "relation": true
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 0
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "밥에 안쪽 고리와 확인 표시, 번호 3이 붙고, 진한 화살표가 섞기로 끝을 나릅니다. 볶기에서 오는 화살표는 회색 그대로이고 섞기의 이름에 대기가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "볶고 섞기",
+   "role": "해 보기",
+   "title": "볶기가 끝나면 마지막으로 섞습니다",
+   "body": "볶기를 4번으로 끝내면 섞기의 앞 일 둘이 모두 끝납니다. 섞기를 5번으로 끝냅니다. 남은 일이 없으니 멈춥니다.",
+   "takeaway": "원판의 번호가 화살표를 따라 늘 커지는지 확인해 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "없음"
+    ],
+    [
+     "끝낸 일",
+     "5개"
+    ],
+    [
+     "남은 일",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 2",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 3",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기 · 4",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기 · 5",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "relation": true
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "relation": true
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "볶기에 번호 4, 섞기에 번호 5가 붙고 둘 다 안쪽 고리와 확인 표시가 생깁니다. 진한 화살표가 볶기에서 섞기로 끝을 나릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 줄로 적기",
+   "role": "해 보기",
+   "title": "번호대로 배열에 적으면 한 줄이 됩니다",
+   "body": "원판의 번호대로 배열의 칸에 옮겨 적습니다. 1번 구입이 첫 칸, 5번 섞기가 마지막 칸입니다. 이제 앞 칸부터 하나씩 하면 됩니다.",
+   "takeaway": "화살표 하나를 골라 양 끝의 일을 배열에서 찾아 앞뒤를 견주어 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "없음"
+    ],
+    [
+     "끝낸 일",
+     "5개"
+    ],
+    [
+     "남은 일",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 2",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 3",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기 · 4",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기 · 5",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "o1": {
+      "type": "slots-row",
+      "icon": "brackets",
+      "cells": [
+       "구입",
+       "썰기",
+       "밥",
+       "볶기",
+       "섞기"
+      ],
+      "name": "순서 1",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "relation": true
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "relation": true
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "relation": true
+     },
+     "w1": {
+      "from": "serve",
+      "to": "o1",
+      "carry": {
+       "value": "1~5"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 다섯인 배열 순서 1이 나타나고, 진한 화살표가 1~5 를 나릅니다. 칸에는 구입, 썰기, 밥, 볶기, 섞기가 차례로 들어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앞에서 뒤로",
+   "role": "답",
+   "title": "모든 화살표가 앞 칸에서 뒤 칸으로 향합니다",
+   "body": "화살표 다섯을 하나씩 배열과 대조해도 거꾸로 가는 것이 없습니다. 이렇게 선후를 지켜 정점을 한 줄로 늘어놓는 일을 위상 정렬이라 합니다.",
+   "takeaway": "섞기로 들어오는 화살표 둘의 앞 일이 모두 섞기보다 앞 칸에 있는지 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "없음"
+    ],
+    [
+     "끝낸 일",
+     "5개"
+    ],
+    [
+     "남은 일",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 2",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 3",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기 · 4",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기 · 5",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "o1": {
+      "type": "slots-row",
+      "icon": "brackets",
+      "cells": [
+       "구입",
+       "썰기",
+       "밥",
+       "볶기",
+       "섞기"
+      ],
+      "name": "순서 1",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "shop",
+       "cut",
+       "fry",
+       "rice",
+       "serve",
+       "o1"
+      ],
+      "name": "위상 정렬",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "relation": true
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "relation": true
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "relation": true
+     },
+     "w1": {
+      "from": "serve",
+      "to": "o1",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "그래프와 배열을 점선 구역이 두르고, 구역에 위상 정렬이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밥 먼저",
+   "role": "사례",
+   "title": "밥을 먼저 해도 선후를 지킵니다",
+   "body": "2번에서 썰기 대신 밥을 골랐다면 두 칸이 맞바뀐 줄이 나옵니다. 여기서도 거꾸로 가는 화살표는 없습니다. 여러 과목의 수강 차례나 프로그램을 설치하는 차례도 이렇게 정합니다.",
+   "takeaway": "초록 두 칸의 차례를 바로 앞 단계의 배열과 견주어 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "없음"
+    ],
+    [
+     "끝낸 일",
+     "5개"
+    ],
+    [
+     "남은 일",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 3",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 2",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기 · 4",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기 · 5",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "o1": {
+      "type": "slots-row",
+      "icon": "brackets",
+      "cells": [
+       "구입",
+       "밥",
+       "썰기",
+       "볶기",
+       "섞기"
+      ],
+      "name": "순서 2",
+      "nameSide": "below",
+      "marked": [
+       1,
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "shop",
+       "cut",
+       "fry",
+       "rice",
+       "serve",
+       "o1"
+      ],
+      "name": "위상 정렬",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 0
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 0
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "carry": {
+       "value": "끝"
+      },
+      "phase": 1
+     },
+     "w1": {
+      "from": "serve",
+      "to": "o1",
+      "carry": {
+       "value": "1~5"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "밥이 2번, 썰기가 3번으로 바뀌고, 진한 화살표가 볶기와 섞기를 지나 배열로 1~5 를 나릅니다. 배열의 이름은 순서 2가 되고 둘째, 셋째 칸은 초록 밥과 썰기입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "앞 일이 다 끝난 것부터 하나씩 적습니다",
+   "body": "앞 일이 다 끝난 일을 골라 적고, 다음 일에 알리기를 되풀이합니다. 정점과 간선을 한 번씩만 보므로 시간은 둘의 수를 더한 만큼 듭니다. 화살표가 한 바퀴 돌아오는 그래프에는 이런 줄이 없습니다.",
+   "takeaway": "그래프의 화살표와 배열의 칸을 마지막으로 견주어 보세요.",
+   "chips": [
+    [
+     "할 수 있는 일",
+     "없음"
+    ],
+    [
+     "끝낸 일",
+     "5개"
+    ],
+    [
+     "남은 일",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shop": {
+      "type": "node",
+      "name": "구입 · 1",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "cut": {
+      "type": "node",
+      "name": "썰기 · 3",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "rice": {
+      "type": "node",
+      "name": "밥 · 2",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "fry": {
+      "type": "node",
+      "name": "볶기 · 4",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "serve": {
+      "type": "node",
+      "name": "섞기 · 5",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "o1": {
+      "type": "slots-row",
+      "icon": "brackets",
+      "cells": [
+       "구입",
+       "밥",
+       "썰기",
+       "볶기",
+       "섞기"
+      ],
+      "name": "순서 2",
+      "nameSide": "below",
+      "marked": [
+       1,
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "shop",
+       "cut",
+       "fry",
+       "rice",
+       "serve",
+       "o1"
+      ],
+      "name": "위상 정렬",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sc": {
+      "from": "shop",
+      "to": "cut",
+      "relation": true
+     },
+     "sr": {
+      "from": "shop",
+      "to": "rice",
+      "relation": true
+     },
+     "cf": {
+      "from": "cut",
+      "to": "fry",
+      "relation": true
+     },
+     "rs": {
+      "from": "rice",
+      "to": "serve",
+      "relation": true
+     },
+     "fs": {
+      "from": "fry",
+      "to": "serve",
+      "relation": true
+     },
+     "w1": {
+      "from": "serve",
+      "to": "o1",
+      "reference": true
+     }
+    },
+    "memo": "앞 일이 끝난 것부터"
+   },
+   "description": "8단계 그림에서 화살표가 옅은 선으로 돌아오고, 메모 앞 일이 끝난 것부터가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"shop": [0, 0], "cut": [0, 6.6], "fry": [0, 13.2], "rice": [6.6, 0], "serve": [6.6, 13.2], "o1": [15, 13.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
