@@ -1466,6 +1466,10 @@ const courseCatalog = {
             },
             {
               "id": "15",
+              "ref": "computer-architecture/carry-propagation"
+            },
+            {
+              "id": "16",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4747,6 +4751,17 @@ const courseCatalog = {
             "computer-architecture/alu"
           ],
           "page": "computer-architecture/multiply-divide.html"
+        },
+        {
+          "id": "carry-propagation",
+          "title": "윗자리가 기다리는 시간",
+          "titleEn": "Why the high bit waits",
+          "question": "여러 자리를 더할 때 윗자리 답이 늦게 정해지는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/adder"
+          ],
+          "page": "computer-architecture/carry-propagation.html"
         }
       ]
     },
@@ -5905,6 +5920,7 @@ const courseCatalog = {
     "computer-architecture/subtraction": "computer-architecture",
     "computer-architecture/alu": "computer-architecture",
     "computer-architecture/multiply-divide": "computer-architecture",
+    "computer-architecture/carry-propagation": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",

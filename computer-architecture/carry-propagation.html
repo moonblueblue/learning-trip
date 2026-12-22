@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="여러 자리를 더할 때 윗자리 답이 늦게 정해지는 까닭은 무엇일까요?">
+<title>윗자리가 기다리는 시간</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b341d071146aaee5"></script>
+<script defer blocking="render" src="./carry-propagation.en.js?v=bc9c7324c1b79699"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 조합 회로와 산술</p>
+    <h1>윗자리가 기다리는 시간</h1>
+    <p>여러 자리를 더할 때 윗자리 답이 늦게 정해지는 까닭은 무엇일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">올림수를 보내는 두 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">올림수를 보내는 두 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/carry-propagation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 맨 아래 자리에서 시작한다. 예견 쪽은 두 윗자리만 그린다. 화살표가 이어진 깊이를 세며 실제 시간을 재지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "여러 자리를 더할 때 윗자리 답이 늦게 정해지는 까닭은 무엇일까요?",
+ "terms": [
+  {
+   "term": "올림수 전파 가산기",
+   "meaning": "전가산기를 이어 올림수를 한 자리씩 넘기는 가산기입니다.",
+   "step": 2
+  },
+  {
+   "term": "올림수 예견",
+   "meaning": "입력 비트에서 여러 자리의 올림수를 함께 미리 구하는 방법입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아래부터 보기",
+   "role": "문제",
+   "title": "아랫자리부터 더합니다",
+   "body": "010에 001을 더합니다. 먼저 오른쪽 두 자리만 봅니다. 맨 아래 0과 1을 더하면 합은 1이고 올림수는 0입니다. 다음 자리의 1과 0만 보고 그 자리 합을 정할 수 있을까요?",
+   "takeaway": "선 위의 수는 다음 자리에 더할 올림수입니다.",
+   "chips": [
+    [
+     "덧셈",
+     "010 + 001"
+    ],
+    [
+     "차례로",
+     "1"
+    ],
+    [
+     "함께",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "low": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true
+     },
+     "mid": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 0",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "level": "low"
+     }
+    },
+    "links": {
+     "one": {
+      "from": "low",
+      "to": "mid",
+      "phase": 0,
+      "carry": {
+       "value": "0",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 아래 0 + 1에서 올림수는 0입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝자리 바꾸기",
+   "role": "해 보기",
+   "title": "가운데 입력은 그대로입니다",
+   "body": "011에 001을 더합니다. 맨 아래가 1과 1이라 올림수는 1입니다. 가운데 합은 이제 0입니다. 이렇게 전가산기를 한 줄로 이은 회로가 올림수 전파 가산기입니다.",
+   "takeaway": "오른쪽 첫 상자에 줄 전체의 이름을 붙였습니다. 상자마다 한 자리를 더합니다.",
+   "chips": [
+    [
+     "덧셈",
+     "011 + 001"
+    ],
+    [
+     "차례로",
+     "1"
+    ],
+    [
+     "함께",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "low": {
+      "type": "device",
+      "name": "올림수 전파 가산기",
+      "nameSide": "below",
+      "icon": "list-plus",
+      "role": "1 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false
+     },
+     "mid": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "level": "low"
+     }
+    },
+    "links": {
+     "one": {
+      "from": "low",
+      "to": "mid",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 아래 1 + 1에서 올림수는 1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 자리 더 잇기",
+   "role": "해 보기",
+   "title": "맨 위까지 두 번 건넙니다",
+   "body": "011과 001의 맨 윗자리까지 봅니다. 가운데는 1과 0에 아래에서 온 1까지 더해 0을 쓰고 1을 넘깁니다. 맨 위는 0과 0에 그 1을 더합니다. 답은 100입니다.",
+   "takeaway": "화살표를 따라 맨 아래부터 보고 합은 거꾸로 읽으세요.",
+   "chips": [
+    [
+     "덧셈",
+     "011 + 001"
+    ],
+    [
+     "차례로",
+     "2"
+    ],
+    [
+     "함께",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "low": {
+      "type": "device",
+      "name": "올림수 전파 가산기",
+      "nameSide": "below",
+      "icon": "list-plus",
+      "role": "1 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false
+     },
+     "mid": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "level": "low"
+     },
+     "high": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "level": "mid"
+     }
+    },
+    "links": {
+     "one": {
+      "from": "low",
+      "to": "mid",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "two": {
+      "from": "mid",
+      "to": "high",
+      "phase": 1,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "011 + 001에서 올림수는 차례로 1, 1입니다. 맨 위 합은 1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 보내기",
+   "role": "답",
+   "title": "가운데가 넘길 값도 미리 압니다",
+   "body": "맨 아래 1과 1은 올림수를 만듭니다. 가운데 1과 0은 아래에서 오는 값을 그대로 넘깁니다. 두 조건을 입력에서 함께 알 수 있어 두 자리로 1을 한꺼번에 보냅니다. 이 방법이 올림수 예견입니다.",
+   "takeaway": "갈라진 두 선은 가운데와 맨 위로 갑니다. 위 숫자는 전달 차례를 세며 실제 시간이 아닙니다.",
+   "chips": [
+    [
+     "덧셈",
+     "011 + 001"
+    ],
+    [
+     "차례로",
+     "2"
+    ],
+    [
+     "함께",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "low": {
+      "type": "device",
+      "name": "올림수 전파 가산기",
+      "nameSide": "below",
+      "icon": "list-plus",
+      "role": "1 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false
+     },
+     "mid": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "level": "low"
+     },
+     "high": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "level": "mid"
+     },
+     "both": {
+      "type": "device",
+      "name": "올림수 예견",
+      "nameSide": "below",
+      "icon": "split",
+      "role": "011 + 001",
+      "tag": "1, 1",
+      "tagGap": 32,
+      "done": true,
+      "column": "mid"
+     },
+     "second": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "column": "low",
+      "level": "both"
+     },
+     "third": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "column": "high",
+      "level": "both"
+     }
+    },
+    "links": {
+     "one": {
+      "from": "low",
+      "to": "mid",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "two": {
+      "from": "mid",
+      "to": "high",
+      "phase": 1,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "left": {
+      "from": "both",
+      "to": "second",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "right": {
+      "from": "both",
+      "to": "third",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "한 줄은 1, 1 순으로 보내고 다른 줄은 두 값을 함께 보냅니다. 합은 100입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가운데 바꾸기",
+   "role": "사례",
+   "title": "들어온 1이 여기서 끝납니다",
+   "body": "001과 001을 더합니다. 가운데 두 입력은 0과 0입니다. 아래에서 1이 와도 합이 1일 뿐 맨 위로 보낼 값은 0입니다. 두 길 모두 답은 010입니다.",
+   "takeaway": "예견 상자의 두 수는 가운데로 갈 1과 맨 위로 갈 0입니다. 맨 위로 0을 보내니 예견 상자도 파란색입니다.",
+   "chips": [
+    [
+     "덧셈",
+     "001 + 001"
+    ],
+    [
+     "차례로",
+     "2"
+    ],
+    [
+     "함께",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "low": {
+      "type": "device",
+      "name": "올림수 전파 가산기",
+      "nameSide": "below",
+      "icon": "list-plus",
+      "role": "1 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false
+     },
+     "mid": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "level": "low"
+     },
+     "high": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 0",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "level": "mid"
+     },
+     "both": {
+      "type": "device",
+      "name": "올림수 예견",
+      "nameSide": "below",
+      "icon": "split",
+      "role": "001 + 001",
+      "tag": "1, 0",
+      "tagGap": 32,
+      "done": false,
+      "column": "mid"
+     },
+     "second": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "column": "low",
+      "level": "both"
+     },
+     "third": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 0",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "column": "high",
+      "level": "both"
+     }
+    },
+    "links": {
+     "one": {
+      "from": "low",
+      "to": "mid",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "two": {
+      "from": "mid",
+      "to": "high",
+      "phase": 1,
+      "carry": {
+       "value": "0",
+       "tone": "amber"
+      }
+     },
+     "left": {
+      "from": "both",
+      "to": "second",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "right": {
+      "from": "both",
+      "to": "third",
+      "phase": 0,
+      "carry": {
+       "value": "0",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "한 줄은 1, 0 순으로 보내고 다른 줄은 두 값을 함께 보냅니다. 합은 010입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길 견주기",
+   "role": "정리",
+   "title": "같은 100을 얻습니다",
+   "body": "011과 001에서는 가운데가 다시 1과 0입니다. 한 줄에서는 아래에서 온 1이 가운데를 거쳐야 합니다. 다른 줄에서는 두 자리로 바로 보냅니다. 자리가 많아질수록 길게 이어지는 기다림을 줄이는 데 도움이 됩니다.",
+   "takeaway": "두 줄 모두 가운데 합은 0이고 맨 위 합은 1입니다.",
+   "chips": [
+    [
+     "덧셈",
+     "011 + 001"
+    ],
+    [
+     "차례로",
+     "2"
+    ],
+    [
+     "함께",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "low": {
+      "type": "device",
+      "name": "올림수 전파 가산기",
+      "nameSide": "below",
+      "icon": "list-plus",
+      "role": "1 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false
+     },
+     "mid": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "level": "low"
+     },
+     "high": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "level": "mid"
+     },
+     "both": {
+      "type": "device",
+      "name": "올림수 예견",
+      "nameSide": "below",
+      "icon": "split",
+      "role": "011 + 001",
+      "tag": "1, 1",
+      "tagGap": 32,
+      "done": true,
+      "column": "mid"
+     },
+     "second": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "1 + 0 + 1",
+      "tag": "합 0",
+      "tagGap": 32,
+      "done": false,
+      "reveal": [
+       "role",
+       "tag"
+      ],
+      "column": "low",
+      "level": "both"
+     },
+     "third": {
+      "type": "device",
+      "name": "전가산기",
+      "nameSide": "below",
+      "icon": "circle-plus",
+      "role": "0 + 0 + 1",
+      "tag": "합 1",
+      "tagGap": 32,
+      "done": true,
+      "reveal": [
+       "role",
+       "tag",
+       "done"
+      ],
+      "column": "high",
+      "level": "both"
+     }
+    },
+    "links": {
+     "one": {
+      "from": "low",
+      "to": "mid",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "two": {
+      "from": "mid",
+      "to": "high",
+      "phase": 1,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "left": {
+      "from": "both",
+      "to": "second",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "right": {
+      "from": "both",
+      "to": "third",
+      "phase": 0,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "한 줄은 1, 1 순으로 보내고 다른 줄은 두 값을 함께 보냅니다. 합은 100입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"low": [13, -9], "mid": [0, -9], "high": [-13, -9], "second": [15, 9], "both": [0, 9], "third": [-15, 9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
