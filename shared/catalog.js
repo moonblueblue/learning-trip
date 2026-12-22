@@ -1637,6 +1637,19 @@ const courseCatalog = {
               "ref": "computer-architecture/toolchain"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "CPU와 성능",
+          "titleEn": "CPU & performance",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "32",
+              "ref": "computer-architecture/cpu"
+            }
+          ]
         }
       ]
     },
@@ -5327,6 +5340,19 @@ const courseCatalog = {
             "programming/interpreter-run"
           ],
           "page": "computer-architecture/toolchain.html"
+        },
+        {
+          "id": "cpu",
+          "title": "명령어를 한 번에 하나씩",
+          "titleEn": "One instruction at a time",
+          "question": "명령 하나를 가져오고, 해석하고, 실행하는 동안 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/machine",
+            "computer-architecture/alu",
+            "computer-architecture/registers"
+          ],
+          "page": "computer-architecture/cpu.html"
         }
       ]
     },
@@ -6547,6 +6573,7 @@ const courseCatalog = {
     "computer-architecture/call-return": "computer-architecture",
     "computer-architecture/memory-regions": "computer-architecture",
     "computer-architecture/toolchain": "computer-architecture",
+    "computer-architecture/cpu": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",

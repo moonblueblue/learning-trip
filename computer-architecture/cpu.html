@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="명령 하나를 가져오고, 해석하고, 실행하는 동안 무슨 일이 생길까요?">
+<title>명령어를 한 번에 하나씩</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=34657faa7ee700c7"></script>
+<script defer blocking="render" src="./cpu.en.js?v=bbf77d251f2994c3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 CPU: 데이터패스와 제어</p>
+    <h1>명령어를 한 번에 하나씩</h1>
+    <p>명령 하나를 가져오고, 해석하고, 실행하는 동안 무슨 일이 생길까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 명령을 따라가는 CPU</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 명령을 따라가는 CPU</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/cpu.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 네 바이트짜리 명령 세 개의 연산을 A와 S로 줄여 썼다. 각 명령의 두 입력은 매번 3과 2다. 그림의 PC는 각 명령을 가져오기 직전 값이다. 올리는 시점은 구현마다 달라 별도 박자를 그리지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "명령 하나를 가져오고, 해석하고, 실행하는 동안 무슨 일이 생길까요?",
+ "terms": [
+  {
+   "term": "프로그램 카운터",
+   "meaning": "다음에 가져올 명령어의 메모리 주소를 담는 레지스터입니다.",
+   "step": 2
+  },
+  {
+   "term": "명령어 사이클",
+   "meaning": "명령어 하나를 가져오고 해독하고 실행하는 한 바퀴입니다.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 찾기",
+   "role": "문제",
+   "title": "어느 A부터 읽을까요?",
+   "body": "메모리에 명령 세 개를 두었습니다. 명령 하나는 4바이트이고 시작 주소는 100, 104, 108입니다. 이번에는 모두 3과 2로 계산합니다. 첫 명령은 어디에 있을까요?",
+   "takeaway": "두 A 중에서 다음 주소 100과 맞는 칸을 찾으세요.",
+   "chips": [
+    [
+     "시작 주소",
+     "100"
+    ],
+    [
+     "명령",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "다음 주소",
+      "sub": "",
+      "nameSide": "below",
+      "cells": [
+       "100"
+      ],
+      "level": "m"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [],
+      "reveal": [],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m"
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "waiting": true
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "waiting": true
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 A 중에서 다음 주소 100과 맞는 칸을 찾으세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가져오기",
+   "role": "해 보기",
+   "title": "100에서 A를 가져옵니다",
+   "body": "다음 명령의 주소를 담는 레지스터가 프로그램 카운터입니다. 줄여서 PC라고 합니다. 여기서는 명령을 가져오기 직전의 PC를 보여 줍니다. 100에 있는 A가 제어 장치로 갑니다.",
+   "takeaway": "100에 맞는 첫 칸과 제어 장치 위의 A를 보세요.",
+   "chips": [
+    [
+     "시작 주소",
+     "100"
+    ],
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "프로그램 카운터",
+      "sub": "PC",
+      "nameSide": "below",
+      "cells": [
+       "100"
+      ],
+      "level": "m"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m",
+      "tag": "A",
+      "done": false,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "phase": 0,
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      }
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      }
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "100에 맞는 첫 칸과 제어 장치 위의 A를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "해독하기",
+   "role": "해 보기",
+   "title": "A는 더하라는 뜻입니다",
+   "body": "이 기계에서 A는 더하기를 나타냅니다. 제어 장치가 명령이 시키는 일을 알아내는 것을 해독이라고 합니다. 이번 일은 3과 2를 더하는 것입니다.",
+   "takeaway": "제어 장치 위의 A가 3+2로 바뀝니다.",
+   "chips": [
+    [
+     "시작 주소",
+     "100"
+    ],
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "프로그램 카운터",
+      "sub": "PC",
+      "nameSide": "below",
+      "cells": [
+       "100"
+      ],
+      "level": "m"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m",
+      "tag": "3+2",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "phase": 0,
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      }
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      }
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "제어 장치 위의 A가 3+2로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실행하기",
+   "role": "해 보기",
+   "title": "산술 논리 장치가 5를 냅니다",
+   "body": "제어 장치가 더하기를 고르면 산술 논리 장치가 3과 2를 더합니다. 5가 나왔습니다. 할 일을 알아내는 것과 실제로 셈을 하는 것은 다른 일입니다.",
+   "takeaway": "3+2에서 마지막 실선을 따라 5까지 가 보세요.",
+   "chips": [
+    [
+     "시작 주소",
+     "100"
+    ],
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "결과",
+     "5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "프로그램 카운터",
+      "sub": "PC",
+      "nameSide": "below",
+      "cells": [
+       "100"
+      ],
+      "level": "m"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m",
+      "tag": "3+2",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left",
+      "done": true,
+      "tag": "5",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "phase": 0,
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      }
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      }
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "phase": 2,
+      "carry": {
+       "value": "3+2",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "3+2에서 마지막 실선을 따라 5까지 가 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 바퀴 묶기",
+   "role": "답",
+   "title": "명령 하나에 세 일이 이어집니다",
+   "body": "A를 가져와서 더하기로 해독하고 실행해 5를 얻었습니다. 이렇게 명령 하나를 처리하는 한 바퀴를 명령어 사이클이라고 합니다. 다음에는 100에 4를 더한 주소를 씁니다.",
+   "takeaway": "테두리 안에서 PC의 100과 A와 3+2와 5를 차례로 짚으세요.",
+   "chips": [
+    [
+     "시작 주소",
+     "100"
+    ],
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "결과",
+     "5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "프로그램 카운터",
+      "sub": "PC",
+      "nameSide": "below",
+      "cells": [
+       "100"
+      ],
+      "level": "m"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m",
+      "tag": "3+2",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left",
+      "done": true,
+      "tag": "5",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "loop": {
+      "type": "zone",
+      "name": "명령어 사이클",
+      "around": [
+       "p",
+       "m",
+       "u",
+       "alu"
+      ],
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "phase": 0,
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      }
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      }
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "phase": 2,
+      "carry": {
+       "value": "3+2",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "테두리 안에서 PC의 100과 A와 3+2와 5를 차례로 짚으세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 명령 읽기",
+   "role": "사례",
+   "title": "104에서는 빼기를 합니다",
+   "body": "다음 바퀴를 시작할 때 PC는 104입니다. 두 번째 칸에서 S를 가져옵니다. 이 기계에서 S는 빼기입니다. 제어 장치가 빼기를 고르고 산술 논리 장치가 3에서 2를 빼면 1입니다.",
+   "takeaway": "가운데 S에서 3−2를 거쳐 1까지 이어집니다.",
+   "chips": [
+    [
+     "시작 주소",
+     "104"
+    ],
+    [
+     "명령",
+     "S"
+    ],
+    [
+     "결과",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "프로그램 카운터",
+      "sub": "PC",
+      "nameSide": "below",
+      "cells": [
+       "104"
+      ],
+      "level": "m"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m",
+      "tag": "3−2",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left",
+      "done": true,
+      "tag": "1",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "loop": {
+      "type": "zone",
+      "name": "명령어 사이클",
+      "around": [
+       "p",
+       "m",
+       "u",
+       "alu"
+      ],
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "phase": 0,
+      "carry": {
+       "value": "104",
+       "tone": "amber"
+      }
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "S",
+       "tone": "amber"
+      }
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "phase": 2,
+      "carry": {
+       "value": "3−2",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 S에서 3−2를 거쳐 1까지 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 더",
+   "role": "사례",
+   "title": "108에서 다시 A를 만납니다",
+   "body": "104에서 4바이트를 더 가면 108입니다. 마지막 칸도 A라서 3과 2를 다시 더합니다. 처음과 결과는 같지만 PC가 가리킨 칸은 다릅니다.",
+   "takeaway": "마지막 A가 초록색이고 결과는 5입니다.",
+   "chips": [
+    [
+     "시작 주소",
+     "108"
+    ],
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "결과",
+     "5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "프로그램 카운터",
+      "sub": "PC",
+      "nameSide": "below",
+      "cells": [
+       "108"
+      ],
+      "level": "m"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m",
+      "tag": "3+2",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left",
+      "done": true,
+      "tag": "5",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "loop": {
+      "type": "zone",
+      "name": "명령어 사이클",
+      "around": [
+       "p",
+       "m",
+       "u",
+       "alu"
+      ],
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "phase": 0,
+      "carry": {
+       "value": "108",
+       "tone": "amber"
+      }
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      }
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "phase": 2,
+      "carry": {
+       "value": "3+2",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "마지막 A가 초록색이고 결과는 5입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 짚기",
+   "role": "정리",
+   "title": "다음 바퀴도 주소에서 시작합니다",
+   "body": "PC가 100, 104, 108로 바뀌며 A, S, A를 가져왔습니다. 매번 해독하고 실행해서 5, 1, 5를 얻었습니다. 그대로 이어 간다면 다음에 읽을 주소는 108에 4를 더한 112입니다.",
+   "takeaway": "강조한 PC의 108과 마지막 칸의 주소를 맞춰 보세요.",
+   "chips": [
+    [
+     "시작 주소",
+     "108"
+    ],
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "결과",
+     "5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "icon": "arrow-right",
+      "name": "프로그램 카운터",
+      "sub": "PC",
+      "nameSide": "below",
+      "cells": [
+       "108"
+      ],
+      "level": "m",
+      "marked": [
+       0
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "cells": [
+       "A",
+       "S",
+       "A"
+      ],
+      "labels": [
+       "100",
+       "104",
+       "108"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ],
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "sliders",
+      "name": "제어 장치",
+      "column": "m",
+      "tag": "3+2",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "alu": {
+      "type": "device",
+      "size": "small",
+      "icon": "calculator",
+      "name": "산술 논리 장치",
+      "level": "u",
+      "nameSide": "left",
+      "done": true,
+      "tag": "5",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "loop": {
+      "type": "zone",
+      "name": "명령어 사이클",
+      "around": [
+       "p",
+       "m",
+       "u",
+       "alu"
+      ],
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "address": {
+      "from": "p",
+      "to": "m",
+      "phase": 0,
+      "carry": {
+       "value": "108",
+       "tone": "amber"
+      }
+     },
+     "fetch": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      }
+     },
+     "execute": {
+      "from": "u",
+      "to": "alu",
+      "phase": 2,
+      "carry": {
+       "value": "3+2",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "강조한 PC의 108과 마지막 칸의 주소를 맞춰 보세요."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [-13.6], "m": [0, 0], "u": [10.8], "alu": [-10.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
