@@ -1,0 +1,1742 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가장 단순하면서도 무엇이든 계산하는 기계는 어떻게 생겼을까요?">
+<title>긴 테이프와 머리만으로 계산하는 기계</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=060f56d1bf502f95"></script>
+<script defer blocking="render" src="./turing-machines.en.js?v=ac0b32e3bfd764cf"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 계산 모델과 형식 언어</p>
+    <h1>긴 테이프와 머리만으로 계산하는 기계</h1>
+    <p>가장 단순하면서도 무엇이든 계산하는 기계는 어떻게 생겼을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">테이프에 1 더하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">테이프에 1 더하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/turing-machines.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 테이프 다섯 칸(실제로는 끝이 없다). 0과 1로 적은 수 01(1)에 1을 더해 10(2)을 만든다. 상태 A(끝으로): 0과 1은 그대로 두고 오른쪽, 빈칸이면 왼쪽으로 돌며 상태 B(올림). 상태 B: 1이면 0을 적고 왼쪽, 0이나 빈칸이면 1을 적고 멈춤. 만능 기계는 이 규칙표를 글자로 테이프 앞쪽에 적어 두고 그대로 따라 한다. 그림은 여섯 규칙 가운데 하나와 … 만 적는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "가장 단순하면서도 무엇이든 계산하는 기계는 어떻게 생겼을까요?",
+ "terms": [
+  {
+   "term": "튜링 기계",
+   "meaning": "끝없는 테이프의 칸을 머리로 하나씩 읽고 쓰며 규칙표대로 움직이는 기계",
+   "step": 4
+  },
+  {
+   "term": "만능 튜링 기계",
+   "meaning": "다른 기계의 규칙표를 테이프에서 읽어 그 기계를 흉내 내는 튜링 기계",
+   "step": 7
+  },
+  {
+   "term": "처치-튜링 논제",
+   "meaning": "정해진 순서로 계산할 수 있는 것은 모두 튜링 기계로도 계산할 수 있다는 주장",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸과 머리",
+   "role": "문제",
+   "title": "칸 하나만 보면서 1을 더해야 합니다",
+   "body": "긴 테이프에 0과 1로 적은 수 01이 있습니다. 우리가 쓰는 수로 1입니다. 머리는 한 번에 한 칸만 읽고 쓸 수 있고, 지금 상태 하나만 기억합니다. 상태 A는 끝으로 가는 중이라는 뜻입니다. 이렇게 단순한 기계로 무엇을 계산할 수 있을까요?",
+   "takeaway": "머리가 지금 읽을 수 있는 글자를 찾아보세요.",
+   "chips": [
+    [
+     "상태",
+     "A 끝으로"
+    ],
+    [
+     "적힌 수",
+     "01"
+    ],
+    [
+     "규칙 자리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "gray",
+         "value": "?"
+        },
+        {
+         "colour": "gray",
+         "value": "?"
+        },
+        {
+         "colour": "gray",
+         "value": "?"
+        }
+       ],
+       [
+        {
+         "colour": "gray",
+         "value": "?"
+        },
+        {
+         "colour": "gray",
+         "value": "?"
+        },
+        {
+         "colour": "gray",
+         "value": "?"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "아직 모름",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다섯 칸짜리 테이프의 셋째 칸부터 0, 1이 적혀 있습니다. 머리가 있는 셋째 칸은 노랑입니다. 왼쪽의 규칙표는 여섯 칸이 모두 회색 물음표이고 테이프로 선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙표",
+   "role": "해 보기",
+   "title": "상태와 읽은 글자가 할 일을 정합니다",
+   "body": "무엇을 할지는 규칙표에 적어 둡니다. 줄은 상태이고(A 끝으로, B 올림) 칸은 읽은 글자입니다. 0→는 0을 적고 오른쪽으로 가라는 뜻이고, 1■는 1을 적고 멈추라는 뜻입니다.",
+   "takeaway": "지금 상태와 읽은 글자에 맞는 규칙을 찾아보세요.",
+   "chips": [
+    [
+     "상태",
+     "A 끝으로"
+    ],
+    [
+     "적힌 수",
+     "01"
+    ],
+    [
+     "규칙 자리",
+     "표"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "0→"
+        },
+        {
+         "value": "1→"
+        },
+        {
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "value": "1■"
+        },
+        {
+         "value": "0←"
+        },
+        {
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "■ 멈춤",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙표의 물음표가 흰 칸의 규칙으로 바뀝니다. A 줄은 0→, 1→, ←이고 B 줄은 1■, 0←, 1■입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙대로 하기",
+   "role": "해 보기",
+   "title": "끝까지 갔다가 돌아오며 1을 더합니다",
+   "body": "A 줄의 규칙으로 0과 1을 지나 빈칸을 만나면 왼쪽으로 돌아서며 상태를 B, 올림으로 바꿉니다. B 줄에서는 1을 읽으면 0을 적고 왼쪽으로 가고, 그다음 0을 만나 1을 적고 멈춥니다. 테이프에는 10, 곧 2가 남았습니다.",
+   "takeaway": "초록 규칙 다섯이 어느 칸에서 쓰였는지 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "상태",
+     "멈춤"
+    ],
+    [
+     "적힌 수",
+     "10"
+    ],
+    [
+     "규칙 자리",
+     "표"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "green",
+         "value": "0→"
+        },
+        {
+         "colour": "green",
+         "value": "1→"
+        },
+        {
+         "colour": "green",
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "colour": "green",
+         "value": "1■"
+        },
+        {
+         "colour": "green",
+         "value": "0←"
+        },
+        {
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "■ 멈춤, 초록: 이번에 씀",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "carry": {
+       "value": "0←, 1■"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙표의 A 줄 세 칸과 B 줄의 1■, 0←가 초록이 되고, 테이프의 셋째와 넷째 칸이 1, 0으로 바뀝니다. 머리가 멈춘 셋째 칸이 노랑입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기계의 이름",
+   "role": "해 보기",
+   "title": "테이프, 머리, 규칙표가 튜링 기계입니다",
+   "body": "끝없는 테이프, 한 칸을 읽고 쓰는 머리, 규칙표. 이것이 전부인 기계를 튜링 기계라고 합니다. 다른 계산을 시키려면 규칙표를 바꾸어야 합니다.",
+   "takeaway": "곱셈을 시키려면 무엇을 갈아 끼워야 할지 말해 보세요.",
+   "chips": [
+    [
+     "상태",
+     "멈춤"
+    ],
+    [
+     "적힌 수",
+     "10"
+    ],
+    [
+     "규칙 자리",
+     "표"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "green",
+         "value": "0→"
+        },
+        {
+         "colour": "green",
+         "value": "1→"
+        },
+        {
+         "colour": "green",
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "colour": "green",
+         "value": "1■"
+        },
+        {
+         "colour": "green",
+         "value": "0←"
+        },
+        {
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "■ 멈춤, 초록: 이번에 씀",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": ""
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": -4.6,
+      "y": -2.8,
+      "w": 32.3,
+      "d": 24,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "튜링 기계",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙표와 테이프를 튜링 기계라는 구역이 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙도 글자로",
+   "role": "해 보기",
+   "title": "규칙표를 테이프 앞 칸에 적습니다",
+   "body": "일마다 기계를 새로 만들 수는 없습니다. 그런데 규칙도 글자이니 테이프에 적을 수 있습니다. 앞 칸에 규칙표를 옮겨 적고 그 뒤에 처음의 수 01을 다시 적습니다. 그림에서는 규칙을 두 칸으로 줄여 그렸습니다.",
+   "takeaway": "테이프에서 규칙인 칸과 수인 칸을 갈라 보세요.",
+   "chips": [
+    [
+     "상태",
+     "A 끝으로"
+    ],
+    [
+     "적힌 수",
+     "01"
+    ],
+    [
+     "규칙 자리",
+     "테이프"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        },
+        {
+         "colour": "sky",
+         "value": "1→"
+        },
+        {
+         "colour": "sky",
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "1■"
+        },
+        {
+         "colour": "sky",
+         "value": "0←"
+        },
+        {
+         "colour": "sky",
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "하늘색: 규칙",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "…"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": -4.6,
+      "y": -2.8,
+      "w": 32.3,
+      "d": 24,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "튜링 기계",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "carry": {
+       "value": "규칙"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙표의 여섯 칸이 하늘색이 되고, 테이프의 앞 두 칸이 …와 0→로 차며 하늘색이 됩니다. 그 뒤 두 칸에는 다시 0, 1이 적히고 셋째 칸이 노랑입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테이프만 보고",
+   "role": "해 보기",
+   "title": "테이프의 규칙만 읽어도 같은 10이 나옵니다",
+   "body": "이번에는 규칙표를 보지 않습니다. 머리가 앞 칸의 규칙을 읽고 뒤 칸의 수를 고치기를 되풀이합니다. 01이 10이 되었으니 3단계의 기계가 한 일을 그대로 흉내 냈습니다.",
+   "takeaway": "3단계의 테이프와 견주어 같은 두 칸을 찾아보세요.",
+   "chips": [
+    [
+     "상태",
+     "멈춤"
+    ],
+    [
+     "적힌 수",
+     "10"
+    ],
+    [
+     "규칙 자리",
+     "테이프"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        },
+        {
+         "colour": "sky",
+         "value": "1→"
+        },
+        {
+         "colour": "sky",
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "1■"
+        },
+        {
+         "colour": "sky",
+         "value": "0←"
+        },
+        {
+         "colour": "sky",
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "하늘색: 규칙",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "…"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": -4.6,
+      "y": -2.8,
+      "w": 32.3,
+      "d": 24,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "튜링 기계",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "reference": true
+     },
+     "tt": {
+      "from": "t",
+      "to": "t",
+      "loop": {
+       "side": "+x",
+       "spread": 5.8,
+       "reach": 4.3
+      },
+      "carry": {
+       "value": "0←, 1■"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "테이프의 규칙 칸에서 나온 화살표가 같은 테이프의 수 칸으로 돌아옵니다. 셋째와 넷째 칸이 3단계와 같은 1, 0으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙을 읽는 기계",
+   "role": "답",
+   "title": "규칙까지 테이프에서 읽으면 기계 하나로 됩니다",
+   "body": "이제 규칙표는 기계 밖에 두어도 됩니다. 기계는 테이프에 적힌 규칙을 읽고 그대로 따라 하기만 합니다. 어떤 기계의 규칙이든 적어 주면 흉내 내는 이 기계를 만능 튜링 기계라고 합니다.",
+   "takeaway": "6단계와 견주어 구역 밖으로 나온 것을 찾아보세요.",
+   "chips": [
+    [
+     "상태",
+     "멈춤"
+    ],
+    [
+     "적힌 수",
+     "10"
+    ],
+    [
+     "규칙 자리",
+     "테이프"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        },
+        {
+         "colour": "sky",
+         "value": "1→"
+        },
+        {
+         "colour": "sky",
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "1■"
+        },
+        {
+         "colour": "sky",
+         "value": "0←"
+        },
+        {
+         "colour": "sky",
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "하늘색: 규칙",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "…"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": 5,
+      "y": -2.8,
+      "w": 12.4,
+      "d": 24,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "만능 튜링 기계",
+      "tone": "teal",
+      "at": "z2"
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "reference": true
+     },
+     "tt": {
+      "from": "t",
+      "to": "t",
+      "relation": true,
+      "loop": {
+       "side": "+x",
+       "spread": 5.8,
+       "reach": 4.3
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "구역이 머리가 있는 테이프만 두르고 이름이 만능 튜링 기계로 바뀝니다. 규칙표는 구역 밖에 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "노트북도 같은 일",
+   "role": "사례",
+   "title": "노트북이 하는 계산도 이 기계로 할 수 있습니다",
+   "body": "노트북도 메모리에 적힌 프로그램을 읽어 따라 합니다. 그림에서는 +1 규칙으로 1을 2로 바꿉니다. 훨씬 빠를 뿐 계산할 수 있는 것은 같습니다. 계산할 수 있는 것은 모두 튜링 기계로 할 수 있다는 주장을 처치-튜링 논제라고 합니다. 어긋난 예는 아직 없습니다.",
+   "takeaway": "노트북 메모리에서 테이프 앞 칸과 같은 일을 하는 칸을 찾아보세요.",
+   "chips": [
+    [
+     "상태",
+     "멈춤"
+    ],
+    [
+     "적힌 수",
+     "10"
+    ],
+    [
+     "규칙 자리",
+     "테이프"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        },
+        {
+         "colour": "sky",
+         "value": "1→"
+        },
+        {
+         "colour": "sky",
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "1■"
+        },
+        {
+         "colour": "sky",
+         "value": "0←"
+        },
+        {
+         "colour": "sky",
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "하늘색: 규칙",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "…"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": 5,
+      "y": -2.8,
+      "w": 12.4,
+      "d": 24,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "만능 튜링 기계",
+      "tone": "teal",
+      "at": "z2"
+     },
+     "n": {
+      "type": "slots-row",
+      "cells": [
+       "+1",
+       "1",
+       "2"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "name": "노트북 메모리",
+      "sub": "규칙 +1, 1 → 2",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "reference": true
+     },
+     "nt": {
+      "from": "n",
+      "to": "t",
+      "relation": true,
+      "label": "처치-튜링 논제",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 +1, 1, 2가 적힌 노트북 메모리가 서고, 처치-튜링 논제라고 적힌 선이 테이프로 이어집니다. 테이프의 고리 화살표는 없어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "테이프와 머리, 그리고 적힌 규칙이면 됩니다",
+   "body": "튜링 기계는 한 칸씩 읽고 쓰는 것만으로 계산합니다. 규칙까지 테이프에 적으면 기계 하나로 모든 기계를 흉내 냅니다. 오늘날의 컴퓨터가 프로그램을 바꿔 가며 여러 일을 하는 까닭도 같습니다.",
+   "takeaway": "011에 1을 더하면 테이프가 어떻게 되는지 규칙표로 따라가 보세요.",
+   "chips": [
+    [
+     "상태",
+     "멈춤"
+    ],
+    [
+     "적힌 수",
+     "10"
+    ],
+    [
+     "규칙 자리",
+     "테이프"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        },
+        {
+         "colour": "sky",
+         "value": "1→"
+        },
+        {
+         "colour": "sky",
+         "value": "←"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "1■"
+        },
+        {
+         "colour": "sky",
+         "value": "0←"
+        },
+        {
+         "colour": "sky",
+         "value": "1■"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "A",
+       "B"
+      ],
+      "colLabels": [
+       "0이면",
+       "1이면",
+       "빈칸"
+      ],
+      "name": "규칙표",
+      "nameSide": "below",
+      "sub": "하늘색: 규칙",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "t": {
+      "type": "slots-grid",
+      "name": "테이프",
+      "nameSide": "below",
+      "sub": "노랑: 머리",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "cells": [
+       [
+        {
+         "value": ""
+        }
+       ],
+       [
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "0→"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "…"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": 5,
+      "y": -2.8,
+      "w": 12.4,
+      "d": 24,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "만능 튜링 기계",
+      "tone": "teal",
+      "at": "z2"
+     },
+     "n": {
+      "type": "slots-row",
+      "cells": [
+       "+1",
+       "1",
+       "2"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "name": "노트북 메모리",
+      "sub": "규칙 +1, 1 → 2",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "reference": true
+     },
+     "nt": {
+      "from": "n",
+      "to": "t",
+      "relation": true,
+      "label": "처치-튜링 논제",
+      "labelTone": "teal"
+     }
+    },
+    "memo": "규칙도 테이프에"
+   },
+   "description": "그림은 그대로이고 메모 규칙도 테이프에가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [-12.3, 0], "t": [3.4, 0], "z": [-4.6, -2.8], "z2": [5, -2.8], "n": [28, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

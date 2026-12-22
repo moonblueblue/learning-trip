@@ -1544,6 +1544,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "algorithms/context-free"
+            },
+            {
+              "id": "63",
+              "ref": "algorithms/turing-machines"
             }
           ]
         }
@@ -5396,6 +5400,17 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "algorithms/context-free.html"
+        },
+        {
+          "id": "turing-machines",
+          "title": "긴 테이프와 머리만으로 계산하는 기계",
+          "titleEn": "A machine that computes with only a long tape and a head",
+          "question": "가장 단순하면서도 무엇이든 계산하는 기계는 어떻게 생겼을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/context-free"
+          ],
+          "page": "algorithms/turing-machines.html"
         }
       ]
     },
@@ -7281,6 +7296,7 @@ const courseCatalog = {
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "algorithms/context-free": "algorithms",
+    "algorithms/turing-machines": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
