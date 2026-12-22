@@ -1758,6 +1758,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "computer-architecture/ilp"
+            },
+            {
+              "id": "46",
+              "ref": "computer-architecture/hierarchy"
             }
           ]
         }
@@ -5731,6 +5735,18 @@ const courseCatalog = {
             "computer-architecture/branch-prediction"
           ],
           "page": "computer-architecture/ilp.html"
+        },
+        {
+          "id": "hierarchy",
+          "title": "빠른 곳에 자주 쓰는 값 두기",
+          "titleEn": "Keeping frequent data close",
+          "question": "빠른 메모리는 왜 작고 비쌀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/memory",
+            "computer-architecture/latency-numbers"
+          ],
+          "page": "computer-architecture/hierarchy.html"
         }
       ]
     },
@@ -6975,6 +6991,7 @@ const courseCatalog = {
     "computer-architecture/hazards": "computer-architecture",
     "computer-architecture/branch-prediction": "computer-architecture",
     "computer-architecture/ilp": "computer-architecture",
+    "computer-architecture/hierarchy": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
