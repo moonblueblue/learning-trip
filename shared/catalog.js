@@ -1790,6 +1790,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "computer-architecture/cache-mapping"
+            },
+            {
+              "id": "50",
+              "ref": "computer-architecture/cache-policies"
             }
           ]
         }
@@ -5862,6 +5866,17 @@ const courseCatalog = {
             "computer-architecture/machine"
           ],
           "page": "computer-architecture/cache-mapping.html"
+        },
+        {
+          "id": "cache-policies",
+          "title": "나갈 블록과 쓸 때 고르기",
+          "titleEn": "Choosing what to evict and when to write",
+          "question": "캐시가 꽉 찼는데 새 캐시 블록을 들여야 하면, 있던 블록 가운데 무엇을 내보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cache-mapping"
+          ],
+          "page": "computer-architecture/cache-policies.html"
         }
       ]
     },
@@ -7126,6 +7141,7 @@ const courseCatalog = {
     "computer-architecture/cache": "computer-architecture",
     "computer-architecture/locality": "computer-architecture",
     "computer-architecture/cache-mapping": "computer-architecture",
+    "computer-architecture/cache-policies": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",

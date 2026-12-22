@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="캐시가 꽉 찼는데 새 캐시 블록을 들여야 하면, 있던 블록 가운데 무엇을 내보낼까요?">
+<title>나갈 블록과 쓸 때 고르기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0dfba5c8870c2089"></script>
+<script defer blocking="render" src="./cache-policies.en.js?v=76dd5eabe6ade595"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 메모리 계층</p>
+    <h1>나갈 블록과 쓸 때 고르기</h1>
+    <p>캐시가 꽉 찼는데 새 캐시 블록을 들여야 하면, 있던 블록 가운데 무엇을 내보낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 칸에 C가 들어옵니다</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 칸에 C가 들어옵니다</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/cache-policies.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 묶음 두 칸에 A와 B가 먼저 들어왔다. C도 이 묶음에 온다. 쓰기는 별도의 세 시점 기록으로 보인다. 다른 이유로 먼저 저장하지 않는다고 가정한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "캐시가 꽉 찼는데 새 캐시 블록을 들여야 하면, 있던 블록 가운데 무엇을 내보낼까요?",
+ "terms": [
+  {
+   "term": "교체 정책",
+   "meaning": "자리가 부족할 때 내보낼 블록을 고르는 규칙입니다.",
+   "step": 1
+  },
+  {
+   "term": "쓰기 정책",
+   "meaning": "캐시에서 고친 값을 메모리에 언제 쓸지 정하는 규칙입니다.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 칸 채우기",
+   "role": "문제",
+   "title": "A 다음에 B가 들어왔습니다",
+   "body": "한 묶음의 두 칸에 A와 B가 차 있습니다. 다음에 같은 묶음에 C를 넣으려면 한 칸을 비워야 합니다. 나갈 블록을 고르는 규칙이 교체 정책입니다.",
+   "takeaway": "A 옆은 1이고 B 옆은 2입니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B"
+    ],
+    [
+     "나갈 블록",
+     "?"
+    ],
+    [
+     "쓰기 시점",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "들어온 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "1",
+       "2"
+      ],
+      "marked": []
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A 옆은 1이고 B 옆은 2입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 다시 읽기",
+   "role": "해 보기",
+   "title": "A를 한 번 더 읽습니다",
+   "body": "A와 B를 읽고 A를 다시 읽습니다. 칸 옆에 마지막으로 쓴 순서를 적습니다. A는 세 번째, B는 두 번째입니다.",
+   "takeaway": "A 옆이 3으로 바뀝니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "?"
+    ],
+    [
+     "쓰기 시점",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A 옆이 3으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오래된 사용",
+   "role": "해 보기",
+   "title": "마지막 사용이 가장 이른 B를 뺍니다",
+   "body": "내보낼 블록을 고르는 규칙이 교체 정책입니다. LRU는 마지막으로 쓴 지 가장 오래된 블록을 고르는 방식입니다. B를 빼고 C를 넣습니다.",
+   "takeaway": "A가 남고 B 자리에 C가 있습니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "B"
+    ],
+    [
+     "쓰기 시점",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "sub": "LRU",
+      "marked": [
+       1
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A가 남고 B 자리에 C가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 온 순",
+   "role": "해 보기",
+   "title": "처음 들어온 A를 뺄 수도 있습니다",
+   "body": "같은 사용 순서에서 먼저 들어온 블록을 빼면 A가 나갑니다. 다음에 A를 읽으면 다시 가져와야 합니다.",
+   "takeaway": "이번에는 C와 B가 남습니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "A"
+    ],
+    [
+     "쓰기 시점",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       "C",
+       "B"
+      ],
+      "sub": "먼저 들어온 순",
+      "marked": [
+       0
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이번에는 C와 B가 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 읽기",
+   "role": "답",
+   "title": "곧 A를 읽는다면 어느 쪽이 나을까요?",
+   "body": "다시 LRU를 고릅니다. A가 남아 있어 다음에 A를 읽으면 적중합니다. 다음에 B를 읽는다면 앞에서 먼저 들어온 A를 뺀 쪽이 유리합니다.",
+   "takeaway": "C 옆에 남은 글자를 봅니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "B"
+    ],
+    [
+     "쓰기 시점",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "sub": "LRU",
+      "marked": [
+       1
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "C 옆에 남은 글자를 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B의 값",
+   "role": "사례",
+   "title": "내보낼 B의 값을 고쳤습니다",
+   "body": "시점 1에는 B의 값이 7입니다. 아래는 그 뒤의 두 시점입니다. 2에 B를 9로 고쳤습니다. 3에는 C가 들어오면서 B가 나갑니다.",
+   "takeaway": "캐시의 마지막 칸은 비어 있습니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "B"
+    ],
+    [
+     "쓰기 시점",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "sub": "LRU",
+      "marked": [
+       1
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     },
+     "new": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시의 B",
+      "sub": "3에 나감",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       null
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리의 B",
+      "nameSide": "below",
+      "level": "new",
+      "cells": [
+       null,
+       null
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [],
+      "reveal": []
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     },
+     "send": {
+      "from": "new",
+      "to": "mem",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "캐시의 마지막 칸은 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓸 때 정하기",
+   "role": "사례",
+   "title": "메모리는 언제 9가 될까요?",
+   "body": "캐시에서 고친 값을 메모리에 언제 쓸지 정하는 규칙이 쓰기 정책입니다. 메모리도 7에서 시작합니다.",
+   "takeaway": "메모리의 2와 3은 아직 비운 자리입니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "B"
+    ],
+    [
+     "쓰기 시점",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "sub": "LRU",
+      "marked": [
+       1
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     },
+     "new": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시의 B",
+      "sub": "3에 나감",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       null
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리의 B",
+      "nameSide": "below",
+      "level": "new",
+      "cells": [
+       null,
+       null
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [],
+      "reveal": []
+     },
+     "write": {
+      "type": "zone",
+      "name": "쓰기 정책",
+      "around": [
+       "new",
+       "mem"
+      ],
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     },
+     "send": {
+      "from": "new",
+      "to": "mem",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "메모리의 2와 3은 아직 비운 자리입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 쓰기",
+   "role": "사례",
+   "title": "고칠 때 바로 메모리에 씁니다",
+   "body": "쓰기 정책은 고친 값을 메모리에 쓰는 때를 정합니다. 아래는 B의 기록입니다. 1에 값이 7이고 2에 9로 고치며 3에 B를 뺍니다. 바로 쓰면 메모리도 2에 9가 됩니다.",
+   "takeaway": "아래 두 줄의 시점 2가 모두 9입니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "B"
+    ],
+    [
+     "쓰기 시점",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "sub": "LRU",
+      "marked": [
+       1
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     },
+     "new": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시의 B",
+      "sub": "3에 나감",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       null
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리의 B",
+      "sub": "고칠 때",
+      "nameSide": "below",
+      "level": "new",
+      "cells": [
+       "9",
+       "9"
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "write": {
+      "type": "zone",
+      "name": "쓰기 정책",
+      "around": [
+       "new",
+       "mem"
+      ],
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     },
+     "send": {
+      "from": "new",
+      "to": "mem",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 두 줄의 시점 2가 모두 9입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미뤄 쓰기",
+   "role": "정리",
+   "title": "내보낼 때 쓸 수도 있습니다",
+   "body": "이번에는 캐시에서만 9로 고칩니다. 시점 2에는 메모리가 여전히 7입니다. 시점 3에 고친 B를 내보낼 때 9를 메모리에 쓰고 자리를 비웁니다.",
+   "takeaway": "B가 나갈 때 메모리의 마지막 칸에서 9가 보입니다.",
+   "chips": [
+    [
+     "사용 순서",
+     "A B A"
+    ],
+    [
+     "나갈 블록",
+     "B"
+    ],
+    [
+     "쓰기 시점",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cache": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시",
+      "sub": "마지막 사용 순서",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "labels": [
+       "3",
+       "2"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "result": {
+      "type": "slots-row",
+      "icon": "zap",
+      "level": "cache",
+      "name": "C가 온 뒤",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "sub": "LRU",
+      "marked": [
+       1
+      ]
+     },
+     "replace": {
+      "type": "zone",
+      "name": "교체 정책",
+      "around": [
+       "cache",
+       "result"
+      ],
+      "clear": "all"
+     },
+     "new": {
+      "type": "slots-row",
+      "icon": "zap",
+      "name": "캐시의 B",
+      "sub": "3에 나감",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       null
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리의 B",
+      "sub": "내보낼 때",
+      "nameSide": "below",
+      "level": "new",
+      "cells": [
+       "7",
+       "9"
+      ],
+      "labels": [
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "write": {
+      "type": "zone",
+      "name": "쓰기 정책",
+      "around": [
+       "new",
+       "mem"
+      ],
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "cache",
+      "to": "result",
+      "relation": true
+     },
+     "send": {
+      "from": "new",
+      "to": "mem",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "B가 나갈 때 메모리의 마지막 칸에서 9가 보입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"cache": [-13.4, 10], "result": [-1.1], "new": [-6.3, -13.1], "mem": [7.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
