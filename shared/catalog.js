@@ -1540,6 +1540,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "algorithms/regular-languages"
+            },
+            {
+              "id": "62",
+              "ref": "algorithms/context-free"
             }
           ]
         }
@@ -5372,6 +5376,18 @@ const courseCatalog = {
             "programming/strings"
           ],
           "page": "algorithms/substring-search.html"
+        },
+        {
+          "id": "context-free",
+          "title": "괄호의 짝을 쌓아서 세는 기계",
+          "titleEn": "A machine that stacks brackets to match them",
+          "question": "괄호가 몇 겹으로 싸여도 짝이 맞는지 보려면, 상태 몇 개짜리 기계에 무엇을 더 붙여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/regular-languages",
+            "programming/stack"
+          ],
+          "page": "algorithms/context-free.html"
         }
       ]
     },
@@ -7233,6 +7249,7 @@ const courseCatalog = {
     "algorithms/substring-search": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
+    "algorithms/context-free": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",

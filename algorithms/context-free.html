@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="괄호가 몇 겹으로 싸여도 짝이 맞는지 보려면, 상태 몇 개짜리 기계에 무엇을 더 붙여야 할까요?">
+<title>괄호의 짝을 쌓아서 세는 기계</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=612b6075d5ec2b2e"></script>
+<script defer blocking="render" src="./context-free.en.js?v=316ea832cf515b60"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 계산 모델과 형식 언어</p>
+    <h1>괄호의 짝을 쌓아서 세는 기계</h1>
+    <p>괄호가 몇 겹으로 싸여도 짝이 맞는지 보려면, 상태 몇 개짜리 기계에 무엇을 더 붙여야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">괄호를 읽는 기계</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">괄호를 읽는 기계</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/context-free.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 입력 (()). 규칙 S → ( S ), S → 빈 글로 S → (S) → ((S)) → (()) 를 만든다. 기계의 상태는 시작, 넣기, 꺼내기와 판정뿐이다. 여는 괄호를 읽으면 쌓고 닫는 괄호를 읽으면 하나를 꺼내, 다 읽었을 때 비었으면 받아들인다. 쌓인 수: 1, 2, 1, 0. 사례: 계산기에 친 (( )와 =. 쌓인 수 1, 2, 1 에서 = 를 만나 하나가 남으니 거부한다. 규칙은 겹쳐 싼 괄호만 만든다. 나란한 ()() 는 규칙을 하나 더 적어야 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "괄호가 몇 겹으로 싸여도 짝이 맞는지 보려면, 상태 몇 개짜리 기계에 무엇을 더 붙여야 할까요?",
+ "terms": [
+  {
+   "term": "문맥 자유 문법",
+   "meaning": "기호 하나를 무엇으로 바꿔 쓸지 규칙으로 적어 문장을 만드는 문법",
+   "step": 2
+  },
+  {
+   "term": "푸시다운 오토마타",
+   "meaning": "상태 몇 개에 스택 하나를 붙여, 맨 위에 쌓고 꺼내며 입력을 읽는 기계",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "괄호의 짝",
+   "role": "문제",
+   "title": "몇 겹인지 적어 둘 곳이 없습니다",
+   "body": "괄호 (())가 짝이 맞는지 한 글자씩 읽어 봅니다. 그런데 상태 몇 개뿐인 기계에는 여는 괄호를 몇 번 읽었는지 적어 둘 곳이 없습니다. 상태를 늘려도 그 수보다 깊은 괄호가 또 나옵니다. 무엇을 더 붙여야 할까요?",
+   "takeaway": "기계가 지금 기억할 수 있는 것이 무엇인지 찾아보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "0 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "?"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "상태: 시작",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 칸 줄에 여는 괄호 둘과 닫는 괄호 둘이 있고, 상태를 뜻하는 원판으로 선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "만드는 규칙",
+   "role": "해 보기",
+   "title": "규칙 두 줄이 짝 맞는 괄호를 만듭니다",
+   "body": "먼저 짝이 맞는다는 것을 규칙으로 적습니다. S는 (S)로 바꾸거나 빈 글로 지울 수 있습니다. S에서 시작해 두 번 싸고 지우면 (())가 됩니다. 이렇게 기호를 바꿔 쓰는 규칙으로 문장을 만드는 것이 문맥 자유 문법입니다.",
+   "takeaway": "셋째 줄에서 S가 몇 번 바뀌었는지 세어 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "0 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "?"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "상태: 시작",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "reference": true
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "carry": {
+       "value": "(())"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 문맥 자유 문법이라는 종이가 섭니다. S → ( S ), S → 빈 글, (S) → ((S)) → (()) 세 줄이고, 거기서 입력으로 (())를 든 진한 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스택 붙이기",
+   "role": "해 보기",
+   "title": "쌓아 둘 자리를 기계 옆에 붙입니다",
+   "body": "이제 규칙이 만든 것을 기계가 알아보게 합니다. 기계 옆에 스택을 하나 붙입니다. 스택은 맨 위에만 쌓고 맨 위에서만 꺼냅니다. 아직 읽은 글자가 없으니 비어 있습니다.",
+   "takeaway": "1단계에는 없던 것이 무엇을 적어 두는 데 쓰일지 짐작해 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "0 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "0"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "상태: 시작",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     },
+     "s": {
+      "type": "slots-stack",
+      "icon": "layers",
+      "name": "스택",
+      "cells": [
+       "",
+       ""
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "reference": true
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "reference": true
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 오른쪽 위에 빈 칸 둘짜리 스택이 서고 선으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여는 괄호",
+   "role": "해 보기",
+   "title": "여는 괄호를 읽을 때마다 쌓습니다",
+   "body": "여는 괄호를 읽으면 그대로 스택에 쌓습니다. 닫는 괄호를 하나 기다린다는 표시입니다. 둘을 읽었으니 두 칸이 찼고, 이 높이가 지금 들어와 있는 겹의 수입니다.",
+   "takeaway": "세 겹이라면 상태와 스택 가운데 무엇이 달라질지 말해 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "2 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "2"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "초록: 읽음",
+      "at": "i1",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "상태: 넣기",
+      "nameSide": "below",
+      "icon": "plus"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     },
+     "s": {
+      "type": "slots-stack",
+      "icon": "layers",
+      "name": "스택",
+      "cells": [
+       "(",
+       "("
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "fromPart": "cell-1",
+      "carry": {
+       "value": "(("
+      },
+      "phase": 0
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "reference": true,
+      "toPart": "cell-1"
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "(("
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "입력의 앞 두 칸이 초록이 되고, 여는 괄호 둘이 넣기라고 적힌 원판을 지나 스택의 두 칸에 쌓입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "닫는 괄호",
+   "role": "해 보기",
+   "title": "닫는 괄호를 읽으면 맨 위를 꺼냅니다",
+   "body": "셋째 칸은 닫는 괄호입니다. 스택 맨 위의 여는 괄호를 꺼내 짝을 짓습니다. 맨 위는 가장 나중에 연 괄호이니 안쪽부터 닫는 순서와 꼭 맞습니다. 이제부터는 꺼내기만 하는 상태입니다.",
+   "takeaway": "꺼낸 괄호가 입력의 몇째 칸에서 온 것인지 찾아보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "3 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "1"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "초록: 읽음",
+      "at": "i2",
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "상태: 꺼내기",
+      "nameSide": "below",
+      "icon": "minus"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     },
+     "s": {
+      "type": "slots-stack",
+      "icon": "layers",
+      "name": "스택",
+      "cells": [
+       "(",
+       ""
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "fromPart": "cell-2",
+      "carry": {
+       "value": ")"
+      },
+      "phase": 0
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "reference": true,
+      "toPart": "cell-2"
+     },
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "("
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "입력의 셋째 칸이 초록이 되고, 스택의 둘째 칸이 비며 여는 괄호가 스택에서 원판으로 나옵니다. 원판의 이름은 상태: 꺼내기로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 읽기",
+   "role": "해 보기",
+   "title": "다 읽고 스택이 비면 받아들입니다",
+   "body": "마지막 닫는 괄호를 읽고 남은 하나를 꺼냅니다. 입력을 다 읽었고 스택도 비었습니다. 여는 괄호마다 닫는 괄호가 하나씩 있었다는 뜻이니 받아들입니다.",
+   "takeaway": "받아들이는 조건 두 가지를 그림에서 짚어 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "4 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "0"
+    ],
+    [
+     "판정",
+     "짝 맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "초록: 읽음",
+      "at": "i3",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "받아들임",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     },
+     "s": {
+      "type": "slots-stack",
+      "icon": "layers",
+      "name": "스택",
+      "cells": [
+       "",
+       ""
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "fromPart": "cell-3",
+      "carry": {
+       "value": ")"
+      },
+      "phase": 0
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "reference": true,
+      "toPart": "cell-3"
+     },
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "("
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "입력의 네 칸이 모두 초록이고 스택은 비었습니다. 원판은 테두리가 두 겹이 되고 확인 표시와 받아들임이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스택 붙인 기계",
+   "role": "답",
+   "title": "상태에 스택 하나를 붙이면 됩니다",
+   "body": "더 붙일 것은 스택 하나입니다. 상태와 스택을 묶은 이 기계를 푸시다운 오토마타라고 합니다. 백 겹이라도 스택이 높아질 뿐 규칙과 상태는 그대로입니다.",
+   "takeaway": "1단계의 기계와 달라진 것을 하나만 짚어 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "4 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "0"
+    ],
+    [
+     "판정",
+     "짝 맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "초록: 읽음",
+      "at": "i3",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "받아들임",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     },
+     "s": {
+      "type": "slots-stack",
+      "icon": "layers",
+      "name": "스택",
+      "cells": [
+       "",
+       ""
+      ],
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s"
+      ],
+      "room": 6,
+      "clear": "all",
+      "name": "푸시다운 오토마타",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "reference": true,
+      "fromPart": "cell-3"
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "reference": true,
+      "toPart": "cell-3"
+     },
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판과 스택을 푸시다운 오토마타라는 구역이 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빠뜨린 괄호",
+   "role": "사례",
+   "title": "계산기는 빠뜨린 괄호를 이렇게 알아챕니다",
+   "body": "계산기에 ((3+4)까지만 치고 =를 눌렀습니다. 괄호만 뽑으면 여는 것 둘, 닫는 것 하나입니다. 다 읽었는데 스택에 여는 괄호 하나가 남았으니 거부하고, 계산기는 괄호가 모자란다고 알립니다.",
+   "takeaway": "스택에 남은 괄호가 무엇을 기다리는지 말해 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "4 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "1"
+    ],
+    [
+     "판정",
+     "짝 모자람"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       "="
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "초록: 읽음",
+      "at": "i3",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "거부",
+      "nameSide": "below",
+      "icon": "circle-x",
+      "shape": "ellipse"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     },
+     "s": {
+      "type": "slots-stack",
+      "icon": "layers",
+      "name": "스택",
+      "cells": [
+       "(",
+       ""
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s"
+      ],
+      "room": 6,
+      "clear": "all",
+      "name": "푸시다운 오토마타",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "fromPart": "cell-3",
+      "carry": {
+       "value": "="
+      },
+      "phase": 0
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "reference": true,
+      "toPart": "cell-3"
+     },
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "("
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "입력의 넷째 칸이 닫는 괄호에서 =로 바뀝니다. 스택에는 여는 괄호 하나가 남았고, 원판은 안쪽 고리가 없는 넓은 원판이 되어 가위표와 거부라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "규칙은 만들고, 스택을 가진 기계는 알아봅니다",
+   "body": "문맥 자유 문법은 겹친 괄호를 만드는 규칙이고, 푸시다운 오토마타는 그것을 알아보는 기계입니다. 겹쳐 싸인 구조는 가장 나중에 연 것부터 닫으니 스택 하나면 됩니다.",
+   "takeaway": "())를 읽으면 어느 칸에서 막히는지 따라가 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "4 / 4"
+    ],
+    [
+     "쌓인 괄호",
+     "1"
+    ],
+    [
+     "판정",
+     "짝 모자람"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       "="
+      ],
+      "name": "입력",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "초록: 읽음",
+      "at": "i3",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "node",
+      "name": "거부",
+      "nameSide": "below",
+      "icon": "circle-x",
+      "shape": "ellipse"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "문맥 자유 문법",
+      "tabTone": "teal",
+      "rows": [
+       "S → ( S )",
+       "S → 빈 글",
+       "(S) → ((S)) → (())"
+      ],
+      "w": 144,
+      "topPad": true
+     },
+     "s": {
+      "type": "slots-stack",
+      "icon": "layers",
+      "name": "스택",
+      "cells": [
+       "(",
+       ""
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s"
+      ],
+      "room": 6,
+      "clear": "all",
+      "name": "푸시다운 오토마타",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "iq": {
+      "from": "i",
+      "to": "q",
+      "reference": true,
+      "fromPart": "cell-3"
+     },
+     "gi": {
+      "from": "g",
+      "to": "i",
+      "reference": true,
+      "toPart": "cell-3"
+     },
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "reference": true
+     }
+    },
+    "memo": "열면 쌓고, 닫으면 꺼내기"
+   },
+   "description": "그림은 그대로이고 메모 열면 쌓고, 닫으면 꺼내기가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "sheet", "slots-row", "slots-stack", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [-13.25, 0], "i": [0, 0], "i0": [0, 4.35], "i1": [0, 1.45], "i2": [0, -1.45], "i3": [0, -4.35], "q": [14.8, 0], "s": [14.8, 8.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
