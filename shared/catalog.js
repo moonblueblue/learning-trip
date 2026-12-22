@@ -1458,6 +1458,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "algorithms/huffman"
+            },
+            {
+              "id": "46",
+              "ref": "algorithms/dynamic"
             }
           ]
         },
@@ -1469,11 +1473,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5060,6 +5064,18 @@ const courseCatalog = {
             "computing-basics/compress-lossless"
           ],
           "page": "algorithms/huffman.html"
+        },
+        {
+          "id": "dynamic",
+          "title": "한 번 푼 답을 적어 두기, 동적 계획법",
+          "titleEn": "Saving an answer once solved: dynamic programming",
+          "question": "같은 작은 문제가 다시 나올 때 다시 계산하지 않으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/greedy",
+            "programming/recursion"
+          ],
+          "page": "algorithms/dynamic.html"
         }
       ]
     },
@@ -6717,6 +6733,7 @@ const courseCatalog = {
     "algorithms/master-theorem": "algorithms",
     "algorithms/greedy": "algorithms",
     "algorithms/huffman": "algorithms",
+    "algorithms/dynamic": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 작은 문제가 다시 나올 때 다시 계산하지 않으려면 어떻게 할까요?">
+<title>한 번 푼 답을 적어 두기, 동적 계획법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1b3462471f915fa4"></script>
+<script defer blocking="render" src="./dynamic.en.js?v=3db6df1dfb116f72"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 동적 계획법</p>
+    <h1>한 번 푼 답을 적어 두기, 동적 계획법</h1>
+    <p>같은 작은 문제가 다시 나올 때 다시 계산하지 않으려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">부른 차례와 적어 둔 답</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">부른 차례와 적어 둔 답</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/dynamic.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// f(n) = f(n−1) + f(n−2), f(0) = 0, f(1) = 1. f(4) 를 재귀로 부르면 f4 f3 f2 f1 f0 f1 f2 f1 f0 의 9번이고 답은 3. f2 의 답 1을 적어 두면 두 번째 f2 는 읽기만 해 7번. f(30) 은 적지 않으면 2,692,537번(2 × F(31) − 1), 적으면 59번(2 × 30 − 1), 답은 832,040.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "같은 작은 문제가 다시 나올 때 다시 계산하지 않으려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "겹치는 부분 문제",
+   "meaning": "큰 문제를 나눌 때 똑같은 작은 문제가 여러 번 나오는 것",
+   "step": 3
+  },
+  {
+   "term": "메모이제이션",
+   "meaning": "한 번 푼 답을 적어 두었다가 같은 문제가 다시 나오면 읽어 쓰는 것",
+   "step": 5
+  },
+  {
+   "term": "동적 계획법",
+   "meaning": "작은 문제의 답을 적어 두고 다시 써서 큰 문제를 푸는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "f(4) 부르기",
+   "role": "문제",
+   "title": "앞의 둘을 더해 f(4)를 구하려고 합니다",
+   "body": "f(0)은 0, f(1)은 1이고, 그다음부터는 앞의 둘을 더합니다. f(4)를 구하려면 f(3)과 f(2)를 먼저 구해야 합니다. 이렇게 자기 자신을 불러 풀면 모두 몇 번 부르게 될까요?",
+   "takeaway": "아래 판에 이미 아는 답이 몇 개인지 보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "1"
+    ],
+    [
+     "다시 나온 것",
+     "?"
+    ],
+    [
+     "답",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f4",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "name": "부른 차례: 1번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "",
+       ""
+      ],
+      "labels": [
+       "f0",
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "name": "적어 둔 답: 2개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위에 칸 아홉 개짜리 부른 차례 판이 있고 첫 칸에 초록 f4만 있습니다. 아래의 적어 둔 답 판에는 f0 칸에 0, f1 칸에 1이 있고 나머지 두 칸은 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 부르기",
+   "role": "해 보기",
+   "title": "f(4) 하나에 아홉 번을 부릅니다",
+   "body": "f4가 f3을, f3이 f2를, f2가 f1과 f0을 부릅니다. f3은 f1도 부르고, 마지막으로 f4가 f2를 부릅니다. 부른 차례대로 적으면 아홉 칸이고 답은 3입니다.",
+   "takeaway": "같은 이름이 적힌 칸을 찾아보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "9"
+    ],
+    [
+     "다시 나온 것",
+     "?"
+    ],
+    [
+     "답",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f4",
+       "f3",
+       "f2",
+       "f1",
+       "f0",
+       "f1",
+       "f2",
+       "f1",
+       "f0"
+      ],
+      "name": "부른 차례: 9번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": []
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "",
+       ""
+      ],
+      "labels": [
+       "f0",
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "name": "적어 둔 답: 2개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "부른 차례 판의 아홉 칸이 f4, f3, f2, f1, f0, f1, f2, f1, f0으로 찹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 것 찾기",
+   "role": "해 보기",
+   "title": "f2를 처음부터 두 번 풀었습니다",
+   "body": "초록 칸을 보면 f2가 두 번 나옵니다. 답은 똑같이 1인데 f1과 f0을 또 불러 다시 계산했습니다. 이렇게 되풀이되는 작은 문제를 겹치는 부분 문제라고 합니다.",
+   "takeaway": "두 번째 f2 뒤에 이어진 두 칸이 첫 번째와 같은지 보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "9"
+    ],
+    [
+     "다시 나온 것",
+     "다시 풂"
+    ],
+    [
+     "답",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f4",
+       "f3",
+       "f2",
+       "f1",
+       "f0",
+       "f1",
+       "f2",
+       "f1",
+       "f0"
+      ],
+      "name": "겹치는 부분 문제: f2 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       2,
+       6
+      ],
+      "sub": "부른 차례: 9번",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "",
+       ""
+      ],
+      "labels": [
+       "f0",
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "name": "적어 둔 답: 2개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "부른 차례의 셋째 칸과 일곱째 칸 f2가 초록이 되고, 판의 이름이 겹치는 부분 문제: f2 두 번으로 바뀝니다. 부른 차례: 9번은 아랫줄로 내려갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 적어 두기",
+   "role": "해 보기",
+   "title": "처음 푼 f2의 답을 적어 둡니다",
+   "body": "이번에는 첫 번째 f2를 풀자마자 답 1을 아래 판에 적습니다. 적는 데는 칸 하나면 됩니다.",
+   "takeaway": "화살표가 어느 칸에서 어느 칸으로 가는지 보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "9"
+    ],
+    [
+     "다시 나온 것",
+     "다시 풂"
+    ],
+    [
+     "답",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f4",
+       "f3",
+       "f2",
+       "f1",
+       "f0",
+       "f1",
+       "f2",
+       "f1",
+       "f0"
+      ],
+      "name": "겹치는 부분 문제: f2 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       2,
+       6
+      ],
+      "sub": "부른 차례: 9번",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "1",
+       ""
+      ],
+      "labels": [
+       "f0",
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "name": "적어 둔 답: 3개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "marked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "label": "답 적기",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "부른 차례의 첫 번째 f2 칸에서 적어 둔 답의 f2 칸으로 화살표가 가고, 그 칸이 초록 1이 됩니다. 선에는 답 적기라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "적은 답 읽기",
+   "role": "해 보기",
+   "title": "두 번째 f2는 풀지 않고 읽습니다",
+   "body": "f2를 다시 부르면 아래 판에서 1을 읽어 바로 돌려줍니다. 뒤따르던 f1과 f0이 사라져 일곱 번이면 끝납니다. 적어 둔 답을 이렇게 다시 쓰는 것을 메모이제이션이라고 합니다.",
+   "takeaway": "사라진 두 칸이 무엇이었는지 떠올려 보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "7"
+    ],
+    [
+     "다시 나온 것",
+     "읽음"
+    ],
+    [
+     "답",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f4",
+       "f3",
+       "f2",
+       "f1",
+       "f0",
+       "f1",
+       "f2",
+       "",
+       ""
+      ],
+      "name": "겹치는 부분 문제: f2 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       2,
+       6
+      ],
+      "sub": "부른 차례: 9번 → 7번",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "1",
+       ""
+      ],
+      "labels": [
+       "f0",
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "name": "적어 둔 답: 3개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "marked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "reference": true,
+      "label": "답 적기"
+     },
+     "r": {
+      "from": "m",
+      "to": "c",
+      "toPart": "cell-6",
+      "via": [
+       [
+        17,
+        5.8
+       ]
+      ],
+      "label": "메모이제이션",
+      "labelTone": "teal",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "적어 둔 답에서 부른 차례의 두 번째 f2 칸으로 화살표가 갑니다. 이름은 메모이제이션입니다. 부른 차례의 마지막 두 칸이 비고 아랫줄은 부른 차례: 9번 → 7번이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "f3도 적기",
+   "role": "해 보기",
+   "title": "f3의 답도 적어 두었습니다",
+   "body": "같은 방법으로 f3은 적어 둔 1과 1을 더한 2입니다. 처음 풀었으니 이 답도 아래 판에 적습니다. f(4)에 필요한 작은 답이 이제 모두 있습니다.",
+   "takeaway": "아래 판에서 앞의 두 칸을 더하면 다음 칸이 되는지 확인하세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "7"
+    ],
+    [
+     "다시 나온 것",
+     "읽음"
+    ],
+    [
+     "답",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f4",
+       "f3",
+       "f2",
+       "f1",
+       "f0",
+       "f1",
+       "f2",
+       "",
+       ""
+      ],
+      "name": "겹치는 부분 문제: f2 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       2,
+       6
+      ],
+      "sub": "부른 차례: 9번 → 7번",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "1",
+       "2"
+      ],
+      "labels": [
+       "f0",
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "name": "적어 둔 답: 4개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "marked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "label": "답 적기",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     },
+     "r": {
+      "from": "m",
+      "to": "c",
+      "toPart": "cell-6",
+      "via": [
+       [
+        17,
+        5.8
+       ]
+      ],
+      "reference": true,
+      "label": "메모이제이션",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "부른 차례에서 적어 둔 답으로 화살표가 가고, 적어 둔 답이 0, 1, 1, 2로 다 찹니다. f3 칸의 2가 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 문제 풀기",
+   "role": "답",
+   "title": "적어 둔 작은 답 둘로 큰 문제를 풉니다",
+   "body": "f(4)는 적어 둔 f3의 2와 f2의 1을 더한 3입니다. 어떤 문제도 두 번 풀지 않았습니다. 이렇게 작은 문제의 답을 적어 두고 다시 써서 큰 문제를 푸는 방법이 동적 계획법입니다.",
+   "takeaway": "큰 문제로 가는 화살표가 어느 두 칸의 답을 더한 것인지 찾아보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "7"
+    ],
+    [
+     "다시 나온 것",
+     "읽음"
+    ],
+    [
+     "답",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f4",
+       "f3",
+       "f2",
+       "f1",
+       "f0",
+       "f1",
+       "f2",
+       "",
+       ""
+      ],
+      "name": "겹치는 부분 문제: f2 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       2,
+       6
+      ],
+      "sub": "부른 차례: 9번 → 7번",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "1",
+       "1",
+       "2"
+      ],
+      "labels": [
+       "f0",
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "name": "적어 둔 답: 4개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "3"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "큰 문제 f(4): 3",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "reference": true,
+      "label": "답 적기"
+     },
+     "r": {
+      "from": "m",
+      "to": "c",
+      "toPart": "cell-6",
+      "via": [
+       [
+        17,
+        5.8
+       ]
+      ],
+      "reference": true,
+      "label": "메모이제이션",
+      "labelTone": "teal"
+     },
+     "d": {
+      "from": "m",
+      "to": "b",
+      "label": "동적 계획법",
+      "labelTone": "teal",
+      "carry": {
+       "value": "2 + 1"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "적어 둔 답 판에서 새로 나온 큰 문제 f(4): 3 판으로 동적 계획법이라고 적힌 화살표가 2 + 1을 나르고, 그 판의 한 칸이 초록 3이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "f(30) 부르기",
+   "role": "사례",
+   "title": "f(30)이면 차이가 아주 크게 벌어집니다",
+   "body": "적어 두지 않으면 f(30)은 2,692,537번을 부릅니다. 적어 두면 59번이면 됩니다. 길 찾기나 글 비교처럼 작은 문제가 자꾸 겹치는 일에 이 방법을 씁니다.",
+   "takeaway": "두 번째 f28이 읽기만 하는지 화살표를 따라가 보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "269만 → 59"
+    ],
+    [
+     "다시 나온 것",
+     "읽음"
+    ],
+    [
+     "답",
+     "832,040"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f30",
+       "f29",
+       "f28",
+       "f27",
+       "…",
+       "f27",
+       "f28",
+       "",
+       ""
+      ],
+      "name": "겹치는 부분 문제: f28 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       2,
+       6
+      ],
+      "sub": "부른 차례: 59번",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "…",
+       "적음",
+       "적음",
+       "적음"
+      ],
+      "labels": [
+       "…",
+       "f27",
+       "f28",
+       "f29"
+      ],
+      "name": "적어 둔 답: 30개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "적음"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "큰 문제 f(30): 832,040",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "label": "답 적기",
+      "carry": {
+       "value": "f28"
+      },
+      "phase": 0
+     },
+     "r": {
+      "from": "m",
+      "to": "c",
+      "toPart": "cell-6",
+      "via": [
+       [
+        17,
+        5.8
+       ]
+      ],
+      "label": "메모이제이션",
+      "labelTone": "teal",
+      "carry": {
+       "value": "f28"
+      },
+      "phase": 1
+     },
+     "d": {
+      "from": "m",
+      "to": "b",
+      "label": "동적 계획법",
+      "labelTone": "teal",
+      "carry": {
+       "value": "f29 + f28"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "부른 차례가 f30, f29, f28, f27, …, f27, f28로 바뀌고 이름은 겹치는 부분 문제: f28 두 번, 아랫줄은 부른 차례: 59번입니다. 적어 둔 답은 앞을 …로 줄이고 f27부터 f29까지 적음입니다. 큰 문제의 이름은 큰 문제 f(30): 832,040이 됩니다. 두 판 사이에 화살표가 오갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "겹치면 적어 두고 다시 읽습니다",
+   "body": "먼저 작은 문제가 겹치는지 봅니다. 겹치면 처음 푼 답을 적고 다음부터는 읽습니다. 적을 칸이 그만큼 더 드는 대신 시간이 크게 줄어듭니다. 다음 레슨에서는 부르지 않고 작은 답부터 표를 채웁니다.",
+   "takeaway": "1부터 5까지 곱하는 재귀에도 겹치는 문제가 있는지 생각해 보세요.",
+   "chips": [
+    [
+     "부른 횟수",
+     "269만 → 59"
+    ],
+    [
+     "다시 나온 것",
+     "읽음"
+    ],
+    [
+     "답",
+     "832,040"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "f30",
+       "f29",
+       "f28",
+       "f27",
+       "…",
+       "f27",
+       "f28",
+       "",
+       ""
+      ],
+      "name": "겹치는 부분 문제: f28 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "marked": [
+       2,
+       6
+      ],
+      "sub": "부른 차례: 59번",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "…",
+       "적음",
+       "적음",
+       "적음"
+      ],
+      "labels": [
+       "…",
+       "f27",
+       "f28",
+       "f29"
+      ],
+      "name": "적어 둔 답: 30개",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "적음"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "큰 문제 f(30): 832,040",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "c",
+      "to": "m",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "reference": true,
+      "label": "답 적기"
+     },
+     "r": {
+      "from": "m",
+      "to": "c",
+      "toPart": "cell-6",
+      "via": [
+       [
+        17,
+        5.8
+       ]
+      ],
+      "reference": true,
+      "label": "메모이제이션",
+      "labelTone": "teal"
+     },
+     "d": {
+      "from": "m",
+      "to": "b",
+      "reference": true,
+      "label": "동적 계획법",
+      "labelTone": "teal"
+     }
+    },
+    "memo": "한 번 푼 답은 적어 둔다"
+   },
+   "description": "앞 그림에 메모 한 번 푼 답은 적어 둔다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "m": [17, -7.25], "b": [17, -32.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
