@@ -1442,6 +1442,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "algorithms/divide-conquer"
+            },
+            {
+              "id": "42",
+              "ref": "algorithms/decrease-conquer"
             }
           ]
         },
@@ -1453,11 +1457,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4973,6 +4977,17 @@ const courseCatalog = {
             "algorithms/search-analysis"
           ],
           "page": "algorithms/divide-conquer.html"
+        },
+        {
+          "id": "decrease-conquer",
+          "title": "하나씩 또는 반씩 줄여 풀기, 감소 정복",
+          "titleEn": "Shrink by one or by half: decrease and conquer",
+          "question": "한 번에 하나씩, 또는 절반씩 줄여 풀면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/divide-conquer"
+          ],
+          "page": "algorithms/decrease-conquer.html"
         }
       ]
     },
@@ -6555,6 +6570,7 @@ const courseCatalog = {
     "algorithms/prim-kruskal": "algorithms",
     "algorithms/union-find": "algorithms",
     "algorithms/divide-conquer": "algorithms",
+    "algorithms/decrease-conquer": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
