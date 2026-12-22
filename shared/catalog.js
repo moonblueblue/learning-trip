@@ -1319,6 +1319,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "algorithms/quick-sort"
+            },
+            {
+              "id": "18",
+              "ref": "algorithms/stable-sort"
             }
           ]
         },
@@ -1330,7 +1334,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "algorithms/hash"
             }
           ]
@@ -1343,11 +1347,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4450,6 +4454,17 @@ const courseCatalog = {
             "algorithms/best-worst-average"
           ],
           "page": "algorithms/quick-sort.html"
+        },
+        {
+          "id": "stable-sort",
+          "title": "같은 점수의 순서, 안정 정렬",
+          "titleEn": "The order of equal scores: stable sorting",
+          "question": "점수가 같은 학생의 순서가 정렬 뒤에도 그대로 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/simple-sorts"
+          ],
+          "page": "algorithms/stable-sort.html"
         }
       ]
     },
@@ -5724,6 +5739,7 @@ const courseCatalog = {
     "algorithms/simple-sorts": "algorithms",
     "algorithms/merge-sort": "algorithms",
     "algorithms/quick-sort": "algorithms",
+    "algorithms/stable-sort": "algorithms",
     "algorithms/hash": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
