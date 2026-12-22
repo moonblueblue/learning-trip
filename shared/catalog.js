@@ -1483,6 +1483,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "computer-architecture/float"
+            },
+            {
+              "id": "17",
+              "ref": "computer-architecture/float-format"
             }
           ]
         }
@@ -4809,6 +4813,17 @@ const courseCatalog = {
             "computer-architecture/adder"
           ],
           "page": "computer-architecture/carry-propagation.html"
+        },
+        {
+          "id": "float-format",
+          "title": "열여섯 비트에서 값 읽기",
+          "titleEn": "Reading a value from sixteen bits",
+          "question": "부동소수점 수는 비트를 어떻게 나눠 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/float"
+          ],
+          "page": "computer-architecture/float-format.html"
         }
       ]
     },
@@ -5972,6 +5987,7 @@ const courseCatalog = {
     "computer-architecture/multiply-divide": "computer-architecture",
     "computer-architecture/carry-propagation": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
+    "computer-architecture/float-format": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
