@@ -1393,6 +1393,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "algorithms/bfs"
+            },
+            {
+              "id": "32",
+              "ref": "algorithms/dfs"
             }
           ]
         },
@@ -1404,11 +1408,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4732,6 +4736,18 @@ const courseCatalog = {
             "programming/queues"
           ],
           "page": "algorithms/bfs.html"
+        },
+        {
+          "id": "dfs",
+          "title": "끝까지 갔다가 돌아오기, 깊이 우선 탐색",
+          "titleEn": "Go to the end, then come back: depth-first search",
+          "question": "한 길로 끝까지 갔다가 돌아오며 방문하면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/bfs",
+            "programming/stack"
+          ],
+          "page": "algorithms/dfs.html"
         }
       ]
     },
@@ -6158,6 +6174,7 @@ const courseCatalog = {
     "algorithms/balanced-trees": "algorithms",
     "algorithms/graph-representation": "algorithms",
     "algorithms/bfs": "algorithms",
+    "algorithms/dfs": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
