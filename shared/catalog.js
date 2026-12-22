@@ -1454,6 +1454,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "algorithms/greedy"
+            },
+            {
+              "id": "45",
+              "ref": "algorithms/huffman"
             }
           ]
         },
@@ -1465,11 +1469,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5036,6 +5040,18 @@ const courseCatalog = {
             "algorithms/shortest"
           ],
           "page": "algorithms/greedy.html"
+        },
+        {
+          "id": "huffman",
+          "title": "드문 둘부터 합쳐 짧은 부호 만들기, 허프만 부호",
+          "titleEn": "Merging the two rarest first: Huffman codes",
+          "question": "자주 나오는 글자에 짧은 부호를 주려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/greedy",
+            "computing-basics/compress-lossless"
+          ],
+          "page": "algorithms/huffman.html"
         }
       ]
     },
@@ -6667,6 +6683,7 @@ const courseCatalog = {
     "algorithms/decrease-conquer": "algorithms",
     "algorithms/master-theorem": "algorithms",
     "algorithms/greedy": "algorithms",
+    "algorithms/huffman": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
