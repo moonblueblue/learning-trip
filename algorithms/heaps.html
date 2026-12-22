@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가장 급한 일을 늘 먼저 꺼내려면 어떻게 담아야 할까요?">
+<title>가장 급한 일이 맨 위로, 힙</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f1f34a8fb1453bf5"></script>
+<script defer blocking="render" src="./heaps.en.js?v=fb3075d002a39583"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 힙</p>
+    <h1>가장 급한 일이 맨 위로, 힙</h1>
+    <p>가장 급한 일을 늘 먼저 꺼내려면 어떻게 담아야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">급한 일이 맨 위에 오게 담기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">급한 일이 맨 위에 오게 담기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/heaps.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 급한 정도 7, 5, 6, 1, 3 이 담긴 힙에 9 를 넣고(6, 7 과 견줘 두 번) 9 를 꺼낸다(맨 아래 6 이 맨 위로, 5 와 7 을 견주고 7 과 6 을 견줘 두 번). 다시 7, 5, 6, 1, 3 이 된다. 사례는 같은 수를 남은 날로 보고 위가 아래보다 작게 다시 담는다: 아래쪽부터 1 이 5 와 맞바뀌고, 7 이 1, 3 과 차례로 맞바뀌어 내려가 1, 3, 6, 5, 7. 1,000개면 층이 10이라 넣을 때 많아야 9번, 꺼낼 때 많아야 18번 견준다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "가장 급한 일을 늘 먼저 꺼내려면 어떻게 담아야 할까요?",
+ "terms": [
+  {
+   "term": "힙",
+   "meaning": "위의 값이 바로 아래 값들보다 작지 않게 담은 모양. 그래서 맨 위가 늘 가장 크다.",
+   "step": 3
+  },
+  {
+   "term": "우선순위 큐",
+   "meaning": "들어온 차례가 아니라 급한 차례로 꺼내는 큐.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "급한 일 9",
+   "role": "문제",
+   "title": "더 급한 일이 들어오면 어디에 놓을까요",
+   "body": "급한 정도를 1 부터 9 까지로 적은 일 다섯 개입니다. 위의 일이 바로 아래 일보다 늘 급하게 담겨 있어, 맨 위 7 이 다음에 나갑니다. 여기에 더 급한 9 가 들어왔습니다. 모두와 견줘 보지 않고도 9 를 맨 위로 보낼 수 있을까요?",
+   "takeaway": "선을 따라 내려가면 급한 정도가 늘 작아지는 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "9 넣기"
+    ],
+    [
+     "견주기",
+     "?"
+    ],
+    [
+     "맨 위",
+     "급함 7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "7",
+      "colour": "green"
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "6"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "below"
+     },
+     "n5": {
+      "type": "node",
+      "group": "tree",
+      "name": "새 일 9",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "node",
+      "group": "tree",
+      "name": "다음에 나갈 곳",
+      "nameSide": "left",
+      "colour": "white"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n1",
+      "to": "n0",
+      "reference": true
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "reference": true
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "reference": true
+     },
+     "l4": {
+      "from": "n4",
+      "to": "n1",
+      "reference": true
+     },
+     "l5": {
+      "from": "n5",
+      "to": "n2",
+      "waiting": true
+     },
+     "exit": {
+      "from": "n0",
+      "to": "out",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 위 초록 원판 7 아래에 5 와 6 이 선으로 이어지고, 5 아래에 1 과 3 이 있습니다. 새 일 9 가 6 의 아래에 점선으로 기다립니다. 맨 위에서 흰 원판 다음에 나갈 곳으로도 점선이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아래에서 위로",
+   "role": "해 보기",
+   "title": "바로 위하고만 견주며 올라갑니다",
+   "body": "9 는 맨 아래 빈자리에 놓고, 바로 위 6 과 견줍니다. 9 가 더 급하니 둘을 맞바꿉니다. 이어서 맨 위 7 과도 견줘 맞바꿉니다. 5, 1, 3 은 건드리지 않고 두 번 만에 맨 위에 왔습니다.",
+   "takeaway": "9 가 지나간 줄에서 6 과 7 이 한 칸씩 내려온 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "9 넣기"
+    ],
+    [
+     "견주기",
+     "2번"
+    ],
+    [
+     "맨 위",
+     "급함 9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "9",
+      "colour": "green",
+      "reveal": true
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "7"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "below"
+     },
+     "n5": {
+      "type": "node",
+      "group": "tree",
+      "name": "6",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "node",
+      "group": "tree",
+      "name": "다음에 나갈 곳",
+      "nameSide": "left",
+      "colour": "white"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n1",
+      "to": "n0",
+      "reference": true
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "9 > 7"
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "reference": true
+     },
+     "l4": {
+      "from": "n4",
+      "to": "n1",
+      "reference": true
+     },
+     "l5": {
+      "from": "n5",
+      "to": "n2",
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "9 > 6"
+     },
+     "exit": {
+      "from": "n0",
+      "to": "out",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "9 가 맨 아래에서 선 두 개를 차례로 타고 맨 위로 올라갑니다. 첫 선에 9 > 6, 다음 선에 9 > 7 이 적혀 있습니다. 맨 위 원판이 9, 오른쪽 가운데가 7, 맨 아래가 6 이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "담은 모양",
+   "role": "해 보기",
+   "title": "위가 늘 더 급한 이 모양이 힙입니다",
+   "body": "맞바꾼 뒤에도 어느 선을 보든 위가 아래보다 급합니다. 이렇게 위가 바로 아래보다 늘 급하게(크게) 담은 모양을 힙이라 합니다. 5 와 7 처럼 옆끼리는 차례를 정하지 않습니다.",
+   "takeaway": "선 다섯 개마다 위와 아래의 급한 정도를 견줘 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "선마다 보기"
+    ],
+    [
+     "견주기",
+     "위 > 아래"
+    ],
+    [
+     "맨 위",
+     "급함 9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "9",
+      "colour": "green"
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "7"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "below"
+     },
+     "n5": {
+      "type": "node",
+      "group": "tree",
+      "name": "6",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "node",
+      "group": "tree",
+      "name": "다음에 나갈 곳",
+      "nameSide": "left",
+      "colour": "white"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "n0",
+       "n1",
+       "n2",
+       "n3",
+       "n4",
+       "n5"
+      ],
+      "name": "힙",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n1",
+      "to": "n0",
+      "reference": true
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "reference": true
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "reference": true
+     },
+     "l4": {
+      "from": "n4",
+      "to": "n1",
+      "reference": true
+     },
+     "l5": {
+      "from": "n5",
+      "to": "n2",
+      "reference": true
+     },
+     "exit": {
+      "from": "n0",
+      "to": "out",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 여섯을 힙이라는 구역이 두릅니다. 원판과 이름은 2단계와 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맨 위 꺼내기",
+   "role": "해 보기",
+   "title": "9 를 꺼내고 맨 아래 6 으로 채웁니다",
+   "body": "가장 급한 9 는 맨 위에 있으니 찾을 것 없이 바로 꺼냅니다. 빈 맨 위에는 맨 아래에 있던 6 을 옮겨 놓습니다. 그런데 바로 아래의 7 이 6 보다 급해서 힙이 깨졌습니다.",
+   "takeaway": "맨 아래 원판이 없어지고, 맨 위로 온 6 이 초록이 아닌 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "꺼내기"
+    ],
+    [
+     "견주기",
+     "아직"
+    ],
+    [
+     "맨 위",
+     "급함 6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "6"
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "7"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "node",
+      "group": "tree",
+      "name": "먼저 나감 · 9",
+      "nameSide": "left",
+      "colour": "gray",
+      "reveal": true
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "n0",
+       "n1",
+       "n2",
+       "n3",
+       "n4"
+      ],
+      "name": "힙",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n1",
+      "to": "n0",
+      "reference": true
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "reference": true
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "reference": true
+     },
+     "l4": {
+      "from": "n4",
+      "to": "n1",
+      "reference": true
+     },
+     "exit": {
+      "from": "n0",
+      "to": "out",
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "9 가 맨 위에서 선을 타고 나가 바깥의 흰 원판이 회색 먼저 나감 · 9 가 됩니다. 맨 아래 원판이 없어지고 맨 위 원판은 6 이 되며 초록이 풀립니다. 그 아래에 5 와 7 이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위에서 아래로",
+   "role": "해 보기",
+   "title": "6 을 내려 보내면 7 이 맨 위로 옵니다",
+   "body": "6 의 바로 아래 둘, 5 와 7 가운데 더 급한 쪽은 7 입니다. 7 이 6 보다도 급하니 맞바꿉니다. 두 번 견주고 다시 힙이 되었습니다.",
+   "takeaway": "선에 적힌 견주기 둘, 5 < 7 과 7 > 6 을 차례로 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "꺼내기"
+    ],
+    [
+     "견주기",
+     "2번"
+    ],
+    [
+     "맨 위",
+     "급함 7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "7",
+      "colour": "green",
+      "reveal": true
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "6"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "node",
+      "group": "tree",
+      "name": "먼저 나감 · 9",
+      "nameSide": "left",
+      "colour": "gray"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "n0",
+       "n1",
+       "n2",
+       "n3",
+       "n4"
+      ],
+      "name": "힙",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n1",
+      "to": "n0",
+      "reference": true,
+      "label": "5 < 7"
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "7 > 6"
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "reference": true
+     },
+     "l4": {
+      "from": "n4",
+      "to": "n1",
+      "reference": true
+     },
+     "exit": {
+      "from": "n0",
+      "to": "out",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 선에는 5 < 7 이 적혀 있습니다. 7 이 오른쪽 선을 타고 맨 위로 올라가고 그 선에 7 > 6 이 적혀 있습니다. 맨 위 원판이 7 로 다시 초록이 되고 오른쪽 아래가 6 이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "급한 차례로",
+   "role": "답",
+   "title": "맨 위만 꺼내면 늘 급한 차례입니다",
+   "body": "넣을 때는 아래에서 위로, 꺼낸 뒤에는 위에서 아래로 한 줄만 고칩니다. 일이 1,000개여도 넣을 때 많아야 9번, 꺼낼 때 많아야 18번 견줍니다. 이렇게 들어온 차례가 아니라 급한 차례로 꺼내는 큐를 우선순위 큐라 합니다.",
+   "takeaway": "먼저 나간 9 다음 차례로 7 이 맨 위에 와 있는 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "1,000개라면"
+    ],
+    [
+     "견주기",
+     "많아야 9 · 18번"
+    ],
+    [
+     "맨 위",
+     "급함 7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "7",
+      "colour": "green"
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "6"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "below"
+     },
+     "out": {
+      "type": "node",
+      "group": "tree",
+      "name": "먼저 나감 · 9",
+      "nameSide": "left",
+      "colour": "gray"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "n0",
+       "n1",
+       "n2",
+       "n3",
+       "n4"
+      ],
+      "name": "우선순위 큐: 힙으로 담음",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n1",
+      "to": "n0",
+      "reference": true,
+      "label": "5 < 7"
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "reference": true
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "reference": true
+     },
+     "l4": {
+      "from": "n4",
+      "to": "n1",
+      "reference": true
+     },
+     "exit": {
+      "from": "n0",
+      "to": "out",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "구역 이름이 우선순위 큐: 힙으로 담음으로 바뀝니다. 원판은 5단계와 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남은 날",
+   "role": "사례",
+   "title": "작은 수가 급하면 위를 더 작게 담습니다",
+   "body": "숙제는 마감까지 남은 날이 적을수록 급합니다. 다섯 수를 남은 날로 보고, 이번에는 위가 바로 아래보다 작게 다시 담습니다. 먼저 1 이 5 와 맞바꿔 올라갑니다. 다음에 7 이 1, 3 과 차례로 맞바꿔 맨 아래까지 내려갑니다. 맨 위는 하루 남은 숙제입니다.",
+   "takeaway": "선을 따라 내려가면 이번에는 수가 늘 커지는 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "숙제 담기"
+    ],
+    [
+     "견주기",
+     "위 < 아래"
+    ],
+    [
+     "맨 위",
+     "1일 남음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "colour": "green"
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "6"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "7",
+      "nameSide": "below"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "n0",
+       "n1",
+       "n2",
+       "n3",
+       "n4"
+      ],
+      "name": "우선순위 큐: 힙으로 담음",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n0",
+      "to": "n1",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "reference": true
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l4": {
+      "from": "n1",
+      "to": "n4",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 1 이 한 칸 올라가고, 이어서 맨 위의 7 이 선 두 개를 차례로 타고 맨 아래로 내려갑니다. 맨 위 초록 원판이 1, 그 아래가 3 과 6, 3 아래가 5 와 7 입니다. 먼저 나간 9 는 그림에서 빠집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "한 줄만 고치면 맨 위가 늘 가장 급합니다",
+   "body": "힙은 전체를 줄 세우지 않고 위아래만 지킵니다. 그래서 적게 견주고도 가장 큰 값이나 가장 작은 값을 바로 꺼냅니다. 어느 쪽을 위에 둘지만 처음에 정합니다.",
+   "takeaway": "맨 위에서 선을 따라 아래로 한 줄을 다시 짚어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "넣고 꺼내기"
+    ],
+    [
+     "견주기",
+     "한 줄만"
+    ],
+    [
+     "맨 위",
+     "가장 급한 일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n0": {
+      "type": "node",
+      "group": "tree",
+      "name": "1",
+      "colour": "green"
+     },
+     "n1": {
+      "type": "node",
+      "group": "tree",
+      "name": "3",
+      "nameSide": "left"
+     },
+     "n2": {
+      "type": "node",
+      "group": "tree",
+      "name": "6"
+     },
+     "n3": {
+      "type": "node",
+      "group": "tree",
+      "name": "5",
+      "nameSide": "below"
+     },
+     "n4": {
+      "type": "node",
+      "group": "tree",
+      "name": "7",
+      "nameSide": "below"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "n0",
+       "n1",
+       "n2",
+       "n3",
+       "n4"
+      ],
+      "name": "우선순위 큐: 힙으로 담음",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "n1",
+      "to": "n0",
+      "reference": true
+     },
+     "l2": {
+      "from": "n2",
+      "to": "n0",
+      "reference": true
+     },
+     "l3": {
+      "from": "n3",
+      "to": "n1",
+      "reference": true
+     },
+     "l4": {
+      "from": "n4",
+      "to": "n1",
+      "reference": true
+     }
+    },
+    "memo": "위가 더 급하면 맨 위가 가장 급함"
+   },
+   "description": "7단계 그대로 원판 다섯이 있습니다. 메모 위가 더 급하면 맨 위가 가장 급함이 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"tree": [0, 0], "n0": [0, 0], "n1": [0, -13.5], "n2": [14.5, 0], "n3": [0, -24.5], "n4": [9, -13.5], "n5": [14.5, -11.5], "out": [-12, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -1323,6 +1323,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "algorithms/stable-sort"
+            },
+            {
+              "id": "19",
+              "ref": "algorithms/heaps"
             }
           ]
         },
@@ -1334,7 +1338,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "algorithms/hash"
             }
           ]
@@ -1347,11 +1351,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4469,6 +4473,18 @@ const courseCatalog = {
             "algorithms/simple-sorts"
           ],
           "page": "algorithms/stable-sort.html"
+        },
+        {
+          "id": "heaps",
+          "title": "가장 급한 일이 맨 위로, 힙",
+          "titleEn": "The most urgent on top: heaps",
+          "question": "가장 급한 일을 늘 먼저 꺼내려면 어떻게 담아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/arrays",
+            "math/trees-math"
+          ],
+          "page": "algorithms/heaps.html"
         }
       ]
     },
@@ -5755,6 +5771,7 @@ const courseCatalog = {
     "algorithms/merge-sort": "algorithms",
     "algorithms/quick-sort": "algorithms",
     "algorithms/stable-sort": "algorithms",
+    "algorithms/heaps": "algorithms",
     "algorithms/hash": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
