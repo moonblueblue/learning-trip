@@ -1397,6 +1397,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "algorithms/dfs"
+            },
+            {
+              "id": "33",
+              "ref": "algorithms/connected-components"
             }
           ]
         },
@@ -1408,11 +1412,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4748,6 +4752,18 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "algorithms/dfs.html"
+        },
+        {
+          "id": "connected-components",
+          "title": "다시 시작한 횟수로 세기, 연결 요소",
+          "titleEn": "Count the restarts: connected components",
+          "question": "섬 여러 개가 다리로 이어진 지도에서, 서로 오갈 수 있는 섬 무리는 몇 개일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/dfs",
+            "math/paths-cycles"
+          ],
+          "page": "algorithms/connected-components.html"
         }
       ]
     },
@@ -6175,6 +6191,7 @@ const courseCatalog = {
     "algorithms/graph-representation": "algorithms",
     "algorithms/bfs": "algorithms",
     "algorithms/dfs": "algorithms",
+    "algorithms/connected-components": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
