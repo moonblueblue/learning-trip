@@ -1482,6 +1482,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "08",
+          "title": "지수 폭발과 심화",
+          "titleEn": "Exponential & more",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "51",
+              "ref": "algorithms/brute-force"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "계산 모델과 한계",
           "titleEn": "Computability",
@@ -1489,11 +1502,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5170,6 +5183,18 @@ const courseCatalog = {
             "algorithms/shortest"
           ],
           "page": "algorithms/floyd.html"
+        },
+        {
+          "id": "brute-force",
+          "title": "모든 경우를 다 해 보기, 완전 탐색",
+          "titleEn": "Trying every case: brute force",
+          "question": "가능한 경우를 모두 해 보면 얼마나 걸릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity",
+            "math/permutations-combinations"
+          ],
+          "page": "algorithms/brute-force.html"
         }
       ]
     },
@@ -6902,6 +6927,7 @@ const courseCatalog = {
     "algorithms/knapsack": "algorithms",
     "algorithms/lcs": "algorithms",
     "algorithms/floyd": "algorithms",
+    "algorithms/brute-force": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
