@@ -1766,6 +1766,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "computer-architecture/hierarchy"
+            },
+            {
+              "id": "47",
+              "ref": "computer-architecture/cache"
             }
           ]
         }
@@ -5763,6 +5767,17 @@ const courseCatalog = {
             "computer-architecture/latency-numbers"
           ],
           "page": "computer-architecture/hierarchy.html"
+        },
+        {
+          "id": "cache",
+          "title": "같은 주소를 두 번 읽기",
+          "titleEn": "Reading the same address twice",
+          "question": "자주 쓰는 값을 CPU 가까이 두면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/hierarchy"
+          ],
+          "page": "computer-architecture/cache.html"
         }
       ]
     },
@@ -7009,6 +7024,7 @@ const courseCatalog = {
     "computer-architecture/branch-prediction": "computer-architecture",
     "computer-architecture/ilp": "computer-architecture",
     "computer-architecture/hierarchy": "computer-architecture",
+    "computer-architecture/cache": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",

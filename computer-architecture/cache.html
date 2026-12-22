@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="자주 쓰는 값을 CPU 가까이 두면 무엇이 달라질까요?">
+<title>같은 주소를 두 번 읽기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=63d3629b45b05814"></script>
+<script defer blocking="render" src="./cache.en.js?v=8af02d4af4a78b86"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 메모리 계층</p>
+    <h1>같은 주소를 두 번 읽기</h1>
+    <p>자주 쓰는 값을 CPU 가까이 두면 무엇이 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주소 A를 다시 읽는 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주소 A를 다시 읽는 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/cache.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 주소 A와 B는 아래 첫째와 넷째 칸이다. 한 칸씩 복사하며 주소를 대조하는 회로는 생략한다. 캐시 확인 1 ns와 미스 때 더 드는 100 ns는 가정이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "자주 쓰는 값을 CPU 가까이 두면 무엇이 달라질까요?",
+ "terms": [
+  {
+   "term": "캐시",
+   "meaning": "CPU 가까이에 자주 쓸 값의 사본을 두는 작은 메모리입니다.",
+   "step": 1
+  },
+  {
+   "term": "미스",
+   "meaning": "찾는 주소의 사본이 캐시에 없는 경우입니다.",
+   "step": 3
+  },
+  {
+   "term": "적중",
+   "meaning": "찾는 주소의 사본이 캐시에 있는 경우입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 층 보기",
+   "role": "문제",
+   "title": "두 번째 읽기는 왜 짧을까요?",
+   "body": "CPU가 주소 A를 두 번 읽습니다. 첫 읽기는 101 ns, 다음 읽기는 1 ns가 걸렸습니다. 위쪽의 작은 메모리를 캐시라고 합니다.",
+   "takeaway": "위 네 칸은 비어 있습니다.",
+   "chips": [
+    [
+     "읽기 전",
+     "A 없음"
+    ],
+    [
+     "시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cpu": {
+      "type": "device",
+      "name": "CPU",
+      "icon": "cpu",
+      "cells": [
+       ""
+      ],
+      "reveal": false,
+      "nameSide": "left",
+      "level": "base",
+      "z": 110
+     },
+     "small": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 110,
+      "icon": "zap",
+      "name": "위층 캐시",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": []
+     },
+     "ram": {
+      "type": "slots-row",
+      "at": "low",
+      "level": "base",
+      "name": "아래층 메모리",
+      "icon": "memory-stick",
+      "cells": [
+       "7",
+       "4",
+       "2",
+       "9",
+       "1",
+       "6"
+      ],
+      "labels": [],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "up": {
+      "from": "ram",
+      "to": "small",
+      "via": [
+       [
+        6,
+        0,
+        0
+       ],
+       [
+        6,
+        0,
+        110
+       ]
+      ],
+      "waiting": true
+     },
+     "take": {
+      "from": "small",
+      "to": "cpu",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위 네 칸은 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원본 찾기",
+   "role": "해 보기",
+   "title": "주소 A의 값은 7입니다",
+   "body": "아래 메모리의 첫 칸이 주소 A입니다. CPU는 먼저 위에 A의 사본이 있는지 확인합니다. 여기서는 이 확인에 1 ns가 듭니다.",
+   "takeaway": "아래 첫 칸의 7을 찾습니다.",
+   "chips": [
+    [
+     "읽기 전",
+     "A 없음"
+    ],
+    [
+     "시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cpu": {
+      "type": "device",
+      "name": "CPU",
+      "icon": "cpu",
+      "cells": [
+       ""
+      ],
+      "reveal": false,
+      "nameSide": "left",
+      "level": "base",
+      "z": 110
+     },
+     "small": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 110,
+      "icon": "zap",
+      "name": "위층 캐시",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": []
+     },
+     "ram": {
+      "type": "slots-row",
+      "at": "low",
+      "level": "base",
+      "name": "아래층 메모리",
+      "icon": "memory-stick",
+      "cells": [
+       "7",
+       "4",
+       "2",
+       "9",
+       "1",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "up": {
+      "from": "ram",
+      "to": "small",
+      "via": [
+       [
+        6,
+        0,
+        0
+       ],
+       [
+        6,
+        0,
+        110
+       ]
+      ],
+      "waiting": true
+     },
+     "take": {
+      "from": "small",
+      "to": "cpu",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 첫 칸의 7을 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 읽기",
+   "role": "해 보기",
+   "title": "아래에서 사본이 올라옵니다",
+   "body": "A의 사본이 없어서 미스가 납니다. 아래에서 가져오는 데 100 ns가 더 듭니다. 캐시에도 7을 두고 CPU에 보냅니다.",
+   "takeaway": "아래에도 7이 남습니다.",
+   "chips": [
+    [
+     "읽기 전",
+     "A 없음"
+    ],
+    [
+     "시간",
+     "101 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cpu": {
+      "type": "device",
+      "name": "CPU",
+      "icon": "cpu",
+      "cells": [
+       "7"
+      ],
+      "reveal": true,
+      "nameSide": "left",
+      "level": "base",
+      "z": 110
+     },
+     "small": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 110,
+      "icon": "zap",
+      "name": "위층 캐시",
+      "nameSide": "below",
+      "cells": [
+       "7",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "ram": {
+      "type": "slots-row",
+      "at": "low",
+      "level": "base",
+      "name": "아래층 메모리",
+      "icon": "memory-stick",
+      "cells": [
+       "7",
+       "4",
+       "2",
+       "9",
+       "1",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "up": {
+      "from": "ram",
+      "to": "small",
+      "via": [
+       [
+        6,
+        0,
+        0
+       ],
+       [
+        6,
+        0,
+        110
+       ]
+      ],
+      "label": "미스 +100 ns",
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     },
+     "take": {
+      "from": "small",
+      "to": "cpu",
+      "phase": 1,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "아래에도 7이 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 읽기",
+   "role": "해 보기",
+   "title": "이번에는 위에서 찾습니다",
+   "body": "같은 A를 다시 읽을 때 사본이 남아 있으면 적중입니다. 아래로 갈 필요가 없어 1 ns만 걸립니다.",
+   "takeaway": "위의 7에서 CPU로만 갑니다.",
+   "chips": [
+    [
+     "읽기 전",
+     "A 있음"
+    ],
+    [
+     "시간",
+     "1 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cpu": {
+      "type": "device",
+      "name": "CPU",
+      "icon": "cpu",
+      "cells": [
+       "7"
+      ],
+      "reveal": true,
+      "nameSide": "left",
+      "level": "base",
+      "z": 110
+     },
+     "small": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 110,
+      "icon": "zap",
+      "name": "위층 캐시",
+      "nameSide": "below",
+      "cells": [
+       "7",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [],
+      "sub": "적중 1 ns"
+     },
+     "ram": {
+      "type": "slots-row",
+      "at": "low",
+      "level": "base",
+      "name": "아래층 메모리",
+      "icon": "memory-stick",
+      "cells": [
+       "7",
+       "4",
+       "2",
+       "9",
+       "1",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "up": {
+      "from": "ram",
+      "to": "small",
+      "via": [
+       [
+        6,
+        0,
+        0
+       ],
+       [
+        6,
+        0,
+        110
+       ]
+      ],
+      "label": "미스 +100 ns",
+      "waiting": true
+     },
+     "take": {
+      "from": "small",
+      "to": "cpu",
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "위의 7에서 CPU로만 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 바꾸기",
+   "role": "답",
+   "title": "다른 주소에는 다시 미스가 납니다",
+   "body": "이번에는 아래 넷째 칸인 주소 B를 읽습니다. A의 사본은 B에 쓸 수 없습니다. B의 값 9를 가져와 빈칸에 둡니다.",
+   "takeaway": "7 옆에 9가 생깁니다.",
+   "chips": [
+    [
+     "읽기 전",
+     "B 없음"
+    ],
+    [
+     "시간",
+     "101 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cpu": {
+      "type": "device",
+      "name": "CPU",
+      "icon": "cpu",
+      "cells": [
+       "9"
+      ],
+      "reveal": true,
+      "nameSide": "left",
+      "level": "base",
+      "z": 110
+     },
+     "small": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 110,
+      "icon": "zap",
+      "name": "위층 캐시",
+      "nameSide": "below",
+      "cells": [
+       "7",
+       "9",
+       "",
+       ""
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "sub": "적중 1 ns"
+     },
+     "ram": {
+      "type": "slots-row",
+      "at": "low",
+      "level": "base",
+      "name": "아래층 메모리",
+      "icon": "memory-stick",
+      "cells": [
+       "7",
+       "4",
+       "2",
+       "9",
+       "1",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "up": {
+      "from": "ram",
+      "to": "small",
+      "via": [
+       [
+        6,
+        0,
+        0
+       ],
+       [
+        6,
+        0,
+        110
+       ]
+      ],
+      "label": "미스 +100 ns",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      }
+     },
+     "take": {
+      "from": "small",
+      "to": "cpu",
+      "phase": 1,
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "7 옆에 9가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 다시 읽기",
+   "role": "사례",
+   "title": "9도 가까운 곳에 있습니다",
+   "body": "같은 B를 곧바로 다시 읽습니다. B의 사본이 남아 있어 101 ns가 걸리던 읽기가 1 ns로 줄어듭니다.",
+   "takeaway": "아래쪽 화살표가 점선으로 남습니다.",
+   "chips": [
+    [
+     "읽기 전",
+     "B 있음"
+    ],
+    [
+     "시간",
+     "1 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cpu": {
+      "type": "device",
+      "name": "CPU",
+      "icon": "cpu",
+      "cells": [
+       "9"
+      ],
+      "reveal": true,
+      "nameSide": "left",
+      "level": "base",
+      "z": 110
+     },
+     "small": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 110,
+      "icon": "zap",
+      "name": "위층 캐시",
+      "nameSide": "below",
+      "cells": [
+       "7",
+       "9",
+       "",
+       ""
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [],
+      "sub": "적중 1 ns"
+     },
+     "ram": {
+      "type": "slots-row",
+      "at": "low",
+      "level": "base",
+      "name": "아래층 메모리",
+      "icon": "memory-stick",
+      "cells": [
+       "7",
+       "4",
+       "2",
+       "9",
+       "1",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "up": {
+      "from": "ram",
+      "to": "small",
+      "via": [
+       [
+        6,
+        0,
+        0
+       ],
+       [
+        6,
+        0,
+        110
+       ]
+      ],
+      "label": "미스 +100 ns",
+      "waiting": true
+     },
+     "take": {
+      "from": "small",
+      "to": "cpu",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽 화살표가 점선으로 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A로 복귀",
+   "role": "정리",
+   "title": "사본이 남아 있는지가 중요합니다",
+   "body": "다시 A를 읽습니다. B를 읽는 사이에도 A의 사본이 남아 있어서 위에서 바로 7을 얻습니다. 사본이 사라지면 같은 주소라도 다시 가져와야 합니다.",
+   "takeaway": "위의 두 칸 중 7을 고릅니다.",
+   "chips": [
+    [
+     "읽기 전",
+     "A 있음"
+    ],
+    [
+     "시간",
+     "1 ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "cpu": {
+      "type": "device",
+      "name": "CPU",
+      "icon": "cpu",
+      "cells": [
+       "7"
+      ],
+      "reveal": true,
+      "nameSide": "left",
+      "level": "base",
+      "z": 110
+     },
+     "small": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 110,
+      "icon": "zap",
+      "name": "위층 캐시",
+      "nameSide": "below",
+      "cells": [
+       "7",
+       "9",
+       "",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [],
+      "sub": "적중 1 ns"
+     },
+     "ram": {
+      "type": "slots-row",
+      "at": "low",
+      "level": "base",
+      "name": "아래층 메모리",
+      "icon": "memory-stick",
+      "cells": [
+       "7",
+       "4",
+       "2",
+       "9",
+       "1",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "up": {
+      "from": "ram",
+      "to": "small",
+      "via": [
+       [
+        6,
+        0,
+        0
+       ],
+       [
+        6,
+        0,
+        110
+       ]
+      ],
+      "label": "미스 +100 ns",
+      "waiting": true
+     },
+     "take": {
+      "from": "small",
+      "to": "cpu",
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "위의 두 칸 중 7을 고릅니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"base": [0, 0], "low": [12], "cpu": [-10.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
