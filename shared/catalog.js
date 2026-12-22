@@ -1684,6 +1684,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "computer-architecture/benchmarks"
+            },
+            {
+              "id": "38",
+              "ref": "computer-architecture/amdahl"
             }
           ]
         }
@@ -5493,6 +5497,18 @@ const courseCatalog = {
             "computer-architecture/performance"
           ],
           "page": "computer-architecture/benchmarks.html"
+        },
+        {
+          "id": "amdahl",
+          "title": "그대로 남는 시간의 한계",
+          "titleEn": "The limit set by unchanged work",
+          "question": "일부만 빨라지면 전체는 얼마나 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/performance",
+            "computing-basics/parallel-limit"
+          ],
+          "page": "computer-architecture/amdahl.html"
         }
       ]
     },
@@ -6723,6 +6739,7 @@ const courseCatalog = {
     "computer-architecture/hardware-exceptions": "computer-architecture",
     "computer-architecture/performance": "computer-architecture",
     "computer-architecture/benchmarks": "computer-architecture",
+    "computer-architecture/amdahl": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
