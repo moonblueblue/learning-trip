@@ -1656,6 +1656,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "computer-architecture/datapath-implementation"
+            },
+            {
+              "id": "34",
+              "ref": "computer-architecture/control-unit"
             }
           ]
         }
@@ -5383,6 +5387,18 @@ const courseCatalog = {
             "computer-architecture/cpu"
           ],
           "page": "computer-architecture/datapath-implementation.html"
+        },
+        {
+          "id": "control-unit",
+          "title": "제어 장치가 고르는 다음 일",
+          "titleEn": "How control chooses the next action",
+          "question": "어느 부품을 언제 켤지 누가 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/datapath-implementation",
+            "computer-architecture/hardware-state-machines"
+          ],
+          "page": "computer-architecture/control-unit.html"
         }
       ]
     },
@@ -6606,6 +6622,7 @@ const courseCatalog = {
     "computer-architecture/toolchain": "computer-architecture",
     "computer-architecture/cpu": "computer-architecture",
     "computer-architecture/datapath-implementation": "computer-architecture",
+    "computer-architecture/control-unit": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",

@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="어느 부품을 언제 켤지 누가 정할까요?">
+<title>제어 장치가 고르는 다음 일</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0dc8540a418269ad"></script>
+<script defer blocking="render" src="./control-unit.en.js?v=3f359297abd47a21"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 CPU: 데이터패스와 제어</p>
+    <h1>제어 장치가 고르는 다음 일</h1>
+    <p>어느 부품을 언제 켤지 누가 정할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 명령을 다루는 두 방식</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 명령을 다루는 두 방식</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/control-unit.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가상의 A는 더하기, L은 메모리 읽기다. 두 갈래는 같은 제어를 만드는 대안이고 원판은 공통으로 도달할 다음 상태다. 표는 제어 저장소에서 현재 위치로 고른 작은 명령들의 일부를 읽기 쉽게 풀어 썼다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "어느 부품을 언제 켤지 누가 정할까요?",
+ "terms": [
+  {
+   "term": "고정 배선 제어",
+   "meaning": "어떤 신호를 보낼지와 다음 상태를 논리 회로로 직접 정하는 방식입니다.",
+   "step": 2
+  },
+  {
+   "term": "마이크로프로그램",
+   "meaning": "제어 장치 안에 저장해 둔 작은 명령들의 순서입니다. 한 줄씩 읽어 필요한 신호를 냅니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "명령 보기",
+   "role": "문제",
+   "title": "A를 읽은 다음에는 무엇을 켤까요?",
+   "body": "A는 더하기, L은 메모리 읽기입니다. 지금은 A가 무슨 일인지 알아내는 해독 상태입니다. 같은 명령을 두 방식으로 제어해 보겠습니다. 실제로는 둘 중 한 방식만 써도 됩니다.",
+   "takeaway": "왼쪽 A에서 위쪽 상자와 아래쪽 표로 길이 갈라집니다.",
+   "chips": [
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "지금",
+     "해독"
+    ],
+    [
+     "다음",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "A"
+      ],
+      "nameSide": "below",
+      "sub": "해독"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left"
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "작은 명령 표",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {},
+      "reveal": []
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "waiting": true
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "waiting": true
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "waiting": true
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 A에서 위쪽 상자와 아래쪽 표로 길이 갈라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "회로로 고르기",
+   "role": "해 보기",
+   "title": "회로가 더하기 신호를 고릅니다",
+   "body": "제어 장치가 지금 상태와 명령을 받아 논리 회로로 신호를 정하는 방식을 고정 배선 제어라고 합니다. 해독할 때 A가 들어오면 산술 논리 장치(ALU)를 쓸 준비를 합니다.",
+   "takeaway": "위쪽 제어 장치에 ALU가 뜹니다.",
+   "chips": [
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "지금",
+     "해독"
+    ],
+    [
+     "다음",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "A"
+      ],
+      "nameSide": "below",
+      "sub": "해독"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left",
+      "sub": "고정 배선 제어",
+      "tag": "ALU",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "작은 명령 표",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {},
+      "reveal": []
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "waiting": true
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "waiting": true
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽 제어 장치에 ALU가 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상태 옮기기",
+   "role": "해 보기",
+   "title": "해독에서 더하기로 넘어갑니다",
+   "body": "다음 박자에는 더하기 상태가 됩니다. 제어 장치는 지금 상태와 입력에 따라 다음 상태가 정해지는 상태 기계입니다. 여기서 입력은 명령어 A입니다.",
+   "takeaway": "위쪽 선의 더하기를 따라가면 다음 상태 원판이 초록으로 바뀝니다.",
+   "chips": [
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "지금",
+     "해독"
+    ],
+    [
+     "다음",
+     "더하기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "A"
+      ],
+      "nameSide": "below",
+      "sub": "해독"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left",
+      "sub": "고정 배선 제어",
+      "tag": "ALU",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "작은 명령 표",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {},
+      "reveal": []
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right",
+      "colour": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "waiting": true
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "label": "더하기"
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽 선의 더하기를 따라가면 다음 상태 원판이 초록으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표 읽기",
+   "role": "해 보기",
+   "title": "작은 명령 한 줄도 신호를 고릅니다",
+   "body": "다른 방식은 제어 장치 안에 작은 명령을 순서대로 저장합니다. 이 순서를 마이크로프로그램이라고 합니다. 표는 그 일부입니다. A를 해독할 차례에 읽는 첫 줄이 ALU를 고릅니다.",
+   "takeaway": "표의 첫 줄에서 A와 해독과 ALU를 짚으세요.",
+   "chips": [
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "지금",
+     "해독"
+    ],
+    [
+     "다음",
+     "더하기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "A"
+      ],
+      "nameSide": "below",
+      "sub": "해독"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left",
+      "sub": "고정 배선 제어",
+      "tag": "ALU",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "마이크로프로그램",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {
+       "0": "teal"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right",
+      "colour": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "label": "더하기"
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 첫 줄에서 A와 해독과 ALU를 짚으세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길 견주기",
+   "role": "답",
+   "title": "같은 다음 상태를 얻습니다",
+   "body": "회로의 연결로 정하든 저장한 작은 명령을 읽든 A를 해독한 다음은 더하기입니다. 두 길은 같은 일을 정하는 두 가지 설계입니다.",
+   "takeaway": "원판에 닿는 두 화살표 모두 더하기입니다.",
+   "chips": [
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "지금",
+     "해독"
+    ],
+    [
+     "다음",
+     "더하기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "A"
+      ],
+      "nameSide": "below",
+      "sub": "해독"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left",
+      "sub": "고정 배선 제어",
+      "tag": "ALU",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "마이크로프로그램",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {
+       "0": "teal"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right",
+      "colour": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "label": "더하기"
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "label": "더하기"
+     }
+    },
+    "memo": null
+   },
+   "description": "원판에 닿는 두 화살표 모두 더하기입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과 쓰기",
+   "role": "사례",
+   "title": "같은 A라도 지금 상태가 달라집니다",
+   "body": "이제 더하기를 마쳤습니다. 다음 일은 결과를 레지스터에 쓰는 것입니다. 명령은 여전히 A이지만 지금 상태가 달라져 두 방식 모두 기록 신호를 고릅니다.",
+   "takeaway": "표의 둘째 줄과 원판으로 가는 쓰기를 보세요.",
+   "chips": [
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "지금",
+     "더하기"
+    ],
+    [
+     "다음",
+     "쓰기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "A"
+      ],
+      "nameSide": "below",
+      "sub": "더하기"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left",
+      "sub": "고정 배선 제어",
+      "tag": "기록",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "마이크로프로그램",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {
+       "1": "teal"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right",
+      "colour": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "쓰기",
+       "tone": "amber"
+      },
+      "label": "쓰기"
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "쓰기",
+       "tone": "amber"
+      },
+      "label": "쓰기"
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 둘째 줄과 원판으로 가는 쓰기를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "명령 바꾸기",
+   "role": "사례",
+   "title": "L을 해독하면 메모리를 읽습니다",
+   "body": "이번에는 처음처럼 해독 상태에서 시작하되 명령을 L로 바꿉니다. 메모리에서 값을 읽어야 하므로 더하기 대신 읽기 상태로 갑니다.",
+   "takeaway": "마지막 줄의 L과 메모리, 두 선의 읽기를 보세요.",
+   "chips": [
+    [
+     "명령",
+     "L"
+    ],
+    [
+     "지금",
+     "해독"
+    ],
+    [
+     "다음",
+     "읽기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "L"
+      ],
+      "nameSide": "below",
+      "sub": "해독"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left",
+      "sub": "고정 배선 제어",
+      "tag": "메모리",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "마이크로프로그램",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {
+       "2": "teal"
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right",
+      "colour": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "phase": 0,
+      "carry": {
+       "value": "L",
+       "tone": "amber"
+      },
+      "label": "L"
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "phase": 0,
+      "carry": {
+       "value": "L",
+       "tone": "amber"
+      },
+      "label": "L"
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "읽기",
+       "tone": "amber"
+      },
+      "label": "읽기"
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "읽기",
+       "tone": "amber"
+      },
+      "label": "읽기"
+     }
+    },
+    "memo": null
+   },
+   "description": "마지막 줄의 L과 메모리, 두 선의 읽기를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 견주기",
+   "role": "정리",
+   "title": "해독 상태에서 A를 다시 봅니다",
+   "body": "해독할 때 L이면 읽기, A이면 더하기입니다. 이 규칙을 바꾸려면 고정 배선 제어에서는 회로를 고칩니다. 작은 명령을 다시 쓸 수 있는 장치라면 마이크로프로그램을 고쳐 바꿀 수 있습니다.",
+   "takeaway": "A를 고르자 두 길 모두 다시 더하기를 가리킵니다.",
+   "chips": [
+    [
+     "명령",
+     "A"
+    ],
+    [
+     "지금",
+     "해독"
+    ],
+    [
+     "다음",
+     "더하기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "inst": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령어",
+      "cells": [
+       "A"
+      ],
+      "nameSide": "below",
+      "sub": "해독"
+     },
+     "unit": {
+      "type": "device",
+      "name": "제어 장치",
+      "icon": "sliders",
+      "column": "inst",
+      "nameSide": "left",
+      "sub": "고정 배선 제어",
+      "tag": "ALU",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "sheet": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "마이크로프로그램",
+      "w": 166,
+      "level": "inst",
+      "topPad": true,
+      "rows": [
+       "A 해독 → ALU",
+       "A 더하기 → 기록",
+       "L 해독 → 메모리"
+      ],
+      "rowTone": {
+       "0": "teal"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "state": {
+      "type": "node",
+      "icon": "workflow",
+      "level": "unit",
+      "column": "sheet",
+      "name": "다음 상태",
+      "nameSide": "right",
+      "colour": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "inst",
+      "to": "unit",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "b": {
+      "from": "inst",
+      "to": "sheet",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "label": "A"
+     },
+     "c": {
+      "from": "unit",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "label": "더하기"
+     },
+     "d": {
+      "from": "sheet",
+      "to": "state",
+      "phase": 1,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "label": "더하기"
+     }
+    },
+    "memo": null
+   },
+   "description": "A를 고르자 두 길 모두 다시 더하기를 가리킵니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "node", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"inst": [0.2, -3.8], "unit": [14], "sheet": [17.8], "state": []};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
