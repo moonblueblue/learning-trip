@@ -1394,6 +1394,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "computer-architecture/hexadecimal"
+            },
+            {
+              "id": "8",
+              "ref": "computer-architecture/twos-complement"
             }
           ]
         },
@@ -1405,7 +1409,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4509,6 +4513,18 @@ const courseCatalog = {
             "computing-basics/binary-numbers"
           ],
           "page": "computer-architecture/hexadecimal.html"
+        },
+        {
+          "id": "twos-complement",
+          "title": "여덟 비트로 음수 적기",
+          "titleEn": "Negative numbers in eight bits",
+          "question": "비트 8개로 음수는 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/words",
+            "computing-basics/overflow"
+          ],
+          "page": "computer-architecture/twos-complement.html"
         }
       ]
     },
@@ -5652,6 +5668,7 @@ const courseCatalog = {
     "computer-architecture/nand-universal": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/hexadecimal": "computer-architecture",
+    "computer-architecture/twos-complement": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
