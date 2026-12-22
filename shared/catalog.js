@@ -1714,6 +1714,19 @@ const courseCatalog = {
               "ref": "computer-architecture/power-wall"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "파이프라인과 캐시",
+          "titleEn": "Pipelines & caches",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "42",
+              "ref": "computer-architecture/pipelining"
+            }
+          ]
         }
       ]
     },
@@ -5604,6 +5617,18 @@ const courseCatalog = {
             "computing-basics/parallel"
           ],
           "page": "computer-architecture/power-wall.html"
+        },
+        {
+          "id": "pipelining",
+          "title": "세 단계 겹쳐 돌리기",
+          "titleEn": "Overlapping three stages",
+          "question": "빨래를 겹쳐 돌리듯 명령을 겹쳐 실행하면 얼마나 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/datapath-implementation",
+            "computer-architecture/performance"
+          ],
+          "page": "computer-architecture/pipelining.html"
         }
       ]
     },
@@ -6841,6 +6866,7 @@ const courseCatalog = {
     "computer-architecture/latency-numbers": "computer-architecture",
     "computer-architecture/profiling": "computer-architecture",
     "computer-architecture/power-wall": "computer-architecture",
+    "computer-architecture/pipelining": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
