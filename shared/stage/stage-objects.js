@@ -3494,6 +3494,9 @@ Stage.objects = (() => {
     // tone, as for a person. locked puts a lock on the cap (D4). head is the zero-based tape cell; headLabel names the reader above it (D19). window: [first, last] marks the enclosed cells (inclusive and zero-based, D15) with a frame on the board round them; dropped: the indexes of cells cut off or left out (a value that did not fit the window), drawn smaller, lower and gray with the value in gray (guide 5.3). wide: true, wider cells for words (names).
     'slots-row': {
       footprint: 7,
+      // parts (v2.77): 'cell-0', 'cell-1' … — the floor point under a cell, for a line that leaves (comes to) one cell
+      // (fromPart, toPart), so a head's name over another cell stays clear of it (algorithms/stack-queue-impl).
+      parts: e => Object.fromEntries(e.cells.map((_, i) => [`cell-${i}`, [e.x - slotLabel(e) / 2, e.y + (i - (e.cells.length - 1) / 2) * SLOT.pitch]])),
       outlines: e => {
         const n = e.cells.length, B = slotBoard(e);
         return [boxOutline(e.x + B.x, e.y + B.y, B.w, B.d, SLOT.board.h),

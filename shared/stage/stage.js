@@ -550,6 +550,20 @@ const Stage = (() => {
     const FLOOR_PX = 196 / Math.hypot(14, 7);  // stage px across one floor unit, square to a zone's edge
     const toFloor = (X, Y) => [(X / 14 + Y / 7) / 2, (X / 14 - Y / 7) / 2];
     let zoneFit = null, zoneScale = .75;  // zoneScale: screen px per stage px the fit assumed (stepScale corrects it)
+    // The points of one shape in its own coordinates. They depend on its geometry alone, so a shape met again (the same
+    // object in the next step, at another scale or in the other language) is not walked again: 61,875 getPointAtLength
+    // calls held a lesson of eight steps back 3 seconds at every opening (2026-12-22).
+    const shapePoints = new Map();
+    function pointsOf(el) {
+      const key = el.tagName + ['d', 'points', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry'].map(name => el.getAttribute(name) ?? '').join('|');
+      let points = shapePoints.get(key);
+      if (!points) {
+        const length = el.getTotalLength();
+        points = Array.from({length: 33}, (_, i) => { const p = el.getPointAtLength(length * i / 32); return new DOMPoint(p.x, p.y); });
+        shapePoints.set(key, points);
+      }
+      return points;
+    }
     function drawnPoints(e) {
       const probe = make('g', {opacity: 0}, stage.holder), back = stage.holder.getScreenCTM().inverse(), points = [];
       const [ex, ey] = P(e.x ?? 0, e.y ?? 0, e.z ?? 0);
@@ -560,8 +574,7 @@ const Stage = (() => {
         const m = back.multiply(el.getScreenCTM());
         // A rect counts by its four corners, rounded or not: check-stage takes a name plate as its box (quadOf).
         if (el instanceof SVGGeometryElement && !(el instanceof SVGRectElement)) {
-          const length = el.getTotalLength();
-          for (let i = 0; i <= 32; i++) { const p = el.getPointAtLength(length * i / 32).matrixTransform(m); points.push([p.x, p.y]); }
+          for (const point of pointsOf(el)) { const p = point.matrixTransform(m); points.push([p.x, p.y]); }
         } else {
           const b = el.getBBox();
           for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]]) {
@@ -576,6 +589,14 @@ const Stage = (() => {
       if (zoneFit) return zoneFit;
       if (!stage.holder) layers();
       const found = {}, outside = [];
+      // An object that stands the same in several steps is drawn and measured once. Only within this fit: a plate's size
+      // follows the scale and the language, and both ask for a new fit.
+      const seen = new Map();
+      const pointsAt = e => {
+        const key = `${signature(e)}|${e.x}|${e.y}|${e.z}`;
+        if (!seen.has(key)) seen.set(key, drawnPoints(e));
+        return seen.get(key);
+      };
       for (const step of steps) {
         const scene = sceneGiven(step, {hide: [], changed: []});
         for (const [key, zone] of Object.entries(scene?.ents ?? {})) {
@@ -586,7 +607,7 @@ const Stage = (() => {
           const f = found[key] ??= {zone, drawn: []};
           for (const member of zone.around) {
             if (!scene.ents[member]) throw new Error(`Stage.objects.zone "${key}": around names "${member}", which is not in the scene`);
-            f.drawn.push(...drawnPoints(scene.ents[member]));
+            f.drawn.push(...pointsAt(scene.ents[member]));
           }
           for (const [other, e] of Object.entries(scene.ents)) {
             if (other !== key && !zone.around.includes(other) && e.type !== 'zone' && !type(e).overlay) outside.push([key, other, e]);
@@ -612,7 +633,7 @@ const Stage = (() => {
       for (const [key, other, e] of outside) {
         const z = zoneFit[key], m = px(6) / FLOOR_PX, ax = z.w / 2 + m, ay = z.d / 2 + m;
         let depth = 0;
-        for (const [X, Y] of drawnPoints(e)) {
+        for (const [X, Y] of pointsAt(e)) {
           const [fx, fy] = toFloor(X, Y), dx = ax - Math.abs(fx - z.x), dy = ay - Math.abs(fy - z.y);
           if (dx > 0 && dy > 0) depth = Math.max(depth, Math.min(dx, dy));
         }

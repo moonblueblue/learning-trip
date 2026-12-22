@@ -1286,6 +1286,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "algorithms/linked"
+            },
+            {
+              "id": "12",
+              "ref": "algorithms/stack-queue-impl"
             }
           ]
         },
@@ -1297,11 +1301,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -1331,6 +1335,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "computer-architecture/gates"
+            },
+            {
+              "id": "4",
+              "ref": "computer-architecture/circuit-simplification"
             }
           ]
         },
@@ -1342,7 +1350,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "computer-architecture/words"
             }
           ]
@@ -1355,7 +1363,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4273,6 +4281,19 @@ const courseCatalog = {
           "page": "algorithms/linked.html"
         },
         {
+          "id": "stack-queue-impl",
+          "title": "꺼내는 쪽이 정한다, 스택과 큐 만들기",
+          "titleEn": "Built by its open end: stacks and queues",
+          "question": "스택과 큐를 배열이나 연결 리스트로 어떻게 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/linked",
+            "programming/stack",
+            "programming/queues"
+          ],
+          "page": "algorithms/stack-queue-impl.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -4361,6 +4382,18 @@ const courseCatalog = {
             "computing-basics/overflow"
           ],
           "page": "computer-architecture/float.html"
+        },
+        {
+          "id": "circuit-simplification",
+          "title": "이웃한 칸으로 회로 줄이기",
+          "titleEn": "Simplifying a circuit with neighboring cells",
+          "question": "같은 일을 하는 회로를 더 적은 게이트로 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/gates",
+            "math/normal-forms"
+          ],
+          "page": "computer-architecture/circuit-simplification.html"
         }
       ]
     },
@@ -5490,11 +5523,13 @@ const courseCatalog = {
     "algorithms/space-time": "algorithms",
     "algorithms/arrays": "algorithms",
     "algorithms/linked": "algorithms",
+    "algorithms/stack-queue-impl": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
+    "computer-architecture/circuit-simplification": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
