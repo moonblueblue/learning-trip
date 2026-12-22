@@ -1380,6 +1380,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "그래프",
+          "titleEn": "Graphs",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "30",
+              "ref": "algorithms/graph-representation"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "계산 모델과 한계",
           "titleEn": "Computability",
@@ -1387,11 +1400,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4669,6 +4682,19 @@ const courseCatalog = {
             "algorithms/tree-balance"
           ],
           "page": "algorithms/balanced-trees.html"
+        },
+        {
+          "id": "graph-representation",
+          "title": "그래프를 담는 두 방법, 인접 행렬과 인접 리스트",
+          "titleEn": "Two ways to store a graph: adjacency matrix and adjacency list",
+          "question": "그래프를 프로그램에 담는 두 방법은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/linked",
+            "math/adjacency-matrix",
+            "math/graphs"
+          ],
+          "page": "algorithms/graph-representation.html"
         }
       ]
     },
@@ -6056,6 +6082,7 @@ const courseCatalog = {
     "algorithms/bst-delete": "algorithms",
     "algorithms/tree-balance": "algorithms",
     "algorithms/balanced-trees": "algorithms",
+    "algorithms/graph-representation": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

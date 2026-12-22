@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="그래프를 프로그램에 담는 두 방법은 무엇이 다를까요?">
+<title>그래프를 담는 두 방법, 인접 행렬과 인접 리스트</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=37fd101175962e23"></script>
+<script defer blocking="render" src="./graph-representation.en.js?v=d1d85eccf2044ed1"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 그래프 탐색</p>
+    <h1>그래프를 담는 두 방법, 인접 행렬과 인접 리스트</h1>
+    <p>그래프를 프로그램에 담는 두 방법은 무엇이 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">그래프 담기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">그래프 담기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/graph-representation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 마을 A, B, C 와 길 둘 A–B, B–C(양쪽으로 다님). 행렬 3 × 3 = 9칸, 리스트 1 + 2 + 1 = 4칸(길마다 두 번). B–C 찾기: 행렬 1칸, 리스트는 B 줄의 A, C 2칸. 걸리는 분: A–B 3, B–C 2.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "그래프를 프로그램에 담는 두 방법은 무엇이 다를까요?",
+ "terms": [
+  {
+   "term": "인접 리스트",
+   "meaning": "정점마다 바로 이어진 이웃만 줄로 적어 그래프를 담는 방법",
+   "step": 3
+  },
+  {
+   "term": "가중 그래프",
+   "meaning": "간선마다 시간이나 거리 같은 수가 붙은 그래프",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 둘",
+   "role": "문제",
+   "title": "마을 셋과 길 둘을 프로그램에 어떻게 적을까요",
+   "body": "마을 A, B, C 가 길 둘로 이어져 있습니다. 선 옆의 수는 걸리는 분입니다. 프로그램은 그림이 아니라 칸에 적힌 값만 읽습니다. 어떤 칸에 무엇을 적어야 B 와 C 사이에 길이 있는지 금방 찾을까요?",
+   "takeaway": "선으로 이어진 쌍과 이어지지 않은 쌍을 찾아보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "?"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "?"
+    ],
+    [
+     "B–C 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 A, B, C 가 한 줄로 서고 선 둘이 A–B 와 B–C 를 잇습니다. 선에 3 과 2 가 붙어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표에 적기",
+   "role": "해 보기",
+   "title": "행렬은 모든 마을 쌍에 칸을 둡니다",
+   "body": "첫째 방법은 인접 행렬입니다. 행 마을과 열 마을이 길로 이어지면 1, 아니면 0 을 적습니다. 마을이 셋이니 3 × 3 으로 9칸입니다. 길이 없는 A 와 C 에도 칸이 있습니다.",
+   "takeaway": "1 인 칸이 몇 개이고 0 인 칸이 몇 개인지 견주어 보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "9칸"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "?"
+    ],
+    [
+     "B–C 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "행과 열이 A, B, C 인 인접 행렬이 나타납니다. 이어진 쌍의 네 칸은 노란 1, 나머지 다섯 칸은 흰 0 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이웃만 적기",
+   "role": "해 보기",
+   "title": "마을마다 이웃만 적으면 4칸이면 됩니다",
+   "body": "둘째 방법은 마을마다 줄을 하나 달아 이어진 이웃만 적습니다. A 에 달린 줄에는 B 만, B 에 달린 줄에는 A 와 C 가 들어갑니다. 이렇게 담은 것을 인접 리스트라 합니다. 길 하나가 양쪽 줄에 한 번씩 적혀 길 둘에 4칸입니다.",
+   "takeaway": "목록에 달린 세 줄의 칸을 세어 길 수의 두 배인지 보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "9칸"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "4칸"
+    ],
+    [
+     "B–C 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     },
+     "l": {
+      "type": "slots-row",
+      "icon": "list",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 리스트",
+      "nameSide": "below",
+      "tone": "teal"
+     },
+     "la": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     },
+     "lb": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C"
+      ]
+     },
+     "lc": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "l",
+      "reference": true
+     },
+     "pa": {
+      "from": "l",
+      "fromPart": "cell-0",
+      "to": "la",
+      "reference": true
+     },
+     "pb": {
+      "from": "l",
+      "fromPart": "cell-1",
+      "to": "lb",
+      "reference": true
+     },
+     "pc": {
+      "from": "l",
+      "fromPart": "cell-2",
+      "to": "lc",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A, B, C 칸이 있는 인접 리스트가 나타나고, 칸마다 이웃 줄이 선으로 달립니다. A 에는 B, B 에는 A, C, C 에는 B 가 든 줄이 달립니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행렬에서 찾기",
+   "role": "해 보기",
+   "title": "행렬에서는 B행 C열 한 칸만 봅니다",
+   "body": "B 와 C 사이에 길이 있는지 찾아봅니다. 행렬에서는 B행 C열이 어디인지 바로 알 수 있습니다. 그 칸이 1 이니 길이 있습니다. 한 칸만 보고 끝났습니다.",
+   "takeaway": "초록이 된 칸의 행 이름과 열 이름을 확인해 보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "9칸"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "4칸"
+    ],
+    [
+     "B–C 찾기",
+     "행렬 1칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     },
+     "l": {
+      "type": "slots-row",
+      "icon": "list",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 리스트",
+      "nameSide": "below",
+      "tone": "teal"
+     },
+     "la": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     },
+     "lb": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C"
+      ]
+     },
+     "lc": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "l",
+      "reference": true
+     },
+     "pa": {
+      "from": "l",
+      "fromPart": "cell-0",
+      "to": "la",
+      "reference": true
+     },
+     "pb": {
+      "from": "l",
+      "fromPart": "cell-1",
+      "to": "lb",
+      "reference": true
+     },
+     "pc": {
+      "from": "l",
+      "fromPart": "cell-2",
+      "to": "lc",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "인접 행렬의 B행 C열 칸이 초록이 됩니다. 그 칸의 값은 1 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "리스트에서 찾기",
+   "role": "답",
+   "title": "행렬은 빨리 찾고, 리스트는 자리를 아낍니다",
+   "body": "리스트에서는 B 의 줄을 앞에서부터 봅니다. A 를 지나 두 번째 칸에서 C 를 찾습니다. 행렬은 9칸을 쓰고 1칸만 보고, 리스트는 4칸을 쓰고 많으면 이웃 수만큼 봅니다. 두 방법은 자리와 찾는 비용을 서로 바꿉니다.",
+   "takeaway": "초록 칸을 두 틀에서 세어 1개와 2개를 견주어 보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "9칸"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "4칸"
+    ],
+    [
+     "B–C 찾기",
+     "1칸과 2칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     },
+     "l": {
+      "type": "slots-row",
+      "icon": "list",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 리스트",
+      "nameSide": "below",
+      "tone": "teal"
+     },
+     "la": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     },
+     "lb": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "lc": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "l",
+      "reference": true
+     },
+     "pa": {
+      "from": "l",
+      "fromPart": "cell-0",
+      "to": "la",
+      "reference": true
+     },
+     "pb": {
+      "from": "l",
+      "fromPart": "cell-1",
+      "to": "lb",
+      "reference": true
+     },
+     "pc": {
+      "from": "l",
+      "fromPart": "cell-2",
+      "to": "lc",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "인접 리스트의 B 줄에서 A, C 두 칸이 초록이 됩니다. 행렬의 초록 한 칸은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길에 붙은 수",
+   "role": "사례",
+   "title": "길마다 걸리는 분이 붙은 그래프도 있습니다",
+   "body": "지도 앱은 길이 있는지뿐 아니라 몇 분 걸리는지도 알아야 합니다. A–B 는 3분, B–C 는 2분입니다. 이렇게 간선마다 수가 붙은 그래프를 가중 그래프라 합니다.",
+   "takeaway": "점선 안의 두 선에 붙은 수가 무엇인지 말해 보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "9칸"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "4칸"
+    ],
+    [
+     "B–C 찾기",
+     "1칸과 2칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     },
+     "l": {
+      "type": "slots-row",
+      "icon": "list",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 리스트",
+      "nameSide": "below",
+      "tone": "teal"
+     },
+     "la": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     },
+     "lb": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "lc": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     },
+     "g": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 12,
+      "name": "가중 그래프 · 분",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "l",
+      "reference": true
+     },
+     "pa": {
+      "from": "l",
+      "fromPart": "cell-0",
+      "to": "la",
+      "reference": true
+     },
+     "pb": {
+      "from": "l",
+      "fromPart": "cell-1",
+      "to": "lb",
+      "reference": true
+     },
+     "pc": {
+      "from": "l",
+      "fromPart": "cell-2",
+      "to": "lc",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 A, B, C 와 수가 붙은 두 선을 점선 구역이 두르고, 구역에 가중 그래프 · 분이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행렬에 분 담기",
+   "role": "사례",
+   "title": "행렬에는 1 대신 분을 적습니다",
+   "body": "인접 행렬에 이 분을 담아 봅니다. 길이 있던 칸의 1 을 그 길의 분으로 바꾸면 됩니다. A–B 자리에는 3, B–C 자리에는 2 가 들어갑니다. 쓰는 칸은 그대로 9칸입니다.",
+   "takeaway": "초록인 B행 C열 칸이 1 에서 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "9칸"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "4칸"
+    ],
+    [
+     "B–C 찾기",
+     "1칸과 2칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "2"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "2"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     },
+     "l": {
+      "type": "slots-row",
+      "icon": "list",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 리스트",
+      "nameSide": "below",
+      "tone": "teal"
+     },
+     "la": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     },
+     "lb": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "lc": {
+      "type": "slots-row",
+      "cells": [
+       "B"
+      ]
+     },
+     "g": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 12,
+      "name": "가중 그래프 · 분",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "carry": {
+       "value": "3, 2"
+      }
+     },
+     "bl": {
+      "from": "b",
+      "to": "l",
+      "reference": true
+     },
+     "pa": {
+      "from": "l",
+      "fromPart": "cell-0",
+      "to": "la",
+      "reference": true
+     },
+     "pb": {
+      "from": "l",
+      "fromPart": "cell-1",
+      "to": "lb",
+      "reference": true
+     },
+     "pc": {
+      "from": "l",
+      "fromPart": "cell-2",
+      "to": "lc",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표를 따라 3 과 2 가 그래프에서 인접 행렬로 갑니다. 행렬의 1 넷이 3 둘과 2 둘로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "리스트에 분 담기",
+   "role": "사례",
+   "title": "리스트에는 이웃 옆에 분을 적습니다",
+   "body": "인접 리스트에서는 이웃 이름 옆에 분을 함께 적습니다. B 의 줄은 A 까지 3분, C 까지 2분입니다. 쓰는 칸은 그대로 4칸입니다. 두 방법 모두 칸의 수는 같고 칸에 든 값만 달라졌습니다.",
+   "takeaway": "B–C 의 2 가 세 이웃 줄 가운데 어느 두 칸에 있는지 찾아보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "9칸"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "4칸"
+    ],
+    [
+     "B–C 찾기",
+     "1칸과 2칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "2"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "2"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     },
+     "l": {
+      "type": "slots-row",
+      "icon": "list",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 리스트",
+      "nameSide": "below",
+      "tone": "teal"
+     },
+     "la": {
+      "type": "slots-row",
+      "cells": [
+       "B 3"
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "lb": {
+      "type": "slots-row",
+      "cells": [
+       "A 3",
+       "C 2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "lc": {
+      "type": "slots-row",
+      "cells": [
+       "B 2"
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "g": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 12,
+      "name": "가중 그래프 · 분",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "l",
+      "carry": {
+       "value": "3, 2"
+      },
+      "phase": 0
+     },
+     "pa": {
+      "from": "l",
+      "fromPart": "cell-0",
+      "to": "la",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "pb": {
+      "from": "l",
+      "fromPart": "cell-1",
+      "to": "lb",
+      "carry": {
+       "value": "3, 2"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "l",
+      "fromPart": "cell-2",
+      "to": "lc",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "3 과 2 가 그래프에서 인접 리스트로 가고, 다시 세 이웃 줄로 나뉘어 갑니다. 이웃 줄의 칸은 B 3, A 3, C 2, B 2 가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "길이 드물면 리스트, 자주 찾으면 행렬이 낫습니다",
+   "body": "사람 1,000명이 친구를 5명씩 두면 행렬은 100만 칸, 리스트는 5,000칸입니다. 이렇게 이어짐이 드문 그래프는 대개 인접 리스트에 담습니다. 거의 모두 이어져 있거나 이어졌는지를 자주 물으면 인접 행렬이 낫습니다.",
+   "takeaway": "같은 그래프가 두 틀에 어떻게 담겼는지 마지막으로 견주어 보세요.",
+   "chips": [
+    [
+     "행렬이 쓴 칸",
+     "정점 × 정점"
+    ],
+    [
+     "리스트가 쓴 칸",
+     "간선의 두 배"
+    ],
+    [
+     "B–C 찾기",
+     "행렬이 빠르다"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "A"
+     },
+     "b": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "B"
+     },
+     "c": {
+      "type": "node",
+      "nameSide": "below",
+      "name": "C"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "A"
+        },
+        {
+         "colour": "silver",
+         "value": "B"
+        },
+        {
+         "colour": "silver",
+         "value": "C"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "yellow",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "2"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "2"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 행렬",
+      "nameSide": "below"
+     },
+     "l": {
+      "type": "slots-row",
+      "icon": "list",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "인접 리스트",
+      "nameSide": "below",
+      "tone": "teal"
+     },
+     "la": {
+      "type": "slots-row",
+      "cells": [
+       "B 3"
+      ]
+     },
+     "lb": {
+      "type": "slots-row",
+      "cells": [
+       "A 3",
+       "C 2"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "lc": {
+      "type": "slots-row",
+      "cells": [
+       "B 2"
+      ]
+     },
+     "g": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 12,
+      "name": "가중 그래프 · 분",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "both": true,
+      "label": "2"
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": true
+     },
+     "bl": {
+      "from": "b",
+      "to": "l",
+      "reference": true
+     },
+     "pa": {
+      "from": "l",
+      "fromPart": "cell-0",
+      "to": "la",
+      "reference": true
+     },
+     "pb": {
+      "from": "l",
+      "fromPart": "cell-1",
+      "to": "lb",
+      "reference": true
+     },
+     "pc": {
+      "from": "l",
+      "fromPart": "cell-2",
+      "to": "lc",
+      "reference": true
+     }
+    },
+    "memo": "행렬은 빨리, 리스트는 작게"
+   },
+   "description": "8단계 그림에서 화살표가 옅은 선으로 돌아오고, 메모 행렬은 빨리, 리스트는 작게가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-grid", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-11, 0], "b": [0, 0], "c": [11, 0], "m": [0, 14], "l": [0, -16.5], "la": [10.2, -19.75], "lb": [-10.3, -16.5], "lc": [10.2, -13.25]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
