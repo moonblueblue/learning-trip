@@ -1282,6 +1282,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "algorithms/arrays"
+            },
+            {
+              "id": "11",
+              "ref": "algorithms/linked"
             }
           ]
         },
@@ -1293,11 +1297,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4258,6 +4262,17 @@ const courseCatalog = {
           "page": "algorithms/arrays.html"
         },
         {
+          "id": "linked",
+          "title": "옮기지 않고 끼운다, 연결 리스트",
+          "titleEn": "Insert without moving: linked lists",
+          "question": "값 천 개가 줄지어 있을 때 맨 앞에 하나를 끼우려면 몇 개를 옮겨야 할까요? 하나도 옮기지 않는 방법은 없을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/arrays"
+          ],
+          "page": "algorithms/linked.html"
+        },
+        {
           "id": "finite-automata",
           "title": "동전 순서를 읽는 자판기, 유한 오토마타",
           "titleEn": "Finite automata",
@@ -5474,6 +5489,7 @@ const courseCatalog = {
     "algorithms/complexity": "algorithms",
     "algorithms/space-time": "algorithms",
     "algorithms/arrays": "algorithms",
+    "algorithms/linked": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

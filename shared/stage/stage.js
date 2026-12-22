@@ -461,7 +461,7 @@ const Stage = (() => {
   // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
   // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
   let stagesMade = 0;  // each stage's own number, for the ids of the masks it makes (several stages on one page: the gallery)
-  function create({steps, scene: sceneGiven, types, terms, bothLanguages: both = false, flowMode = 'continuous', numbers = false, cornerGap = -1, memoGap = -1, steadyCamera = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+  function create({steps, scene: sceneGiven, types, terms, bothLanguages: both = false, roomy = false, flowMode = 'continuous', numbers = false, cornerGap = -1, memoGap = -1, steadyCamera = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
     // terms: the lesson's terms; by default the page's lesson.terms (the lesson frame's global).
     bothLanguages = both;
     const given = terms ?? (typeof lesson !== 'undefined' ? lesson.terms : null) ?? [];
@@ -510,7 +510,13 @@ const Stage = (() => {
     // An object is drawn once at the floor origin and moved by a transform: the projection is linear, so moving
     // it on the floor is moving its drawing on the screen. It is drawn again only when what it shows changes.
     const signature = ({x, y, z, opacity, lift, ...rest}) => JSON.stringify(rest);
-    const drawBody = (g, e) => type(e).draw(g, e);
+    // roomy (v2.74, every new lesson): an object's name stands as clear of it as the reviewers ask (nameGaps) and a
+    // fitted zone keeps its room at every scale, without the lesson saying so. Left out, a published lesson keeps the
+    // figure it was reviewed with.
+    const drawBody = (g, e) => {
+      const gap = roomy ? type(e).nameGaps?.[e.nameSide] : null;
+      return type(e).draw(g, gap != null && e.nameGap == null ? {...e, nameGap: gap} : e);
+    };
     // Back to front on the floor: larger x - y is nearer the reader; of objects stacked on one floor point, the higher
     // one is in front. Overlay types (labels) go on top.
     const depth = e => type(e).overlay ? 1e4 : (e.x - e.y) * 10 + (type(e).layer ?? 0) + (e.z ?? 0) / 1000;
@@ -590,7 +596,9 @@ const Stage = (() => {
       zoneFit = {};
       const px = room => room / zoneScale;  // screen px to stage px at the scale the lesson is drawn at
       for (const [key, {zone, drawn}] of Object.entries(found)) {
-        const room = px(zone.room ?? 8) / FLOOR_PX;
+        // roomy: never under the room in stage px either. check-stage measures in those, so a small scene drawn larger
+        // than 1:1 (three dice at 1.79) had 8 screen px read as 4.4 (2026-12-22).
+        const room = Math.max(px(zone.room ?? 8), roomy ? zone.room ?? 8 : 0) / FLOOR_PX;
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         for (const [X, Y] of drawn) {
           const [fx, fy] = toFloor(X, Y);

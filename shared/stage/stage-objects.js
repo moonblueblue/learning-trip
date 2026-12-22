@@ -3351,6 +3351,7 @@ Stage.objects = (() => {
     // parent up-right and the edge out to a child down-right. Every node has the same face colour (T1).
     node: {
       footprint: 3,
+      nameGaps: {below: 21},
       outlines: e => {
         const points = erPlate(e.shape);
         if (!points) return [WIDE_NODE.has(e.shape) ? discOutline(...P(e.x, e.y), NODE_RX * 1.55) : discOutline(...P(e.x, e.y))];
@@ -3387,7 +3388,7 @@ Stage.objects = (() => {
         if (e.icon) icon(g, 0, -h, iconOf(e.icon, 'node'), .5);
         if (!e.name) return;
         // nameGap (v2.55): how far below the disc the name's middle stands. The default 16 leaves the plate 4 to 5 px
-        // off the disc, which blind reviewers fail as touching (2026-12-15); a new lesson gives 21 (check-stage fails
+        // off the disc, which blind reviewers fail as touching (2026-12-15); a new lesson gets 21 (nameGaps; check-stage fails
         // a node's name within 6 px of it). Published lessons keep 16.
         if (e.nameSide === 'below') pill(g, 0, ry + (e.nameGap ?? 16), e.name);
         else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right'});
@@ -3584,6 +3585,7 @@ Stage.objects = (() => {
     // each row (left of it) and each column (behind it), lying on the table (a Karnaugh map's headers). board: a palette name for the board
     // under the cells ('tripBase' when left out), so a board's state shows in its colour with the name hidden (guide 5.3).
     'slots-grid': {
+      nameGaps: {right: 10},
       footprint: e => Math.max(e.cells.length, e.cells[0].length) * gridCells(e).pitch + 1.6 + (e.rowLabels || e.colLabels ? 2.4 : 0),
       outlines: e => {
         const rows = e.cells.length, cols = e.cells[0].length, cap = e.icon ? GRID.board.cap : 0, {pitch} = gridCells(e);
@@ -3662,7 +3664,7 @@ Stage.objects = (() => {
         if (e.name && e.nameSide === 'below') pill(g, ...plus(P(W / 2, -D / 2 - cap), 0, e.sub ? 27 : 19), e.name, look);
         // nameGap (v2.71, new lessons): how far past the corner the 'right' plate starts. Left out it is 1, as published
         // lessons drew it (0.9 to 1.2 px off the corner on the screen, which the blind review of math/rotation-translation
-        // failed as touching); a new lesson gives 10, as a sheet's 'right' name stands (guide 5.6-40).
+        // failed as touching); a new lesson gets 10 (nameGaps), as a sheet's 'right' name stands (guide 5.6-40).
         else if (e.name && e.nameSide === 'right') pill(g, ...plus(P(W / 2, D / 2), e.nameGap ?? 1, 6), e.name, {align: 'left', ...look});
         else if (e.name) pill(g, ...plus(P(-W / 2, -D / 2 - cap / 2), -6, e.sub ? 30 : 22), e.name, {align: 'right', ...look});
       },
