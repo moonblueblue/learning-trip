@@ -1315,6 +1315,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "algorithms/merge-sort"
+            },
+            {
+              "id": "17",
+              "ref": "algorithms/quick-sort"
             }
           ]
         },
@@ -1326,7 +1330,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "algorithms/hash"
             }
           ]
@@ -1339,11 +1343,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4430,6 +4434,18 @@ const courseCatalog = {
             "math/recurrences"
           ],
           "page": "algorithms/merge-sort.html"
+        },
+        {
+          "id": "quick-sort",
+          "title": "기준값으로 나누기, 퀵 정렬",
+          "titleEn": "Splitting around one value: quicksort",
+          "question": "기준값 하나로 나눠 정렬하면 언제 빠르고 언제 느릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/merge-sort",
+            "algorithms/best-worst-average"
+          ],
+          "page": "algorithms/quick-sort.html"
         }
       ]
     },
@@ -5692,6 +5708,7 @@ const courseCatalog = {
     "algorithms/search-analysis": "algorithms",
     "algorithms/simple-sorts": "algorithms",
     "algorithms/merge-sort": "algorithms",
+    "algorithms/quick-sort": "algorithms",
     "algorithms/hash": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
