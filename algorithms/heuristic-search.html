@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="목표까지 남은 거리를 어림하며 찾으면 얼마나 빨라질까요?">
+<title>목표 쪽부터 넓히기, 휴리스틱과 A* 알고리즘</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=80c706c422836f2d"></script>
+<script defer blocking="render" src="./heuristic-search.en.js?v=6177d7f1f68497fb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 변환 정복과 지수 폭발 다루기</p>
+    <h1>목표 쪽부터 넓히기, 휴리스틱과 A* 알고리즘</h1>
+    <p>목표까지 남은 거리를 어림하며 찾으면 얼마나 빨라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">A에서 F까지 가는 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">A에서 F까지 가는 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/heuristic-search.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 길: A–B 2, B–C 3, C–F 3, A–D 3, D–E 4, E–F 6 km. 직선 거리로 둔 어림: A 7, B 5, C 3, D 8, E 6, F 0. 어느 곳에서도 실제 남은 길(8, 6, 3, 10, 6, 0)보다 크지 않고, 길 하나를 지날 때 그 길이보다 많이 줄지 않는다. 파이썬으로 셈: 어림을 쓰면 확정 A, B, C, F 넷, 어림이 모두 0이면 A, B, D, C, E, F 여섯, 답은 둘 다 8km. C 의 어림을 9로 크게 잡으면 A, D, E, F 로 가서 13km 라는 틀린 답이 나온다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "목표까지 남은 거리를 어림하며 찾으면 얼마나 빨라질까요?",
+ "terms": [
+  {
+   "term": "휴리스틱",
+   "meaning": "늘 맞는다는 보장은 없지만 경험이나 어림으로 답이나 남은 비용을 빠르게 짐작하는 방법",
+   "step": 2
+  },
+  {
+   "term": "A* 알고리즘",
+   "meaning": "지금까지 온 비용에 어림한 남은 비용을 더한 값이 가장 작은 곳부터 넓혀 가며 길을 찾는 방법",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어느 쪽부터",
+   "role": "문제",
+   "title": "목표와 먼 쪽까지 다 살펴야 할까요",
+   "body": "A에서 F까지 가장 짧은 길을 찾습니다. 선의 수는 길의 길이(km)입니다. 가까운 곳부터 확정하는 방법은 F가 어느 쪽인지 모르니 D와 E 쪽으로도 넓혀 갑니다. 남은 거리를 어림할 수 있다면 어떨까요?",
+   "takeaway": "A에서 바로 갈 수 있는 두 곳을 찾아보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "?"
+    ],
+    [
+     "가장 작은 합",
+     "?"
+    ],
+    [
+     "목표까지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "출발 A",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "left"
+     },
+     "d": {
+      "type": "node",
+      "name": "D",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "node",
+      "name": "목표 F",
+      "nameSide": "below"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "남은 거리 어림",
+      "sub": "F까지 km",
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "3"
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 여섯이 놓이고 길 여섯이 A, B, C, F와 A, D, E, F로 잇습니다. 왼쪽 위 칸 판에는 F부터 A까지 여섯 칸이 있고 모두 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "곧게 재기",
+   "role": "해 보기",
+   "title": "지도에서 목표까지 곧게 재어 어림합니다",
+   "body": "길을 모르더라도 지도에서 F까지 곧은 거리는 잴 수 있습니다. A에서는 7km입니다. 실제 길은 이보다 짧을 수 없으니 좋은 짐작이 됩니다. 이렇게 어림으로 빠르게 짐작하는 방법을 휴리스틱이라고 합니다.",
+   "takeaway": "어림값이 가장 작은 칸이 어디인지 찾아보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "?"
+    ],
+    [
+     "가장 작은 합",
+     "0 + 7"
+    ],
+    [
+     "목표까지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+7=7",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "left"
+     },
+     "d": {
+      "type": "node",
+      "name": "D",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "node",
+      "name": "목표 F",
+      "nameSide": "below"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "6",
+       "8",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "3"
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "carry": {
+       "value": "7"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 판에 F부터 0, 6, 8, 3, 5, 7이 채워지고 이름이 휴리스틱으로 바뀝니다. 7이 출발 A로 가고 A의 이름에 0+7=7이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 수를 더하기",
+   "role": "해 보기",
+   "title": "온 거리에 남은 어림을 더해 견줍니다",
+   "body": "A를 확정하고 이웃 둘을 셈합니다. B는 2km를 와서 5km가 남은 듯하니 7입니다. D는 3km를 와서 8km가 남은 듯하니 11입니다. 온 거리만 보면 2와 3으로 비슷했는데, 더해 보니 B가 훨씬 낫습니다.",
+   "takeaway": "D의 합이 B보다 큰 까닭을 칸 판에서 찾아보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "A"
+    ],
+    [
+     "가장 작은 합",
+     "7 < 11"
+    ],
+    [
+     "목표까지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+7=7",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: 2+5=7",
+      "nameSide": "left"
+     },
+     "c": {
+      "type": "node",
+      "name": "C",
+      "nameSide": "left"
+     },
+     "d": {
+      "type": "node",
+      "name": "D: 3+8=11",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "node",
+      "name": "목표 F",
+      "nameSide": "below"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "6",
+       "8",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "2",
+      "carry": {
+       "value": "0 + 2"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "3",
+      "carry": {
+       "value": "0 + 3"
+      },
+      "phase": 0
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A에 안쪽 고리와 확인 표시가 붙고, 진한 화살표 둘이 A에서 B와 D로 갑니다. B는 2+5=7, D는 3+8=11이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B를 확정",
+   "role": "해 보기",
+   "title": "합이 가장 작은 B부터 넓힙니다",
+   "body": "7이 11보다 작으니 B를 확정합니다. B에서 C까지 가면 5km를 온 것이고 3km가 남은 듯하니 합은 8입니다. D의 11은 그대로 두고 아직 열지 않습니다.",
+   "takeaway": "다음에 확정할 곳이 C인지 D인지 골라 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "A, B"
+    ],
+    [
+     "가장 작은 합",
+     "8 < 11"
+    ],
+    [
+     "목표까지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+7=7",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: 2+5=7",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "c": {
+      "type": "node",
+      "name": "C: 5+3=8",
+      "nameSide": "left"
+     },
+     "d": {
+      "type": "node",
+      "name": "D: 3+8=11",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "node",
+      "name": "목표 F",
+      "nameSide": "below"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "6",
+       "8",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "2 + 3"
+      },
+      "phase": 0
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "3"
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B에 안쪽 고리와 확인 표시가 붙고 진한 화살표가 C로 가서 C가 5+3=8이 됩니다. D에는 표시가 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "C를 확정",
+   "role": "해 보기",
+   "title": "C를 지나 목표까지 8km로 닿습니다",
+   "body": "8이 11보다 작으니 C를 확정합니다. 목표 F까지는 8km이고 남은 거리는 0이니 합도 8입니다. 이 합도 D의 11보다 작습니다.",
+   "takeaway": "F의 합에서 두 번째 수가 0인 까닭을 말해 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "A, B, C"
+    ],
+    [
+     "가장 작은 합",
+     "8 < 11"
+    ],
+    [
+     "목표까지",
+     "8km"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+7=7",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: 2+5=7",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "c": {
+      "type": "node",
+      "name": "C: 5+3=8",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "d": {
+      "type": "node",
+      "name": "D: 3+8=11",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "node",
+      "name": "F: 8+0=8",
+      "nameSide": "below"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "6",
+       "8",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "label": "3",
+      "carry": {
+       "value": "5 + 3"
+      },
+      "phase": 0
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "3"
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "C에 안쪽 고리와 확인 표시가 붙고 진한 화살표가 목표 F로 가서 F가 8+0=8이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방법의 이름",
+   "role": "해 보기",
+   "title": "더한 값이 가장 작은 곳부터 넓혀 왔습니다",
+   "body": "온 거리에 휴리스틱이 준 남은 거리를 더하고, 그 합이 가장 작은 곳부터 확정하기를 되풀이했습니다. 이 방법을 A* 알고리즘이라고 하고 에이 스타라고 읽습니다.",
+   "takeaway": "구역 안의 원판마다 더한 두 수를 읽어 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "A, B, C"
+    ],
+    [
+     "가장 작은 합",
+     "8 < 11"
+    ],
+    [
+     "목표까지",
+     "8km"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+7=7",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: 2+5=7",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "c": {
+      "type": "node",
+      "name": "C: 5+3=8",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "d": {
+      "type": "node",
+      "name": "D: 3+8=11",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "node",
+      "name": "F: 8+0=8",
+      "nameSide": "below"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "6",
+       "8",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": 4.95,
+      "y": 9.42,
+      "w": 21.4,
+      "d": 32.95,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "A* 알고리즘",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "3"
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "구역이 원판 여섯과 길을 모두 두르고 A* 알고리즘이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 곳만 확정",
+   "role": "답",
+   "title": "여섯 곳 가운데 네 곳만 확정하고 답을 얻습니다",
+   "body": "F의 합 8이 가장 작으니 F를 확정합니다. 어림이 실제보다 크지 않으니 D 쪽으로 가면 적어도 11km입니다. 그래서 D와 E는 확정하지 않고도 가장 짧은 길이 8km라고 말할 수 있습니다.",
+   "takeaway": "확인 표시가 없는 두 곳이 어느 쪽에 있는지 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "6곳 중 4곳"
+    ],
+    [
+     "가장 작은 합",
+     "8 < 11"
+    ],
+    [
+     "목표까지",
+     "8km"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+7=7",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: 2+5=7",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "c": {
+      "type": "node",
+      "name": "C: 5+3=8",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "d": {
+      "type": "node",
+      "name": "D: 3+8=11",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "name": "E",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "node",
+      "name": "F: 8+0=8",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "6",
+       "8",
+       "3",
+       "5",
+       "7"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": 4.95,
+      "y": 9.42,
+      "w": 21.4,
+      "d": 32.95,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "A* 알고리즘",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "3"
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "목표 F에 안쪽 고리와 확인 표시가 붙습니다. 확인 표시는 A, B, C, F 넷에 있고 D와 E에는 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어림이 없으면",
+   "role": "사례",
+   "title": "어림이 모두 0이면 여섯 곳을 다 확정합니다",
+   "body": "어림값을 모두 0으로 바꾸면 온 거리만 견주게 됩니다. 그러면 D의 3이 C의 5보다 작아 먼저 확정되고, E의 7도 F의 8보다 먼저입니다. 답은 똑같이 8km지만 여섯 곳을 모두 확정해야 합니다.",
+   "takeaway": "7단계에서 표시가 없던 두 곳을 다시 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "6곳 모두"
+    ],
+    [
+     "가장 작은 합",
+     "3 < 5"
+    ],
+    [
+     "목표까지",
+     "8km"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+0=0",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: 2+0=2",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "c": {
+      "type": "node",
+      "name": "C: 5+0=5",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "d": {
+      "type": "node",
+      "name": "D: 3+0=3",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "e": {
+      "type": "node",
+      "name": "E: 7+0=7",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "f": {
+      "type": "node",
+      "name": "F: 8+0=8",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": 4.95,
+      "y": 9.42,
+      "w": 21.4,
+      "d": 32.95,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "A* 알고리즘",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "2",
+      "carry": {
+       "value": "0 + 2"
+      },
+      "phase": 1
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "2 + 3"
+      },
+      "phase": 2
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "3",
+      "carry": {
+       "value": "0 + 3"
+      },
+      "phase": 1
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "label": "4",
+      "carry": {
+       "value": "3 + 4"
+      },
+      "phase": 2
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "carry": {
+       "value": "0"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 판의 여섯 칸이 모두 0이 되고, 0이 A로 가서 B와 D, C와 E로 넓어집니다. 원판 여섯에 모두 확인 표시가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "온 거리와 남은 어림을 더해 고릅니다",
+   "body": "온 거리만 보면 사방으로 넓어지고, 남은 거리의 어림을 더하면 목표 쪽으로 넓어집니다. 다만 어림이 실제보다 크면 짧은 길을 건너뛸 수 있습니다. 그래서 곧은 거리처럼 실제보다 크지 않은 어림을 씁니다.",
+   "takeaway": "C의 어림을 9로 잡으면 어느 길을 고르게 될지 더해 보세요.",
+   "chips": [
+    [
+     "확정한 곳",
+     "6곳 모두"
+    ],
+    [
+     "가장 작은 합",
+     "3 < 5"
+    ],
+    [
+     "목표까지",
+     "8km"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "A: 0+0=0",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: 2+0=2",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "c": {
+      "type": "node",
+      "name": "C: 5+0=5",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "d": {
+      "type": "node",
+      "name": "D: 3+0=3",
+      "nameSide": "right",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "e": {
+      "type": "node",
+      "name": "E: 7+0=7",
+      "nameSide": "left",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "f": {
+      "type": "node",
+      "name": "F: 8+0=8",
+      "nameSide": "below",
+      "icon": "check",
+      "shape": "double-circle"
+     },
+     "h": {
+      "type": "slots-row",
+      "name": "휴리스틱",
+      "sub": "F까지 km",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      "labels": [
+       "F",
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "x": 4.95,
+      "y": 9.42,
+      "w": 21.4,
+      "d": 32.95,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "A* 알고리즘",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "2"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "reference": true,
+      "label": "3"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "3"
+     },
+     "de": {
+      "from": "d",
+      "to": "e",
+      "reference": true,
+      "label": "4"
+     },
+     "ef": {
+      "from": "e",
+      "to": "f",
+      "reference": true,
+      "label": "6"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "fromPart": "cell-5",
+      "reference": true
+     }
+    },
+    "memo": "온 거리 + 남은 어림"
+   },
+   "description": "그림은 그대로이고 메모 온 거리 + 남은 어림이 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"h": [-10.7, 12.25], "a": [0, 19.5], "b": [0, 9.75], "c": [0, 0], "d": [9.75, 19.5], "e": [9.75, 9.75], "f": [9.75, 0], "z": [4.95, 9.42]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

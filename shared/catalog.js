@@ -1503,6 +1503,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "algorithms/branch-and-bound"
+            },
+            {
+              "id": "55",
+              "ref": "algorithms/heuristic-search"
             }
           ]
         },
@@ -1514,11 +1518,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5262,6 +5266,18 @@ const courseCatalog = {
             "algorithms/backtracking"
           ],
           "page": "algorithms/branch-and-bound.html"
+        },
+        {
+          "id": "heuristic-search",
+          "title": "목표 쪽부터 넓히기, 휴리스틱과 A* 알고리즘",
+          "titleEn": "Toward the goal first: heuristics and the A* algorithm",
+          "question": "목표까지 남은 거리를 어림하며 찾으면 얼마나 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/branch-and-bound",
+            "algorithms/shortest"
+          ],
+          "page": "algorithms/heuristic-search.html"
         }
       ]
     },
@@ -7058,6 +7074,7 @@ const courseCatalog = {
     "algorithms/transform-conquer": "algorithms",
     "algorithms/backtracking": "algorithms",
     "algorithms/branch-and-bound": "algorithms",
+    "algorithms/heuristic-search": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
