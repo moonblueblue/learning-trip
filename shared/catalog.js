@@ -1883,6 +1883,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "os/restart-and-storage"
+            },
+            {
+              "id": "4",
+              "ref": "os/os-kinds"
             }
           ]
         }
@@ -6138,6 +6142,19 @@ const courseCatalog = {
             "computer-architecture/power-wall"
           ],
           "page": "os/sharing-cpu.html"
+        },
+        {
+          "id": "os-kinds",
+          "title": "운영체제의 종류",
+          "titleEn": "Kinds of OS",
+          "question": "휴대폰, 웹 서버, 세탁기, 자동차 브레이크의 운영체제는 각각 무엇을 가장 앞세울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/what-os-does",
+            "computing-basics/computing-devices",
+            "computer-architecture/pipelining"
+          ],
+          "page": "os/os-kinds.html"
         }
       ]
     },
@@ -7373,6 +7390,7 @@ const courseCatalog = {
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
+    "os/os-kinds": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

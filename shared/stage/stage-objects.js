@@ -1776,12 +1776,14 @@ Stage.objects = (() => {
     else pill(g, ...at, name, {align});
   }
   // role: what the thing is to the others (D3: '클라이언트'), a paper plate where the tag would stand, the tag above it
-  // (docs/stage-objects.md 2.3: the role under, the job or value over), as on the computer.
+  // (docs/stage-objects.md 2.3: the role under, the job or value over), as on the computer. tagGap: the tag's rise over
+  // the role (31 by default), as on a device box (rolePlates): a scene drawn smaller than 0.7 needs 33 to keep the 6 px
+  // a new lesson keeps between plates (os/os-kinds, 2026-12-23: 5.2 px at 0.67). Left out, the plates stand as before.
   function thingTag(g, e, at) {
     // A tag over a role moves with it when a picture slides its plates clear of its body (stackOn, clearPlates).
     const role = e.role ? pill(g, ...at, e.role) : null;
     if (!e.tag) return;
-    const tag = pill(e.reveal ? Stage.result(g) : g, at[0], at[1] - (role ? 31 : 0), e.tag, {tone: e.tagTone ?? 'gray'});
+    const tag = pill(e.reveal ? Stage.result(g) : g, at[0], at[1] - (role ? e.tagGap ?? 31 : 0), e.tag, {tone: e.tagTone ?? 'gray'});
     if (role) tag.stackOn = role;
   }
   // A flat shape on a front face (faceMatrix plane): ink outline, then fill.
@@ -2399,6 +2401,19 @@ Stage.objects = (() => {
   };
   const EWASTE_HOLD = [22, -50];   // where the e-waste bin's held phone stands, from its floor point (1x picture units)
   const OVERLAYS = {
+    // wifi: true, a washer on the network: a blue Wi-Fi sign (a dot and two arcs) on its plain right side, so a
+    // connected washer is told from a plain one by its picture and not only by its name (os/os-kinds 8, blind review 2
+    // B). The side is the 'right' face (rising 0.5 to the right); with reveal the sign waits for the value.
+    'washing-machine'(g, e) {
+      if (!e.wifi) return;
+      const sign = make('g', {transform: 'matrix(1 -.5 0 1 31 -40)', 'data-answer': 'wifi'}, e.reveal ? Stage.result(g) : g);
+      const arc = r => `M${-r * .72} ${-r * .69}A${r} ${r} 0 0 1 ${r * .72} ${-r * .69}`;
+      for (const r of [9, 17]) {
+        make('path', {d: arc(r), fill: 'none', stroke: INK, 'stroke-width': 6, 'stroke-linecap': 'round'}, sign);
+        make('path', {d: arc(r), fill: 'none', stroke: '#3d8fd1', 'stroke-width': 3.4, 'stroke-linecap': 'round'}, sign);
+      }
+      make('circle', {cx: 0, cy: 0, r: 3.4, fill: '#3d8fd1', stroke: INK, 'stroke-width': 1.4}, sign);
+    },
     // broken: the phone's glass goes dark and cracks from a point near its top (a phone that no longer works, e-waste).
     // The glass is a parallelogram on the picture (left edge x −15.3, right edge x 12.7, rising 0.5 to the left).
     // shows: an icon name, the app the phone has open, drawn on the glass in ink and leaning with it (the glass's top
