@@ -1446,6 +1446,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "algorithms/decrease-conquer"
+            },
+            {
+              "id": "43",
+              "ref": "algorithms/master-theorem"
             }
           ]
         },
@@ -1457,11 +1461,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4992,6 +4996,18 @@ const courseCatalog = {
             "algorithms/divide-conquer"
           ],
           "page": "algorithms/decrease-conquer.html"
+        },
+        {
+          "id": "master-theorem",
+          "title": "층마다 일을 더해 시간 읽기, 마스터 정리",
+          "titleEn": "Adding up each level to read the time: the master theorem",
+          "question": "나눠 푸는 알고리즘의 일의 양을 바로 읽어 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/divide-conquer",
+            "math/recurrences"
+          ],
+          "page": "algorithms/master-theorem.html"
         }
       ]
     },
@@ -6587,6 +6603,7 @@ const courseCatalog = {
     "algorithms/union-find": "algorithms",
     "algorithms/divide-conquer": "algorithms",
     "algorithms/decrease-conquer": "algorithms",
+    "algorithms/master-theorem": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
