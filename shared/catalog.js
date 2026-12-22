@@ -1417,6 +1417,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "algorithms/bellman-ford"
+            },
+            {
+              "id": "38",
+              "ref": "algorithms/mst"
             }
           ]
         },
@@ -1428,11 +1432,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4850,6 +4854,18 @@ const courseCatalog = {
             "algorithms/shortest"
           ],
           "page": "algorithms/bellman-ford.html"
+        },
+        {
+          "id": "mst",
+          "title": "마을을 모두 잇는 가장 싼 길, 최소 신장 트리",
+          "titleEn": "The cheapest way to join every town: minimum spanning trees",
+          "question": "모든 마을을 가장 적은 비용의 길로 이으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/graph-representation",
+            "math/trees-math"
+          ],
+          "page": "algorithms/mst.html"
         }
       ]
     },
@@ -6353,6 +6369,7 @@ const courseCatalog = {
     "algorithms/strongly-connected": "algorithms",
     "algorithms/shortest": "algorithms",
     "algorithms/bellman-ford": "algorithms",
+    "algorithms/mst": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

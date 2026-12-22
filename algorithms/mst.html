@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="모든 마을을 가장 적은 비용의 길로 이으려면 어떻게 할까요?">
+<title>마을을 모두 잇는 가장 싼 길, 최소 신장 트리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c9097388c20b00b6"></script>
+<script defer blocking="render" src="./mst.en.js?v=d8cce8cee1282573"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 최소 신장 트리</p>
+    <h1>마을을 모두 잇는 가장 싼 길, 최소 신장 트리</h1>
+    <p>모든 마을을 가장 적은 비용의 길로 이으려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">마을을 모두 잇는 가장 싼 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">마을을 모두 잇는 가장 싼 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/mst.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 마을 넷, 놓을 수 있는 길 A–B 1, B–C 3, C–D 4, A–D 2, B–D 5(억 원). 1 + 3 + 5 = 9인 신장 트리에서 5를 2로 바꾸면 6으로 가장 작다. B–D 가 1로 싸지면 1 + 3 + 1 = 5.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "모든 마을을 가장 적은 비용의 길로 이으려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "신장 트리",
+   "meaning": "모든 정점을 이으면서 고리는 없도록 간선 일부만 남긴 트리",
+   "step": 4
+  },
+  {
+   "term": "최소 신장 트리",
+   "meaning": "신장 트리 가운데 간선에 붙은 수의 합이 가장 작은 것",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "놓을 수 있는 길",
+   "role": "문제",
+   "title": "마을 넷을 모두 이으려면 어느 길을 놓을까요",
+   "body": "선은 놓을 수 있는 길이고, 수는 그 길을 놓는 비용입니다. 단위는 억 원입니다. 다섯 길을 다 놓으면 15억 원이 듭니다. 꼭 다 놓아야 할까요?",
+   "takeaway": "길을 몇 개만 놓아도 모든 마을에 갈 수 있는지 어림해 보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "0개"
+    ],
+    [
+     "비용 합",
+     "0"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "1"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true,
+      "label": "3"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "2"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "label": "5"
+     }
+    },
+    "memo": null
+   },
+   "description": "집 그림이 있는 마을 원판 A, B, C, D 가 마름모꼴로 놓이고 회색 선 다섯이 잇습니다. 선에는 1, 3, 4, 2, 5가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 셋",
+   "role": "해 보기",
+   "title": "길 셋이면 네 마을이 모두 이어집니다",
+   "body": "A 에서 B 로, B 에서 C 와 D 로 길을 놓았습니다. 진한 선이 놓은 길입니다. A 에서 출발해 모든 마을에 갈 수 있고, 비용은 1 + 3 + 5, 9억 원입니다.",
+   "takeaway": "진한 선만 따라 A 에서 C 와 D 까지 가 보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "3개"
+    ],
+    [
+     "비용 합",
+     "9"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "label": "2"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "5",
+      "carry": {
+       "value": "5"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표가 A 에서 B 로, B 에서 C 와 D 로 갑니다. 나머지 두 선은 회색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나 더",
+   "role": "해 보기",
+   "title": "길을 하나 더 놓으면 고리가 생깁니다",
+   "body": "A 와 D 사이에도 길을 놓으면 A, B, D 를 도는 고리가 생깁니다. 이미 모두 이어져 있었으니 새로 갈 수 있는 마을은 없고 비용만 11억 원으로 늡니다.",
+   "takeaway": "A 에서 D 로 가는 길이 몇 가지인지 세어 보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "4개"
+    ],
+    [
+     "비용 합",
+     "11"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "2",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "5",
+      "carry": {
+       "value": "5"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "A 에서 D 로 가는 진한 화살표가 더해져 A, B, D 사이의 세 선이 모두 진합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남길 길의 이름",
+   "role": "해 보기",
+   "title": "고리 없이 모두 이은 것이 신장 트리입니다",
+   "body": "방금 놓은 길을 도로 빼도 모두 이어져 있습니다. 이렇게 모든 정점을 이으면서 고리는 없는 트리를 신장 트리라고 합니다. 마을이 넷이면 길은 늘 셋입니다.",
+   "takeaway": "구역 안의 진한 선이 몇 개인지, 고리가 있는지 보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "3개"
+    ],
+    [
+     "비용 합",
+     "9"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "신장 트리 · 진한 길 셋",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "2",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "5",
+      "carry": {
+       "value": "5"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "A 와 D 사이의 선이 회색으로 돌아가고, 점선 구역이 네 마을을 두르며 신장 트리 · 진한 길 셋이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 바꾸기",
+   "role": "해 보기",
+   "title": "5 대신 2를 놓으면 합이 6으로 줄어듭니다",
+   "body": "같은 네 마을을 잇는 신장 트리는 하나가 아닙니다. B 와 D 사이 5를 빼고 A 와 D 사이 2를 놓아도 모두 이어지고 고리가 없습니다. 합은 1 + 2 + 3, 6억 원입니다.",
+   "takeaway": "D 로 가는 진한 선이 어느 것으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "3개"
+    ],
+    [
+     "비용 합",
+     "6"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "신장 트리 · 진한 길 셋",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "2",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B 와 D 사이의 선이 회색이 되고 A 에서 D 로 가는 선이 진해집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 작은 합",
+   "role": "답",
+   "title": "합이 가장 작은 신장 트리를 고릅니다",
+   "body": "길 셋을 놓아야 하는데 가장 싼 셋이 1, 2, 3입니다. 이 셋이 고리 없이 모두 이으니 6억 원보다 싸게는 이을 수 없습니다. 이것을 최소 신장 트리, 줄여서 MST 라고 합니다.",
+   "takeaway": "진한 선에 적힌 수가 다섯 가운데 가장 작은 셋인지 확인해 보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "3개"
+    ],
+    [
+     "비용 합",
+     "6"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "최소 신장 트리 · 진한 길 셋",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "2",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "구역의 이름이 최소 신장 트리 · 진한 길 셋으로 바뀝니다. 진한 선은 1, 2, 3입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값이 바뀌면",
+   "role": "사례",
+   "title": "가장 싼 셋이 고리를 이루면 셋째는 못 씁니다",
+   "body": "B 와 D 사이가 5에서 1로 싸졌습니다. 가장 싼 셋은 1, 1, 2지만 A, B, D 만 도는 고리라 C 가 빠집니다. 그래서 2 대신 3을 두어 1 + 1 + 3, 5억 원입니다. 통신선을 까는 일도 이렇게 정합니다.",
+   "takeaway": "2가 적힌 선까지 진하면 어디에 고리가 생기는지 찾아보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "3개"
+    ],
+    [
+     "비용 합",
+     "5"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "최소 신장 트리 · 진한 길 셋",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "2",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "5 → 1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "B 와 D 사이의 수가 5 → 1로 바뀌고 그 선이 진해집니다. A 와 D 사이의 선은 회색이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "모두 잇고, 고리는 없이, 합은 가장 작게",
+   "body": "신장 트리는 정점보다 하나 적은 간선으로 모든 정점을 잇습니다. 그 가운데 합이 가장 작은 것이 최소 신장 트리입니다. 마을이 많으면 하나씩 견줄 수 없으니, 다음 레슨에서 빨리 찾는 방법을 배웁니다.",
+   "takeaway": "마을이 열이면 길을 몇 개 놓아야 하는지 셈해 보세요.",
+   "chips": [
+    [
+     "놓은 길",
+     "3개"
+    ],
+    [
+     "비용 합",
+     "5"
+    ],
+    [
+     "적힌 수",
+     "억 원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "마을 A",
+      "nameSide": "left",
+      "icon": "home"
+     },
+     "b": {
+      "type": "node",
+      "name": "마을 B",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "c": {
+      "type": "node",
+      "name": "마을 C",
+      "nameSide": "right",
+      "icon": "home"
+     },
+     "d": {
+      "type": "node",
+      "name": "마을 D",
+      "nameSide": "below",
+      "icon": "home"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "최소 신장 트리 · 진한 길 셋",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "label": "4"
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "label": "2",
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "5 → 1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "고리 없이 가장 싸게"
+   },
+   "description": "앞 그림에 메모 고리 없이 가장 싸게가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 13], "c": [13, 13], "d": [13, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
