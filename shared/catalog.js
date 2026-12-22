@@ -1816,6 +1816,19 @@ const courseCatalog = {
               "ref": "computer-architecture/cache-aware-code"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "가상 메모리와 입출력",
+          "titleEn": "Memory & I/O",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "53",
+              "ref": "computer-architecture/address-translation"
+            }
+          ]
         }
       ]
     },
@@ -5957,6 +5970,18 @@ const courseCatalog = {
             "algorithms/arrays"
           ],
           "page": "computer-architecture/cache-aware-code.html"
+        },
+        {
+          "id": "address-translation",
+          "title": "같은 번호로 다른 칸 쓰기",
+          "titleEn": "Same number, different locations",
+          "question": "두 프로그램이 같은 주소를 써도 서로 부딪히지 않는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/hierarchy",
+            "computer-architecture/memory"
+          ],
+          "page": "computer-architecture/address-translation.html"
         }
       ]
     },
@@ -7227,6 +7252,7 @@ const courseCatalog = {
     "computer-architecture/cache-policies": "computer-architecture",
     "computer-architecture/amat": "computer-architecture",
     "computer-architecture/cache-aware-code": "computer-architecture",
+    "computer-architecture/address-translation": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
