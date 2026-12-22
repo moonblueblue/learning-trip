@@ -89,5 +89,11 @@ window.lessonText = {
   "4 찾기: 5번 · 최악의 경우": "Find 4: 5 · worst case",
   "화면": "Screen",
   "견준 횟수 (번)": "Comparisons",
-  "n = 1 ~ 10": "n = 1 to 10"
+  "n = 1 ~ 10": "n = 1 to 10",
+  "최선의 경우": "Best case",
+  "크기가 같은 입력 가운데 일을 가장 적게 하는 입력, 또는 그때의 일의 양.": "Among inputs of the same size, the one with the least work, or the amount of that work.",
+  "최악의 경우": "Worst case",
+  "크기가 같은 입력 가운데 일을 가장 많이 하는 입력, 또는 그때의 일의 양.": "Among inputs of the same size, the one with the most work, or the amount of that work.",
+  "평균의 경우": "Average case",
+  "크기가 같은 입력이 저마다 같은 확률로 나올 때 하는 일의 양의 평균.": "The average amount of work when every input of the same size is equally likely.",
 };
