@@ -1372,6 +1372,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "algorithms/tree-balance"
+            },
+            {
+              "id": "29",
+              "ref": "algorithms/balanced-trees"
             }
           ]
         },
@@ -1383,11 +1387,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4650,6 +4654,17 @@ const courseCatalog = {
             "algorithms/best-worst-average"
           ],
           "page": "algorithms/tree-balance.html"
+        },
+        {
+          "id": "balanced-trees",
+          "title": "스스로 균형을 잡는 트리, 균형 탐색 트리",
+          "titleEn": "A tree that balances itself: balanced search trees",
+          "question": "트리가 스스로 균형을 잡게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/tree-balance"
+          ],
+          "page": "algorithms/balanced-trees.html"
         }
       ]
     },
@@ -6025,6 +6040,7 @@ const courseCatalog = {
     "algorithms/bst": "algorithms",
     "algorithms/bst-delete": "algorithms",
     "algorithms/tree-balance": "algorithms",
+    "algorithms/balanced-trees": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
