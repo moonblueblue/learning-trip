@@ -1700,6 +1700,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "computer-architecture/latency-numbers"
+            },
+            {
+              "id": "40",
+              "ref": "computer-architecture/profiling"
             }
           ]
         }
@@ -5557,6 +5561,18 @@ const courseCatalog = {
             "computing-basics/networks"
           ],
           "page": "computer-architecture/latency-numbers.html"
+        },
+        {
+          "id": "profiling",
+          "title": "시간을 가장 많이 쓰는 곳",
+          "titleEn": "Where time goes",
+          "question": "프로그램이 느린 까닭을 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/latency-numbers",
+            "programming/debugging"
+          ],
+          "page": "computer-architecture/profiling.html"
         }
       ]
     },
@@ -6791,6 +6807,7 @@ const courseCatalog = {
     "computer-architecture/benchmarks": "computer-architecture",
     "computer-architecture/amdahl": "computer-architecture",
     "computer-architecture/latency-numbers": "computer-architecture",
+    "computer-architecture/profiling": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
