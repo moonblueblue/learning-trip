@@ -1487,6 +1487,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "computer-architecture/float-format"
+            },
+            {
+              "id": "18",
+              "ref": "computer-architecture/precision"
             }
           ]
         }
@@ -4824,6 +4828,17 @@ const courseCatalog = {
             "computer-architecture/float"
           ],
           "page": "computer-architecture/float-format.html"
+        },
+        {
+          "id": "precision",
+          "title": "옮겨 담을 때 달라지는 값",
+          "titleEn": "When a conversion changes a value",
+          "question": "같은 수를 FP32 에서 FP16 으로 옮겨 담으면 값이 얼마나 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/float-format"
+          ],
+          "page": "computer-architecture/precision.html"
         }
       ]
     },
@@ -5988,6 +6003,7 @@ const courseCatalog = {
     "computer-architecture/carry-propagation": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "computer-architecture/float-format": "computer-architecture",
+    "computer-architecture/precision": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
