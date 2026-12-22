@@ -1704,6 +1704,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "computer-architecture/profiling"
+            },
+            {
+              "id": "41",
+              "ref": "computer-architecture/power-wall"
             }
           ]
         }
@@ -5573,6 +5577,18 @@ const courseCatalog = {
             "programming/debugging"
           ],
           "page": "computer-architecture/profiling.html"
+        },
+        {
+          "id": "power-wall",
+          "title": "클록을 올리는 대신 코어 늘리기",
+          "titleEn": "Adding cores instead of raising the clock",
+          "question": "왜 CPU의 클록 주파수를 더 올리지 않고, 계산하는 부분을 한 칩에 여러 벌 넣었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/performance",
+            "computing-basics/parallel"
+          ],
+          "page": "computer-architecture/power-wall.html"
         }
       ]
     },
@@ -6808,6 +6824,7 @@ const courseCatalog = {
     "computer-architecture/amdahl": "computer-architecture",
     "computer-architecture/latency-numbers": "computer-architecture",
     "computer-architecture/profiling": "computer-architecture",
+    "computer-architecture/power-wall": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
