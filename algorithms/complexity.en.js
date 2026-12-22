@@ -90,5 +90,6 @@ window.lessonText = {
   "횟수 (번)": "Steps",
   "O(log n)": "O(log n)",
   "O(n)": "O(n)",
-  "O(n × n)": "O(n × n)"
+  "O(n × n)": "O(n × n)",
+  "입력 크기 n 이 커질 때 알고리즘이 하는 일의 양이 느는 꼴로, O(…)로 적는다.": "How the amount of work grows as the input size n grows, written O(…).",
 };
