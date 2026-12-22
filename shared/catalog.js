@@ -1606,6 +1606,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "computer-architecture/call-return"
+            },
+            {
+              "id": "30",
+              "ref": "computer-architecture/memory-regions"
             }
           ]
         }
@@ -5234,6 +5238,17 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "computer-architecture/call-return.html"
+        },
+        {
+          "id": "memory-regions",
+          "title": "프로그램의 메모리 구역",
+          "titleEn": "Memory regions of a program",
+          "question": "실행 중인 프로그램의 메모리는 어떤 구역으로 나뉠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/call-return"
+          ],
+          "page": "computer-architecture/memory-regions.html"
         }
       ]
     },
@@ -6436,6 +6451,7 @@ const courseCatalog = {
     "computer-architecture/assembly": "computer-architecture",
     "computer-architecture/branches": "computer-architecture",
     "computer-architecture/call-return": "computer-architecture",
+    "computer-architecture/memory-regions": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
