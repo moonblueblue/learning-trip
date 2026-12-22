@@ -1438,6 +1438,10 @@ const courseCatalog = {
             },
             {
               "id": "12",
+              "ref": "computer-architecture/subtraction"
+            },
+            {
+              "id": "13",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4635,6 +4639,18 @@ const courseCatalog = {
             "computer-architecture/combinational"
           ],
           "page": "computer-architecture/adder.html"
+        },
+        {
+          "id": "subtraction",
+          "title": "더하는 회로로 빼기",
+          "titleEn": "Subtracting with an adder",
+          "question": "더하는 회로 하나로 빼기도 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/adder",
+            "computer-architecture/twos-complement"
+          ],
+          "page": "computer-architecture/subtraction.html"
         }
       ]
     },
@@ -5786,6 +5802,7 @@ const courseCatalog = {
     "computer-architecture/data-layout": "computer-architecture",
     "computer-architecture/combinational": "computer-architecture",
     "computer-architecture/adder": "computer-architecture",
+    "computer-architecture/subtraction": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
