@@ -1802,6 +1802,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "computer-architecture/cache-policies"
+            },
+            {
+              "id": "51",
+              "ref": "computer-architecture/amat"
             }
           ]
         }
@@ -5910,6 +5914,17 @@ const courseCatalog = {
             "computer-architecture/cache-mapping"
           ],
           "page": "computer-architecture/cache-policies.html"
+        },
+        {
+          "id": "amat",
+          "title": "한 번 읽는 데 걸리는 시간",
+          "titleEn": "Time per read",
+          "question": "평균적으로 메모리에서 값을 얻는 데 얼마나 걸릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cache-policies"
+          ],
+          "page": "computer-architecture/amat.html"
         }
       ]
     },
@@ -7177,6 +7192,7 @@ const courseCatalog = {
     "computer-architecture/locality": "computer-architecture",
     "computer-architecture/cache-mapping": "computer-architecture",
     "computer-architecture/cache-policies": "computer-architecture",
+    "computer-architecture/amat": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
