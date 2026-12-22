@@ -1729,6 +1729,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "computer-architecture/pipelining"
+            },
+            {
+              "id": "43",
+              "ref": "computer-architecture/hazards"
             }
           ]
         }
@@ -5644,6 +5648,17 @@ const courseCatalog = {
             "computer-architecture/performance"
           ],
           "page": "computer-architecture/pipelining.html"
+        },
+        {
+          "id": "hazards",
+          "title": "다음 명령이 값을 쓰는 때",
+          "titleEn": "When the next instruction needs a value",
+          "question": "앞 명령의 결과가 나오기 전에 다음 명령이 그 값을 쓰면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/pipelining"
+          ],
+          "page": "computer-architecture/hazards.html"
         }
       ]
     },
@@ -6883,6 +6898,7 @@ const courseCatalog = {
     "computer-architecture/profiling": "computer-architecture",
     "computer-architecture/power-wall": "computer-architecture",
     "computer-architecture/pipelining": "computer-architecture",
+    "computer-architecture/hazards": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",

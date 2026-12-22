@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="앞 명령의 결과가 나오기 전에 다음 명령이 그 값을 쓰면 어떻게 될까요?">
+<title>다음 명령이 값을 쓰는 때</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=683a2584126eca09"></script>
+<script defer blocking="render" src="./hazards.en.js?v=af60bd5f666f6041"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 파이프라이닝</p>
+    <h1>다음 명령이 값을 쓰는 때</h1>
+    <p>앞 명령의 결과가 나오기 전에 다음 명령이 그 값을 쓰면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">새 값 9에서 2 빼기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">새 값 9에서 2 빼기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/hazards.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 두 명령의 실행 구간만 확대한다. 첫 계산은 박자 3에 끝나며 레지스터에는 4에 반영된다. 다음 명령은 3에 실행을 시작할 때 새 값이 필요하다. 메모리 읽기는 4에 끝난다. 같은 경계에서 값이 마련되면 곧바로 쓸 수 있다고 놓는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "앞 명령의 결과가 나오기 전에 다음 명령이 그 값을 쓰면 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "해저드",
+   "meaning": "다음 명령이 예정한 박자에 그대로 진행할 수 없는 상황입니다.",
+   "step": 2
+  },
+  {
+   "term": "파이프라인 멈춤",
+   "meaning": "다음 명령을 한 박자 이상 기다리게 하는 일입니다.",
+   "step": 3
+  },
+  {
+   "term": "데이터 포워딩",
+   "meaning": "계산한 값을 레지스터에 쓸 때까지 기다리지 않고 다음 명령으로 직접 보내는 방법입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값 찾기",
+   "role": "문제",
+   "title": "다음 명령은 새 값이 필요합니다",
+   "body": "첫 명령은 4와 5를 더해 9를 만듭니다. 다음 명령은 그 값에서 2를 뺍니다. 두 명령이 겹쳐 돌아가면 다음 명령이 읽을 때 레지스터에는 아직 옛 값 5가 있습니다. 어느 값을 써야 할까요?",
+   "takeaway": "첫 줄에서 값을 만들고 다음 줄이 3에서 빼기를 시작합니다.",
+   "chips": [
+    [
+     "쓴 값",
+     "?"
+    ],
+    [
+     "뺀 결과",
+     "?"
+    ],
+    [
+     "끝 박자",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 1 (4+5)",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 2",
+      "cells": [
+       "?",
+       "-2",
+       "?"
+      ],
+      "marked": [],
+      "wide": true,
+      "nameSide": "below",
+      "level": "a"
+     },
+     "view": {
+      "type": "screen",
+      "name": "레지스터",
+      "facing": "viewer",
+      "w": 330,
+      "h": 186,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 5.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         3
+        ],
+        "labels": {
+         "7": "명령 1",
+         "5": "해저드 5≠9",
+         "3": "명령 2",
+         "1": "기다리면"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "결과",
+         "tone": "sky",
+         "intervals": [
+          [
+           2,
+           3,
+           7
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "빼기",
+         "tone": "violet",
+         "intervals": [
+          [
+           3,
+           4,
+           3
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      },
+      "column": "b"
+     }
+    },
+    "links": {
+     "use": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "time": {
+      "from": "b",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "?",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 줄에서 값을 만들고 다음 줄이 3에서 빼기를 시작합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옛 값 쓰기",
+   "role": "해 보기",
+   "title": "그대로 진행하면 3이 나옵니다",
+   "body": "계산을 3에서 마쳐도 레지스터는 4에서 바뀐다고 놓습니다. 미리 읽어 둔 5에서 2를 빼면 3입니다. 올바른 7을 얻으려면 그대로 진행할 수 없습니다. 해저드 줄은 9가 필요한데 레지스터에 5가 남은 구간입니다. 이런 충돌을 해저드라고 합니다.",
+   "takeaway": "명령 2의 첫 칸이 9가 아니라 5입니다.",
+   "chips": [
+    [
+     "쓴 값",
+     "5"
+    ],
+    [
+     "뺀 결과",
+     "3"
+    ],
+    [
+     "끝 박자",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 1 (4+5)",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 2",
+      "cells": [
+       "5",
+       "-2",
+       "3"
+      ],
+      "marked": [
+       0
+      ],
+      "wide": true,
+      "nameSide": "below",
+      "level": "a"
+     },
+     "view": {
+      "type": "screen",
+      "name": "레지스터",
+      "facing": "viewer",
+      "w": 330,
+      "h": 186,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 5.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3
+        ],
+        "labels": {
+         "7": "명령 1",
+         "5": "해저드 5≠9",
+         "3": "명령 2",
+         "1": "기다리면"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "결과",
+         "tone": "sky",
+         "intervals": [
+          [
+           2,
+           3,
+           7
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "빼기",
+         "tone": "violet",
+         "intervals": [
+          [
+           3,
+           4,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "red",
+         "intervals": [
+          [
+           3,
+           4,
+           5
+          ]
+         ]
+        }
+       ]
+      },
+      "column": "b"
+     }
+    },
+    "links": {
+     "use": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "time": {
+      "from": "b",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "명령 2의 첫 칸이 9가 아니라 5입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 박자 기다리기",
+   "role": "해 보기",
+   "title": "레지스터가 바뀔 때까지 기다립니다",
+   "body": "다음 명령의 진행을 늦추는 파이프라인 멈춤을 씁니다. 3에서 4까지 기다려 새 값 9를 읽으면 9에서 2를 빼 7이 됩니다. 빼기는 5에 끝납니다.",
+   "takeaway": "명령 2에 기다리는 구간이 한 칸 생깁니다. 해저드 해소 줄은 새 값으로 빼는 구간입니다.",
+   "chips": [
+    [
+     "쓴 값",
+     "9"
+    ],
+    [
+     "뺀 결과",
+     "7"
+    ],
+    [
+     "끝 박자",
+     "5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 1 (4+5)",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 2",
+      "cells": [
+       "9",
+       "-2",
+       "7"
+      ],
+      "marked": [
+       2
+      ],
+      "wide": true,
+      "nameSide": "below",
+      "level": "a"
+     },
+     "view": {
+      "type": "screen",
+      "name": "레지스터",
+      "facing": "viewer",
+      "w": 330,
+      "h": 186,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 5.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3
+        ],
+        "labels": {
+         "7": "명령 1",
+         "5": "해저드 해소",
+         "3": "명령 2",
+         "1": "기다리면"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "결과",
+         "tone": "sky",
+         "intervals": [
+          [
+           2,
+           3,
+           7
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "빼기",
+         "tone": "violet",
+         "intervals": [
+          [
+           4,
+           5,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "파이프라인 멈춤",
+         "tone": "amber",
+         "intervals": [
+          [
+           3,
+           4,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           4,
+           5,
+           5
+          ]
+         ]
+        }
+       ]
+      },
+      "column": "b"
+     }
+    },
+    "links": {
+     "use": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "time": {
+      "from": "b",
+      "to": "view",
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "명령 2에 기다리는 구간이 한 칸 생깁니다. 해저드 해소 줄은 새 값으로 빼는 구간입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 넘기기",
+   "role": "해 보기",
+   "title": "이미 나온 값을 바로 넘깁니다",
+   "body": "3에 계산이 끝나면 9를 바로 다음 명령으로 보낼 수 있습니다. 레지스터에 쓰기 전에 이렇게 값을 넘기는 방법이 데이터 포워딩입니다. 3부터 빼기를 시작하므로 4에 끝납니다.",
+   "takeaway": "두 명령 사이로 9가 넘어가고 기다리는 구간이 사라집니다.",
+   "chips": [
+    [
+     "쓴 값",
+     "9"
+    ],
+    [
+     "뺀 결과",
+     "7"
+    ],
+    [
+     "끝 박자",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 1 (4+5)",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 2",
+      "cells": [
+       "9",
+       "-2",
+       "7"
+      ],
+      "marked": [
+       2
+      ],
+      "wide": true,
+      "nameSide": "below",
+      "level": "a",
+      "reveal": [
+       0,
+       2
+      ]
+     },
+     "view": {
+      "type": "screen",
+      "name": "레지스터",
+      "facing": "viewer",
+      "w": 330,
+      "h": 186,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 5.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3
+        ],
+        "labels": {
+         "7": "명령 1",
+         "5": "해저드 해소",
+         "3": "명령 2",
+         "1": "기다리면"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "결과",
+         "tone": "sky",
+         "intervals": [
+          [
+           2,
+           3,
+           7
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "빼기",
+         "tone": "violet",
+         "intervals": [
+          [
+           3,
+           4,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "파이프라인 멈춤",
+         "tone": "amber",
+         "intervals": []
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           3,
+           4,
+           5
+          ]
+         ]
+        }
+       ]
+      },
+      "column": "b"
+     }
+    },
+    "links": {
+     "use": {
+      "from": "a",
+      "to": "b",
+      "label": "데이터 포워딩",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "teal"
+      }
+     },
+     "time": {
+      "from": "b",
+      "to": "view",
+      "phase": 1,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "두 명령 사이로 9가 넘어가고 기다리는 구간이 사라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 끝 견주기",
+   "role": "답",
+   "title": "같은 답을 한 박자 먼저 얻습니다",
+   "body": "가운데 줄은 바로 넘긴 경우이고 아래는 기다렸을 때입니다. 둘 다 답은 7입니다. 명령을 겹칠 때는 값 외에도 같은 부품을 동시에 원하거나 분기 뒤 갈 곳을 몰라 막힐 수 있습니다. 값을 넘겨도 이 두 문제는 풀리지 않습니다.",
+   "takeaway": "가운데 줄은 4에서, 아래 줄은 5에서 끝납니다.",
+   "chips": [
+    [
+     "쓴 값",
+     "9"
+    ],
+    [
+     "뺀 결과",
+     "7"
+    ],
+    [
+     "끝 박자",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 1 (4+5)",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 2",
+      "cells": [
+       "9",
+       "-2",
+       "7"
+      ],
+      "marked": [
+       2
+      ],
+      "wide": true,
+      "nameSide": "below",
+      "level": "a",
+      "reveal": [
+       0,
+       2
+      ]
+     },
+     "view": {
+      "type": "screen",
+      "name": "레지스터",
+      "facing": "viewer",
+      "w": 330,
+      "h": 186,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 5.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3,
+         1
+        ],
+        "labels": {
+         "7": "명령 1",
+         "5": "해저드 해소",
+         "3": "명령 2",
+         "1": "기다리면"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "결과",
+         "tone": "sky",
+         "intervals": [
+          [
+           2,
+           3,
+           7
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "빼기",
+         "tone": "violet",
+         "intervals": [
+          [
+           3,
+           4,
+           3
+          ],
+          [
+           4,
+           5,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "파이프라인 멈춤",
+         "tone": "amber",
+         "intervals": [
+          [
+           3,
+           4,
+           1
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           3,
+           4,
+           5
+          ]
+         ]
+        }
+       ]
+      },
+      "column": "b"
+     }
+    },
+    "links": {
+     "use": {
+      "from": "a",
+      "to": "b",
+      "label": "데이터 포워딩",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "teal"
+      }
+     },
+     "time": {
+      "from": "b",
+      "to": "view",
+      "phase": 1,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 줄은 4에서, 아래 줄은 5에서 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "메모리 읽기",
+   "role": "사례",
+   "title": "값이 없으면 바로 넘길 수 없습니다",
+   "body": "이번에는 앞 명령이 메모리에서 9를 읽습니다. 4에야 값이 나오므로 3부터 한 박자 기다려야 합니다. 레지스터는 5에 바뀌지만 4가 되면 9를 바로 넘겨 빼기를 시작합니다. 멈춤과 전달을 함께 씁니다.",
+   "takeaway": "첫 줄의 끝과 빼기의 시작이 4에서 만납니다.",
+   "chips": [
+    [
+     "쓴 값",
+     "9"
+    ],
+    [
+     "뺀 결과",
+     "7"
+    ],
+    [
+     "끝 박자",
+     "5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 1 읽기",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 2",
+      "cells": [
+       "9",
+       "-2",
+       "7"
+      ],
+      "marked": [
+       2
+      ],
+      "wide": true,
+      "nameSide": "below",
+      "level": "a",
+      "reveal": [
+       0,
+       2
+      ]
+     },
+     "view": {
+      "type": "screen",
+      "name": "레지스터",
+      "facing": "viewer",
+      "w": 330,
+      "h": 186,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 5.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3
+        ],
+        "labels": {
+         "7": "명령 1",
+         "5": "해저드 해소",
+         "3": "명령 2",
+         "1": "기다리면"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "결과",
+         "tone": "sky",
+         "intervals": [
+          [
+           2,
+           4,
+           7
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "빼기",
+         "tone": "violet",
+         "intervals": [
+          [
+           4,
+           5,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "파이프라인 멈춤",
+         "tone": "amber",
+         "intervals": [
+          [
+           3,
+           4,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           4,
+           5,
+           5
+          ]
+         ]
+        }
+       ]
+      },
+      "column": "b"
+     }
+    },
+    "links": {
+     "use": {
+      "from": "a",
+      "to": "b",
+      "label": "데이터 포워딩",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "teal"
+      }
+     },
+     "time": {
+      "from": "b",
+      "to": "view",
+      "phase": 1,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 줄의 끝과 빼기의 시작이 4에서 만납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "충돌 가르기",
+   "role": "정리",
+   "title": "필요한 박자에 값이 있는지 봅니다",
+   "body": "덧셈 결과 9를 3에 넘기면 4에 7을 얻습니다. 아래 두 줄은 부품이 비거나 분기 방향을 알게 되는 때가 4인 예입니다. 값을 넘겨도 그때까지 기다려야 합니다.",
+   "takeaway": "값 전달 줄만 4에 끝납니다.",
+   "chips": [
+    [
+     "쓴 값",
+     "9"
+    ],
+    [
+     "뺀 결과",
+     "7"
+    ],
+    [
+     "끝 박자",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 1 (4+5)",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "binary",
+      "name": "명령 2",
+      "cells": [
+       "9",
+       "-2",
+       "7"
+      ],
+      "marked": [
+       2
+      ],
+      "wide": true,
+      "nameSide": "below",
+      "level": "a",
+      "reveal": [
+       0,
+       2
+      ]
+     },
+     "view": {
+      "type": "screen",
+      "name": "해저드",
+      "facing": "viewer",
+      "w": 330,
+      "h": 186,
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 5.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3,
+         1
+        ],
+        "labels": {
+         "7": "명령 1",
+         "5": "값 전달",
+         "3": "부품 겹침",
+         "1": "분기 미정"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "결과",
+         "tone": "sky",
+         "intervals": [
+          [
+           2,
+           3,
+           7
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "빼기",
+         "tone": "violet",
+         "intervals": [
+          [
+           3,
+           4,
+           5
+          ],
+          [
+           4,
+           5,
+           3
+          ],
+          [
+           4,
+           5,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "파이프라인 멈춤",
+         "tone": "amber",
+         "intervals": [
+          [
+           3,
+           4,
+           3
+          ],
+          [
+           3,
+           4,
+           1
+          ]
+         ]
+        }
+       ]
+      },
+      "column": "b"
+     }
+    },
+    "links": {
+     "use": {
+      "from": "a",
+      "to": "b",
+      "label": "데이터 포워딩",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "teal"
+      }
+     },
+     "time": {
+      "from": "b",
+      "to": "view",
+      "phase": 1,
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "값 전달 줄만 4에 끝납니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-16, -22], "b": [0.1], "view": [0.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
