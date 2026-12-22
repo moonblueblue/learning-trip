@@ -1782,6 +1782,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "computer-architecture/locality"
+            },
+            {
+              "id": "49",
+              "ref": "computer-architecture/cache-mapping"
             }
           ]
         }
@@ -5826,6 +5830,18 @@ const courseCatalog = {
             "programming/traversal"
           ],
           "page": "computer-architecture/locality.html"
+        },
+        {
+          "id": "cache-mapping",
+          "title": "네 칸에 블록 놓기",
+          "titleEn": "Placing blocks in four slots",
+          "question": "메모리의 한 덩이는 캐시의 어느 칸에 들어갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/locality",
+            "computer-architecture/machine"
+          ],
+          "page": "computer-architecture/cache-mapping.html"
         }
       ]
     },
@@ -7076,6 +7092,7 @@ const courseCatalog = {
     "computer-architecture/hierarchy": "computer-architecture",
     "computer-architecture/cache": "computer-architecture",
     "computer-architecture/locality": "computer-architecture",
+    "computer-architecture/cache-mapping": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
