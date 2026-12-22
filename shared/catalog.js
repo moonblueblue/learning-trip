@@ -1421,6 +1421,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "algorithms/mst"
+            },
+            {
+              "id": "39",
+              "ref": "algorithms/prim-kruskal"
             }
           ]
         },
@@ -1432,11 +1436,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4890,6 +4894,18 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "algorithms/mst.html"
+        },
+        {
+          "id": "prim-kruskal",
+          "title": "최소 신장 트리를 만드는 두 방법, 프림과 크루스칼",
+          "titleEn": "Two ways to build a minimum spanning tree: Prim and Kruskal",
+          "question": "가장 싼 길부터 고르는 두 방법은 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/mst",
+            "algorithms/heaps"
+          ],
+          "page": "algorithms/prim-kruskal.html"
         }
       ]
     },
@@ -6420,6 +6436,7 @@ const courseCatalog = {
     "algorithms/shortest": "algorithms",
     "algorithms/bellman-ford": "algorithms",
     "algorithms/mst": "algorithms",
+    "algorithms/prim-kruskal": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
