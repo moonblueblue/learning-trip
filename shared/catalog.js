@@ -1493,6 +1493,19 @@ const courseCatalog = {
               "ref": "computer-architecture/precision"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "순차 회로",
+          "titleEn": "Sequential logic",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "19",
+              "ref": "computer-architecture/latches"
+            }
+          ]
         }
       ]
     },
@@ -4839,6 +4852,17 @@ const courseCatalog = {
             "computer-architecture/float-format"
           ],
           "page": "computer-architecture/precision.html"
+        },
+        {
+          "id": "latches",
+          "title": "한 비트를 지키는 고리",
+          "titleEn": "A loop that holds one bit",
+          "question": "입력이 바뀌어도 앞서 받은 값을 지키는 회로는 어떻게 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/combinational"
+          ],
+          "page": "computer-architecture/latches.html"
         }
       ]
     },
@@ -6004,6 +6028,7 @@ const courseCatalog = {
     "computer-architecture/float": "computer-architecture",
     "computer-architecture/float-format": "computer-architecture",
     "computer-architecture/precision": "computer-architecture",
+    "computer-architecture/latches": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
