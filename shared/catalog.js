@@ -1806,6 +1806,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "computer-architecture/amat"
+            },
+            {
+              "id": "52",
+              "ref": "computer-architecture/cache-aware-code"
             }
           ]
         }
@@ -5925,6 +5929,18 @@ const courseCatalog = {
             "computer-architecture/cache-policies"
           ],
           "page": "computer-architecture/amat.html"
+        },
+        {
+          "id": "cache-aware-code",
+          "title": "반복 순서와 작은 묶음",
+          "titleEn": "Loop order and small tiles",
+          "question": "같은 계산인데 반복 순서만 바꾸면 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/amat",
+            "algorithms/arrays"
+          ],
+          "page": "computer-architecture/cache-aware-code.html"
         }
       ]
     },
@@ -7193,6 +7209,7 @@ const courseCatalog = {
     "computer-architecture/cache-mapping": "computer-architecture",
     "computer-architecture/cache-policies": "computer-architecture",
     "computer-architecture/amat": "computer-architecture",
+    "computer-architecture/cache-aware-code": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
