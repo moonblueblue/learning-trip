@@ -1491,6 +1491,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "algorithms/brute-force"
+            },
+            {
+              "id": "52",
+              "ref": "algorithms/transform-conquer"
             }
           ]
         },
@@ -1502,11 +1506,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5199,6 +5203,18 @@ const courseCatalog = {
             "math/permutations-combinations"
           ],
           "page": "algorithms/brute-force.html"
+        },
+        {
+          "id": "transform-conquer",
+          "title": "모양을 바꿔서 풀기, 변환 정복과 환원",
+          "titleEn": "Changing the shape first: transform and conquer, and reduction",
+          "question": "미리 정렬하거나 문제를 바꿔 풀면 무엇이 쉬워질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/brute-force",
+            "algorithms/merge-sort"
+          ],
+          "page": "algorithms/transform-conquer.html"
         }
       ]
     },
@@ -6944,6 +6960,7 @@ const courseCatalog = {
     "algorithms/lcs": "algorithms",
     "algorithms/floyd": "algorithms",
     "algorithms/brute-force": "algorithms",
+    "algorithms/transform-conquer": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
