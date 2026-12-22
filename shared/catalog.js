@@ -1302,6 +1302,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "정렬과 힙",
+          "titleEn": "Sorting & heaps",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "algorithms/simple-sorts"
+            }
+          ]
+        },
+        {
           "id": "05",
           "title": "해시와 트리",
           "titleEn": "Hashing & trees",
@@ -1309,7 +1322,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "algorithms/hash"
             }
           ]
@@ -1322,11 +1335,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4381,6 +4394,18 @@ const courseCatalog = {
             "programming/choose-structure"
           ],
           "page": "algorithms/abstract-data-types.html"
+        },
+        {
+          "id": "simple-sorts",
+          "title": "끼워 넣기와 골라 놓기, 단순 정렬",
+          "titleEn": "Insert or pick: simple sorts",
+          "question": "카드를 하나씩 끼워 넣으며 정렬하면 비교를 몇 번 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity",
+            "computing-basics/search"
+          ],
+          "page": "algorithms/simple-sorts.html"
         }
       ]
     },
@@ -5616,6 +5641,7 @@ const courseCatalog = {
     "algorithms/stack-queue-impl": "algorithms",
     "algorithms/abstract-data-types": "algorithms",
     "algorithms/search-analysis": "algorithms",
+    "algorithms/simple-sorts": "algorithms",
     "algorithms/hash": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
