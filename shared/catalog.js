@@ -1422,6 +1422,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "10",
+              "ref": "computer-architecture/combinational"
+            },
+            {
+              "id": "11",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4574,6 +4578,17 @@ const courseCatalog = {
             "computing-basics/text"
           ],
           "page": "computer-architecture/data-layout.html"
+        },
+        {
+          "id": "combinational",
+          "title": "두 입력에서 하나 고르기",
+          "titleEn": "Choosing one of two inputs",
+          "question": "여러 입력 가운데 하나를 골라 내보내려면 회로를 어떻게 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/gates"
+          ],
+          "page": "computer-architecture/combinational.html"
         }
       ]
     },
@@ -5721,6 +5736,7 @@ const courseCatalog = {
     "computer-architecture/hexadecimal": "computer-architecture",
     "computer-architecture/twos-complement": "computer-architecture",
     "computer-architecture/data-layout": "computer-architecture",
+    "computer-architecture/combinational": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
