@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="값을 차례로 넣으면 트리가 한쪽으로 길어지는 까닭은 무엇일까요?">
+<title>넣는 차례가 바꾸는 트리 모양, 트리 높이와 균형 트리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=8d30576fa732026f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=624a772e33f13afb"></script>
+<script defer blocking="render" src="./tree-balance.en.js?v=7aa5c5d8dabd7e25"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 트리</p>
+    <h1>넣는 차례가 바꾸는 트리 모양, 트리 높이와 균형 트리</h1>
+    <p>값을 차례로 넣으면 트리가 한쪽으로 길어지는 까닭은 무엇일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">넣는 차례와 트리 모양</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">넣는 차례와 트리 모양</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/tree-balance.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 이진 탐색 트리에 1, 2, 3, 4, 5 를 차례로 넣으면 한 줄이 되어 높이 5, 3, 2, 4, 1, 5 차례로 넣으면 높이 3. 5 를 찾는 견줌 5번과 3번. 100명이면 한 줄은 100번, 고르게 두면 7번(127 = 2의 7제곱 − 1 까지 일곱 줄).
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "값을 차례로 넣으면 트리가 한쪽으로 길어지는 까닭은 무엇일까요?",
+ "terms": [
+  {
+   "term": "트리 높이",
+   "meaning": "맨 위 노드에서 가장 먼 노드까지 가는 길에 있는 노드의 수",
+   "step": 3
+  },
+  {
+   "term": "균형 트리",
+   "meaning": "양쪽으로 고르게 갈라져 높이가 낮은 트리",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 값 넣기",
+   "role": "문제",
+   "title": "1, 2, 3, 4 를 차례로 넣었더니 한 줄이 되었습니다",
+   "body": "왼쪽은 작고 오른쪽은 큰 트리에 번호를 작은 것부터 넣고 있습니다. 갈라져야 할 트리가 한 줄로 내려갑니다. 5 를 마저 넣으면 이번에는 왼쪽에 붙을까요?",
+   "takeaway": "1, 2, 3, 4 가 모두 오른쪽 아래로만 이어진 것을 보세요.",
+   "chips": [
+    [
+     "넣은 차례",
+     "1, 2, 3, 4, 5?"
+    ],
+    [
+     "맨 아래까지",
+     "노드 4개"
+    ],
+    [
+     "끝 값 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 1, 2, 3, 4 가 오른쪽 아래로 한 줄로 이어집니다. 5 는 아직 넣지 않았습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "5 넣기",
+   "role": "해 보기",
+   "title": "5 도 앞의 모든 값보다 커서 오른쪽으로만 갑니다",
+   "body": "5 는 1 보다 크고, 2 보다 크고, 3 보다도 4 보다도 큽니다. 견줄 때마다 오른쪽으로 내려가 맨 끝에 붙습니다. 작은 값부터 넣으면 새 값이 늘 가장 크니 왼쪽에 붙을 일이 없습니다.",
+   "takeaway": "5 가 왼쪽이 아니라 또 줄의 끝에 붙는 것을 보세요.",
+   "chips": [
+    [
+     "넣은 차례",
+     "1, 2, 3, 4, 5"
+    ],
+    [
+     "맨 아래까지",
+     "노드 5개"
+    ],
+    [
+     "끝 값 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "p5": {
+      "type": "node",
+      "group": "tree",
+      "name": "5"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     },
+     "l4": {
+      "from": "p4",
+      "to": "p5",
+      "carry": {
+       "value": "5",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "값 5 가 4 에서 오른쪽 아래로 내려가고, 그 자리에 원판 5 가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 재기",
+   "role": "해 보기",
+   "title": "맨 위에서 맨 아래까지 노드 다섯, 이것이 트리 높이입니다",
+   "body": "맨 위 1 에서 가장 먼 5 까지 내려가며 노드를 셉니다. 5 는 다섯 번째입니다. 이렇게 맨 위에서 가장 먼 노드까지의 노드 수를 트리 높이라 합니다. 값이 다섯인데 높이도 5 입니다.",
+   "takeaway": "구역 안 원판을 위에서부터 세어 트리 높이 5 와 맞는지 보세요.",
+   "chips": [
+    [
+     "넣은 차례",
+     "1, 2, 3, 4, 5"
+    ],
+    [
+     "맨 아래까지",
+     "노드 5개"
+    ],
+    [
+     "끝 값 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "p5": {
+      "type": "node",
+      "group": "tree",
+      "name": "5"
+     },
+     "line": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "name": "트리 높이 5",
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     },
+     "l4": {
+      "from": "p4",
+      "to": "p5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 줄로 이어진 다섯 원판을 점선 구역이 두르고 트리 높이 5 라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞어서 넣기",
+   "role": "해 보기",
+   "title": "같은 다섯 값을 3 부터 넣으니 5 가 세 번째입니다",
+   "body": "이번에는 3, 2, 4, 1, 5 차례로 넣습니다. 3 이 맨 위에 있으니 2 와 1 은 왼쪽으로, 4 와 5 는 오른쪽으로 갈라집니다. 마지막에 넣은 5 는 3 과 4 만 지나 세 번째에 붙습니다. 값은 같고 넣은 차례만 바꿨습니다.",
+   "takeaway": "5 가 두 트리에서 원판을 몇 개 지나 붙었는지 견주어 보세요.",
+   "chips": [
+    [
+     "넣은 차례",
+     "3, 2, 4, 1, 5"
+    ],
+    [
+     "맨 아래까지",
+     "노드 3개"
+    ],
+    [
+     "끝 값 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "p5": {
+      "type": "node",
+      "group": "tree",
+      "name": "5"
+     },
+     "line": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "name": "트리 높이 5",
+      "tone": "teal",
+      "room": 8
+     },
+     "t3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "t2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2",
+      "nameSide": "left"
+     },
+     "t4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "t1": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "1"
+     },
+     "t5": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "5 · 3번째"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     },
+     "l4": {
+      "from": "p4",
+      "to": "p5",
+      "reference": true
+     },
+     "k1": {
+      "from": "t3",
+      "to": "t2",
+      "reference": true
+     },
+     "k2": {
+      "from": "t3",
+      "to": "t4",
+      "carry": {
+       "value": "5",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k3": {
+      "from": "t2",
+      "to": "t1",
+      "reference": true
+     },
+     "k4": {
+      "from": "t4",
+      "to": "t5",
+      "carry": {
+       "value": "5",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽에 새 트리가 나타납니다. 맨 위가 3, 왼쪽 아래로 2 와 1, 오른쪽 아래로 4 와 5 가 이어집니다. 3 에서 4, 4 에서 5 로 값 5 가 차례대로 내려가고, 그 원판의 이름은 5 · 3번째입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낮은 트리",
+   "role": "해 보기",
+   "title": "양쪽으로 고르게 갈라져 높이가 낮으면 균형 트리입니다",
+   "body": "새 트리는 3 의 왼쪽에 둘, 오른쪽에 둘이 있고 높이는 3 입니다. 이렇게 양쪽으로 고르게 갈라져 높이가 낮은 트리를 균형 트리라 합니다. 한 줄 트리는 왼쪽이 하나도 없어 균형 트리가 아닙니다.",
+   "takeaway": "두 구역의 트리 높이 5 와 3 을 견주어 보세요.",
+   "chips": [
+    [
+     "넣은 차례",
+     "3, 2, 4, 1, 5"
+    ],
+    [
+     "맨 아래까지",
+     "노드 3개"
+    ],
+    [
+     "끝 값 찾기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "p5": {
+      "type": "node",
+      "group": "tree",
+      "name": "5"
+     },
+     "line": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "name": "트리 높이 5",
+      "tone": "teal",
+      "room": 8
+     },
+     "t3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "t2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2",
+      "nameSide": "left"
+     },
+     "t4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "t1": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "1"
+     },
+     "t5": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "5 · 3번째"
+     },
+     "bal": {
+      "type": "zone",
+      "x": 6.6,
+      "y": -5.35,
+      "w": 21.4,
+      "d": 21.7,
+      "clear": "all",
+      "nameSide": "corner",
+      "name": "균형 트리 · 트리 높이 3",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     },
+     "l4": {
+      "from": "p4",
+      "to": "p5",
+      "reference": true
+     },
+     "k1": {
+      "from": "t3",
+      "to": "t2",
+      "reference": true
+     },
+     "k2": {
+      "from": "t3",
+      "to": "t4",
+      "reference": true
+     },
+     "k3": {
+      "from": "t2",
+      "to": "t1",
+      "reference": true
+     },
+     "k4": {
+      "from": "t4",
+      "to": "t5",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "새 트리의 다섯 원판을 점선 구역이 두르고 균형 트리 · 트리 높이 3 이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "5 찾기",
+   "role": "답",
+   "title": "높이만큼 견주니 낮은 트리에서 빨리 찾습니다",
+   "body": "5 를 찾아봅니다. 균형 트리에서는 3, 4, 5 를 보고 3번 만에 찾습니다. 한 줄 트리에서는 1, 2, 3, 4, 5 를 모두 보아 5번입니다. 작은 값부터 넣으면 오른쪽으로만 붙고, 그만큼 높아져 견줄 일도 늘어납니다.",
+   "takeaway": "1번째, 2번째, 3번째 원판을 따라가고, 한 줄 트리에서는 원판 다섯을 세어 보세요.",
+   "chips": [
+    [
+     "넣은 차례",
+     "두 차례"
+    ],
+    [
+     "맨 아래까지",
+     "노드 5, 3개"
+    ],
+    [
+     "끝 값 찾기",
+     "5번과 3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "p5": {
+      "type": "node",
+      "group": "tree",
+      "name": "5"
+     },
+     "line": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "name": "트리 높이 5",
+      "tone": "teal",
+      "room": 8
+     },
+     "t3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3 · 1번째"
+     },
+     "t2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2",
+      "nameSide": "left"
+     },
+     "t4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4 · 2번째"
+     },
+     "t1": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "1"
+     },
+     "t5": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "5 · 3번째"
+     },
+     "bal": {
+      "type": "zone",
+      "x": 6.6,
+      "y": -5.35,
+      "w": 21.4,
+      "d": 21.7,
+      "clear": "all",
+      "nameSide": "corner",
+      "name": "균형 트리 · 트리 높이 3",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     },
+     "l4": {
+      "from": "p4",
+      "to": "p5",
+      "reference": true
+     },
+     "k1": {
+      "from": "t3",
+      "to": "t2",
+      "reference": true
+     },
+     "k2": {
+      "from": "t3",
+      "to": "t4",
+      "carry": {
+       "value": "5?",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k3": {
+      "from": "t2",
+      "to": "t1",
+      "reference": true
+     },
+     "k4": {
+      "from": "t4",
+      "to": "t5",
+      "carry": {
+       "value": "5?",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "균형 트리에서 3 에서 4, 4 에서 5 로 찾는 값 5? 가 차례대로 내려갑니다. 원판 이름이 3 · 1번째, 4 · 2번째가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "회원 100명",
+   "role": "사례",
+   "title": "회원 100명을 번호대로 넣으면 100번까지 견줍니다",
+   "body": "회원 번호는 보통 1부터 차례대로 나옵니다. 그대로 넣으면 한 줄이 되어 마지막 회원을 찾는 데 100번 견줍니다. 고르게 갈라지면 줄이 내려갈수록 두 배씩 담겨 일곱 줄이면 됩니다. 많아야 7번입니다.",
+   "takeaway": "한 줄 트리 끝의 100 이 몇 번째인지 보세요. 그 수가 곧 트리 높이입니다.",
+   "chips": [
+    [
+     "넣은 차례",
+     "번호대로"
+    ],
+    [
+     "맨 아래까지",
+     "노드 100개"
+    ],
+    [
+     "끝 값 찾기",
+     "100번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "p5": {
+      "type": "node",
+      "group": "tree",
+      "name": "5"
+     },
+     "t3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3 · 1번째"
+     },
+     "t2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2",
+      "nameSide": "left"
+     },
+     "t4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4 · 2번째"
+     },
+     "t1": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "1"
+     },
+     "t5": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "5 · 3번째"
+     },
+     "bal": {
+      "type": "zone",
+      "x": 6.6,
+      "y": -5.35,
+      "w": 21.4,
+      "d": 21.7,
+      "clear": "all",
+      "nameSide": "corner",
+      "name": "균형 트리 · 트리 높이 3",
+      "tone": "teal"
+     },
+     "p6": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "100 · 100번째"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     },
+     "l4": {
+      "from": "p4",
+      "to": "p5",
+      "reference": true
+     },
+     "k1": {
+      "from": "t3",
+      "to": "t2",
+      "reference": true
+     },
+     "k2": {
+      "from": "t3",
+      "to": "t4",
+      "reference": true
+     },
+     "k3": {
+      "from": "t2",
+      "to": "t1",
+      "reference": true
+     },
+     "k4": {
+      "from": "t4",
+      "to": "t5",
+      "reference": true
+     },
+     "l5": {
+      "from": "p5",
+      "to": "p6",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 줄 트리의 5 에서 점선이 이어져 원판 100 · 100번째에 닿습니다. 줄이 더 길어졌으니 구역 트리 높이 5 는 사라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "넣는 차례가 높이를, 높이가 찾는 횟수를 정합니다",
+   "body": "작은 값부터 넣으면 새 값이 늘 오른쪽 끝에 붙어 트리 높이가 값의 수만큼 됩니다. 찾을 때도 그만큼 견줍니다. 양쪽으로 고르게 갈라진 균형 트리는 높이가 낮아 몇 번이면 찾습니다. 차례를 고를 수 없을 때 트리가 스스로 맞추는 방법은 다음 레슨에서 봅니다.",
+   "takeaway": "한 줄로 내려간 트리와 균형 트리의 모양을 마지막으로 견주어 보세요.",
+   "chips": [
+    [
+     "넣은 차례",
+     "차례 고르기"
+    ],
+    [
+     "맨 아래까지",
+     "낮을수록"
+    ],
+    [
+     "끝 값 찾기",
+     "빠르다"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p1": {
+      "type": "node",
+      "group": "tree",
+      "name": "1"
+     },
+     "p2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2"
+     },
+     "p3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3"
+     },
+     "p4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4"
+     },
+     "p5": {
+      "type": "node",
+      "group": "tree",
+      "name": "5"
+     },
+     "t3": {
+      "type": "node",
+      "group": "tree",
+      "name": "3 · 1번째"
+     },
+     "t2": {
+      "type": "node",
+      "group": "tree",
+      "name": "2",
+      "nameSide": "left"
+     },
+     "t4": {
+      "type": "node",
+      "group": "tree",
+      "name": "4 · 2번째"
+     },
+     "t1": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "1"
+     },
+     "t5": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "5 · 3번째"
+     },
+     "bal": {
+      "type": "zone",
+      "x": 6.6,
+      "y": -5.35,
+      "w": 21.4,
+      "d": 21.7,
+      "clear": "all",
+      "nameSide": "corner",
+      "name": "균형 트리 · 트리 높이 3",
+      "tone": "teal"
+     },
+     "p6": {
+      "type": "node",
+      "group": "tree",
+      "nameSide": "below",
+      "name": "100 · 100번째"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "p1",
+      "to": "p2",
+      "reference": true
+     },
+     "l2": {
+      "from": "p2",
+      "to": "p3",
+      "reference": true
+     },
+     "l3": {
+      "from": "p3",
+      "to": "p4",
+      "reference": true
+     },
+     "l4": {
+      "from": "p4",
+      "to": "p5",
+      "reference": true
+     },
+     "k1": {
+      "from": "t3",
+      "to": "t2",
+      "reference": true
+     },
+     "k2": {
+      "from": "t3",
+      "to": "t4",
+      "reference": true
+     },
+     "k3": {
+      "from": "t2",
+      "to": "t1",
+      "reference": true
+     },
+     "k4": {
+      "from": "t4",
+      "to": "t5",
+      "reference": true
+     },
+     "l5": {
+      "from": "p5",
+      "to": "p6",
+      "waiting": true
+     }
+    },
+    "memo": "넣는 차례가 높이를 정한다"
+   },
+   "description": "7단계 그림 그대로이고, 메모 넣는 차례가 높이를 정한다가 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"tree": [0, 0], "p1": [-6.2, -21.8], "p2": [0.0, -21.8], "p3": [6.2, -21.8], "p4": [12.4, -21.8], "p5": [18.6, -21.8], "p6": [28.4, -21.8], "t3": [0, 0], "t2": [0, -6.0], "t4": [6.0, 0], "t1": [0, -12.0], "t5": [12.0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

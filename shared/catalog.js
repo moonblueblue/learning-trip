@@ -1368,6 +1368,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "algorithms/bst-delete"
+            },
+            {
+              "id": "28",
+              "ref": "algorithms/tree-balance"
             }
           ]
         },
@@ -1379,11 +1383,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4634,6 +4638,18 @@ const courseCatalog = {
             "algorithms/bst"
           ],
           "page": "algorithms/bst-delete.html"
+        },
+        {
+          "id": "tree-balance",
+          "title": "넣는 차례가 바꾸는 트리 모양, 트리 높이와 균형 트리",
+          "titleEn": "Order shapes the tree: tree height and balanced trees",
+          "question": "값을 차례로 넣으면 트리가 한쪽으로 길어지는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/bst",
+            "algorithms/best-worst-average"
+          ],
+          "page": "algorithms/tree-balance.html"
         }
       ]
     },
@@ -6008,6 +6024,7 @@ const courseCatalog = {
     "algorithms/tree-traversal": "algorithms",
     "algorithms/bst": "algorithms",
     "algorithms/bst-delete": "algorithms",
+    "algorithms/tree-balance": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
