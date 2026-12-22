@@ -1356,6 +1356,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "algorithms/binary-trees"
+            },
+            {
+              "id": "25",
+              "ref": "algorithms/tree-traversal"
             }
           ]
         },
@@ -1367,11 +1371,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -4566,6 +4570,18 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "algorithms/binary-trees.html"
+        },
+        {
+          "id": "tree-traversal",
+          "title": "모든 노드를 들르는 세 차례, 트리 순회",
+          "titleEn": "Three orders to visit every node: tree traversal",
+          "question": "트리의 모든 노드를 어떤 차례로 방문할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/binary-trees",
+            "programming/traversal"
+          ],
+          "page": "algorithms/tree-traversal.html"
         }
       ]
     },
@@ -5904,6 +5920,7 @@ const courseCatalog = {
     "algorithms/hash-collisions": "algorithms",
     "algorithms/rehashing": "algorithms",
     "algorithms/binary-trees": "algorithms",
+    "algorithms/tree-traversal": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
