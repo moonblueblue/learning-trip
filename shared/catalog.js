@@ -1495,6 +1495,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "algorithms/transform-conquer"
+            },
+            {
+              "id": "53",
+              "ref": "algorithms/backtracking"
             }
           ]
         },
@@ -1506,11 +1510,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5223,6 +5227,18 @@ const courseCatalog = {
             "algorithms/merge-sort"
           ],
           "page": "algorithms/transform-conquer.html"
+        },
+        {
+          "id": "backtracking",
+          "title": "막히면 되돌아가기, 백트래킹",
+          "titleEn": "Going back at a dead end: backtracking",
+          "question": "막다른 길에서 되돌아가며 답을 찾으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/brute-force",
+            "algorithms/dfs"
+          ],
+          "page": "algorithms/backtracking.html"
         }
       ]
     },
@@ -6993,6 +7009,7 @@ const courseCatalog = {
     "algorithms/floyd": "algorithms",
     "algorithms/brute-force": "algorithms",
     "algorithms/transform-conquer": "algorithms",
+    "algorithms/backtracking": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
