@@ -1612,6 +1612,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "operating-systems",
+      "title": "운영체제",
+      "titleEn": "Operating systems",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "운영체제와 커널",
+          "titleEn": "OS & kernel",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "os/what-os-does"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -5218,6 +5238,27 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "os",
+      "title": "운영체제",
+      "titleEn": "Operating systems",
+      "lessons": [
+        {
+          "id": "what-os-does",
+          "title": "앱의 부탁을 받는 커널",
+          "titleEn": "The kernel takes the apps’ requests",
+          "question": "사진을 띄우거나 음악을 틀 때 앱은 누구에게 어떤 일을 부탁할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/os-layers",
+            "computing-basics/cpu-io",
+            "computing-basics/computer",
+            "computing-basics/files-folders"
+          ],
+          "page": "os/what-os-does.html"
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -6083,12 +6124,6 @@ const courseCatalog = {
       "lessons": []
     },
     {
-      "id": "os",
-      "title": "운영체제",
-      "titleEn": "Operating systems",
-      "lessons": []
-    },
-    {
       "id": "platforms",
       "title": "웹·모바일 앱",
       "titleEn": "Web and mobile apps",
@@ -6401,6 +6436,7 @@ const courseCatalog = {
     "computer-architecture/assembly": "computer-architecture",
     "computer-architecture/branches": "computer-architecture",
     "computer-architecture/call-return": "computer-architecture",
+    "os/what-os-does": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
