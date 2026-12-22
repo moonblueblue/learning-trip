@@ -1741,6 +1741,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "computer-architecture/branch-prediction"
+            },
+            {
+              "id": "45",
+              "ref": "computer-architecture/ilp"
             }
           ]
         }
@@ -5691,6 +5695,17 @@ const courseCatalog = {
             "computer-architecture/branches"
           ],
           "page": "computer-architecture/branch-prediction.html"
+        },
+        {
+          "id": "ilp",
+          "title": "한 박자에 두 명령",
+          "titleEn": "Two instructions per tick",
+          "question": "명령 여러 개를 한 번에 내보낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/branch-prediction"
+          ],
+          "page": "computer-architecture/ilp.html"
         }
       ]
     },
@@ -6933,6 +6948,7 @@ const courseCatalog = {
     "computer-architecture/pipelining": "computer-architecture",
     "computer-architecture/hazards": "computer-architecture",
     "computer-architecture/branch-prediction": "computer-architecture",
+    "computer-architecture/ilp": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
