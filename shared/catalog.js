@@ -1770,6 +1770,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "computer-architecture/cache"
+            },
+            {
+              "id": "48",
+              "ref": "computer-architecture/locality"
             }
           ]
         }
@@ -5778,6 +5782,19 @@ const courseCatalog = {
             "computer-architecture/hierarchy"
           ],
           "page": "computer-architecture/cache.html"
+        },
+        {
+          "id": "locality",
+          "title": "같은 칸과 이웃 칸 읽기",
+          "titleEn": "Reading the same slot and its neighbors",
+          "question": "캐시는 메모리보다 훨씬 작은데도 찾는 값이 대부분 그 안에 있는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cache",
+            "computer-architecture/memory-regions",
+            "programming/traversal"
+          ],
+          "page": "computer-architecture/locality.html"
         }
       ]
     },
@@ -7025,6 +7042,7 @@ const courseCatalog = {
     "computer-architecture/ilp": "computer-architecture",
     "computer-architecture/hierarchy": "computer-architecture",
     "computer-architecture/cache": "computer-architecture",
+    "computer-architecture/locality": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
