@@ -1676,6 +1676,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "computer-architecture/performance"
+            },
+            {
+              "id": "37",
+              "ref": "computer-architecture/benchmarks"
             }
           ]
         }
@@ -5462,6 +5466,17 @@ const courseCatalog = {
             "computer-architecture/datapath-implementation"
           ],
           "page": "computer-architecture/performance.html"
+        },
+        {
+          "id": "benchmarks",
+          "title": "점수가 높은 컴퓨터 고르기",
+          "titleEn": "Which score matters?",
+          "question": "벤치마크 점수는 무엇을 말해 주고 무엇을 숨길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/performance"
+          ],
+          "page": "computer-architecture/benchmarks.html"
         }
       ]
     },
@@ -6690,6 +6705,7 @@ const courseCatalog = {
     "computer-architecture/control-unit": "computer-architecture",
     "computer-architecture/hardware-exceptions": "computer-architecture",
     "computer-architecture/performance": "computer-architecture",
+    "computer-architecture/benchmarks": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
