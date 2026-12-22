@@ -1450,6 +1450,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "algorithms/master-theorem"
+            },
+            {
+              "id": "44",
+              "ref": "algorithms/greedy"
             }
           ]
         },
@@ -1461,11 +1465,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5016,6 +5020,18 @@ const courseCatalog = {
             "math/recurrences"
           ],
           "page": "algorithms/master-theorem.html"
+        },
+        {
+          "id": "greedy",
+          "title": "지금 가장 좋은 것 고르기, 탐욕 알고리즘",
+          "titleEn": "Picking the best right now: greedy algorithms",
+          "question": "매번 지금 가장 좋아 보이는 것을 고르면 끝까지 최선일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/prim-kruskal",
+            "algorithms/shortest"
+          ],
+          "page": "algorithms/greedy.html"
         }
       ]
     },
@@ -6635,6 +6651,7 @@ const courseCatalog = {
     "algorithms/divide-conquer": "algorithms",
     "algorithms/decrease-conquer": "algorithms",
     "algorithms/master-theorem": "algorithms",
+    "algorithms/greedy": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
