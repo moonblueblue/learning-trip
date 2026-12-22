@@ -1474,6 +1474,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "algorithms/lcs"
+            },
+            {
+              "id": "50",
+              "ref": "algorithms/floyd"
             }
           ]
         },
@@ -1485,11 +1489,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5150,6 +5154,18 @@ const courseCatalog = {
             "algorithms/knapsack"
           ],
           "page": "algorithms/lcs.html"
+        },
+        {
+          "id": "floyd",
+          "title": "거쳐 갈 곳을 하나씩 늘리기, 모든 쌍 최단 경로",
+          "titleEn": "Allow one more stop at a time: all-pairs shortest paths",
+          "question": "모든 두 곳 사이의 최단 거리를 한 번에 구하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/tabulation",
+            "algorithms/shortest"
+          ],
+          "page": "algorithms/floyd.html"
         }
       ]
     },
@@ -6870,6 +6886,7 @@ const courseCatalog = {
     "algorithms/tabulation": "algorithms",
     "algorithms/knapsack": "algorithms",
     "algorithms/lcs": "algorithms",
+    "algorithms/floyd": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
