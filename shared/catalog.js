@@ -1402,6 +1402,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "computer-architecture/twos-complement"
+            },
+            {
+              "id": "9",
+              "ref": "computer-architecture/data-layout"
             }
           ]
         },
@@ -1413,7 +1417,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4541,6 +4545,19 @@ const courseCatalog = {
             "computing-basics/overflow"
           ],
           "page": "computer-architecture/twos-complement.html"
+        },
+        {
+          "id": "data-layout",
+          "title": "네 바이트를 놓는 차례",
+          "titleEn": "Placing four bytes",
+          "question": "4바이트짜리 수 하나를 메모리의 이어진 네 칸에 넣을 때, 큰 자리 바이트와 작은 자리 바이트 가운데 어느 쪽을 앞 칸에 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/hexadecimal",
+            "algorithms/arrays",
+            "computing-basics/text"
+          ],
+          "page": "computer-architecture/data-layout.html"
         }
       ]
     },
@@ -5686,6 +5703,7 @@ const courseCatalog = {
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/hexadecimal": "computer-architecture",
     "computer-architecture/twos-complement": "computer-architecture",
+    "computer-architecture/data-layout": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
