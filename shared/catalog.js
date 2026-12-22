@@ -1590,6 +1590,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "computer-architecture/assembly"
+            },
+            {
+              "id": "28",
+              "ref": "computer-architecture/branches"
             }
           ]
         }
@@ -5150,6 +5154,19 @@ const courseCatalog = {
             "computer-architecture/machine"
           ],
           "page": "computer-architecture/assembly.html"
+        },
+        {
+          "id": "branches",
+          "title": "다음 명령을 고르는 법",
+          "titleEn": "Choosing the next instruction",
+          "question": "코드의 if 와 반복은 기계어에서 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/assembly",
+            "programming/conditionals",
+            "programming/loops"
+          ],
+          "page": "computer-architecture/branches.html"
         }
       ]
     },
@@ -6333,6 +6350,7 @@ const courseCatalog = {
     "computer-architecture/operands": "computer-architecture",
     "computer-architecture/machine": "computer-architecture",
     "computer-architecture/assembly": "computer-architecture",
+    "computer-architecture/branches": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
