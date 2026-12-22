@@ -1733,6 +1733,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "computer-architecture/hazards"
+            },
+            {
+              "id": "44",
+              "ref": "computer-architecture/branch-prediction"
             }
           ]
         }
@@ -5659,6 +5663,18 @@ const courseCatalog = {
             "computer-architecture/pipelining"
           ],
           "page": "computer-architecture/hazards.html"
+        },
+        {
+          "id": "branch-prediction",
+          "title": "분기보다 먼저 가져오기",
+          "titleEn": "Fetching before a branch resolves",
+          "question": "분기의 결과를 모를 때 다음 명령을 미리 가져올 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/hazards",
+            "computer-architecture/branches"
+          ],
+          "page": "computer-architecture/branch-prediction.html"
         }
       ]
     },
@@ -6899,6 +6915,7 @@ const courseCatalog = {
     "computer-architecture/power-wall": "computer-architecture",
     "computer-architecture/pipelining": "computer-architecture",
     "computer-architecture/hazards": "computer-architecture",
+    "computer-architecture/branch-prediction": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
