@@ -1831,6 +1831,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "computer-architecture/address-translation"
+            },
+            {
+              "id": "54",
+              "ref": "computer-architecture/page-tables"
             }
           ]
         }
@@ -5998,6 +6002,18 @@ const courseCatalog = {
             "computer-architecture/memory"
           ],
           "page": "computer-architecture/address-translation.html"
+        },
+        {
+          "id": "page-tables",
+          "title": "주소를 찾는 표와 작은 캐시",
+          "titleEn": "An address table and a small cache",
+          "question": "주소를 바꿀 때마다 메모리에 있는 표부터 읽으면, 값 하나를 얻는 데 메모리를 두 번 다녀와야 하지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/address-translation",
+            "computer-architecture/cache"
+          ],
+          "page": "computer-architecture/page-tables.html"
         }
       ]
     },
@@ -7270,6 +7286,7 @@ const courseCatalog = {
     "computer-architecture/amat": "computer-architecture",
     "computer-architecture/cache-aware-code": "computer-architecture",
     "computer-architecture/address-translation": "computer-architecture",
+    "computer-architecture/page-tables": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
