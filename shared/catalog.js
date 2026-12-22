@@ -1462,6 +1462,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "algorithms/dynamic"
+            },
+            {
+              "id": "47",
+              "ref": "algorithms/tabulation"
             }
           ]
         },
@@ -1473,11 +1477,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5076,6 +5080,17 @@ const courseCatalog = {
             "programming/recursion"
           ],
           "page": "algorithms/dynamic.html"
+        },
+        {
+          "id": "tabulation",
+          "title": "작은 답부터 표 채우기, 상향식 계산",
+          "titleEn": "Filling the table from small answers: bottom-up computation",
+          "question": "작은 답부터 표를 채워 올라가면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/dynamic"
+          ],
+          "page": "algorithms/tabulation.html"
         }
       ]
     },
@@ -6734,6 +6749,7 @@ const courseCatalog = {
     "algorithms/greedy": "algorithms",
     "algorithms/huffman": "algorithms",
     "algorithms/dynamic": "algorithms",
+    "algorithms/tabulation": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
