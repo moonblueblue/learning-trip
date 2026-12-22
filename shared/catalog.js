@@ -1851,6 +1851,10 @@ const courseCatalog = {
             {
               "id": "56",
               "ref": "computer-architecture/io-basics"
+            },
+            {
+              "id": "57",
+              "ref": "computer-architecture/interrupts"
             }
           ]
         }
@@ -6076,6 +6080,18 @@ const courseCatalog = {
             "computing-basics/cpu-io"
           ],
           "page": "computer-architecture/io-basics.html"
+        },
+        {
+          "id": "interrupts",
+          "title": "묻는 쪽과 알리는 쪽",
+          "titleEn": "Who starts the exchange?",
+          "question": "CPU 가 장치를 계속 들여다볼까요, 장치가 CPU 를 부를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/io-basics",
+            "computer-architecture/hardware-exceptions"
+          ],
+          "page": "computer-architecture/interrupts.html"
         }
       ]
     },
@@ -7353,6 +7369,7 @@ const courseCatalog = {
     "computer-architecture/page-tables": "computer-architecture",
     "computer-architecture/protection-virtualization": "computer-architecture",
     "computer-architecture/io-basics": "computer-architecture",
+    "computer-architecture/interrupts": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
