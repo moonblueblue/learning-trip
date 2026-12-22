@@ -1843,6 +1843,10 @@ const courseCatalog = {
             {
               "id": "55",
               "ref": "computer-architecture/protection-virtualization"
+            },
+            {
+              "id": "56",
+              "ref": "computer-architecture/io-basics"
             }
           ]
         }
@@ -6045,6 +6049,18 @@ const courseCatalog = {
             "computer-architecture/page-tables"
           ],
           "page": "computer-architecture/protection-virtualization.html"
+        },
+        {
+          "id": "io-basics",
+          "title": "키를 누른 뒤",
+          "titleEn": "After a keypress",
+          "question": "키보드를 누른 신호는 어떻게 CPU 에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/five-components",
+            "computing-basics/cpu-io"
+          ],
+          "page": "computer-architecture/io-basics.html"
         }
       ]
     },
@@ -7320,6 +7336,7 @@ const courseCatalog = {
     "computer-architecture/address-translation": "computer-architecture",
     "computer-architecture/page-tables": "computer-architecture",
     "computer-architecture/protection-virtualization": "computer-architecture",
+    "computer-architecture/io-basics": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
