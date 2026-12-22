@@ -1466,6 +1466,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "algorithms/tabulation"
+            },
+            {
+              "id": "48",
+              "ref": "algorithms/knapsack"
             }
           ]
         },
@@ -1477,11 +1481,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5099,6 +5103,17 @@ const courseCatalog = {
             "algorithms/dynamic"
           ],
           "page": "algorithms/tabulation.html"
+        },
+        {
+          "id": "knapsack",
+          "title": "한도 안에서 가장 값지게 담기, 배낭 문제",
+          "titleEn": "Packing the most value within a limit: the knapsack problem",
+          "question": "가방의 무게 한도 안에서 값어치를 가장 크게 담으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/tabulation"
+          ],
+          "page": "algorithms/knapsack.html"
         }
       ]
     },
@@ -6782,6 +6797,7 @@ const courseCatalog = {
     "algorithms/huffman": "algorithms",
     "algorithms/dynamic": "algorithms",
     "algorithms/tabulation": "algorithms",
+    "algorithms/knapsack": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
