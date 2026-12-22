@@ -1470,6 +1470,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "algorithms/knapsack"
+            },
+            {
+              "id": "49",
+              "ref": "algorithms/lcs"
             }
           ]
         },
@@ -1481,11 +1485,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5127,6 +5131,17 @@ const courseCatalog = {
             "algorithms/tabulation"
           ],
           "page": "algorithms/knapsack.html"
+        },
+        {
+          "id": "lcs",
+          "title": "두 글에서 순서가 같은 글자 찾기, 최장 공통 부분열",
+          "titleEn": "Letters in the same order in two texts: the longest common subsequence",
+          "question": "두 글에서 순서를 지키는 가장 긴 공통 부분은 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/knapsack"
+          ],
+          "page": "algorithms/lcs.html"
         }
       ]
     },
@@ -6823,6 +6838,7 @@ const courseCatalog = {
     "algorithms/dynamic": "algorithms",
     "algorithms/tabulation": "algorithms",
     "algorithms/knapsack": "algorithms",
+    "algorithms/lcs": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",

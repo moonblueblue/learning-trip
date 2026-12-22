@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 글에서 순서를 지키는 가장 긴 공통 부분은 어떻게 찾을까요?">
+<title>두 글에서 순서가 같은 글자 찾기, 최장 공통 부분열</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=530c1898a5490a22"></script>
+<script defer blocking="render" src="./lcs.en.js?v=4f681b783575495e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 동적 계획법</p>
+    <h1>두 글에서 순서가 같은 글자 찾기, 최장 공통 부분열</h1>
+    <p>두 글에서 순서를 지키는 가장 긴 공통 부분은 어떻게 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 글을 견주는 표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 글을 견주는 표</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/lcs.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 글 1 ACB(줄), 글 2 ABC(칸). 같은 글자면 왼쪽 위 + 1, 다르면 위와 왼쪽 가운데 큰 값. 줄은 0 0 0 0 / 0 1 1 1 / 0 1 1 2 / 0 1 2 2, 길이 2(AC, AB 도 됨). 사례 CBA 와 ABC: 0 0 0 0 / 0 0 0 1 / 0 0 1 1 / 0 1 1 1, 길이 1.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "두 글에서 순서를 지키는 가장 긴 공통 부분은 어떻게 찾을까요?",
+ "terms": [
+  {
+   "term": "최장 공통 부분열",
+   "meaning": "두 글에 같은 순서로 들어 있는 글자들 가운데 가장 긴 것. 글자가 붙어 있지 않아도 된다",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 글 견주기",
+   "role": "문제",
+   "title": "순서를 지키며 겹치는 글자를 찾으려 합니다",
+   "body": "글 1은 ACB, 글 2는 ABC입니다. 글자는 셋 다 같지만 순서가 다릅니다. 두 글에 같은 순서로 들어 있는 글자를 될수록 많이 고르려고 합니다. 사이에 다른 글자가 끼어도 괜찮습니다.",
+   "takeaway": "A 다음에 B와 C를 둘 다 고를 수 있는지 보세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "?"
+    ],
+    [
+     "적은 값",
+     "?"
+    ],
+    [
+     "가장 긴 길이",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        {
+         "value": "?"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "A",
+       "C",
+       "B"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "줄은 글 1, 칸은 글 2",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C",
+       "B"
+      ],
+      "name": "글 1: ACB",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "name": "겹친 글자: ?",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래에 글 1: ACB와 글 2: ABC 칸 판이 선으로 이어져 있습니다. 가운데 길이 표는 줄 앞에 없음, A, C, B, 칸 위에 없음, A, B, C가 적혀 있고 마지막 칸만 물음표입니다. 오른쪽에 겹친 글자: ?라는 빈 칸 셋이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈 글과 견주기",
+   "role": "해 보기",
+   "title": "한쪽이 비어 있으면 겹치는 글자는 0입니다",
+   "body": "표의 칸에는 두 글을 그 글자까지만 보았을 때 겹치는 가장 긴 길이를 적습니다. 첫 줄과 첫 칸은 한쪽 글을 아직 하나도 보지 않은 때라 모두 0입니다.",
+   "takeaway": "0이 적힌 줄과 칸의 이름이 무엇인지 보세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "없음"
+    ],
+    [
+     "적은 값",
+     "0"
+    ],
+    [
+     "가장 긴 길이",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "green",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "green",
+         "value": "0"
+        },
+        "",
+        "",
+        ""
+       ],
+       [
+        {
+         "colour": "green",
+         "value": "0"
+        },
+        "",
+        "",
+        ""
+       ],
+       [
+        {
+         "colour": "green",
+         "value": "0"
+        },
+        "",
+        "",
+        {
+         "value": "?"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "A",
+       "C",
+       "B"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "줄은 글 1, 칸은 글 2",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C",
+       "B"
+      ],
+      "name": "글 1: ACB",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "name": "겹친 글자: ?",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "길이 표의 첫 줄 없음과 첫 칸 없음의 일곱 칸이 초록 0이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 글자",
+   "role": "해 보기",
+   "title": "글자가 같으면 왼쪽 위에 1을 더합니다",
+   "body": "A와 A는 같습니다. 이 글자를 짝지으면, 두 글에서 A를 보기 전까지의 길이에 1이 늘어납니다. 그 길이는 왼쪽 위 칸의 0이므로 1을 적습니다.",
+   "takeaway": "노란 칸이 초록 칸의 어느 쪽에 있는지 보세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "A = A"
+    ],
+    [
+     "적은 값",
+     "0 + 1"
+    ],
+    [
+     "가장 긴 길이",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "yellow",
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        },
+        "",
+        ""
+       ],
+       [
+        {
+         "value": "0"
+        },
+        "",
+        "",
+        ""
+       ],
+       [
+        {
+         "value": "0"
+        },
+        "",
+        "",
+        {
+         "value": "?"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "A",
+       "C",
+       "B"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "같으면 왼쪽 위 + 1",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C",
+       "B"
+      ],
+      "name": "글 1: ACB",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "name": "겹친 글자: ?",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "A = A"
+      },
+      "phase": 0
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "글 2에서 길이 표로 A = A라는 화살표가 갑니다. 왼쪽 위 0이 노란색이고 A줄 A칸이 초록 1이 됩니다. 표 이름 아래에 같으면 왼쪽 위 + 1이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 글자",
+   "role": "해 보기",
+   "title": "글자가 다르면 위와 왼쪽 중 큰 값을 옮깁니다",
+   "body": "A와 B는 달라 짝지을 수 없습니다. 둘 가운데 하나를 빼고 본 길이가 위 칸 0과 왼쪽 칸 1에 이미 있으니 큰 1을 옮겨 적습니다. 그 옆의 C도 같은 방법으로 1입니다.",
+   "takeaway": "노란 두 칸 가운데 어느 값이 옮겨졌는지 보세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "A ≠ B"
+    ],
+    [
+     "적은 값",
+     "1"
+    ],
+    [
+     "가장 긴 길이",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        },
+        {
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        "",
+        "",
+        ""
+       ],
+       [
+        {
+         "value": "0"
+        },
+        "",
+        "",
+        {
+         "value": "?"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "A",
+       "C",
+       "B"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "다르면 위와 왼쪽 중 큰 값",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C",
+       "B"
+      ],
+      "name": "글 1: ACB",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "name": "겹친 글자: ?",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "A ≠ B"
+      },
+      "phase": 0
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "글 2에서 길이 표로 A ≠ B라는 화살표가 갑니다. B칸의 위 칸 0과 왼쪽 칸 1이 노란색이고 A줄 B칸이 초록 1이 됩니다. A줄 C칸도 1입니다. 표 이름 아래에 다르면 위와 왼쪽 중 큰 값이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 채우기",
+   "role": "해 보기",
+   "title": "두 규칙만으로 마지막 칸이 2가 됩니다",
+   "body": "C줄에서는 C끼리 만나 1에 1을 더한 2가 나옵니다. B줄에서도 B끼리 만나 2가 됩니다. 마지막 칸은 B와 C가 달라 위 2와 왼쪽 2 가운데 하나를 옮깁니다. 가장 긴 길이는 2입니다.",
+   "takeaway": "1이 늘어난 칸마다 줄과 칸의 글자가 같은지 확인하세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "B ≠ C"
+    ],
+    [
+     "적은 값",
+     "2"
+    ],
+    [
+     "가장 긴 길이",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "yellow",
+         "value": "2"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "yellow",
+         "value": "2"
+        },
+        {
+         "colour": "green",
+         "value": "2"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "A",
+       "C",
+       "B"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "다르면 위와 왼쪽 중 큰 값",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C",
+       "B"
+      ],
+      "name": "글 1: ACB",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "name": "겹친 글자: ?",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "B ≠ C"
+      },
+      "phase": 0
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "글 2에서 길이 표로 B ≠ C라는 화살표가 갑니다. C줄이 0, 1, 1, 2, B줄이 0, 1, 2, 2로 차고 마지막 칸 2가 초록, 그 위의 2와 왼쪽의 2가 노란색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "글자 되짚기",
+   "role": "답",
+   "title": "끝 칸에서 되짚으면 A와 C가 나옵니다",
+   "body": "마지막 칸부터 값이 온 칸으로 되돌아가며, 글자가 같은 칸을 만날 때마다 그 글자를 꺼냅니다. 이렇게 꺼낸 A와 C가 최장 공통 부분열이고 줄여서 LCS라고 합니다. 위와 왼쪽의 값이 같을 때 여기서는 위로 갔는데, 왼쪽으로 가면 길이가 같은 AB가 나옵니다.",
+   "takeaway": "AC가 두 글에 모두 그 순서로 있는지 확인하세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "A, C"
+    ],
+    [
+     "적은 값",
+     "2"
+    ],
+    [
+     "가장 긴 길이",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        },
+        {
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "green",
+         "value": "2"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "2"
+        },
+        {
+         "colour": "yellow",
+         "value": "2"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "A",
+       "C",
+       "B"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "끝에서 되짚음, 초록: 같은 글자",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C",
+       "B"
+      ],
+      "name": "글 1: ACB",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "C",
+       ""
+      ],
+      "name": "최장 공통 부분열",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "LCS: A, C",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "A, C"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "길이 표에서 마지막 칸 2부터 되짚은 칸 넷에 색이 있습니다. 글자가 같은 A줄 A칸의 1과 C줄 C칸의 2는 초록이고, 지나온 나머지 두 칸은 노랑입니다. 표에서 오른쪽 판으로 A, C라는 화살표가 가고 그 판에 A와 C가 찹니다. 판의 이름은 최장 공통 부분열, 둘째 줄은 LCS: A, C입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거꾸로 된 글",
+   "role": "사례",
+   "title": "글자가 다 같아도 순서가 거꾸로면 1입니다",
+   "body": "글 1을 CBA로 바꾸면 글자 셋은 그대로인데 가장 긴 길이는 1입니다. 문서의 두 판을 견줄 때도 이 표로 그대로 남은 줄을 찾고, 나머지를 바뀐 줄로 보여 줍니다.",
+   "takeaway": "끝 칸에서 되짚은 길에 초록 칸이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "C"
+    ],
+    [
+     "적은 값",
+     "1"
+    ],
+    [
+     "가장 긴 길이",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "C",
+       "B",
+       "A"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "끝에서 되짚음, 초록: 같은 글자",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "C",
+       "B",
+       "A"
+      ],
+      "name": "글 1: CBA",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "C",
+       "",
+       ""
+      ],
+      "name": "최장 공통 부분열",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "LCS: C",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "CBA"
+      },
+      "phase": 0
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "C = C"
+      },
+      "phase": 1
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "C"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "글 1이 CBA로 바뀌고 길이 표의 줄 이름이 없음, C, B, A가 됩니다. 칸은 0 0 0 1, 0 0 1 1, 0 1 1 1입니다. 마지막 칸부터 위로 되짚은 칸 가운데 C줄 C칸의 1이 초록이고 나머지 둘은 노랑입니다. 오른쪽 판에는 C 하나가 있고 둘째 줄은 LCS: C입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "같으면 1을 더하고 다르면 큰 값을 옮깁니다",
+   "body": "두 글의 앞부분끼리 견준 답을 적어 두고 다음 칸에 다시 씁니다. 칸 수는 두 글의 길이에 1씩 더해 곱한 만큼입니다. 다음 레슨에서는 같은 꼴의 표로 모든 두 곳 사이의 거리를 구합니다.",
+   "takeaway": "글 1이 ABC로 글 2와 똑같으면 마지막 칸이 얼마일지 생각해 보세요.",
+   "chips": [
+    [
+     "견준 글자",
+     "C"
+    ],
+    [
+     "적은 값",
+     "1"
+    ],
+    [
+     "가장 긴 길이",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "yellow",
+         "value": "1"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "없음",
+       "C",
+       "B",
+       "A"
+      ],
+      "colLabels": [
+       "없음",
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "길이 표",
+      "sub": "끝에서 되짚음, 초록: 같은 글자",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "C",
+       "B",
+       "A"
+      ],
+      "name": "글 1: CBA",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "글 2: ABC",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "C",
+       "",
+       ""
+      ],
+      "name": "최장 공통 부분열",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "LCS: C",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "i": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     },
+     "o": {
+      "from": "g",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": "같으면 1을 더한다"
+   },
+   "description": "앞 그림에 메모 같으면 1을 더한다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, 0], "t": [0, -22.9], "s": [15, -22.9], "r": [21.2, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
