@@ -1454,6 +1454,10 @@ const courseCatalog = {
             },
             {
               "id": "14",
+              "ref": "computer-architecture/multiply-divide"
+            },
+            {
+              "id": "15",
               "ref": "computer-architecture/float"
             }
           ]
@@ -4699,6 +4703,17 @@ const courseCatalog = {
             "computer-architecture/combinational"
           ],
           "page": "computer-architecture/alu.html"
+        },
+        {
+          "id": "multiply-divide",
+          "title": "자리를 옮겨 곱하고 나누기",
+          "titleEn": "Multiplication and division with shifts",
+          "question": "곱셈과 나눗셈을 자리 옮기기와 덧셈·뺄셈만으로 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/alu"
+          ],
+          "page": "computer-architecture/multiply-divide.html"
         }
       ]
     },
@@ -5854,6 +5869,7 @@ const courseCatalog = {
     "computer-architecture/adder": "computer-architecture",
     "computer-architecture/subtraction": "computer-architecture",
     "computer-architecture/alu": "computer-architecture",
+    "computer-architecture/multiply-divide": "computer-architecture",
     "computer-architecture/float": "computer-architecture",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
