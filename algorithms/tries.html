@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="앞부분이 같은 낱말을 빨리 찾으려면 어떻게 담을까요?">
+<title>같은 앞부분은 한 번만, 트라이</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=76b4e22d074c0e22">
+<script src="../shared/stage/stage.js?v=21af05b0b5e0c83d"></script>
+<script src="../shared/stage/stage-objects.js?v=734eedfb7ed2fc4c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0e3d0064c30a8f97"></script>
+<script defer blocking="render" src="./tries.en.js?v=b11bb30e7e109699"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 문자열 알고리즘</p>
+    <h1>같은 앞부분은 한 번만, 트라이</h1>
+    <p>앞부분이 같은 낱말을 빨리 찾으려면 어떻게 담을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">글자마다 내려가기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">글자마다 내려가기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/tries.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 낱말 car, cat, do. 글자 수 합 3 + 3 + 2 = 8, 시작을 뺀 원판 6개(c, ca, car, cat, d, do). 원판 이름은 시작에서 거기까지 읽은 글자다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "앞부분이 같은 낱말을 빨리 찾으려면 어떻게 담을까요?",
+ "terms": [
+  {
+   "term": "트라이",
+   "meaning": "글자마다 한 칸씩 내려가며 낱말을 담고, 앞부분이 같은 낱말은 그 길을 함께 쓰는 트리",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낱말 car",
+   "role": "문제",
+   "title": "car와 cat은 앞이 같은데 따로 담아야 할까요?",
+   "body": "글자마다 원판을 하나씩 두고 내려가며 car를 담았습니다. 원판의 이름은 시작에서 거기까지 읽은 글자입니다. 그런데 cat도 ca로 시작합니다. 앞부분이 같은 낱말은 어떻게 담아야 빨리 찾을까요?",
+   "takeaway": "원판 하나를 내려갈 때마다 늘어난 글자를 보세요.",
+   "chips": [
+    [
+     "글자 수",
+     "3"
+    ],
+    [
+     "글자 원판",
+     "3개"
+    ],
+    [
+     "내려간 횟수",
+     "0번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "node",
+      "name": "시작",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "c",
+      "nameSide": "left"
+     },
+     "ca": {
+      "type": "node",
+      "name": "ca",
+      "nameSide": "left"
+     },
+     "car": {
+      "type": "node",
+      "name": "car: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "r",
+      "to": "c",
+      "reference": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "ca",
+      "reference": true
+     },
+     "l3": {
+      "from": "ca",
+      "to": "car",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시작 원판에서 왼쪽 아래로 c, ca, car 원판이 차례로 이어집니다. car 원판은 테두리가 두 겹이고 이름에 낱말이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "cat 넣기",
+   "role": "해 보기",
+   "title": "cat은 ca까지 같은 길로 내려갑니다",
+   "body": "cat의 c와 a는 이미 있는 원판을 그대로 지나갑니다. 새로 만드는 것은 마지막 글자 t의 원판 하나뿐입니다. 글자는 여섯인데 원판은 넷입니다.",
+   "takeaway": "ca 원판에서 갈라지는 두 길을 보세요.",
+   "chips": [
+    [
+     "글자 수",
+     "6"
+    ],
+    [
+     "글자 원판",
+     "4개"
+    ],
+    [
+     "내려간 횟수",
+     "0번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "node",
+      "name": "시작",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "c",
+      "nameSide": "left"
+     },
+     "ca": {
+      "type": "node",
+      "name": "ca",
+      "nameSide": "left"
+     },
+     "car": {
+      "type": "node",
+      "name": "car: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "cat": {
+      "type": "node",
+      "name": "cat: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "r",
+      "to": "c",
+      "reference": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "ca",
+      "reference": true
+     },
+     "l3": {
+      "from": "ca",
+      "to": "car",
+      "reference": true
+     },
+     "l4": {
+      "from": "ca",
+      "to": "cat",
+      "carry": {
+       "value": "t"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "ca 원판에서 오른쪽 아래로 t를 든 진한 화살표가 나와 새 원판 cat에 닿습니다. cat 원판도 테두리가 두 겹입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "do 넣기",
+   "role": "해 보기",
+   "title": "첫 글자가 다르면 시작에서 갈라집니다",
+   "body": "do는 첫 글자부터 다르니 시작 원판에서 갈라집니다. 이제 낱말 셋이 들어 있습니다. 글자는 모두 여덟인데 원판은 여섯입니다.",
+   "takeaway": "두 겹 테두리 원판이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "글자 수",
+     "8"
+    ],
+    [
+     "글자 원판",
+     "6개"
+    ],
+    [
+     "내려간 횟수",
+     "0번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "node",
+      "name": "시작",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "c",
+      "nameSide": "left"
+     },
+     "ca": {
+      "type": "node",
+      "name": "ca",
+      "nameSide": "left"
+     },
+     "car": {
+      "type": "node",
+      "name": "car: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "cat": {
+      "type": "node",
+      "name": "cat: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "node",
+      "name": "d",
+      "nameSide": "right"
+     },
+     "do": {
+      "type": "node",
+      "name": "do: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "r",
+      "to": "c",
+      "reference": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "ca",
+      "reference": true
+     },
+     "l3": {
+      "from": "ca",
+      "to": "car",
+      "reference": true
+     },
+     "l4": {
+      "from": "ca",
+      "to": "cat",
+      "reference": true
+     },
+     "l7": {
+      "from": "r",
+      "to": "d",
+      "carry": {
+       "value": "d"
+      },
+      "phase": 0
+     },
+     "l8": {
+      "from": "d",
+      "to": "do",
+      "carry": {
+       "value": "o"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "시작 원판에서 오른쪽 아래로 d를 든 진한 화살표가 새 원판 d로, 거기서 왼쪽 아래로 o를 든 화살표가 두 겹 테두리 원판 do로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "ca로 찾기",
+   "role": "해 보기",
+   "title": "두 번 내려가면 ca로 시작하는 낱말이 모여 있습니다",
+   "body": "ca로 시작하는 낱말을 찾습니다. 시작에서 c로, 다시 ca로 두 번 내려갑니다. 그 아래에 있는 두 겹 원판 car와 cat이 답입니다. do 쪽은 한 번도 보지 않았습니다.",
+   "takeaway": "진한 화살표가 지나지 않은 원판을 찾아보세요.",
+   "chips": [
+    [
+     "글자 수",
+     "8"
+    ],
+    [
+     "글자 원판",
+     "6개"
+    ],
+    [
+     "내려간 횟수",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "node",
+      "name": "시작",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "c",
+      "nameSide": "left"
+     },
+     "ca": {
+      "type": "node",
+      "name": "ca: 2번 만에",
+      "nameSide": "left",
+      "icon": "map-pin"
+     },
+     "car": {
+      "type": "node",
+      "name": "car: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "cat": {
+      "type": "node",
+      "name": "cat: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "node",
+      "name": "d",
+      "nameSide": "right"
+     },
+     "do": {
+      "type": "node",
+      "name": "do: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "c"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "c",
+      "to": "ca",
+      "carry": {
+       "value": "a"
+      },
+      "phase": 1
+     },
+     "l3": {
+      "from": "ca",
+      "to": "car",
+      "reference": true
+     },
+     "l4": {
+      "from": "ca",
+      "to": "cat",
+      "reference": true
+     },
+     "l7": {
+      "from": "r",
+      "to": "d",
+      "reference": true
+     },
+     "l8": {
+      "from": "d",
+      "to": "do",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시작에서 c로, c에서 ca로 진한 화살표가 이어집니다. ca 원판의 이름이 ca: 2번 만에로 바뀌고 자리 표시가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "트라이",
+   "role": "답",
+   "title": "앞부분을 함께 쓰는 트리에 담으면 빨리 찾습니다",
+   "body": "글자마다 내려가며 낱말을 담고 앞부분이 같으면 길을 함께 쓰는 이 트리를 트라이라고 합니다. 낱말이 아무리 많아도 찾는 앞부분의 글자 수만큼만 내려가면 됩니다. ca라면 언제나 두 번입니다.",
+   "takeaway": "낱말이 더 늘어도 ca까지 내려가는 횟수가 바뀌는지 생각해 보세요.",
+   "chips": [
+    [
+     "글자 수",
+     "8"
+    ],
+    [
+     "글자 원판",
+     "6개"
+    ],
+    [
+     "내려간 횟수",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "node",
+      "name": "시작",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "c",
+      "nameSide": "left"
+     },
+     "ca": {
+      "type": "node",
+      "name": "ca: 2번 만에",
+      "nameSide": "left",
+      "icon": "map-pin"
+     },
+     "car": {
+      "type": "node",
+      "name": "car: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "cat": {
+      "type": "node",
+      "name": "cat: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "node",
+      "name": "d",
+      "nameSide": "right"
+     },
+     "do": {
+      "type": "node",
+      "name": "do: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "x": 4.2,
+      "y": -12.25,
+      "w": 20.8,
+      "d": 37.3,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "트라이",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "r",
+      "to": "c",
+      "reference": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "ca",
+      "reference": true
+     },
+     "l3": {
+      "from": "ca",
+      "to": "car",
+      "reference": true
+     },
+     "l4": {
+      "from": "ca",
+      "to": "cat",
+      "reference": true
+     },
+     "l7": {
+      "from": "r",
+      "to": "d",
+      "reference": true
+     },
+     "l8": {
+      "from": "d",
+      "to": "do",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판과 선 전체를 트라이라는 구역이 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "휴대폰 추천",
+   "role": "사례",
+   "title": "휴대폰은 한 글자만 쳐도 낱말을 권합니다",
+   "body": "휴대폰 자판에 d를 치면 do를 권합니다. 친 글자만큼 내려가 그 아래 낱말을 모으면 됩니다. 낱말이 수십만 개여도 한 번만 내려가면 되니 치는 사이에 답이 나옵니다.",
+   "takeaway": "휴대폰이 권할 낱말을 그림에서 찾아보세요.",
+   "chips": [
+    [
+     "글자 수",
+     "8"
+    ],
+    [
+     "글자 원판",
+     "6개"
+    ],
+    [
+     "내려간 횟수",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "node",
+      "name": "시작",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "c",
+      "nameSide": "left"
+     },
+     "ca": {
+      "type": "node",
+      "name": "ca: 2번 만에",
+      "nameSide": "left",
+      "icon": "map-pin"
+     },
+     "car": {
+      "type": "node",
+      "name": "car: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "cat": {
+      "type": "node",
+      "name": "cat: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "node",
+      "name": "d: 1번 만에",
+      "nameSide": "right",
+      "icon": "map-pin"
+     },
+     "do": {
+      "type": "node",
+      "name": "do: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "x": 4.2,
+      "y": -12.25,
+      "w": 20.8,
+      "d": 37.3,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "트라이",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "r",
+      "to": "c",
+      "reference": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "ca",
+      "reference": true
+     },
+     "l3": {
+      "from": "ca",
+      "to": "car",
+      "reference": true
+     },
+     "l4": {
+      "from": "ca",
+      "to": "cat",
+      "reference": true
+     },
+     "l7": {
+      "from": "r",
+      "to": "d",
+      "carry": {
+       "value": "d"
+      },
+      "phase": 0
+     },
+     "l8": {
+      "from": "d",
+      "to": "do",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시작에서 d를 든 진한 화살표가 d 원판으로 가고, d 원판의 이름이 d: 1번 만에로 바뀌며 자리 표시가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "같은 앞부분은 길 하나로 모읍니다",
+   "body": "트라이는 글자마다 한 번씩 내려가는 트리입니다. 앞부분이 같은 낱말은 길을 함께 쓰니, 그 길 끝에 모두 모여 있습니다.",
+   "takeaway": "dog를 넣으면 새 원판이 몇 개 필요한지 세어 보세요.",
+   "chips": [
+    [
+     "글자 수",
+     "8"
+    ],
+    [
+     "글자 원판",
+     "6개"
+    ],
+    [
+     "내려간 횟수",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "node",
+      "name": "시작",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "node",
+      "name": "c",
+      "nameSide": "left"
+     },
+     "ca": {
+      "type": "node",
+      "name": "ca: 2번 만에",
+      "nameSide": "left",
+      "icon": "map-pin"
+     },
+     "car": {
+      "type": "node",
+      "name": "car: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "cat": {
+      "type": "node",
+      "name": "cat: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "node",
+      "name": "d: 1번 만에",
+      "nameSide": "right",
+      "icon": "map-pin"
+     },
+     "do": {
+      "type": "node",
+      "name": "do: 낱말",
+      "shape": "double-circle",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "x": 4.2,
+      "y": -12.25,
+      "w": 20.8,
+      "d": 37.3,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "트라이",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "r",
+      "to": "c",
+      "reference": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "ca",
+      "reference": true
+     },
+     "l3": {
+      "from": "ca",
+      "to": "car",
+      "reference": true
+     },
+     "l4": {
+      "from": "ca",
+      "to": "cat",
+      "reference": true
+     },
+     "l7": {
+      "from": "r",
+      "to": "d",
+      "reference": true
+     },
+     "l8": {
+      "from": "d",
+      "to": "do",
+      "reference": true
+     }
+    },
+    "memo": "같은 앞부분, 같은 길"
+   },
+   "description": "그림은 그대로이고 메모 같은 앞부분, 같은 길이 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "c": [0, -8.7], "ca": [0, -17.2], "car": [0, -25.7], "cat": [9, -17.2], "d": [9, 0], "do": [9, -8.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -1515,6 +1515,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "algorithms/randomized"
+            },
+            {
+              "id": "58",
+              "ref": "algorithms/tries"
             }
           ]
         },
@@ -1526,11 +1530,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "algorithms/regular-languages"
             }
           ]
@@ -5323,6 +5327,18 @@ const courseCatalog = {
             "math/linearity"
           ],
           "page": "algorithms/randomized.html"
+        },
+        {
+          "id": "tries",
+          "title": "같은 앞부분은 한 번만, 트라이",
+          "titleEn": "Storing a shared beginning once: tries",
+          "question": "앞부분이 같은 낱말을 빨리 찾으려면 어떻게 담을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/binary-trees",
+            "programming/strings"
+          ],
+          "page": "algorithms/tries.html"
         }
       ]
     },
@@ -7156,6 +7172,7 @@ const courseCatalog = {
     "algorithms/heuristic-search": "algorithms",
     "algorithms/amortized": "algorithms",
     "algorithms/randomized": "algorithms",
+    "algorithms/tries": "algorithms",
     "algorithms/finite-automata": "algorithms",
     "algorithms/regular-languages": "algorithms",
     "computer-architecture/layers": "computer-architecture",
