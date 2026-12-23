@@ -2393,6 +2393,19 @@ const courseCatalog = {
               "ref": "database/subqueries"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "SQL 활용",
+          "titleEn": "More SQL",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "16",
+              "ref": "database/joins"
+            }
+          ]
         }
       ]
     },
@@ -7831,6 +7844,19 @@ const courseCatalog = {
             "math/quantifiers"
           ],
           "page": "database/subqueries.html"
+        },
+        {
+          "id": "joins",
+          "title": "조인",
+          "titleEn": "Join",
+          "question": "학생 표와 수강 표를 이어 '누가 무엇을 듣나' 목록을 만들려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/relational-algebra",
+            "database/sql",
+            "database/nulls-aggregates"
+          ],
+          "page": "database/joins.html"
         }
       ]
     },
@@ -9146,6 +9172,7 @@ const courseCatalog = {
     "database/sql": "databases",
     "database/nulls-aggregates": "databases",
     "database/subqueries": "databases",
+    "database/joins": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
