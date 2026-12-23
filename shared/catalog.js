@@ -2168,6 +2168,10 @@ const courseCatalog = {
             },
             {
               "id": "27",
+              "ref": "os/fair"
+            },
+            {
+              "id": "28",
               "ref": "os/multicore"
             }
           ]
@@ -2180,15 +2184,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "os/memory-api"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "os/virtual"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "os/segmentation"
             }
           ]
@@ -2201,7 +2205,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "os/race"
             }
           ]
@@ -2214,15 +2218,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "os/device-drivers"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "os/devices"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "os/file-operations"
             }
           ]
@@ -2235,11 +2239,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "os/least-privilege"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "os/hypervisor"
             }
           ]
@@ -7513,6 +7517,19 @@ const courseCatalog = {
             "algorithms/heaps"
           ],
           "page": "os/mlfq.html"
+        },
+        {
+          "id": "fair",
+          "title": "공평한 스케줄링",
+          "titleEn": "Fair scheduling",
+          "question": "CPU 를 여러 프로세스에 공평하게 나누려면 무엇을 세야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/round-robin",
+            "programming/random",
+            "algorithms/balanced-trees"
+          ],
+          "page": "os/fair.html"
         }
       ]
     },
@@ -9137,6 +9154,7 @@ const courseCatalog = {
     "os/scheduling": "operating-systems",
     "os/round-robin": "operating-systems",
     "os/mlfq": "operating-systems",
+    "os/fair": "operating-systems",
     "os/multicore": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
