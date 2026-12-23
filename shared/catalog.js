@@ -1875,6 +1875,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "computer-architecture/interrupts"
+            },
+            {
+              "id": "60",
+              "ref": "computer-architecture/dma"
             }
           ]
         },
@@ -1886,7 +1890,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-architecture/faults"
             }
           ]
@@ -6221,6 +6225,17 @@ const courseCatalog = {
             "algorithms/arrays"
           ],
           "page": "computer-architecture/pointers.html"
+        },
+        {
+          "id": "dma",
+          "title": "직접 메모리 접근과 버스 중재",
+          "titleEn": "Direct memory access and bus arbitration",
+          "question": "큰 데이터를 CPU 를 거치지 않고 메모리로 옮길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/interrupts"
+          ],
+          "page": "computer-architecture/dma.html"
         }
       ]
     },
@@ -7558,6 +7573,7 @@ const courseCatalog = {
     "computer-architecture/protection-virtualization": "computer-architecture",
     "computer-architecture/io-basics": "computer-architecture",
     "computer-architecture/interrupts": "computer-architecture",
+    "computer-architecture/dma": "computer-architecture",
     "computer-architecture/faults": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
