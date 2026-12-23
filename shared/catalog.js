@@ -2290,6 +2290,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "network/layer-roles"
+            },
+            {
+              "id": "9",
+              "ref": "network/internet-layers"
             }
           ]
         }
@@ -7565,6 +7569,18 @@ const courseCatalog = {
             "computing-basics/protocols"
           ],
           "page": "network/layer-roles.html"
+        },
+        {
+          "id": "internet-layers",
+          "title": "인터넷의 다섯 층",
+          "titleEn": "The five layers of the Internet",
+          "question": "인터넷의 일을 다섯 층으로 나누면 각 층은 무엇을 맡을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/layer-roles",
+            "os/process"
+          ],
+          "page": "network/internet-layers.html"
         }
       ]
     },
@@ -9047,6 +9063,7 @@ const courseCatalog = {
     "network/queueing-delay": "networking",
     "network/bandwidth": "networking",
     "network/layer-roles": "networking",
+    "network/internet-layers": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
