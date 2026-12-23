@@ -3608,6 +3608,15 @@ Stage.objects = (() => {
           if (value === null) {
             const hole = make('g', {class: 'cg-solid', transform: topMatrix(cx, y, SLOT.board.h)}, g);
             emptyPlace(hole, {'data-answer': 'missing'});
+            // was with reveal (os/heap): the cell stands there with what it held until the flowing value arrives, then only
+            // its empty place is left (a cell given back). Left out, as before.
+            if (e.was?.[i] != null && waits.includes(i)) {
+              const C = slotCard(cx, y, cw), held = Stage.until(g), said = String(e.was[i]);
+              block(held, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripKey', shadow: false});
+              const size = Math.min(e.cellSize ?? 18, 18 * (/^[\x20-\x7e]+$/.test(said) ? .85 : .88) * (cw - SLOT.cell.inset) / (SLOT.w - SLOT.cell.inset) * Stage.textWidth('88', 18, 850) / Stage.textWidth(said, 18, 850));
+              make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: INK},
+                make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, held)).textContent = said;
+            }
           } else if (dropped.includes(i)) {
             // A dropped cell (cut off, left out of the window: guide 5.3 gray, as a box dropped without a look): a
             // smaller, lower gray cell with its value in gray, so it reads apart from the cells kept.

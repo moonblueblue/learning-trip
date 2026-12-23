@@ -2198,6 +2198,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "os/segmentation"
+            },
+            {
+              "id": "33",
+              "ref": "os/heap"
             }
           ]
         },
@@ -2209,7 +2213,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "os/race"
             }
           ]
@@ -2222,15 +2226,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "os/device-drivers"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "os/devices"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "os/file-operations"
             }
           ]
@@ -2243,11 +2247,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "os/least-privilege"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "os/hypervisor"
             }
           ]
@@ -7569,6 +7573,19 @@ const courseCatalog = {
             "algorithms/heaps"
           ],
           "page": "os/realtime.html"
+        },
+        {
+          "id": "heap",
+          "title": "힙 관리",
+          "titleEn": "Managing the heap",
+          "question": "free 로 돌려준 자리는 다음 malloc 때 어떻게 다시 쓰일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/memory-api",
+            "os/segmentation",
+            "algorithms/linked"
+          ],
+          "page": "os/heap.html"
         }
       ]
     },
@@ -9265,6 +9282,7 @@ const courseCatalog = {
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
     "os/segmentation": "operating-systems",
+    "os/heap": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",

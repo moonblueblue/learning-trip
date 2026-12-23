@@ -450,6 +450,8 @@ const Stage = (() => {
   let resultsShown = true;
   // A group for what an object shows as the outcome of the flow (a screen's number, a lamp turning on).
   const result = (parent, after) => make('g', {class: 'cg-result', 'data-after': after?.join(' '), style: resultsShown ? null : 'opacity: 0'}, parent);
+  // The other way round (os/heap): what an object still shows until the value lands and it is gone (a cell given back).
+  const until = parent => make('g', {class: 'cg-until', style: resultsShown ? 'opacity: 0' : null}, parent);
 
   // The lesson's term names (lesson.terms). A name plate or a tab given no tone is teal when its text is one of them
   // and paper otherwise: teal means the name of a term, from the step it is first given on (guide 5.3, 2026-12-04).
@@ -503,6 +505,10 @@ const Stage = (() => {
           ? part.dataset.after.split(' ').every(key => received.has(key))
           : only && owner && !only.has(owner);
         part.style.opacity = show || ready ? 1 : 0;
+      }
+      for (const part of drawing.querySelectorAll('.cg-until')) {
+        const owner = part.closest('.cg-ent')?.dataset.key;
+        part.style.opacity = show || only && owner && !only.has(owner) ? 0 : 1;
       }
     };
 
@@ -1811,7 +1817,7 @@ const Stage = (() => {
     return {draw, replay, get index() { return stage.index; }};
   }
 
-  const Stage = {create, nameTone, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, palette, tones, say, textWidth, forms,
+  const Stage = {create, nameTone, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, until, palette, tones, say, textWidth, forms,
     vertical, place, INK, GLASS, GAP, TIME, page: null};
   return Stage;
 })();
