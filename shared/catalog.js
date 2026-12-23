@@ -2674,6 +2674,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "security/crypto"
+            },
+            {
+              "id": "12",
+              "ref": "security/classical-ciphers"
             }
           ]
         }
@@ -8791,6 +8795,18 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "security/crypto.html"
+        },
+        {
+          "id": "classical-ciphers",
+          "title": "글자를 바꿔도 그대로 남는 횟수",
+          "titleEn": "Change the letters and the counts still remain",
+          "question": "글자마다 다른 글자로 바꿔 키가 아주 많은 쪽지에서도 그대로 남는 단서는 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto",
+            "math/permutations-combinations"
+          ],
+          "page": "security/classical-ciphers.html"
         }
       ]
     },
@@ -10151,6 +10167,7 @@ const courseCatalog = {
     "security/privilege-separation": "security",
     "security/trusted-base": "security",
     "security/crypto": "security",
+    "security/classical-ciphers": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
