@@ -2489,6 +2489,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "database/er-to-relations"
+            },
+            {
+              "id": "27",
+              "ref": "database/anomalies-fd"
             }
           ]
         }
@@ -8219,6 +8223,20 @@ const courseCatalog = {
             "database/integrity-rules"
           ],
           "page": "database/er-to-relations.html"
+        },
+        {
+          "id": "anomalies-fd",
+          "title": "이상 현상과 함수 종속",
+          "titleEn": "Anomalies and functional dependencies",
+          "question": "학생과 학과 전화번호를 한 표에 함께 적으면 학과 전화번호가 바뀔 때 몇 줄을 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/file-problems",
+            "database/tables",
+            "database/keys",
+            "math/functions-math"
+          ],
+          "page": "database/anomalies-fd.html"
         }
       ]
     },
@@ -9592,6 +9610,7 @@ const courseCatalog = {
     "database/cardinality": "databases",
     "database/weak-entities": "databases",
     "database/er-to-relations": "databases",
+    "database/anomalies-fd": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
