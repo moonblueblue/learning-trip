@@ -2454,6 +2454,19 @@ const courseCatalog = {
               "ref": "database/window-functions"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "E-R 설계와 정규화",
+          "titleEn": "E-R & normal forms",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "22",
+              "ref": "database/er-basics"
+            }
+          ]
         }
       ]
     },
@@ -8085,6 +8098,19 @@ const courseCatalog = {
             "database/nulls-aggregates"
           ],
           "page": "database/window-functions.html"
+        },
+        {
+          "id": "er-basics",
+          "title": "E-R 모델",
+          "titleEn": "E-R model",
+          "question": "도서관 이야기에서 따로 기록할 '것'들과 그 사이의 '빌린다'는 그림에 어떻게 그릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/data-models",
+            "math/relations",
+            "programming/objects"
+          ],
+          "page": "database/er-basics.html"
         }
       ]
     },
@@ -9426,6 +9452,7 @@ const courseCatalog = {
     "database/constraints": "databases",
     "database/recursive-queries": "databases",
     "database/window-functions": "databases",
+    "database/er-basics": "databases",
     "security/assets-threats": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
