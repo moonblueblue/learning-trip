@@ -2267,6 +2267,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "database/declarative-query"
+            },
+            {
+              "id": "7",
+              "ref": "database/system-structure"
             }
           ]
         }
@@ -7422,6 +7426,19 @@ const courseCatalog = {
             "programming/conditionals"
           ],
           "page": "database/declarative-query.html"
+        },
+        {
+          "id": "system-structure",
+          "title": "시스템 구조",
+          "titleEn": "DB structure",
+          "question": "앱에서 보낸 질의는 어떤 부분들을 거쳐 답이 되어 돌아올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/declarative-query",
+            "computing-basics/client-server",
+            "computing-basics/computer"
+          ],
+          "page": "database/system-structure.html"
         }
       ]
     },
@@ -8715,6 +8732,7 @@ const courseCatalog = {
     "database/data-models": "databases",
     "database/data-independence": "databases",
     "database/declarative-query": "databases",
+    "database/system-structure": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

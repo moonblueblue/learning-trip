@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="앱에서 보낸 질의는 어떤 부분들을 거쳐 답이 되어 돌아올까요?">
+<title>시스템 구조</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=4671dd7193887c64"></script>
+<script src="../shared/stage/stage-objects.js?v=dd81aec53be32310"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9557ed145eefe927"></script>
+<script defer blocking="render" src="./system-structure.en.js?v=c59bc6a1919ddf6f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 데이터 모델과 데이터베이스 시스템의 구성</p>
+    <h1>시스템 구조</h1>
+    <p>앱에서 보낸 질의는 어떤 부분들을 거쳐 답이 되어 돌아올까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">7번의 반을 묻는 앱</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">7번의 반을 묻는 앱</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/system-structure.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 같은 질문을 두 층과 세 층으로 내려보낸다. 맨 아래 판은 명부를 저장하는 곳이다. 오른쪽 두 상자에서 해석과 읽기를 가르고 반을 앱까지 돌려준다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "앱에서 보낸 질의는 어떤 부분들을 거쳐 답이 되어 돌아올까요?",
+ "terms": [
+  {
+   "term": "3계층 구조",
+   "meaning": "앱과 데이터베이스 사이에 요청을 받아 처리하는 서버를 둔 짜임입니다.",
+   "step": 2
+  },
+  {
+   "term": "질의 처리기",
+   "meaning": "질의를 해석하고 실행해서 결과를 만드는 부분입니다.",
+   "step": 3
+  },
+  {
+   "term": "저장 관리자",
+   "meaning": "저장 장치에서 데이터를 읽거나 장치에 쓰는 일을 맡는 부분입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 연결",
+   "role": "문제",
+   "title": "7번의 반은 어디에 물을까요?",
+   "body": "학교 앱에서 학생 번호 7을 골랐습니다. 앱이 클라이언트입니다. 위의 앱이 아래의 데이터베이스에 직접 질의를 보냅니다.",
+   "takeaway": "두 판 사이를 7이 내려갑니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "없음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "amber",
+      "icon": "app-window",
+      "name": "앱",
+      "sub": "7번은 몇 반?"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     }
+    },
+    "links": {
+     "direct": {
+      "from": "app",
+      "to": "db",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        352
+       ],
+       [
+        -6.8,
+        -1.5,
+        0
+       ]
+      ],
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "두 판 사이를 7이 내려갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버 추가",
+   "role": "해 보기",
+   "title": "연결을 누가 맡을까요?",
+   "body": "학교가 앱 대신 서버에 명부 조회를 맡깁니다. 앱은 번호를 서버에 보냅니다. 서버가 데이터베이스에 질의를 보냅니다. 이렇게 역할을 셋으로 나누면 3계층 구조입니다.",
+   "takeaway": "두 판 사이에 중간 서버가 들어갑니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "있음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "amber",
+      "icon": "app-window",
+      "name": "앱",
+      "sub": "7번은 몇 반?"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     },
+     "mid": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 209,
+      "w": 6.8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "layers",
+      "name": "중간 서버",
+      "sub": "3계층 구조"
+     }
+    },
+    "links": {
+     "down0": {
+      "from": "app",
+      "to": "mid",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        352
+       ],
+       [
+        -6.8,
+        -1.5,
+        209
+       ]
+      ],
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "teal"
+      }
+     },
+     "down1": {
+      "from": "mid",
+      "to": "db",
+      "via": [
+       [
+        3.2,
+        -10.35,
+        209
+       ],
+       [
+        3.2,
+        -10.35,
+        0
+       ]
+      ],
+      "phase": 1,
+      "carry": {
+       "value": "7",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "두 판 사이에 중간 서버가 들어갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "질의 해석",
+   "role": "해 보기",
+   "title": "7은 무엇을 뜻할까요?",
+   "body": "맨 아래 판은 명부를 보관하는 데이터베이스입니다. 이 층 안의 일을 오른쪽에 펼쳐 봅니다. 질의 처리기는 번호가 7인 학생을 찾아 반을 보여 달라는 뜻으로 질의를 해석합니다.",
+   "takeaway": "질의 처리기에 번호 7이 보입니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "있음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "amber",
+      "icon": "app-window",
+      "name": "앱",
+      "sub": "7번은 몇 반?"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     },
+     "mid": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 209,
+      "w": 6.8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "layers",
+      "name": "중간 서버",
+      "sub": "3계층 구조"
+     },
+     "q": {
+      "type": "device",
+      "column": "base",
+      "icon": "cpu",
+      "name": "질의 처리기",
+      "nameSide": "below",
+      "cells": [
+       "7"
+      ],
+      "tag": "번호 해석",
+      "done": false,
+      "reveal": [],
+      "sub": "DB 내부"
+     }
+    },
+    "links": {
+     "down0": {
+      "from": "app",
+      "to": "mid",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        352
+       ],
+       [
+        -6.8,
+        -1.5,
+        209
+       ]
+      ],
+      "waiting": true
+     },
+     "down1": {
+      "from": "mid",
+      "to": "db",
+      "via": [
+       [
+        3.2,
+        -10.35,
+        209
+       ],
+       [
+        3.2,
+        -10.35,
+        0
+       ]
+      ],
+      "waiting": true
+     },
+     "request": {
+      "from": "db",
+      "to": "q",
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "질의 처리기에 번호 7이 보입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "읽기 요청",
+   "role": "해 보기",
+   "title": "누가 명부를 읽을까요?",
+   "body": "질의 처리기는 실행에 필요한 자료를 저장 관리자에게 요청합니다. 저장 관리자는 저장 장치와 데이터를 주고받습니다.",
+   "takeaway": "7이 두 상자 사이를 건넙니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "있음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "amber",
+      "icon": "app-window",
+      "name": "앱",
+      "sub": "7번은 몇 반?"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     },
+     "mid": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 209,
+      "w": 6.8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "layers",
+      "name": "중간 서버",
+      "sub": "3계층 구조"
+     },
+     "q": {
+      "type": "device",
+      "column": "base",
+      "icon": "cpu",
+      "name": "질의 처리기",
+      "nameSide": "below",
+      "cells": [
+       "7"
+      ],
+      "tag": "번호 해석",
+      "done": false,
+      "reveal": [],
+      "sub": "DB 내부"
+     },
+     "s": {
+      "type": "device",
+      "column": "base",
+      "icon": "folder-cog",
+      "name": "저장 관리자",
+      "nameGap": 19,
+      "nameSide": "below",
+      "cells": [
+       "7"
+      ],
+      "tag": "행 요청",
+      "done": false,
+      "sub": "DB 내부"
+     }
+    },
+    "links": {
+     "down0": {
+      "from": "app",
+      "to": "mid",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        352
+       ],
+       [
+        -6.8,
+        -1.5,
+        209
+       ]
+      ],
+      "waiting": true
+     },
+     "down1": {
+      "from": "mid",
+      "to": "db",
+      "via": [
+       [
+        3.2,
+        -10.35,
+        209
+       ],
+       [
+        3.2,
+        -10.35,
+        0
+       ]
+      ],
+      "waiting": true
+     },
+     "request": {
+      "from": "db",
+      "to": "q",
+      "waiting": true
+     },
+     "id": {
+      "from": "q",
+      "to": "s",
+      "phase": 0,
+      "carry": {
+       "value": "7",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "7이 두 상자 사이를 건넙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행 읽기",
+   "role": "해 보기",
+   "title": "명부에는 어떤 값이 있을까요?",
+   "body": "이 예에서는 저장 관리자가 명부에서 7번 학생이 든 행을 읽습니다. 번호 칸에는 7이 있고 반 칸에는 3이 있습니다.",
+   "takeaway": "저장 관리자에 7과 3이 함께 보입니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "있음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "amber",
+      "icon": "app-window",
+      "name": "앱",
+      "sub": "7번은 몇 반?"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     },
+     "mid": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 209,
+      "w": 6.8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "layers",
+      "name": "중간 서버",
+      "sub": "3계층 구조"
+     },
+     "q": {
+      "type": "device",
+      "column": "base",
+      "icon": "cpu",
+      "name": "질의 처리기",
+      "nameSide": "below",
+      "cells": [
+       "7"
+      ],
+      "tag": "번호 해석",
+      "done": false,
+      "reveal": [],
+      "sub": "DB 내부"
+     },
+     "s": {
+      "type": "device",
+      "column": "base",
+      "icon": "folder-cog",
+      "name": "저장 관리자",
+      "nameGap": 19,
+      "nameSide": "below",
+      "cells": [
+       "3"
+      ],
+      "tag": "7번 · 3반",
+      "done": true,
+      "sub": "DB 내부"
+     }
+    },
+    "links": {
+     "down0": {
+      "from": "app",
+      "to": "mid",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        352
+       ],
+       [
+        -6.8,
+        -1.5,
+        209
+       ]
+      ],
+      "waiting": true
+     },
+     "down1": {
+      "from": "mid",
+      "to": "db",
+      "via": [
+       [
+        3.2,
+        -10.35,
+        209
+       ],
+       [
+        3.2,
+        -10.35,
+        0
+       ]
+      ],
+      "waiting": true
+     },
+     "request": {
+      "from": "db",
+      "to": "q",
+      "waiting": true
+     },
+     "id": {
+      "from": "q",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "저장 관리자에 7과 3이 함께 보입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반 꺼내기",
+   "role": "답",
+   "title": "행 전체가 답일까요?",
+   "body": "저장 관리자가 읽은 행을 질의 처리기에 넘깁니다. 질의 처리기는 7번이 맞는지 확인한 뒤 앱이 요청한 반만 결과로 내놓습니다.",
+   "takeaway": "7과 3이 돌아오고 처리기에 3만 남습니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "있음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "amber",
+      "icon": "app-window",
+      "name": "앱",
+      "sub": "7번은 몇 반?"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     },
+     "mid": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 209,
+      "w": 6.8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "layers",
+      "name": "중간 서버",
+      "sub": "3계층 구조"
+     },
+     "q": {
+      "type": "device",
+      "column": "base",
+      "icon": "cpu",
+      "name": "질의 처리기",
+      "nameSide": "below",
+      "cells": [
+       "3"
+      ],
+      "tag": "반 추출",
+      "done": true,
+      "reveal": [
+       "done",
+       "cells"
+      ],
+      "sub": "DB 내부"
+     },
+     "s": {
+      "type": "device",
+      "column": "base",
+      "icon": "folder-cog",
+      "name": "저장 관리자",
+      "nameGap": 19,
+      "nameSide": "below",
+      "cells": [
+       "3"
+      ],
+      "tag": "7번 · 3반",
+      "done": true,
+      "sub": "DB 내부"
+     }
+    },
+    "links": {
+     "down0": {
+      "from": "app",
+      "to": "mid",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        352
+       ],
+       [
+        -6.8,
+        -1.5,
+        209
+       ]
+      ],
+      "waiting": true
+     },
+     "down1": {
+      "from": "mid",
+      "to": "db",
+      "via": [
+       [
+        3.2,
+        -10.35,
+        209
+       ],
+       [
+        3.2,
+        -10.35,
+        0
+       ]
+      ],
+      "waiting": true
+     },
+     "result": {
+      "from": "q",
+      "to": "db",
+      "phase": 1,
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      }
+     },
+     "row": {
+      "from": "s",
+      "to": "q",
+      "phase": 0,
+      "carry": {
+       "value": "7 · 3",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "7과 3이 돌아오고 처리기에 3만 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 전달",
+   "role": "사례",
+   "title": "서버는 무엇을 돌려줄까요?",
+   "body": "데이터베이스가 3을 중간 서버에 돌려줍니다. 서버는 앱이 보여 줄 반을 보냅니다. 처음의 직접 연결에서는 앱이 서버를 거치지 않고 답을 받습니다.",
+   "takeaway": "3이 중간 서버를 지나 앱까지 올라갑니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "있음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "수신 중"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "amber",
+      "icon": "mail",
+      "name": "앱",
+      "sub": "답 수신 중"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     },
+     "mid": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 209,
+      "w": 6.8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "layers",
+      "name": "중간 서버",
+      "sub": "3계층 구조"
+     },
+     "q": {
+      "type": "device",
+      "column": "base",
+      "icon": "cpu",
+      "name": "질의 처리기",
+      "nameSide": "below",
+      "cells": [
+       "3"
+      ],
+      "tag": "반 추출",
+      "done": true,
+      "reveal": [
+       "done",
+       "cells"
+      ],
+      "sub": "DB 내부"
+     },
+     "s": {
+      "type": "device",
+      "column": "base",
+      "icon": "folder-cog",
+      "name": "저장 관리자",
+      "nameGap": 19,
+      "nameSide": "below",
+      "cells": [
+       "3"
+      ],
+      "tag": "7번 · 3반",
+      "done": true,
+      "sub": "DB 내부"
+     }
+    },
+    "links": {
+     "up0": {
+      "from": "mid",
+      "to": "app",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        209
+       ],
+       [
+        -6.8,
+        -1.5,
+        352
+       ]
+      ],
+      "phase": 1,
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      }
+     },
+     "up1": {
+      "from": "db",
+      "to": "mid",
+      "via": [
+       [
+        3.2,
+        -10.35,
+        0
+       ],
+       [
+        3.2,
+        -10.35,
+        209
+       ]
+      ],
+      "phase": 0,
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      }
+     },
+     "result": {
+      "from": "q",
+      "to": "db",
+      "waiting": true
+     },
+     "row": {
+      "from": "s",
+      "to": "q",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "3이 중간 서버를 지나 앱까지 올라갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호와 반",
+   "role": "정리",
+   "title": "7과 3의 역할은 어떻게 다를까요?",
+   "body": "앱은 처음 선택한 번호 옆에 답을 붙입니다. 7은 아래로 보낸 조건이고 3은 위로 받은 반입니다. 중간 서버를 거쳐도 명부를 읽는 일은 저장 관리자가 맡습니다.",
+   "takeaway": "맨 위와 맨 아래에 7번과 3반이 짝지어 보입니다.",
+   "chips": [
+    [
+     "중간 서버",
+     "있음"
+    ],
+    [
+     "찾을 번호",
+     "7"
+    ],
+    [
+     "앱의 답",
+     "3반"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 352,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "nameTone": "teal",
+      "icon": "check",
+      "name": "앱",
+      "sub": "7번 · 3반"
+     },
+     "db": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 0,
+      "w": 8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "hard-drive",
+      "name": "데이터베이스",
+      "sub": "7번 · 3반"
+     },
+     "mid": {
+      "type": "layer",
+      "ground": true,
+      "at": "base",
+      "z": 209,
+      "w": 6.8,
+      "d": 5.6,
+      "nameSide": "right",
+      "icon": "layers",
+      "name": "중간 서버",
+      "sub": "3계층 구조"
+     },
+     "q": {
+      "type": "device",
+      "column": "base",
+      "icon": "cpu",
+      "name": "질의 처리기",
+      "nameSide": "below",
+      "cells": [
+       "3"
+      ],
+      "tag": "반 추출",
+      "done": true,
+      "reveal": [
+       "done",
+       "cells"
+      ],
+      "sub": "DB 내부"
+     },
+     "s": {
+      "type": "device",
+      "column": "base",
+      "icon": "folder-cog",
+      "name": "저장 관리자",
+      "nameGap": 19,
+      "nameSide": "below",
+      "cells": [
+       "3"
+      ],
+      "tag": "7번 · 3반",
+      "done": true,
+      "sub": "DB 내부"
+     }
+    },
+    "links": {
+     "up0": {
+      "from": "mid",
+      "to": "app",
+      "via": [
+       [
+        -6.8,
+        -1.5,
+        209
+       ],
+       [
+        -6.8,
+        -1.5,
+        352
+       ]
+      ],
+      "waiting": true
+     },
+     "up1": {
+      "from": "db",
+      "to": "mid",
+      "via": [
+       [
+        3.2,
+        -10.35,
+        0
+       ],
+       [
+        3.2,
+        -10.35,
+        209
+       ]
+      ],
+      "waiting": true
+     },
+     "result": {
+      "from": "q",
+      "to": "db",
+      "waiting": true
+     },
+     "row": {
+      "from": "s",
+      "to": "q",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 위와 맨 아래에 7번과 3반이 짝지어 보입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer"].map(name => [name, Stage.objects[name]]));
+const CFG = {"base": [3.2, -1.5], "q": [24.6], "s": [38.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
