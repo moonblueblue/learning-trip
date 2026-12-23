@@ -2131,6 +2131,10 @@ const courseCatalog = {
             },
             {
               "id": "20",
+              "ref": "os/thread-pools"
+            },
+            {
+              "id": "21",
               "ref": "os/ipc"
             }
           ]
@@ -7066,6 +7070,20 @@ const courseCatalog = {
             "computer-architecture/power-wall"
           ],
           "page": "os/concurrency-parallelism.html"
+        },
+        {
+          "id": "thread-pools",
+          "title": "스레드 풀",
+          "titleEn": "Thread pool",
+          "question": "요청이 올 때마다 스레드를 새로 만들면 무엇이 낭비될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/threads",
+            "os/exec",
+            "programming/queues",
+            "algorithms/divide-conquer"
+          ],
+          "page": "os/thread-pools.html"
         }
       ]
     },
@@ -8390,6 +8408,7 @@ const courseCatalog = {
     "os/dynamic-linking": "operating-systems",
     "os/threads": "operating-systems",
     "os/concurrency-parallelism": "operating-systems",
+    "os/thread-pools": "operating-systems",
     "os/ipc": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
