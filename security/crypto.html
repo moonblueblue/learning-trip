@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="글자를 몇 칸씩 밀어 바꾼 쪽지는 키를 모르는 사람도 읽어 낼 수 있을까요?">
+<title>키를 모두 넣어 보면 열리는 쪽지</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2c5d084fe900b756"></script>
+<script defer blocking="render" src="./crypto.en.js?v=251f814410053997"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 암호로 감추기</p>
+    <h1>키를 모두 넣어 보면 열리는 쪽지</h1>
+    <p>글자를 몇 칸씩 밀어 바꾼 쪽지는 키를 모르는 사람도 읽어 낼 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">몇 칸을 밀었을까</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">몇 칸을 밀었을까</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/crypto.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 알 수 없는 쪽지, 가운데 칸 판, 원래 글. 칸 판이 알파벳에서 키마다 되돌린 글로 바뀐다. 키의 수와 키를 정한 방법을 하나씩 바꾼다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "글자를 몇 칸씩 밀어 바꾼 쪽지는 키를 모르는 사람도 읽어 낼 수 있을까요?",
+ "terms": [
+  {
+   "term": "평문",
+   "meaning": "암호화하기 전의, 누구나 읽을 수 있는 원래 글.",
+   "step": 2
+  },
+  {
+   "term": "암호문",
+   "meaning": "평문을 암호화해, 암호 키 없이는 알아볼 수 없게 된 글.",
+   "step": 3
+  },
+  {
+   "term": "무차별 대입 공격",
+   "meaning": "가능한 암호 키를 하나씩 모두 넣어 보아 맞는 것을 찾는 공격.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이상한 쪽지",
+   "role": "문제",
+   "title": "주운 쪽지에 FDW라고 적혀 있습니다",
+   "body": "친구끼리 쓰는 쪽지를 주웠습니다. FDW라는 낱말은 없으니, 글자마다 알파벳을 몇 칸씩 밀어 적은 듯합니다. 몇 칸인지 모르는 사람도 원래 글을 읽어 낼 수 있을까요?",
+   "takeaway": "쪽지의 세 글자와, 아직 물음표인 원래 글을 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "?"
+    ],
+    [
+     "키의 수",
+     "?"
+    ],
+    [
+     "원래 글",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "FDW",
+      "name": "쪽지",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ],
+      "name": "알파벳",
+      "nameSide": "below",
+      "labels": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     },
+     "p": {
+      "type": "card",
+      "value": "?",
+      "name": "원래 글",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "b": {
+      "from": "s",
+      "to": "p",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 FDW가 적힌 쪽지, 가운데에 A부터 F까지 적힌 알파벳 칸 판, 오른쪽 위에 물음표가 적힌 원래 글 카드가 있습니다. 쪽지에서 알파벳으로, 알파벳에서 원래 글로 회색 점선 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 칸 밀기",
+   "role": "해 보기",
+   "title": "CAT을 세 칸씩 밀면 FDW가 됩니다",
+   "body": "쪽지를 쓴 친구처럼 C에서 세 칸 가면 F이고, A는 D로, T는 W로 바뀝니다. 바꾸기 전의 CAT처럼 누구나 읽을 수 있는 글을 평문이라 합니다.",
+   "takeaway": "초록 칸 C에서 1, 2, 3을 세어 초록 칸 F에 닿는 것을 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "3"
+    ],
+    [
+     "키의 수",
+     "?"
+    ],
+    [
+     "원래 글",
+     "CAT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "FDW",
+      "name": "쪽지",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ],
+      "name": "알파벳",
+      "nameSide": "below",
+      "labels": [
+       "",
+       "",
+       "",
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       2,
+       5
+      ]
+     },
+     "p": {
+      "type": "card",
+      "value": "CAT",
+      "name": "원래 글",
+      "nameSide": "right",
+      "sub": "평문"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "CAT",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "FDW",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "원래 글 카드에 CAT이 적히고 이름표 둘째 줄에 청록 평문이 붙습니다. 원래 글에서 알파벳을 지나 쪽지로 진한 화살표가 갑니다. 알파벳의 C와 F가 초록이고, D, E, F 앞에 1, 2, 3이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "키로 되돌리기",
+   "role": "해 보기",
+   "title": "키 3을 아는 친구는 되돌려 읽습니다",
+   "body": "쪽지를 받은 친구는 키가 3인 것을 압니다. 세 칸씩 되돌리면 CAT이 나옵니다. 키 없이는 알아볼 수 없게 바뀐 FDW 같은 글을 암호문이라 합니다.",
+   "takeaway": "쪽지에 붙은 청록 암호문과, 이번에는 원래 글 쪽으로 가는 화살표를 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "3"
+    ],
+    [
+     "키의 수",
+     "?"
+    ],
+    [
+     "원래 글",
+     "CAT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "FDW",
+      "name": "쪽지",
+      "nameSide": "below",
+      "sub": "암호문"
+     },
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ],
+      "name": "알파벳",
+      "nameSide": "below",
+      "labels": [
+       "",
+       "",
+       "",
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       2,
+       5
+      ]
+     },
+     "p": {
+      "type": "card",
+      "value": "CAT",
+      "name": "원래 글",
+      "nameSide": "right",
+      "sub": "평문"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "FDW",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "s",
+      "to": "p",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "CAT",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "쪽지 이름표 둘째 줄에 청록 암호문이 붙습니다. 진한 화살표가 쪽지에서 알파벳을 지나 원래 글로 갑니다. 나머지는 2단계와 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나씩 넣기",
+   "role": "해 보기",
+   "title": "키를 몰라도 1부터 차례로 넣어 봅니다",
+   "body": "쪽지를 주운 사람은 키를 몰라 1칸, 2칸, 3칸을 차례로 되돌려 봅니다. ECV와 DBU는 말이 안 되지만 CAT은 읽힙니다. 이렇게 키를 하나씩 모두 넣어 보는 공격이 무차별 대입 공격입니다.",
+   "takeaway": "키 1, 2, 3 자리에 나온 글 가운데 읽히는 것은 어느 칸인지 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "3"
+    ],
+    [
+     "키의 수",
+     "?"
+    ],
+    [
+     "원래 글",
+     "CAT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "FDW",
+      "name": "쪽지",
+      "nameSide": "below",
+      "sub": "암호문"
+     },
+     "p": {
+      "type": "card",
+      "value": "CAT",
+      "name": "원래 글",
+      "nameSide": "right",
+      "sub": "평문"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "ECV",
+       "DBU",
+       "CAT",
+       "",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "…",
+       "25"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "name": "되돌린 글",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "무차별 대입 공격",
+      "clear": "all",
+      "room": 20
+     }
+    },
+    "links": {
+     "a": {
+      "from": "c",
+      "to": "r",
+      "carry": {
+       "value": "FDW",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "r",
+      "to": "p",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "CAT",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "알파벳이 있던 자리에 되돌린 글이라는 칸 판이 놓였습니다. 키 1에 ECV, 키 2에 DBU, 키 3에 초록 CAT이 있고 그 뒤 칸은 비었습니다. 칸 판을 두른 구역의 이름은 청록 무차별 대입 공격입니다. 쪽지에서 칸 판으로, CAT 칸에서 원래 글로 진한 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 넣기",
+   "role": "답",
+   "title": "키가 25개뿐이라 모르는 사람도 읽어 냅니다",
+   "body": "알파벳은 26자라 밀 수 있는 칸은 25가지뿐입니다. 남은 키까지 다 넣어 봐도 읽히는 글은 CAT 하나입니다. 이렇게 글자를 똑같은 칸만큼 미는 방법을 카이사르 암호라 하는데, 누구나 키를 끝까지 넣어 볼 수 있어 쪽지를 지켜 주지 못합니다.",
+   "takeaway": "키 25의 칸까지 다 찼는데 초록 칸은 하나뿐인 것을 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "3"
+    ],
+    [
+     "키의 수",
+     "25개"
+    ],
+    [
+     "원래 글",
+     "CAT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "FDW",
+      "name": "쪽지",
+      "nameSide": "below",
+      "sub": "암호문"
+     },
+     "p": {
+      "type": "card",
+      "value": "CAT",
+      "name": "원래 글",
+      "nameSide": "right",
+      "sub": "평문"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "ECV",
+       "DBU",
+       "CAT",
+       "…",
+       "GEX"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "…",
+       "25"
+      ],
+      "marked": [
+       2
+      ],
+      "name": "되돌린 글",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "무차별 대입 공격",
+      "clear": "all",
+      "room": 20
+     }
+    },
+    "links": {
+     "a": {
+      "from": "c",
+      "to": "r",
+      "carry": {
+       "value": "FDW",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "r",
+      "to": "p",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "4단계 그림에서 빈칸이 모두 찼습니다. 키 25의 칸에는 GEX가 있습니다. 초록 칸은 CAT 하나입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아주 많은 키",
+   "role": "사례",
+   "title": "키가 아주 많으면 다 넣어 볼 수 없습니다",
+   "body": "요즘 암호는 키가 0과 1을 128개 이은 128비트라, 키의 수가 2¹²⁸(2의 128제곱), 39자리 수입니다. 1초에 1조 개씩 넣어 봐도 우주의 나이보다 오래 걸립니다. 앞의 몇 개를 넣어 본 것만으로는 원래 글이 나오지 않습니다.",
+   "takeaway": "칸마다 적힌 키가 길어졌고, 초록 칸이 하나도 없는 것을 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "128비트"
+    ],
+    [
+     "키의 수",
+     "2의 128제곱"
+    ],
+    [
+     "원래 글",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "Q7X",
+      "name": "쪽지",
+      "nameSide": "below",
+      "sub": "암호문"
+     },
+     "p": {
+      "type": "card",
+      "value": "?",
+      "name": "원래 글",
+      "nameSide": "right",
+      "sub": "평문"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "R2V",
+       "9KP",
+       "XJ4",
+       "",
+       ""
+      ],
+      "labels": [
+       "00…01",
+       "00…10",
+       "00…11",
+       "…",
+       "11…11"
+      ],
+      "name": "되돌린 글",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "무차별 대입 공격",
+      "clear": "all",
+      "room": 20
+     }
+    },
+    "links": {
+     "a": {
+      "from": "c",
+      "to": "r",
+      "carry": {
+       "value": "Q7X",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "r",
+      "to": "p",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 앞에 적힌 키가 1, 2, 3에서 00…01, 00…10, 00…11처럼 길어졌고 마지막은 11…11입니다. 앞 세 칸에 알아볼 수 없는 글이 있고 뒤 칸은 비었으며 초록 칸은 없습니다. 원래 글은 다시 물음표이고, 칸 판에서 원래 글로 가는 화살표는 회색 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뻔한 키",
+   "role": "사례",
+   "title": "키를 뻔하게 정하면 다시 금방 열립니다",
+   "body": "키의 수는 그대로인데, 이번에는 보낸 날짜로 키를 정했습니다. 공격자는 1부터 세지 않고 있을 법한 날짜부터 넣어 봅니다. 그래서 키는 길어야 하고, 예측할 수 없게 무작위로 뽑아야 합니다.",
+   "takeaway": "첫 칸이 날짜로 바뀌자 곧바로 초록 칸이 나온 것을 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "날짜"
+    ],
+    [
+     "키의 수",
+     "2의 128제곱"
+    ],
+    [
+     "원래 글",
+     "CAT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "Q7X",
+      "name": "쪽지",
+      "nameSide": "below",
+      "sub": "암호문"
+     },
+     "p": {
+      "type": "card",
+      "value": "CAT",
+      "name": "원래 글",
+      "nameSide": "right",
+      "sub": "평문"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "CAT",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "labels": [
+       "날짜",
+       "",
+       "",
+       "…",
+       "11…11"
+      ],
+      "name": "되돌린 글",
+      "nameSide": "below",
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "무차별 대입 공격",
+      "clear": "all",
+      "room": 20
+     }
+    },
+    "links": {
+     "a": {
+      "from": "c",
+      "to": "r",
+      "carry": {
+       "value": "Q7X",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "r",
+      "to": "p",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "CAT",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 판의 첫 칸 앞이 날짜이고 그 칸이 초록 CAT입니다. 나머지 칸은 비었습니다. CAT 칸에서 원래 글로 진한 화살표가 가고 원래 글은 CAT입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "키는 다 넣어 볼 수 없게 많고, 뻔하지 않아야 합니다",
+   "body": "글자를 민 쪽지는 키가 25개뿐이라 하나씩 넣어 보면 열립니다. 키가 길면 다 넣어 볼 수 없습니다. 그래도 날짜처럼 예측할 수 있는 키는 먼저 넣어 보면 열립니다.",
+   "takeaway": "마지막 칸의 키 수와, 그런데도 첫 칸에서 열린 것을 함께 보세요.",
+   "chips": [
+    [
+     "암호 키",
+     "날짜"
+    ],
+    [
+     "키의 수",
+     "2의 128제곱"
+    ],
+    [
+     "원래 글",
+     "CAT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "value": "Q7X",
+      "name": "쪽지",
+      "nameSide": "below",
+      "sub": "암호문"
+     },
+     "p": {
+      "type": "card",
+      "value": "CAT",
+      "name": "원래 글",
+      "nameSide": "right",
+      "sub": "평문"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "CAT",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "labels": [
+       "날짜",
+       "",
+       "",
+       "…",
+       "11…11"
+      ],
+      "name": "되돌린 글",
+      "nameSide": "below",
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "무차별 대입 공격",
+      "clear": "all",
+      "room": 20
+     }
+    },
+    "links": {
+     "a": {
+      "from": "c",
+      "to": "r",
+      "reference": true
+     },
+     "b": {
+      "from": "r",
+      "to": "p",
+      "via": [
+       [
+        -11.5,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "안전한 키 = 아주 많은 키 + 예측할 수 없는 키"
+   },
+   "description": "7단계 그림 그대로, 메모 안전한 키 = 아주 많은 키 + 예측할 수 없는 키가 붙었습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, -21.4], "s": [0, 0], "r": [0, 0], "p": [-11.5, 11.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

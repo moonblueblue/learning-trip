@@ -2655,6 +2655,19 @@ const courseCatalog = {
               "ref": "security/trusted-base"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "암호와 해시",
+          "titleEn": "Ciphers & hashes",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "11",
+              "ref": "security/crypto"
+            }
+          ]
         }
       ]
     },
@@ -8727,6 +8740,21 @@ const courseCatalog = {
             "os/what-os-does"
           ],
           "page": "security/trusted-base.html"
+        },
+        {
+          "id": "crypto",
+          "title": "키를 모두 넣어 보면 열리는 쪽지",
+          "titleEn": "A note that opens once every key is tried",
+          "question": "글자를 몇 칸씩 밀어 바꾼 쪽지는 키를 모르는 사람도 읽어 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/encryption",
+            "computing-basics/bits",
+            "math/modular",
+            "algorithms/brute-force",
+            "programming/random"
+          ],
+          "page": "security/crypto.html"
         }
       ]
     },
@@ -10084,6 +10112,7 @@ const courseCatalog = {
     "security/access-checks": "security",
     "security/privilege-separation": "security",
     "security/trusted-base": "security",
+    "security/crypto": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
