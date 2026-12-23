@@ -2238,6 +2238,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "database/data-independence"
+            },
+            {
+              "id": "6",
+              "ref": "database/declarative-query"
             }
           ]
         }
@@ -7325,6 +7329,19 @@ const courseCatalog = {
             "computing-basics/os-layers"
           ],
           "page": "database/data-independence.html"
+        },
+        {
+          "id": "declarative-query",
+          "title": "선언형 질의",
+          "titleEn": "Declarative query",
+          "question": "원하는 결과만 말하고 찾는 방법은 데이터베이스에 맡길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/data-models",
+            "programming/loops",
+            "programming/conditionals"
+          ],
+          "page": "database/declarative-query.html"
         }
       ]
     },
@@ -8613,6 +8630,7 @@ const courseCatalog = {
     "database/data-lifecycle": "databases",
     "database/data-models": "databases",
     "database/data-independence": "databases",
+    "database/declarative-query": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
