@@ -2227,6 +2227,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "os/demand-paging"
+            },
+            {
+              "id": "38",
+              "ref": "os/swap"
             }
           ]
         },
@@ -2238,7 +2242,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "os/race"
             }
           ]
@@ -2251,15 +2255,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "os/device-drivers"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "os/devices"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "os/file-operations"
             }
           ]
@@ -2272,11 +2276,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "os/least-privilege"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "os/hypervisor"
             }
           ]
@@ -7781,6 +7785,19 @@ const courseCatalog = {
             "computer-architecture/latency-numbers"
           ],
           "page": "os/demand-paging.html"
+        },
+        {
+          "id": "swap",
+          "title": "페이지 교체",
+          "titleEn": "Page replacement",
+          "question": "같은 접근 순서에서 어떤 페이지를 내보내야 페이지 부재가 가장 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/demand-paging",
+            "os/pte-bits",
+            "computer-architecture/cache-policies"
+          ],
+          "page": "os/swap.html"
         }
       ]
     },
@@ -9735,6 +9752,7 @@ const courseCatalog = {
     "os/pte-bits": "operating-systems",
     "os/tlb": "operating-systems",
     "os/demand-paging": "operating-systems",
+    "os/swap": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",

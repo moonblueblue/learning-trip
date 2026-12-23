@@ -1,0 +1,1664 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 접근 순서에서 어떤 페이지를 내보내야 페이지 부재가 가장 적을까요?">
+<title>페이지 교체</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ccb48c3c40922cda"></script>
+<script defer blocking="render" src="./swap.en.js?v=c8351823898e6441"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 가상 메모리</p>
+    <h1>페이지 교체</h1>
+    <p>같은 접근 순서에서 어떤 페이지를 내보내야 페이지 부재가 가장 적을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">내보낼 쪽 고르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">내보낼 쪽 고르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/swap.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데에 닿은 차례 여섯 칸. 오른쪽에 페이지 프레임, 왼쪽과 뒤쪽 끝에 방법마다 센 부재 횟수. 5단계부터 앞쪽에 참조 비트, 8단계부터 그 오른쪽에 수정 비트.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "seq",
+ "question": "같은 접근 순서에서 어떤 페이지를 내보내야 페이지 부재가 가장 적을까요?",
+ "terms": [
+  {
+   "term": "최적 페이지 교체",
+   "meaning": "앞으로 가장 늦게 쓰일 페이지를 내보내는 방법. 부재가 가장 적어 다른 방법을 재는 기준이 된다.",
+   "step": 3
+  },
+  {
+   "term": "참조 비트",
+   "meaning": "페이지에 닿을 때마다 하드웨어가 1 로 켜는 표시.",
+   "step": 5
+  },
+  {
+   "term": "수정 비트",
+   "meaning": "페이지의 내용이 바뀌면 하드웨어가 1 로 켜는 표시.",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "꽉 찬 프레임",
+   "role": "문제",
+   "title": "3쪽이 들어올 자리가 없습니다",
+   "body": "프레임 셋에 0쪽, 1쪽, 2쪽이 차례로 올라와 꽉 찼고, 그 뒤로 닿은 페이지를 한 줄로 적었습니다. 네 번째에 3쪽에 닿아 페이지 부재가 났습니다. 무엇을 내보내야 부재가 적을까요?",
+   "takeaway": "붉은 네 번째 칸, 꽉 찬 프레임, 세 방법의 부재 횟수를 적을 빈 칸을 보세요.",
+   "chips": [
+    [
+     "방법",
+     "?"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "?"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "1번째"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "빈자리 없음",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ]
+     },
+     "opt": {
+      "type": "slots-row",
+      "name": "앞날을 알 때의 횟수",
+      "nameSide": "below",
+      "cells": [
+       null
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ]
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "waiting": null,
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "reference": true,
+      "carry": null,
+      "phase": null
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "waiting": null,
+      "reference": true,
+      "carry": null,
+      "phase": null
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "waiting": true,
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "reference": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 닿은 차례 여섯 칸 1쪽, 0쪽, 2쪽, 3쪽, 0쪽, 1쪽 이 있고 네 번째 3쪽 이 붉습니다. 오른쪽 페이지 프레임 세 칸에는 0쪽, 1쪽, 2쪽 이 있고 둘을 잇는 선은 막혀 있습니다. 왼쪽에 FIFO 와 LRU, 뒤쪽 끝에 앞날을 알 때인 OPT 의 부재 횟수를 적을 빈 자리가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 온 쪽",
+   "role": "해 보기",
+   "title": "먼저 온 쪽을 내보내면 부재가 세 번입니다",
+   "body": "가장 쉬운 방법은 먼저 들어온 것부터 내보내는 FIFO 라, 올라온 순서가 1 인 0쪽이 나갑니다. 그런데 바로 다음에 0쪽에 닿고, 그래서 1쪽을 내보내면 또 1쪽에 닿습니다. 프레임이 꽉 찬 뒤로 부재가 3번입니다.",
+   "takeaway": "나갈 0쪽을 다섯 번째 칸에서 찾고, 붉은 칸 셋을 세어 보세요.",
+   "chips": [
+    [
+     "방법",
+     "FIFO"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "0쪽"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3,
+       4,
+       5
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "올라온 순서",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "0쪽"
+      },
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       null
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "name": "앞날을 알 때의 횟수",
+      "nameSide": "below",
+      "cells": [
+       null
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ]
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "3번",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "reference": true
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "3쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "차례에서 페이지 프레임으로 3쪽 이 가고, 프레임 앞에 올라온 순서 1, 2, 3 이 적히며 0쪽 이 초록입니다. 차례의 네, 다섯, 여섯 번째 칸이 붉고 왼쪽 부재 횟수 판의 FIFO 자리에 3 이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 늦게 쓸 쪽",
+   "role": "답",
+   "title": "앞으로 가장 늦게 쓰일 쪽을 내보내면 가장 적습니다",
+   "body": "뒤 차례를 볼 수 있다면, 0쪽은 5번째, 1쪽은 6번째에 다시 쓰이고 2쪽은 다시 쓰이지 않습니다. 2쪽을 내보내면 부재는 1번뿐입니다. 이것이 최적 페이지 교체(OPT)이고, 이보다 적은 방법은 없습니다.",
+   "takeaway": "프레임 옆의 다음에 쓸 차례를 차례 줄에서 찾아보세요.",
+   "chips": [
+    [
+     "방법",
+     "OPT"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "2쪽"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "다음에 쓸 차례 (– 없음)",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ],
+      "was": {
+       "2": "2쪽"
+      },
+      "labels": [
+       "5",
+       "6",
+       "–"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       null
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "opt"
+      ],
+      "name": "최적 페이지 교체",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "carry": {
+       "value": "1번",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "3쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임 앞의 글이 다음에 쓸 차례 5, 6, – 로 바뀌고 2쪽 이 초록입니다. 차례에는 네 번째 칸만 붉습니다. 뒤쪽 끝 OPT 칸에 1 이 적히고 최적 페이지 교체 테두리가 그것을 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오래 안 쓴 쪽",
+   "role": "사례",
+   "title": "가장 오래 안 쓴 쪽은 그다음으로 적습니다",
+   "body": "앞날은 알 수 없으니 마지막에 쓴 차례로 짐작합니다. 2, 1, 3 가운데 가장 이른 1쪽이 가장 오래 안 쓴 쪽이라, LRU 는 1쪽을 내보냅니다. 자주 쓰는 0쪽이 남아 부재가 2번으로 FIFO 보다 적습니다.",
+   "takeaway": "세 방법의 횟수 3, 1, 2 를 견줘 보세요.",
+   "chips": [
+    [
+     "방법",
+     "LRU"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "1쪽"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3,
+       5
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "마지막에 쓴 차례",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1쪽"
+      },
+      "labels": [
+       "2",
+       "1",
+       "3"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "2"
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "opt"
+      ],
+      "name": "최적 페이지 교체",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "2번",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "reference": true
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "3쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임 앞의 글이 마지막에 쓴 차례 2, 1, 3 으로 바뀌고 1쪽 이 초록입니다. 차례의 네 번째와 여섯 번째 칸이 붉고, 부재 횟수 판의 LRU 자리에 2 가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "켜지는 표시",
+   "role": "사례",
+   "title": "하드웨어는 닿은 쪽에 1 을 켭니다",
+   "body": "LRU 를 그대로 하려고 닿을 때마다 차례를 적으면 느리니, 하드웨어는 페이지마다 한 비트만 켭니다. 커널이 1번째 뒤에 모두 0 으로 껐고, 그 뒤에 닿은 0쪽과 2쪽만 1 입니다. 이것이 참조 비트입니다.",
+   "takeaway": "차례의 2, 3번째 칸과 1 이 된 두 칸을 짝지어 보세요.",
+   "chips": [
+    [
+     "방법",
+     "LRU"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "1쪽"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3,
+       5
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "마지막에 쓴 차례",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1쪽"
+      },
+      "labels": [
+       "2",
+       "1",
+       "3"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "2"
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "opt"
+      ],
+      "name": "최적 페이지 교체",
+      "clear": "all"
+     },
+     "ref": {
+      "type": "slots-row",
+      "name": "참조 비트",
+      "tone": "teal",
+      "sub": "1번 뒤 모두 끔, 닿으면 하드웨어가 1",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "0",
+       "1"
+      ],
+      "labels": [
+       "⁠ 0쪽",
+       "⁠ 1쪽",
+       "⁠ 2쪽"
+      ],
+      "reveal": [
+       0,
+       2
+      ],
+      "was": {
+       "0": "0",
+       "2": "0"
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "reference": true
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "r": {
+      "from": "seq",
+      "to": "ref",
+      "waiting": null,
+      "fromPart": "cell-0",
+      "toPart": "cell-0",
+      "reference": null,
+      "carry": {
+       "value": "0쪽, 2쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽에 참조 비트 세 칸이 생깁니다. 차례에서 0쪽, 2쪽 이 와서 0쪽 칸과 2쪽 칸이 0 에서 1 로 바뀌고 1쪽 칸은 0 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1 은 봐주기",
+   "role": "사례",
+   "title": "바늘이 가리킨 칸이 1 이면 끄고 지나갑니다",
+   "body": "3쪽이 들어올 자리를 찾으려고 커널이 칸을 하나씩 차례로 봅니다. 이 바늘이 시곗바늘처럼 돌아 시계 알고리즘이라 합니다. 0쪽은 1 이라 요즘 쓴 쪽이니, 0 으로 끄고 이번에는 봐줍니다.",
+   "takeaway": "바늘 아래에서 0 으로 꺼진 칸을 보세요.",
+   "chips": [
+    [
+     "방법",
+     "시계"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "?"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3,
+       5
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "마지막에 쓴 차례",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1쪽"
+      },
+      "labels": [
+       "2",
+       "1",
+       "3"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "2"
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "opt"
+      ],
+      "name": "최적 페이지 교체",
+      "clear": "all"
+     },
+     "ref": {
+      "type": "slots-row",
+      "name": "참조 비트",
+      "tone": "teal",
+      "sub": "1 은 끄고 지나감",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "0",
+       "1"
+      ],
+      "labels": [
+       "⁠ 0쪽",
+       "⁠ 1쪽",
+       "⁠ 2쪽"
+      ],
+      "reveal": [
+       0,
+       2
+      ],
+      "was": {
+       "0": "0",
+       "2": "0"
+      },
+      "dropped": [
+       0
+      ],
+      "head": 0,
+      "headLabel": "바늘"
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "reference": true
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "r": {
+      "from": "seq",
+      "to": "ref",
+      "fromPart": "cell-0",
+      "toPart": "cell-0",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "바늘이 참조 비트의 0쪽 칸을 가리키고, 그 칸이 1 에서 회색 0 으로 바뀝니다. 1쪽 칸은 0, 2쪽 칸은 1 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0 을 고르기",
+   "role": "사례",
+   "title": "바늘이 처음 만난 0 을 내보냅니다",
+   "body": "바늘이 다음 칸으로 가니 1쪽은 0 입니다. 커널이 끈 뒤로 쓰이지 않은 쪽이라 1쪽을 내보냅니다. LRU 가 고른 쪽과 같고, 끝까지 세어도 부재가 2번입니다.",
+   "takeaway": "바늘이 가리킨 초록 칸과 프레임의 초록 1쪽을 견줘 보세요.",
+   "chips": [
+    [
+     "방법",
+     "시계"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "1쪽"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3,
+       5
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "마지막에 쓴 차례",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1쪽"
+      },
+      "labels": [
+       "2",
+       "1",
+       "3"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "2"
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "opt"
+      ],
+      "name": "최적 페이지 교체",
+      "clear": "all"
+     },
+     "ref": {
+      "type": "slots-row",
+      "name": "참조 비트",
+      "tone": "teal",
+      "sub": "처음 만난 0 을 고름",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "0",
+       "1"
+      ],
+      "labels": [
+       "⁠ 0쪽",
+       "⁠ 1쪽",
+       "⁠ 2쪽"
+      ],
+      "reveal": [
+       0,
+       2
+      ],
+      "was": {
+       "0": "0",
+       "2": "0"
+      },
+      "dropped": [
+       0
+      ],
+      "head": 1,
+      "headLabel": "바늘",
+      "marked": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "reference": true
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "r": {
+      "from": "seq",
+      "to": "ref",
+      "fromPart": "cell-0",
+      "toPart": "cell-0",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "바늘이 옆의 1쪽 칸으로 옮겨 가고 그 칸의 0 이 초록이 됩니다. 프레임에서도 같은 1쪽 이 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고친 쪽",
+   "role": "사례",
+   "title": "고친 쪽은 저장 장치에 쓰고 내보냅니다",
+   "body": "1쪽은 앱이 고친 페이지라, 저장 장치에 먼저 쓰느라 10ms 가 더 듭니다. 내용이 바뀌면 켜지는 이 표시가 수정 비트입니다. 0 인 쪽은 저장 장치에 똑같은 것이 있어 그냥 버립니다.",
+   "takeaway": "내보낼 1쪽의 수정 비트를 보세요.",
+   "chips": [
+    [
+     "방법",
+     "시계"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "1쪽"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3,
+       5
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "마지막에 쓴 차례",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1쪽"
+      },
+      "labels": [
+       "2",
+       "1",
+       "3"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "2"
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "opt"
+      ],
+      "name": "최적 페이지 교체",
+      "clear": "all"
+     },
+     "ref": {
+      "type": "slots-row",
+      "name": "참조 비트",
+      "tone": "teal",
+      "sub": "처음 만난 0 을 고름",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "0",
+       "1"
+      ],
+      "labels": [
+       "⁠ 0쪽",
+       "⁠ 1쪽",
+       "⁠ 2쪽"
+      ],
+      "reveal": [
+       0,
+       2
+      ],
+      "was": {
+       "0": "0",
+       "2": "0"
+      },
+      "dropped": [
+       0
+      ],
+      "head": 1,
+      "headLabel": "바늘",
+      "marked": [
+       1
+      ]
+     },
+     "mod": {
+      "type": "slots-row",
+      "name": "수정 비트",
+      "tone": "teal",
+      "sub": "1 = 쓰고 내보냄",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "1",
+       "0"
+      ],
+      "labels": [
+       "⁠ 0쪽",
+       "⁠ 1쪽",
+       "⁠ 2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1"
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "reference": true
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "r": {
+      "from": "seq",
+      "to": "ref",
+      "fromPart": "cell-0",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "m": {
+      "from": "ref",
+      "to": "mod",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "1쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "참조 비트 오른쪽에 수정 비트 세 칸이 생깁니다. 참조 비트에서 1쪽 이 가고 1쪽 칸의 1 이 초록입니다. 0쪽과 2쪽 칸은 0 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "앞날은 모르니 지난 표시로 고릅니다",
+   "body": "가장 적은 것은 앞날을 아는 OPT 의 1번이고, LRU 는 지난 차례로 2번까지 줄입니다. 시계 알고리즘은 비트 하나로 LRU 에 가깝게 고릅니다. 그런데 프레임이 너무 적으면 무엇을 골라도 부재가 이어지지 않을까요?",
+   "takeaway": "부재 횟수 3, 1, 2 와 두 가지 비트를 다시 짚어 보세요.",
+   "chips": [
+    [
+     "방법",
+     "시계"
+    ],
+    [
+     "처음 내보낼 쪽",
+     "1쪽"
+    ],
+    [
+     "꽉 찬 뒤 부재",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "seq": {
+      "type": "slots-row",
+      "name": "닿은 차례",
+      "sub": "붉은 칸 = 페이지 부재",
+      "cells": [
+       "1쪽",
+       "0쪽",
+       "2쪽",
+       "3쪽",
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "harmed": [
+       3,
+       5
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "마지막에 쓴 차례",
+      "nameSide": "below",
+      "cells": [
+       "0쪽",
+       "1쪽",
+       "2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1쪽"
+      },
+      "labels": [
+       "2",
+       "1",
+       "3"
+      ]
+     },
+     "cnt": {
+      "type": "slots-row",
+      "name": "부재 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "2"
+      ],
+      "labels": [
+       "FIFO",
+       "LRU"
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "opt": {
+      "type": "slots-row",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "⁠ OPT ⁠"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "opt"
+      ],
+      "name": "최적 페이지 교체",
+      "clear": "all"
+     },
+     "ref": {
+      "type": "slots-row",
+      "name": "참조 비트",
+      "tone": "teal",
+      "sub": "처음 만난 0 을 고름",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "0",
+       "1"
+      ],
+      "labels": [
+       "⁠ 0쪽",
+       "⁠ 1쪽",
+       "⁠ 2쪽"
+      ],
+      "reveal": [
+       0,
+       2
+      ],
+      "was": {
+       "0": "0",
+       "2": "0"
+      },
+      "dropped": [
+       0
+      ],
+      "head": 1,
+      "headLabel": "바늘",
+      "marked": [
+       1
+      ]
+     },
+     "mod": {
+      "type": "slots-row",
+      "name": "수정 비트",
+      "tone": "teal",
+      "sub": "1 = 쓰고 내보냄",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "1",
+       "0"
+      ],
+      "labels": [
+       "⁠ 0쪽",
+       "⁠ 1쪽",
+       "⁠ 2쪽"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1"
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "seq",
+      "to": "cnt",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "p": {
+      "from": "seq",
+      "to": "opt",
+      "reference": true
+     },
+     "a": {
+      "from": "seq",
+      "to": "mem",
+      "fromPart": "cell-5",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "r": {
+      "from": "seq",
+      "to": "ref",
+      "fromPart": "cell-0",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "m": {
+      "from": "ref",
+      "to": "mod",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 선이 쉽니다. 부재 횟수는 FIFO 3, OPT 1, LRU 2 이고, 참조 비트와 수정 비트가 프레임 곁에 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"seq": [0, 0], "mem": [15.3, 10.15], "cnt": [-14.9, -2.9], "opt": [0, 19.1], "ref": [14.5, -4.35], "mod": [28.95, -4.35]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
