@@ -3048,15 +3048,16 @@ Stage.objects = (() => {
     // their words (blind gate of 2026-12-02: a network and the Internet read the same; the pairing table gives each its
     // icon, and the Internet, a network of networks, is drawn larger). Lines pass over it; clear: 'all' leaves its border
     // out round them (v2.63). around: ['key', …] (v2.71) leaves the size and place to the stage (stage.js fitZones): w, d, x
-    // and y are not written, and the name goes below.
+    // and y are not written, and the name goes below. closed: true (2026-12-23, os/signals round 1 B: a window that was
+    // closed looked the same as an open one) turns its floor and edge grey: what it stood for has ended. Left out, as before.
     zone: {
       layer: -1e5,
       outlines: () => [],
       draw(g, e) {
         const w = e.w ?? 8, d = e.d ?? 6;
         const corners = [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
-        const points = corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), floor = 'rgba(138, 229, 208, .21)';
-        const edge = {stroke: '#388977', 'stroke-width': 1.9, 'stroke-dasharray': '8 5', 'stroke-linejoin': 'round'};
+        const points = corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), floor = e.closed ? 'rgba(88, 98, 100, .26)' : 'rgba(138, 229, 208, .21)';
+        const edge = {stroke: e.closed ? '#4a5450' : '#388977', 'stroke-width': 1.9, 'stroke-dasharray': e.closed ? '16 4' : '8 5', 'stroke-linejoin': 'round'};
         // clear: 'all' (v2.63) draws the floor and its dashed edge apart, so the gaps cleared round lines and plates
         // break only the edge: one polygon left a pale band along every line across the zone. The edge stays the
         // element with class cg-zone alone; the floor is cg-zone cg-zone-fill (left out wherever a zone is).
@@ -3066,6 +3067,7 @@ Stage.objects = (() => {
         } else make('polygon', {points, fill: floor, ...edge, class: 'cg-zone'}, g);
         // The name is teal when it is one of the lesson's terms, as a name plate is (guide 5.3; computing-basics request 98:
         // '컴퓨팅 시스템' in 1.2 step 6); tone sets it.
+        if (e.closed && e.holds) g.dataset.holds = e.holds;   // check-changes.py: it closes with what stands in it
         const tone = e.tone ?? Stage.nameTone(e.name);
         // nameSide: 'inside' puts the name inside the zone by its lowest (front) corner, 'below' under that corner, so it
         // reads as the zone's and not as the object standing beside its right edge (computing-basics request 100).

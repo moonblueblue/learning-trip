@@ -2058,6 +2058,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "os/lifecycle"
+            },
+            {
+              "id": "15",
+              "ref": "os/signals"
             }
           ]
         }
@@ -6769,6 +6773,20 @@ const courseCatalog = {
             "os/exec"
           ],
           "page": "os/lifecycle.html"
+        },
+        {
+          "id": "signals",
+          "title": "시그널과 데몬",
+          "titleEn": "Signals and daemons",
+          "question": "셸 창을 닫으면 그 안에서 돌던 프로그램은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/lifecycle",
+            "os/interrupts",
+            "os/shell",
+            "computing-basics/client-server"
+          ],
+          "page": "os/signals.html"
         }
       ]
     },
@@ -8041,6 +8059,7 @@ const courseCatalog = {
     "os/process": "operating-systems",
     "os/exec": "operating-systems",
     "os/lifecycle": "operating-systems",
+    "os/signals": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
