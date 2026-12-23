@@ -1649,6 +1649,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "computer-architecture/nand-universal"
+            },
+            {
+              "id": "6",
+              "ref": "computer-architecture/handbuilt"
             }
           ]
         },
@@ -1660,19 +1664,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "computer-architecture/words"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "computer-architecture/hexadecimal"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "computer-architecture/twos-complement"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "computer-architecture/data-layout"
             }
           ]
@@ -1685,39 +1689,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "computer-architecture/combinational"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "computer-architecture/adder"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "computer-architecture/subtraction"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "computer-architecture/alu"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "computer-architecture/multiply-divide"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "computer-architecture/carry-propagation"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "computer-architecture/float"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "computer-architecture/float-format"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "computer-architecture/precision"
             }
           ]
@@ -1730,19 +1734,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "computer-architecture/latches"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "computer-architecture/registers"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "computer-architecture/memory"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "computer-architecture/hardware-state-machines"
             }
           ]
@@ -1755,47 +1759,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "computer-architecture/stored-program"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "computer-architecture/isa"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "computer-architecture/operands"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "computer-architecture/machine"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "computer-architecture/assembly"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "computer-architecture/branches"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "computer-architecture/call-return"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "computer-architecture/memory-regions"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "computer-architecture/toolchain"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "computer-architecture/assembler"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "computer-architecture/pointers"
             }
           ]
@@ -1808,43 +1812,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "computer-architecture/cpu"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "computer-architecture/datapath-implementation"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "computer-architecture/control-unit"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "computer-architecture/hardware-exceptions"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "computer-architecture/performance"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "computer-architecture/benchmarks"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "computer-architecture/amdahl"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "computer-architecture/latency-numbers"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "computer-architecture/profiling"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "computer-architecture/power-wall"
             }
           ]
@@ -1857,47 +1861,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-architecture/pipelining"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-architecture/hazards"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-architecture/branch-prediction"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-architecture/ilp"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-architecture/hierarchy"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-architecture/cache"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-architecture/locality"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-architecture/cache-mapping"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-architecture/cache-policies"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-architecture/amat"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-architecture/cache-aware-code"
             }
           ]
@@ -1910,31 +1914,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-architecture/address-translation"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-architecture/page-tables"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-architecture/protection-virtualization"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-architecture/io-basics"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-architecture/interrupts"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-architecture/dma"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-architecture/storage-devices"
             }
           ]
@@ -1947,39 +1951,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "computer-architecture/faults"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "computer-architecture/error-codes"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "computer-architecture/raid"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "computer-architecture/flynn"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "computer-architecture/hardware-multithreading"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "computer-architecture/cache-coherence"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "computer-architecture/atomic-instructions"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "computer-architecture/gpu"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "computer-architecture/scaling"
             }
           ]
@@ -1992,27 +1996,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "71",
+              "id": "72",
               "ref": "computer-architecture/energy"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "computer-architecture/out-of-order"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "computer-architecture/domain-specific"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "computer-architecture/warehouse-scale"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "computer-architecture/hardware-trust"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "computer-architecture/trusted-execution"
             }
           ]
@@ -6738,6 +6742,21 @@ const courseCatalog = {
             "computer-architecture/protection-virtualization"
           ],
           "page": "computer-architecture/trusted-execution.html"
+        },
+        {
+          "id": "handbuilt",
+          "title": "손으로 만든 컴퓨터",
+          "titleEn": "A computer built by hand",
+          "question": "게이트에서 출발해 쌓은 컴퓨터가 정말 프로그램을 실행할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/gates",
+            "computer-architecture/adder",
+            "computer-architecture/registers",
+            "computer-architecture/memory",
+            "computer-architecture/cpu"
+          ],
+          "page": "computer-architecture/handbuilt.html"
         }
       ]
     },
@@ -8196,6 +8215,7 @@ const courseCatalog = {
     "computer-architecture/gates": "computer-architecture",
     "computer-architecture/circuit-simplification": "computer-architecture",
     "computer-architecture/nand-universal": "computer-architecture",
+    "computer-architecture/handbuilt": "computer-architecture",
     "computer-architecture/words": "computer-architecture",
     "computer-architecture/hexadecimal": "computer-architecture",
     "computer-architecture/twos-complement": "computer-architecture",
