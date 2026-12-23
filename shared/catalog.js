@@ -2385,6 +2385,19 @@ const courseCatalog = {
               "ref": "network/p2p"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "웹·DNS·응용",
+          "titleEn": "Web, DNS & apps",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "16",
+              "ref": "network/uri"
+            }
+          ]
         }
       ]
     },
@@ -8156,6 +8169,19 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "network/p2p.html"
+        },
+        {
+          "id": "uri",
+          "title": "웹 주소 읽기",
+          "titleEn": "Reading a web address",
+          "question": "주소창의 https://shop.example.com/items/42?color=red 는 어느 부분이 무엇을 가리킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/sockets",
+            "computing-basics/web-http",
+            "computing-basics/files-folders"
+          ],
+          "page": "network/uri.html"
         }
       ]
     },
@@ -10158,6 +10184,7 @@ const courseCatalog = {
     "network/sockets": "networking",
     "network/transport-services": "networking",
     "network/p2p": "networking",
+    "network/uri": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
