@@ -2543,6 +2543,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "database/nosql-models"
+            },
+            {
+              "id": "34",
+              "ref": "database/graph-databases"
             }
           ]
         }
@@ -2583,6 +2587,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "security/threatmodel"
+            },
+            {
+              "id": "7",
+              "ref": "security/risk"
             }
           ]
         }
@@ -8401,6 +8409,20 @@ const courseCatalog = {
             "programming/dictionaries"
           ],
           "page": "database/nosql-models.html"
+        },
+        {
+          "id": "graph-databases",
+          "title": "그래프형 데이터베이스",
+          "titleEn": "Graph database",
+          "question": "'친구의 친구가 다녀간 가게'를 테이블로 찾으면 조인이 몇 번 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/nosql-models",
+            "database/recursive-queries",
+            "math/graphs",
+            "math/paths-cycles"
+          ],
+          "page": "database/graph-databases.html"
         }
       ]
     },
@@ -8484,6 +8506,19 @@ const courseCatalog = {
             "security/cia"
           ],
           "page": "security/threatmodel.html"
+        },
+        {
+          "id": "risk",
+          "title": "가능성과 피해로 정하는 막을 순서",
+          "titleEn": "Chance and harm decide what to stop first",
+          "question": "위협 열 개를 한꺼번에 막을 수 없다면 무엇부터 어떻게 다뤄야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/threatmodel",
+            "security/tradeoffs",
+            "math/sample-space"
+          ],
+          "page": "security/risk.html"
         }
       ]
     },
@@ -9822,12 +9857,14 @@ const courseCatalog = {
     "database/semi-structured": "databases",
     "database/spatial-data": "databases",
     "database/nosql-models": "databases",
+    "database/graph-databases": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
     "security/tradeoffs": "security",
     "security/attack-surface": "security",
     "security/threatmodel": "security",
+    "security/risk": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
