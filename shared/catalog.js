@@ -2629,6 +2629,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "security/access-checks"
+            },
+            {
+              "id": "9",
+              "ref": "security/privilege-separation"
             }
           ]
         }
@@ -8625,6 +8629,18 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "security/access-checks.html"
+        },
+        {
+          "id": "privilege-separation",
+          "title": "일을 나누고 함께 쓰는 서랍도 없애기",
+          "titleEn": "Split the work, and drop the shared drawer too",
+          "question": "건물 안내 데스크와 금고 관리를 한 사람이 함께 맡으면, 안내 데스크에서 속아 넘어간 순간 무엇까지 넘어갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/access-checks",
+            "os/least-privilege"
+          ],
+          "page": "security/privilege-separation.html"
         }
       ]
     },
@@ -9976,6 +9992,7 @@ const courseCatalog = {
     "security/threatmodel": "security",
     "security/risk": "security",
     "security/access-checks": "security",
+    "security/privilege-separation": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
