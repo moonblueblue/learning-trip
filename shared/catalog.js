@@ -2396,6 +2396,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "network/uri"
+            },
+            {
+              "id": "17",
+              "ref": "network/http"
             }
           ]
         }
@@ -8219,6 +8223,19 @@ const courseCatalog = {
             "computing-basics/files-folders"
           ],
           "page": "network/uri.html"
+        },
+        {
+          "id": "http",
+          "title": "HTTP 요청과 응답",
+          "titleEn": "HTTP requests and responses",
+          "question": "브라우저는 '이 페이지를 주세요'를 어떻게 적어 보내고, 서버는 '그런 페이지는 없어요'를 어떻게 알려 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/uri",
+            "network/encapsulation",
+            "computing-basics/client-server"
+          ],
+          "page": "network/http.html"
         }
       ]
     },
@@ -10263,6 +10280,7 @@ const courseCatalog = {
     "network/transport-services": "networking",
     "network/p2p": "networking",
     "network/uri": "networking",
+    "network/http": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
