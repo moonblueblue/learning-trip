@@ -1589,6 +1589,10 @@ const courseCatalog = {
             {
               "id": "71",
               "ref": "algorithms/p-np"
+            },
+            {
+              "id": "72",
+              "ref": "algorithms/np-complete"
             }
           ]
         }
@@ -5636,6 +5640,19 @@ const courseCatalog = {
             "math/satisfiability"
           ],
           "page": "algorithms/p-np.html"
+        },
+        {
+          "id": "np-complete",
+          "title": "하나를 풀면 모두 풀리는 문제들, NP-완전",
+          "titleEn": "Solve one and you solve them all: NP-complete problems",
+          "question": "배낭 문제를 빨리 푸는 방법을 찾으면 SAT 도 빨리 풀 수 있다는 것은 무슨 뜻일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/p-np",
+            "algorithms/transform-conquer",
+            "algorithms/knapsack"
+          ],
+          "page": "algorithms/np-complete.html"
         }
       ]
     },
@@ -7757,6 +7774,7 @@ const courseCatalog = {
     "algorithms/rice-theorem": "algorithms",
     "algorithms/tractable": "algorithms",
     "algorithms/p-np": "algorithms",
+    "algorithms/np-complete": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
