@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="하루 주문이 수억 건으로 늘면 장바구니와 주문서를 어떤 모양으로 담을까요?">
+<title>NoSQL</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f9e137c113189680"></script>
+<script defer blocking="render" src="./nosql-models.en.js?v=02d8204a5599c0d7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 관계형 밖의 데이터 · 반정형과 NoSQL</p>
+    <h1>NoSQL</h1>
+    <p>하루 주문이 수억 건으로 늘면 장바구니와 주문서를 어떤 모양으로 담을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">장바구니에서 주문서까지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">장바구니에서 주문서까지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/nosql-models.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 같은 상품 두 개를 주문 번호로 모으는 표와 한 번에 읽을 단위를 비교한다. 행이 늘어나는 모습과 새 항목이 붙는 모습을 구별한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "하루 주문이 수억 건으로 늘면 장바구니와 주문서를 어떤 모양으로 담을까요?",
+ "terms": [
+  {
+   "term": "NoSQL",
+   "meaning": "조인이나 엄격한 스키마에 덜 의존하는 여러 데이터베이스를 통틀어 부르는 말입니다.",
+   "step": 4
+  },
+  {
+   "term": "키-값 모델",
+   "meaning": "키 하나에 값 하나를 짝지어 저장하고 키로 값 전체를 꺼내는 방식입니다.",
+   "step": 4
+  },
+  {
+   "term": "문서 모델",
+   "meaning": "관련 정보를 한 문서에 모으고 문서 단위로 저장하고 찾는 방식입니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 표",
+   "role": "문제",
+   "title": "주문 한 건이 두 표에 흩어져 있습니다",
+   "body": "오늘 주문이 2억 건을 넘었습니다. 그중 7번 주문에서 민이 빵(B)과 차(T)를 샀습니다. 주문 표에는 주문 번호와 회원이 있고 상품 표에는 그 번호로 산 품목이 한 줄씩 있습니다.",
+   "takeaway": "두 표에서 7을 찾아봅니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,003,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "주문",
+      "head": [
+       "번호",
+       "회원"
+      ],
+      "rows": [
+       [
+        "7",
+        "민"
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "상품",
+      "head": [
+       "주문",
+       "품목"
+      ],
+      "rows": [
+       [
+        "7",
+        "빵 B"
+       ],
+       [
+        "7",
+        "차 T"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "번호"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 표에서 7을 찾아봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호 맞추기",
+   "role": "해 보기",
+   "title": "이름과 품목을 함께 읽습니다",
+   "body": "7번의 회원과 상품 두 줄을 조인합니다. 매초 주문 3천 건이 들어오고 건마다 한 번씩 같은 방식으로 주문서를 읽는다면 초당 조인 3천 번입니다.",
+   "takeaway": "표시된 주문 번호를 두 품목 옆에서 찾습니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,006,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "3,000"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "주문",
+      "head": [
+       "번호",
+       "회원"
+      ],
+      "rows": [
+       [
+        "7",
+        "민"
+       ]
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "상품",
+      "head": [
+       "주문",
+       "품목"
+      ],
+      "rows": [
+       [
+        "7",
+        "빵 B"
+       ],
+       [
+        "7",
+        "차 T"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "번호"
+     }
+    },
+    "memo": null
+   },
+   "description": "표시된 주문 번호를 두 품목 옆에서 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주문 증가",
+   "role": "해 보기",
+   "title": "새 주문이 계속 들어옵니다",
+   "body": "새 주문이 계속 들어오면 조인도 반복됩니다. 7번만 선물 포장을 원해도 여기서는 주문 표에 열을 추가해 8번에도 빈칸이 생깁니다.",
+   "takeaway": "7과 8의 포장 칸을 비교합니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,009,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "3,000"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "주문",
+      "head": [
+       "번호",
+       "회원",
+       "포장"
+      ],
+      "rows": [
+       [
+        "7",
+        "민",
+        "예"
+       ],
+       [
+        "8",
+        "지",
+        "–"
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "상품",
+      "head": [
+       "주문",
+       "품목"
+      ],
+      "rows": [
+       [
+        "7",
+        "빵 B"
+       ],
+       [
+        "7",
+        "차 T"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "번호"
+     }
+    },
+    "memo": null
+   },
+   "description": "7과 8의 포장 칸을 비교합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 값",
+   "role": "해 보기",
+   "title": "장바구니를 한 덩어리로 넣습니다",
+   "body": "조인이나 엄격한 스키마에 덜 의존하는 데이터베이스들을 NoSQL이라고 합니다. 그중 키-값 모델에서는 민의 장바구니 키 M에 빵과 차 목록 전체를 값 하나로 넣습니다. 지의 키는 J입니다. 이렇게 묶으면 읽을 때마다 품목을 조인하지 않아도 됩니다.",
+   "takeaway": "M 옆 한 칸에 있는 품목을 셉니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,012,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "민 장바구니",
+      "rows": [
+       "M",
+       "빵 B, 차 T"
+      ],
+      "w": 164,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "NoSQL",
+      "head": [
+       "키-값 모델",
+       "값"
+      ],
+      "rows": [
+       [
+        "M",
+        "빵 B, 차 T"
+       ],
+       [
+        "J",
+        "물"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "column": "a",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "cart": {
+      "from": "a",
+      "to": "b",
+      "label": "넣기",
+      "phase": 0,
+      "carry": {
+       "value": "B,T",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "M 옆 한 칸에 있는 품목을 셉니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "키로 읽기",
+   "role": "해 보기",
+   "title": "M으로 목록을 통째로 꺼냅니다",
+   "body": "민이 장바구니를 열면 키 M을 조회합니다. 이 예에서는 차만 따로 찾아 달라고 하지 않고 값 전체를 받아서 보여 줍니다.",
+   "takeaway": "M과 함께 표시된 값의 범위를 봅니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,015,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "민 장바구니",
+      "rows": [
+       "M",
+       "빵 B, 차 T"
+      ],
+      "w": 164,
+      "topPad": true,
+      "reveal": [
+       1
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "NoSQL",
+      "head": [
+       "키-값 모델",
+       "값"
+      ],
+      "rows": [
+       [
+        "M",
+        "빵 B, 차 T"
+       ],
+       [
+        "J",
+        "물"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "column": "a"
+     }
+    },
+    "links": {
+     "cart": {
+      "from": "b",
+      "to": "a",
+      "label": "꺼내기",
+      "phase": 0,
+      "carry": {
+       "value": "B,T",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "M과 함께 표시된 값의 범위를 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 문서",
+   "role": "답",
+   "title": "주문서에는 관련 정보를 모읍니다",
+   "body": "문서 모델은 관련 정보를 한 문서로 저장하고 찾습니다. 주문 7번에 회원 Min과 품목 목록을 넣습니다. B는 빵, T는 차입니다. 주문서 전체를 읽을 때 이 문서 하나로 충분합니다.",
+   "takeaway": "같은 중괄호 안에서 번호와 회원과 목록을 짚습니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,018,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "문서 모델",
+      "icon": "file-text",
+      "rows": [
+       "{",
+       "  \"id\": 7,",
+       "  \"user\": \"Min\",",
+       "  \"items\": [\"B\",\"T\"]",
+       "}"
+      ],
+      "w": 181,
+      "topPad": true,
+      "reveal": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "NoSQL",
+      "head": [
+       "키-값 모델",
+       "값"
+      ],
+      "rows": [
+       [
+        "M",
+        "빵 B, 차 T"
+       ],
+       [
+        "J",
+        "물"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "column": "a"
+     }
+    },
+    "links": {
+     "cart": {
+      "from": "b",
+      "to": "a",
+      "label": "주문 7",
+      "phase": 0,
+      "carry": {
+       "value": "B,T",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 중괄호 안에서 번호와 회원과 목록을 짚습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선물 선택",
+   "role": "사례",
+   "title": "한 주문에만 항목을 더합니다",
+   "body": "민이 선물 포장을 골랐습니다. 문서마다 항목이 달라도 허용하는 설정이면 7번에만 gift를 추가할 수 있습니다. 주문 형태가 자주 바뀔 때 도움이 됩니다.",
+   "takeaway": "목록 아래 새 항목을 찾습니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,021,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "문서 모델",
+      "icon": "file-text",
+      "rows": [
+       "{",
+       "  \"id\": 7,",
+       "  \"user\": \"Min\",",
+       "  \"items\": [\"B\",\"T\"],",
+       "  \"gift\": true",
+       "}"
+      ],
+      "w": 181,
+      "topPad": true,
+      "reveal": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "NoSQL",
+      "head": [
+       "키-값 모델",
+       "값"
+      ],
+      "rows": [
+       [
+        "M",
+        "빵 B, 차 T"
+       ],
+       [
+        "J",
+        "물"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "column": "a"
+     }
+    },
+    "links": {
+     "cart": {
+      "from": "b",
+      "to": "a",
+      "label": "주문 7",
+      "phase": 0,
+      "carry": {
+       "value": "B,T",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "목록 아래 새 항목을 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "단위 비교",
+   "role": "정리",
+   "title": "무엇을 한 번에 읽을까요?",
+   "body": "이번에는 7번에만 급송 표시 rush를 더했습니다. 장바구니는 M 한 값, 주문서는 한 문서로 읽어 여기서는 조인이 없습니다. 주문 수만으로 속도를 단정할 수는 없습니다.",
+   "takeaway": "M의 목록과 7번 문서에서 같은 품목을 맞춥니다.",
+   "chips": [
+    [
+     "오늘 주문",
+     "200,024,000"
+    ],
+    [
+     "주문/초",
+     "3,000"
+    ],
+    [
+     "조인/초",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "문서 모델",
+      "icon": "file-text",
+      "rows": [
+       "{",
+       "  \"id\": 7,",
+       "  \"user\": \"Min\",",
+       "  \"items\": [\"B\",\"T\"],",
+       "  \"gift\": true, \"rush\": 1",
+       "}"
+      ],
+      "w": 181,
+      "topPad": true,
+      "lineTag": {
+       "row": 3,
+       "text": "목록"
+      },
+      "reveal": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "NoSQL",
+      "head": [
+       "키-값 모델",
+       "값"
+      ],
+      "rows": [
+       [
+        "M",
+        "빵 B, 차 T"
+       ],
+       [
+        "J",
+        "물"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "column": "a"
+     }
+    },
+    "links": {
+     "cart": {
+      "from": "b",
+      "to": "a",
+      "label": "주문 7",
+      "phase": 0,
+      "carry": {
+       "value": "B,T",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "M의 목록과 7번 문서에서 같은 품목을 맞춥니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [3.2, -2.5], "b": [-34]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

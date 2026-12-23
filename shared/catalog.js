@@ -2539,6 +2539,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "database/spatial-data"
+            },
+            {
+              "id": "33",
+              "ref": "database/nosql-models"
             }
           ]
         }
@@ -8384,6 +8388,19 @@ const courseCatalog = {
             "database/sql"
           ],
           "page": "database/spatial-data.html"
+        },
+        {
+          "id": "nosql-models",
+          "title": "NoSQL",
+          "titleEn": "NoSQL",
+          "question": "하루 주문이 수억 건으로 늘면 장바구니와 주문서를 어떤 모양으로 담을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/semi-structured",
+            "computing-basics/distributed",
+            "programming/dictionaries"
+          ],
+          "page": "database/nosql-models.html"
         }
       ]
     },
@@ -9804,6 +9821,7 @@ const courseCatalog = {
     "database/multivalued-dependencies": "databases",
     "database/semi-structured": "databases",
     "database/spatial-data": "databases",
+    "database/nosql-models": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
