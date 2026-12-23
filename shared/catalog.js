@@ -2109,6 +2109,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "networking",
+      "title": "네트워크",
+      "titleEn": "Networking",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "네트워크와 지연",
+          "titleEn": "Networks & delay",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "network/hosts-links"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -6928,6 +6948,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "network",
+      "title": "네트워크",
+      "titleEn": "Networking",
+      "lessons": [
+        {
+          "id": "hosts-links",
+          "title": "호스트와 링크",
+          "titleEn": "Hosts and links",
+          "question": "휴대폰으로 동영상을 열 때 데이터는 어떤 기계와 선을 거쳐 올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/networks",
+            "computing-basics/internet",
+            "computing-basics/client-server"
+          ],
+          "page": "network/hosts-links.html"
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -7787,12 +7827,6 @@ const courseCatalog = {
       "lessons": []
     },
     {
-      "id": "network",
-      "title": "네트워크",
-      "titleEn": "Networking",
-      "lessons": []
-    },
-    {
       "id": "platforms",
       "title": "웹·모바일 앱",
       "titleEn": "Web and mobile apps",
@@ -8205,6 +8239,7 @@ const courseCatalog = {
     "os/signals": "operating-systems",
     "os/process-states": "operating-systems",
     "os/dynamic-linking": "operating-systems",
+    "network/hosts-links": "networking",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
