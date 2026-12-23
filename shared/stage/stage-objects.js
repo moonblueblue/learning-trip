@@ -3532,6 +3532,8 @@ Stage.objects = (() => {
     // or a list of the words to print there; reveal: the indexes of cells whose value waits for the flowing value; icon,
     // name: its icon on the board's front end and its name plate past that end; sub, tone: the plate's second line and
     // tone, as for a person. locked puts a lock on the cap (D4). head is the zero-based tape cell; headLabel names the reader above it (D19). window: [first, last] marks the enclosed cells (inclusive and zero-based, D15) with a frame on the board round them; dropped: the indexes of cells cut off or left out (a value that did not fit the window), drawn smaller, lower and gray with the value in gray (guide 5.3). wide: true, wider cells for words (names).
+    // harmed (os/kernel-structures): the indexes of cells turned red when the flowing value arrives, a part that broke
+    // (guide 5.3 red). Left out, as before.
     'slots-row': {
       footprint: 7,
       // parts (v2.77): 'cell-0', 'cell-1' … — the floor point under a cell, for a line that leaves (comes to) one cell
@@ -3561,7 +3563,7 @@ Stage.objects = (() => {
           make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 6, fill: 'none',
             stroke: '#356a67', 'stroke-width': 2.6}, plane);
         }
-        const marked = [].concat(e.marked ?? []), waits = [].concat(e.reveal ?? []), dropped = [].concat(e.dropped ?? []);
+        const marked = [].concat(e.marked ?? []), waits = [].concat(e.reveal ?? []), dropped = [].concat(e.dropped ?? []), harmed = [].concat(e.harmed ?? []);
         for (let i = n - 1; i >= 0; i--) {
           const value = e.cells[i], y = at(i);
           if (value === null) {
@@ -3586,6 +3588,7 @@ Stage.objects = (() => {
             const late = on && waits.includes(i);
             block(g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on && !late ? 'tripOn' : 'tripKey', shadow: false});
             if (late) block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
+            if (harmed.includes(i)) block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'red', shadow: false});
             seatMark(g, 'cg-seated', C.x, C.y, C.w, C.d, SLOT.board.h + SLOT.h);
             seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
             // was (os/shell): {index: value} what the cell held before, seen until the flowing value arrives, when the cell

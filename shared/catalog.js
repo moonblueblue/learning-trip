@@ -2005,6 +2005,10 @@ const courseCatalog = {
             },
             {
               "id": "10",
+              "ref": "os/kernel-structures"
+            },
+            {
+              "id": "11",
               "ref": "os/kernel"
             }
           ]
@@ -6556,6 +6560,20 @@ const courseCatalog = {
             "os/syscall"
           ],
           "page": "os/shell.html"
+        },
+        {
+          "id": "kernel-structures",
+          "title": "커널 구조",
+          "titleEn": "Kernel designs",
+          "question": "커널 안의 한 부분이 고장 나면 컴퓨터 전체가 멈출까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/syscall",
+            "os/os-kinds",
+            "computer-architecture/layers",
+            "computer-architecture/protection-virtualization"
+          ],
+          "page": "os/kernel-structures.html"
         }
       ]
     },
@@ -7814,6 +7832,7 @@ const courseCatalog = {
     "os/interrupts": "operating-systems",
     "os/context-switch": "operating-systems",
     "os/shell": "operating-systems",
+    "os/kernel-structures": "operating-systems",
     "os/kernel": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
