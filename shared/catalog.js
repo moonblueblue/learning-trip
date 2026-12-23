@@ -1597,6 +1597,10 @@ const courseCatalog = {
             {
               "id": "73",
               "ref": "algorithms/approximation"
+            },
+            {
+              "id": "74",
+              "ref": "algorithms/cook-levin-pspace"
             }
           ]
         }
@@ -5676,6 +5680,17 @@ const courseCatalog = {
             "algorithms/np-complete"
           ],
           "page": "algorithms/approximation.html"
+        },
+        {
+          "id": "cook-levin-pspace",
+          "title": "맨 처음 NP-완전 문제는 어떻게 정해졌을까",
+          "titleEn": "How the very first NP-complete problem was found",
+          "question": "첫 NP-완전 문제는 어떻게 정해졌을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/np-complete"
+          ],
+          "page": "algorithms/cook-levin-pspace.html"
         }
       ]
     },
@@ -7825,6 +7840,7 @@ const courseCatalog = {
     "algorithms/p-np": "algorithms",
     "algorithms/np-complete": "algorithms",
     "algorithms/approximation": "algorithms",
+    "algorithms/cook-levin-pspace": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
