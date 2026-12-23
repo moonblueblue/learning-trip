@@ -2205,6 +2205,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "database/dbms"
+            },
+            {
+              "id": "3",
+              "ref": "database/data-lifecycle"
             }
           ]
         }
@@ -7212,6 +7216,18 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "database/dbms.html"
+        },
+        {
+          "id": "data-lifecycle",
+          "title": "데이터 생애 주기",
+          "titleEn": "Data lifecycle",
+          "question": "주문 기록 한 줄은 생겨서 지워질 때까지 어떤 일을 겪을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/dbms",
+            "computing-basics/data-information"
+          ],
+          "page": "database/data-lifecycle.html"
         }
       ]
     },
@@ -8494,6 +8510,7 @@ const courseCatalog = {
     "network/lan-wan": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
+    "database/data-lifecycle": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
