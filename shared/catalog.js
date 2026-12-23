@@ -1605,6 +1605,10 @@ const courseCatalog = {
             {
               "id": "75",
               "ref": "algorithms/fair-algorithms"
+            },
+            {
+              "id": "76",
+              "ref": "algorithms/differential-privacy"
             }
           ]
         }
@@ -5714,6 +5718,19 @@ const courseCatalog = {
             "computing-basics/algorithmic-bias"
           ],
           "page": "algorithms/fair-algorithms.html"
+        },
+        {
+          "id": "differential-privacy",
+          "title": "한 사람을 숨기는 잡음, 차등 프라이버시",
+          "titleEn": "Noise that hides one person: differential privacy",
+          "question": "통계를 공개해도 한 사람의 정보는 드러나지 않게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/fair-algorithms",
+            "computing-basics/personal-data",
+            "math/random-variables"
+          ],
+          "page": "algorithms/differential-privacy.html"
         }
       ]
     },
@@ -7893,6 +7910,7 @@ const courseCatalog = {
     "algorithms/approximation": "algorithms",
     "algorithms/cook-levin-pspace": "algorithms",
     "algorithms/fair-algorithms": "algorithms",
+    "algorithms/differential-privacy": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",

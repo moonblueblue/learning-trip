@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="통계를 공개해도 한 사람의 정보는 드러나지 않게 하려면 어떻게 할까요?">
+<title>한 사람을 숨기는 잡음, 차등 프라이버시</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=9d1061c03a9b4cea"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8565ba353ef99aaa"></script>
+<script defer blocking="render" src="./differential-privacy.en.js?v=5dc5ed13144fa9ae"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">22장 알고리즘과 사회</p>
+    <h1>한 사람을 숨기는 잡음, 차등 프라이버시</h1>
+    <p>통계를 공개해도 한 사람의 정보는 드러나지 않게 하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">병 있는 사람 수의 발표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">병 있는 사람 수의 발표</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/differential-privacy.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 다섯 명 가운데 병 있는 사람은 가, 다, 마 셋. 마를 빼면 둘. 센 수에 더하는 잡음은 정수이고, 발표한 수가 k일 확률은 (1 − a)/(1 + a) × a의
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "통계를 공개해도 한 사람의 정보는 드러나지 않게 하려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "차등 프라이버시",
+   "meaning": "통계 결과에 일부러 잡음을 섞어, 어느 한 사람의 데이터가 들어 있든 없든 결과가 거의 같게 나오게 하는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수만 발표하기",
+   "role": "문제",
+   "title": "이름 없이 수만 발표하면 안전할까요?",
+   "body": "병원이 다섯 명의 기록을 갖고 있습니다. 이름은 숨기고 병 있는 사람이 3명이라고만 발표했습니다. 이제 아무도 누가 아픈지 알 수 없을까요?",
+   "takeaway": "표에서 병 있는 사람을 세어 화면의 막대와 맞춰 보세요.",
+   "chips": [
+    [
+     "발표한 수",
+     "3"
+    ],
+    [
+     "잡음",
+     "안 섞음"
+    ],
+    [
+     "마가 드러나나",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "다섯 사람의 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "병"
+      ],
+      "rows": [
+       [
+        "가",
+        "있음"
+       ],
+       [
+        "나",
+        "없음"
+       ],
+       [
+        "다",
+        "있음"
+       ],
+       [
+        "라",
+        "없음"
+       ],
+       [
+        "마",
+        "있음"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 360,
+      "h": 200,
+      "plot": {
+       "title": "발표되는 수",
+       "titleTone": "paper",
+       "x": {
+        "name": "병 있는 사람 수",
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "나올 확률 (%)",
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           100
+          ]
+         ],
+         "tone": "amber",
+         "name": "다섯 명"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 표에 가, 다, 마는 병 있음, 나, 라는 없음이라고 적혀 있습니다. 오른쪽 화면은 발표되는 수 그래프이고, 3 위에 확률 100%인 살구색 막대 하나가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 사람 빼기",
+   "role": "해 보기",
+   "title": "마가 빠진 날의 발표와 견주면 마가 드러납니다",
+   "body": "다음 날 마가 병원을 떠난 뒤 다시 발표하니 2명입니다. 3에서 2로 줄었으니 빠진 마가 병 있는 사람입니다. 이름을 지웠는데도 발표 두 번으로 한 사람의 정보가 새어 나왔습니다.",
+   "takeaway": "두 막대가 서로 다른 수 위에 서 있는지 보세요.",
+   "chips": [
+    [
+     "발표한 수",
+     "3과 2"
+    ],
+    [
+     "잡음",
+     "안 섞음"
+    ],
+    [
+     "마가 드러나나",
+     "드러남"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "마를 뺀 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "병"
+      ],
+      "rows": [
+       [
+        "가",
+        "있음"
+       ],
+       [
+        "나",
+        "없음"
+       ],
+       [
+        "다",
+        "있음"
+       ],
+       [
+        "라",
+        "없음"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 360,
+      "h": 200,
+      "plot": {
+       "title": "발표되는 수",
+       "titleTone": "paper",
+       "x": {
+        "name": "병 있는 사람 수",
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "나올 확률 (%)",
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           100
+          ]
+         ],
+         "tone": "amber",
+         "name": "다섯 명"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           100
+          ]
+         ],
+         "tone": "gray",
+         "name": "마 빼고 넷"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 마의 열이 빠져 네 열이 남고 진한 화살표가 2를 싣고 화면으로 갑니다. 2 위에 확률 100%인 흰 막대가 생겨 3 위의 살구색 막대와 나란히 섭니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잡음 더하기",
+   "role": "해 보기",
+   "title": "센 수에 무작위 잡음을 더해 발표합니다",
+   "body": "이번에는 다섯 명을 센 3에 무작위로 고른 작은 수를 더해 발표합니다. 3이 나올 때가 46%로 가장 많고, 2나 4가 나올 때도 17%씩 있습니다. 잡음을 얼마나 섞을지 정하는 수를 ε, 엡실론이라고 쓰고 여기서는 1로 했습니다.",
+   "takeaway": "3이 아닌 수가 나올 확률도 막대로 찾아보세요.",
+   "chips": [
+    [
+     "발표한 수",
+     "3 근처"
+    ],
+    [
+     "잡음",
+     "ε = 1"
+    ],
+    [
+     "마가 드러나나",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "다섯 사람의 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "병"
+      ],
+      "rows": [
+       [
+        "가",
+        "있음"
+       ],
+       [
+        "나",
+        "없음"
+       ],
+       [
+        "다",
+        "있음"
+       ],
+       [
+        "라",
+        "없음"
+       ],
+       [
+        "마",
+        "있음"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 360,
+      "h": 200,
+      "plot": {
+       "title": "발표되는 수",
+       "titleTone": "paper",
+       "x": {
+        "name": "병 있는 사람 수",
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "나올 확률 (%)",
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           1,
+           6.3
+          ],
+          [
+           2,
+           17.0
+          ],
+          [
+           3,
+           46.2
+          ],
+          [
+           4,
+           17.0
+          ],
+          [
+           5,
+           6.3
+          ],
+          [
+           6,
+           2.3
+          ]
+         ],
+         "tone": "amber",
+         "name": "다섯 명"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "label": "잡음 ε = 1",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "마의 열이 표에 돌아오고 화살표에 잡음 ε = 1이라는 이름이 붙습니다. 화면의 살구색 막대가 3에서 가장 높고 양쪽으로 낮아지는 일곱 막대로 퍼집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 빼 보기",
+   "role": "해 보기",
+   "title": "마를 빼도 나오는 수가 서로 겹칩니다",
+   "body": "마를 빼고 센 2에도 같은 잡음을 더합니다. 이제 2가 발표되어도 마가 있을 때 나온 2인지 없을 때 나온 2인지 알 수 없습니다. 어느 수에서나 두 막대의 차이가 세 배를 넘지 않습니다.",
+   "takeaway": "수 하나를 골라 두 색 막대가 모두 있는지 보세요.",
+   "chips": [
+    [
+     "발표한 수",
+     "3 근처, 2 근처"
+    ],
+    [
+     "잡음",
+     "ε = 1"
+    ],
+    [
+     "마가 드러나나",
+     "가려짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "마를 뺀 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "병"
+      ],
+      "rows": [
+       [
+        "가",
+        "있음"
+       ],
+       [
+        "나",
+        "없음"
+       ],
+       [
+        "다",
+        "있음"
+       ],
+       [
+        "라",
+        "없음"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 360,
+      "h": 200,
+      "plot": {
+       "title": "발표되는 수",
+       "titleTone": "paper",
+       "x": {
+        "name": "병 있는 사람 수",
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "나올 확률 (%)",
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           1,
+           6.3
+          ],
+          [
+           2,
+           17.0
+          ],
+          [
+           3,
+           46.2
+          ],
+          [
+           4,
+           17.0
+          ],
+          [
+           5,
+           6.3
+          ],
+          [
+           6,
+           2.3
+          ]
+         ],
+         "tone": "amber",
+         "name": "다섯 명"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           6.3
+          ],
+          [
+           1,
+           17.0
+          ],
+          [
+           2,
+           46.2
+          ],
+          [
+           3,
+           17.0
+          ],
+          [
+           4,
+           6.3
+          ],
+          [
+           5,
+           2.3
+          ],
+          [
+           6,
+           0.8
+          ]
+         ],
+         "tone": "gray",
+         "name": "마 빼고 넷"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "label": "잡음 ε = 1",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 마의 열이 다시 빠지고 화면에 2에서 가장 높은 흰 막대들이 더해집니다. 수마다 살구색 막대와 흰 막대가 함께 서 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방법의 이름",
+   "role": "답",
+   "title": "한 사람이 있든 없든 비슷하게, 차등 프라이버시입니다",
+   "body": "이렇게 잡음을 섞어 한 사람이 들어 있든 없든 결과가 거의 같게 만드는 방법을 차등 프라이버시라고 합니다. 마뿐 아니라 가나 다를 빼도 센 수는 하나까지만 달라지니 모두가 똑같이 가려집니다.",
+   "takeaway": "3이 발표되었을 때 마가 있었다고 말할 수 있는지 생각해 보세요.",
+   "chips": [
+    [
+     "발표한 수",
+     "3 근처, 2 근처"
+    ],
+    [
+     "잡음",
+     "ε = 1"
+    ],
+    [
+     "마가 드러나나",
+     "가려짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "마를 뺀 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "병"
+      ],
+      "rows": [
+       [
+        "가",
+        "있음"
+       ],
+       [
+        "나",
+        "없음"
+       ],
+       [
+        "다",
+        "있음"
+       ],
+       [
+        "라",
+        "없음"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 360,
+      "h": 200,
+      "plot": {
+       "title": "차등 프라이버시",
+       "titleTone": "teal",
+       "x": {
+        "name": "병 있는 사람 수",
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "나올 확률 (%)",
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           1,
+           6.3
+          ],
+          [
+           2,
+           17.0
+          ],
+          [
+           3,
+           46.2
+          ],
+          [
+           4,
+           17.0
+          ],
+          [
+           5,
+           6.3
+          ],
+          [
+           6,
+           2.3
+          ]
+         ],
+         "tone": "amber",
+         "name": "다섯 명"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           6.3
+          ],
+          [
+           1,
+           17.0
+          ],
+          [
+           2,
+           46.2
+          ],
+          [
+           3,
+           17.0
+          ],
+          [
+           4,
+           6.3
+          ],
+          [
+           5,
+           2.3
+          ],
+          [
+           6,
+           0.8
+          ]
+         ],
+         "tone": "gray",
+         "name": "마 빼고 넷"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "reference": true,
+      "label": "잡음 ε = 1"
+     }
+    },
+    "memo": null
+   },
+   "description": "화면의 이름이 발표되는 수에서 차등 프라이버시로 바뀌고 청록이 됩니다. 막대는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잡음 줄이기",
+   "role": "사례",
+   "title": "잡음을 줄이면 정확해지지만 덜 숨깁니다",
+   "body": "발표가 너무 부정확하다고 해서 ε을 3으로 키워 잡음을 줄여 봅니다. 이제 센 수가 그대로 나올 때가 90%입니다. 그 대신 두 막대가 다시 갈라져 마가 있었는지 거의 알 수 있습니다.",
+   "takeaway": "앞 단계와 견주어 2와 3 위의 두 막대가 얼마나 달라졌는지 보세요.",
+   "chips": [
+    [
+     "발표한 수",
+     "거의 3, 거의 2"
+    ],
+    [
+     "잡음",
+     "ε = 3"
+    ],
+    [
+     "마가 드러나나",
+     "거의 드러남"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "마를 뺀 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "병"
+      ],
+      "rows": [
+       [
+        "가",
+        "있음"
+       ],
+       [
+        "나",
+        "없음"
+       ],
+       [
+        "다",
+        "있음"
+       ],
+       [
+        "라",
+        "없음"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 360,
+      "h": 200,
+      "plot": {
+       "title": "차등 프라이버시",
+       "titleTone": "teal",
+       "x": {
+        "name": "병 있는 사람 수",
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "나올 확률 (%)",
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.2
+          ],
+          [
+           2,
+           4.5
+          ],
+          [
+           3,
+           90.5
+          ],
+          [
+           4,
+           4.5
+          ],
+          [
+           5,
+           0.2
+          ]
+         ],
+         "tone": "amber",
+         "name": "다섯 명"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.2
+          ],
+          [
+           1,
+           4.5
+          ],
+          [
+           2,
+           90.5
+          ],
+          [
+           3,
+           4.5
+          ],
+          [
+           4,
+           0.2
+          ]
+         ],
+         "tone": "gray",
+         "name": "마 빼고 넷"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "label": "적은 잡음 ε = 3",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "화살표의 이름이 적은 잡음 ε = 3으로 바뀌고 막대가 2와 3에 몰립니다. 3에서는 살구색이, 2에서는 흰색이 90%로 높고 다른 막대는 아주 낮습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "얼마나 숨길지 정하고 그만큼 섞습니다",
+   "body": "ε을 작게 하면 더 숨기고, 크게 하면 더 정확합니다. 사람이 많으면 하나 둘의 잡음은 티가 나지 않아, 정확하면서도 숨길 수 있습니다. 나라의 인구 통계나 휴대폰 사용 통계가 이 방법을 씁니다.",
+   "takeaway": "더 숨기려면 막대가 어떤 모양이 되어야 하는지 말해 보세요.",
+   "chips": [
+    [
+     "발표한 수",
+     "거의 3, 거의 2"
+    ],
+    [
+     "잡음",
+     "ε = 3"
+    ],
+    [
+     "마가 드러나나",
+     "거의 드러남"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "마를 뺀 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "병"
+      ],
+      "rows": [
+       [
+        "가",
+        "있음"
+       ],
+       [
+        "나",
+        "없음"
+       ],
+       [
+        "다",
+        "있음"
+       ],
+       [
+        "라",
+        "없음"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 360,
+      "h": 200,
+      "plot": {
+       "title": "차등 프라이버시",
+       "titleTone": "teal",
+       "x": {
+        "name": "병 있는 사람 수",
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "나올 확률 (%)",
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.2
+          ],
+          [
+           2,
+           4.5
+          ],
+          [
+           3,
+           90.5
+          ],
+          [
+           4,
+           4.5
+          ],
+          [
+           5,
+           0.2
+          ]
+         ],
+         "tone": "amber",
+         "name": "다섯 명"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.2
+          ],
+          [
+           1,
+           4.5
+          ],
+          [
+           2,
+           90.5
+          ],
+          [
+           3,
+           4.5
+          ],
+          [
+           4,
+           0.2
+          ]
+         ],
+         "tone": "gray",
+         "name": "마 빼고 넷"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "reference": true,
+      "label": "적은 잡음 ε = 3"
+     }
+    },
+    "memo": "겹칠수록 숨는다"
+   },
+   "description": "그림은 그대로이고 메모 겹칠수록 숨는다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [0, 0], "g": [0, 24]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
