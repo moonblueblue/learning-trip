@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CPU 는 장치에게 ‘이 칸을 읽어라’를 어떻게 전할까요?">
+<title>장치 드라이버</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=4671dd7193887c64"></script>
+<script src="../shared/stage/stage-objects.js?v=df39249a4bdbe91a"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3983df5ee3ef220e"></script>
+<script defer blocking="render" src="./device-drivers.en.js?v=f75ebb610562ec4c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 입출력 장치</p>
+    <h1>장치 드라이버</h1>
+    <p>CPU 는 장치에게 ‘이 칸을 읽어라’를 어떻게 전할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">칸에 써서 시키고, 드라이버가 감싸기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">칸에 써서 시키고, 드라이버가 감싸기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/device-drivers.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽에 커널, 뒤쪽에 칸 셋인 장치 컨트롤러, 그 뒤에 SSD. 앞쪽에 USB 메모리.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "ctl",
+ "question": "CPU 는 장치에게 ‘이 칸을 읽어라’를 어떻게 전할까요?",
+ "terms": [
+  {
+   "term": "장치 컨트롤러",
+   "meaning": "장치에 붙어, 받은 명령대로 장치를 움직이는 작은 전자 회로.",
+   "step": 2
+  },
+  {
+   "term": "메모리 맵 입출력",
+   "meaning": "장치 컨트롤러의 칸에 메모리 주소를 붙여, 메모리를 읽고 쓰듯 장치를 다루는 방식. 줄여서 MMIO.",
+   "step": 3
+  },
+  {
+   "term": "장치 드라이버",
+   "meaning": "특정 장치를 다루는 법을 담은 커널의 코드. 커널의 부탁을 그 장치의 칸 조작으로 바꾼다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "SSD 에 부탁",
+   "role": "문제",
+   "title": "SSD 에게 700번을 읽으라고 하고 싶습니다",
+   "body": "앱이 사진을 열면 커널은 SSD 의 700번 칸을 읽어야 합니다. 그런데 CPU 가 아는 일은 레지스터와 메모리에 값을 쓰고 읽는 것뿐입니다. SSD 에게 말을 거는 명령은 따로 없습니다. 어떻게 전할까요?",
+   "takeaway": "커널과 SSD 사이가 아직 점선인 것을 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "?"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "ker",
+      "to": "ssd",
+      "via": [
+       [
+        0,
+        40.6
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 커널, 앞쪽에 SSD 가 있고 커널에서 SSD 로 점선이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "컨트롤러",
+   "role": "해 보기",
+   "title": "장치마다 컨트롤러가 붙어 있습니다",
+   "body": "SSD 속에는 데이터를 담는 부품만 있지 않습니다. 명령을 받아 부품을 움직이는 작은 회로, 장치 컨트롤러가 붙어 있습니다. 컨트롤러에는 상태, 명령, 데이터를 담는 칸이 있고, 칸마다 번지가 적혀 있습니다. 커널은 부품을 직접 건드리지 않고 이 컨트롤러에게만 말을 겁니다.",
+   "takeaway": "점선이 SSD 가 아니라 장치 컨트롤러에 닿는 것을 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "?"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     },
+     "ctl": {
+      "type": "sheet",
+      "icon": "sliders",
+      "tab": "장치 컨트롤러",
+      "dx": 0,
+      "w": 200,
+      "head": [
+       "상태",
+       "명령",
+       "데이터"
+      ],
+      "rows": [
+       [
+        "900번지",
+        "901번지",
+        "902번지"
+       ],
+       [
+        "쉼",
+        "비어 있음",
+        "비어 있음"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "ker",
+      "to": "ctl",
+      "via": [
+       [
+        -13.8,
+        0
+       ]
+      ],
+      "waiting": true
+     },
+     "s": {
+      "from": "ctl",
+      "to": "ssd",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤쪽에 상태 900번지, 명령 901번지, 데이터 902번지 세 칸인 장치 컨트롤러가 생겨 SSD 와 이어지고, 커널의 점선이 장치 컨트롤러로 갑니다. 상태 칸은 쉼, 나머지는 비어 있음 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소가 붙은 칸",
+   "role": "해 보기",
+   "title": "컨트롤러의 칸에 메모리 주소가 있습니다",
+   "body": "이 칸들은 레지스터처럼 생겼지만 CPU 밖에 있습니다. 그래서 칸마다 900번지 같은 메모리 주소를 붙여 둡니다. 그러면 CPU 는 메모리를 읽고 쓰듯 이 칸을 다룰 수 있습니다. 이것이 메모리 맵 입출력입니다. 커널이 상태 칸의 900번지를 읽으니 쉼 입니다.",
+   "takeaway": "장치 컨트롤러의 상태 칸에서 커널로 쉼 이 오는 것을 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "쉼"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "아직 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     },
+     "ctl": {
+      "type": "sheet",
+      "icon": "sliders",
+      "tab": "장치 컨트롤러",
+      "dx": 0,
+      "w": 200,
+      "head": [
+       "상태",
+       "명령",
+       "데이터"
+      ],
+      "rows": [
+       [
+        "900번지",
+        "901번지",
+        "902번지"
+       ],
+       [
+        "쉼",
+        "비어 있음",
+        "비어 있음"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "s": {
+      "from": "ctl",
+      "to": "ssd",
+      "reference": true
+     },
+     "k": {
+      "from": "ctl",
+      "to": "ker",
+      "via": [
+       [
+        -13.8,
+        0
+       ]
+      ],
+      "label": "메모리 맵 입출력",
+      "carry": {
+       "value": "쉼",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "커널과 장치 컨트롤러 사이의 선에 메모리 맵 입출력 이라 적혀 있고, 그 선을 따라 상태 칸의 쉼 이 커널로 옵니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "써서 시키기",
+   "role": "답",
+   "title": "칸에 쓰는 것이 곧 명령입니다",
+   "body": "커널이 901번지, 곧 명령 칸에 700번 읽기를 뜻하는 값을 씁니다. CPU 에게는 메모리에 값을 쓴 것과 같습니다. 하지만 컨트롤러는 명령 칸이 채워지는 순간 일을 시작하고, 상태 칸을 바쁨으로 바꿉니다.",
+   "takeaway": "700번 읽기 가 명령 칸에 적히고 SSD 로 이어지는 것을 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "바쁨"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "커널"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     },
+     "ctl": {
+      "type": "sheet",
+      "icon": "sliders",
+      "tab": "장치 컨트롤러",
+      "dx": 0,
+      "w": 200,
+      "head": [
+       "상태",
+       "명령",
+       "데이터"
+      ],
+      "rows": [
+       [
+        "900번지",
+        "901번지",
+        "902번지"
+       ],
+       [
+        "바쁨",
+        "700번 읽기",
+        "비어 있음"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    },
+    "links": {
+     "s": {
+      "from": "ctl",
+      "to": "ssd",
+      "carry": {
+       "value": "700번 읽기",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "ker",
+      "to": "ctl",
+      "via": [
+       [
+        -13.8,
+        0
+       ]
+      ],
+      "label": "메모리 맵 입출력",
+      "carry": {
+       "value": "700번 읽기",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "커널에서 장치 컨트롤러로 700번 읽기 가 가고, 장치 컨트롤러에서 SSD 로 이어집니다. 칸은 바쁨, 700번 읽기, 비어 있음 이 되고 바뀐 두 칸에 초록 테가 둘립니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과 받기",
+   "role": "사례",
+   "title": "결과도 칸에서 읽어 갑니다",
+   "body": "SSD 에서 읽은 사진을 컨트롤러가 데이터 칸에 넣고 상태를 끝남으로 바꿉니다. 커널은 끝난 것을 알고 데이터 칸을 메모리 읽듯 읽습니다. 시킬 때도 받을 때도 하는 일은 칸을 쓰고 읽는 것입니다.",
+   "takeaway": "사진이 SSD 에서 데이터 칸을 거쳐 커널로 오는 길을 따라가 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "끝남"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "장치 컨트롤러"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     },
+     "ctl": {
+      "type": "sheet",
+      "icon": "sliders",
+      "tab": "장치 컨트롤러",
+      "dx": 0,
+      "w": 200,
+      "head": [
+       "상태",
+       "명령",
+       "데이터"
+      ],
+      "rows": [
+       [
+        "900번지",
+        "901번지",
+        "902번지"
+       ],
+       [
+        "끝남",
+        "700번 읽기",
+        "사진"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     }
+    },
+    "links": {
+     "s": {
+      "from": "ssd",
+      "to": "ctl",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k": {
+      "from": "ctl",
+      "to": "ker",
+      "via": [
+       [
+        -13.8,
+        0
+       ]
+      ],
+      "label": "메모리 맵 입출력",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사진이 SSD 에서 장치 컨트롤러를 거쳐 커널로 갑니다. 칸은 끝남, 700번 읽기, 사진이 되고 바뀐 두 칸에 초록 테가 둘립니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "드라이버 두기",
+   "role": "사례",
+   "title": "칸 조작은 드라이버가 맡습니다",
+   "body": "칸의 수와 뜻은 장치마다 다릅니다. 커널 곳곳에서 이 칸들을 직접 다루면 장치가 바뀔 때마다 커널을 고쳐야 합니다. 그래서 장치 드라이버를 사이에 둡니다. 커널은 700번 읽기 라고만 하고, 어느 칸에 무엇을 쓸지는 드라이버가 압니다. 칸에 남는 결과는 5단계와 같습니다.",
+   "takeaway": "커널의 부탁이 장치 드라이버를 거쳐 칸에 적히는 것을 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "끝남"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "장치 드라이버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     },
+     "ctl": {
+      "type": "sheet",
+      "icon": "sliders",
+      "tab": "장치 컨트롤러",
+      "dx": 0,
+      "w": 200,
+      "head": [
+       "상태",
+       "명령",
+       "데이터"
+      ],
+      "rows": [
+       [
+        "900번지",
+        "901번지",
+        "902번지"
+       ],
+       [
+        "끝남",
+        "700번 읽기",
+        "사진"
+       ]
+      ]
+     },
+     "drv": {
+      "tag": "읽기 → 901",
+      "tagTone": "gray",
+      "type": "device",
+      "icon": "file-code",
+      "name": "장치 드라이버",
+      "sub": "SSD용",
+      "size": "small",
+      "nameSide": "below",
+      "nameDrop": 5
+     }
+    },
+    "links": {
+     "s": {
+      "from": "ctl",
+      "to": "ssd",
+      "reference": true
+     },
+     "a": {
+      "from": "ker",
+      "to": "drv",
+      "reference": null,
+      "carry": {
+       "value": "700번 읽기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null
+     },
+     "d": {
+      "from": "drv",
+      "to": "ctl",
+      "label": "메모리 맵 입출력",
+      "reference": null,
+      "carry": {
+       "value": "700번 읽기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "커널과 장치 컨트롤러 사이에 SSD용 장치 드라이버가 생깁니다. 커널에서 드라이버로 700번 읽기 가, 드라이버에서 장치 컨트롤러로 700번 읽기 가 갑니다. 드라이버 위에 읽기 → 901 라고 적힙니다. 칸은 5단계와 같이 끝남, 700번 읽기, 사진입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 부탁",
+   "role": "사례",
+   "title": "USB 메모리에도 똑같이 부탁합니다",
+   "body": "USB 메모리를 꽂았습니다. 이 안에도 제 컨트롤러가 있고 칸도 명령도 SSD 와 다르지만, 커널은 여기에도 700번 읽기 라고 합니다. USB용 드라이버가 제 장치의 말로 바꿉니다. 이렇게 하드웨어의 차이를 감추는 층을 HAL 이라고도 부릅니다.",
+   "takeaway": "두 드라이버 위의 글에서 왼쪽은 같고 오른쪽만 다른 것을 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "끝남"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "장치 드라이버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     },
+     "ctl": {
+      "type": "sheet",
+      "icon": "sliders",
+      "tab": "장치 컨트롤러",
+      "dx": 0,
+      "w": 200,
+      "head": [
+       "상태",
+       "명령",
+       "데이터"
+      ],
+      "rows": [
+       [
+        "900번지",
+        "901번지",
+        "902번지"
+       ],
+       [
+        "끝남",
+        "700번 읽기",
+        "사진"
+       ]
+      ]
+     },
+     "drv": {
+      "tag": "읽기 → 901",
+      "tagTone": "gray",
+      "type": "device",
+      "icon": "file-code",
+      "name": "장치 드라이버",
+      "sub": "SSD용",
+      "size": "small",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "dr2": {
+      "tag": "읽기 → USB 명령",
+      "tagTone": "gray",
+      "type": "device",
+      "icon": "file-code",
+      "name": "장치 드라이버",
+      "sub": "USB용",
+      "size": "small",
+      "nameSide": "left",
+      "nameDrop": 16
+     },
+     "usb": {
+      "type": "usb-drive",
+      "name": "USB 메모리",
+      "role": "컨트롤러 내장"
+     }
+    },
+    "links": {
+     "s": {
+      "from": "ctl",
+      "to": "ssd",
+      "reference": true
+     },
+     "a": {
+      "from": "ker",
+      "to": "drv",
+      "reference": true
+     },
+     "d": {
+      "from": "drv",
+      "to": "ctl",
+      "label": "메모리 맵 입출력",
+      "reference": true
+     },
+     "b": {
+      "from": "ker",
+      "to": "dr2",
+      "reference": null,
+      "carry": {
+       "value": "700번 읽기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null
+     },
+     "u": {
+      "from": "dr2",
+      "to": "usb",
+      "reference": null,
+      "carry": {
+       "value": "USB 명령",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽에 USB용 장치 드라이버와 USB 메모리가 생기고, 커널에서 700번 읽기 가 드라이버로, USB 명령이 USB 메모리로 갑니다. 새 드라이버 위에는 읽기 → USB 명령 이라고, USB 메모리 위에는 컨트롤러 내장 이라고 적힙니다. SSD 쪽 선은 회색으로 쉬고 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "칸은 드라이버가, 커널은 같은 부탁만",
+   "body": "장치에게 일을 시키는 방법은 컨트롤러의 칸에 값을 쓰는 것이고, 그 칸은 메모리 주소처럼 다룹니다. 칸의 차이는 드라이버가 감춥니다. 그래서 새 장치를 사면 커널이 아니라 드라이버만 더하면 됩니다.",
+   "takeaway": "커널에서 갈라지는 두 길에 저마다 드라이버가 있는 것을 보세요.",
+   "chips": [
+    [
+     "시킬 일",
+     "700번 읽기"
+    ],
+    [
+     "상태 칸",
+     "장치마다 다름"
+    ],
+    [
+     "칸에 쓰는 쪽",
+     "장치 드라이버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ker": {
+      "type": "layer",
+      "name": "커널",
+      "w": 5,
+      "d": 5,
+      "ground": true
+     },
+     "ssd": {
+      "type": "ssd",
+      "name": "SSD"
+     },
+     "ctl": {
+      "type": "sheet",
+      "icon": "sliders",
+      "tab": "장치 컨트롤러",
+      "dx": 0,
+      "w": 200,
+      "head": [
+       "상태",
+       "명령",
+       "데이터"
+      ],
+      "rows": [
+       [
+        "900번지",
+        "901번지",
+        "902번지"
+       ],
+       [
+        "끝남",
+        "700번 읽기",
+        "사진"
+       ]
+      ]
+     },
+     "drv": {
+      "tag": "읽기 → 901",
+      "tagTone": "gray",
+      "type": "device",
+      "icon": "file-code",
+      "name": "장치 드라이버",
+      "sub": "SSD용",
+      "size": "small",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "dr2": {
+      "tag": "읽기 → USB 명령",
+      "tagTone": "gray",
+      "type": "device",
+      "icon": "file-code",
+      "name": "장치 드라이버",
+      "sub": "USB용",
+      "size": "small",
+      "nameSide": "left",
+      "nameDrop": 16
+     },
+     "usb": {
+      "type": "usb-drive",
+      "name": "USB 메모리",
+      "role": "컨트롤러 내장"
+     }
+    },
+    "links": {
+     "s": {
+      "from": "ctl",
+      "to": "ssd",
+      "reference": true
+     },
+     "a": {
+      "from": "ker",
+      "to": "drv",
+      "reference": true
+     },
+     "d": {
+      "from": "drv",
+      "to": "ctl",
+      "label": "메모리 맵 입출력",
+      "reference": true
+     },
+     "b": {
+      "from": "ker",
+      "to": "dr2",
+      "reference": true
+     },
+     "u": {
+      "from": "dr2",
+      "to": "usb",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "선이 모두 회색으로 쉬고 있습니다. 커널에서 두 길이 갈라져, 한쪽은 SSD용 드라이버와 장치 컨트롤러를 거쳐 SSD 로, 다른 쪽은 USB용 드라이버를 거쳐 USB 메모리로 이어집니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer", "sheet", "ssd", "usb-drive"].map(name => [name, Stage.objects[name]]));
+const CFG = {"ker": [0, 0], "drv": [-13.8, 0], "ctl": [-13.8, 18.8], "ssd": [-13.8, 40.6], "dr2": [11.9, 0], "usb": [11.9, 16]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

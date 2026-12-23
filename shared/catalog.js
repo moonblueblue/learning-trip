@@ -2176,6 +2176,19 @@ const courseCatalog = {
               "ref": "os/virtual"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "입출력과 파일",
+          "titleEn": "I/O & files",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "27",
+              "ref": "os/device-drivers"
+            }
+          ]
         }
       ]
     },
@@ -7217,6 +7230,21 @@ const courseCatalog = {
             "algorithms/fair-algorithms"
           ],
           "page": "os/scheduling.html"
+        },
+        {
+          "id": "device-drivers",
+          "title": "장치 드라이버",
+          "titleEn": "Device driver",
+          "question": "CPU 는 장치에게 ‘이 칸을 읽어라’를 어떻게 전할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/dual-mode",
+            "os/kernel-structures",
+            "computer-architecture/io-basics",
+            "computer-architecture/registers",
+            "computer-architecture/memory"
+          ],
+          "page": "os/device-drivers.html"
         }
       ]
     },
@@ -8622,6 +8650,7 @@ const courseCatalog = {
     "os/scheduling": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
+    "os/device-drivers": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
