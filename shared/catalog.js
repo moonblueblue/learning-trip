@@ -2190,6 +2190,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "잠금·기다림·교착",
+          "titleEn": "Locks, waits & deadlock",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "30",
+              "ref": "os/race"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "입출력과 파일",
           "titleEn": "I/O & files",
@@ -2197,7 +2210,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "os/device-drivers"
             }
           ]
@@ -7336,6 +7349,19 @@ const courseCatalog = {
             "computer-architecture/memory-regions"
           ],
           "page": "os/segmentation.html"
+        },
+        {
+          "id": "race",
+          "title": "경쟁 상태",
+          "titleEn": "Race condition",
+          "question": "두 스레드가 같은 count 에 1씩 천 번 더하면 count 는 2000 이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/threads",
+            "os/concurrency-parallelism",
+            "os/context-switch"
+          ],
+          "page": "os/race.html"
         }
       ]
     },
@@ -8848,6 +8874,7 @@ const courseCatalog = {
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
     "os/segmentation": "operating-systems",
+    "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
