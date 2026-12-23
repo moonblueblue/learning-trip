@@ -2416,6 +2416,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "database/views-access"
+            },
+            {
+              "id": "18",
+              "ref": "database/commit-rollback"
             }
           ]
         }
@@ -7908,6 +7912,19 @@ const courseCatalog = {
             "os/least-privilege"
           ],
           "page": "database/views-access.html"
+        },
+        {
+          "id": "commit-rollback",
+          "title": "트랜잭션 커밋과 롤백",
+          "titleEn": "Transaction commit and rollback",
+          "question": "이체의 두 문장 사이에서 오류가 나면 앞 문장이 바꾼 것은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/tables",
+            "programming/exceptions",
+            "programming/programming-languages"
+          ],
+          "page": "database/commit-rollback.html"
         }
       ]
     },
@@ -9227,6 +9244,7 @@ const courseCatalog = {
     "database/subqueries": "databases",
     "database/joins": "databases",
     "database/views-access": "databases",
+    "database/commit-rollback": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
