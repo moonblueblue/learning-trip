@@ -2534,6 +2534,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "security/security-mindset"
+            },
+            {
+              "id": "4",
+              "ref": "security/tradeoffs"
             }
           ]
         }
@@ -8308,6 +8312,20 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "security/security-mindset.html"
+        },
+        {
+          "id": "tradeoffs",
+          "title": "따를 수 있어야 지켜지는 비밀번호 규칙",
+          "titleEn": "A password rule protects only if people can follow it",
+          "question": "비밀번호 규칙을 아주 까다롭게 정하면 무엇을 얻고 무엇을 잃을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/cia",
+            "security/security-mindset",
+            "computing-basics/authentication",
+            "computing-basics/impact"
+          ],
+          "page": "security/tradeoffs.html"
         }
       ]
     },
@@ -9642,6 +9660,7 @@ const courseCatalog = {
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
+    "security/tradeoffs": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
