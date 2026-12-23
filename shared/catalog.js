@@ -1574,6 +1574,19 @@ const courseCatalog = {
               "ref": "algorithms/rice-theorem"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "어려운 문제와 사회",
+          "titleEn": "Hardness & society",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "70",
+              "ref": "algorithms/tractable"
+            }
+          ]
         }
       ]
     },
@@ -5575,6 +5588,18 @@ const courseCatalog = {
             "algorithms/transform-conquer"
           ],
           "page": "algorithms/rice-theorem.html"
+        },
+        {
+          "id": "tractable",
+          "title": "천 배 빨라져도 겨우 열 개 더, 다루기 어려운 문제",
+          "titleEn": "A thousand times faster, only 10 more: intractable problems",
+          "question": "컴퓨터가 천 배 빨라지면, n × n 번 걸리는 문제와 2의 n제곱 번 걸리는 문제는 각각 얼마나 더 큰 입력을 풀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity",
+            "algorithms/brute-force"
+          ],
+          "page": "algorithms/tractable.html"
         }
       ]
     },
@@ -7633,6 +7658,7 @@ const courseCatalog = {
     "algorithms/nondeterminism": "algorithms",
     "algorithms/limits": "algorithms",
     "algorithms/rice-theorem": "algorithms",
+    "algorithms/tractable": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",

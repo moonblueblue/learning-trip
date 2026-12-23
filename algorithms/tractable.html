@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="컴퓨터가 천 배 빨라지면, n × n 번 걸리는 문제와 2의 n제곱 번 걸리는 문제는 각각 얼마나 더 큰 입력을 풀 수 있을까요?">
+<title>천 배 빨라져도 겨우 열 개 더, 다루기 어려운 문제</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=2301884ac917efaa"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5a7d4b227060d7f1"></script>
+<script defer blocking="render" src="./tractable.en.js?v=4fd49a17f323c9c4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">21장 다루기 어려운 문제</p>
+    <h1>천 배 빨라져도 겨우 열 개 더, 다루기 어려운 문제</h1>
+    <p>컴퓨터가 천 배 빨라지면, n × n 번 걸리는 문제와 2의 n제곱 번 걸리는 문제는 각각 얼마나 더 큰 입력을 풀 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">1초에 어디까지 풀 수 있나</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">1초에 어디까지 풀 수 있나</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/tractable.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 1초에 1,000번: 31 × 31 = 961, 32 × 32 = 1,024 라 31까지. 2의 9제곱 = 512, 2의 10제곱 = 1,024 라 9까지. 1초에 백만 번: 1,000 × 1,000 = 1,000,000 이라 1,000까지. 2의 19제곱 = 524,288, 2의 20제곱 = 1,048,576 이라 19까지. 1,000 ÷ 31 = 약 32배, 19 − 9 = 10.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "컴퓨터가 천 배 빨라지면, n × n 번 걸리는 문제와 2의 n제곱 번 걸리는 문제는 각각 얼마나 더 큰 입력을 풀 수 있을까요?",
+ "terms": [
+  {
+   "term": "다항 시간",
+   "meaning": "걸리는 횟수가 n, n × n, n × n × n 처럼 n 을 정해진 번수만큼 곱한 값을 넘지 않는 것",
+   "step": 6
+  },
+  {
+   "term": "다루기 어려운 문제",
+   "meaning": "다항 시간에 푸는 방법이 없어서, 입력이 조금만 커져도 풀 수 없게 되는 문제. 방법이 아직 알려지지 않은 문제도 실제로는 이렇게 다룬다.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "천 배 빠르게",
+   "role": "문제",
+   "title": "천 배 빨라지면 천 배 큰 문제를 풀까요?",
+   "body": "컴퓨터 하나는 1초에 1,000번, 다른 하나는 백만 번 일합니다. 입력의 크기가 n 일 때 한 문제에는 n × n 번, 다른 문제에는 2를 n 번 곱한 만큼 일이 듭니다. 두 컴퓨터는 1초에 저마다 얼마나 큰 n 까지 끝낼까요?",
+   "takeaway": "표에서 천 배 차이가 나는 두 수를 찾아보세요.",
+   "chips": [
+    [
+     "1초에",
+     "1,000번"
+    ],
+    [
+     "n × n",
+     "?"
+    ],
+    [
+     "2의 n제곱",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "n × n",
+       "2의 n제곱"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "?",
+        "?"
+       ],
+       [
+        "백만 번",
+        "?",
+        "?"
+       ],
+       [
+        "차이",
+        "?",
+        "?"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "n × n",
+         "2": "2의 n제곱"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 표에 1초에 하는 일 1,000번과 백만 번이 나란히 있고, 그 밑에 문제 둘 n × n 과 2의 n제곱의 답을 적을 칸이 있습니다. 답은 모두 물음표입니다. 오른쪽 화면에는 문제 둘의 자리만 있는 빈 막대그림이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "2를 거듭 곱하면",
+   "role": "해 보기",
+   "title": "2의 n제곱은 9에서 멈춥니다",
+   "body": "n 이 9이면 2의 n제곱은 512번이라 1초 안에 끝납니다. 10이면 1,024번이라 한도 1,000을 넘습니다. 그때 n × n 은 아직 81번뿐입니다.",
+   "takeaway": "표의 9와 화면의 막대 높이를 이어 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "1,000번"
+    ],
+    [
+     "n × n",
+     "?"
+    ],
+    [
+     "2의 n제곱",
+     "9까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "n × n",
+       "2의 n제곱"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "?",
+        "9"
+       ],
+       [
+        "백만 번",
+        "?",
+        "?"
+       ],
+       [
+        "차이",
+        "?",
+        "?"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "n × n",
+         "2": "2의 n제곱"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "9"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 1,000번 밑 2의 n제곱 칸이 9가 됩니다. 화면의 2의 n제곱 자리에 높이 9인 아주 낮은 회색 막대가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "n × n 은 31",
+   "role": "해 보기",
+   "title": "n × n 은 31까지 갑니다",
+   "body": "31 × 31 은 961번이라 한도 안입니다. 32 × 32 는 1,024번이라 넘습니다. 같은 컴퓨터인데 한 문제는 31까지, 다른 문제는 9까지 풉니다.",
+   "takeaway": "회색 막대 둘의 높이를 견줘 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "1,000번"
+    ],
+    [
+     "n × n",
+     "31까지"
+    ],
+    [
+     "2의 n제곱",
+     "9까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "n × n",
+       "2의 n제곱"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "31",
+        "9"
+       ],
+       [
+        "백만 번",
+        "?",
+        "?"
+       ],
+       [
+        "차이",
+        "?",
+        "?"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "n × n",
+         "2": "2의 n제곱"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           31
+          ],
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "31"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 1,000번 밑 n × n 칸이 31이 되고, 화면의 n × n 자리에 높이 31인 회색 막대가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "백만 번이면",
+   "role": "해 보기",
+   "title": "천 배 빨라지면 n × n 은 1,000까지 풉니다",
+   "body": "이제 1초에 백만 번 하는 컴퓨터를 씁니다. 1,000 × 1,000 이 꼭 백만이라 1,000까지 끝납니다. 31의 약 32배입니다. 막대가 훌쩍 솟습니다.",
+   "takeaway": "n × n 에서 회색 막대 31과 살구색 막대 1,000을 견줘 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "백만 번"
+    ],
+    [
+     "n × n",
+     "1,000까지"
+    ],
+    [
+     "2의 n제곱",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "n × n",
+       "2의 n제곱"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "31",
+        "9"
+       ],
+       [
+        "백만 번",
+        "1,000",
+        "?"
+       ],
+       [
+        "차이",
+        "약 32배",
+        "?"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "n × n",
+         "2": "2의 n제곱"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           31
+          ],
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1000
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "1,000"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 백만 번 밑 n × n 칸이 1,000, 차이가 약 32배가 됩니다. 화면의 n × n 자리에서 회색 막대 31 옆에 살구색 막대 1,000이 높이 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겨우 열 개 더",
+   "role": "해 보기",
+   "title": "2의 n제곱은 9에서 19로 열 개만 늘어납니다",
+   "body": "2를 열 번 더 곱하면 1,024배입니다. 그래서 천 배 빨라져도 n 은 겨우 10 커집니다. 20이면 1,048,576번이라 벌써 백만을 넘습니다.",
+   "takeaway": "2의 n제곱의 살구색 막대가 얼마나 올라왔는지 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "백만 번"
+    ],
+    [
+     "n × n",
+     "1,000까지"
+    ],
+    [
+     "2의 n제곱",
+     "19까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "n × n",
+       "2의 n제곱"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "31",
+        "9"
+       ],
+       [
+        "백만 번",
+        "1,000",
+        "19"
+       ],
+       [
+        "차이",
+        "약 32배",
+        "10 더함"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "n × n",
+         "2": "2의 n제곱"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           31
+          ],
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1000
+          ],
+          [
+           2,
+           19
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "19"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 백만 번 밑 2의 n제곱 칸이 19, 차이가 10 더함이 됩니다. 화면의 2의 n제곱 자리에서 회색 막대 9 옆에 높이 19인 낮은 살구색 막대가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다루기 쉬운 쪽",
+   "role": "답",
+   "title": "빨라진 만큼 배로 커지는 쪽이 다항 시간입니다",
+   "body": "n × n 번 걸리는 문제는 빨라질수록 몇 배씩 큰 입력을 풉니다. n × n × n 처럼 n 을 정해진 번수만큼 곱한 횟수도 그렇습니다. 이렇게 걸리는 것을 다항 시간이라 하고, 다항 시간에 풀리면 다루기 쉬운 문제로 봅니다.",
+   "takeaway": "표에서 다항 시간인 줄의 31과 1,000을 화면의 막대와 이어 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "백만 번"
+    ],
+    [
+     "n × n",
+     "약 32배"
+    ],
+    [
+     "2의 n제곱",
+     "10 더함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "다항 시간",
+       "2의 n제곱"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "31",
+        "9"
+       ],
+       [
+        "백만 번",
+        "1,000",
+        "19"
+       ],
+       [
+        "차이",
+        "약 32배",
+        "10 더함"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "다루기 쉬운 문제",
+         "2": "2의 n제곱"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           31
+          ],
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1000
+          ],
+          [
+           2,
+           19
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "다항 시간"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 n × n 이 다항 시간으로 바뀌고, 화살표를 따라 화면의 31과 1,000 막대 밑 이름이 다루기 쉬운 문제로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다루기 어려운 쪽",
+   "role": "답",
+   "title": "몇 개만 더해지는 쪽이 다루기 어려운 문제입니다",
+   "body": "2의 n제곱 번 걸리는 문제는 천 배 빨라져도 열 개만 더 풉니다. 다항 시간에 푸는 방법이 없는 이런 문제를 다루기 어려운 문제라고 합니다. 빠른 컴퓨터를 기다려도 풀리지 않습니다.",
+   "takeaway": "이름이 붙은 두 자리에서 살구색 막대가 회색보다 얼마나 높은지 견줘 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "백만 번"
+    ],
+    [
+     "n × n",
+     "약 32배"
+    ],
+    [
+     "2의 n제곱",
+     "10 더함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "다항 시간",
+       "2의 n제곱"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "31",
+        "9"
+       ],
+       [
+        "백만 번",
+        "1,000",
+        "19"
+       ],
+       [
+        "차이",
+        "약 32배",
+        "10 더함"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "다루기 쉬운 문제",
+         "2": "다루기 어려운 문제"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           31
+          ],
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1000
+          ],
+          [
+           2,
+           19
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "2의 n제곱"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "화면의 9와 19 막대 밑 이름이 2의 n제곱에서 다루기 어려운 문제로 바뀝니다. 표에서 화면으로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "열쇠 맞히기",
+   "role": "사례",
+   "title": "비밀 열쇠는 이 어려움으로 자료를 지킵니다",
+   "body": "0과 1이 n 개인 열쇠를 하나씩 다 넣어 보면 2의 n제곱 번이 듭니다. 천 배 빠른 컴퓨터가 나와도 열쇠를 10자리 늘리면 다시 1초를 넘깁니다. 그래서 실제 열쇠는 128자리나 256자리로 씁니다.",
+   "takeaway": "열쇠 n자리 옆의 9와 19를 다시 견줘 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "백만 번"
+    ],
+    [
+     "n × n",
+     "약 32배"
+    ],
+    [
+     "2의 n제곱",
+     "10 더함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "다항 시간",
+       "열쇠 n자리"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "31",
+        "9"
+       ],
+       [
+        "백만 번",
+        "1,000",
+        "19"
+       ],
+       [
+        "차이",
+        "약 32배",
+        "10 더함"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "다루기 쉬운 문제",
+         "2": "다루기 어려운 문제"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           31
+          ],
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1000
+          ],
+          [
+           2,
+           19
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": "열쇠 한 자리 더 = 횟수 두 배"
+   },
+   "description": "표 왼쪽의 이름이 2의 n제곱에서 열쇠 n자리로 바뀌고 값은 그대로입니다. 메모에 열쇠 한 자리 더 = 횟수 두 배라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "빠르기보다 횟수가 늘어나는 모양이 중요합니다",
+   "body": "다항 시간이면 컴퓨터가 빨라질 때 푸는 크기도 몇 배로 커집니다. 2의 n제곱이면 몇 개만 더해집니다. 새 문제를 만나면 먼저 다항 시간에 풀 방법이 있는지 살핍니다.",
+   "takeaway": "천 배 더 빨라지면 19는 몇이 될지 셈해 보세요.",
+   "chips": [
+    [
+     "1초에",
+     "백만 번"
+    ],
+    [
+     "n × n",
+     "약 32배"
+    ],
+    [
+     "2의 n제곱",
+     "10 더함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "1초에 끝나는 가장 큰 n",
+      "tabTone": "paper",
+      "head": [
+       "1초에 하는 일",
+       "다항 시간",
+       "열쇠 n자리"
+      ],
+      "rows": [
+       [
+        "1,000번",
+        "31",
+        "9"
+       ],
+       [
+        "백만 번",
+        "1,000",
+        "19"
+       ],
+       [
+        "차이",
+        "약 32배",
+        "10 더함"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 185,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "다루기 쉬운 문제",
+         "2": "다루기 어려운 문제"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가장 큰 n",
+        "min": 0,
+        "max": 1250,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           31
+          ],
+          [
+           2,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "gray",
+         "name": "1초 1,000번"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1000
+          ],
+          [
+           2,
+           19
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "name": "1초 백만 번"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "s": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": "다항 시간: 배로, 2의 n제곱: 더하기로"
+   },
+   "description": "8단계의 표와 화면이 그대로 있고 메모가 다항 시간: 배로, 2의 n제곱: 더하기로 바뀝니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [0, 0], "g": [0, 22.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
