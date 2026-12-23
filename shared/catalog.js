@@ -2375,6 +2375,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "database/nulls-aggregates"
+            },
+            {
+              "id": "15",
+              "ref": "database/subqueries"
             }
           ]
         }
@@ -7767,6 +7771,18 @@ const courseCatalog = {
             "programming/booleans"
           ],
           "page": "database/nulls-aggregates.html"
+        },
+        {
+          "id": "subqueries",
+          "title": "하위 질의",
+          "titleEn": "Subquery",
+          "question": "자기 반 평균보다 점수가 높은 학생을 찾으려면 질의 안에 무엇을 넣어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/nulls-aggregates",
+            "math/quantifiers"
+          ],
+          "page": "database/subqueries.html"
         }
       ]
     },
@@ -9078,6 +9094,7 @@ const courseCatalog = {
     "database/tables": "databases",
     "database/sql": "databases",
     "database/nulls-aggregates": "databases",
+    "database/subqueries": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
