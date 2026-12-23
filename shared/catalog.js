@@ -1983,6 +1983,19 @@ const courseCatalog = {
               "ref": "computer-architecture/scaling"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "특화 구조와 보안(심화)",
+          "titleEn": "Specialized & secure",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "71",
+              "ref": "computer-architecture/energy"
+            }
+          ]
         }
       ]
     },
@@ -6594,6 +6607,17 @@ const courseCatalog = {
             "computer-architecture/amdahl"
           ],
           "page": "computer-architecture/scaling.html"
+        },
+        {
+          "id": "energy",
+          "title": "에너지와 전력",
+          "titleEn": "Energy and power",
+          "question": "더 빠르게가 아니라 더 적은 전력으로 일하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/power-wall"
+          ],
+          "page": "computer-architecture/energy.html"
         }
       ]
     },
@@ -8062,6 +8086,7 @@ const courseCatalog = {
     "computer-architecture/atomic-instructions": "computer-architecture",
     "computer-architecture/gpu": "computer-architecture",
     "computer-architecture/scaling": "computer-architecture",
+    "computer-architecture/energy": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
