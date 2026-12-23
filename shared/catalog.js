@@ -2546,6 +2546,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "security/tradeoffs"
+            },
+            {
+              "id": "5",
+              "ref": "security/attack-surface"
             }
           ]
         }
@@ -8358,6 +8362,19 @@ const courseCatalog = {
             "computing-basics/impact"
           ],
           "page": "security/tradeoffs.html"
+        },
+        {
+          "id": "attack-surface",
+          "title": "기능 하나가 늘리는 들어올 길",
+          "titleEn": "How many ways in one new feature adds",
+          "question": "앱에 기능을 하나 더하면 나쁜 뜻을 가진 사람이 들어올 수 있는 길은 몇 개가 늘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/assets-threats",
+            "security/security-mindset",
+            "computing-basics/client-server"
+          ],
+          "page": "security/attack-surface.html"
         }
       ]
     },
@@ -9695,6 +9712,7 @@ const courseCatalog = {
     "security/cia": "security",
     "security/security-mindset": "security",
     "security/tradeoffs": "security",
+    "security/attack-surface": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
