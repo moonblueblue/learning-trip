@@ -2292,6 +2292,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "database/keys"
+            },
+            {
+              "id": "10",
+              "ref": "database/integrity-rules"
             }
           ]
         }
@@ -7499,6 +7503,17 @@ const courseCatalog = {
             "programming/dictionaries"
           ],
           "page": "database/keys.html"
+        },
+        {
+          "id": "integrity-rules",
+          "title": "참조 무결성",
+          "titleEn": "Referential integrity",
+          "question": "수강 표의 학번 칸에는 어떤 값이 들어가면 안 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/keys"
+          ],
+          "page": "database/integrity-rules.html"
         }
       ]
     },
@@ -8796,6 +8811,7 @@ const courseCatalog = {
     "database/system-structure": "databases",
     "database/relations": "databases",
     "database/keys": "databases",
+    "database/integrity-rules": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

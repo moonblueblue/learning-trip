@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="수강 표의 학번 칸에는 어떤 값이 들어가면 안 될까요?">
+<title>참조 무결성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=4671dd7193887c64"></script>
+<script src="../shared/stage/stage-objects.js?v=4a4ca89ac8fe44d9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1809099495767a0c"></script>
+<script defer blocking="render" src="./integrity-rules.en.js?v=961ddc51bc6f018a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 관계형 모델</p>
+    <h1>참조 무결성</h1>
+    <p>수강 표의 학번 칸에는 어떤 값이 들어가면 안 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">수강 신청과 학생 명부</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">수강 신청과 학생 명부</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/integrity-rules.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 학생 표에는 빈 학번과 중복을 시험하고 수강 표에는 없는 학번과 되풀이되는 학번을 시험한다. 두 학번 칸의 관계는 표 사이의 화살표로 놓는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "수강 표의 학번 칸에는 어떤 값이 들어가면 안 될까요?",
+ "terms": [
+  {
+   "term": "개체 무결성",
+   "meaning": "기본키로 한 줄을 가릴 수 있도록 그 값이 비거나 겹치지 않게 지키는 규칙입니다.",
+   "step": 2
+  },
+  {
+   "term": "외래키",
+   "meaning": "다른 표의 키를 가리키도록 정한 속성이나 속성 묶음입니다.",
+   "step": 5
+  },
+  {
+   "term": "참조 무결성",
+   "meaning": "외래키로 적은 값에 대응하는 키가 참조 대상에 있어야 한다는 규칙입니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 표",
+   "role": "문제",
+   "title": "수학을 듣는 7번은 누구일까요?",
+   "body": "학교가 학생 명부와 수강 신청을 따로 적습니다. 학생 표에서는 학번이 기본키입니다. 이 학교의 수강 신청에는 학번을 반드시 적습니다.",
+   "takeaway": "수강 표의 7에서 학생 표의 민지를 찾습니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · 8"
+    ],
+    [
+     "수강 학번",
+     "7"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ]
+      ],
+      "marked": [],
+      "wrong": [],
+      "sub": "학번 필수"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "8",
+        "지우"
+       ]
+      ],
+      "wrong": [],
+      "marked": [],
+      "sub": null
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "수강 표의 7에서 학생 표의 민지를 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈 학번",
+   "role": "해 보기",
+   "title": "지우의 학번을 비워도 될까요?",
+   "body": "학생 표에 지우를 넣으면서 학번을 빼 보는 시험입니다. 기본키에는 값이 꼭 있어야 합니다. 기본키를 빈 값 없이 고유하게 지키는 규칙을 개체 무결성이라고 합니다.",
+   "takeaway": "지우의 줄에 빈칸과 오류 표시가 보입니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · ?"
+    ],
+    [
+     "수강 학번",
+     "7"
+    ],
+    [
+     "판정",
+     "빈칸 ×"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ]
+      ],
+      "marked": [],
+      "wrong": [],
+      "sub": "학번 필수"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "빈칸",
+        "지우"
+       ]
+      ],
+      "wrong": [
+       1
+      ],
+      "marked": [],
+      "sub": "개체 무결성"
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지우의 줄에 빈칸과 오류 표시가 보입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 번호",
+   "role": "해 보기",
+   "title": "두 사람 모두 7번이면 어떨까요?",
+   "body": "지우에게 민지와 같은 학번을 줘 봅니다. 값이 있어도 두 학생이 같은 기본키를 가지면 7로 한 사람을 가릴 수 없습니다.",
+   "takeaway": "학생 표에서 7이 두 번 나오고 두 줄 모두 표시됩니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · 7"
+    ],
+    [
+     "수강 학번",
+     "7"
+    ],
+    [
+     "판정",
+     "중복 ×"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ]
+      ],
+      "marked": [],
+      "wrong": [],
+      "sub": "학번 필수"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "7",
+        "지우"
+       ]
+      ],
+      "wrong": [
+       0,
+       1
+      ],
+      "marked": [],
+      "sub": "개체 무결성"
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 표에서 7이 두 번 나오고 두 줄 모두 표시됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 번호",
+   "role": "해 보기",
+   "title": "지우에게 8번을 주면 될까요?",
+   "body": "민지는 7번이고 지우는 8번입니다. 두 값이 모두 있고 서로 달라 학번으로 한 학생을 가릴 수 있습니다.",
+   "takeaway": "학생 표에 7과 8이 따로 강조됩니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · 8"
+    ],
+    [
+     "수강 학번",
+     "7"
+    ],
+    [
+     "판정",
+     "고유 ✓"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ]
+      ],
+      "marked": [],
+      "wrong": [],
+      "sub": "학번 필수"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "8",
+        "지우"
+       ]
+      ],
+      "wrong": [],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "sub": "개체 무결성"
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 표에 7과 8이 따로 강조됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가리키는 값",
+   "role": "해 보기",
+   "title": "수강 표의 7은 어디로 이어질까요?",
+   "body": "수강 표의 학번은 학생 표의 학번을 가리키는 외래키입니다. 표의 짜임을 그릴 때는 기본키에 밑줄을 긋고 외래키에서 참조하는 키로 화살표를 긋습니다.",
+   "takeaway": "수강 표의 7과 외래키 화살표 끝의 학생 표를 견줍니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · 8"
+    ],
+    [
+     "수강 학번",
+     "7"
+    ],
+    [
+     "판정",
+     "7 있음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ]
+      ],
+      "marked": [],
+      "wrong": [],
+      "sub": "학번 필수"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "8",
+        "지우"
+       ]
+      ],
+      "wrong": [],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "sub": "개체 무결성"
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "외래키"
+     }
+    },
+    "memo": null
+   },
+   "description": "수강 표의 7과 외래키 화살표 끝의 학생 표를 견줍니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "없는 학생",
+   "role": "답",
+   "title": "9번이 음악을 신청할 수 있을까요?",
+   "body": "외래키 값에 맞는 줄이 가리킨 표에 있어야 합니다. 이를 참조 무결성이라고 합니다. 학생 표에 없는 9번은 수강 표에 넣을 수 없습니다.",
+   "takeaway": "음악 줄의 9에 오류 표시가 있습니다. 학생 표에는 7과 8만 있습니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · 8"
+    ],
+    [
+     "수강 학번",
+     "7 · 9"
+    ],
+    [
+     "판정",
+     "9 없음 ×"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ],
+       [
+        "9",
+        "음악"
+       ]
+      ],
+      "marked": [],
+      "wrong": [
+       1
+      ],
+      "sub": "참조 무결성"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "8",
+        "지우"
+       ]
+      ],
+      "wrong": [],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "sub": "개체 무결성"
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "외래키"
+     }
+    },
+    "memo": null
+   },
+   "description": "음악 줄의 9에 오류 표시가 있습니다. 학생 표에는 7과 8만 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "있는 학생",
+   "role": "사례",
+   "title": "8번으로 바꾸면 무엇이 달라질까요?",
+   "body": "신청서의 학번이 잘못 적혔다고 합시다. 실제 신청자인 지우의 학번 8을 넣으면 학생 표에 같은 값이 있습니다.",
+   "takeaway": "음악 줄의 학번 8이 학생 표의 8과 같습니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · 8"
+    ],
+    [
+     "수강 학번",
+     "7 · 8"
+    ],
+    [
+     "판정",
+     "8 있음 ✓"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ],
+       [
+        "8",
+        "음악"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        0
+       ]
+      ],
+      "wrong": [],
+      "sub": "참조 무결성"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "8",
+        "지우"
+       ]
+      ],
+      "wrong": [],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "sub": "개체 무결성"
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "외래키"
+     }
+    },
+    "memo": null
+   },
+   "description": "음악 줄의 학번 8이 학생 표의 8과 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 과목",
+   "role": "정리",
+   "title": "민지가 두 과목을 들으면 중복일까요?",
+   "body": "이번에는 민지가 수학과 음악을 모두 듣는 경우입니다. 수강 표는 학번과 과목을 합쳐 한 줄을 구별합니다. 두 줄의 학번 7은 모두 학생 표의 한 민지를 가리킵니다.",
+   "takeaway": "수강에는 7이 둘이지만 학생에는 하나입니다.",
+   "chips": [
+    [
+     "학생 학번",
+     "7 · 8"
+    ],
+    [
+     "수강 학번",
+     "7 · 7"
+    ],
+    [
+     "판정",
+     "7 있음 ✓"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "a",
+      "icon": "table",
+      "name": "수강",
+      "nameSide": "left",
+      "head": [
+       "학번",
+       "과목"
+      ],
+      "rows": [
+       [
+        "7",
+        "수학"
+       ],
+       [
+        "7",
+        "음악"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "wrong": [],
+      "sub": "참조 무결성"
+     },
+     "b": {
+      "type": "sheet",
+      "column": "a",
+      "icon": "table",
+      "name": "학생 · 기본키 학번",
+      "nameSide": "right",
+      "head": [
+       "학번",
+       "이름"
+      ],
+      "rows": [
+       [
+        "7",
+        "민지"
+       ],
+       [
+        "8",
+        "지우"
+       ]
+      ],
+      "wrong": [],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "sub": "개체 무결성"
+     }
+    },
+    "links": {
+     "fk": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "외래키"
+     }
+    },
+    "memo": null
+   },
+   "description": "수강에는 7이 둘이지만 학생에는 하나입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [8.5, 2.3], "b": [23.9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
