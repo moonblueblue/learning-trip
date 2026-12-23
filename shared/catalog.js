@@ -2182,6 +2182,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "os/virtual"
+            },
+            {
+              "id": "29",
+              "ref": "os/segmentation"
             }
           ]
         },
@@ -2193,7 +2197,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "os/device-drivers"
             }
           ]
@@ -7312,6 +7316,18 @@ const courseCatalog = {
             "os/context-switch"
           ],
           "page": "os/round-robin.html"
+        },
+        {
+          "id": "segmentation",
+          "title": "세그먼트와 단편화",
+          "titleEn": "Segments and fragmentation",
+          "question": "코드·힙 영역·스택을 따로따로 메모리에 올리면 빈 곳은 어떻게 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/virtual",
+            "computer-architecture/memory-regions"
+          ],
+          "page": "os/segmentation.html"
         }
       ]
     },
@@ -8796,6 +8812,7 @@ const courseCatalog = {
     "os/multicore": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
+    "os/segmentation": "operating-systems",
     "os/device-drivers": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
