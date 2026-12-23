@@ -1910,6 +1910,19 @@ const courseCatalog = {
               "ref": "os/dual-mode"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "부팅과 프로세스",
+          "titleEn": "Boot & processes",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "6",
+              "ref": "os/kernel"
+            }
+          ]
         }
       ]
     },
@@ -6212,6 +6225,18 @@ const courseCatalog = {
             "computer-architecture/hardware-exceptions"
           ],
           "page": "os/dual-mode.html"
+        },
+        {
+          "id": "kernel",
+          "title": "부팅",
+          "titleEn": "Booting",
+          "question": "전원을 켜면 운영체제는 어떻게 일을 시작할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/restart-and-storage",
+            "computer-architecture/toolchain"
+          ],
+          "page": "os/kernel.html"
         }
       ]
     },
@@ -7451,6 +7476,7 @@ const courseCatalog = {
     "os/restart-and-storage": "operating-systems",
     "os/os-kinds": "operating-systems",
     "os/dual-mode": "operating-systems",
+    "os/kernel": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

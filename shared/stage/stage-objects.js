@@ -1679,7 +1679,7 @@ Stage.objects = (() => {
   // parameters-return, higher-order F: the white card met the board's border). The card is smaller than its seat
   // (SLOT.w by SLOT.d) by cell.inset and keeps the seat's front and near edges, so the board keeps its size (the
   // lessons' labels beside it stay clear) and its back and far edges stay about 6 px clear of the cards' tops.
-  const SLOT = {w: 2.6, wide: 3.3, wider: 4.8, d: 2.4, h: 4.5, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75, cell: {inset: .4}};
+  const SLOT = {w: 2.6, wide: 3.3, wider: 4.8, widest: 9, d: 2.4, h: 4.5, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75, cell: {inset: .4}};
   // The board of a slot row in floor units: its middle (x, y) from the row's floor point and its size (w, d).
   const slotBoard = e => {
     const n = e.cells.length, B = SLOT.board, cap = (e.icon || e.locked) ? B.cap : 0;
@@ -1695,7 +1695,8 @@ Stage.objects = (() => {
   const slotLong = e => (e.cells ?? []).some(v => v != null && v !== '' && Stage.textWidth(String(v), 18, 850) > 1.15 * Stage.textWidth('88', 18, 850));
   // wide: 2 gives wider cells still, for a word of four or five Korean letters or six Latin ones ('학교에서는',
   // '[MASK]', 'kimchi') at 11.5 px or more (nlp-language-models request R1: 8.6 px in the wide cells).
-  const slotW = e => e.wide === 2 ? SLOT.wider : (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
+  // wide: 3 (os/kernel) gives the widest cells, for a word of about eleven Latin letters ('Boot loader', 'New kernel').
+  const slotW = e => e.wide === 3 ? SLOT.widest : e.wide === 2 ? SLOT.wider : (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
   // The column of words printed in front of the cells (labels): as wide as SLOT.label, or wider when a word is wider than
   // that column (a slot's name such as 이름 or score), so the word keeps 4 px of the board's top on each side (guide 5.2,
   // 2026-12-08). Numbers such as 0 and 10 fit the column and keep it.
