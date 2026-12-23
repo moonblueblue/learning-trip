@@ -532,7 +532,6 @@ const Stage = (() => {
       stage.holder = holder;
       stage.layers = {
         floor: make('rect', {class: 'cg-floor', fill: 'url(#cg-grid)', mask: 'url(#cg-fade-mask)'}, holder),
-        spots: make('g', {class: 'cg-spots'}, holder),
         links: make('g', {class: 'cg-links'}, holder),
         dots: make('g', {class: 'cg-dots'}, holder),
         ents: make('g', {class: 'cg-ents'}, holder),
@@ -905,19 +904,6 @@ const Stage = (() => {
         if ((o !== null && Number(o) < .02) || (n.style?.opacity && Number(n.style.opacity) < .02) || n.style?.display === 'none') return false;
       }
       return true;
-    }
-
-    // A floor highlight under an object that is new or shows something new, for 1.6 s once the step settles.
-    function spotlight(entity) {
-      // footprint: a number, or a function of the object for one whose size is an option.
-      const footprint = type(entity.cur).footprint;
-      const size = typeof footprint === 'function' ? footprint(entity.cur) : footprint;
-      if (!size) return;
-      const {x, y, z = 0} = entity.cur, h = size / 2;
-      const points = [P(x - h, y + h, z), P(x + h, y + h, z), P(x + h, y - h, z), P(x - h, y - h, z)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
-      const spot = make('polygon', {points, class: 'cg-spot'}, stage.layers.spots);
-      if (continuous) spot.addEventListener('animationend', () => spot.remove(), {once: true});
-      else setTimeout(() => spot.remove(), 1600);
     }
 
     // ---- Camera ----
@@ -1452,7 +1438,6 @@ const Stage = (() => {
       if (!reflow) finish(true);
       stopFlow();
       const L = layers();
-      if (!reflow) L.spots.replaceChildren();
       const scale = stepScale();
       stage.order = numbers ? phaseOrder(scene.links, scene.orderFrom ?? 1) : new Map();
       // Reuse the target scene already being measured. Avoid a synchronous
@@ -1505,10 +1490,6 @@ const Stage = (() => {
         entity.tween = {from: {...entity.cur}, to: {...entity.cur, opacity: 0, lift: 22}, start: now, delay: 0, dur: TIME.exit, ease: ease.inOut, remove: true};
         end = Math.max(end, TIME.exit);
       }
-      // Spotlight what is new or shows something new, not what only moved aside.
-      // spot: false on an object keeps the floor under it dark (an object whose change is not the news of the step).
-      const spot = [...entering.filter(key => !type(target[key]).overlay), ...moving.filter(key => signature(stage.ents.get(key).cur) !== signature(target[key]))]
-        .filter(key => target[key].spot !== false);
       for (const key of Object.keys(target)) {
         if (!stage.ents.has(key)) continue;
         const entity = stage.ents.get(key);
@@ -1578,7 +1559,7 @@ const Stage = (() => {
       }
       end = Math.max(end, cameraAt + TIME.move);
       stage.scene = scene;
-      stage.anim = {camera: {from: stage.camera ?? camera, to: camera, delay: cameraAt, dur: TIME.move}, start: now, end: now + end, spot: reflow ? [] : spot, elapsed};
+      stage.anim = {camera: {from: stage.camera ?? camera, to: camera, delay: cameraAt, dur: TIME.move}, start: now, end: now + end, elapsed};
       showMemo(scene.memo);
       // Keep a new note off the objects as the camera moves into place.
       // The underlying fact remains visible on the board.
@@ -1701,14 +1682,10 @@ const Stage = (() => {
       }
       frame = requestAnimationFrame(tick);
     }
-    // The scene has settled: spotlight what is new or changed, then the values start to flow.
+    // The scene has settled: the values start to flow.
     function settle(anim) {
       anim.waitingMemo?.classList.add('is-on');
       if (continuous && anim.elapsed == null && !wantsMotion()) return showResults(true);
-      for (const key of anim.spot) {
-        const entity = stage.ents.get(key);
-        if (entity) spotlight(entity);
-      }
       startFlow(anim.elapsed);
     }
 
