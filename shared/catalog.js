@@ -1977,6 +1977,10 @@ const courseCatalog = {
             {
               "id": "69",
               "ref": "computer-architecture/gpu"
+            },
+            {
+              "id": "70",
+              "ref": "computer-architecture/scaling"
             }
           ]
         }
@@ -6578,6 +6582,18 @@ const courseCatalog = {
             "computer-architecture/flynn"
           ],
           "page": "computer-architecture/gpu.html"
+        },
+        {
+          "id": "scaling",
+          "title": "확장성",
+          "titleEn": "Scaling",
+          "question": "코어를 두 배로 늘리면 일을 두 배 빨리, 또는 두 배 많이 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cache-coherence",
+            "computer-architecture/amdahl"
+          ],
+          "page": "computer-architecture/scaling.html"
         }
       ]
     },
@@ -8045,6 +8061,7 @@ const courseCatalog = {
     "computer-architecture/cache-coherence": "computer-architecture",
     "computer-architecture/atomic-instructions": "computer-architecture",
     "computer-architecture/gpu": "computer-architecture",
+    "computer-architecture/scaling": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
