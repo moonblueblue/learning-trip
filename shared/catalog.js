@@ -2164,6 +2164,10 @@ const courseCatalog = {
             },
             {
               "id": "26",
+              "ref": "os/mlfq"
+            },
+            {
+              "id": "27",
               "ref": "os/multicore"
             }
           ]
@@ -2176,15 +2180,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "os/memory-api"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "os/virtual"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "os/segmentation"
             }
           ]
@@ -2197,7 +2201,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "os/race"
             }
           ]
@@ -2210,15 +2214,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "os/device-drivers"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "os/devices"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "os/file-operations"
             }
           ]
@@ -2231,11 +2235,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "os/least-privilege"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "os/hypervisor"
             }
           ]
@@ -7484,6 +7488,18 @@ const courseCatalog = {
             "computer-architecture/isa"
           ],
           "page": "os/hypervisor.html"
+        },
+        {
+          "id": "mlfq",
+          "title": "다단계 피드백 큐",
+          "titleEn": "Multilevel feedback queue",
+          "question": "얼마나 걸릴지 모르는 일들 사이에서 짧은 일을 어떻게 먼저 끝낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/round-robin",
+            "algorithms/heaps"
+          ],
+          "page": "os/mlfq.html"
         }
       ]
     },
@@ -9094,6 +9110,7 @@ const courseCatalog = {
     "os/scheduler": "operating-systems",
     "os/scheduling": "operating-systems",
     "os/round-robin": "operating-systems",
+    "os/mlfq": "operating-systems",
     "os/multicore": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
