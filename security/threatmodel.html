@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새 서비스를 만들 때 무엇이 잘못될 수 있는지 어떻게 빠짐없이 찾을까요?">
+<title>그림 한 장으로 빠짐없이 찾는 위협</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d41480a7b9e276d4"></script>
+<script defer blocking="render" src="./threatmodel.en.js?v=f6fa863c7e0d0b37"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 공격자와 위험</p>
+    <h1>그림 한 장으로 빠짐없이 찾는 위협</h1>
+    <p>새 서비스를 만들 때 무엇이 잘못될 수 있는지 어떻게 빠짐없이 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">예약 서비스를 열기 전에</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">예약 서비스를 열기 전에</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/security/threatmodel.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 예로 든 예약 서비스다. 사용자와 서버만 그려 믿음이 바뀌는 선을 넘는 곳이 한 곳이다. 표는 시스템의 부품이 아니라 요청을 살펴 적는 종이라 경계 밖에 둔다. 실제 서비스는 넘는 곳이 여럿이고 곳마다 같은 여섯 갈래를 묻는다. 여섯 갈래의 이름은 STRIDE(Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege)를 풀어 쓴 것이다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "새 서비스를 만들 때 무엇이 잘못될 수 있는지 어떻게 빠짐없이 찾을까요?",
+ "terms": [
+  {
+   "term": "신뢰 경계",
+   "meaning": "시스템 그림에서 믿을 수 있는 정도가 달라지는 곳에 그은 선. 이 선을 넘어 들어오는 데이터는 검사해야 한다.",
+   "step": 2
+  },
+  {
+   "term": "위협 모델링",
+   "meaning": "시스템을 그림으로 그려 무엇이 잘못될 수 있는지 위협을 빠짐없이 찾아 적고, 저마다의 대책을 정하는 일.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "떠오르는 대로",
+   "role": "문제",
+   "title": "떠오른 위협이 하나뿐입니다",
+   "body": "미용실 예약 서비스를 새로 열려고 합니다. 무엇이 잘못될 수 있을지 떠올려 보니, 누가 남의 이름으로 예약하는 일이 하나 생각납니다. 하지만 빠뜨린 것이 몇이나 더 있는지는 알 수 없습니다.",
+   "takeaway": "표에서 아직 물음표로 남은 칸을 보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "?"
+    ],
+    [
+     "물은 갈래",
+     "?"
+    ],
+    [
+     "찾은 위협",
+     "1개 + ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "reference": true
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 사용자, 왼쪽 위의 서버, 오른쪽 위의 표가 가운데의 예약 요청 카드와 회색 선으로 이어집니다. 찾은 위협이라는 표는 여섯 줄이고, 첫 줄에만 남의 이름이 있고 나머지는 모두 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선 긋기",
+   "role": "해 보기",
+   "title": "믿음이 바뀌는 곳에 선을 긋습니다",
+   "body": "서버는 우리가 관리하니 믿을 수 있지만, 바깥의 사용자는 누구인지 모릅니다. 이렇게 믿을 수 있는 정도가 달라지는 곳에 그은 선을 신뢰 경계라 합니다. 이 선을 넘어 들어오는 데이터는 검사해야 합니다.",
+   "takeaway": "테두리의 안과 밖에 무엇이 있는지 갈라 보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "?"
+    ],
+    [
+     "물은 갈래",
+     "?"
+    ],
+    [
+     "찾은 위협",
+     "1개 + ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+       ]
+      ]
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "srv"
+      ],
+      "name": "신뢰 경계",
+      "nameSide": "below",
+      "clear": "all",
+      "room": 26
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "reference": true
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 둘레에 청록 점선 테두리의 구역이 생기고 신뢰 경계라 적혀 있습니다. 사용자와 예약 요청은 테두리 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넘는 곳",
+   "role": "해 보기",
+   "title": "선을 넘는 데이터가 하나 있습니다",
+   "body": "이제 그림에서 테두리를 넘는 화살표를 찾습니다. 사용자가 보내는 예약 요청이 밖에서 안으로 들어옵니다. 살필 곳은 막연한 서비스 전체가 아니라 이 한 곳으로 좁혀졌습니다.",
+   "takeaway": "화살표가 테두리를 넘는 자리를 짚어 보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "1곳"
+    ],
+    [
+     "물은 갈래",
+     "?"
+    ],
+    [
+     "찾은 위협",
+     "1개 + ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+       ]
+      ]
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "srv"
+      ],
+      "name": "신뢰 경계",
+      "nameSide": "below",
+      "clear": "all",
+      "room": 26
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "carry": {
+       "value": "3일 2시",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "예약 요청에서 서버로 가는 선이 진한 화살표가 되고 살구색 값 3일 2시가 신뢰 경계를 넘어 서버에 닿습니다. 테두리를 넘는 선은 이것 하나입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여섯 갈래",
+   "role": "해 보기",
+   "title": "위협을 여섯 갈래로 나눠 묻습니다",
+   "body": "넘는 곳에서 물을 것을 여섯 갈래로 정해 둡니다. 남인 척하기, 함부로 고치기, 한 일 잡아떼기, 정보 새기, 서비스 막기, 권한 높이기입니다. 영어 이름의 머리글자를 모아 STRIDE라 부릅니다.",
+   "takeaway": "표의 왼쪽 칸에 새로 생긴 여섯 갈래를 읽어 보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "1곳"
+    ],
+    [
+     "물은 갈래",
+     "6갈래"
+    ],
+    [
+     "찾은 위협",
+     "1개 + ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "남인 척하기",
+       "함부로 고치기",
+       "잡아떼기",
+       "정보 새기",
+       "서비스 막기",
+       "권한 높이기"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+       ]
+      ]
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "srv"
+      ],
+      "name": "신뢰 경계",
+      "nameSide": "below",
+      "clear": "all",
+      "room": 26
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "reference": true
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 왼쪽 칸 물음표가 남인 척하기, 함부로 고치기, 잡아떼기, 정보 새기, 서비스 막기, 권한 높이기로 바뀝니다. 오른쪽 칸은 첫 줄 말고는 그대로 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나씩 묻기",
+   "role": "해 보기",
+   "title": "갈래마다 물으니 위협이 여섯 나옵니다",
+   "body": "예약 요청이 넘어오는 곳에서 여섯 갈래를 차례로 묻습니다. 누가 날짜를 바꿔치지 않을까, 해 놓고 안 했다고 하지 않을까, 예약이 한꺼번에 몰리지 않을까? 답을 적으니 빈칸이 모두 찼습니다.",
+   "takeaway": "1단계에서 물음표였던 줄이 무엇으로 찼는지 보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "1곳"
+    ],
+    [
+     "물은 갈래",
+     "6갈래"
+    ],
+    [
+     "찾은 위협",
+     "6개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "남인 척하기",
+       "함부로 고치기",
+       "잡아떼기",
+       "정보 새기",
+       "서비스 막기",
+       "권한 높이기"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "날짜 변경",
+        "시치미",
+        "엿보기",
+        "예약 폭주",
+        "관리자"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        0,
+        4
+       ],
+       [
+        0,
+        5
+       ]
+      ]
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "srv"
+      ],
+      "name": "신뢰 경계",
+      "nameSide": "below",
+      "clear": "all",
+      "room": 26
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "reference": true
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "carry": {
+       "value": "여섯 번 묻기",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "예약 요청에서 표로 가는 선이 진한 화살표가 되고 살구색 값 여섯 번 묻기가 표에 닿자 오른쪽 칸이 날짜 변경, 시치미, 엿보기, 예약 폭주, 관리자로 찹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빠짐없이",
+   "role": "답",
+   "title": "그리고, 긋고, 갈래마다 묻습니다",
+   "body": "시스템을 그리고, 신뢰 경계를 긋고, 넘는 곳마다 여섯 갈래를 물었더니 하나였던 위협이 여섯이 되었습니다. 이렇게 위협을 빠짐없이 찾아 적고 저마다의 대책을 정하는 일을 위협 모델링이라 합니다.",
+   "takeaway": "가득 찬 표를 1단계의 물음표 가득한 표와 견주어 보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "1곳"
+    ],
+    [
+     "물은 갈래",
+     "6갈래"
+    ],
+    [
+     "찾은 위협",
+     "6개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "남인 척하기",
+       "함부로 고치기",
+       "잡아떼기",
+       "정보 새기",
+       "서비스 막기",
+       "권한 높이기"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "날짜 변경",
+        "시치미",
+        "엿보기",
+        "예약 폭주",
+        "관리자"
+       ]
+      ],
+      "sub": "위협 모델링"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "srv"
+      ],
+      "name": "신뢰 경계",
+      "nameSide": "below",
+      "clear": "all",
+      "room": 26
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "reference": true
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 줄이 모두 찬 표의 이름표 둘째 줄에 청록 위협 모델링이 붙습니다. 사용자, 신뢰 경계, 서버는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "우리 집 현관",
+   "role": "사례",
+   "title": "현관에서도 같은 여섯 갈래를 묻습니다",
+   "body": "집에서는 현관이 신뢰 경계입니다. 벨이 울리면 같은 여섯 갈래를 물을 수 있습니다. 택배 기사인 척하는 사람은 아닐까, 문 앞 소포를 누가 바꿔 놓지 않을까, 우리 집 비밀번호를 옆에서 엿보지 않을까?",
+   "takeaway": "예약 요청과 이어진 현관을 보고, 표의 갈래를 하나 골라 물어 보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "1곳"
+    ],
+    [
+     "물은 갈래",
+     "6갈래"
+    ],
+    [
+     "찾은 위협",
+     "6개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "남인 척하기",
+       "함부로 고치기",
+       "잡아떼기",
+       "정보 새기",
+       "서비스 막기",
+       "권한 높이기"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "날짜 변경",
+        "시치미",
+        "엿보기",
+        "예약 폭주",
+        "관리자"
+       ]
+      ],
+      "sub": "위협 모델링"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "srv"
+      ],
+      "name": "신뢰 경계",
+      "nameSide": "below",
+      "clear": "all",
+      "room": 26
+     },
+     "door": {
+      "type": "door",
+      "name": "우리 집 현관",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "reference": true
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "reference": true
+     },
+     "home": {
+      "from": "req",
+      "to": "door",
+      "reference": true,
+      "label": "집에서는"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 우리 집 현관이라는 문이 생기고, 예약 요청에서 문으로 이어진 회색 선에 집에서는이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "넘는 곳마다 갈래마다 묻습니다",
+   "body": "떠오르는 대로 찾으면 빠뜨린 것을 알 수 없습니다. 그림에 신뢰 경계를 긋고, 넘는 곳마다 여섯 갈래를 물어 적습니다. 그런 다음 위협마다 어떻게 막을지 정합니다.",
+   "takeaway": "메모의 세 가지 일을 그림에서 하나씩 찾아보세요.",
+   "chips": [
+    [
+     "넘는 곳",
+     "1곳"
+    ],
+    [
+     "물은 갈래",
+     "6갈래"
+    ],
+    [
+     "찾은 위협",
+     "6개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "user": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "userN": {
+      "type": "label",
+      "at": "userN",
+      "text": "사용자",
+      "align": "center"
+     },
+     "req": {
+      "type": "card",
+      "value": "3일 2시",
+      "name": "예약 요청"
+     },
+     "srv": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "list": {
+      "type": "sheet",
+      "name": "찾은 위협",
+      "nameSide": "left",
+      "head": [
+       "남인 척하기",
+       "함부로 고치기",
+       "잡아떼기",
+       "정보 새기",
+       "서비스 막기",
+       "권한 높이기"
+      ],
+      "rows": [
+       [
+        "남의 이름",
+        "날짜 변경",
+        "시치미",
+        "엿보기",
+        "예약 폭주",
+        "관리자"
+       ]
+      ],
+      "sub": "위협 모델링"
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "srv"
+      ],
+      "name": "신뢰 경계",
+      "nameSide": "below",
+      "clear": "all",
+      "room": 26
+     }
+    },
+    "links": {
+     "send": {
+      "from": "user",
+      "to": "req",
+      "reference": true
+     },
+     "in": {
+      "from": "req",
+      "to": "srv",
+      "reference": true
+     },
+     "out": {
+      "from": "req",
+      "to": "list",
+      "reference": true
+     }
+    },
+    "memo": "빠짐없이 찾기 = 그림 + 넘는 곳 + 여섯 갈래"
+   },
+   "description": "문이 없는 6단계 그림으로 돌아옵니다. 서버 둘레에 신뢰 경계, 표의 이름표에 위협 모델링이 붙어 있고, 메모에 그림, 넘는 곳, 여섯 갈래라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "door", "label", "person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"user": [0, -17], "userN": [-5.9, -11.1], "req": [0, 0], "srv": [-15, 0], "list": [0, 18], "door": [18.2, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

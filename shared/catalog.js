@@ -2567,6 +2567,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "security/attack-surface"
+            },
+            {
+              "id": "6",
+              "ref": "security/threatmodel"
             }
           ]
         }
@@ -8419,6 +8423,18 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "security/attack-surface.html"
+        },
+        {
+          "id": "threatmodel",
+          "title": "그림 한 장으로 빠짐없이 찾는 위협",
+          "titleEn": "Finding every threat with one drawing",
+          "question": "새 서비스를 만들 때 무엇이 잘못될 수 있는지 어떻게 빠짐없이 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/attack-surface",
+            "security/cia"
+          ],
+          "page": "security/threatmodel.html"
         }
       ]
     },
@@ -9759,6 +9775,7 @@ const courseCatalog = {
     "security/security-mindset": "security",
     "security/tradeoffs": "security",
     "security/attack-surface": "security",
+    "security/threatmodel": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
