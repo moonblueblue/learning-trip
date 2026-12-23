@@ -2124,6 +2124,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "os/threads"
+            },
+            {
+              "id": "19",
+              "ref": "os/ipc"
             }
           ]
         }
@@ -7007,6 +7011,18 @@ const courseCatalog = {
             "programming/scope"
           ],
           "page": "os/threads.html"
+        },
+        {
+          "id": "ipc",
+          "title": "프로세스 간 통신",
+          "titleEn": "Interprocess communication",
+          "question": "서로의 메모리를 읽을 수 없는 프로세스끼리 데이터를 어떻게 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "os/syscall"
+          ],
+          "page": "os/ipc.html"
         }
       ]
     },
@@ -8305,6 +8321,7 @@ const courseCatalog = {
     "os/process-states": "operating-systems",
     "os/dynamic-linking": "operating-systems",
     "os/threads": "operating-systems",
+    "os/ipc": "operating-systems",
     "network/hosts-links": "networking",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
