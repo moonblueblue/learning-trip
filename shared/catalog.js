@@ -1952,6 +1952,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "os/interrupts"
+            },
+            {
+              "id": "8",
+              "ref": "os/context-switch"
             }
           ]
         },
@@ -1963,7 +1967,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "os/kernel"
             }
           ]
@@ -6417,6 +6421,21 @@ const courseCatalog = {
             "computer-architecture/cpu"
           ],
           "page": "os/interrupts.html"
+        },
+        {
+          "id": "context-switch",
+          "title": "타이머와 문맥 전환",
+          "titleEn": "The timer and the context switch",
+          "question": "앱이 끝없는 반복에 빠져도 운영체제가 CPU 를 되찾아 다른 앱에 넘길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/interrupts",
+            "programming/loop-termination",
+            "computer-architecture/registers",
+            "computer-architecture/call-return",
+            "computer-architecture/cache"
+          ],
+          "page": "os/context-switch.html"
         }
       ]
     },
@@ -7667,6 +7686,7 @@ const courseCatalog = {
     "os/dual-mode": "operating-systems",
     "os/syscall": "operating-systems",
     "os/interrupts": "operating-systems",
+    "os/context-switch": "operating-systems",
     "os/kernel": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
