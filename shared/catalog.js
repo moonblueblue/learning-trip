@@ -2223,6 +2223,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "network/circuit-packet"
+            },
+            {
+              "id": "5",
+              "ref": "network/delays"
             }
           ]
         }
@@ -7324,6 +7328,19 @@ const courseCatalog = {
             "computing-basics/networks"
           ],
           "page": "network/circuit-packet.html"
+        },
+        {
+          "id": "delays",
+          "title": "전송 지연과 전파 지연",
+          "titleEn": "Transmission and propagation delay",
+          "question": "대역폭을 열 배로 늘리면 서울에서 뉴욕까지 첫 비트가 닿는 시간도 열 배 짧아질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/circuit-packet",
+            "computer-architecture/latency-numbers",
+            "computing-basics/units"
+          ],
+          "page": "network/delays.html"
         }
       ]
     },
@@ -8691,6 +8708,7 @@ const courseCatalog = {
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
     "network/circuit-packet": "networking",
+    "network/delays": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
