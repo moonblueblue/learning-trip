@@ -2514,6 +2514,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "database/normal-forms"
+            },
+            {
+              "id": "30",
+              "ref": "database/multivalued-dependencies"
             }
           ]
         }
@@ -8304,6 +8308,18 @@ const courseCatalog = {
             "database/relations"
           ],
           "page": "database/normal-forms.html"
+        },
+        {
+          "id": "multivalued-dependencies",
+          "title": "다치 종속과 제4정규형",
+          "titleEn": "Multivalued dependencies and fourth normal form",
+          "question": "학생의 취미 둘과 수강 과목 둘을 한 표에 적으면 몇 줄이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/normal-forms",
+            "database/attribute-kinds"
+          ],
+          "page": "database/multivalued-dependencies.html"
         }
       ]
     },
@@ -9708,6 +9724,7 @@ const courseCatalog = {
     "database/anomalies-fd": "databases",
     "database/decomposition": "databases",
     "database/normal-forms": "databases",
+    "database/multivalued-dependencies": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
