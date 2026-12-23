@@ -2318,6 +2318,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "network/layers"
+            },
+            {
+              "id": "12",
+              "ref": "network/hourglass"
             }
           ]
         }
@@ -7710,6 +7714,18 @@ const courseCatalog = {
             "network/network-devices"
           ],
           "page": "network/layers.html"
+        },
+        {
+          "id": "hourglass",
+          "title": "가운데가 좁은 인터넷",
+          "titleEn": "An Internet with a narrow middle",
+          "question": "새 앱이나 새 무선 기술이 나와도 인터넷 전체를 바꾸지 않아도 되는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/internet-layers",
+            "computing-basics/internet"
+          ],
+          "page": "network/hourglass.html"
         }
       ]
     },
@@ -9266,6 +9282,7 @@ const courseCatalog = {
     "network/internet-layers": "networking",
     "network/encapsulation": "networking",
     "network/layers": "networking",
+    "network/hourglass": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
