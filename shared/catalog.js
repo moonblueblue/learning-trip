@@ -1609,6 +1609,10 @@ const courseCatalog = {
             {
               "id": "76",
               "ref": "algorithms/differential-privacy"
+            },
+            {
+              "id": "77",
+              "ref": "algorithms/accountability"
             }
           ]
         }
@@ -5739,6 +5743,18 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "algorithms/differential-privacy.html"
+        },
+        {
+          "id": "accountability",
+          "title": "설명하고 책임지는 알고리즘",
+          "titleEn": "Algorithms that explain themselves and answer for it",
+          "question": "알고리즘의 결정을 설명하고 책임지려면 무엇이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/fair-algorithms",
+            "computing-basics/sustainability"
+          ],
+          "page": "algorithms/accountability.html"
         }
       ]
     },
@@ -7870,6 +7886,7 @@ const courseCatalog = {
     "algorithms/choosing-algorithms": "algorithms",
     "algorithms/loop-invariants": "algorithms",
     "algorithms/recursive-correctness": "algorithms",
+    "algorithms/accountability": "algorithms",
     "algorithms/counting-operations": "algorithms",
     "algorithms/best-worst-average": "algorithms",
     "algorithms/complexity": "algorithms",
