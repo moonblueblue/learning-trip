@@ -2231,6 +2231,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "os/swap"
+            },
+            {
+              "id": "39",
+              "ref": "os/thrashing"
             }
           ]
         },
@@ -2242,7 +2246,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "os/race"
             }
           ]
@@ -2255,15 +2259,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "os/device-drivers"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "os/devices"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "os/file-operations"
             }
           ]
@@ -2276,11 +2280,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "os/least-privilege"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "os/hypervisor"
             }
           ]
@@ -7810,6 +7814,18 @@ const courseCatalog = {
             "computer-architecture/cache-policies"
           ],
           "page": "os/swap.html"
+        },
+        {
+          "id": "thrashing",
+          "title": "스래싱",
+          "titleEn": "Thrashing",
+          "question": "실행하는 프로세스를 계속 늘리면 CPU 가 일하는 비율은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/swap",
+            "computer-architecture/locality"
+          ],
+          "page": "os/thrashing.html"
         }
       ]
     },
@@ -9805,6 +9821,7 @@ const courseCatalog = {
     "os/tlb": "operating-systems",
     "os/demand-paging": "operating-systems",
     "os/swap": "operating-systems",
+    "os/thrashing": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
