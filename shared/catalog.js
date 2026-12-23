@@ -2127,6 +2127,10 @@ const courseCatalog = {
             },
             {
               "id": "19",
+              "ref": "os/concurrency-parallelism"
+            },
+            {
+              "id": "20",
               "ref": "os/ipc"
             }
           ]
@@ -7027,6 +7031,21 @@ const courseCatalog = {
             "os/syscall"
           ],
           "page": "os/ipc.html"
+        },
+        {
+          "id": "concurrency-parallelism",
+          "title": "동시성과 병렬성",
+          "titleEn": "Concurrency and parallelism",
+          "question": "코어 하나에서 번갈아 도는 두 스레드와 코어 둘에서 함께 도는 두 스레드는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/threads",
+            "os/sharing-cpu",
+            "computing-basics/parallel",
+            "computing-basics/parallel-limit",
+            "computer-architecture/power-wall"
+          ],
+          "page": "os/concurrency-parallelism.html"
         }
       ]
     },
@@ -8337,6 +8356,7 @@ const courseCatalog = {
     "os/process-states": "operating-systems",
     "os/dynamic-linking": "operating-systems",
     "os/threads": "operating-systems",
+    "os/concurrency-parallelism": "operating-systems",
     "os/ipc": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
