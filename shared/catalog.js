@@ -2010,6 +2010,10 @@ const courseCatalog = {
             {
               "id": "75",
               "ref": "computer-architecture/hardware-trust"
+            },
+            {
+              "id": "76",
+              "ref": "computer-architecture/trusted-execution"
             }
           ]
         }
@@ -6722,6 +6726,18 @@ const courseCatalog = {
             "computing-basics/encryption"
           ],
           "page": "computer-architecture/hardware-trust.html"
+        },
+        {
+          "id": "trusted-execution",
+          "title": "신뢰 실행 환경",
+          "titleEn": "Trusted execution environment",
+          "question": "운영체제도 들여다볼 수 없는 구역을 칩이 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/hardware-trust",
+            "computer-architecture/protection-virtualization"
+          ],
+          "page": "computer-architecture/trusted-execution.html"
         }
       ]
     },
@@ -8250,6 +8266,7 @@ const courseCatalog = {
     "computer-architecture/domain-specific": "computer-architecture",
     "computer-architecture/warehouse-scale": "computer-architecture",
     "computer-architecture/hardware-trust": "computer-architecture",
+    "computer-architecture/trusted-execution": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
