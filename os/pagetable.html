@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가상 주소 하나를 물리 주소로 바꾸려면 MMU 는 어떤 표를 몇 번 읽을까요?">
+<title>페이지 테이블</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=11f9e854f6750fef"></script>
+<script defer blocking="render" src="./pagetable.en.js?v=d82a07ab996392cd"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 페이징</p>
+    <h1>페이지 테이블</h1>
+    <p>가상 주소 하나를 물리 주소로 바꾸려면 MMU 는 어떤 표를 몇 번 읽을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">한 장짜리 표와 두 단짜리 표</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">한 장짜리 표와 두 단짜리 표</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/pagetable.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽에 가상 주소, 가운데에 MMU, 뒤쪽에 페이지 테이블, 앞쪽에 페이지 프레임. 7단계부터 페이지 테이블 뒤에 위 표.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "mmu",
+ "question": "가상 주소 하나를 물리 주소로 바꾸려면 MMU 는 어떤 표를 몇 번 읽을까요?",
+ "terms": [
+  {
+   "term": "오프셋",
+   "meaning": "페이지의 맨 앞에서 몇 바이트 떨어졌는지. 주소를 바꿔도 그대로다.",
+   "step": 2
+  },
+  {
+   "term": "페이지 프레임",
+   "meaning": "물리 메모리를 페이지와 같은 크기로 나눈 자리. 페이지 하나가 한 자리에 들어간다.",
+   "step": 4
+  },
+  {
+   "term": "다단계 페이지 테이블",
+   "meaning": "표를 여러 단으로 나누어, 쓰는 부분의 아래 표만 두는 페이지 테이블.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가상 주소 21",
+   "role": "문제",
+   "title": "21번은 물리 메모리의 어디일까요?",
+   "body": "앱이 가상 주소 21 의 값을 달라고 합니다. 앱마다 주소가 0 부터 시작하니, 진짜 자리는 따로 있습니다. MMU 가 이것을 물리 주소로 바꿔야 합니다. 어떤 표를 몇 번 읽을까요?",
+   "takeaway": "왼쪽 칸의 21 이 MMU 로 가는 것을 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "?"
+    ],
+    [
+     "표를 읽은 횟수",
+     "?"
+    ],
+    [
+     "표의 칸",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "21"
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "21",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 칸 판 가상 주소가 있고 칸에 21 이 있습니다. 거기서 가운데의 상자 MMU 로 21 이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘로 나누기",
+   "role": "해 보기",
+   "title": "주소를 페이지 번호와 위치로 나눕니다",
+   "body": "페이지 하나는 16바이트라 합시다. 21 = 1 × 16 + 5 이니, 1번 페이지의 앞에서 5바이트 떨어진 곳입니다. 앞의 1 이 페이지 번호(VPN)이고, 뒤의 5 가 오프셋입니다. 실제 페이지는 보통 4KiB 입니다.",
+   "takeaway": "이름표의 식에서 1 과 5 가 어느 칸으로 갔는지 찾아보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "?"
+    ],
+    [
+     "표를 읽은 횟수",
+     "?"
+    ],
+    [
+     "표의 칸",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "carry": {
+       "value": "1번 페이지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 주소가 두 칸으로 나뉘어 페이지 칸에 1, 오프셋 칸에 5 가 초록으로 놓이고, 이름표 둘째 줄에 21 = 1×16 + 5 라 적힙니다. 거기서 MMU 로 1번 페이지 가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표 읽기",
+   "role": "해 보기",
+   "title": "페이지 번호로 표의 한 칸을 읽습니다",
+   "body": "운영체제는 앱마다 페이지 테이블을 만들어 메모리에 둡니다. 몇 번 페이지가 어느 자리에 있는지 적은 표입니다. MMU 는 1번 칸을 읽습니다. 거기에 4 가 적혀 있습니다. 오프셋 5 는 표를 볼 필요가 없습니다.",
+   "takeaway": "페이지 테이블의 1번 칸에 적힌 4 를 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "?"
+    ],
+    [
+     "표를 읽은 횟수",
+     "1번"
+    ],
+    [
+     "표의 칸",
+     "8칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "pt": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "sub": "운영체제가 적음",
+      "cells": [
+       "2",
+       "4",
+       "–",
+       "–",
+       "–",
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "carry": {
+       "value": "1번 페이지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t": {
+      "from": "pt",
+      "to": "mmu",
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "4",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤쪽에 0번부터 7번까지 여덟 칸짜리 페이지 테이블이 생깁니다. 0번에 2, 1번에 4 가 있고 나머지에는 없다는 뜻의 – 가 있습니다. 이름표 둘째 줄에 운영체제가 적음 이라 적혀 있습니다. 초록인 1번 칸의 4 가 MMU 로 옵니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자리 찾기",
+   "role": "답",
+   "title": "4번 자리의 앞에서 5바이트입니다",
+   "body": "물리 메모리도 16바이트씩 나뉘어 있고, 한 자리를 페이지 프레임이라 합니다. 표에서 얻은 4 가 프레임 번호(PFN)입니다. 여기에 오프셋을 그대로 붙이면 4 × 16 + 5 = 69 입니다. 표가 한 장이면 한 번 읽으면 됩니다.",
+   "takeaway": "오프셋 5 가 MMU 를 거쳐 69 가 되는 길을 따라가 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "4×16+5 = 69"
+    ],
+    [
+     "표를 읽은 횟수",
+     "1번"
+    ],
+    [
+     "표의 칸",
+     "8칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "pt": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "sub": "운영체제가 적음",
+      "cells": [
+       "2",
+       "4",
+       "–",
+       "–",
+       "–",
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "A, B = 이 앱의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "A",
+       "–",
+       "B"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": "B"
+      }
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "carry": {
+       "value": "오프셋 5",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t": {
+      "from": "pt",
+      "to": "mmu",
+      "reference": true
+     },
+     "f": {
+      "from": "mmu",
+      "to": "mem",
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "69",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽에 0번부터 4번까지 다섯 칸짜리 페이지 프레임이 생깁니다. 2번에 A, 4번에 B 가 있고 나머지는 – 입니다. 가상 주소에서 MMU 로 오프셋 5 가, MMU 에서 프레임으로 69 가 가고 4번 칸의 B 가 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈 칸의 낭비",
+   "role": "사례",
+   "title": "안 쓰는 페이지도 칸을 차지합니다",
+   "body": "이 앱은 0번과 1번 페이지만 씁니다. 그런데 표에는 여덟 칸이 모두 있어야 합니다. 실제로 32비트 주소에 4KiB 페이지라면 칸이 백만 개가 넘어, 앱마다 표만 4MiB 입니다. 대부분은 빈 칸입니다.",
+   "takeaway": "붉게 표시된 여섯 칸을 세어 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "4×16+5 = 69"
+    ],
+    [
+     "표를 읽은 횟수",
+     "1번"
+    ],
+    [
+     "표의 칸",
+     "8칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "pt": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "sub": "6칸이 빔",
+      "cells": [
+       "2",
+       "4",
+       "–",
+       "–",
+       "–",
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "marked": [
+       1
+      ],
+      "harmed": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "A, B = 이 앱의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "A",
+       "–",
+       "B"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": "B"
+      }
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "reference": true
+     },
+     "t": {
+      "from": "pt",
+      "to": "mmu",
+      "reference": true
+     },
+     "f": {
+      "from": "mmu",
+      "to": "mem",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "페이지 테이블의 2번부터 7번까지 여섯 칸의 – 가 붉어지고, 이름표 둘째 줄에 6칸이 빔 이라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰는 쪽만",
+   "role": "사례",
+   "title": "표를 잘라 쓰는 쪽만 남깁니다",
+   "body": "표를 두 칸씩 네 조각으로 자르고, 모두 빈 조각은 두지 않습니다. 0번과 1번이 든 조각 하나만 남습니다. 그런데 이제 어느 조각이 남아 있는지 알 길이 없습니다.",
+   "takeaway": "여덟 칸이 두 칸으로 줄어든 것을 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "4×16+5 = 69"
+    ],
+    [
+     "표를 읽은 횟수",
+     "?"
+    ],
+    [
+     "표의 칸",
+     "2칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "pt": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "left",
+      "cells": [
+       "2",
+       "4"
+      ],
+      "labels": [
+       "0",
+       "1"
+      ],
+      "marked": [
+       1
+      ]
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "A, B = 이 앱의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "A",
+       "–",
+       "B"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": "B"
+      }
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "reference": true
+     },
+     "t": {
+      "from": "pt",
+      "to": "mmu",
+      "reference": true
+     },
+     "f": {
+      "from": "mmu",
+      "to": "mem",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "페이지 테이블이 0번과 1번 두 칸으로 줄어듭니다. 칸에는 2 와 4 가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위 표 두기",
+   "role": "사례",
+   "title": "어느 조각이 있는지 적은 표를 위에 둡니다",
+   "body": "조각마다 한 칸씩, 네 칸짜리 표를 위에 둡니다. 있는 조각은 표라 적고 그 자리를 가리키며, 없는 조각은 – 로 둡니다. 이렇게 단을 나눈 것이 다단계 페이지 테이블입니다. 모두 합쳐 여섯 칸이면 됩니다.",
+   "takeaway": "위 표의 첫 칸이 아래 표를 가리키는 것을 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "4×16+5 = 69"
+    ],
+    [
+     "표를 읽은 횟수",
+     "?"
+    ],
+    [
+     "표의 칸",
+     "4+2 = 6칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "pt": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "left",
+      "cells": [
+       "2",
+       "4"
+      ],
+      "labels": [
+       "0",
+       "1"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "아래 표"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "A, B = 이 앱의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "A",
+       "–",
+       "B"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": "B"
+      }
+     },
+     "dir": {
+      "type": "slots-row",
+      "name": "위 표",
+      "nameSide": "left",
+      "cells": [
+       "표",
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0–1",
+       "2–3",
+       "4–5",
+       "6–7"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "dir",
+       "pt"
+      ],
+      "room": 15,
+      "name": "다단계 페이지 테이블",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "reference": true
+     },
+     "t": {
+      "from": "pt",
+      "to": "mmu",
+      "reference": true
+     },
+     "f": {
+      "from": "mmu",
+      "to": "mem",
+      "reference": true
+     },
+     "e": {
+      "from": "dir",
+      "to": "pt",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤쪽에 네 칸짜리 위 표가 생깁니다. 첫 칸에만 표 라고 적혀 있고 나머지는 – 입니다. 페이지 테이블 이름표에는 아래 표 라 적히고, 위 표에서 그리로 선이 이어집니다. 두 표를 두른 구역의 이름이 다단계 페이지 테이블 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 읽기",
+   "role": "사례",
+   "title": "작아진 대신 표를 두 번 읽습니다",
+   "body": "이제 1번 페이지를 찾으려면 위 표에서 0–1 칸을 읽고, 이어 아래 표에서 1번 칸을 읽습니다. 답은 그대로 4 이지만 읽기가 두 번입니다. 단을 더 나누면 표는 더 작아지고 읽기는 더 늡니다.",
+   "takeaway": "MMU 에서 나간 화살표가 표를 몇 개 거치는지 세어 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "4×16+5 = 69"
+    ],
+    [
+     "표를 읽은 횟수",
+     "2번"
+    ],
+    [
+     "표의 칸",
+     "6칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "pt": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "left",
+      "cells": [
+       "2",
+       "4"
+      ],
+      "labels": [
+       "0",
+       "1"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "아래 표"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "A, B = 이 앱의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "A",
+       "–",
+       "B"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": "B"
+      }
+     },
+     "dir": {
+      "type": "slots-row",
+      "name": "위 표",
+      "nameSide": "left",
+      "cells": [
+       "표",
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0–1",
+       "2–3",
+       "4–5",
+       "6–7"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "표"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "dir",
+       "pt"
+      ],
+      "room": 15,
+      "name": "다단계 페이지 테이블",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "reference": true
+     },
+     "t": {
+      "from": "pt",
+      "to": "mmu",
+      "carry": {
+       "value": "4",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "f": {
+      "from": "mmu",
+      "to": "mem",
+      "reference": true
+     },
+     "e": {
+      "from": "dir",
+      "to": "pt",
+      "carry": {
+       "value": "아래 표",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "d": {
+      "from": "mmu",
+      "to": "dir",
+      "via": [
+       [
+        0,
+        18.8
+       ]
+      ],
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "1번 페이지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "MMU 에서 위 표로, 위 표에서 페이지 테이블로, 페이지 테이블에서 MMU 로 4 가 돌아오는 화살표가 이어집니다. 위 표의 첫 칸이 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "앞 번호만 바꾸고, 뒤는 그대로 둡니다",
+   "body": "주소를 페이지 번호와 오프셋으로 나누고, 표에서 프레임 번호를 얻어 붙입니다. 표를 여러 단으로 나누면 작아지는 대신 여러 번 읽습니다. 그래서 최근에 찾은 답을 TLB 에 적어 두고, 있으면 표를 읽지 않습니다.",
+   "takeaway": "가상 주소의 5 와 물리 주소의 +5 가 같은 것을 확인해 보세요.",
+   "chips": [
+    [
+     "물리 주소",
+     "4×16+5 = 69"
+    ],
+    [
+     "표를 읽은 횟수",
+     "2번"
+    ],
+    [
+     "표의 칸",
+     "6칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "slots-row",
+      "name": "가상 주소",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "5"
+      ],
+      "sub": "21 = 1×16 + 5",
+      "labels": [
+       "페이지",
+       "오프셋"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "mmu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "MMU",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "pt": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "left",
+      "cells": [
+       "2",
+       "4"
+      ],
+      "labels": [
+       "0",
+       "1"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "아래 표"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "sub": "A, B = 이 앱의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "A",
+       "–",
+       "B"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": "B"
+      }
+     },
+     "dir": {
+      "type": "slots-row",
+      "name": "위 표",
+      "nameSide": "left",
+      "cells": [
+       "표",
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0–1",
+       "2–3",
+       "4–5",
+       "6–7"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "dir",
+       "pt"
+      ],
+      "room": 15,
+      "name": "다단계 페이지 테이블",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v": {
+      "from": "va",
+      "to": "mmu",
+      "reference": true
+     },
+     "t": {
+      "from": "pt",
+      "to": "mmu",
+      "reference": true
+     },
+     "f": {
+      "from": "mmu",
+      "to": "mem",
+      "reference": true
+     },
+     "e": {
+      "from": "dir",
+      "to": "pt",
+      "reference": true
+     },
+     "d": {
+      "from": "mmu",
+      "to": "dir",
+      "via": [
+       [
+        0,
+        18.8
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 선이 쉽니다. 위 표는 네 칸, 페이지 테이블은 두 칸이고, 가상 주소에는 1 과 5 가 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"va": [0, -18.4], "mmu": [0, 0], "pt": [-14.9, 0], "mem": [12.2, 0], "dir": [-14.9, 18.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

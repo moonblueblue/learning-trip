@@ -2202,6 +2202,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "os/heap"
+            },
+            {
+              "id": "34",
+              "ref": "os/pagetable"
             }
           ]
         },
@@ -2213,7 +2217,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "os/race"
             }
           ]
@@ -2226,15 +2230,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "os/device-drivers"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "os/devices"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "os/file-operations"
             }
           ]
@@ -2247,11 +2251,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "os/least-privilege"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "os/hypervisor"
             }
           ]
@@ -7618,6 +7622,21 @@ const courseCatalog = {
             "algorithms/linked"
           ],
           "page": "os/heap.html"
+        },
+        {
+          "id": "pagetable",
+          "title": "페이지 테이블",
+          "titleEn": "Page table",
+          "question": "가상 주소 하나를 물리 주소로 바꾸려면 MMU 는 어떤 표를 몇 번 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/virtual",
+            "os/segmentation",
+            "computer-architecture/page-tables",
+            "computing-basics/binary-numbers",
+            "computer-architecture/memory"
+          ],
+          "page": "os/pagetable.html"
         }
       ]
     },
@@ -9366,6 +9385,7 @@ const courseCatalog = {
     "os/virtual": "operating-systems",
     "os/segmentation": "operating-systems",
     "os/heap": "operating-systems",
+    "os/pagetable": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
