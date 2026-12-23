@@ -1585,6 +1585,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "algorithms/tractable"
+            },
+            {
+              "id": "71",
+              "ref": "algorithms/p-np"
             }
           ]
         }
@@ -5604,6 +5608,18 @@ const courseCatalog = {
             "algorithms/brute-force"
           ],
           "page": "algorithms/tractable.html"
+        },
+        {
+          "id": "p-np",
+          "title": "빨리 찾는 문제와 빨리 확인하는 문제, P와 NP",
+          "titleEn": "Fast to find, fast to check: P and NP",
+          "question": "답을 확인하기는 쉬운데 찾기는 어려운 문제는 어떤 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/tractable",
+            "math/satisfiability"
+          ],
+          "page": "algorithms/p-np.html"
         }
       ]
     },
@@ -7674,6 +7690,7 @@ const courseCatalog = {
     "algorithms/limits": "algorithms",
     "algorithms/rice-theorem": "algorithms",
     "algorithms/tractable": "algorithms",
+    "algorithms/p-np": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",

@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="답을 확인하기는 쉬운데 찾기는 어려운 문제는 어떤 것일까요?">
+<title>빨리 찾는 문제와 빨리 확인하는 문제, P와 NP</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=d2a6e3326a0aa314"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1d152be8e2be33ad"></script>
+<script defer blocking="render" src="./p-np.en.js?v=c4bfb50b76027214"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">21장 다루기 어려운 문제</p>
+    <h1>빨리 찾는 문제와 빨리 확인하는 문제, P와 NP</h1>
+    <p>답을 확인하기는 쉬운데 찾기는 어려운 문제는 어떤 것일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">찾기와 확인하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">찾기와 확인하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/p-np.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 조건은 a 또는 b, 아니 a 또는 c, 아니 b 셋이고 여덟 가지 가운데 a 참, b 거짓, c 참 하나만 모두 맞춘다. 변수가 100개면 2의 100제곱 = 약 1.27 × 10의 30제곱 가지라 1초에 10억 가지씩 대어 보면 약 40조 년이다. 확인은 조건의 수만큼만 하면 된다. 카드 100장은 병합 정렬로 많아야 573번 견주고, 정렬됐는지는 이웃끼리 99번 견주면 안다. 8,633 = 89 × 97 이고 89는 24번째 소수다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "답을 확인하기는 쉬운데 찾기는 어려운 문제는 어떤 것일까요?",
+ "terms": [
+  {
+   "term": "NP",
+   "meaning": "답이라고 내놓은 것이 맞는지 다항 시간에 확인할 수 있는 문제의 모임",
+   "step": 6
+  },
+  {
+   "term": "P",
+   "meaning": "답을 다항 시간에 찾을 수 있는 문제의 모임",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "찾기와 확인",
+   "role": "문제",
+   "title": "찾는 일과 확인하는 일은 똑같이 힘들까요?",
+   "body": "조각 퍼즐은 맞추는 데 오래 걸려도, 다 맞았는지는 한눈에 압니다. 조건을 모두 참으로 만드는 값을 찾는 SAT도 그럴까요? 여기 조건은 셋입니다: a 또는 b, 아니 a 또는 c, 아니 b.",
+   "takeaway": "답 후보의 세 칸이 무엇의 값인지 보세요.",
+   "chips": [
+    [
+     "문제",
+     "SAT"
+    ],
+    [
+     "찾기",
+     "?"
+    ],
+    [
+     "확인",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "SAT",
+      "caption": "조건 3개"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "?",
+       "?",
+       "?"
+      ],
+      "labels": [
+       "a",
+       "b",
+       "c"
+      ],
+      "name": "답 후보",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "문제 사례 카드 SAT에 조건 3개라고 적혀 있습니다. 오른쪽 답 후보의 세 칸 a, b, c는 물음표입니다. 답 후보에서 점선이 SAT 카드로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답을 받으면",
+   "role": "해 보기",
+   "title": "답을 받으면 세 번 만에 확인합니다",
+   "body": "친구가 참, 거짓, 참이 답이라고 알려 주었습니다. 조건 셋에 하나씩 넣어 보면 모두 참입니다. 확인은 조건의 수만큼, 세 번이면 끝납니다.",
+   "takeaway": "a, b, c의 값을 조건 셋에 직접 넣어 보세요.",
+   "chips": [
+    [
+     "문제",
+     "SAT"
+    ],
+    [
+     "찾기",
+     "?"
+    ],
+    [
+     "확인",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "SAT",
+      "caption": "조건 3개 모두 맞음"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "참",
+       "거짓",
+       "참"
+      ],
+      "labels": [
+       "a",
+       "b",
+       "c"
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "후보 하나"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "답 후보가 참, 거짓, 참이 되어 진한 화살표를 따라 SAT 카드로 갑니다. 카드 아래쪽의 글이 조건 3개 모두 맞음으로 바뀌고 세 칸은 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답이 없으면",
+   "role": "해 보기",
+   "title": "답이 없으면 후보를 하나씩 대어 봅니다",
+   "body": "이번에는 알려 주는 사람이 없습니다. 값 셋을 정하는 방법은 2 × 2 × 2 = 8가지이고 맞는 것은 하나뿐입니다. 운이 나쁘면 여덟 번을 다 대어 봐야 합니다.",
+   "takeaway": "거짓, 거짓, 거짓은 어느 조건에서 틀리는지 찾아보세요.",
+   "chips": [
+    [
+     "문제",
+     "SAT"
+    ],
+    [
+     "찾기",
+     "최대 8번"
+    ],
+    [
+     "확인",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "SAT",
+      "caption": "첫 조건에서 틀림"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "거짓",
+       "거짓",
+       "거짓"
+      ],
+      "labels": [
+       "a",
+       "b",
+       "c"
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [],
+      "dropped": [
+       0,
+       1,
+       2
+      ],
+      "sub": "8가지 중 첫째"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "후보 하나"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "답 후보가 회색으로 낮아진 거짓, 거짓, 거짓으로 바뀌고 이름 밑에 8가지 중 첫째라고 적힙니다. SAT 카드 아래쪽의 글은 첫 조건에서 틀림이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "변수 100개",
+   "role": "해 보기",
+   "title": "변수가 100개면 찾는 데 40조 년이 걸립니다",
+   "body": "변수가 하나 늘 때마다 후보는 두 배가 됩니다. 100개면 1초에 10억 가지씩 대어 봐도 약 40조 년입니다. 하지만 누가 답을 주면 조건 300개에 한 번씩, 300번 만에 확인합니다.",
+   "takeaway": "위쪽에서 찾기와 확인에 드는 값을 견주어 보세요.",
+   "chips": [
+    [
+     "문제",
+     "SAT"
+    ],
+    [
+     "찾기",
+     "약 40조 년"
+    ],
+    [
+     "확인",
+     "300번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "SAT",
+      "caption": "찾기 오래 · 확인 금방"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "?",
+       "?",
+       "…"
+      ],
+      "labels": [
+       "a",
+       "b",
+       ""
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [],
+      "dropped": [],
+      "sub": "2의 100제곱 가지"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "후보 하나"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "SAT 카드 아래쪽의 글이 찾기 오래, 확인 금방으로 바뀝니다. 답 후보는 2의 100제곱 가지입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정렬은 다르다",
+   "role": "해 보기",
+   "title": "정렬은 찾기도 금방입니다",
+   "body": "카드 7, 2, 5를 크기순으로 놓는 정렬은 답 2, 5, 7을 세 번 견주어 찾고, 맞는지는 이웃끼리 두 번 견주어 압니다. 카드가 100장이어도 찾는 데 많아야 573번입니다. 후보를 다 대어 볼 필요가 없습니다.",
+   "takeaway": "두 카드의 아래쪽 글에서 다른 낱말을 찾아보세요.",
+   "chips": [
+    [
+     "문제",
+     "정렬"
+    ],
+    [
+     "찾기",
+     "3번"
+    ],
+    [
+     "확인",
+     "2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "SAT",
+      "caption": "찾기 오래 · 확인 금방"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "2",
+       "5",
+       "7"
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "sub": "크기순"
+     },
+     "q": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "정렬",
+      "caption": "찾기 금방 · 확인 금방"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "qr": {
+      "from": "q",
+      "to": "r",
+      "via": [
+       [
+        16,
+        -13.6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "찾은 답"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "SAT 앞에 문제 사례 카드 정렬이 새로 서고 아래쪽에 찾기 금방, 확인 금방이라고 적혀 있습니다. 정렬 카드에서 찾은 답이 진한 화살표를 따라 답 후보로 가 2, 5, 7이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빨리 확인하기",
+   "role": "해 보기",
+   "title": "답을 빨리 확인하는 문제끼리 묶으면 NP입니다",
+   "body": "여기서 빠르다는 것은 다항 시간에 된다는 뜻입니다. 답을 받아 다항 시간에 확인할 수 있는 문제의 모임을 NP라고 합니다. 정렬도 SAT도 확인은 금방이니 둘 다 NP에 듭니다.",
+   "takeaway": "두 카드의 아래쪽 글에서 같은 낱말을 찾아보세요.",
+   "chips": [
+    [
+     "문제",
+     "둘 다"
+    ],
+    [
+     "찾기",
+     "?"
+    ],
+    [
+     "확인",
+     "금방"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "SAT",
+      "caption": "찾기 오래 · 확인 금방"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "2",
+       "5",
+       "7"
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "sub": "크기순"
+     },
+     "q": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "정렬",
+      "caption": "찾기 금방 · 확인 금방"
+     },
+     "zn": {
+      "type": "zone",
+      "x": -2.8,
+      "y": -6.65,
+      "w": 24.4,
+      "d": 33.5,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "NP: 빨리 확인하는 문제",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "qr": {
+      "from": "q",
+      "to": "r",
+      "via": [
+       [
+        16,
+        -13.6,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 문제 카드를 두른 구역이 생기고 NP: 빨리 확인하는 문제라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빨리 찾기",
+   "role": "답",
+   "title": "그 가운데 찾기까지 빠른 문제가 P입니다",
+   "body": "답을 다항 시간에 찾을 수 있는 문제의 모임을 P라고 합니다. 정렬은 P에 들지만, SAT는 빨리 찾는 방법이 알려지지 않아 넣지 못합니다. 확인은 쉬운데 찾기는 어려운 문제가 바로 이렇게 NP 안에 있지만 P에는 넣지 못한 문제입니다.",
+   "takeaway": "NP 안에 있지만 P 밖에 있는 카드를 짚어 보세요.",
+   "chips": [
+    [
+     "문제",
+     "정렬"
+    ],
+    [
+     "찾기",
+     "금방"
+    ],
+    [
+     "확인",
+     "금방"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "SAT",
+      "caption": "찾기 오래 · 확인 금방"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "2",
+       "5",
+       "7"
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "sub": "크기순"
+     },
+     "q": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "정렬",
+      "caption": "찾기 금방 · 확인 금방"
+     },
+     "zn": {
+      "type": "zone",
+      "x": -2.8,
+      "y": -6.65,
+      "w": 24.4,
+      "d": 33.5,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "NP: 빨리 확인하는 문제",
+      "tone": "teal"
+     },
+     "zp": {
+      "type": "zone",
+      "x": -3.05,
+      "y": -13.1,
+      "w": 21.3,
+      "d": 16.6,
+      "clear": "all",
+      "nameSide": "corner",
+      "name": "P: 빨리 찾는 문제",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "qr": {
+      "from": "q",
+      "to": "r",
+      "via": [
+       [
+        16,
+        -13.6,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "구역 NP 안에서 정렬 카드만 두른 작은 구역이 생기고 P: 빨리 찾는 문제라는 이름이 붙습니다. SAT 카드는 NP 안, P 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 수의 곱",
+   "role": "사례",
+   "title": "큰 수를 두 수의 곱으로 나누기도 그렇습니다",
+   "body": "8,633이 어떤 두 수의 곱인지 찾으려면 작은 소수부터 나누어 24번째인 89에서야 맞습니다. 89와 97을 받으면 곱셈 한 번으로 확인합니다. 수백 자리 수에서는 빨리 찾는 방법이 알려지지 않아 암호에 씁니다.",
+   "takeaway": "89 × 97을 계산해 보세요.",
+   "chips": [
+    [
+     "문제",
+     "8,633"
+    ],
+    [
+     "찾기",
+     "24번"
+    ],
+    [
+     "확인",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "8,633=?×?",
+      "caption": "찾기 오래 · 확인 금방"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "89",
+       "97"
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ],
+      "dropped": [],
+      "sub": "두 약수"
+     },
+     "q": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "정렬",
+      "caption": "찾기 금방 · 확인 금방"
+     },
+     "zn": {
+      "type": "zone",
+      "x": -2.8,
+      "y": -6.65,
+      "w": 24.4,
+      "d": 33.5,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "NP: 빨리 확인하는 문제",
+      "tone": "teal"
+     },
+     "zp": {
+      "type": "zone",
+      "x": -3.05,
+      "y": -13.1,
+      "w": 21.3,
+      "d": 16.6,
+      "clear": "all",
+      "nameSide": "corner",
+      "name": "P: 빨리 찾는 문제",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "후보 하나"
+      },
+      "phase": 0
+     },
+     "qr": {
+      "from": "q",
+      "to": "r",
+      "via": [
+       [
+        16,
+        -13.6,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "SAT가 있던 카드가 8,633 = ? × ?로 바뀝니다. 답 후보는 89와 97로 바뀌어 진한 화살표를 따라 그 카드로 갑니다. 카드는 그대로 NP 안, P 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "찾기까지 빠른지로 갈립니다",
+   "body": "빨리 찾으면 확인도 빠르니 P는 NP 안에 듭니다. 거꾸로 NP의 문제를 모두 빨리 찾을 수 있는지, 곧 P와 NP가 같은지는 아직 아무도 모릅니다. 대부분은 다를 것이라고 짐작합니다.",
+   "takeaway": "NP를 찾기 어려운 문제의 모임이라고 하면 왜 틀리는지 정렬 카드로 말해 보세요.",
+   "chips": [
+    [
+     "문제",
+     "8,633"
+    ],
+    [
+     "찾기",
+     "24번"
+    ],
+    [
+     "확인",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "8,633=?×?",
+      "caption": "찾기 오래 · 확인 금방"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "cells": [
+       "89",
+       "97"
+      ],
+      "name": "답 후보",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ],
+      "dropped": [],
+      "sub": "두 약수"
+     },
+     "q": {
+      "type": "card",
+      "head": "문제 사례",
+      "w": 172,
+      "value": "정렬",
+      "caption": "찾기 금방 · 확인 금방"
+     },
+     "zn": {
+      "type": "zone",
+      "x": -2.8,
+      "y": -6.65,
+      "w": 24.4,
+      "d": 33.5,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "NP: 빨리 확인하는 문제",
+      "tone": "teal"
+     },
+     "zp": {
+      "type": "zone",
+      "x": -3.05,
+      "y": -13.1,
+      "w": 21.3,
+      "d": 16.6,
+      "clear": "all",
+      "nameSide": "corner",
+      "name": "P: 빨리 찾는 문제",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "via": [
+       [
+        16,
+        2,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "qr": {
+      "from": "q",
+      "to": "r",
+      "via": [
+       [
+        16,
+        -13.6,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "P는 NP 안에 있다. 둘이 같은지는 아직 모른다"
+   },
+   "description": "그림은 그대로이고 메모 P는 NP 안에 있다, 둘이 같은지는 아직 모른다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 2], "r": [16, -5.8], "q": [0, -13.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
