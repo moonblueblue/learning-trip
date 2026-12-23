@@ -2210,6 +2210,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "os/pte-bits"
+            },
+            {
+              "id": "36",
+              "ref": "os/tlb"
             }
           ]
         },
@@ -2221,7 +2225,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "os/race"
             }
           ]
@@ -2234,15 +2238,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "os/device-drivers"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "os/devices"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "os/file-operations"
             }
           ]
@@ -2255,11 +2259,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "os/least-privilege"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "os/hypervisor"
             }
           ]
@@ -7683,6 +7687,20 @@ const courseCatalog = {
             "computer-architecture/protection-virtualization"
           ],
           "page": "os/pte-bits.html"
+        },
+        {
+          "id": "tlb",
+          "title": "TLB 관리",
+          "titleEn": "Managing the TLB",
+          "question": "프로세스를 바꾼 뒤에도 TLB 에 남은 앞 프로세스의 변환을 그대로 써도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/pagetable",
+            "os/context-switch",
+            "computer-architecture/cache",
+            "computer-architecture/out-of-order"
+          ],
+          "page": "os/tlb.html"
         }
       ]
     },
@@ -9494,6 +9512,7 @@ const courseCatalog = {
     "os/heap": "operating-systems",
     "os/pagetable": "operating-systems",
     "os/pte-bits": "operating-systems",
+    "os/tlb": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
