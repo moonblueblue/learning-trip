@@ -1568,6 +1568,10 @@ const courseCatalog = {
             {
               "id": "68",
               "ref": "algorithms/limits"
+            },
+            {
+              "id": "69",
+              "ref": "algorithms/rice-theorem"
             }
           ]
         }
@@ -5559,6 +5563,18 @@ const courseCatalog = {
             "math/diagonal"
           ],
           "page": "algorithms/limits.html"
+        },
+        {
+          "id": "rice-theorem",
+          "title": "풀 수 없음을 옮기는 법",
+          "titleEn": "Carrying impossibility over",
+          "question": "다른 문제도 풀 수 없다는 것을 어떻게 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/limits",
+            "algorithms/transform-conquer"
+          ],
+          "page": "algorithms/rice-theorem.html"
         }
       ]
     },
@@ -7616,6 +7632,7 @@ const courseCatalog = {
     "algorithms/chomsky": "algorithms",
     "algorithms/nondeterminism": "algorithms",
     "algorithms/limits": "algorithms",
+    "algorithms/rice-theorem": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
