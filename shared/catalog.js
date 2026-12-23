@@ -2404,6 +2404,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "network/http"
+            },
+            {
+              "id": "18",
+              "ref": "network/cookies"
             }
           ]
         }
@@ -2728,6 +2732,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "security/block-ciphers"
+            },
+            {
+              "id": "14",
+              "ref": "security/kerckhoffs"
             }
           ]
         }
@@ -8280,6 +8288,18 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "network/http.html"
+        },
+        {
+          "id": "cookies",
+          "title": "쿠키로 요청 잇기",
+          "titleEn": "Joining requests with a cookie",
+          "question": "서버는 앞 요청을 기억하지 않는데 장바구니는 어떻게 유지될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/http",
+            "programming/state-trace"
+          ],
+          "page": "network/cookies.html"
         }
       ]
     },
@@ -9007,6 +9027,21 @@ const courseCatalog = {
             "computing-basics/bits"
           ],
           "page": "security/block-ciphers.html"
+        },
+        {
+          "id": "kerckhoffs",
+          "title": "방법은 모두 알리고 키만 숨기는 암호",
+          "titleEn": "A cipher that shows its method and hides only the key",
+          "question": "AES는 계산 방법이 모두 공개돼 있는데, 왜 키만 숨기면 안전하고 직접 만든 암호보다 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/block-ciphers",
+            "security/classical-ciphers",
+            "security/trusted-base",
+            "programming/libraries",
+            "computing-basics/intellectual-property"
+          ],
+          "page": "security/kerckhoffs.html"
         }
       ]
     },
@@ -10355,6 +10390,7 @@ const courseCatalog = {
     "network/p2p": "networking",
     "network/uri": "networking",
     "network/http": "networking",
+    "network/cookies": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
@@ -10410,6 +10446,7 @@ const courseCatalog = {
     "security/crypto": "security",
     "security/classical-ciphers": "security",
     "security/block-ciphers": "security",
+    "security/kerckhoffs": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
