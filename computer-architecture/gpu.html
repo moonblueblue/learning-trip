@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="그래픽 처리 장치는 왜 단순한 코어를 아주 많이 가질까요?">
+<title>그래픽 처리 장치</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=59765a00aeb57168"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=02b1f600a0654886"></script>
+<script defer blocking="render" src="./gpu.en.js?v=bda4a5e3aae2f7c9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 병렬 처리</p>
+    <h1>그래픽 처리 장치</h1>
+    <p>그래픽 처리 장치는 왜 단순한 코어를 아주 많이 가질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">네 점의 밝기 올리기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">네 점의 밝기 올리기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/gpu.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 밝기 1부터 4까지 네 점을 한 코어와 네 코어로 각각 한 번씩 밝힌다. 한 코어가 한 차례에 한 점씩 처리한다고 가정한 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "그래픽 처리 장치는 왜 단순한 코어를 아주 많이 가질까요?",
+ "terms": [
+  {
+   "term": "그래픽 처리 장치",
+   "meaning": "단순한 코어를 많이 두어 여러 값에 같은 계산을 동시에 하는 장치입니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 점",
+   "role": "문제",
+   "title": "네 점을 한 번씩 밝힙니다",
+   "body": "화면의 네 점은 밝기가 1, 2, 3, 4입니다. 한 코어가 한 차례에 한 점에만 1을 더한다면 몇 차례가 필요할까요?",
+   "takeaway": "네 칸과 코어 하나가 있습니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "0회"
+    ],
+    [
+     "네 코어",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": []
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "네 칸과 코어 하나가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 점",
+   "role": "해 보기",
+   "title": "1이 2가 됩니다",
+   "body": "첫 점에 1을 더합니다. 밝아진 점에는 새 값과 함께 초록색을 표시합니다.",
+   "takeaway": "첫 칸만 2로 바뀝니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "1회"
+    ],
+    [
+     "네 코어",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ]
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "+1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 칸만 2로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째 점",
+   "role": "해 보기",
+   "title": "이번에는 2에 더합니다",
+   "body": "두 번째 점의 처음 밝기는 2입니다. 똑같이 1을 더하면 3입니다.",
+   "takeaway": "첫 줄이 2와 3입니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "2회"
+    ],
+    [
+     "네 코어",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "+1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 줄이 2와 3입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셋째 점",
+   "role": "해 보기",
+   "title": "다음 줄도 같은 계산입니다",
+   "body": "세 번째 차례에는 3에 1을 더합니다. 이미 밝힌 두 점은 그대로 둡니다.",
+   "takeaway": "셋째 점이 4로 바뀝니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "3회"
+    ],
+    [
+     "네 코어",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ]
+      ]
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "+1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "셋째 점이 4로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넷째 점",
+   "role": "해 보기",
+   "title": "한 코어로 네 차례가 걸렸습니다",
+   "body": "마지막 4에 1을 더합니다. 한 번에 한 점씩 맡았으니 네 차례에 네 점을 마쳤습니다.",
+   "takeaway": "네 칸이 2, 3, 4, 5입니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "4회"
+    ],
+    [
+     "네 코어",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "+1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "네 칸이 2, 3, 4, 5입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나눠 맡기",
+   "role": "답",
+   "title": "점마다 코어를 하나씩 둡니다",
+   "body": "그래픽 처리 장치(GPU)는 단순한 코어를 많이 두어 여러 값에 같은 계산을 동시에 하는 장치입니다. 여기서는 그중 네 개가 처음 밝기 네 개를 하나씩 맡습니다.",
+   "takeaway": "오른쪽 네 칸은 처음 값입니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "4회"
+    ],
+    [
+     "네 코어",
+     "0회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "level": "a",
+      "name": "네 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": false
+     },
+     "q": {
+      "type": "device",
+      "name": "그래픽 처리 장치",
+      "icon": "gpu",
+      "level": "p",
+      "column": "b",
+      "nameSide": "right",
+      "cells": [
+       "+1"
+      ],
+      "sub": "GPU · 코어 4개"
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "relation": true
+     },
+     "parallel": {
+      "from": "q",
+      "to": "b",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 네 칸은 처음 값입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "동시에",
+   "role": "사례",
+   "title": "한 차례에 네 점이 바뀝니다",
+   "body": "네 코어가 각자 맡은 점에 동시에 1을 더합니다. 한 점이 끝나야 다음 점을 시작하던 기다림이 사라집니다.",
+   "takeaway": "오른쪽 네 칸이 함께 초록색이 됩니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "4회"
+    ],
+    [
+     "네 코어",
+     "1회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "level": "a",
+      "name": "네 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "q": {
+      "type": "device",
+      "name": "그래픽 처리 장치",
+      "icon": "gpu",
+      "level": "p",
+      "column": "b",
+      "nameSide": "right",
+      "cells": [
+       "+1"
+      ],
+      "sub": "GPU · 코어 4개"
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "relation": true
+     },
+     "parallel": {
+      "from": "q",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "+1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 네 칸이 함께 초록색이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 비교",
+   "role": "정리",
+   "title": "결과는 같고 차례 수는 다릅니다",
+   "body": "두 판의 밝기는 같습니다. 이 예에서 네 차례가 한 차례로 줄었습니다. 실제로 걸리는 시간은 데이터를 옮기는 시간에도 달려 있습니다.",
+   "takeaway": "같은 두 판 사이에 4 대 1이 보입니다.",
+   "chips": [
+    [
+     "계산",
+     "+1"
+    ],
+    [
+     "한 코어",
+     "4회"
+    ],
+    [
+     "네 코어",
+     "1회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "device",
+      "name": "코어 1개",
+      "icon": "cpu",
+      "column": "a",
+      "nameSide": "below",
+      "cells": [
+       "+1"
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "level": "a",
+      "name": "네 점씩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "q": {
+      "type": "device",
+      "name": "그래픽 처리 장치",
+      "icon": "gpu",
+      "level": "p",
+      "column": "b",
+      "nameSide": "right",
+      "cells": [
+       "+1"
+      ],
+      "sub": "GPU · 코어 4개"
+     }
+    },
+    "links": {
+     "single": {
+      "from": "p",
+      "to": "a",
+      "relation": true
+     },
+     "parallel": {
+      "from": "q",
+      "to": "b",
+      "relation": true
+     },
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "4 : 1"
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 두 판 사이에 4 대 1이 보입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [16], "p": [15.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

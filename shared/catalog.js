@@ -1969,6 +1969,10 @@ const courseCatalog = {
             {
               "id": "68",
               "ref": "computer-architecture/atomic-instructions"
+            },
+            {
+              "id": "69",
+              "ref": "computer-architecture/gpu"
             }
           ]
         }
@@ -6543,6 +6547,17 @@ const courseCatalog = {
             "computer-architecture/isa"
           ],
           "page": "computer-architecture/atomic-instructions.html"
+        },
+        {
+          "id": "gpu",
+          "title": "그래픽 처리 장치",
+          "titleEn": "Graphics processing unit",
+          "question": "그래픽 처리 장치는 왜 단순한 코어를 아주 많이 가질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/flynn"
+          ],
+          "page": "computer-architecture/gpu.html"
         }
       ]
     },
@@ -7994,6 +8009,7 @@ const courseCatalog = {
     "computer-architecture/hardware-multithreading": "computer-architecture",
     "computer-architecture/cache-coherence": "computer-architecture",
     "computer-architecture/atomic-instructions": "computer-architecture",
+    "computer-architecture/gpu": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
