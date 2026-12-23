@@ -2638,6 +2638,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "database/query-processing"
+            },
+            {
+              "id": "42",
+              "ref": "database/selectivity"
             }
           ]
         }
@@ -8815,6 +8819,21 @@ const courseCatalog = {
             "database/clustered-index"
           ],
           "page": "database/query-processing.html"
+        },
+        {
+          "id": "selectivity",
+          "title": "선택도와 결과 크기 추정",
+          "titleEn": "Selectivity and result size estimation",
+          "question": "'도시 = 서울'인 행이 몇 개일지 데이터베이스는 실행 전에 어떻게 어림하고, 우리는 그 어림을 어디서 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/query-processing",
+            "database/constraints",
+            "math/histograms",
+            "math/independence",
+            "math/uniform-binomial"
+          ],
+          "page": "database/selectivity.html"
         }
       ]
     },
@@ -10377,6 +10396,7 @@ const courseCatalog = {
     "database/clustered-index": "databases",
     "database/b-plus-tree": "databases",
     "database/query-processing": "databases",
+    "database/selectivity": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
