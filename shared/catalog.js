@@ -2166,6 +2166,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "os/memory-api"
+            },
+            {
+              "id": "25",
+              "ref": "os/virtual"
             }
           ]
         }
@@ -7173,6 +7177,21 @@ const courseCatalog = {
             "computing-basics/bugs"
           ],
           "page": "os/memory-api.html"
+        },
+        {
+          "id": "virtual",
+          "title": "기준·한계 레지스터",
+          "titleEn": "Base and bounds registers",
+          "question": "프로세스 A 가 주소 1000 을 읽을 때, 실제 메모리 몇 번 칸에 닿을지 운영체제는 무엇을 적어 두고 어떻게 셀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "os/context-switch",
+            "os/dual-mode",
+            "computer-architecture/address-translation",
+            "computer-architecture/registers"
+          ],
+          "page": "os/virtual.html"
         }
       ]
     },
@@ -8551,6 +8570,7 @@ const courseCatalog = {
     "os/pipes": "operating-systems",
     "os/scheduler": "operating-systems",
     "os/memory-api": "operating-systems",
+    "os/virtual": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
