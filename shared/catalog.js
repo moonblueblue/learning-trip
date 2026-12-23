@@ -2454,6 +2454,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "security",
+      "title": "보안",
+      "titleEn": "Security",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "보안과 위험",
+          "titleEn": "Security & risk",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "security/assets-threats"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -8050,6 +8070,25 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "security",
+      "title": "보안",
+      "titleEn": "Security",
+      "lessons": [
+        {
+          "id": "assets-threats",
+          "title": "빈집에서 가르는 자산, 위협, 공격",
+          "titleEn": "Asset, threat and attack in an empty house",
+          "question": "빈집을 지키려면 무엇을, 누구로부터, 어떤 일에 대비해 지켜야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/malware",
+            "computing-basics/personal-data"
+          ],
+          "page": "security/assets-threats.html"
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -8921,12 +8960,6 @@ const courseCatalog = {
       "lessons": []
     },
     {
-      "id": "security",
-      "title": "보안",
-      "titleEn": "Security",
-      "lessons": []
-    },
-    {
       "id": "software-engineering",
       "title": "개발 실무",
       "titleEn": "Software engineering practice",
@@ -9373,6 +9406,7 @@ const courseCatalog = {
     "database/constraints": "databases",
     "database/recursive-queries": "databases",
     "database/window-functions": "databases",
+    "security/assets-threats": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
