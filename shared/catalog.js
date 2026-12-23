@@ -2371,6 +2371,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "network/sockets"
+            },
+            {
+              "id": "14",
+              "ref": "network/transport-services"
             }
           ]
         }
@@ -8095,6 +8099,21 @@ const courseCatalog = {
             "computing-basics/internet"
           ],
           "page": "network/sockets.html"
+        },
+        {
+          "id": "transport-services",
+          "title": "앱에 맞는 전송 고르기",
+          "titleEn": "Choosing a transport for an app",
+          "question": "파일 내려받기와 영상 통화는 각각 어떤 전송을 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/sockets",
+            "network/queueing-delay",
+            "network/bandwidth",
+            "computing-basics/packets",
+            "os/syscall"
+          ],
+          "page": "network/transport-services.html"
         }
       ]
     },
@@ -10063,6 +10082,7 @@ const courseCatalog = {
     "network/layers": "networking",
     "network/hourglass": "networking",
     "network/sockets": "networking",
+    "network/transport-services": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
