@@ -2206,6 +2206,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "os/pagetable"
+            },
+            {
+              "id": "35",
+              "ref": "os/pte-bits"
             }
           ]
         },
@@ -2217,7 +2221,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "os/race"
             }
           ]
@@ -2230,15 +2234,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "os/device-drivers"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "os/devices"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "os/file-operations"
             }
           ]
@@ -2251,11 +2255,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "os/least-privilege"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "os/hypervisor"
             }
           ]
@@ -7654,6 +7658,19 @@ const courseCatalog = {
             "computer-architecture/memory"
           ],
           "page": "os/pagetable.html"
+        },
+        {
+          "id": "pte-bits",
+          "title": "보호 비트와 공유",
+          "titleEn": "Protection bits and sharing",
+          "question": "두 프로세스가 같은 메모리 칸을 함께 쓰면서도 서로 망가뜨리지 않으려면 페이지 테이블에 무엇을 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/pagetable",
+            "os/ipc",
+            "computer-architecture/protection-virtualization"
+          ],
+          "page": "os/pte-bits.html"
         }
       ]
     },
@@ -9427,6 +9444,7 @@ const courseCatalog = {
     "os/segmentation": "operating-systems",
     "os/heap": "operating-systems",
     "os/pagetable": "operating-systems",
+    "os/pte-bits": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
