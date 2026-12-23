@@ -2363,6 +2363,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "database/sql"
+            },
+            {
+              "id": "14",
+              "ref": "database/nulls-aggregates"
             }
           ]
         }
@@ -7714,6 +7718,19 @@ const courseCatalog = {
             "computing-basics/search"
           ],
           "page": "database/sql.html"
+        },
+        {
+          "id": "nulls-aggregates",
+          "title": "널과 집계",
+          "titleEn": "Nulls and aggregates",
+          "question": "과목마다 평균 점수를 한 줄씩 보려면 어떻게 적고, 점수 칸이 빈 학생은 어떻게 셀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql",
+            "math/implication",
+            "programming/booleans"
+          ],
+          "page": "database/nulls-aggregates.html"
         }
       ]
     },
@@ -9022,6 +9039,7 @@ const courseCatalog = {
     "database/relational-algebra": "databases",
     "database/tables": "databases",
     "database/sql": "databases",
+    "database/nulls-aggregates": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
