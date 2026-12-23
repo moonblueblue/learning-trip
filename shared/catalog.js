@@ -1998,6 +1998,10 @@ const courseCatalog = {
             {
               "id": "72",
               "ref": "computer-architecture/out-of-order"
+            },
+            {
+              "id": "73",
+              "ref": "computer-architecture/domain-specific"
             }
           ]
         }
@@ -6637,6 +6641,18 @@ const courseCatalog = {
             "computer-architecture/ilp"
           ],
           "page": "computer-architecture/out-of-order.html"
+        },
+        {
+          "id": "domain-specific",
+          "title": "특화 칩",
+          "titleEn": "Special chips",
+          "question": "한 가지 계산만 아주 빠르게 하는 칩은 왜 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/gpu",
+            "computer-architecture/energy"
+          ],
+          "page": "computer-architecture/domain-specific.html"
         }
       ]
     },
@@ -8120,6 +8136,7 @@ const courseCatalog = {
     "computer-architecture/scaling": "computer-architecture",
     "computer-architecture/energy": "computer-architecture",
     "computer-architecture/out-of-order": "computer-architecture",
+    "computer-architecture/domain-specific": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
