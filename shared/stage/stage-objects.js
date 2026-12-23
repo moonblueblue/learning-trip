@@ -1099,7 +1099,10 @@ Stage.objects = (() => {
     let legend = gx + gw - PAD;
     for (const s of [...named].reverse()) {
       const name = plain(s.name, 'series'), wide = Stage.textWidth(name, 13.5, 700);
-      words(g, legend, gy + PAD + 15, name, {anchor: 'end'});
+      // legend: 'near' starts each name right after its sample. The room is as wide as the wider language's name, so a
+      // short Korean name set at its end stood off its own sample, nearer the next one (os/round-robin, os/scheduling).
+      if (spec.legend === 'near') words(g, legend - wide, gy + PAD + 15, name, {anchor: 'start'});
+      else words(g, legend, gy + PAD + 15, name, {anchor: 'end'});
       legend -= wide + 8;
       const ly = gy + PAD + 10;
       if (s.kind === 'interval') {

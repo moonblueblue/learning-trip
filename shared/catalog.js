@@ -2160,6 +2160,10 @@ const courseCatalog = {
             },
             {
               "id": "25",
+              "ref": "os/round-robin"
+            },
+            {
+              "id": "26",
               "ref": "os/multicore"
             }
           ]
@@ -2172,11 +2176,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "os/memory-api"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "os/virtual"
             }
           ]
@@ -2189,7 +2193,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "os/device-drivers"
             }
           ]
@@ -7275,6 +7279,18 @@ const courseCatalog = {
             "computer-architecture/cache-coherence"
           ],
           "page": "os/multicore.html"
+        },
+        {
+          "id": "round-robin",
+          "title": "라운드 로빈",
+          "titleEn": "Round robin",
+          "question": "막 연 앱이 처음 반응하기까지 얼마나 기다릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/scheduling",
+            "os/context-switch"
+          ],
+          "page": "os/round-robin.html"
         }
       ]
     },
@@ -8717,6 +8733,7 @@ const courseCatalog = {
     "os/pipes": "operating-systems",
     "os/scheduler": "operating-systems",
     "os/scheduling": "operating-systems",
+    "os/round-robin": "operating-systems",
     "os/multicore": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",

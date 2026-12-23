@@ -1,0 +1,1786 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="막 연 앱이 처음 반응하기까지 얼마나 기다릴까요?">
+<title>라운드 로빈</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=4671dd7193887c64"></script>
+<script src="../shared/stage/stage-objects.js?v=4a4ca89ac8fe44d9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fd4818de5470e892"></script>
+<script defer blocking="render" src="./round-robin.en.js?v=8d83f044311e2238"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 CPU 스케줄링</p>
+    <h1>라운드 로빈</h1>
+    <p>막 연 앱이 처음 반응하기까지 얼마나 기다릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">조금씩 돌아가며</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">조금씩 돌아가며</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/round-robin.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽에 스케줄러, 가운데에 시간 막대를 띄운 화면, 오른쪽에 응답 시간 칸. 화면의 줄마다 앱 하나.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "scr",
+ "question": "막 연 앱이 처음 반응하기까지 얼마나 기다릴까요?",
+ "terms": [
+  {
+   "term": "응답 시간",
+   "meaning": "일이 도착한 때부터 처음으로 CPU 를 받을 때까지 걸린 시간.",
+   "step": 2
+  },
+  {
+   "term": "라운드 로빈",
+   "meaning": "줄 선 일에게 정한 시간만큼씩 CPU 를 주고, 다 쓰면 줄 끝으로 보내며 돌아가는 방법. RR 이라고도 쓴다.",
+   "step": 3
+  },
+  {
+   "term": "시간 할당량",
+   "meaning": "한 번 차례가 왔을 때 쓸 수 있는 시간의 길이.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "막 연 앱 C",
+   "role": "문제",
+   "title": "앱 셋이 거의 함께 CPU 를 부탁합니다",
+   "body": "사진 앱 A 와 음악 앱 B 가 줄을 서자마자 채팅 앱 C 를 열었습니다. 저마다 4ms 짜리 일이고 CPU 코어는 하나입니다. 언제 다 끝나느냐보다, 눌렀을 때 언제 처음 반응하느냐가 답답함을 정합니다. C 는 언제 처음 CPU 를 받을까요?",
+   "takeaway": "세 줄 모두 0ms 에 찍힌 도착 점을 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "?"
+    ],
+    [
+     "C 의 응답",
+     "?"
+    ],
+    [
+     "모두 끝",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "sch": {
+      "type": "device",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "scr": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "sub": "CPU 를 쓴 시간",
+      "w": 430,
+      "h": 190,
+      "plot": {
+       "x": {
+        "name": "시간 (ms)",
+        "min": -1.2,
+        "max": 24,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24
+        ],
+        "labels": {
+         "0": "0",
+         "4": "4",
+         "8": "8",
+         "12": "12",
+         "16": "16",
+         "20": "20",
+         "24": "24"
+        }
+       },
+       "y": {
+        "min": 0.3,
+        "max": 3.7,
+        "ticks": [
+         3,
+         2,
+         1
+        ],
+        "labels": {
+         "3": "A",
+         "2": "B",
+         "1": "C"
+        }
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "name": "도착",
+         "tone": "green",
+         "points": [
+          [
+           0,
+           3
+          ],
+          [
+           0,
+           2
+          ],
+          [
+           0,
+           1
+          ]
+         ]
+        }
+       ],
+       "gapRow": true,
+       "legend": "near"
+      }
+     },
+     "avg": {
+      "type": "slots-row",
+      "name": "C 의 응답 시간 (ms)",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null
+      ],
+      "labels": [
+       "끝까지",
+       "2ms씩",
+       "1ms씩"
+      ],
+      "marked": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "o": {
+      "from": "sch",
+      "to": "scr",
+      "waiting": true
+     },
+     "m": {
+      "from": "scr",
+      "to": "avg",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 스케줄러, 가운데에 화면, 오른쪽에 빈 칸 셋이 있는 C 의 응답 시간 판이 있습니다. 화면의 A, B, C 줄 모두 0ms 에 보라 도착 점이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 돌리기",
+   "role": "해 보기",
+   "title": "앞의 일이 끝나야 처음 반응합니다",
+   "body": "먼저 온 일을 끝까지 돌립니다. A 가 4ms, 문맥 전환에 1ms, B 가 4ms, 다시 1ms. C 는 10ms 에야 처음 CPU 를 받습니다. 이 기다림이 응답 시간입니다. 전환은 알아보기 쉽게 크게 잡은 값이고, 실제로는 훨씬 짧습니다.",
+   "takeaway": "C 줄의 주황 막대가 10ms 까지 이어지는 것을 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "끝까지"
+    ],
+    [
+     "C 의 응답",
+     "10ms"
+    ],
+    [
+     "모두 끝",
+     "14ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "sch": {
+      "type": "device",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "scr": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "sub": "CPU 를 쓴 시간",
+      "w": 430,
+      "h": 190,
+      "plot": {
+       "x": {
+        "name": "시간 (ms)",
+        "min": -1.2,
+        "max": 24,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24
+        ],
+        "labels": {
+         "0": "0",
+         "4": "4",
+         "8": "8",
+         "12": "12",
+         "16": "16",
+         "20": "20",
+         "24": "24"
+        }
+       },
+       "y": {
+        "min": 0.3,
+        "max": 3.7,
+        "ticks": [
+         3,
+         2,
+         1
+        ],
+        "labels": {
+         "3": "A",
+         "2": "B",
+         "1": "C"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "실행",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           4,
+           3
+          ],
+          [
+           5,
+           9,
+           2
+          ],
+          [
+           10,
+           14,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "전환",
+         "tone": "violet",
+         "intervals": [
+          [
+           4,
+           5,
+           3
+          ],
+          [
+           9,
+           10,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "응답 시간",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           5,
+           2
+          ],
+          [
+           0,
+           10,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gapRow": true,
+       "legend": "near",
+       "title": "끝까지"
+      }
+     },
+     "avg": {
+      "type": "slots-row",
+      "name": "C 의 응답 시간 (ms)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       null,
+       null
+      ],
+      "labels": [
+       "끝까지",
+       "2ms씩",
+       "1ms씩"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "sch",
+      "to": "scr",
+      "carry": {
+       "value": "A B C",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "m": {
+      "from": "scr",
+      "to": "avg",
+      "carry": {
+       "value": "10ms",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "스케줄러에서 화면으로 A B C 차례가 갑니다. 파란 실행 막대가 A 0~4, B 5~9, C 10~14ms 에, 그 사이에 보라 전환 막대가 놓이고, 주황 응답 시간 막대가 B 0~5, C 0~10ms 에 있습니다. C 의 응답 시간 판의 끝까지 칸이 초록 10 이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아가며",
+   "role": "해 보기",
+   "title": "2ms 씩만 돌리고 다음으로 넘깁니다",
+   "body": "이번에는 저마다 2ms 만 쓰고 줄 끝으로 갑니다. A, B, C 를 한 바퀴 돌고 다시 A 부터 돕니다. 이렇게 돌아가는 방법이 라운드 로빈입니다. C 는 6ms 에 처음 CPU 를 받습니다. 끝나는 때는 17ms 로 늦어졌지만 반응은 4ms 빨라졌습니다.",
+   "takeaway": "파란 막대가 A, B, C 로 계단처럼 내려왔다가 되풀이되는 것을 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "라운드 로빈"
+    ],
+    [
+     "C 의 응답",
+     "6ms"
+    ],
+    [
+     "모두 끝",
+     "17ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "sch": {
+      "type": "device",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "scr": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "sub": "CPU 를 쓴 시간",
+      "w": 430,
+      "h": 190,
+      "plot": {
+       "x": {
+        "name": "시간 (ms)",
+        "min": -1.2,
+        "max": 24,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24
+        ],
+        "labels": {
+         "0": "0",
+         "4": "4",
+         "8": "8",
+         "12": "12",
+         "16": "16",
+         "20": "20",
+         "24": "24"
+        }
+       },
+       "y": {
+        "min": 0.3,
+        "max": 3.7,
+        "ticks": [
+         3,
+         2,
+         1
+        ],
+        "labels": {
+         "3": "A",
+         "2": "B",
+         "1": "C"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "실행",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           3,
+           5,
+           2
+          ],
+          [
+           6,
+           8,
+           1
+          ],
+          [
+           9,
+           11,
+           3
+          ],
+          [
+           12,
+           14,
+           2
+          ],
+          [
+           15,
+           17,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "전환",
+         "tone": "violet",
+         "intervals": [
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           5,
+           6,
+           2
+          ],
+          [
+           8,
+           9,
+           1
+          ],
+          [
+           11,
+           12,
+           3
+          ],
+          [
+           14,
+           15,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "응답 시간",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           3,
+           2
+          ],
+          [
+           0,
+           6,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gapRow": true,
+       "legend": "near",
+       "title": "라운드 로빈"
+      }
+     },
+     "avg": {
+      "type": "slots-row",
+      "name": "C 의 응답 시간 (ms)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "6",
+       null
+      ],
+      "labels": [
+       "끝까지",
+       "2ms씩",
+       "1ms씩"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "sch",
+      "to": "scr",
+      "carry": {
+       "value": "A B C A B C",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "m": {
+      "from": "scr",
+      "to": "avg",
+      "carry": {
+       "value": "6ms",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "화면 제목이 라운드 로빈 이 됩니다. 실행 막대는 A 0~2, B 3~5, C 6~8, A 9~11, B 12~14, C 15~17ms 이고, C 의 주황 막대는 0~6ms 입니다. 판의 2ms씩 칸이 초록 6 이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번의 길이",
+   "role": "답",
+   "title": "응답 시간은 앞의 수와 한 번의 길이로 셉니다",
+   "body": "한 번에 쓰는 2ms 가 시간 할당량입니다. C 의 앞에는 A 와 B 둘이 있고, 저마다 할당량 2ms 와 전환 1ms 를 씁니다. 그래서 2 × (2 + 1) = 6ms 입니다. 일이 얼마나 긴지 몰라도, 앞에 몇이 있는지만 알면 처음 반응할 때를 셀 수 있습니다.",
+   "takeaway": "눈금 아래에서 A 의 둘째 막대 길이를 재는 괄호를 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "라운드 로빈"
+    ],
+    [
+     "C 의 응답",
+     "2 × (2+1) = 6ms"
+    ],
+    [
+     "모두 끝",
+     "17ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "sch": {
+      "type": "device",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "scr": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "sub": "CPU 를 쓴 시간",
+      "w": 430,
+      "h": 190,
+      "plot": {
+       "x": {
+        "name": "시간 (ms)",
+        "min": -1.2,
+        "max": 24,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24
+        ],
+        "labels": {
+         "0": "0",
+         "4": "4",
+         "8": "8",
+         "12": "12",
+         "16": "16",
+         "20": "20",
+         "24": "24"
+        }
+       },
+       "y": {
+        "min": 0.3,
+        "max": 3.7,
+        "ticks": [
+         3,
+         2,
+         1
+        ],
+        "labels": {
+         "3": "A",
+         "2": "B",
+         "1": "C"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "실행",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           3,
+           5,
+           2
+          ],
+          [
+           6,
+           8,
+           1
+          ],
+          [
+           9,
+           11,
+           3
+          ],
+          [
+           12,
+           14,
+           2
+          ],
+          [
+           15,
+           17,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "전환",
+         "tone": "violet",
+         "intervals": [
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           5,
+           6,
+           2
+          ],
+          [
+           8,
+           9,
+           1
+          ],
+          [
+           11,
+           12,
+           3
+          ],
+          [
+           14,
+           15,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "응답 시간",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           3,
+           2
+          ],
+          [
+           0,
+           6,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gapRow": true,
+       "legend": "near",
+       "title": "라운드 로빈",
+       "gaps": [
+        {
+         "from": 9,
+         "to": 11,
+         "text": "시간 할당량 2ms",
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "avg": {
+      "type": "slots-row",
+      "name": "C 의 응답 시간 (ms)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "6",
+       null
+      ],
+      "labels": [
+       "끝까지",
+       "2ms씩",
+       "1ms씩"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "sch",
+      "to": "scr",
+      "reference": true
+     },
+     "m": {
+      "from": "scr",
+      "to": "avg",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "막대는 3단계 그대로이고, 눈금 아래 9~11ms 에 시간 할당량 2ms 라는 괄호가 생깁니다. 선은 쉬고 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "더 잘게",
+   "role": "사례",
+   "title": "할당량을 1ms 로 줄이면 더 빨리 반응합니다",
+   "body": "할당량을 1ms 로 줄여 봅니다. C 의 응답 시간은 2 × (1 + 1) = 4ms 로 더 짧아집니다. 그러면 0.1ms 로, 더 잘게 줄일수록 좋을까요? 끝나는 때를 보면 17ms 에서 23ms 로 늦어졌습니다. 앱의 일은 모두 합쳐 12ms 그대로인데 말입니다.",
+   "takeaway": "막대가 잘게 쪼개지고 오른쪽 끝이 23ms 까지 밀린 것을 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "라운드 로빈"
+    ],
+    [
+     "C 의 응답",
+     "4ms"
+    ],
+    [
+     "모두 끝",
+     "23ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "sch": {
+      "type": "device",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "scr": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "sub": "CPU 를 쓴 시간",
+      "w": 430,
+      "h": 190,
+      "plot": {
+       "x": {
+        "name": "시간 (ms)",
+        "min": -1.2,
+        "max": 24,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24
+        ],
+        "labels": {
+         "0": "0",
+         "4": "4",
+         "8": "8",
+         "12": "12",
+         "16": "16",
+         "20": "20",
+         "24": "24"
+        }
+       },
+       "y": {
+        "min": 0.3,
+        "max": 3.7,
+        "ticks": [
+         3,
+         2,
+         1
+        ],
+        "labels": {
+         "3": "A",
+         "2": "B",
+         "1": "C"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "실행",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           1,
+           3
+          ],
+          [
+           2,
+           3,
+           2
+          ],
+          [
+           4,
+           5,
+           1
+          ],
+          [
+           6,
+           7,
+           3
+          ],
+          [
+           8,
+           9,
+           2
+          ],
+          [
+           10,
+           11,
+           1
+          ],
+          [
+           12,
+           13,
+           3
+          ],
+          [
+           14,
+           15,
+           2
+          ],
+          [
+           16,
+           17,
+           1
+          ],
+          [
+           18,
+           19,
+           3
+          ],
+          [
+           20,
+           21,
+           2
+          ],
+          [
+           22,
+           23,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "전환",
+         "tone": "violet",
+         "intervals": [
+          [
+           1,
+           2,
+           3
+          ],
+          [
+           3,
+           4,
+           2
+          ],
+          [
+           5,
+           6,
+           1
+          ],
+          [
+           7,
+           8,
+           3
+          ],
+          [
+           9,
+           10,
+           2
+          ],
+          [
+           11,
+           12,
+           1
+          ],
+          [
+           13,
+           14,
+           3
+          ],
+          [
+           15,
+           16,
+           2
+          ],
+          [
+           17,
+           18,
+           1
+          ],
+          [
+           19,
+           20,
+           3
+          ],
+          [
+           21,
+           22,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "응답 시간",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           2,
+           2
+          ],
+          [
+           0,
+           4,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gapRow": true,
+       "legend": "near",
+       "title": "라운드 로빈",
+       "gaps": [
+        {
+         "from": 6,
+         "to": 7,
+         "text": "시간 할당량 1ms",
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "avg": {
+      "type": "slots-row",
+      "name": "C 의 응답 시간 (ms)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "6",
+       "4"
+      ],
+      "labels": [
+       "끝까지",
+       "2ms씩",
+       "1ms씩"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ],
+      "was": {
+       "2": null
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "sch",
+      "to": "scr",
+      "carry": {
+       "value": "1ms씩",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "m": {
+      "from": "scr",
+      "to": "avg",
+      "carry": {
+       "value": "4ms",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "실행 막대가 1ms 씩 열둘로 나뉘어 0ms 부터 23ms 까지 이어지고, 괄호는 시간 할당량 1ms 로 짧아집니다. C 의 주황 막대는 0~4ms, 판의 1ms씩 칸은 초록 4 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "전환의 값",
+   "role": "사례",
+   "title": "늦어진 만큼은 모두 문맥 전환입니다",
+   "body": "보라 막대를 세어 보세요. 끝까지 돌릴 때 두 번이던 전환이 열한 번으로 늘어 11ms 를 썼습니다. 할당량을 전환 시간만큼 줄이면 CPU 의 절반이 바꾸는 데 쓰입니다. 그래서 실제 운영체제는 할당량을 전환 시간보다 훨씬 길게, 몇 ms 로 잡습니다.",
+   "takeaway": "범례의 전환 11번 이 맞는지 보라 막대를 세어 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "라운드 로빈"
+    ],
+    [
+     "C 의 응답",
+     "4ms"
+    ],
+    [
+     "모두 끝",
+     "23ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "sch": {
+      "type": "device",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "scr": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "sub": "CPU 를 쓴 시간",
+      "w": 430,
+      "h": 190,
+      "plot": {
+       "x": {
+        "name": "시간 (ms)",
+        "min": -1.2,
+        "max": 24,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24
+        ],
+        "labels": {
+         "0": "0",
+         "4": "4",
+         "8": "8",
+         "12": "12",
+         "16": "16",
+         "20": "20",
+         "24": "24"
+        }
+       },
+       "y": {
+        "min": 0.3,
+        "max": 3.7,
+        "ticks": [
+         3,
+         2,
+         1
+        ],
+        "labels": {
+         "3": "A",
+         "2": "B",
+         "1": "C"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "실행",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           1,
+           3
+          ],
+          [
+           2,
+           3,
+           2
+          ],
+          [
+           4,
+           5,
+           1
+          ],
+          [
+           6,
+           7,
+           3
+          ],
+          [
+           8,
+           9,
+           2
+          ],
+          [
+           10,
+           11,
+           1
+          ],
+          [
+           12,
+           13,
+           3
+          ],
+          [
+           14,
+           15,
+           2
+          ],
+          [
+           16,
+           17,
+           1
+          ],
+          [
+           18,
+           19,
+           3
+          ],
+          [
+           20,
+           21,
+           2
+          ],
+          [
+           22,
+           23,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "전환 11번",
+         "tone": "violet",
+         "intervals": [
+          [
+           1,
+           2,
+           3
+          ],
+          [
+           3,
+           4,
+           2
+          ],
+          [
+           5,
+           6,
+           1
+          ],
+          [
+           7,
+           8,
+           3
+          ],
+          [
+           9,
+           10,
+           2
+          ],
+          [
+           11,
+           12,
+           1
+          ],
+          [
+           13,
+           14,
+           3
+          ],
+          [
+           15,
+           16,
+           2
+          ],
+          [
+           17,
+           18,
+           1
+          ],
+          [
+           19,
+           20,
+           3
+          ],
+          [
+           21,
+           22,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "응답 시간",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           2,
+           2
+          ],
+          [
+           0,
+           4,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gapRow": true,
+       "legend": "near",
+       "title": "라운드 로빈",
+       "gaps": [
+        {
+         "from": 6,
+         "to": 7,
+         "text": "시간 할당량 1ms",
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "avg": {
+      "type": "slots-row",
+      "name": "C 의 응답 시간 (ms)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "6",
+       "4"
+      ],
+      "labels": [
+       "끝까지",
+       "2ms씩",
+       "1ms씩"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ],
+      "was": {
+       "2": null
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "sch",
+      "to": "scr",
+      "reference": true
+     },
+     "m": {
+      "from": "scr",
+      "to": "avg",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "막대는 5단계 그대로이고, 보라 막대의 범례가 전환 11번 으로 바뀝니다. 선은 쉬고 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "할당량은 응답과 전환 비용을 맞바꿉니다",
+   "body": "라운드 로빈에서 처음 반응할 때까지는 앞의 수 × (할당량 + 전환) 입니다. 할당량이 짧으면 빨리 반응하고 전환에 시간을 더 쓰며, 길면 그 반대입니다. 아주 길면 끝까지 돌리는 것과 같아집니다. 둘 사이에서 고르는 것이 할당량입니다.",
+   "takeaway": "판의 10, 6, 4 를 차례로 견주어 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "라운드 로빈"
+    ],
+    [
+     "C 의 응답",
+     "10 → 6 → 4ms"
+    ],
+    [
+     "모두 끝",
+     "14 → 17 → 23ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "sch": {
+      "type": "device",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "scr": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "sub": "CPU 를 쓴 시간",
+      "w": 430,
+      "h": 190,
+      "plot": {
+       "x": {
+        "name": "시간 (ms)",
+        "min": -1.2,
+        "max": 24,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24
+        ],
+        "labels": {
+         "0": "0",
+         "4": "4",
+         "8": "8",
+         "12": "12",
+         "16": "16",
+         "20": "20",
+         "24": "24"
+        }
+       },
+       "y": {
+        "min": 0.3,
+        "max": 3.7,
+        "ticks": [
+         3,
+         2,
+         1
+        ],
+        "labels": {
+         "3": "A",
+         "2": "B",
+         "1": "C"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "실행",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           1,
+           3
+          ],
+          [
+           2,
+           3,
+           2
+          ],
+          [
+           4,
+           5,
+           1
+          ],
+          [
+           6,
+           7,
+           3
+          ],
+          [
+           8,
+           9,
+           2
+          ],
+          [
+           10,
+           11,
+           1
+          ],
+          [
+           12,
+           13,
+           3
+          ],
+          [
+           14,
+           15,
+           2
+          ],
+          [
+           16,
+           17,
+           1
+          ],
+          [
+           18,
+           19,
+           3
+          ],
+          [
+           20,
+           21,
+           2
+          ],
+          [
+           22,
+           23,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "전환 11번",
+         "tone": "violet",
+         "intervals": [
+          [
+           1,
+           2,
+           3
+          ],
+          [
+           3,
+           4,
+           2
+          ],
+          [
+           5,
+           6,
+           1
+          ],
+          [
+           7,
+           8,
+           3
+          ],
+          [
+           9,
+           10,
+           2
+          ],
+          [
+           11,
+           12,
+           1
+          ],
+          [
+           13,
+           14,
+           3
+          ],
+          [
+           15,
+           16,
+           2
+          ],
+          [
+           17,
+           18,
+           1
+          ],
+          [
+           19,
+           20,
+           3
+          ],
+          [
+           21,
+           22,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "응답 시간",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           2,
+           2
+          ],
+          [
+           0,
+           4,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gapRow": true,
+       "legend": "near",
+       "title": "라운드 로빈",
+       "gaps": [
+        {
+         "from": 6,
+         "to": 7,
+         "text": "시간 할당량 1ms",
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "avg": {
+      "type": "slots-row",
+      "name": "C 의 응답 시간 (ms)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "6",
+       "4"
+      ],
+      "labels": [
+       "끝까지",
+       "2ms씩",
+       "1ms씩"
+      ],
+      "reveal": [
+       2
+      ],
+      "was": {
+       "2": null
+      }
+     }
+    },
+    "links": {
+     "o": {
+      "from": "sch",
+      "to": "scr",
+      "reference": true
+     },
+     "m": {
+      "from": "scr",
+      "to": "avg",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "초록 표시가 사라지고 C 의 응답 시간 판에 끝까지 10, 2ms씩 6, 1ms씩 4 가 나란히 있습니다. 화면은 6단계 그대로입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"sch": [0, -1], "scr": [0, 19], "avg": [18, 19]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
