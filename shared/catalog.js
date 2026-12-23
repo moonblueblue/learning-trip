@@ -2105,6 +2105,19 @@ const courseCatalog = {
               "ref": "os/dynamic-linking"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "스레드와 통신",
+          "titleEn": "Threads & IPC",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "18",
+              "ref": "os/threads"
+            }
+          ]
         }
       ]
     },
@@ -6944,6 +6957,21 @@ const courseCatalog = {
             "programming/libraries"
           ],
           "page": "os/dynamic-linking.html"
+        },
+        {
+          "id": "threads",
+          "title": "스레드",
+          "titleEn": "Thread",
+          "question": "한 프로세스 안에서 두 갈래로 같은 함수를 실행하면, 함수 안의 변수는 두 갈래가 함께 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "os/process-states",
+            "computer-architecture/registers",
+            "programming/stack",
+            "programming/scope"
+          ],
+          "page": "os/threads.html"
         }
       ]
     },
@@ -8239,6 +8267,7 @@ const courseCatalog = {
     "os/signals": "operating-systems",
     "os/process-states": "operating-systems",
     "os/dynamic-linking": "operating-systems",
+    "os/threads": "operating-systems",
     "network/hosts-links": "networking",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
