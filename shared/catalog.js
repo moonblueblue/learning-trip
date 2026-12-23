@@ -2485,6 +2485,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "database/weak-entities"
+            },
+            {
+              "id": "26",
+              "ref": "database/er-to-relations"
             }
           ]
         }
@@ -2509,6 +2513,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "security/cia"
+            },
+            {
+              "id": "3",
+              "ref": "security/security-mindset"
             }
           ]
         }
@@ -8197,6 +8205,20 @@ const courseCatalog = {
             "database/keys"
           ],
           "page": "database/weak-entities.html"
+        },
+        {
+          "id": "er-to-relations",
+          "title": "설계 그림을 테이블로 바꾸기",
+          "titleEn": "From diagrams to tables",
+          "question": "학생과 교수가 이름·주소를 함께 가지면, 그림에서 그 공통 부분을 어떻게 묶고 테이블로는 어떻게 바꿀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/attribute-kinds",
+            "database/cardinality",
+            "database/weak-entities",
+            "database/integrity-rules"
+          ],
+          "page": "database/er-to-relations.html"
         }
       ]
     },
@@ -8229,6 +8251,18 @@ const courseCatalog = {
             "computing-basics/authentication"
           ],
           "page": "security/cia.html"
+        },
+        {
+          "id": "security-mindset",
+          "title": "도둑의 눈으로 찾는 약한 곳",
+          "titleEn": "Finding the weak spot through a thief’s eyes",
+          "question": "튼튼한 자물쇠를 단 집에 도둑이 들어올 길은 어디에 남아 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/assets-threats",
+            "computer-architecture/faults"
+          ],
+          "page": "security/security-mindset.html"
         }
       ]
     },
@@ -9557,8 +9591,10 @@ const courseCatalog = {
     "database/attribute-kinds": "databases",
     "database/cardinality": "databases",
     "database/weak-entities": "databases",
+    "database/er-to-relations": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
+    "security/security-mindset": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
