@@ -2722,6 +2722,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "software-engineering",
+      "title": "소프트웨어 공학",
+      "titleEn": "Software engineering",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "소프트웨어 공학과 팀",
+          "titleEn": "SE & teams",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "software-engineering/why-software-engineering"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -8915,6 +8935,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "software-engineering",
+      "title": "소프트웨어 공학",
+      "titleEn": "Software engineering",
+      "lessons": [
+        {
+          "id": "why-software-engineering",
+          "title": "혼자 만들 때와 여럿이 오래 만들 때",
+          "titleEn": "Building alone and building together for years",
+          "question": "혼자 하루 만에 만든 가계부 프로그램을 열 명이 다섯 해 동안 고쳐 쓰면 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/hardware-software",
+            "programming/readable-code",
+            "programming/libraries"
+          ],
+          "page": "software-engineering/why-software-engineering.html"
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -9792,12 +9832,6 @@ const courseCatalog = {
       "lessons": []
     },
     {
-      "id": "software-engineering",
-      "title": "개발 실무",
-      "titleEn": "Software engineering practice",
-      "lessons": []
-    },
-    {
       "id": "system-design",
       "title": "시스템 설계와 분산",
       "titleEn": "System design and distributed systems",
@@ -10283,6 +10317,7 @@ const courseCatalog = {
     "security/crypto": "security",
     "security/classical-ciphers": "security",
     "security/block-ciphers": "security",
+    "software-engineering/why-software-engineering": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
