@@ -2215,6 +2215,10 @@ const courseCatalog = {
             },
             {
               "id": "32",
+              "ref": "os/devices"
+            },
+            {
+              "id": "33",
               "ref": "os/file-operations"
             }
           ]
@@ -2227,7 +2231,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "os/least-privilege"
             }
           ]
@@ -7435,6 +7439,22 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "os/least-privilege.html"
+        },
+        {
+          "id": "devices",
+          "title": "입출력 요청의 길",
+          "titleEn": "The path of an I/O request",
+          "question": "SSD 에서 4KiB 를 읽을 때 CPU, 드라이버, SSD, 메모리는 저마다 무엇을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/device-drivers",
+            "os/interrupts",
+            "os/process-states",
+            "computer-architecture/memory",
+            "computer-architecture/dma",
+            "computer-architecture/interrupts"
+          ],
+          "page": "os/devices.html"
         }
       ]
     },
@@ -9016,6 +9036,7 @@ const courseCatalog = {
     "os/segmentation": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
+    "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
     "os/least-privilege": "operating-systems",
     "network/hosts-links": "networking",
