@@ -2408,6 +2408,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "network/cookies"
+            },
+            {
+              "id": "19",
+              "ref": "network/web-caching"
             }
           ]
         }
@@ -8300,6 +8304,18 @@ const courseCatalog = {
             "programming/state-trace"
           ],
           "page": "network/cookies.html"
+        },
+        {
+          "id": "web-caching",
+          "title": "웹 캐시와 조건부 요청",
+          "titleEn": "Web caches and conditional requests",
+          "question": "반 친구 서른 명이 같은 그림을 열 때, 학교 밖 서버까지 서른 번 가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/http",
+            "computer-architecture/cache"
+          ],
+          "page": "network/web-caching.html"
         }
       ]
     },
@@ -10391,6 +10407,7 @@ const courseCatalog = {
     "network/uri": "networking",
     "network/http": "networking",
     "network/cookies": "networking",
+    "network/web-caching": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",

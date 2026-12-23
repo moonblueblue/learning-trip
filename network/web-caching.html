@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="반 친구 서른 명이 같은 그림을 열 때, 학교 밖 서버까지 서른 번 가야 할까요?">
+<title>웹 캐시와 조건부 요청</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=edf4564e7cb16171"></script>
+<script defer blocking="render" src="./web-caching.en.js?v=e0af541382b840c0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 웹과 HTTP</p>
+    <h1>웹 캐시와 조건부 요청</h1>
+    <p>반 친구 서른 명이 같은 그림을 열 때, 학교 밖 서버까지 서른 번 가야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">학교 안에 둔 사본</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">학교 안에 둔 사본</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/web-caching.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림은 2 MB, 사본을 그냥 써도 되는 시간은 60초로 보았다. 조건부 요청과 304 응답도 조금은 오가지만 1 KB가 안 되어 세지 않았다. 브라우저도 저마다 사본을 간직한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "반 친구 서른 명이 같은 그림을 열 때, 학교 밖 서버까지 서른 번 가야 할까요?",
+ "terms": [
+  {
+   "term": "프락시",
+   "meaning": "브라우저와 서버 사이에서 요청을 대신 전하고 응답을 받아 주는 프로그램이나 기계",
+   "step": 2
+  },
+  {
+   "term": "웹 캐시",
+   "meaning": "받은 응답의 사본을 두었다가 같은 요청에 내주는 곳",
+   "step": 3
+  },
+  {
+   "term": "조건부 요청",
+   "meaning": "가진 사본이 아직 맞는지 묻는 요청. 그대로면 내용 없이 304만 온다",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서른 명",
+   "role": "문제",
+   "title": "서른 명이 같은 그림을 엽니다",
+   "body": "선생님이 알려 준 주소로 서른 명이 2 MB짜리 그림을 엽니다. 저마다 학교 밖 서버까지 가면 같은 그림이 서른 번, 60 MB가 옵니다. 꼭 그래야 할까요?",
+   "takeaway": "학생에서 서버까지 가는 선의 길이를 보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "앞의 30명"
+    ],
+    [
+     "밖에서 받음",
+     "60 MB"
+    ],
+    [
+     "사본",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버"
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 30명을 나타내는 컴퓨터에서 학교 밖 서버까지 점선 하나가 길게 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가운데 하나",
+   "role": "해 보기",
+   "title": "학교 안에 대신 받아 주는 곳을 둡니다",
+   "body": "학교 안에 프락시를 하나 세웁니다. 프락시는 학생의 요청을 받아 대신 서버에 전하고, 응답도 받아서 넘겨줍니다. 첫 학생의 그림은 서버에서 프락시를 거쳐 옵니다.",
+   "takeaway": "선이 어디에서 한 번 끊어 가는지 보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "1명째"
+    ],
+    [
+     "밖에서 받음",
+     "2 MB"
+    ],
+    [
+     "사본",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "그림"
+      },
+      "phase": 1
+     },
+     "xs": {
+      "from": "s",
+      "to": "x",
+      "carry": {
+       "value": "그림"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학생과 서버 사이에 프락시가 서고, 그림이 서버에서 프락시로, 프락시에서 학생으로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본 두기",
+   "role": "해 보기",
+   "title": "지나가는 응답의 사본을 남깁니다",
+   "body": "서버가 그림을 보내며 Cache-Control: max-age=60이라고 적었습니다. 60초 동안은 사본을 그냥 써도 된다는 뜻입니다. 프락시는 사본을 웹 캐시에 두고 학생에게도 넘깁니다.",
+   "takeaway": "사본 하나가 어디에 놓이는지 보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "1명째"
+    ],
+    [
+     "밖에서 받음",
+     "2 MB"
+    ],
+    [
+     "사본",
+     "60초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "웹 캐시",
+      "tabTone": "teal",
+      "w": 150,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "그림",
+       "max-age=60"
+      ],
+      "rowTone": null,
+      "harmed": false
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "그림"
+      },
+      "phase": 1
+     },
+     "xs": {
+      "from": "s",
+      "to": "x",
+      "carry": {
+       "value": "그림"
+      },
+      "phase": 0
+     },
+     "xw": {
+      "from": "x",
+      "to": "w",
+      "carry": {
+       "value": "사본 하나"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "서버에서 온 그림이 프락시를 지나 학생에게 가고, 사본 하나가 새로 생긴 웹 캐시로 갑니다. 둘째 줄에 max-age=60이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나머지 학생",
+   "role": "해 보기",
+   "title": "나머지 스물아홉 명은 사본을 받습니다",
+   "body": "둘째 학생부터는 프락시가 웹 캐시에서 사본을 꺼내 줍니다. 서버까지 가지 않으니 빠르고, 밖에서 받은 양도 2 MB 그대로입니다.",
+   "takeaway": "이번에는 어느 선이 조용한지 찾아보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "앞의 30명"
+    ],
+    [
+     "밖에서 받음",
+     "2 MB"
+    ],
+    [
+     "사본",
+     "60초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "웹 캐시",
+      "tabTone": "teal",
+      "w": 150,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "그림",
+       "max-age=60"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "harmed": false
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "사본 하나"
+      },
+      "phase": 1
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true
+     },
+     "xw": {
+      "from": "w",
+      "to": "x",
+      "carry": {
+       "value": "사본 하나"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 캐시의 그림 줄이 초록이 되고, 사본이 웹 캐시에서 프락시를 지나 학생에게 갑니다. 서버로 가는 선은 조용합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "60초 뒤",
+   "role": "해 보기",
+   "title": "시간이 지나면 바뀌었는지만 묻습니다",
+   "body": "60초가 지나면 사본이 낡았을지도 모릅니다. 프락시는 그림의 판 번호인 ETag를 적어, 이것과 다를 때만 달라고 묻습니다. 이런 짧은 요청을 조건부 요청이라고 합니다.",
+   "takeaway": "서버로 가는 선에 무엇이 실려 있는지 읽어 보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "늦게 온 1명"
+    ],
+    [
+     "밖에서 받음",
+     "2 MB"
+    ],
+    [
+     "사본",
+     "확인 중"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "웹 캐시",
+      "tabTone": "teal",
+      "w": 150,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "그림",
+       "60초 지남"
+      ],
+      "rowTone": {
+       "1": "red"
+      },
+      "harmed": true
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "label": "조건부 요청",
+      "carry": {
+       "value": "ETag v1"
+      },
+      "phase": 0
+     },
+     "xw": {
+      "from": "x",
+      "to": "w",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 캐시의 종이가 붉어지고 60초 지남이라고 적힙니다. 프락시에서 서버로 가는 선에 조건부 요청이라고 적히며 ETag v1이 실려 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로",
+   "role": "해 보기",
+   "title": "그대로면 304만 옵니다",
+   "body": "서버의 그림도 v1 그대로입니다. 서버는 그림을 다시 보내지 않고 상태 코드 304만 보냅니다. 바뀌지 않았으니 가진 것을 쓰라는 뜻입니다. 사본은 다시 60초 동안 쓸 수 있습니다.",
+   "takeaway": "웹 캐시의 둘째 줄이 어떻게 돌아왔는지 보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "늦게 온 1명"
+    ],
+    [
+     "밖에서 받음",
+     "2 MB"
+    ],
+    [
+     "사본",
+     "60초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버",
+      "tag": "304: 안 바뀜",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "웹 캐시",
+      "tabTone": "teal",
+      "w": 150,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "그림",
+       "max-age=60"
+      ],
+      "rowTone": {
+       "1": "green"
+      },
+      "harmed": false
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "reference": true
+     },
+     "xs": {
+      "from": "s",
+      "to": "x",
+      "label": "조건부 요청의 답",
+      "carry": {
+       "value": "304 안 바뀜"
+      },
+      "phase": 0
+     },
+     "xw": {
+      "from": "x",
+      "to": "w",
+      "carry": {
+       "value": "304"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "서버에서 프락시로 304 안 바뀜이 오고 그 선에 조건부 요청의 답이라고 적히고, 서버 위에 304: 안 바뀜이라고 붙으며, 웹 캐시의 종이가 도로 흰색이 되며 max-age=60이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번이면 된다",
+   "role": "답",
+   "title": "밖에서는 한 번만 받으면 됩니다",
+   "body": "서른 명이 열어도 학교 밖에서 온 그림은 한 장, 2 MB입니다. 나머지는 웹 캐시의 사본이 맡습니다. 시간이 지나면 조건부 요청으로 바뀌었는지만 확인합니다.",
+   "takeaway": "학생이 받은 그림이 어디에서 나왔는지 거꾸로 짚어 보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "앞의 30명"
+    ],
+    [
+     "밖에서 받음",
+     "2 MB"
+    ],
+    [
+     "사본",
+     "60초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "웹 캐시",
+      "tabTone": "teal",
+      "w": 150,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "그림",
+       "max-age=60"
+      ],
+      "rowTone": {
+       "1": "green"
+      },
+      "harmed": false
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "그림"
+      },
+      "phase": 1
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true,
+      "label": "조건부 요청"
+     },
+     "xw": {
+      "from": "w",
+      "to": "x",
+      "carry": {
+       "value": "그림"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 캐시에서 나온 그림이 프락시를 지나 학생에게 갑니다. 서버로 가는 선은 조용합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뒤로 가기",
+   "role": "사례",
+   "title": "뒤로 가기가 빠른 까닭도 같습니다",
+   "body": "방금 본 페이지로 뒤로 가면 그림이 바로 뜹니다. 브라우저도 받은 그림의 사본을 제 캐시에 두기 때문입니다. 새로 고침을 누르면 바뀌었는지 서버에 다시 묻습니다.",
+   "takeaway": "이번에는 사본이 어디에 있는지 찾아보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "나 혼자"
+    ],
+    [
+     "밖에서 받음",
+     "0 MB"
+    ],
+    [
+     "사본",
+     "브라우저에"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "내 컴퓨터",
+      "tag": "브라우저의 사본",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "웹 캐시",
+      "tabTone": "teal",
+      "w": 150,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "그림",
+       "max-age=60"
+      ],
+      "harmed": false
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true,
+      "label": "조건부 요청"
+     },
+     "xw": {
+      "from": "w",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학생들이 내 컴퓨터로 바뀌고, 컴퓨터가 초록이 되며 그 위에 브라우저의 사본이라고 적힙니다. 선에는 아무것도 지나가지 않습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "사본을 쓰고, 낡으면 묻습니다",
+   "body": "웹 캐시는 응답의 사본을 두어 같은 요청이 멀리 가지 않게 합니다. max-age가 지나면 조건부 요청을 보내고, 304가 오면 사본을 계속 씁니다. 바뀌었으면 200과 함께 새 그림이 옵니다.",
+   "takeaway": "그림이 v2로 바뀌었다면 밖에서 받은 양이 얼마가 될지 말해 보세요.",
+   "chips": [
+    [
+     "연 학생",
+     "앞의 30명"
+    ],
+    [
+     "밖에서 받음",
+     "2 MB"
+    ],
+    [
+     "사본",
+     "60초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "name": "학생 30명",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "학교 밖 서버",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "icon": "arrow-left-right",
+      "name": "프락시",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "웹 캐시",
+      "tabTone": "teal",
+      "w": 150,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "그림",
+       "max-age=60"
+      ],
+      "harmed": false
+     }
+    },
+    "links": {
+     "ax": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true,
+      "label": "조건부 요청"
+     },
+     "xw": {
+      "from": "w",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": "60초 안은 사본, 지나면 바뀌었는지 묻기"
+   },
+   "description": "학생들이 돌아오고 선이 조용합니다. 메모 60초 안은 사본, 지나면 바뀌었는지 묻기가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "x": [15, 0], "s": [37.4, 0], "w": [15, -14.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
