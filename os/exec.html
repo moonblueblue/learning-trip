@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="셸에 명령을 치면 새 프로세스는 어떻게 태어날까요?">
+<title>fork 와 exec</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=9d1061c03a9b4cea"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9a6e5060ea23bd8a"></script>
+<script defer blocking="render" src="./exec.en.js?v=bb66a4c301de5baa"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 프로세스</p>
+    <h1>fork 와 exec</h1>
+    <p>셸에 명령을 치면 새 프로세스는 어떻게 태어날까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">복제하고, 갈아 끼우기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">복제하고, 갈아 끼우기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/exec.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데 셸, 오른쪽 앞에 새 프로세스. 새 프로세스의 왼쪽 앞에 저장 장치, 오른쪽 뒤에 환경 변수. 셸의 왼쪽 뒤에 init, 그 오른쪽 뒤에 로그인 앱.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "child",
+ "question": "셸에 명령을 치면 새 프로세스는 어떻게 태어날까요?",
+ "terms": [
+  {
+   "term": "부모 프로세스",
+   "meaning": "다른 프로세스를 새로 만든 프로세스.",
+   "step": 2
+  },
+  {
+   "term": "자식 프로세스",
+   "meaning": "부모 프로세스가 새로 만든 프로세스. 처음에는 부모를 복제한 모습이다.",
+   "step": 2
+  },
+  {
+   "term": "환경 변수",
+   "meaning": "프로세스마다 따로 갖는 이름과 값의 짝. 자식 프로세스가 물려받는다.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "명령 치기",
+   "role": "문제",
+   "title": "셸에 ls 를 치면 새 프로세스가 필요합니다",
+   "body": "셸에 ls 를 치면 폴더의 파일 이름이 나옵니다. ls 는 저장 장치에 있는 실행 파일입니다. 이것을 돌리려면 새 프로세스가 있어야 합니다. 그런데 새 프로세스는 어디서 생길까요?",
+   "takeaway": "돌고 있는 셸과, 아직 돌지 않는 회색 새 프로세스를 보세요.",
+   "chips": [
+    [
+     "태어난 프로세스",
+     "?"
+    ],
+    [
+     "하는 일",
+     "?"
+    ],
+    [
+     "물려받은 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shell": {
+      "type": "device",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "PID 71",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5.4,
+      "run": "running",
+      "role": "돌림: 셸",
+      "roleTone": "amber"
+     },
+     "child": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "새 프로세스",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "level": "shell",
+      "run": "stopped"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "ls · cal",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "column": "child"
+     }
+    },
+    "links": {
+     "fork": {
+      "from": "shell",
+      "to": "child",
+      "label": null,
+      "reference": true
+     },
+     "exec": {
+      "from": "disk",
+      "to": "child",
+      "label": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 셸은 초록으로 돌고 PID 71 이며 위에 돌림: 셸 이 있습니다. 오른쪽 앞 새 프로세스는 회색으로 멈춰 있고, 왼쪽 앞 저장 장치에는 ls 와 cal 이 있습니다. 둘은 회색 선으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복제하기",
+   "role": "해 보기",
+   "title": "셸이 fork 로 자기를 복제합니다",
+   "body": "셸은 fork 라는 시스템 호출로 커널에 부탁해 자기와 똑같은 프로세스를 하나 더 만듭니다. 만든 쪽이 부모 프로세스, 생긴 쪽이 자식 프로세스입니다. PID 는 72 로 새로 받지만, 돌리는 프로그램은 아직 셸입니다. 이름표의 부모 71 은 자기를 만든 프로세스의 PID 입니다.",
+   "takeaway": "부모와 자식 위에 똑같이 붙은 돌림: 셸 과, 서로 다른 PID 를 보세요.",
+   "chips": [
+    [
+     "태어난 프로세스",
+     "PID 72"
+    ],
+    [
+     "하는 일",
+     "fork"
+    ],
+    [
+     "물려받은 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shell": {
+      "type": "device",
+      "icon": "square-terminal",
+      "name": "부모 프로세스",
+      "sub": "PID 71",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5.4,
+      "run": "running",
+      "role": "돌림: 셸",
+      "roleTone": "amber"
+     },
+     "child": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "자식 프로세스",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "level": "shell",
+      "run": "running",
+      "sub": "PID 72 · 부모 71",
+      "role": "돌림: 셸",
+      "roleTone": "amber",
+      "reveal": [
+       "run",
+       "role"
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "ls · cal",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "column": "child"
+     }
+    },
+    "links": {
+     "fork": {
+      "from": "shell",
+      "to": "child",
+      "label": "fork",
+      "carry": {
+       "value": "셸 사본",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "exec": {
+      "from": "disk",
+      "to": "child",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "셸에서 오른쪽 앞 상자로 셸 사본이 가고 선 위에 fork 가 있습니다. 셸의 이름표는 부모 프로세스 / PID 71 이 되고, 상자는 초록으로 돌며 이름표가 자식 프로세스 / PID 72 · 부모 71, 위에 돌림: 셸 이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물려받기",
+   "role": "해 보기",
+   "title": "자식은 부모의 환경 변수를 물려받습니다",
+   "body": "복제할 때 이름과 값의 짝도 함께 옵니다. PATH 는 실행 파일을 찾아볼 폴더, HOME 은 내 폴더입니다. 이런 짝을 환경 변수라 합니다. 자식은 자기 것을 따로 가지므로, 나중에 값을 바꿔도 부모 것은 그대로입니다.",
+   "takeaway": "부모에서 온 선의 물려받음 과, 자식 뒤에 생긴 두 칸 PATH 와 HOME 을 보세요.",
+   "chips": [
+    [
+     "태어난 프로세스",
+     "PID 72"
+    ],
+    [
+     "하는 일",
+     "fork"
+    ],
+    [
+     "물려받은 값",
+     "PATH · HOME"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shell": {
+      "type": "device",
+      "icon": "square-terminal",
+      "name": "부모 프로세스",
+      "sub": "PID 71",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5.4,
+      "run": "running",
+      "role": "돌림: 셸",
+      "roleTone": "amber"
+     },
+     "child": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "자식 프로세스",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "level": "shell",
+      "run": "running",
+      "sub": "PID 72 · 부모 71",
+      "role": "돌림: 셸",
+      "roleTone": "amber",
+      "reveal": [
+       "run",
+       "role"
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "ls · cal",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "column": "child"
+     },
+     "vars": {
+      "type": "slots-row",
+      "icon": "variable",
+      "wide": 2,
+      "name": "환경 변수",
+      "sub": "부모와 같은 값",
+      "nameSide": "below",
+      "column": "child",
+      "cells": [
+       "/bin",
+       "/kim"
+      ],
+      "labels": [
+       "PATH",
+       "HOME"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "fork": {
+      "from": "shell",
+      "to": "child",
+      "carry": {
+       "value": "셸 사본",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "exec": {
+      "from": "disk",
+      "to": "child",
+      "reference": true
+     },
+     "env": {
+      "from": "child",
+      "to": "vars",
+      "label": null,
+      "reference": true
+     },
+     "inh": {
+      "from": "shell",
+      "to": "vars",
+      "via": [
+       [
+        0,
+        15.4
+       ]
+      ],
+      "label": "물려받음",
+      "reference": null,
+      "carry": {
+       "value": "PATH · HOME",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "자식 프로세스의 오른쪽 뒤에 환경 변수 / 부모와 같은 값 칸 판이 나타나 자식과 이어집니다. 부모 프로세스에서 그 판으로 PATH · HOME 이 가고 선 위에 물려받음 이 있습니다. PATH 칸에 /bin, HOME 칸에 /kim 이 초록으로 들어갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈아 끼우기",
+   "role": "답",
+   "title": "자식이 exec 로 내용을 ls 로 갈아 끼웁니다",
+   "body": "자식은 exec 라는 시스템 호출을 부릅니다. 로더가 저장 장치의 ls 를 메모리에 올리고, 셸 사본이던 코드와 데이터는 사라집니다. PID 72 와 환경 변수는 그대로입니다. 새 프로세스는 이렇게 복제하기와 갈아 끼우기, 두 단계로 태어납니다.",
+   "takeaway": "돌림: 셸 이 돌림: ls 로 바뀌고 PID 72 는 그대로인 것을 보세요.",
+   "chips": [
+    [
+     "태어난 프로세스",
+     "PID 72"
+    ],
+    [
+     "하는 일",
+     "fork → exec"
+    ],
+    [
+     "물려받은 값",
+     "PATH · HOME"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shell": {
+      "type": "device",
+      "icon": "square-terminal",
+      "name": "부모 프로세스",
+      "sub": "PID 71",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5.4,
+      "run": "running",
+      "role": "돌림: 셸",
+      "roleTone": "amber"
+     },
+     "child": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "자식 프로세스",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "level": "shell",
+      "run": "running",
+      "sub": "PID 72 · 부모 71",
+      "role": "돌림: ls",
+      "roleTone": "amber",
+      "reveal": [
+       "run",
+       "role"
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "ls · cal",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "column": "child"
+     },
+     "vars": {
+      "type": "slots-row",
+      "icon": "variable",
+      "wide": 2,
+      "name": "환경 변수",
+      "sub": "부모와 같은 값",
+      "nameSide": "below",
+      "column": "child",
+      "cells": [
+       "/bin",
+       "/kim"
+      ],
+      "labels": [
+       "PATH",
+       "HOME"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "fork": {
+      "from": "shell",
+      "to": "child",
+      "carry": {
+       "value": "셸 사본",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "exec": {
+      "from": "disk",
+      "to": "child",
+      "label": "exec",
+      "carry": {
+       "value": "ls",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "env": {
+      "from": "child",
+      "to": "vars",
+      "reference": true
+     },
+     "inh": {
+      "from": "shell",
+      "to": "vars",
+      "via": [
+       [
+        0,
+        15.4
+       ]
+      ],
+      "reference": true,
+      "carry": {
+       "value": "PATH · HOME",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "저장 장치에서 자식 프로세스로 ls 가 가고 선 위에 exec 가 있습니다. 자식 프로세스 위의 돌림: 셸 이 돌림: ls 로 바뀝니다. PID 72 와 환경 변수 두 칸은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셸의 부모",
+   "role": "사례",
+   "title": "셸에게도 부모가 있습니다",
+   "body": "셸도 누군가의 자식입니다. 부모를 따라 올라가면 부팅할 때 커널이 처음 띄운 프로세스 init 이 나옵니다. init 의 PID 는 1 이고, init 이 fork 와 exec 로 셸을 띄웠습니다.",
+   "takeaway": "셸의 이름표에 새로 생긴 부모 1 과 init 의 PID 1 을 짝지어 보세요.",
+   "chips": [
+    [
+     "태어난 프로세스",
+     "PID 71"
+    ],
+    [
+     "하는 일",
+     "fork → exec"
+    ],
+    [
+     "물려받은 값",
+     "PATH · HOME"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shell": {
+      "type": "device",
+      "icon": "square-terminal",
+      "name": "부모 프로세스",
+      "sub": "PID 71 · 부모 1",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5.4,
+      "run": "running",
+      "role": "돌림: 셸",
+      "roleTone": "amber"
+     },
+     "child": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "자식 프로세스",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "level": "shell",
+      "run": "running",
+      "sub": "PID 72 · 부모 71",
+      "role": "돌림: ls",
+      "roleTone": "amber",
+      "reveal": [
+       "run",
+       "role"
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "ls · cal",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "column": "child"
+     },
+     "vars": {
+      "type": "slots-row",
+      "icon": "variable",
+      "wide": 2,
+      "name": "환경 변수",
+      "sub": "부모와 같은 값",
+      "nameSide": "below",
+      "column": "child",
+      "cells": [
+       "/bin",
+       "/kim"
+      ],
+      "labels": [
+       "PATH",
+       "HOME"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "init": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "첫 프로세스",
+      "sub": "init · PID 1",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "level": "shell",
+      "run": "running"
+     }
+    },
+    "links": {
+     "fork": {
+      "from": "shell",
+      "to": "child",
+      "carry": {
+       "value": "셸 사본",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "exec": {
+      "from": "disk",
+      "to": "child",
+      "carry": {
+       "value": "ls",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "env": {
+      "from": "child",
+      "to": "vars",
+      "reference": true
+     },
+     "inh": {
+      "from": "shell",
+      "to": "vars",
+      "via": [
+       [
+        0,
+        15.4
+       ]
+      ],
+      "reference": true,
+      "carry": {
+       "value": "PATH · HOME",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "boot": {
+      "from": "init",
+      "to": "shell",
+      "label": null,
+      "reference": null,
+      "carry": {
+       "value": "셸",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "셸의 왼쪽 뒤에 첫 프로세스 init, PID 1 이 초록으로 나타나고, init 에서 셸로 셸이 갑니다. 셸의 이름표 둘째 줄이 PID 71 · 부모 1 이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뻗는 나무",
+   "role": "사례",
+   "title": "init 은 자식을 여럿 두어 나무가 됩니다",
+   "body": "init 은 비밀번호를 묻는 로그인 앱도 자식으로 띄웁니다. 한 부모가 자식을 여럿 두고 그 자식이 또 자식을 두니, 모든 프로세스가 init 을 루트로 하는 나무를 이룹니다. 프로세스마다 부모는 하나뿐입니다.",
+   "takeaway": "init 에서 갈라진 두 가지와, 그 끝의 자식 프로세스까지 따라가 보세요.",
+   "chips": [
+    [
+     "태어난 프로세스",
+     "PID 40"
+    ],
+    [
+     "하는 일",
+     "fork → exec"
+    ],
+    [
+     "물려받은 값",
+     "PATH · HOME"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shell": {
+      "type": "device",
+      "icon": "square-terminal",
+      "name": "부모 프로세스",
+      "sub": "PID 71 · 부모 1",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5.4,
+      "run": "running",
+      "role": "돌림: 셸",
+      "roleTone": "amber"
+     },
+     "child": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "자식 프로세스",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "level": "shell",
+      "run": "running",
+      "sub": "PID 72 · 부모 71",
+      "role": "돌림: ls",
+      "roleTone": "amber",
+      "reveal": [
+       "run",
+       "role"
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "ls · cal",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "column": "child"
+     },
+     "vars": {
+      "type": "slots-row",
+      "icon": "variable",
+      "wide": 2,
+      "name": "환경 변수",
+      "sub": "부모와 같은 값",
+      "nameSide": "below",
+      "column": "child",
+      "cells": [
+       "/bin",
+       "/kim"
+      ],
+      "labels": [
+       "PATH",
+       "HOME"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "init": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "첫 프로세스",
+      "sub": "init · PID 1",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "level": "shell",
+      "run": "running"
+     },
+     "gui": {
+      "type": "device",
+      "icon": "log-in",
+      "name": "로그인 앱",
+      "sub": "PID 40 · 부모 1",
+      "size": "part",
+      "nameSide": "right",
+      "column": "init",
+      "run": "running",
+      "reveal": [
+       "run"
+      ]
+     }
+    },
+    "links": {
+     "fork": {
+      "from": "shell",
+      "to": "child",
+      "carry": {
+       "value": "셸 사본",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "exec": {
+      "from": "disk",
+      "to": "child",
+      "carry": {
+       "value": "ls",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "env": {
+      "from": "child",
+      "to": "vars",
+      "reference": true
+     },
+     "inh": {
+      "from": "shell",
+      "to": "vars",
+      "via": [
+       [
+        0,
+        15.4
+       ]
+      ],
+      "reference": true,
+      "carry": {
+       "value": "PATH · HOME",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "boot": {
+      "from": "init",
+      "to": "shell",
+      "reference": true,
+      "carry": {
+       "value": "셸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gui": {
+      "from": "init",
+      "to": "gui",
+      "label": null,
+      "reference": null,
+      "carry": {
+       "value": "로그인",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "init 의 오른쪽 뒤에 로그인 앱이 초록으로 나타나고 이름표는 로그인 앱 / PID 40 · 부모 1 입니다. init 에서 로그인 앱으로 로그인이 갑니다. init 에서 셸로, 셸에서 자식 프로세스로 이어지는 선은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "명령마다 fork 하고 exec 합니다",
+   "body": "ls 가 끝나고 cal 을 치면 셸은 다시 fork 하고, 새 자식이 exec 로 cal 이 됩니다. PID 는 73 으로 새것입니다. 복제한 메모리를 정말로 다 베끼는지는 10.4 에서, 끝난 자식이 어떻게 되는지는 4.3 에서 봅니다.",
+   "takeaway": "선 위의 fork 와 exec 를 차례로 따라가 새 PID 73 을 확인하세요.",
+   "chips": [
+    [
+     "태어난 프로세스",
+     "PID 73"
+    ],
+    [
+     "하는 일",
+     "fork → exec"
+    ],
+    [
+     "물려받은 값",
+     "PATH · HOME"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "shell": {
+      "type": "device",
+      "icon": "square-terminal",
+      "name": "부모 프로세스",
+      "sub": "PID 71 · 부모 1",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5.4,
+      "run": "running",
+      "role": "돌림: 셸",
+      "roleTone": "amber"
+     },
+     "child": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "자식 프로세스",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "level": "shell",
+      "run": "running",
+      "sub": "PID 73 · 부모 71",
+      "role": "돌림: cal",
+      "roleTone": "amber",
+      "reveal": [
+       "run",
+       "role"
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "ls · cal",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "column": "child"
+     },
+     "vars": {
+      "type": "slots-row",
+      "icon": "variable",
+      "wide": 2,
+      "name": "환경 변수",
+      "sub": "부모와 같은 값",
+      "nameSide": "below",
+      "column": "child",
+      "cells": [
+       "/bin",
+       "/kim"
+      ],
+      "labels": [
+       "PATH",
+       "HOME"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "init": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "첫 프로세스",
+      "sub": "init · PID 1",
+      "size": "part",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "level": "shell",
+      "run": "running"
+     },
+     "gui": {
+      "type": "device",
+      "icon": "log-in",
+      "name": "로그인 앱",
+      "sub": "PID 40 · 부모 1",
+      "size": "part",
+      "nameSide": "right",
+      "column": "init",
+      "run": "running",
+      "reveal": [
+       "run"
+      ]
+     }
+    },
+    "links": {
+     "fork": {
+      "from": "shell",
+      "to": "child",
+      "carry": {
+       "value": "셸 사본",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true,
+      "label": "fork"
+     },
+     "exec": {
+      "from": "disk",
+      "to": "child",
+      "carry": {
+       "value": "cal",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "exec"
+     },
+     "env": {
+      "from": "child",
+      "to": "vars",
+      "reference": true
+     },
+     "inh": {
+      "from": "shell",
+      "to": "vars",
+      "via": [
+       [
+        0,
+        15.4
+       ]
+      ],
+      "reference": true,
+      "carry": {
+       "value": "PATH · HOME",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "boot": {
+      "from": "init",
+      "to": "shell",
+      "reference": true,
+      "carry": {
+       "value": "셸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gui": {
+      "from": "init",
+      "to": "gui",
+      "reference": true,
+      "carry": {
+       "value": "로그인",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "fork 로 복제 → exec 로 교체"
+   },
+   "description": "저장 장치에서 자식 프로세스로 cal 이 갑니다. 셸에서 온 선 위에 fork, 저장 장치에서 온 선 위에 exec 가 있습니다. 자식 프로세스의 이름표는 PID 73 · 부모 71, 위는 돌림: cal 입니다. 메모 fork 로 복제 → exec 로 교체 가 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"shell": [0, 0], "child": [15.6], "disk": [-15.6], "vars": [15.4], "init": [-11.6], "gui": [11]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

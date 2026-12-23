@@ -2030,6 +2030,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "os/process"
+            },
+            {
+              "id": "13",
+              "ref": "os/exec"
             }
           ]
         }
@@ -6655,6 +6659,22 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "os/process.html"
+        },
+        {
+          "id": "exec",
+          "title": "fork 와 exec",
+          "titleEn": "fork and exec",
+          "question": "셸에 명령을 치면 새 프로세스는 어떻게 태어날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "os/shell",
+            "os/kernel",
+            "os/syscall",
+            "computer-architecture/toolchain",
+            "math/trees-math"
+          ],
+          "page": "os/exec.html"
         }
       ]
     },
@@ -7920,6 +7940,7 @@ const courseCatalog = {
     "os/kernel-structures": "operating-systems",
     "os/kernel": "operating-systems",
     "os/process": "operating-systems",
+    "os/exec": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
