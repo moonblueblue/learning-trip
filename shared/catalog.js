@@ -2235,6 +2235,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "os/thrashing"
+            },
+            {
+              "id": "40",
+              "ref": "os/cow"
             }
           ]
         },
@@ -2246,7 +2250,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "os/race"
             }
           ]
@@ -2259,15 +2263,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "os/device-drivers"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "os/devices"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "os/file-operations"
             }
           ]
@@ -2280,11 +2284,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "os/least-privilege"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "os/hypervisor"
             }
           ]
@@ -7864,6 +7868,19 @@ const courseCatalog = {
             "computer-architecture/locality"
           ],
           "page": "os/thrashing.html"
+        },
+        {
+          "id": "cow",
+          "title": "쓰기 시 복사",
+          "titleEn": "Copy-on-write",
+          "question": "fork 를 부르면 부모의 메모리는 그 자리에서 모두 복사될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/exec",
+            "os/pte-bits",
+            "os/demand-paging"
+          ],
+          "page": "os/cow.html"
         }
       ]
     },
@@ -9928,6 +9945,7 @@ const courseCatalog = {
     "os/demand-paging": "operating-systems",
     "os/swap": "operating-systems",
     "os/thrashing": "operating-systems",
+    "os/cow": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
