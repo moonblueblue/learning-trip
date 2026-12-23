@@ -2564,6 +2564,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "database/file-organization"
+            },
+            {
+              "id": "36",
+              "ref": "database/page-layout"
             }
           ]
         }
@@ -8481,6 +8485,19 @@ const courseCatalog = {
             "os/file-operations"
           ],
           "page": "database/file-organization.html"
+        },
+        {
+          "id": "page-layout",
+          "title": "슬롯 페이지",
+          "titleEn": "Slotted page",
+          "question": "길이가 제각각인 행을 한 페이지에 빈틈없이 넣고, 옮겨도 찾을 수 있게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/file-organization",
+            "database/constraints",
+            "computer-architecture/data-layout"
+          ],
+          "page": "database/page-layout.html"
         }
       ]
     },
@@ -9931,6 +9948,7 @@ const courseCatalog = {
     "database/nosql-models": "databases",
     "database/graph-databases": "databases",
     "database/file-organization": "databases",
+    "database/page-layout": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
