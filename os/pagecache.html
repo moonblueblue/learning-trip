@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="돌리는 프로그램이 몇 개 없을 때 남는 메모리에는 무엇이 들어 있을까요?">
+<title>페이지 캐시</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fdbe1407541185fc"></script>
+<script defer blocking="render" src="./pagecache.en.js?v=975580d92804848e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 가상 메모리</p>
+    <h1>페이지 캐시</h1>
+    <p>돌리는 프로그램이 몇 개 없을 때 남는 메모리에는 무엇이 들어 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">남는 프레임의 쓰임</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">남는 프레임의 쓰임</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/pagecache.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데에 페이지 프레임 여덟 칸. 왼쪽에 저장 장치, 오른쪽에 프로세스. 7단계부터 오른쪽 앞에 커널.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "mem",
+ "question": "돌리는 프로그램이 몇 개 없을 때 남는 메모리에는 무엇이 들어 있을까요?",
+ "terms": [
+  {
+   "term": "페이지 캐시",
+   "meaning": "읽고 쓴 파일의 내용을 남는 페이지 프레임에 둔 것.",
+   "step": 2
+  },
+  {
+   "term": "OOM 킬러",
+   "meaning": "메모리가 끝내 모자랄 때 프로세스 하나를 골라 끝내는 커널의 일.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남는 프레임",
+   "role": "문제",
+   "title": "여덟 칸 가운데 여섯 칸이 남습니다",
+   "body": "돌고 있는 프로세스는 A 하나이고, 페이지 두 개만 씁니다. 나머지 여섯 칸은 비어 있습니다. 이 자리를 그냥 비워 두면 될까요?",
+   "takeaway": "A 의 두 칸과, 점선으로 빈 여섯 칸을 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "A 실행"
+    ],
+    [
+     "빈 프레임",
+     "6개"
+    ],
+    [
+     "저장 장치 읽기",
+     "0번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       "A 0쪽",
+       "A 1쪽"
+      ],
+      "labels": [
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠"
+      ],
+      "labelTones": {}
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "waiting": null,
+      "fromPart": null,
+      "toPart": "cell-4",
+      "reference": true,
+      "carry": null,
+      "phase": null
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "waiting": null,
+      "fromPart": "cell-5",
+      "toPart": null,
+      "reference": true,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 여덟 칸짜리 페이지 프레임이 있습니다. 뒤의 두 칸은 A 0쪽, A 1쪽 이고 나머지 여섯 칸은 비었습니다. 왼쪽에 사진 파일이 든 저장 장치, 오른쪽에 프로세스 A 가 선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음 읽기",
+   "role": "해 보기",
+   "title": "읽은 사진이 빈 칸에 남습니다",
+   "body": "A 가 저장 장치의 사진 파일을 읽는 데 10ms 가 걸립니다. 커널은 A 에게 건넨 사진을 버리지 않고 빈 칸에 남겨 둡니다. 이렇게 남는 메모리에 둔 파일 내용이 페이지 캐시입니다.",
+   "takeaway": "저장 장치에서 온 사진이 여섯째 칸에 들어가고 A 로 이어지는 것을 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "사진 읽기"
+    ],
+    [
+     "빈 프레임",
+     "5개"
+    ],
+    [
+     "저장 장치 읽기",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       "사진",
+       "A 0쪽",
+       "A 1쪽"
+      ],
+      "labels": [
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "페이지 캐시",
+       "⁠      ⁠",
+       "⁠      ⁠"
+      ],
+      "labelTones": {
+       "5": "teal"
+      },
+      "was": {
+       "5": null
+      },
+      "marked": [
+       5
+      ],
+      "reveal": [
+       5
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right",
+      "done": true,
+      "tag": "10ms 걸림",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "toPart": "cell-4",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "fromPart": "cell-5",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 이 저장 장치에서 여섯째 칸으로 들어가 초록이 되고, 칸 옆에 페이지 캐시 라 적힙니다. 이어 사진 이 A 로 가고 A 위에 10ms 걸림 이라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 읽기",
+   "role": "해 보기",
+   "title": "다시 읽을 때는 메모리에서 바로 옵니다",
+   "body": "A 가 같은 사진을 또 읽습니다. 이번에는 페이지 캐시에 있으니 저장 장치까지 가지 않습니다. 걸린 시간은 10ms 에서 0.001ms 로 줄어듭니다.",
+   "takeaway": "쉬고 있는 저장 장치 쪽 선과, 여섯째 칸에서 A 로 가는 사진을 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "사진 읽기"
+    ],
+    [
+     "빈 프레임",
+     "5개"
+    ],
+    [
+     "저장 장치 읽기",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       "사진",
+       "A 0쪽",
+       "A 1쪽"
+      ],
+      "labels": [
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "페이지 캐시",
+       "⁠      ⁠",
+       "⁠      ⁠"
+      ],
+      "labelTones": {
+       "5": "teal"
+      },
+      "was": {
+       "5": null
+      },
+      "marked": [
+       5
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right",
+      "done": true,
+      "tag": "0.001ms 걸림",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "toPart": "cell-4",
+      "reference": true
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "fromPart": "cell-5",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "저장 장치 쪽 선은 쉬고, 여섯째 칸의 사진 이 A 로 갑니다. A 위의 글은 0.001ms 걸림 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파일 쓰기",
+   "role": "해 보기",
+   "title": "쓴 편지도 칸에 남습니다",
+   "body": "A 가 편지 파일을 씁니다. 편지는 저장 장치에 적히고, 페이지 캐시에도 남습니다. 그래서 방금 쓴 편지를 읽을 때도 저장 장치에 가지 않습니다.",
+   "takeaway": "A 에서 온 편지가 다섯째 칸에 남고, 저장 장치에도 적히는 것을 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "편지 쓰기"
+    ],
+    [
+     "빈 프레임",
+     "4개"
+    ],
+    [
+     "저장 장치 읽기",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       "편지",
+       "사진",
+       "A 0쪽",
+       "A 1쪽"
+      ],
+      "labels": [
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "페이지 캐시",
+       "페이지 캐시",
+       "⁠      ⁠",
+       "⁠      ⁠"
+      ],
+      "labelTones": {
+       "4": "teal",
+       "5": "teal"
+      },
+      "was": {
+       "4": null
+      },
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진, 편지"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "mem",
+      "to": "disk",
+      "fromPart": "cell-4",
+      "carry": {
+       "value": "편지",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "a": {
+      "from": "pa",
+      "to": "mem",
+      "carry": {
+       "value": "편지",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "toPart": "cell-5"
+     }
+    },
+    "memo": null
+   },
+   "description": "편지 가 A 에서 다섯째 칸으로 들어가 초록이 되고 옆에 페이지 캐시 라 적힙니다. 이어 저장 장치로 가고 그 이름 밑의 글이 사진, 편지 가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "캐시 비우기",
+   "role": "답",
+   "title": "모자라면 페이지 캐시부터 비웁니다",
+   "body": "프로세스 B 가 시작해 여섯 칸을 달라는데 빈 칸은 넷뿐입니다. 커널은 사진과 편지를 비워 두 칸을 마련합니다. 둘 다 저장 장치에 있으니 잃는 것이 없습니다.",
+   "takeaway": "캐시 비움 이라 적힌 두 칸에 B 의 쪽이 들어간 것과, 저장 장치에 남은 사진, 편지를 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "B 시작"
+    ],
+    [
+     "빈 프레임",
+     "0개"
+    ],
+    [
+     "저장 장치 읽기",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       "B 0쪽",
+       "B 1쪽",
+       "B 2쪽",
+       "B 3쪽",
+       "B 4쪽",
+       "B 5쪽",
+       "A 0쪽",
+       "A 1쪽"
+      ],
+      "labels": [
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "캐시 비움",
+       "캐시 비움",
+       "⁠      ⁠",
+       "⁠      ⁠"
+      ],
+      "labelTones": {
+       "4": "teal",
+       "5": "teal"
+      },
+      "was": {
+       "0": null,
+       "1": null,
+       "2": null,
+       "3": null,
+       "4": "편지",
+       "5": "사진"
+      },
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진, 편지"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right"
+     },
+     "pb": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 B",
+      "size": "small",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "toPart": "cell-4",
+      "reference": true
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "fromPart": "cell-5",
+      "reference": true
+     },
+     "b": {
+      "from": "pb",
+      "to": "mem",
+      "waiting": null,
+      "fromPart": null,
+      "toPart": "cell-2",
+      "reference": null,
+      "carry": {
+       "value": "6칸 필요",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽에 프로세스 B 가 나타나 6칸 필요 가 페이지 프레임으로 갑니다. B 의 여섯 쪽이 초록으로 들어차고, 사진과 편지가 있던 두 칸 옆에는 캐시 비움 이라 적힙니다. 저장 장치 이름 밑에는 사진, 편지 가 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "압축하기",
+   "role": "답",
+   "title": "그래도 모자라면 페이지를 압축합니다",
+   "body": "B 가 한 칸을 더 달라는데 비울 캐시가 없습니다. 커널은 요즘 쓰지 않는 A 의 0쪽과 1쪽을 압축해 한 칸에 담습니다. 남은 한 칸이 B 에게 갑니다.",
+   "takeaway": "작은 회색 칸에 눌러 담긴 A 의 두 쪽과, 그 옆 칸에 들어온 B 의 쪽을 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "압축"
+    ],
+    [
+     "빈 프레임",
+     "0개"
+    ],
+    [
+     "저장 장치 읽기",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       "B 0쪽",
+       "B 1쪽",
+       "B 2쪽",
+       "B 3쪽",
+       "B 4쪽",
+       "B 5쪽",
+       "B 6쪽",
+       ""
+      ],
+      "labels": [
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "캐시 비움",
+       "캐시 비움",
+       "⁠      ⁠",
+       "A 0·1 압축"
+      ],
+      "labelTones": {
+       "4": "teal",
+       "5": "teal"
+      },
+      "was": {
+       "6": "A 0쪽"
+      },
+      "marked": [
+       6
+      ],
+      "reveal": [
+       6
+      ],
+      "dropped": [
+       7
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진, 편지"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right"
+     },
+     "pb": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 B",
+      "size": "small",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "toPart": "cell-4",
+      "reference": true
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "fromPart": "cell-5",
+      "reference": true
+     },
+     "b": {
+      "from": "pb",
+      "to": "mem",
+      "toPart": "cell-2",
+      "carry": {
+       "value": "1칸 더",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "1칸 더 가 B 에서 페이지 프레임으로 갑니다. 맨 뒤 칸이 작고 낮은 회색 칸이 되어 A 의 두 쪽이 함께 담기고 옆에 A 0·1 압축 이라 적힙니다. 그 앞 칸에는 B 6쪽 이 초록으로 들어옵니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝낼 하나",
+   "role": "답",
+   "title": "끝내 모자라면 하나를 골라 끝냅니다",
+   "body": "B 가 또 달라는데 비울 것도 압축할 것도 없습니다. 커널은 일곱 칸으로 가장 많이 쓰는 B 를 골라 끝냅니다. 이 일을 하는 부분이 OOM 킬러이고, OOM 은 메모리가 바닥났다(out of memory)는 뜻입니다.",
+   "takeaway": "커널에서 온 끝내기에 붉어진 B 와, 돌아온 일곱 칸을 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "B 끝내기"
+    ],
+    [
+     "빈 프레임",
+     "7개"
+    ],
+    [
+     "저장 장치 읽기",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       ""
+      ],
+      "labels": [
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "⁠      ⁠",
+       "캐시 비움",
+       "캐시 비움",
+       "⁠      ⁠",
+       "A 0·1 압축"
+      ],
+      "labelTones": {
+       "4": "teal",
+       "5": "teal"
+      },
+      "was": {
+       "0": "B 0쪽",
+       "1": "B 1쪽",
+       "2": "B 2쪽",
+       "3": "B 3쪽",
+       "4": "B 4쪽",
+       "5": "B 5쪽",
+       "6": "B 6쪽"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "dropped": [
+       7
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진, 편지"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right"
+     },
+     "pb": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 B",
+      "size": "small",
+      "nameSide": "right",
+      "harmed": true,
+      "tag": "끝남",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "OOM 킬러",
+      "nameTone": "teal",
+      "w": 4,
+      "d": 4,
+      "ground": true,
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "toPart": "cell-4",
+      "reference": true
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "fromPart": "cell-5",
+      "reference": true
+     },
+     "b": {
+      "from": "pb",
+      "to": "mem",
+      "toPart": "cell-2",
+      "carry": {
+       "value": "7칸 돌려줌",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "ker",
+      "to": "pb",
+      "waiting": null,
+      "fromPart": null,
+      "toPart": null,
+      "reference": null,
+      "carry": {
+       "value": "끝내기",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 앞에 커널이 나타나고 이름 밑에 OOM 킬러 라 적힙니다. 끝내기 가 B 로 가 B 가 붉어지고 위에 끝남 이라 적힙니다. 이어 7칸 돌려줌 이 페이지 프레임으로 가고 일곱 칸이 빕니다. A 의 압축한 칸은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "꽉 찬 메모리",
+   "role": "사례",
+   "title": "빈 칸이 없어도 C 는 바로 시작합니다",
+   "body": "다른 날, A 가 사진 여섯 장을 봐서 여섯 칸이 모두 사진으로 찼습니다. 빈 프레임은 0개지만 C 가 세 칸을 달라고 하자 캐시 세 칸을 비워 줍니다. 압축할 일도, OOM 킬러가 나설 일도 없습니다.",
+   "takeaway": "캐시 비움 세 칸에 들어간 C 와, 아직 페이지 캐시인 사진 세 칸을 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "C 시작"
+    ],
+    [
+     "빈 프레임",
+     "0개"
+    ],
+    [
+     "저장 장치 읽기",
+     "6번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       "C 0쪽",
+       "C 1쪽",
+       "C 2쪽",
+       "사진 4",
+       "사진 5",
+       "사진 6",
+       "A 0쪽",
+       "A 1쪽"
+      ],
+      "labels": [
+       "캐시 비움",
+       "캐시 비움",
+       "캐시 비움",
+       "페이지 캐시",
+       "페이지 캐시",
+       "페이지 캐시",
+       "⁠      ⁠",
+       "⁠      ⁠"
+      ],
+      "labelTones": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal",
+       "3": "teal",
+       "4": "teal",
+       "5": "teal"
+      },
+      "was": {
+       "0": "사진 1",
+       "1": "사진 2",
+       "2": "사진 3"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진, 편지"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right"
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "OOM 킬러",
+      "nameTone": "teal",
+      "w": 4,
+      "d": 4,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "pc": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 C",
+      "size": "small",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "toPart": "cell-4",
+      "reference": true
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "fromPart": "cell-5",
+      "reference": true
+     },
+     "j": {
+      "from": "ker",
+      "to": "pc",
+      "waiting": null,
+      "fromPart": null,
+      "toPart": null,
+      "reference": true,
+      "carry": null,
+      "phase": null
+     },
+     "c": {
+      "from": "pc",
+      "to": "mem",
+      "waiting": null,
+      "fromPart": null,
+      "toPart": "cell-2",
+      "reference": null,
+      "carry": {
+       "value": "3칸 필요",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "B 자리에 프로세스 C 가 서고 3칸 필요 가 페이지 프레임으로 갑니다. 앞의 세 칸에 C 의 세 쪽이 초록으로 들어가고 옆에 캐시 비움 이라 적힙니다. 그 뒤 세 칸은 사진 4, 사진 5, 사진 6 이고 페이지 캐시 라 적혀 있습니다. 커널에서 C 로 가는 선은 쉽니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "남는 메모리에는 파일 내용이 들어 있습니다",
+   "body": "읽고 쓴 파일이 남는 프레임에 있어 저장 장치를 덜 거칩니다. 모자라면 페이지 캐시 비우기, 압축, 프로세스 하나 끝내기 순서로 자리를 만듭니다. 그런데 여러 스레드가 이 칸들을 한꺼번에 고치려 하면 어떻게 될까요?",
+   "takeaway": "프로세스의 칸과 페이지 캐시의 칸을 갈라 짚고, 모자랄 때 어느 쪽이 먼저 비는지 말해 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "쉼"
+    ],
+    [
+     "빈 프레임",
+     "0개"
+    ],
+    [
+     "저장 장치 읽기",
+     "6번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 18,
+      "cells": [
+       "C 0쪽",
+       "C 1쪽",
+       "C 2쪽",
+       "사진 4",
+       "사진 5",
+       "사진 6",
+       "A 0쪽",
+       "A 1쪽"
+      ],
+      "labels": [
+       "캐시 비움",
+       "캐시 비움",
+       "캐시 비움",
+       "페이지 캐시",
+       "페이지 캐시",
+       "페이지 캐시",
+       "⁠      ⁠",
+       "⁠      ⁠"
+      ],
+      "labelTones": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal",
+       "3": "teal",
+       "4": "teal",
+       "5": "teal"
+      }
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "small",
+      "nameSide": "below",
+      "sub": "사진, 편지"
+     },
+     "pa": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 A",
+      "size": "small",
+      "nameSide": "right"
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "OOM 킬러",
+      "nameTone": "teal",
+      "w": 4,
+      "d": 4,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "pc": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "프로세스 C",
+      "size": "small",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "disk",
+      "to": "mem",
+      "toPart": "cell-4",
+      "reference": true
+     },
+     "a": {
+      "from": "mem",
+      "to": "pa",
+      "fromPart": "cell-5",
+      "reference": true
+     },
+     "j": {
+      "from": "ker",
+      "to": "pc",
+      "reference": true
+     },
+     "c": {
+      "from": "pc",
+      "to": "mem",
+      "toPart": "cell-2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 선이 쉽니다. 여덟 칸은 C 의 세 쪽, 페이지 캐시인 사진 세 칸, A 의 두 쪽입니다. 오른쪽 앞의 커널에는 OOM 킬러 라 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"mem": [0, 0], "disk": [-18.4, 1.45], "pa": [19.1, 4.35], "pb": [19.1, -4.35], "pc": [19.1, -4.35], "ker": [19.1, -16]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

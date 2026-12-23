@@ -2239,6 +2239,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "os/cow"
+            },
+            {
+              "id": "41",
+              "ref": "os/pagecache"
             }
           ]
         },
@@ -2250,7 +2254,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "os/race"
             }
           ]
@@ -2263,15 +2267,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "os/device-drivers"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "os/devices"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "os/file-operations"
             }
           ]
@@ -2284,11 +2288,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "os/least-privilege"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "os/hypervisor"
             }
           ]
@@ -7893,6 +7897,20 @@ const courseCatalog = {
             "os/demand-paging"
           ],
           "page": "os/cow.html"
+        },
+        {
+          "id": "pagecache",
+          "title": "페이지 캐시",
+          "titleEn": "Page cache",
+          "question": "돌리는 프로그램이 몇 개 없을 때 남는 메모리에는 무엇이 들어 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/cow",
+            "os/demand-paging",
+            "computer-architecture/cache",
+            "computing-basics/compress-lossless"
+          ],
+          "page": "os/pagecache.html"
         }
       ]
     },
@@ -9997,6 +10015,7 @@ const courseCatalog = {
     "os/swap": "operating-systems",
     "os/thrashing": "operating-systems",
     "os/cow": "operating-systems",
+    "os/pagecache": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
