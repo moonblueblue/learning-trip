@@ -2275,6 +2275,19 @@ const courseCatalog = {
               "ref": "network/bandwidth"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "계층과 소켓",
+          "titleEn": "Layers & sockets",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "8",
+              "ref": "network/layer-roles"
+            }
+          ]
         }
       ]
     },
@@ -7515,6 +7528,19 @@ const courseCatalog = {
             "computing-basics/networks"
           ],
           "page": "network/bandwidth.html"
+        },
+        {
+          "id": "layer-roles",
+          "title": "층마다 답하는 물음이 다르다",
+          "titleEn": "Each layer answers its own question",
+          "question": "그림을 보낼 때 보낼 내용, 마지막에 받을 기기, 바로 다음 기기는 각각 누가 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/hosts-links",
+            "computer-architecture/layers",
+            "computing-basics/protocols"
+          ],
+          "page": "network/layer-roles.html"
         }
       ]
     },
@@ -8982,6 +9008,7 @@ const courseCatalog = {
     "network/delays": "networking",
     "network/queueing-delay": "networking",
     "network/bandwidth": "networking",
+    "network/layer-roles": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
