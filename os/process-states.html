@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="실행 중인 프로세스가 파일 읽기를 기다리는 동안 CPU 는 무엇을 할까요?">
+<title>프로세스 상태</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=448ca90d80dabc9a"></script>
+<script src="../shared/stage/stage-objects.js?v=aff685d0f923c384"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=85073c451488e296"></script>
+<script defer blocking="render" src="./process-states.en.js?v=6889b5c1c8069f0a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 프로세스</p>
+    <h1>프로세스 상태</h1>
+    <p>실행 중인 프로세스가 파일 읽기를 기다리는 동안 CPU 는 무엇을 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">준비, 실행, 대기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">준비, 실행, 대기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/process-states.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽 준비, 뒤쪽 실행, 오른쪽 대기 원판이 고리를 이룬다. 준비 왼쪽에 프로세스 제어 블록, 실행 뒤에 시간 칸.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "pcb",
+ "question": "실행 중인 프로세스가 파일 읽기를 기다리는 동안 CPU 는 무엇을 할까요?",
+ "terms": [
+  {
+   "term": "프로세스 상태",
+   "meaning": "프로세스가 지금 CPU 를 쓰는지(실행), 차례를 기다리는지(준비), 다른 일이 끝나기를 기다리는지(대기).",
+   "step": 1
+  },
+  {
+   "term": "다중 프로그래밍",
+   "meaning": "여러 프로세스를 함께 메모리에 두고, 하나가 기다리는 동안 다른 것을 돌려 CPU 를 놀리지 않는 방식.",
+   "step": 4
+  },
+  {
+   "term": "프로세스 제어 블록",
+   "meaning": "커널이 프로세스마다 상태와 문맥을 적어 두는 기록. 줄여서 PCB.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 앱",
+   "role": "문제",
+   "title": "사진 앱은 실행, 음악 앱은 준비 상태입니다",
+   "body": "코어는 하나입니다. 사진 앱이 CPU 를 쓰고 있고, 음악 앱은 돌 준비를 마치고 차례를 기다립니다. 이렇게 프로세스가 지금 무엇을 하고 있는지를 프로세스 상태라 합니다. 사진 앱이 사진 파일을 읽으려 합니다. 저장 장치에서 읽어 오는 데는 몇 ms 가 걸립니다.",
+   "takeaway": "실행 원판의 사진 앱과 준비 원판의 음악 앱을 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "사진 앱"
+    ],
+    [
+     "사진 앱",
+     "실행"
+    ],
+    [
+     "음악 앱",
+     "준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "blue"
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green"
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "waiting": true,
+      "carry": null,
+      "phase": null
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true,
+      "carry": null,
+      "phase": null
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true,
+      "carry": null,
+      "phase": null
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 셋이 화살표 점선으로 이어져 있습니다. 왼쪽은 파란 준비 / 음악, 뒤쪽은 초록 실행 / 사진, 오른쪽은 흰 대기 / 없음 입니다. 길마다 차례 옴, 파일 읽기, 읽기 끝, 타이머가 적혀 있고 고리 안에 이름표 프로세스 상태 가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파일 읽기",
+   "role": "해 보기",
+   "title": "파일을 읽는 동안 사진 앱은 대기 상태가 됩니다",
+   "body": "사진 앱이 파일 읽기를 부탁하는 시스템 호출을 합니다. 파일이 올 때까지 사진 앱은 할 일이 없습니다. 그래서 커널은 사진 앱을 대기 상태로 옮깁니다. CPU 는 비었습니다. 6ms 면 CPU 가 명령 수백만 개를 돌릴 시간입니다. 그냥 놀려 둘까요?",
+   "takeaway": "실행 원판이 비고, 사진 앱이 대기 원판으로 옮겨 간 것을 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "없음"
+    ],
+    [
+     "사진 앱",
+     "대기"
+    ],
+    [
+     "음악 앱",
+     "준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "blue"
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "orange",
+      "reveal": true
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "waiting": true
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실행에서 대기로 파일 읽기 화살표가 실선이 되어 사진 앱이 갑니다. 실행 / 없음 은 초록이 꺼지고, 주황 대기 / 사진 이 됩니다. 음악 앱은 준비 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 앱",
+   "role": "답",
+   "title": "CPU 는 준비된 다른 앱을 돌립니다",
+   "body": "커널은 준비 상태의 음악 앱을 실행 상태로 옮깁니다. 2.4 의 문맥 전환입니다. 사진 앱이 파일을 기다리는 동안 CPU 는 음악 앱의 명령을 돌립니다. 한 프로세스가 기다리면 준비된 다른 프로세스가 CPU 를 씁니다.",
+   "takeaway": "실행 원판이 음악 앱으로 다시 초록이 되고, 사진 앱은 대기 원판에 남아 있는 것을 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "음악 앱"
+    ],
+    [
+     "사진 앱",
+     "대기"
+    ],
+    [
+     "음악 앱",
+     "실행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "orange"
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "carry": {
+       "value": "음악",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "준비에서 실행으로 차례 옴 화살표가 실선이 되어 음악 앱이 갑니다. 흰 준비 / 없음, 초록 실행 / 음악, 주황 대기 / 사진 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시간 칸",
+   "role": "사례",
+   "title": "기다리는 6ms 를 음악 앱이 채웁니다",
+   "body": "CPU 를 쓴 앱을 2ms 마다 한 칸씩 적어 봅시다. 사진 앱이 처음 한 칸을 쓰고 파일을 기다립니다. 그동안의 세 칸을 음악 앱이 채웁니다. 여러 프로세스를 메모리에 함께 두고 이렇게 돌리는 것이 다중 프로그래밍입니다. 사진 앱만 있었다면 이 세 칸은 비었을 것입니다.",
+   "takeaway": "사진 앱이 기다린 2ms 부터의 세 칸이 음악으로 차 있는 것을 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "음악 앱"
+    ],
+    [
+     "사진 앱",
+     "대기 6ms"
+    ],
+    [
+     "음악 앱",
+     "실행 6ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green"
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "orange"
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     },
+     "shot": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "다중 프로그래밍",
+      "sub": "CPU 를 쓴 앱",
+      "nameSide": "left",
+      "cells": [
+       "사진",
+       "음악",
+       "음악",
+       "음악",
+       ""
+      ],
+      "labels": [
+       "0ms",
+       "2ms",
+       "4ms",
+       "6ms",
+       "8ms"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "waiting": true
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true
+     },
+     "bars": {
+      "from": "run",
+      "to": "shot",
+      "via": [
+       [
+        0,
+        23.25
+       ]
+      ],
+      "reference": null,
+      "carry": {
+       "value": "쓴 앱",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "실행 뒤에 시간 칸 다중 프로그래밍 이 나타나고 실행에서 칸으로 쓴 앱이 갑니다. 쓴 칸은 초록으로 0ms 사진, 2·4·6ms 음악이고, 8ms 칸은 아직 흰 빈칸입니다. 원판은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록",
+   "role": "사례",
+   "title": "커널은 프로세스마다 기록을 적어 둡니다",
+   "body": "사진 앱은 어디까지 했는지 어떻게 알까요? 커널은 프로세스마다 기록을 하나씩 둡니다. 이것이 프로세스 제어 블록, 줄여서 PCB 입니다. 지금 상태와 2.4 에서 저장한 문맥이 적힙니다. 사진 앱의 줄에는 대기, PC 41 이, 음악 앱의 줄에는 실행이 적혀 있습니다.",
+   "takeaway": "프로세스 제어 블록의 사진 · 대기 를 대기 원판과 견주어 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "음악 앱"
+    ],
+    [
+     "사진 앱",
+     "대기 · PC 41"
+    ],
+    [
+     "음악 앱",
+     "실행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green"
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "orange"
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     },
+     "shot": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "다중 프로그래밍",
+      "sub": "CPU 를 쓴 앱",
+      "nameSide": "left",
+      "cells": [
+       "사진",
+       "음악",
+       "음악",
+       "음악",
+       ""
+      ],
+      "labels": [
+       "0ms",
+       "2ms",
+       "4ms",
+       "6ms",
+       "8ms"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "pcb": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "프로세스 제어 블록",
+      "w": 202,
+      "head": [
+       "커널",
+       "상태",
+       "PC"
+      ],
+      "rows": [
+       [
+        "사진",
+        "대기",
+        "41"
+       ],
+       [
+        "음악",
+        "실행",
+        "60"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "waiting": true
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true
+     },
+     "bars": {
+      "from": "run",
+      "to": "shot",
+      "via": [
+       [
+        0,
+        23.25
+       ]
+      ],
+      "reference": true
+     },
+     "rec": {
+      "from": "pcb",
+      "to": "ready",
+      "via": [
+       [
+        0,
+        -9.5
+       ]
+      ],
+      "reference": true,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "준비 왼쪽에 종이 프로세스 제어 블록 이 나타납니다. 커널의 표에 사진은 대기, PC 41, 음악은 실행, PC 60 으로 적혀 있습니다. 회색 선이 준비 원판으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "읽기 끝",
+   "role": "사례",
+   "title": "읽기가 끝나면 실행이 아니라 준비로 갑니다",
+   "body": "파일을 다 읽자 저장 장치가 인터럽트를 보냅니다. 커널은 사진 앱을 준비 상태로 옮기고 PCB 의 상태도 고칩니다. CPU 는 아직 음악 앱이 쓰고 있으므로 사진 앱은 차례를 기다립니다. 대기에서 실행으로 바로 가는 길은 없습니다.",
+   "takeaway": "대기에서 준비로 온 사진 앱과, 프로세스 제어 블록의 사진이 준비로 바뀐 것을 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "음악 앱"
+    ],
+    [
+     "사진 앱",
+     "준비 · PC 41"
+    ],
+    [
+     "음악 앱",
+     "실행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "blue",
+      "reveal": true
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green"
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     },
+     "shot": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "다중 프로그래밍",
+      "sub": "CPU 를 쓴 앱",
+      "nameSide": "left",
+      "cells": [
+       "사진",
+       "음악",
+       "음악",
+       "음악",
+       ""
+      ],
+      "labels": [
+       "0ms",
+       "2ms",
+       "4ms",
+       "6ms",
+       "8ms"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "pcb": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "프로세스 제어 블록",
+      "w": 202,
+      "head": [
+       "커널",
+       "상태",
+       "PC"
+      ],
+      "rows": [
+       [
+        "사진",
+        "준비",
+        "41"
+       ],
+       [
+        "음악",
+        "실행",
+        "60"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "waiting": true
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true
+     },
+     "bars": {
+      "from": "run",
+      "to": "shot",
+      "via": [
+       [
+        0,
+        23.25
+       ]
+      ],
+      "reference": true
+     },
+     "rec": {
+      "from": "ready",
+      "to": "pcb",
+      "via": [
+       [
+        0,
+        -9.5
+       ]
+      ],
+      "carry": {
+       "value": "사진: 준비",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "대기에서 준비로 읽기 끝 화살표가 실선이 되어 사진 앱이 가고, 준비에서 종이로 상태가 갑니다. 흰 대기 / 없음, 파란 준비 / 사진 이 되고 종이의 사진 칸이 준비 로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "타이머",
+   "role": "사례",
+   "title": "타이머가 울리면 음악 앱도 준비로 갑니다",
+   "body": "음악 앱은 기다릴 일이 없어도 CPU 를 계속 쓰지 못합니다. 2.4 의 타이머 인터럽트가 오면 커널이 음악 앱을 실행에서 준비로 옮깁니다. 음악 앱의 기록에도 준비와 멈춘 자리 PC 90 이 남습니다. 이제 두 앱 모두 준비 상태입니다.",
+   "takeaway": "준비 원판에 함께 있는 두 앱과, 빈 실행 원판을 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "없음"
+    ],
+    [
+     "사진 앱",
+     "준비 · PC 41"
+    ],
+    [
+     "음악 앱",
+     "준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "둘 다",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "blue"
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     },
+     "shot": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "다중 프로그래밍",
+      "sub": "CPU 를 쓴 앱",
+      "nameSide": "left",
+      "cells": [
+       "사진",
+       "음악",
+       "음악",
+       "음악",
+       ""
+      ],
+      "labels": [
+       "0ms",
+       "2ms",
+       "4ms",
+       "6ms",
+       "8ms"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "pcb": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "프로세스 제어 블록",
+      "w": 202,
+      "head": [
+       "커널",
+       "상태",
+       "PC"
+      ],
+      "rows": [
+       [
+        "사진",
+        "준비",
+        "41"
+       ],
+       [
+        "음악",
+        "준비",
+        "90"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "waiting": true
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "carry": {
+       "value": "음악",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bars": {
+      "from": "run",
+      "to": "shot",
+      "via": [
+       [
+        0,
+        23.25
+       ]
+      ],
+      "reference": true
+     },
+     "rec": {
+      "from": "ready",
+      "to": "pcb",
+      "via": [
+       [
+        0,
+        -9.5
+       ]
+      ],
+      "carry": {
+       "value": "준비 · PC 90",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "실행에서 준비로 돌아가는 타이머 화살표가 실선이 되어 음악 앱이 갑니다. 준비 / 둘 다 가 되고 실행 / 없음 은 초록이 꺼집니다. 이어 준비에서 종이로 기록이 가 음악이 준비, PC 90 으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이어 돌기",
+   "role": "사례",
+   "title": "PCB 의 문맥으로 사진 앱이 이어 돕니다",
+   "body": "사진 앱의 차례입니다. 커널은 PCB 에 적어 둔 PC 41 을 CPU 로 되살리고 상태를 실행으로 고칩니다. 사진 앱은 멈춘 자리부터 이어 돌아, 읽어 온 파일을 씁니다. 다음에 누구를 고를지 정하는 법은 7.1 에서 봅니다.",
+   "takeaway": "프로세스 제어 블록의 PC 41 이 준비를 거쳐 실행 원판으로 가는 것을 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "사진 앱"
+    ],
+    [
+     "사진 앱",
+     "실행 · PC 41"
+    ],
+    [
+     "음악 앱",
+     "준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "blue"
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     },
+     "shot": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "다중 프로그래밍",
+      "sub": "CPU 를 쓴 앱",
+      "nameSide": "left",
+      "cells": [
+       "사진",
+       "음악",
+       "음악",
+       "음악",
+       "사진"
+      ],
+      "labels": [
+       "0ms",
+       "2ms",
+       "4ms",
+       "6ms",
+       "8ms"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "reveal": [
+       4
+      ]
+     },
+     "pcb": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "프로세스 제어 블록",
+      "w": 202,
+      "head": [
+       "커널",
+       "상태",
+       "PC"
+      ],
+      "rows": [
+       [
+        "사진",
+        "실행",
+        "41"
+       ],
+       [
+        "음악",
+        "준비",
+        "90"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "carry": {
+       "value": "PC 41",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true
+     },
+     "bars": {
+      "from": "run",
+      "to": "shot",
+      "via": [
+       [
+        0,
+        23.25
+       ]
+      ],
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "rec": {
+      "from": "pcb",
+      "to": "ready",
+      "via": [
+       [
+        0,
+        -9.5
+       ]
+      ],
+      "carry": {
+       "value": "PC 41",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "종이에서 준비로, 준비에서 실행으로 PC 41 이 갑니다. 초록 실행 / 사진, 준비 / 음악 이 되고 종이의 사진은 실행 으로 바뀝니다. 실행에서 시간 칸으로 사진이 가 8ms 칸이 초록으로 찹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "기다리면 대기, 차례를 기다리면 준비",
+   "body": "프로세스는 준비, 실행, 대기를 오갑니다. 하나가 기다리는 동안 준비된 다른 것이 CPU 를 쓰는 것이 다중 프로그래밍입니다. 커널은 프로세스 제어 블록에 상태와 문맥을 적어 두어 언제든 이어 돌립니다.",
+   "takeaway": "네 화살표를 따라 한 앱이 오갈 수 있는 길을 짚어 보세요.",
+   "chips": [
+    [
+     "CPU 를 쓰는 앱",
+     "사진 앱"
+    ],
+    [
+     "사진 앱",
+     "실행"
+    ],
+    [
+     "음악 앱",
+     "준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "ready": {
+      "type": "node",
+      "icon": "list",
+      "name": "준비",
+      "sub": "음악",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "blue"
+     },
+     "run": {
+      "type": "node",
+      "icon": "cpu",
+      "name": "실행",
+      "sub": "사진",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green"
+     },
+     "wait": {
+      "type": "node",
+      "icon": "timer",
+      "name": "대기",
+      "sub": "없음",
+      "nameSide": "below",
+      "nameGap": 29.5
+     },
+     "state": {
+      "type": "label",
+      "text": "프로세스 상태",
+      "align": "center"
+     },
+     "shot": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "다중 프로그래밍",
+      "sub": "CPU 를 쓴 앱",
+      "nameSide": "left",
+      "cells": [
+       "사진",
+       "음악",
+       "음악",
+       "음악",
+       "사진"
+      ],
+      "labels": [
+       "0ms",
+       "2ms",
+       "4ms",
+       "6ms",
+       "8ms"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "pcb": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "프로세스 제어 블록",
+      "w": 202,
+      "head": [
+       "커널",
+       "상태",
+       "PC"
+      ],
+      "rows": [
+       [
+        "사진",
+        "실행",
+        "41"
+       ],
+       [
+        "음악",
+        "준비",
+        "90"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "go": {
+      "from": "ready",
+      "to": "run",
+      "label": "차례 옴",
+      "waiting": true
+     },
+     "read": {
+      "from": "run",
+      "to": "wait",
+      "label": "파일 읽기",
+      "waiting": true
+     },
+     "done": {
+      "from": "wait",
+      "to": "ready",
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "label": "읽기 끝",
+      "waiting": true
+     },
+     "tick": {
+      "from": "run",
+      "to": "ready",
+      "via": [
+       [
+        -5,
+        14.4
+       ],
+       [
+        -5,
+        0
+       ]
+      ],
+      "label": "타이머",
+      "waiting": true
+     },
+     "bars": {
+      "from": "run",
+      "to": "shot",
+      "via": [
+       [
+        0,
+        23.25
+       ]
+      ],
+      "reference": true
+     },
+     "rec": {
+      "from": "pcb",
+      "to": "ready",
+      "via": [
+       [
+        0,
+        -9.5
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "대기: 일이 끝나기를 · 준비: 차례를"
+   },
+   "description": "네 화살표가 모두 점선으로 쉬고 있습니다. 준비 / 음악, 초록 실행 / 사진, 대기 / 없음 이고 프로세스 제어 블록과 시간 칸이 그대로 있습니다. 메모 대기: 일이 끝나기를 · 준비: 차례를 이 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "node", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"ready": [0, 0], "run": [0, 14.4], "wait": [13.6, 14.4], "pcb": [-9.7, -9.5], "shot": [-10.5, 23.25], "state": [9.25, 6.75]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

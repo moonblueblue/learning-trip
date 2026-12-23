@@ -651,7 +651,7 @@ const Stage = (() => {
       const bounds = zoneBounds(), ents = {...scene.ents};
       for (const [key, zone] of fits) {
         const {around, ...rest} = zone;
-        ents[key] = {clear: 'all', nameSide: 'below', ...rest, ...(zone.closed ? {holds: around.join(' ')} : {}), ...bounds[key]};
+        ents[key] = {clear: 'all', nameSide: 'below', ...rest, holds: around.join(' '), ...bounds[key]};
       }
       return {...scene, ents};
     }

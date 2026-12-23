@@ -2083,6 +2083,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "os/signals"
+            },
+            {
+              "id": "16",
+              "ref": "os/process-states"
             }
           ]
         }
@@ -6842,6 +6846,19 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "os/signals.html"
+        },
+        {
+          "id": "process-states",
+          "title": "프로세스 상태",
+          "titleEn": "Process state",
+          "question": "실행 중인 프로세스가 파일 읽기를 기다리는 동안 CPU 는 무엇을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "os/context-switch",
+            "math/state-machines"
+          ],
+          "page": "os/process-states.html"
         }
       ]
     },
@@ -8118,6 +8135,7 @@ const courseCatalog = {
     "os/exec": "operating-systems",
     "os/lifecycle": "operating-systems",
     "os/signals": "operating-systems",
+    "os/process-states": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

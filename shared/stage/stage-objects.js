@@ -3067,7 +3067,8 @@ Stage.objects = (() => {
         } else make('polygon', {points, fill: floor, ...edge, class: 'cg-zone'}, g);
         // The name is teal when it is one of the lesson's terms, as a name plate is (guide 5.3; computing-basics request 98:
         // '컴퓨팅 시스템' in 1.2 step 6); tone sets it.
-        if (e.closed && e.holds) g.dataset.holds = e.holds;   // check-changes.py: it closes with what stands in it
+        if (e.holds) g.dataset.holds = e.holds;   // check-changes.py: it comes and closes with what stands in it
+        if (e.closed) g.dataset.closed = 'true';
         const tone = e.tone ?? Stage.nameTone(e.name);
         // nameSide: 'inside' puts the name inside the zone by its lowest (front) corner, 'below' under that corner, so it
         // reads as the zone's and not as the object standing beside its right edge (computing-basics request 100).
@@ -3427,9 +3428,11 @@ Stage.objects = (() => {
         // nameGap (v2.55): how far below the disc the name's middle stands. The default 16 leaves the plate 4 to 5 px
         // off the disc, which blind reviewers fail as touching (2026-12-15); a new lesson gets 21 (nameGaps; check-stage fails
         // a node's name within 6 px of it). Published lessons keep 16.
-        if (e.nameSide === 'below') pill(g, 0, ry + (e.nameGap ?? 16), e.name);
-        else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right'});
-        else pill(g, rx + 16, -1, e.name, {align: 'left'});
+        // sub (2026-12-23, os/process-states): the plate's second line, what stands in that state now. Left out, as before.
+        const look = e.sub ? {sub: e.sub, tone: e.nameTone ?? Stage.nameTone(e.name, e.sub)} : {};
+        if (e.nameSide === 'below') pill(g, 0, ry + (e.nameGap ?? 16) + (e.sub ? 7.5 : 0), e.name, look);
+        else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right', ...look});
+        else pill(g, rx + 16, -1, e.name, {align: 'left', ...look});
       },
     },
 
