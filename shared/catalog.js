@@ -2346,6 +2346,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "database/tables"
+            },
+            {
+              "id": "13",
+              "ref": "database/sql"
             }
           ]
         }
@@ -7671,6 +7675,19 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "database/tables.html"
+        },
+        {
+          "id": "sql",
+          "title": "SELECT 질의",
+          "titleEn": "SELECT queries",
+          "question": "학생 표에서 이름이 '김'으로 시작하는 3학년을 점수 높은 차례로 보려면 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/tables",
+            "database/relational-algebra",
+            "computing-basics/search"
+          ],
+          "page": "database/sql.html"
         }
       ]
     },
@@ -8977,6 +8994,7 @@ const courseCatalog = {
     "database/integrity-rules": "databases",
     "database/relational-algebra": "databases",
     "database/tables": "databases",
+    "database/sql": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
