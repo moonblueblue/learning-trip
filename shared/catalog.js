@@ -1732,6 +1732,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "computer-architecture/assembler"
+            },
+            {
+              "id": "33",
+              "ref": "computer-architecture/pointers"
             }
           ]
         },
@@ -1743,43 +1747,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "computer-architecture/cpu"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "computer-architecture/datapath-implementation"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "computer-architecture/control-unit"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "computer-architecture/hardware-exceptions"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "computer-architecture/performance"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "computer-architecture/benchmarks"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "computer-architecture/amdahl"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "computer-architecture/latency-numbers"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "computer-architecture/profiling"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "computer-architecture/power-wall"
             }
           ]
@@ -1792,47 +1796,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "computer-architecture/pipelining"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-architecture/hazards"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-architecture/branch-prediction"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-architecture/ilp"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-architecture/hierarchy"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-architecture/cache"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-architecture/locality"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-architecture/cache-mapping"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-architecture/cache-policies"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-architecture/amat"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-architecture/cache-aware-code"
             }
           ]
@@ -1845,23 +1849,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-architecture/address-translation"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-architecture/page-tables"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-architecture/protection-virtualization"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-architecture/io-basics"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-architecture/interrupts"
             }
           ]
@@ -1874,7 +1878,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-architecture/faults"
             }
           ]
@@ -6168,6 +6172,19 @@ const courseCatalog = {
             "computer-architecture/toolchain"
           ],
           "page": "computer-architecture/assembler.html"
+        },
+        {
+          "id": "pointers",
+          "title": "배열의 주소를 담는 포인터",
+          "titleEn": "A pointer into an array",
+          "question": "배열의 i 번째 칸이 메모리 몇 번지에 있는지 어떻게 셀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/toolchain",
+            "computer-architecture/memory",
+            "algorithms/arrays"
+          ],
+          "page": "computer-architecture/pointers.html"
         }
       ]
     },
@@ -7460,6 +7477,7 @@ const courseCatalog = {
     "computer-architecture/memory-regions": "computer-architecture",
     "computer-architecture/toolchain": "computer-architecture",
     "computer-architecture/assembler": "computer-architecture",
+    "computer-architecture/pointers": "computer-architecture",
     "computer-architecture/cpu": "computer-architecture",
     "computer-architecture/datapath-implementation": "computer-architecture",
     "computer-architecture/control-unit": "computer-architecture",
