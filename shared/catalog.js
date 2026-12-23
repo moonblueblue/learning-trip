@@ -2580,6 +2580,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "database/indexing"
+            },
+            {
+              "id": "39",
+              "ref": "database/clustered-index"
             }
           ]
         }
@@ -8559,6 +8563,18 @@ const courseCatalog = {
             "algorithms/search-analysis"
           ],
           "page": "database/indexing.html"
+        },
+        {
+          "id": "clustered-index",
+          "title": "클러스터링 인덱스와 보조 인덱스",
+          "titleEn": "Clustering and secondary indexes",
+          "question": "인덱스 순서와 테이블에 행이 놓인 순서가 같으면 범위를 읽을 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/indexing",
+            "database/file-organization"
+          ],
+          "page": "database/clustered-index.html"
         }
       ]
     },
@@ -10038,6 +10054,7 @@ const courseCatalog = {
     "database/page-layout": "databases",
     "database/row-column-storage": "databases",
     "database/indexing": "databases",
+    "database/clustered-index": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
