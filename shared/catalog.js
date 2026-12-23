@@ -2277,6 +2277,19 @@ const courseCatalog = {
               "ref": "database/system-structure"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "관계형 모델과 SQL",
+          "titleEn": "Relations & SQL",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "8",
+              "ref": "database/relations"
+            }
+          ]
         }
       ]
     },
@@ -7455,6 +7468,21 @@ const courseCatalog = {
             "computing-basics/computer"
           ],
           "page": "database/system-structure.html"
+        },
+        {
+          "id": "relations",
+          "title": "릴레이션",
+          "titleEn": "Relation",
+          "question": "학생 정보를 표 하나에 담으면 칸 이름, 칸에 들어갈 수 있는 값, 한 줄은 각각 무엇을 뜻할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/data-models",
+            "math/relations",
+            "math/product-power-set",
+            "programming/sets-tuples",
+            "programming/objects"
+          ],
+          "page": "database/relations.html"
         }
       ]
     },
@@ -8750,6 +8778,7 @@ const courseCatalog = {
     "database/data-independence": "databases",
     "database/declarative-query": "databases",
     "database/system-structure": "databases",
+    "database/relations": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
