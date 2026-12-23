@@ -1857,6 +1857,19 @@ const courseCatalog = {
               "ref": "computer-architecture/interrupts"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "신뢰성과 병렬",
+          "titleEn": "Reliability & parallel",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "58",
+              "ref": "computer-architecture/faults"
+            }
+          ]
         }
       ]
     },
@@ -6096,6 +6109,18 @@ const courseCatalog = {
             "computer-architecture/hardware-exceptions"
           ],
           "page": "computer-architecture/interrupts.html"
+        },
+        {
+          "id": "faults",
+          "title": "망가진 칸과 틀린 답",
+          "titleEn": "A damaged slot and a wrong reply",
+          "question": "메모리 한 칸이 망가져도 프로그램이 멀쩡히 돌 때가 있는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/bugs",
+            "computing-basics/fault-tolerance"
+          ],
+          "page": "computer-architecture/faults.html"
         }
       ]
     },
@@ -7387,6 +7412,7 @@ const courseCatalog = {
     "computer-architecture/protection-virtualization": "computer-architecture",
     "computer-architecture/io-basics": "computer-architecture",
     "computer-architecture/interrupts": "computer-architecture",
+    "computer-architecture/faults": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
