@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="여러 길을 동시에 가 보는 기계는 더 강할까요?">
+<title>여러 길을 동시에 가는 기계</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=b608a313b97bf51c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e7f3fd109373e3d4"></script>
+<script defer blocking="render" src="./nondeterminism.en.js?v=b374d280433ae286"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 계산 모델과 형식 언어</p>
+    <h1>여러 길을 동시에 가는 기계</h1>
+    <p>여러 길을 동시에 가 보는 기계는 더 강할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">낱말 ab와 aa를 읽는 두 기계</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">낱말 ab와 aa를 읽는 두 기계</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/nondeterminism.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 위쪽 기계: 처음에서 a로 A와 B 둘 다 가고, A에서 b, B에서 a로 끝에 닿는다. 받아들이는 낱말은 ab와 aa 둘뿐이다. 아래쪽 기계는 있을 수 있는 상태를 묶어 만든 것(부분집합 구성)으로 처음, A 또는 B, 끝이고 가는 글자는 a, 그다음 a나 b다. 두 글자 낱말 넷 가운데 ab, aa는 둘 다 받아들이고 ba, bb는 둘 다 거부한다. 갈 곳이 없는 글자는 거부로 본다. 상태가 n개면 묶음은 많아야 2의 n제곱 개라 기계가 커질 수 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "여러 길을 동시에 가 보는 기계는 더 강할까요?",
+ "terms": [
+  {
+   "term": "비결정적 유한 오토마타",
+   "meaning": "한 상태에서 같은 글자로 갈 수 있는 곳이 여럿일 수 있는 유한 오토마타",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 글자, 두 길",
+   "role": "문제",
+   "title": "a를 읽으면 갈 곳이 둘입니다",
+   "body": "상태 원판 넷으로 만든 기계입니다. 그런데 처음에서 a를 읽으면 A로도 B로도 갈 수 있습니다. 어느 쪽이 맞을지 미리 알 수 없으니 두 길을 동시에 가 봅니다. 이런 기계는 지금까지의 기계보다 더 강할까요?",
+   "takeaway": "처음에서 나가는 두 선의 글자를 견주어 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "없음"
+    ],
+    [
+     "있을 수 있는 곳",
+     "처음"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "node",
+      "name": "A",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "node",
+      "name": "B",
+      "nameSide": "below"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝",
+      "nameSide": "below",
+      "shape": "double-circle"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "원판 넷이 있습니다. 처음에서 a 선 둘이 A와 B로 가고, A에서 b 선이, B에서 a 선이 안쪽 고리가 있는 끝으로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "a 읽기",
+   "role": "해 보기",
+   "title": "a를 읽고 A와 B에 함께 있습니다",
+   "body": "낱말 ab를 넣어 봅시다. a를 읽으면 두 길로 함께 갑니다. 이제 기계가 있을 수 있는 곳은 A와 B, 둘입니다. 이름 옆의 a는 거기 닿을 때까지 읽은 글자입니다.",
+   "takeaway": "a를 읽고 닿은 원판이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "a"
+    ],
+    [
+     "있을 수 있는 곳",
+     "A, B"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝",
+      "nameSide": "below",
+      "shape": "double-circle"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ],
+      "carry": {
+       "value": "a"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "a",
+      "carry": {
+       "value": "a"
+      },
+      "phase": 0
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표 둘이 처음에서 A와 B로 갑니다. 떠난 처음에 발자국 표시가 남고, A와 B에 함께 발자국 표시와 읽은 글자 a가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "b 읽기",
+   "role": "해 보기",
+   "title": "한 길이라도 끝에 닿으면 받아들입니다",
+   "body": "b를 읽습니다. A에서는 끝으로 가지만 B에는 b로 가는 선이 없어 그 길은 막힙니다. 길 하나가 끝에 닿았으니 ab를 받아들입니다.",
+   "takeaway": "B에서 나가는 선의 글자가 무엇인지 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "ab"
+    ],
+    [
+     "있을 수 있는 곳",
+     "끝"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝: ab",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ],
+      "carry": {
+       "value": "b"
+      },
+      "phase": 0
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표가 A에서 끝으로 가서 끝에 확인 표시와 ab가 붙습니다. B에서 나가는 선은 그대로 옅습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기계의 이름",
+   "role": "해 보기",
+   "title": "길이 여럿일 수 있는 기계의 이름입니다",
+   "body": "이렇게 같은 글자로 갈 곳이 여럿일 수 있는 기계를 비결정적 유한 오토마타라고 합니다. 갈래를 따라가야 하니 다루기 번거로워 보입니다. 한 번에 한 곳에만 있는 기계로 바꿀 수 있을까요?",
+   "takeaway": "처음에서 a로 갈 수 있는 두 곳을 다시 짚어 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "ab"
+    ],
+    [
+     "있을 수 있는 곳",
+     "끝"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝: ab",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "z": {
+      "type": "zone",
+      "x": 0,
+      "y": 3.5,
+      "w": 33.2,
+      "d": 20,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "비결정적 유한 오토마타",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "구역이 원판 넷과 선을 두르고 비결정적 유한 오토마타라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "묶어서 한 상태로",
+   "role": "해 보기",
+   "title": "함께 있을 수 있는 A와 B를 한 상태로 묶습니다",
+   "body": "a를 읽은 뒤 기계는 늘 A 또는 B에 있습니다. 그러니 그 둘을 한 상태로 부르면 됩니다. 원판 셋으로 새 기계가 생기고, 글자마다 갈 곳이 하나뿐입니다.",
+   "takeaway": "A 또는 B에서 나가는 선에 글자가 둘인 까닭을 말해 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "없음"
+    ],
+    [
+     "있을 수 있는 곳",
+     "처음"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝: ab",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "z": {
+      "type": "zone",
+      "x": 0,
+      "y": 3.5,
+      "w": 33.2,
+      "d": 20,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "비결정적 유한 오토마타",
+      "tone": "teal"
+     },
+     "ds": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "right"
+     },
+     "dm": {
+      "type": "node",
+      "name": "A 또는 B",
+      "nameSide": "right"
+     },
+     "de": {
+      "type": "node",
+      "name": "끝",
+      "nameSide": "below",
+      "shape": "double-circle"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     },
+     "d1": {
+      "from": "ds",
+      "to": "dm",
+      "reference": true,
+      "label": "a"
+     },
+     "d2": {
+      "from": "dm",
+      "to": "de",
+      "reference": true,
+      "label": "a,b"
+     }
+    },
+    "memo": null
+   },
+   "description": "아래에 원판 셋이 한 줄로 섭니다. 처음, A 또는 B, 안쪽 고리가 있는 끝이고, 선에는 a와 a,b가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 기계에 ab",
+   "role": "해 보기",
+   "title": "새 기계도 ab를 받아들입니다",
+   "body": "같은 낱말 ab를 새 기계에 넣습니다. a에서 A 또는 B로, b에서 끝으로 갑니다. 가는 동안 있는 곳은 늘 하나입니다.",
+   "takeaway": "위쪽의 두 길이 아래쪽에서는 어느 원판 하나가 되었는지 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "ab"
+    ],
+    [
+     "있을 수 있는 곳",
+     "끝"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝: ab",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "z": {
+      "type": "zone",
+      "x": 0,
+      "y": 3.5,
+      "w": 33.2,
+      "d": 20,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "비결정적 유한 오토마타",
+      "tone": "teal"
+     },
+     "ds": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "dm": {
+      "type": "node",
+      "name": "A 또는 B: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "de": {
+      "type": "node",
+      "name": "끝: ab",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     },
+     "d1": {
+      "from": "ds",
+      "to": "dm",
+      "label": "a",
+      "carry": {
+       "value": "a"
+      },
+      "phase": 0
+     },
+     "d2": {
+      "from": "dm",
+      "to": "de",
+      "label": "a,b",
+      "carry": {
+       "value": "b"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표가 처음에서 A 또는 B로, 다시 끝으로 갑니다. 처음에 발자국 표시가, A 또는 B에 발자국 표시와 a가, 끝에 확인 표시와 ab가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 언어",
+   "role": "답",
+   "title": "더 강하지 않습니다, 같은 낱말을 받아들입니다",
+   "body": "두 기계 모두 ab와 aa를 받아들이고 ba와 bb는 거부합니다. 있을 수 있는 상태들을 묶는 일은 어떤 비결정적 기계에나 할 수 있습니다. 그래서 여러 길을 동시에 가도 알아보는 언어는 늘지 않습니다.",
+   "takeaway": "두 기계에서 aa를 손으로 따라가 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "ab"
+    ],
+    [
+     "있을 수 있는 곳",
+     "끝"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝: ab, aa",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "z": {
+      "type": "zone",
+      "x": 0,
+      "y": 3.5,
+      "w": 33.2,
+      "d": 20,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "비결정적 유한 오토마타",
+      "tone": "teal"
+     },
+     "ds": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "dm": {
+      "type": "node",
+      "name": "A 또는 B: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "de": {
+      "type": "node",
+      "name": "끝: ab, aa",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     },
+     "d1": {
+      "from": "ds",
+      "to": "dm",
+      "reference": true,
+      "label": "a"
+     },
+     "d2": {
+      "from": "dm",
+      "to": "de",
+      "reference": true,
+      "label": "a,b"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 기계의 끝 원판 이름이 똑같이 끝: ab, aa로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검색 도구",
+   "role": "사례",
+   "title": "검색 도구는 묶은 기계로 한 번만 훑습니다",
+   "body": "검색 도구에 ab나 aa를 찾으라고 하면 먼저 갈래가 있는 기계를 만들고, 상태를 묶은 기계로 글을 훑기도 합니다. aa가 나오면 아래쪽 기계만 한 길로 달리면 됩니다. 다만 상태가 많으면 묶음이 아주 많아질 수 있습니다.",
+   "takeaway": "aa를 읽을 때 아래쪽에서 갈림길이 있는지 살펴보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "aa"
+    ],
+    [
+     "있을 수 있는 곳",
+     "끝"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝: ab, aa",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "z": {
+      "type": "zone",
+      "x": 0,
+      "y": 3.5,
+      "w": 33.2,
+      "d": 20,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "비결정적 유한 오토마타",
+      "tone": "teal"
+     },
+     "ds": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "dm": {
+      "type": "node",
+      "name": "A 또는 B: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "de": {
+      "type": "node",
+      "name": "끝: ab, aa",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     },
+     "d1": {
+      "from": "ds",
+      "to": "dm",
+      "label": "a",
+      "carry": {
+       "value": "a"
+      },
+      "phase": 0
+     },
+     "d2": {
+      "from": "dm",
+      "to": "de",
+      "label": "a,b",
+      "carry": {
+       "value": "a"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽 기계에서만 진한 화살표가 a를 두 번 싣고 처음에서 A 또는 B를 지나 끝으로 갑니다. 위쪽 기계는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "갈래를 묶으면 한 길이 됩니다",
+   "body": "비결정적 유한 오토마타는 그리기 쉽지만, 알아보는 언어는 한 번에 한 곳에만 있는 기계와 같습니다. 있을 수 있는 상태들을 한 묶음으로 보면 언제든 바꿀 수 있습니다.",
+   "takeaway": "끝에서 두 번째 글자가 a인 낱말을 찾는 기계를 그려 보세요.",
+   "chips": [
+    [
+     "읽은 글자",
+     "aa"
+    ],
+    [
+     "있을 수 있는 곳",
+     "끝"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "left",
+      "icon": "footprints"
+     },
+     "a": {
+      "type": "node",
+      "name": "A: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "b": {
+      "type": "node",
+      "name": "B: a",
+      "nameSide": "below",
+      "icon": "footprints"
+     },
+     "e": {
+      "type": "node",
+      "name": "끝: ab, aa",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     },
+     "z": {
+      "type": "zone",
+      "x": 0,
+      "y": 3.5,
+      "w": 33.2,
+      "d": 20,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "비결정적 유한 오토마타",
+      "tone": "teal"
+     },
+     "ds": {
+      "type": "node",
+      "name": "처음",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "dm": {
+      "type": "node",
+      "name": "A 또는 B: a",
+      "nameSide": "right",
+      "icon": "footprints"
+     },
+     "de": {
+      "type": "node",
+      "name": "끝: ab, aa",
+      "nameSide": "below",
+      "shape": "double-circle",
+      "icon": "check"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "a",
+      "via": [
+       [
+        -11.2,
+        9
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true,
+      "label": "a"
+     },
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "label": "b",
+      "via": [
+       [
+        11.2,
+        9
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "reference": true,
+      "label": "a"
+     },
+     "d1": {
+      "from": "ds",
+      "to": "dm",
+      "reference": true,
+      "label": "a"
+     },
+     "d2": {
+      "from": "dm",
+      "to": "de",
+      "reference": true,
+      "label": "a,b"
+     }
+    },
+    "memo": "묶으면 한 길"
+   },
+   "description": "그림은 그대로이고 메모 묶으면 한 길이 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-11.2, 0], "a": [0, 9], "b": [0, 0], "e": [11.2, 0], "ds": [-11.2, -13.6], "dm": [0, -13.6], "de": [11.2, -13.6], "z": [0, 3.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

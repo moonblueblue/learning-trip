@@ -1560,6 +1560,10 @@ const courseCatalog = {
             {
               "id": "66",
               "ref": "algorithms/chomsky"
+            },
+            {
+              "id": "67",
+              "ref": "algorithms/nondeterminism"
             }
           ]
         }
@@ -5516,6 +5520,17 @@ const courseCatalog = {
             "math/center"
           ],
           "page": "algorithms/selection.html"
+        },
+        {
+          "id": "nondeterminism",
+          "title": "여러 길을 동시에 가는 기계",
+          "titleEn": "A machine that takes several ways at once",
+          "question": "여러 길을 동시에 가 보는 기계는 더 강할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/regular-languages"
+          ],
+          "page": "algorithms/nondeterminism.html"
         }
       ]
     },
@@ -7530,6 +7545,7 @@ const courseCatalog = {
     "algorithms/context-free": "algorithms",
     "algorithms/turing-machines": "algorithms",
     "algorithms/chomsky": "algorithms",
+    "algorithms/nondeterminism": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
