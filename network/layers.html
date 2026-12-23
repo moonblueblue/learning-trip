@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="와이파이 구간에서 유선 구간으로 넘어갈 때, 도착지까지 그대로 남는 정보는 무엇일까요?">
+<title>장비마다 여는 층</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=4671dd7193887c64"></script>
+<script src="../shared/stage/stage-objects.js?v=d5a9e030089b869a"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=52937640937983ee"></script>
+<script defer blocking="render" src="./layers.en.js?v=0be10c62f1399004"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 계층과 계층 캡슐화</p>
+    <h1>장비마다 여는 층</h1>
+    <p>와이파이 구간에서 유선 구간으로 넘어갈 때, 도착지까지 그대로 남는 정보는 무엇일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">구간마다 바뀌는 헤더</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">구간마다 바뀌는 헤더</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/layers.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 전송 헤더는 내용 안에 함께 두고 따로 그리지 않았다. 링크 헤더에는 실제로 다음 기기의 주소가 들어 있으며 16.1에서 배운다. 집 공유기는 네트워크 헤더의 보내는 주소를 고치기도 하는데 13.3에서 다룬다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "와이파이 구간에서 유선 구간으로 넘어갈 때, 도착지까지 그대로 남는 정보는 무엇일까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 기기",
+   "role": "문제",
+   "title": "노트북의 패킷이 기기 셋을 지납니다",
+   "body": "노트북이 와이파이로 패킷을 보냅니다. 패킷은 무선 접속점과 라우터를 지나 서버에 닿습니다. 맨 앞의 링크 헤더와 그다음의 네트워크 헤더 가운데 끝까지 남는 것은 무엇일까요?",
+   "takeaway": "종이의 윗줄과 둘째 줄에 적힌 말을 견주어 보세요.",
+   "chips": [
+    [
+     "지금 기기",
+     "노트북"
+    ],
+    [
+     "여는 층",
+     "?"
+    ],
+    [
+     "링크 헤더",
+     "Wi-Fi"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "computer",
+      "role": "노트북"
+     },
+     "ap": {
+      "type": "device",
+      "size": "part",
+      "icon": "wifi",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "ap",
+      "dx": 4.5,
+      "dy": -4.5,
+      "text": "무선 접속점",
+      "align": "center"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "라우터",
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "k": {
+      "type": "sheet",
+      "w": 204,
+      "rowGap": 3,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더: Wi-Fi",
+       "네트워크 헤더: 서버로",
+       "내용"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber"
+      },
+      "tab": "패킷"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "ap",
+      "waiting": true
+     },
+     "ar": {
+      "from": "ap",
+      "to": "r",
+      "waiting": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "waiting": true
+     },
+     "look": {
+      "from": "h",
+      "to": "k",
+      "via": [
+       [
+        0,
+        6.9
+       ],
+       [
+        19,
+        6.9
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "노트북, 무선 접속점, 라우터, 서버가 점선으로 이어져 있습니다. 종이에는 위부터 링크 헤더: Wi-Fi, 네트워크 헤더: 서버로, 내용이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무선 접속점",
+   "role": "해 보기",
+   "title": "접속점은 맨 앞 헤더만 갈아 끼웁니다",
+   "body": "무선 접속점은 와이파이로 받은 것을 유선으로 넘깁니다. 구간이 바뀌었으니 링크 헤더를 떼고 유선용으로 새로 붙입니다. 2층인 링크 계층까지만 열어서 네트워크 헤더는 보지 않습니다.",
+   "takeaway": "앞 단계와 견주어 어느 줄의 글이 바뀌었는지 찾아보세요.",
+   "chips": [
+    [
+     "지금 기기",
+     "무선 접속점"
+    ],
+    [
+     "여는 층",
+     "2층(링크)까지"
+    ],
+    [
+     "링크 헤더",
+     "이더넷"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "computer",
+      "role": "노트북"
+     },
+     "ap": {
+      "type": "device",
+      "size": "part",
+      "icon": "wifi",
+      "name": false,
+      "tag": "2층(링크)까지"
+     },
+     "an": {
+      "type": "label",
+      "at": "ap",
+      "dx": 4.5,
+      "dy": -4.5,
+      "text": "무선 접속점",
+      "align": "center"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "라우터",
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "k": {
+      "type": "sheet",
+      "w": 204,
+      "rowGap": 3,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더: 이더넷",
+       "네트워크 헤더: 서버로",
+       "내용"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "amber"
+      },
+      "tab": "패킷"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "ap",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 0
+     },
+     "ar": {
+      "from": "ap",
+      "to": "r",
+      "waiting": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "waiting": true
+     },
+     "look": {
+      "from": "ap",
+      "to": "k",
+      "via": [
+       [
+        12.3,
+        6.9
+       ],
+       [
+        19,
+        6.9
+       ]
+      ],
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "열어 봄"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷이 노트북에서 무선 접속점에 닿고 접속점에 2층까지가 붙습니다. 접속점이 연 종이의 윗줄이 링크 헤더: 이더넷으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "라우터",
+   "role": "해 보기",
+   "title": "라우터는 한 층 더 열어 봅니다",
+   "body": "라우터는 어느 길로 보낼지 정해야 합니다. 그래서 3층인 네트워크 계층까지 열어 마지막에 받을 기기를 읽습니다. 그러고는 새 구간에 맞춰 링크 헤더를 다시 바꿉니다.",
+   "takeaway": "라우터가 읽은 줄과 바꾼 줄이 저마다 어느 것인지 가려 보세요.",
+   "chips": [
+    [
+     "지금 기기",
+     "라우터"
+    ],
+    [
+     "여는 층",
+     "3층(네트워크)까지"
+    ],
+    [
+     "링크 헤더",
+     "광케이블"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "computer",
+      "role": "노트북"
+     },
+     "ap": {
+      "type": "device",
+      "size": "part",
+      "icon": "wifi",
+      "name": false,
+      "tag": "2층(링크)까지"
+     },
+     "an": {
+      "type": "label",
+      "at": "ap",
+      "dx": 4.5,
+      "dy": -4.5,
+      "text": "무선 접속점",
+      "align": "center"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "라우터",
+      "align": "center",
+      "sub": "3층(네트워크)까지"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "k": {
+      "type": "sheet",
+      "w": 204,
+      "rowGap": 3,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더: 광케이블",
+       "네트워크 헤더: 서버로",
+       "내용"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "amber"
+      },
+      "tab": "패킷"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "ap",
+      "reference": true
+     },
+     "ar": {
+      "from": "ap",
+      "to": "r",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 0
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "waiting": true
+     },
+     "look": {
+      "from": "r",
+      "to": "k",
+      "via": [
+       [
+        24.4,
+        6.9
+       ],
+       [
+        19,
+        6.9
+       ]
+      ],
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "열어 봄"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷이 접속점에서 라우터에 닿고 라우터 이름표에 3층까지가 붙습니다. 종이의 윗줄이 링크 헤더: 광케이블로 바뀌고 네트워크 헤더는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버",
+   "role": "해 보기",
+   "title": "끝의 호스트만 다섯 층을 다 엽니다",
+   "body": "서버는 패킷의 도착지입니다. 네트워크 헤더에서 저에게 온 것을 확인하고 내용까지 엽니다. 5층인 응용 계층까지 여는 것은 양 끝의 호스트뿐입니다.",
+   "takeaway": "기기 셋에 붙은 층의 수를 왼쪽부터 읽어 보세요.",
+   "chips": [
+    [
+     "지금 기기",
+     "서버"
+    ],
+    [
+     "여는 층",
+     "5층(응용)까지"
+    ],
+    [
+     "링크 헤더",
+     "광케이블"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "computer",
+      "role": "노트북"
+     },
+     "ap": {
+      "type": "device",
+      "size": "part",
+      "icon": "wifi",
+      "name": false,
+      "tag": "2층(링크)까지"
+     },
+     "an": {
+      "type": "label",
+      "at": "ap",
+      "dx": 4.5,
+      "dy": -4.5,
+      "text": "무선 접속점",
+      "align": "center"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "라우터",
+      "align": "center",
+      "sub": "3층(네트워크)까지"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "5층(응용)까지",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 204,
+      "rowGap": 3,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더: 광케이블",
+       "네트워크 헤더: 서버로",
+       "내용"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber"
+      },
+      "tab": "패킷"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "ap",
+      "reference": true
+     },
+     "ar": {
+      "from": "ap",
+      "to": "r",
+      "reference": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 0
+     },
+     "look": {
+      "from": "s",
+      "to": "k",
+      "via": [
+       [
+        36.4,
+        6.9
+       ],
+       [
+        19,
+        6.9
+       ]
+      ],
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "열어 봄"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷이 라우터에서 서버에 닿고, 서버에 5층까지가 붙으며 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남은 헤더",
+   "role": "답",
+   "title": "네트워크 헤더가 끝까지 그대로 남습니다",
+   "body": "링크 헤더는 Wi-Fi, 이더넷, 광케이블로 구간마다 바뀌었습니다. 네트워크 헤더는 노트북이 붙인 그대로 서버에 닿았습니다. 마지막에 받을 기기를 적은 정보라 도착할 때까지 필요하기 때문입니다.",
+   "takeaway": "종이에 남은 줄을 첫 단계의 종이와 견주어 보세요.",
+   "chips": [
+    [
+     "지금 기기",
+     "서버"
+    ],
+    [
+     "여는 층",
+     "5층(응용)까지"
+    ],
+    [
+     "링크 헤더",
+     "벗겨 냄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "computer",
+      "role": "노트북"
+     },
+     "ap": {
+      "type": "device",
+      "size": "part",
+      "icon": "wifi",
+      "name": false,
+      "tag": "2층(링크)까지"
+     },
+     "an": {
+      "type": "label",
+      "at": "ap",
+      "dx": 4.5,
+      "dy": -4.5,
+      "text": "무선 접속점",
+      "align": "center"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "라우터",
+      "align": "center",
+      "sub": "3층(네트워크)까지"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "5층(응용)까지"
+     },
+     "k": {
+      "type": "sheet",
+      "w": 204,
+      "rowGap": 3,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "네트워크 헤더: 서버로",
+       "내용"
+      ],
+      "rowTone": {
+       "0": "amber"
+      },
+      "tab": "도착한 패킷"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "ap",
+      "carry": {
+       "value": "네트워크 헤더"
+      },
+      "phase": 0
+     },
+     "ar": {
+      "from": "ap",
+      "to": "r",
+      "carry": {
+       "value": "네트워크 헤더"
+      },
+      "phase": 1
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "carry": {
+       "value": "네트워크 헤더"
+      },
+      "phase": 2
+     },
+     "look": {
+      "from": "s",
+      "to": "k",
+      "via": [
+       [
+        36.4,
+        6.9
+       ],
+       [
+        19,
+        6.9
+       ]
+      ],
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "열어 봄"
+      },
+      "phase": 3
+     }
+    },
+    "memo": null
+   },
+   "description": "네트워크 헤더가 노트북에서 서버까지 세 구간을 차례로 지납니다. 종이에는 네트워크 헤더: 서버로와 내용만 남고 이름이 도착한 패킷으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사무실 스위치",
+   "role": "사례",
+   "title": "유선끼리 잇는 스위치는 헤더를 바꾸지 않습니다",
+   "body": "사무실에서는 노트북을 케이블로 스위치에 꽂습니다. 스위치도 2층까지만 엽니다. 들어온 길과 나가는 길이 모두 이더넷이라 링크 헤더를 읽기만 하고 그대로 넘깁니다.",
+   "takeaway": "접속점이 있던 자리의 기기가 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "지금 기기",
+     "스위치"
+    ],
+    [
+     "여는 층",
+     "2층(링크)까지"
+    ],
+    [
+     "링크 헤더",
+     "이더넷"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "computer",
+      "role": "노트북"
+     },
+     "ap": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "tag": "2층(링크)까지"
+     },
+     "an": {
+      "type": "label",
+      "at": "ap",
+      "dx": 4.5,
+      "dy": -4.5,
+      "text": "스위치",
+      "align": "center"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "라우터",
+      "align": "center",
+      "sub": "3층(네트워크)까지"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "5층(응용)까지"
+     },
+     "k": {
+      "type": "sheet",
+      "w": 204,
+      "rowGap": 3,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더: 이더넷",
+       "네트워크 헤더: 서버로",
+       "내용"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber"
+      },
+      "tab": "패킷"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "ap",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 0
+     },
+     "ar": {
+      "from": "ap",
+      "to": "r",
+      "waiting": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "waiting": true
+     },
+     "look": {
+      "from": "ap",
+      "to": "k",
+      "via": [
+       [
+        12.3,
+        6.9
+       ],
+       [
+        19,
+        6.9
+       ]
+      ],
+      "reference": null,
+      "waiting": null,
+      "carry": {
+       "value": "열어 봄"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "무선 접속점 자리에 스위치가 서고 2층까지라고 적혀 있습니다. 스위치가 연 종이는 링크 헤더: 이더넷, 네트워크 헤더: 서버로, 내용입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "여는 층의 수로 장비를 가릅니다",
+   "body": "스위치와 무선 접속점은 2층, 라우터는 3층, 호스트는 5층까지 엽니다. 링크 헤더는 구간마다 바뀌고 네트워크 헤더는 도착할 때까지 남습니다. 어디까지 닿는지 알면 고장 난 층도 짚을 수 있습니다.",
+   "takeaway": "기기 셋이 저마다 몇 층까지 여는지 보지 않고 말해 보세요.",
+   "chips": [
+    [
+     "지금 기기",
+     "넷 다"
+    ],
+    [
+     "여는 층",
+     "2, 3, 5층"
+    ],
+    [
+     "링크 헤더",
+     "구간마다 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "computer",
+      "role": "노트북"
+     },
+     "ap": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "tag": "2층(링크)까지"
+     },
+     "an": {
+      "type": "label",
+      "at": "ap",
+      "dx": 4.5,
+      "dy": -4.5,
+      "text": "스위치",
+      "align": "center"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "라우터",
+      "align": "center",
+      "sub": "3층(네트워크)까지"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "5층(응용)까지"
+     },
+     "k": {
+      "type": "sheet",
+      "w": 204,
+      "rowGap": 3,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더: 이더넷",
+       "네트워크 헤더: 서버로",
+       "내용"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber"
+      },
+      "tab": "패킷"
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "ap",
+      "reference": true
+     },
+     "ar": {
+      "from": "ap",
+      "to": "r",
+      "reference": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "reference": true
+     },
+     "look": {
+      "from": "ap",
+      "to": "k",
+      "via": [
+       [
+        12.3,
+        6.9
+       ],
+       [
+        19,
+        6.9
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "링크 헤더는 구간마다, 네트워크 헤더는 끝까지"
+   },
+   "description": "선이 모두 옅은 실선이 되고, 메모 링크 헤더는 구간마다, 네트워크 헤더는 끝까지가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "device", "label", "router", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"h": [0, 0], "ap": [12.3, 0], "r": [24.4, 0], "s": [36.4, 0], "k": [19, 13.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

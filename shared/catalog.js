@@ -2310,6 +2310,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "network/encapsulation"
+            },
+            {
+              "id": "11",
+              "ref": "network/layers"
             }
           ]
         }
@@ -7667,6 +7671,18 @@ const courseCatalog = {
             "network/internet-layers"
           ],
           "page": "network/encapsulation.html"
+        },
+        {
+          "id": "layers",
+          "title": "장비마다 여는 층",
+          "titleEn": "How high each device looks",
+          "question": "와이파이 구간에서 유선 구간으로 넘어갈 때, 도착지까지 그대로 남는 정보는 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/encapsulation",
+            "network/network-devices"
+          ],
+          "page": "network/layers.html"
         }
       ]
     },
@@ -9193,6 +9209,7 @@ const courseCatalog = {
     "network/layer-roles": "networking",
     "network/internet-layers": "networking",
     "network/encapsulation": "networking",
+    "network/layers": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
