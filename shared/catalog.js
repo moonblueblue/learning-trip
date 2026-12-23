@@ -2173,6 +2173,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "os/multicore"
+            },
+            {
+              "id": "29",
+              "ref": "os/realtime"
             }
           ]
         },
@@ -2184,15 +2188,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "os/memory-api"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "os/virtual"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "os/segmentation"
             }
           ]
@@ -2205,7 +2209,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "os/race"
             }
           ]
@@ -2218,15 +2222,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "os/device-drivers"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "os/devices"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "os/file-operations"
             }
           ]
@@ -2239,11 +2243,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "os/least-privilege"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "os/hypervisor"
             }
           ]
@@ -7546,6 +7550,21 @@ const courseCatalog = {
             "algorithms/balanced-trees"
           ],
           "page": "os/fair.html"
+        },
+        {
+          "id": "realtime",
+          "title": "실시간 스케줄링",
+          "titleEn": "Real-time scheduling",
+          "question": "자동차 브레이크를 거는 일이 정해진 시각을 넘기면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/os-kinds",
+            "os/mlfq",
+            "os/interrupts",
+            "computer-architecture/latency-numbers",
+            "algorithms/heaps"
+          ],
+          "page": "os/realtime.html"
         }
       ]
     },
@@ -9226,6 +9245,7 @@ const courseCatalog = {
     "os/mlfq": "operating-systems",
     "os/fair": "operating-systems",
     "os/multicore": "operating-systems",
+    "os/realtime": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
     "os/segmentation": "operating-systems",
