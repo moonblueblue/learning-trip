@@ -2215,6 +2215,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "network/lan-wan"
+            },
+            {
+              "id": "4",
+              "ref": "network/circuit-packet"
             }
           ]
         }
@@ -7289,6 +7293,19 @@ const courseCatalog = {
             "computing-basics/protocols"
           ],
           "page": "network/lan-wan.html"
+        },
+        {
+          "id": "circuit-packet",
+          "title": "회선 교환과 패킷 교환",
+          "titleEn": "Circuit and packet switching",
+          "question": "전화처럼 길을 미리 잡아 두면, 아무 말도 하지 않는 동안 그 길은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/hosts-links",
+            "computing-basics/packets",
+            "computing-basics/networks"
+          ],
+          "page": "network/circuit-packet.html"
         }
       ]
     },
@@ -8654,6 +8671,7 @@ const courseCatalog = {
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
+    "network/circuit-packet": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
