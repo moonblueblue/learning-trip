@@ -2239,6 +2239,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "network/queueing-delay"
+            },
+            {
+              "id": "7",
+              "ref": "network/bandwidth"
             }
           ]
         }
@@ -7415,6 +7419,20 @@ const courseCatalog = {
             "computer-architecture/io-basics"
           ],
           "page": "network/queueing-delay.html"
+        },
+        {
+          "id": "bandwidth",
+          "title": "처리량과 병목 링크",
+          "titleEn": "Throughput and the bottleneck link",
+          "question": "서버 쪽 길은 1 Gbps인데 집 Wi-Fi가 100 Mbps면 파일은 어떤 속도로 올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/delays",
+            "computer-architecture/pipelining",
+            "computer-architecture/profiling",
+            "computing-basics/networks"
+          ],
+          "page": "network/bandwidth.html"
         }
       ]
     },
@@ -8837,6 +8855,7 @@ const courseCatalog = {
     "network/circuit-packet": "networking",
     "network/delays": "networking",
     "network/queueing-delay": "networking",
+    "network/bandwidth": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
