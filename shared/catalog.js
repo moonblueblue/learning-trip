@@ -2095,6 +2095,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "os/process-states"
+            },
+            {
+              "id": "17",
+              "ref": "os/dynamic-linking"
             }
           ]
         }
@@ -6891,6 +6895,19 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "os/process-states.html"
+        },
+        {
+          "id": "dynamic-linking",
+          "title": "공유 라이브러리",
+          "titleEn": "Shared library",
+          "question": "앱 열 개가 모두 같은 화면 그리기 코드를 쓰면, 그 코드는 메모리에 몇 벌 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/exec",
+            "computer-architecture/toolchain",
+            "programming/libraries"
+          ],
+          "page": "os/dynamic-linking.html"
         }
       ]
     },
@@ -8170,6 +8187,7 @@ const courseCatalog = {
     "os/lifecycle": "operating-systems",
     "os/signals": "operating-systems",
     "os/process-states": "operating-systems",
+    "os/dynamic-linking": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

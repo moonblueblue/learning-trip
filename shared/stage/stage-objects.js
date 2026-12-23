@@ -3580,11 +3580,22 @@ Stage.objects = (() => {
             stroke: '#356a67', 'stroke-width': 2.6}, plane);
         }
         const marked = [].concat(e.marked ?? []), waits = [].concat(e.reveal ?? []), dropped = [].concat(e.dropped ?? []), harmed = [].concat(e.harmed ?? []);
+        // after (os/dynamic-linking): {index: 'line key'} the line whose value fills that cell, when two lines bring values one after
+        // the other: the cell shows its value on that arrival, not after the last one. Left out, every waiting cell waits for all.
+        const got = i => Stage.result(g, e.after?.[i] ? [].concat(e.after[i]) : undefined);
+        // A wide cell's empty place is as deep as a cell, not a square of its width that ran into the cells beside it; only its dashed
+        // border, so the cell that comes to stand over it is still the surface its word is measured on.
+        const emptyPlace = (holder, more = {}) => {
+          const look = {fill: '#f7f1e4', stroke: Stage.tones.gray[1], 'stroke-width': 1.6, 'stroke-dasharray': '4 3', ...more};
+          if (cw < SLOT.wide) return tile(holder, 0, 0, cw * 14 * .82, look);
+          const w = (cw - SLOT.cell.inset) * 14 * .9, h = (SLOT.d - SLOT.cell.inset) * 14 * .9;
+          return make('rect', {x: -w / 2, y: -h / 2, width: w, height: h, rx: 4, ...look, fill: 'none'}, holder);
+        };
         for (let i = n - 1; i >= 0; i--) {
           const value = e.cells[i], y = at(i);
           if (value === null) {
             const hole = make('g', {class: 'cg-solid', transform: topMatrix(cx, y, SLOT.board.h)}, g);
-            tile(hole, 0, 0, cw * 14 * .82, {fill: '#f7f1e4', stroke: Stage.tones.gray[1], 'stroke-width': 1.6, 'stroke-dasharray': '4 3', 'data-answer': 'missing'});
+            emptyPlace(hole, {'data-answer': 'missing'});
           } else if (dropped.includes(i)) {
             // A dropped cell (cut off, left out of the window: guide 5.3 gray, as a box dropped without a look): a
             // smaller, lower gray cell with its value in gray, so it reads apart from the cells kept.
@@ -3593,7 +3604,7 @@ Stage.objects = (() => {
             // (rereview of computing-basics/overflow, 2026-12-08, F 5~6).
             const off = e.window ? (i === e.window[1] + 1 ? .3 : i === e.window[0] - 1 ? -.3 : 0) : 0, dy = y + off;
             block(g, cx, dy, {w: cw * .8, d: SLOT.d * .8, h: H, z: SLOT.board.h, r: 4, color: 'dropped', shadow: false});
-            const top = make('g', {transform: topMatrix(cx, dy, SLOT.board.h + H)}, waits.includes(i) ? Stage.result(g) : g);
+            const top = make('g', {transform: topMatrix(cx, dy, SLOT.board.h + H)}, waits.includes(i) ? got(i) : g);
             const size = Math.min(16, 16 * 1.15 * Stage.textWidth('88', 16, 850) / Stage.textWidth(String(value), 16, 850));
             if (value !== '') make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: '#4f5b63', 'data-answer': 'dropped'}, top).textContent = String(value);
           } else {
@@ -3602,9 +3613,13 @@ Stage.objects = (() => {
             // A marked cell whose value waits for the flowing value (reveal) turns green on arrival too, not before it
             // (guide 5.4 '결과는 점이 닿을 때', os/restart-and-storage: memory refilled on restart was green while empty).
             const late = on && waits.includes(i);
-            block(g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on && !late ? 'tripOn' : 'tripKey', shadow: false});
-            if (late) block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
-            if (harmed.includes(i)) block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'red', shadow: false});
+            // was: {index: null} (os/dynamic-linking): an empty place, dashed on the board, until the flowing value arrives
+            // and the cell stands there with it: a filled place reads apart from an empty one without its word.
+            const filled = e.was?.[i] === null;
+            if (filled) emptyPlace(make('g', {transform: topMatrix(cx, y, SLOT.board.h)}, g));
+            block(filled ? got(i) : g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on && !late ? 'tripOn' : 'tripKey', shadow: false});
+            if (late) block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
+            if (harmed.includes(i)) block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'red', shadow: false});
             seatMark(g, 'cg-seated', C.x, C.y, C.w, C.d, SLOT.board.h + SLOT.h);
             seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
             // was (os/shell): {index: value} what the cell held before, seen until the flowing value arrives, when the cell
@@ -3613,9 +3628,9 @@ Stage.objects = (() => {
               const old = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, g), said = String(e.was[i]);
               const oldSize = Math.min(cw >= SLOT.wide ? 16 : 18, 18 * (/^[\x20-\x7e]+$/.test(said) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(said, 18, 850));
               make('text', {x: 0, y: (oldSize * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': oldSize, 'font-weight': 850, fill: INK}, old).textContent = said;
-              block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'tripOn' : 'tripKey', shadow: false});
+              block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'tripOn' : 'tripKey', shadow: false});
             }
-            const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
+            const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? got(i) : g);
             // A value wider than about two and a half digits (a byte such as 234) is set smaller so it keeps clear of its cell's edges.
             const size = value === '' ? 18 : Math.min(cw >= SLOT.wide ? 16 : 18, 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
             if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);

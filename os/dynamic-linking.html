@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="앱 열 개가 모두 같은 화면 그리기 코드를 쓰면, 그 코드는 메모리에 몇 벌 있을까요?">
+<title>공유 라이브러리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=448ca90d80dabc9a"></script>
+<script src="../shared/stage/stage-objects.js?v=1db8717f6812f41f"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b281390747e81a31"></script>
+<script defer blocking="render" src="./dynamic-linking.en.js?v=f6f564213eaf7824"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 프로세스</p>
+    <h1>공유 라이브러리</h1>
+    <p>앱 열 개가 모두 같은 화면 그리기 코드를 쓰면, 그 코드는 메모리에 몇 벌 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">미리 붙이기와 실행할 때 잇기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">미리 붙이기와 실행할 때 잇기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/dynamic-linking.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽에 라이브러리. 위쪽 길은 정적 링킹 구역의 실행 파일을 거쳐 메모리로, 아래쪽 길은 동적 링킹 구역의 메모리로 곧장 간다. 그 왼쪽 앞에 둘째 실행 파일이 놓인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "md",
+ "question": "앱 열 개가 모두 같은 화면 그리기 코드를 쓰면, 그 코드는 메모리에 몇 벌 있을까요?",
+ "terms": [
+  {
+   "term": "정적 링킹",
+   "meaning": "실행 파일을 만들 때 라이브러리 코드를 파일 안에 미리 붙여 두는 방식.",
+   "step": 2
+  },
+  {
+   "term": "동적 링킹",
+   "meaning": "실행 파일에는 라이브러리 이름만 두고, 실행할 때 로더가 이어 붙이는 방식.",
+   "step": 4
+  },
+  {
+   "term": "공유 라이브러리",
+   "meaning": "메모리에 한 벌만 올려 여러 프로세스가 함께 쓰는 라이브러리.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 코드",
+   "role": "문제",
+   "title": "두 앱이 같은 그리기 코드를 씁니다",
+   "body": "사진 앱과 음악 앱은 둘 다 창과 글자를 그립니다. 그 코드는 앱마다 새로 짜지 않고 라이브러리에 있는 것을 씁니다. 사진 앱의 실행 파일에는 아직 그 코드가 없습니다. 이 앱이 돌려면 그리기 코드도 메모리에 있어야 합니다. 언제 이어 붙일까요?",
+   "takeaway": "그리기 코드가 든 라이브러리와, 둘째 칸이 빈 사진 앱의 실행 파일을 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "?"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "없음"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "그리기 코드",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       null
+      ]
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 종이 라이브러리 가 있고 그리기 코드, 2MB 라고 적혀 있습니다. 그 오른쪽 뒤 실행 파일 은 두 칸인데 첫 칸은 사진, 둘째 칸은 비어 있습니다. 그 앞 메모리 네 칸도 비어 있습니다. 회색 선이 셋을 잇습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미리 붙이기",
+   "role": "해 보기",
+   "title": "링커가 파일에 그리기 코드를 붙여 둡니다",
+   "body": "첫째 방법입니다. 실행 파일을 만들 때 링커가 라이브러리의 코드를 베껴 파일 안에 붙입니다. 이것이 정적 링킹입니다. 파일 하나에 다 들어 있어 이 파일만 있으면 돕니다. 대신 파일이 2MB 만큼 커집니다.",
+   "takeaway": "라이브러리에서 온 그리기가 실행 파일의 둘째 칸에 든 것을 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "만들 때"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "있음"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "그리기 코드",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "fs"
+      ],
+      "name": "정적 링킹",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "carry": {
+       "value": "그리기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "라이브러리에서 사진 앱의 실행 파일로 그리기가 갑니다. 파일의 둘째 칸에 초록 그리기 가 들어갑니다. 파일을 두른 점선 구역에 정적 링킹 이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 앱 실행",
+   "role": "해 보기",
+   "title": "두 앱을 돌리면 같은 코드가 두 벌 올라갑니다",
+   "body": "음악 앱도 같은 방법으로 만들었습니다. 두 앱을 돌리면 로더가 파일을 통째로 메모리에 올립니다. 그러면 똑같은 그리기 코드가 앱마다 한 벌씩 자리를 차지합니다. 앱이 열 개면 열 벌, 20MB 입니다.",
+   "takeaway": "메모리 네 칸에 초록 그리기 가 두 번 나오는 것을 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "만들 때"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "있음"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "앱마다 한 벌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "그리기 코드",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기"
+      ],
+      "marked": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기",
+       "음악",
+       "그리기"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": null,
+       "1": null,
+       "2": null,
+       "3": null
+      }
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "fs"
+      ],
+      "name": "정적 링킹",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "reference": true
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "carry": {
+       "value": "두 앱",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "실행 파일 에서 메모리로 두 앱이 갑니다. 메모리 칸은 사진, 그리기, 음악, 그리기 이고 그리기 두 칸이 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름만 두기",
+   "role": "해 보기",
+   "title": "둘째 방법은 파일에 이름만 적어 둡니다",
+   "body": "이번에는 사진 앱의 실행 파일에 코드를 붙이지 않고, 그리기 라이브러리가 필요하다는 이름만 적습니다. 파일은 작습니다. 대신 돌리는 순간에 누군가 메모리에서 진짜 코드를 이어 주어야 합니다.",
+   "takeaway": "위쪽 파일의 초록 그리기 와 아래쪽 파일의 이름 을 견주어 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "실행할 때"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "이름만"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "그리기 코드",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기"
+      ],
+      "marked": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기",
+       "음악",
+       "그리기"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": null,
+       "1": null,
+       "2": null,
+       "3": null
+      }
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "fs"
+      ],
+      "name": "정적 링킹",
+      "clear": "all"
+     },
+     "fd": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "이름"
+      ],
+      "sub": "그리기는 이름만"
+     },
+     "md": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "right",
+      "cells": [
+       null,
+       null,
+       null
+      ]
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "md"
+      ],
+      "name": "동적 링킹",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "reference": true
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "reference": true
+     },
+     "rund": {
+      "from": "fd",
+      "to": "md",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "share": {
+      "from": "lib",
+      "to": "md",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 둘째 메모리와 둘째 실행 파일이 나타납니다. 파일의 칸은 사진, 이름 이고 이름표 둘째 줄에 그리기는 이름만 이라고 적혀 있으며 메모리 세 칸은 비어 있습니다. 메모리를 두른 점선 구역에 동적 링킹 이라고 적혀 있습니다. 회색 선이 라이브러리와 파일을 이 메모리에 잇습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실행할 때 잇기",
+   "role": "해 보기",
+   "title": "돌리는 순간 로더가 라이브러리를 이어 붙입니다",
+   "body": "사진 앱을 돌리면 로더가 파일에 적힌 이름을 보고 라이브러리도 메모리에 올린 뒤, 사진 코드가 그 자리를 부르도록 이어 줍니다. 이것이 동적 링킹입니다. 이렇게 메모리에서 함께 쓰도록 만든 라이브러리를 공유 라이브러리라 합니다.",
+   "takeaway": "사진은 파일에서, 그리기는 라이브러리에서 메모리로 오는 것을 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "실행할 때"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "이름만"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "한 벌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "공유 라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "그리기 코드",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기"
+      ],
+      "marked": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기",
+       "음악",
+       "그리기"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": null,
+       "1": null,
+       "2": null,
+       "3": null
+      }
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "fs"
+      ],
+      "name": "정적 링킹",
+      "clear": "all"
+     },
+     "fd": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "이름"
+      ],
+      "sub": "그리기는 이름만"
+     },
+     "md": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "right",
+      "cells": [
+       "사진",
+       "그리기",
+       null
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ],
+      "was": {
+       "0": null,
+       "1": null
+      },
+      "after": {
+       "0": "rund",
+       "1": "share"
+      }
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "md"
+      ],
+      "name": "동적 링킹",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "reference": true
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "reference": true
+     },
+     "rund": {
+      "from": "fd",
+      "to": "md",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "share": {
+      "from": "lib",
+      "to": "md",
+      "carry": {
+       "value": "그리기",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽 사진 앱의 실행 파일에서 동적 링킹 메모리로 사진이, 라이브러리에서 같은 메모리로 그리기가 갑니다. 메모리 칸은 사진, 그리기(초록), 빈칸입니다. 라이브러리의 이름표가 공유 라이브러리 가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 쓰기",
+   "role": "답",
+   "title": "음악 앱은 이미 있는 한 벌을 함께 씁니다",
+   "body": "이제 같은 방법으로 만든 음악 앱을 돌립니다. 그리기 코드는 이미 메모리에 있으므로 로더는 음악 코드만 올리고 있던 것에 잇습니다. 두 프로세스가 공유 라이브러리 한 벌을 함께 씁니다. 앱이 열 개여도 그리기 코드는 한 벌, 2MB 입니다.",
+   "takeaway": "위 메모리의 그리기 두 칸과 아래 메모리의 그리기 한 칸을 견주어 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "실행할 때"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "이름만"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "모두 합쳐 한 벌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "공유 라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "그리기 코드",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기"
+      ],
+      "marked": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기",
+       "음악",
+       "그리기"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": null,
+       "1": null,
+       "2": null,
+       "3": null
+      }
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "fs"
+      ],
+      "name": "정적 링킹",
+      "clear": "all"
+     },
+     "fd": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "음악",
+       "이름"
+      ],
+      "sub": "그리기는 이름만"
+     },
+     "md": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "right",
+      "cells": [
+       "사진",
+       "그리기",
+       "음악"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       2
+      ],
+      "was": {
+       "2": null
+      }
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "md"
+      ],
+      "name": "동적 링킹",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "reference": true
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "reference": true
+     },
+     "rund": {
+      "from": "fd",
+      "to": "md",
+      "carry": {
+       "value": "음악",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "share": {
+      "from": "lib",
+      "to": "md",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "동적 링킹 메모리에 음악이 들어와 사진, 그리기, 음악이 됩니다. 그리기는 여전히 한 칸입니다. 위 메모리에는 그리기가 두 칸입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고치기",
+   "role": "사례",
+   "title": "라이브러리를 고치면 동적 쪽만 새것을 씁니다",
+   "body": "그리기 코드에서 잘못을 찾아 고쳤습니다. 동적 링킹으로 만든 앱은 다시 돌리기만 하면 고친 라이브러리를 씁니다. 정적 링킹으로 만든 앱은 옛 코드가 파일 안에 있으므로, 앱마다 다시 만들어야 합니다. 대신 동적 쪽은 라이브러리 파일이 없어지면 돌지 못합니다.",
+   "takeaway": "고친 새 그리기가 아래 메모리로만 가고, 위쪽 파일의 그리기는 그대로인 것을 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "실행할 때"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "이름만"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "고친 한 벌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "공유 라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "새 그리기",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기"
+      ],
+      "marked": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기",
+       "음악",
+       "그리기"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": null,
+       "1": null,
+       "2": null,
+       "3": null
+      }
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "fs"
+      ],
+      "name": "정적 링킹",
+      "clear": "all"
+     },
+     "fd": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "음악",
+       "이름"
+      ],
+      "sub": "그리기는 이름만"
+     },
+     "md": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "right",
+      "cells": [
+       "사진",
+       "새것",
+       "음악"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "그리기"
+      }
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "md"
+      ],
+      "name": "동적 링킹",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "reference": true
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "reference": true
+     },
+     "rund": {
+      "from": "fd",
+      "to": "md",
+      "reference": true
+     },
+     "share": {
+      "from": "lib",
+      "to": "md",
+      "carry": {
+       "value": "새 그리기",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "라이브러리의 글이 새 그리기 로 바뀌고, 동적 링킹 메모리로 새 그리기가 가 그리기 칸이 새것 이 됩니다. 라이브러리에서 위쪽 파일로는 아무것도 가지 않고, 위쪽 칸은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "미리 붙이면 앱마다, 실행할 때 이으면 한 벌",
+   "body": "정적 링킹은 파일 안에 코드를 미리 붙여 혼자서도 돕니다. 동적 링킹은 이름만 두었다가 실행할 때 메모리에서 잇고, 공유 라이브러리 한 벌을 여러 앱이 함께 씁니다. 오늘날 대부분의 앱은 그리기 코드를 동적으로 잇습니다.",
+   "takeaway": "점선 구역이 파일을 둘렀는지 메모리를 둘렀는지, 메모리마다 그리기가 몇 칸인지 견주어 보세요.",
+   "chips": [
+    [
+     "붙는 때",
+     "만들 때 ↔ 실행할 때"
+    ],
+    [
+     "파일 안의 그리기 코드",
+     "있음 ↔ 이름만"
+    ],
+    [
+     "메모리의 그리기 코드",
+     "앱마다 ↔ 한 벌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "lib": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "공유 라이브러리",
+      "w": 124,
+      "topPad": true,
+      "rows": [
+       "새 그리기",
+       "2MB"
+      ]
+     },
+     "fs": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기"
+      ],
+      "marked": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "ms": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "사진",
+       "그리기",
+       "음악",
+       "그리기"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": null,
+       "1": null,
+       "2": null,
+       "3": null
+      }
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "fs"
+      ],
+      "name": "정적 링킹",
+      "clear": "all"
+     },
+     "fd": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "실행 파일",
+      "nameSide": "below",
+      "cells": [
+       "음악",
+       "이름"
+      ],
+      "sub": "그리기는 이름만"
+     },
+     "md": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "메모리",
+      "nameSide": "right",
+      "cells": [
+       "사진",
+       "새것",
+       "음악"
+      ],
+      "marked": [
+       1
+      ]
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "md"
+      ],
+      "name": "동적 링킹",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "glue": {
+      "from": "lib",
+      "to": "fs",
+      "reference": true
+     },
+     "runs": {
+      "from": "fs",
+      "to": "ms",
+      "reference": true
+     },
+     "rund": {
+      "from": "fd",
+      "to": "md",
+      "reference": true
+     },
+     "share": {
+      "from": "lib",
+      "to": "md",
+      "reference": true
+     }
+    },
+    "memo": "앱 열 개: 정적 10벌 · 동적 1벌"
+   },
+   "description": "선이 모두 회색으로 쉬고 있습니다. 정적 링킹 구역은 파일을 두르고 그 메모리에는 그리기가 두 칸, 동적 링킹 구역은 메모리를 두르고 그리기가 한 칸입니다. 메모 앱 열 개: 정적 10벌 · 동적 1벌 이 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"lib": [-13.3, -10.2], "fs": [-13.3, 10.3], "ms": [1.7, 10.3], "md": [2.7, -10.2], "fd": [2.7, -27.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
