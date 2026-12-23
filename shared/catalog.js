@@ -2506,6 +2506,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "database/anomalies-fd"
+            },
+            {
+              "id": "28",
+              "ref": "database/decomposition"
             }
           ]
         }
@@ -8268,6 +8272,18 @@ const courseCatalog = {
             "math/functions-math"
           ],
           "page": "database/anomalies-fd.html"
+        },
+        {
+          "id": "decomposition",
+          "title": "무손실 분해와 종속성 보존",
+          "titleEn": "Lossless decomposition and dependency preservation",
+          "question": "큰 표를 둘로 나눈 뒤 다시 이으면 원래 표와 원래 규칙이 그대로 살아날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/anomalies-fd",
+            "database/joins"
+          ],
+          "page": "database/decomposition.html"
         }
       ]
     },
@@ -9657,6 +9673,7 @@ const courseCatalog = {
     "database/weak-entities": "databases",
     "database/er-to-relations": "databases",
     "database/anomalies-fd": "databases",
+    "database/decomposition": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",

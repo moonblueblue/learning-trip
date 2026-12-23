@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="큰 표를 둘로 나눈 뒤 다시 이으면 원래 표와 원래 규칙이 그대로 살아날까요?">
+<title>무손실 분해와 종속성 보존</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0b1ce270c763dd1c"></script>
+<script defer blocking="render" src="./decomposition.en.js?v=8c8307dfce5f0aee"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 정규화</p>
+    <h1>무손실 분해와 종속성 보존</h1>
+    <p>큰 표를 둘로 나눈 뒤 다시 이으면 원래 표와 원래 규칙이 그대로 살아날까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 학생과 같은 전화번호</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 학생과 같은 전화번호</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/decomposition.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 학번 A가 학과 B를 정하고 B가 전화 C를 정한다. 서로 다른 두 학과가 전화 하나를 함께 쓴다. 붙여 적은 세 글자가 한 행이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "큰 표를 둘로 나눈 뒤 다시 이으면 원래 표와 원래 규칙이 그대로 살아날까요?",
+ "terms": [
+  {
+   "term": "정규화",
+   "meaning": "같은 사실을 거듭 적어 생기는 문제를 줄이도록 규칙에 따라 표를 정리하는 일입니다.",
+   "step": 1
+  },
+  {
+   "term": "무손실 분해",
+   "meaning": "규칙을 지킨 원본이라면 언제나 나눈 표를 다시 이었을 때 원본 그대로가 되는 나눔입니다.",
+   "step": 5
+  },
+  {
+   "term": "종속성 보존",
+   "meaning": "나눈 표마다 따로 검사할 수 있는 규칙들로 원래 함수 종속을 모두 보장하는 성질입니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 학생",
+   "role": "문제",
+   "title": "학과가 달라도 전화는 같습니다",
+   "body": "학번 A가 학과 B를 정하고 학과가 전화 C를 정합니다. 1X7은 학생 1의 학과가 X이고 전화가 7이라는 뜻입니다. 같은 사실을 거듭 적는 문제를 줄이려 표를 정리하는 일을 정규화라고 합니다.",
+   "takeaway": "원본 두 행의 가운데와 끝을 봅니다.",
+   "chips": [
+    [
+     "열",
+     "ABC"
+    ],
+    [
+     "이은 행 수",
+     "?"
+    ],
+    [
+     "B → C 검사",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "열 이름",
+      "rows": [
+       "A 학번",
+       "B 학과",
+       "C 전화"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [],
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원본 두 행의 가운데와 끝을 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "전화로 분리",
+   "role": "해 보기",
+   "title": "두 표에 전화를 남깁니다",
+   "body": "학번과 전화만 뽑은 표를 AC, 학과와 전화만 뽑은 표를 BC로 적습니다. 두 표에서 같은 전화끼리 짝을 찾습니다.",
+   "takeaway": "17의 7과 끝이 같은 짝을 BC에서 찾습니다.",
+   "chips": [
+    [
+     "열",
+     "C"
+    ],
+    [
+     "이은 행 수",
+     "?"
+    ],
+    [
+     "B → C 검사",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "공통 C",
+      "rows": [
+       "AC   17   27",
+       "BC   X7   Y7"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [],
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "17의 7과 끝이 같은 짝을 BC에서 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가짜 행",
+   "role": "해 보기",
+   "title": "학생 1이 두 학과에 나타납니다",
+   "body": "전화 7로 이으면 17은 X7과도 Y7과도 이어집니다. 27도 마찬가지입니다. 원래 어느 학생이 어느 학과였는지 알 수 없습니다.",
+   "takeaway": "× 옆 두 행을 원본에서 찾아봅니다.",
+   "chips": [
+    [
+     "열",
+     "C"
+    ],
+    [
+     "이은 행 수",
+     "4"
+    ],
+    [
+     "B → C 검사",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "공통 C",
+      "rows": [
+       "AC   17   27",
+       "BC   X7   Y7",
+       "ABC   1X7   2Y7",
+       "×   1Y7   2X7"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [
+       3
+      ],
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "× 옆 두 행을 원본에서 찾아봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "학번으로",
+   "role": "해 보기",
+   "title": "이번에는 학번을 남깁니다",
+   "body": "원본에서 다시 시작해 학번과 학과를 AB에, 학번과 전화를 AC에 적습니다. 두 표를 학번으로 잇습니다.",
+   "takeaway": "1X와 첫 글자가 같은 짝을 AC에서 찾습니다.",
+   "chips": [
+    [
+     "열",
+     "A"
+    ],
+    [
+     "이은 행 수",
+     "?"
+    ],
+    [
+     "B → C 검사",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "공통 A",
+      "rows": [
+       "AB   1X   2Y",
+       "AC   17   27",
+       "ABC   1X7   2Y7"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [],
+      "marked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1X와 첫 글자가 같은 짝을 AC에서 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복원",
+   "role": "해 보기",
+   "title": "원래 두 행만 돌아옵니다",
+   "body": "학번이 학과를 정하고 학과가 전화를 정하므로 학번 하나에 전화도 하나입니다. 규칙을 지킨 어떤 원본이든 다시 이으면 그대로 돌아오는 나눔을 무손실 분해라고 합니다.",
+   "takeaway": "이은 ABC와 원본을 한 행씩 짝짓습니다.",
+   "chips": [
+    [
+     "열",
+     "A"
+    ],
+    [
+     "이은 행 수",
+     "2"
+    ],
+    [
+     "B → C 검사",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "공통 A",
+      "rows": [
+       "AB   1X   2Y",
+       "AC   17   27",
+       "ABC   1X7   2Y7"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [],
+      "marked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화 · 무손실 분해",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이은 ABC와 원본을 한 행씩 짝짓습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 검사",
+   "role": "답",
+   "title": "학과와 전화를 함께 볼 수 있나요?",
+   "body": "나눈 표를 따로 검사해 원래 함수 종속을 모두 지킬 수 있으면 종속성 보존이라고 합니다. AB와 AC에서는 같은 학과의 두 학생에게 다른 전화를 적어도 표마다 학번만 확인하면 통과합니다.",
+   "takeaway": "AB와 AC 중 B와 C가 함께 있는 표를 찾습니다.",
+   "chips": [
+    [
+     "열",
+     "A"
+    ],
+    [
+     "이은 행 수",
+     "2"
+    ],
+    [
+     "B → C 검사",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "종속성 보존",
+      "rows": [
+       "AB   1X   2Y",
+       "AC   17   27",
+       "ABC   1X7   2Y7",
+       "B → C   ?"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [
+       3
+      ],
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화 · 무손실 분해",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "AB와 AC 중 B와 C가 함께 있는 표를 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "학과로",
+   "role": "사례",
+   "title": "학과로 이으면 어떤가요?",
+   "body": "원본을 AB와 BC로 나눕니다. 학과가 전화를 하나로 정하므로 학생마다 그 학과의 전화 하나만 이어집니다.",
+   "takeaway": "1X에는 X7을, 2Y에는 Y7을 잇습니다.",
+   "chips": [
+    [
+     "열",
+     "B"
+    ],
+    [
+     "이은 행 수",
+     "2"
+    ],
+    [
+     "B → C 검사",
+     "BC"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "종속성 보존",
+      "rows": [
+       "AB   1X   2Y",
+       "BC   X7   Y7",
+       "ABC   1X7   2Y7"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [],
+      "marked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화 · 무손실 분해",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1X에는 X7을, 2Y에는 Y7을 잇습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 조건",
+   "role": "정리",
+   "title": "원본과 규칙을 모두 지킵니다",
+   "body": "AB에서 학번마다 학과가 하나인지, BC에서 학과마다 전화가 하나인지 확인합니다. 이 나눔은 무손실 분해이면서 종속성도 보존합니다.",
+   "takeaway": "원본의 두 화살표를 AB와 BC에 각각 맞춥니다.",
+   "chips": [
+    [
+     "열",
+     "B"
+    ],
+    [
+     "이은 행 수",
+     "2"
+    ],
+    [
+     "B → C 검사",
+     "BC"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원본",
+      "rows": [
+       "ABC",
+       "1X7 2Y7",
+       "A → B",
+       "B → C"
+      ],
+      "w": 92,
+      "topPad": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "column": "a",
+      "tab": "종속성 보존",
+      "rows": [
+       "AB   1X   2Y",
+       "BC   X7   Y7",
+       "ABC   1X7   2Y7",
+       "B → C   X7   Y7"
+      ],
+      "w": 172,
+      "topPad": true,
+      "wrong": [],
+      "marked": [
+       3
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "tone": "teal",
+      "name": "정규화 · 무손실 분해",
+      "room": 8
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원본의 두 화살표를 AB와 BC에 각각 맞춥니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [-16.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
