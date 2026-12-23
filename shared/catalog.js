@@ -2155,6 +2155,19 @@ const courseCatalog = {
               "ref": "os/scheduler"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "주소 공간과 페이징",
+          "titleEn": "Memory & paging",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "24",
+              "ref": "os/memory-api"
+            }
+          ]
         }
       ]
     },
@@ -7145,6 +7158,21 @@ const courseCatalog = {
             "programming/queues"
           ],
           "page": "os/scheduler.html"
+        },
+        {
+          "id": "memory-api",
+          "title": "동적 메모리 할당",
+          "titleEn": "Dynamic memory allocation",
+          "question": "사진을 몇 장 열지 미리 모르는 앱은 실행 중에 메모리를 어떻게 더 받고 돌려줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "os/syscall",
+            "computer-architecture/memory-regions",
+            "computer-architecture/pointers",
+            "computing-basics/bugs"
+          ],
+          "page": "os/memory-api.html"
         }
       ]
     },
@@ -8522,6 +8550,7 @@ const courseCatalog = {
     "os/ipc": "operating-systems",
     "os/pipes": "operating-systems",
     "os/scheduler": "operating-systems",
+    "os/memory-api": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",

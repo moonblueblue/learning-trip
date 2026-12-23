@@ -695,7 +695,10 @@ const Stage = (() => {
     // line to the screen (computing-basics request of 2026-12-17, troubleshooting E). A floor line only.
     function partOf(e, key, name) {
       if (name == null) return null;
-      const at = type(e).parts?.(e)?.[name];
+      // While a step changes, an object may still show its old state: a part only its new state has (os/memory-api: a board
+      // that grows by a cell) is read from the state it is moving to. A part neither state has still stops with an error.
+      const next = stage.ents.get(key)?.tween?.to;
+      const at = type(e).parts?.(e)?.[name] ?? (next && type(next).parts?.(next)?.[name]);
       if (!at) throw new Error(`Stage line: the object "${key}" has no part "${name}"${type(e).parts ? ` (it has ${Object.keys(type(e).parts(e)).join(', ') || 'none'})` : ''}.`);
       return at;
     }

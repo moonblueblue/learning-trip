@@ -3528,8 +3528,8 @@ Stage.objects = (() => {
         // nameSide (v2.55, check-objects.py): the name past the right corner runs along a line leaving in the flow's
         // direction (+y) and stands 5.3 px from it whatever the name; 'left' puts it past the left corner, 'below'
         // under the front corner. Left out, as before.
-        else if (e.name && e.nameSide === 'left') pill(g, ...plus(P(-half, -half, D.h * .5), -10, 0), e.name, {align: 'right', ...look});
-        // nameDrop (os/context-switch): px the plate below stands lower, where two lines leaving forward open wide enough for it.
+        else if (e.name && e.nameSide === 'left') pill(g, ...plus(P(-half, -half, D.h * .5), -10, e.nameDrop ?? 0), e.name, {align: 'right', ...look});
+        // nameDrop (os/context-switch; 'left' too, os/virtual): px the plate stands lower, where two lines open wide enough for it.
         else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(half, -half), 0, (e.sub ? 29.5 : 22) + (e.nameDrop ?? 0)), e.name, look);
         // 'right-low' (v2.67): past the right corner as the default, NAME_DROP px lower, so it keeps the 6 px of a new
         // lesson from the +y line at the scale a full scene takes (linux/filters: the default stood 3.0 px off at 0.66).
