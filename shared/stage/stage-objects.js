@@ -2996,7 +2996,7 @@ Stage.objects = (() => {
           }
           const one = (c, k) => !c.head && marked.some(m => Array.isArray(m) && m[0] === c.record && m[1] === k);
           for (const c of placed) c.cells.forEach((cell, k) => {
-            if (one(c, k)) make('rect', {x: c.left + 1.5, y: y + 2.5 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 2, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, hidden(c.record, k) ? Stage.result(face) : face);
+            if (one(c, k)) make('rect', {x: c.left + 1.5, y: y + 4 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 5, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, hidden(c.record, k) ? Stage.result(face) : face);
             const holder = !c.head && hidden(c.record, k) ? Stage.result(words) : words;
             faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#21584d' : marked.includes(c.record) || one(c, k) ? Stage.tones.green[1] : wrong.includes(c.record) ? Stage.tones.red[1] : INK);
           });

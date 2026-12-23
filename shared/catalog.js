@@ -2157,6 +2157,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "os/scheduling"
+            },
+            {
+              "id": "25",
+              "ref": "os/multicore"
             }
           ]
         },
@@ -2168,11 +2172,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "os/memory-api"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "os/virtual"
             }
           ]
@@ -2185,7 +2189,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "os/device-drivers"
             }
           ]
@@ -7249,6 +7253,20 @@ const courseCatalog = {
             "computer-architecture/memory"
           ],
           "page": "os/device-drivers.html"
+        },
+        {
+          "id": "multicore",
+          "title": "멀티코어 스케줄링",
+          "titleEn": "Multicore scheduling",
+          "question": "코어가 여럿이면 스케줄러는 일을 어느 코어에 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/scheduler",
+            "computer-architecture/power-wall",
+            "computer-architecture/cache",
+            "computer-architecture/cache-coherence"
+          ],
+          "page": "os/multicore.html"
         }
       ]
     },
@@ -8665,6 +8683,7 @@ const courseCatalog = {
     "os/pipes": "operating-systems",
     "os/scheduler": "operating-systems",
     "os/scheduling": "operating-systems",
+    "os/multicore": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
     "os/device-drivers": "operating-systems",
