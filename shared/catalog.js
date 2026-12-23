@@ -2465,6 +2465,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "database/er-basics"
+            },
+            {
+              "id": "23",
+              "ref": "database/attribute-kinds"
             }
           ]
         }
@@ -8111,6 +8115,17 @@ const courseCatalog = {
             "programming/objects"
           ],
           "page": "database/er-basics.html"
+        },
+        {
+          "id": "attribute-kinds",
+          "title": "속성의 종류",
+          "titleEn": "Kinds of attributes",
+          "question": "주소처럼 쪼개지는 값, 전화번호처럼 여러 개인 값, 나이처럼 계산되는 값은 그림에 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/er-basics"
+          ],
+          "page": "database/attribute-kinds.html"
         }
       ]
     },
@@ -9453,6 +9468,7 @@ const courseCatalog = {
     "database/recursive-queries": "databases",
     "database/window-functions": "databases",
     "database/er-basics": "databases",
+    "database/attribute-kinds": "databases",
     "security/assets-threats": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
