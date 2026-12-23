@@ -2177,6 +2177,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "network/network-devices"
+            },
+            {
+              "id": "3",
+              "ref": "network/lan-wan"
             }
           ]
         }
@@ -7165,6 +7169,18 @@ const courseCatalog = {
             "computing-basics/internet"
           ],
           "page": "network/network-devices.html"
+        },
+        {
+          "id": "lan-wan",
+          "title": "근거리 통신망과 광역 통신망",
+          "titleEn": "LAN and WAN",
+          "question": "집 안 프린터로 보낼 때와 다른 도시의 서버로 보낼 때, 데이터는 누구의 네트워크를 거칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/network-devices",
+            "computing-basics/protocols"
+          ],
+          "page": "network/lan-wan.html"
         }
       ]
     },
@@ -8475,6 +8491,7 @@ const courseCatalog = {
     "os/scheduler": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
+    "network/lan-wan": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
