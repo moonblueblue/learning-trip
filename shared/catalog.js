@@ -2209,6 +2209,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "database/data-lifecycle"
+            },
+            {
+              "id": "4",
+              "ref": "database/data-models"
             }
           ]
         }
@@ -7228,6 +7232,19 @@ const courseCatalog = {
             "computing-basics/data-information"
           ],
           "page": "database/data-lifecycle.html"
+        },
+        {
+          "id": "data-models",
+          "title": "데이터 모델",
+          "titleEn": "Data model",
+          "question": "학생 명부에서 칸의 짜임과 오늘 적힌 값 가운데 어느 쪽이 더 자주 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/dbms",
+            "programming/state-trace",
+            "computing-basics/os-layers"
+          ],
+          "page": "database/data-models.html"
         }
       ]
     },
@@ -8511,6 +8528,7 @@ const courseCatalog = {
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
+    "database/data-models": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
