@@ -1879,6 +1879,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "computer-architecture/dma"
+            },
+            {
+              "id": "61",
+              "ref": "computer-architecture/storage-devices"
             }
           ]
         },
@@ -1890,7 +1894,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-architecture/faults"
             }
           ]
@@ -6236,6 +6240,18 @@ const courseCatalog = {
             "computer-architecture/interrupts"
           ],
           "page": "computer-architecture/dma.html"
+        },
+        {
+          "id": "storage-devices",
+          "title": "디스크와 SSD",
+          "titleEn": "Disks and SSDs",
+          "question": "디스크와 SSD 는 안이 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/dma",
+            "computer-architecture/hierarchy"
+          ],
+          "page": "computer-architecture/storage-devices.html"
         }
       ]
     },
@@ -7574,6 +7590,7 @@ const courseCatalog = {
     "computer-architecture/io-basics": "computer-architecture",
     "computer-architecture/interrupts": "computer-architecture",
     "computer-architecture/dma": "computer-architecture",
+    "computer-architecture/storage-devices": "computer-architecture",
     "computer-architecture/faults": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
