@@ -2002,6 +2002,10 @@ const courseCatalog = {
             {
               "id": "73",
               "ref": "computer-architecture/domain-specific"
+            },
+            {
+              "id": "74",
+              "ref": "computer-architecture/warehouse-scale"
             }
           ]
         }
@@ -6653,6 +6657,18 @@ const courseCatalog = {
             "computer-architecture/energy"
           ],
           "page": "computer-architecture/domain-specific.html"
+        },
+        {
+          "id": "warehouse-scale",
+          "title": "창고 규모 컴퓨터",
+          "titleEn": "Warehouse-scale computer",
+          "question": "건물 하나가 컴퓨터 한 대처럼 일하려면 무엇이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/scaling",
+            "computer-architecture/faults"
+          ],
+          "page": "computer-architecture/warehouse-scale.html"
         }
       ]
     },
@@ -8137,6 +8153,7 @@ const courseCatalog = {
     "computer-architecture/energy": "computer-architecture",
     "computer-architecture/out-of-order": "computer-architecture",
     "computer-architecture/domain-specific": "computer-architecture",
+    "computer-architecture/warehouse-scale": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
