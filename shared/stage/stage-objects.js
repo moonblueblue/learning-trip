@@ -116,7 +116,7 @@ Stage.objects = (() => {
   const SHEET_TOP_PAD = 10;
   function sheetSize(e) {
     const top = e.title ? SHEET.title : 0;
-    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.picture ? SHEET.picture : 0) + (e.topPad ? SHEET_TOP_PAD : 0) + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad};
+    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.picture ? SHEET.picture : 0) + (e.topPad ? SHEET_TOP_PAD : 0) + (e.rows?.length ?? 0) * (SHEET.row + (e.rowGap ?? 0)) + SHEET.pad};
     const columns = tableColumns(e), fields = Math.max(...columns.map(c => c.cells.length));
     const need = columns.reduce((sum, c) => sum + c.width, 0) + SHEET.edge * 2;
     return {w: Math.max(e.w ?? 0, need), h: top + fields * SHEET.field + SHEET.pad, columns, fields, spare: Math.max(0, (e.w ?? 0) - need) / columns.length};
@@ -2921,6 +2921,8 @@ Stage.objects = (() => {
     // that row's height, the row's words in the tag's ink (tone: a pill tone, teal by default as a term's). A term that
     // names one line of code (a breakpoint, a base case, an elif, a function's definition) goes there, not under the
     // sheet (guide 5.2, v2.29).
+    // rowGap: extra height between plain rows, so tags on neighbouring rows keep 6 px (os/shell). Left out, as before.
+    // A tag's reveal: true makes it wait for the flowing value (os/shell: who asked is written when the request arrives).
     // reveal: ['marked'] makes the green frame wait for the flowing value (os/interrupts: the row is found only when the
     // number reaches the table). Left out, as before.
     // harmed: true paints the board itself the red of a thing harmed or lost (guide 5.3 red), so a sheet whose state
@@ -2966,13 +2968,13 @@ Stage.objects = (() => {
         const tagOf = i => tags.find(t => t.row === i);
         if (!isTable(e)) {
           if (e.topPad) y += SHEET_TOP_PAD;
-          (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * SHEET.row, line, 14.5, 750,
+          (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
           // A line's tag: a plate level with the screen just past the board's right end, at that line's height, and the
           // line's words in the tag's ink, so a term names one line and not the whole sheet (v2.29: '중단점', '기저 조건',
           // 'elif' and '함수 정의' beside or under a code sheet read as the sheet's name in seven lessons' reviews).
           const [ox, oy] = P(dx / 14, -SHEET.depth / 2, h / 2);
-          for (const t of tags) pill(g, ox + half + 10, oy + half / 2 + y + 18 + t.row * SHEET.row - 5, t.text, {tone: t.tone ?? 'teal', align: 'left'});
+          for (const t of tags) pill(t.reveal ? Stage.result(g) : g, ox + half + 10, oy + half / 2 + y + 18 + t.row * (SHEET.row + (e.rowGap ?? 0)) - 5, t.text, {tone: t.tone ?? 'teal', align: 'left'});
         } else {
           const body = fields * SHEET.field, marked = [].concat(e.marked ?? []), wrong = [].concat(e.wrong ?? []);
           // Under the words: the header column's fill, a thin rule between two data columns, and a rule between the
@@ -3294,9 +3296,12 @@ Stage.objects = (() => {
     // colour (T1).
     layer: {
       footprint: e => Math.max(e.w ?? LAYER.w, e.d ?? LAYER.d) + 1.2,
-      lineZ: () => LAYER.h / 2,
+      // ground (os/shell): the plate stands on the floor among devices, not in a stack, so its lines run on the floor and
+      // keep the floor axes: toward an object on the floor a line from the plate's middle height leaned 2 degrees off
+      // the grid (blind review G) and its head went under the plate. Left out, as before.
+      lineZ: e => e.ground ? 0 : LAYER.h / 2,
       // Its box in space, so a height line starts at the middle of the side it leaves (Stage: leaveSolid).
-      solid: e => ({w: e.w ?? LAYER.w, d: e.d ?? LAYER.d, h: LAYER.h}),
+      solid: e => e.ground ? null : ({w: e.w ?? LAYER.w, d: e.d ?? LAYER.d, h: LAYER.h}),
       outlines: e => [boxOutline(e.x, e.y, e.w ?? LAYER.w, e.d ?? LAYER.d, LAYER.h)],
       draw(g, e) {
         const w = e.w ?? LAYER.w, d = e.d ?? LAYER.d, h = LAYER.h;
@@ -3583,6 +3588,14 @@ Stage.objects = (() => {
             if (late) block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
             seatMark(g, 'cg-seated', C.x, C.y, C.w, C.d, SLOT.board.h + SLOT.h);
             seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
+            // was (os/shell): {index: value} what the cell held before, seen until the flowing value arrives, when the cell
+            // is drawn again with what it holds now (a file moved out or removed). Left out, as before.
+            if (e.was?.[i] != null) {
+              const old = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, g), said = String(e.was[i]);
+              const oldSize = Math.min(cw >= SLOT.wide ? 16 : 18, 18 * (/^[\x20-\x7e]+$/.test(said) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(said, 18, 850));
+              make('text', {x: 0, y: (oldSize * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': oldSize, 'font-weight': 850, fill: INK}, old).textContent = said;
+              block(Stage.result(g), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'tripOn' : 'tripKey', shadow: false});
+            }
             const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
             // A value wider than about two and a half digits (a byte such as 234) is set smaller so it keeps clear of its cell's edges.
             const size = value === '' ? 18 : Math.min(cw >= SLOT.wide ? 16 : 18, 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));

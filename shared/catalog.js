@@ -1985,6 +1985,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "9",
+              "ref": "os/shell"
+            },
+            {
+              "id": "10",
               "ref": "os/kernel"
             }
           ]
@@ -6477,6 +6481,17 @@ const courseCatalog = {
             "computer-architecture/cache"
           ],
           "page": "os/context-switch.html"
+        },
+        {
+          "id": "shell",
+          "title": "셸과 그림 화면",
+          "titleEn": "The shell and the graphical screen",
+          "question": "휴지통으로 끌어다 놓기와 글자로 친 지우기 명령은 커널에게 같은 부탁일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/syscall"
+          ],
+          "page": "os/shell.html"
         }
       ]
     },
@@ -7730,6 +7745,7 @@ const courseCatalog = {
     "os/syscall": "operating-systems",
     "os/interrupts": "operating-systems",
     "os/context-switch": "operating-systems",
+    "os/shell": "operating-systems",
     "os/kernel": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
