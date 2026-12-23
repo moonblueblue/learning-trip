@@ -2162,6 +2162,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "databases",
+      "title": "데이터베이스",
+      "titleEn": "Databases",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "데이터베이스와 모델",
+          "titleEn": "Databases & models",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "database/file-problems"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -7082,6 +7102,25 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "database",
+      "title": "데이터베이스",
+      "titleEn": "Databases",
+      "lessons": [
+        {
+          "id": "file-problems",
+          "title": "파일의 문제",
+          "titleEn": "File problems",
+          "question": "사서 셋이 대출 장부를 한 권씩 따로 적으면 같은 책의 기록은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/files-folders",
+            "computing-basics/data-information"
+          ],
+          "page": "database/file-problems.html"
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -7923,12 +7962,6 @@ const courseCatalog = {
       "lessons": []
     },
     {
-      "id": "database",
-      "title": "데이터베이스",
-      "titleEn": "Databases",
-      "lessons": []
-    },
-    {
       "id": "graphics",
       "title": "그래픽스",
       "titleEn": "Graphics",
@@ -8360,6 +8393,7 @@ const courseCatalog = {
     "os/ipc": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
+    "database/file-problems": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
