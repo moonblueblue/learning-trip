@@ -2699,6 +2699,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "security/classical-ciphers"
+            },
+            {
+              "id": "13",
+              "ref": "security/block-ciphers"
             }
           ]
         }
@@ -8867,6 +8871,18 @@ const courseCatalog = {
             "math/permutations-combinations"
           ],
           "page": "security/classical-ciphers.html"
+        },
+        {
+          "id": "block-ciphers",
+          "title": "잘라서 바꾸고 섞기를 되풀이하는 암호",
+          "titleEn": "A cipher that cuts, changes and mixes again and again",
+          "question": "같은 키를 나눠 가진 두 사람은 정해진 길이의 덩어리를 어떻게 아무도 못 알아보게 바꿀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/classical-ciphers",
+            "computing-basics/bits"
+          ],
+          "page": "security/block-ciphers.html"
         }
       ]
     },
@@ -10237,6 +10253,7 @@ const courseCatalog = {
     "security/trusted-base": "security",
     "security/crypto": "security",
     "security/classical-ciphers": "security",
+    "security/block-ciphers": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
