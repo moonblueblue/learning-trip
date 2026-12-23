@@ -1564,6 +1564,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "algorithms/nondeterminism"
+            },
+            {
+              "id": "68",
+              "ref": "algorithms/limits"
             }
           ]
         }
@@ -5535,6 +5539,18 @@ const courseCatalog = {
             "algorithms/regular-languages"
           ],
           "page": "algorithms/nondeterminism.html"
+        },
+        {
+          "id": "limits",
+          "title": "끝나는지 늘 맞히는 프로그램",
+          "titleEn": "A program that always knows whether programs end",
+          "question": "어떤 프로그램이든 끝나는지 늘 맞게 알려 주는 프로그램을 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/turing-machines",
+            "math/diagonal"
+          ],
+          "page": "algorithms/limits.html"
         }
       ]
     },
@@ -7564,6 +7580,7 @@ const courseCatalog = {
     "algorithms/turing-machines": "algorithms",
     "algorithms/chomsky": "algorithms",
     "algorithms/nondeterminism": "algorithms",
+    "algorithms/limits": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
