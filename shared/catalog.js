@@ -2408,6 +2408,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "database/joins"
+            },
+            {
+              "id": "17",
+              "ref": "database/views-access"
             }
           ]
         }
@@ -7874,6 +7878,20 @@ const courseCatalog = {
             "database/nulls-aggregates"
           ],
           "page": "database/joins.html"
+        },
+        {
+          "id": "views-access",
+          "title": "뷰와 권한",
+          "titleEn": "Views and privileges",
+          "question": "인턴에게 직원 표에서 월급 열만 빼고 읽게 하려면 무엇을 만들고 무엇을 줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql",
+            "database/data-independence",
+            "computing-basics/authentication",
+            "os/least-privilege"
+          ],
+          "page": "database/views-access.html"
         }
       ]
     },
@@ -9191,6 +9209,7 @@ const courseCatalog = {
     "database/nulls-aggregates": "databases",
     "database/subqueries": "databases",
     "database/joins": "databases",
+    "database/views-access": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
