@@ -2420,6 +2420,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "database/commit-rollback"
+            },
+            {
+              "id": "19",
+              "ref": "database/constraints"
             }
           ]
         }
@@ -7925,6 +7929,21 @@ const courseCatalog = {
             "programming/programming-languages"
           ],
           "page": "database/commit-rollback.html"
+        },
+        {
+          "id": "constraints",
+          "title": "무결성 제약 조건",
+          "titleEn": "Integrity constraint",
+          "question": "나이 칸에 -5 가 들어가는 일을 앱이 아니라 데이터베이스가 막게 하려면 무엇을 어디에 적어 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/integrity-rules",
+            "database/tables",
+            "computing-basics/data-cleaning",
+            "computing-basics/metadata",
+            "programming/input-validation"
+          ],
+          "page": "database/constraints.html"
         }
       ]
     },
@@ -9245,6 +9264,7 @@ const courseCatalog = {
     "database/joins": "databases",
     "database/views-access": "databases",
     "database/commit-rollback": "databases",
+    "database/constraints": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
