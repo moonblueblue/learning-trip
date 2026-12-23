@@ -2553,6 +2553,19 @@ const courseCatalog = {
               "ref": "database/graph-databases"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "저장과 인덱스",
+          "titleEn": "Storage & indexes",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "35",
+              "ref": "database/file-organization"
+            }
+          ]
         }
       ]
     },
@@ -8452,6 +8465,22 @@ const courseCatalog = {
             "math/paths-cycles"
           ],
           "page": "database/graph-databases.html"
+        },
+        {
+          "id": "file-organization",
+          "title": "파일 구성",
+          "titleEn": "File organization",
+          "question": "새 행을 파일 끝에 붙일 때와 정렬 순서에 맞춰 끼울 때, 넣고 찾는 데 페이지를 몇 번씩 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/page-tables",
+            "computer-architecture/storage-devices",
+            "computer-architecture/latency-numbers",
+            "algorithms/hash",
+            "os/devices",
+            "os/file-operations"
+          ],
+          "page": "database/file-organization.html"
         }
       ]
     },
@@ -9901,6 +9930,7 @@ const courseCatalog = {
     "database/spatial-data": "databases",
     "database/nosql-models": "databases",
     "database/graph-databases": "databases",
+    "database/file-organization": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",

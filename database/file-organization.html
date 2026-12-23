@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새 행을 파일 끝에 붙일 때와 정렬 순서에 맞춰 끼울 때, 넣고 찾는 데 페이지를 몇 번씩 읽을까요?">
+<title>파일 구성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d4cfc2b7d590979b"></script>
+<script defer blocking="render" src="./file-organization.en.js?v=0e491e0490e71425"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 저장 구조와 버퍼 관리</p>
+    <h1>파일 구성</h1>
+    <p>새 행을 파일 끝에 붙일 때와 정렬 순서에 맞춰 끼울 때, 넣고 찾는 데 페이지를 몇 번씩 읽을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">5를 넣고 다시 찾기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">5를 넣고 다시 찾기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/file-organization.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 정해진 빈 페이지도 읽고 쓰며 캐시는 비운다. 키가 하나뿐인 행을 페이지 한 칸으로 단순화하고 세 방식에서 5가 놓인 곳과 읽은 곳을 비교한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "새 행을 파일 끝에 붙일 때와 정렬 순서에 맞춰 끼울 때, 넣고 찾는 데 페이지를 몇 번씩 읽을까요?",
+ "terms": [
+  {
+   "term": "힙 파일",
+   "meaning": "정렬 순서와 관계없이 빈자리가 있는 페이지에 행을 넣는 파일입니다.",
+   "step": 1
+  },
+  {
+   "term": "순차 파일",
+   "meaning": "정한 열의 값 순서대로 행을 두는 파일입니다.",
+   "step": 1
+  },
+  {
+   "term": "해시 파일",
+   "meaning": "키에 해시 함수를 적용해 행을 둘 페이지를 정하는 파일입니다.",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 파일",
+   "role": "문제",
+   "title": "같은 행 세 개를 다른 규칙으로 놓습니다",
+   "body": "한 칸은 저장 장치에서 한 번에 읽고 쓰는 페이지입니다. 여기서는 한 페이지에 행 하나만 넣습니다. 힙 파일은 빈자리, 순차 파일은 키 순서, 해시 파일은 키로 계산한 자리를 씁니다. 매 작업 전에 캐시를 비우고 이미 마련한 빈 페이지도 쓰기 전에 읽습니다.",
+   "takeaway": "페이지 번호와 그 위의 키를 구분합니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "행 5"
+    ],
+    [
+     "읽은 페이지",
+     "?"
+    ],
+    [
+     "쓴 페이지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       null
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "6",
+       "7",
+       null
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       null,
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "페이지 번호와 그 위의 키를 구분합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝에 넣기",
+   "role": "해 보기",
+   "title": "힙 파일의 마지막 칸이 비었습니다",
+   "body": "빈자리가 3번 페이지라는 정보를 알고 있습니다. 그 페이지를 한 번 읽고 행 5를 넣어 한 번 씁니다. 앞의 행을 밀지 않습니다.",
+   "takeaway": "3번 칸 위의 5를 찾습니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "끝에 넣기"
+    ],
+    [
+     "읽은 페이지",
+     "1"
+    ],
+    [
+     "쓴 페이지",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       "5"
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below",
+      "marked": [
+       3
+      ],
+      "sub": "아무 빈칸",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "6",
+       "7",
+       null
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       null,
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "3번 칸 위의 5를 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "힙 찾기",
+   "role": "해 보기",
+   "title": "처음부터 한 칸씩 읽습니다",
+   "body": "5의 자리를 기억하지 않고 다시 찾습니다. 키 순서를 모르면 0번부터 차례로 읽다가 5를 만날 때 멈춥니다.",
+   "takeaway": "7, 4, 6, 5를 차례로 짚습니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "5 찾기"
+    ],
+    [
+     "읽은 페이지",
+     "4"
+    ],
+    [
+     "쓴 페이지",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       "5"
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "읽기 4",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "6",
+       "7",
+       null
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       null,
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "7, 4, 6, 5를 차례로 짚습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순서 지키기",
+   "role": "해 보기",
+   "title": "4와 6 사이에 5를 넣습니다",
+   "body": "순차 파일을 0번부터 읽어 6에서 멈춥니다. 6과 7을 한 칸씩 뒤로 밀기 위해 뒤의 두 페이지도 읽습니다. 읽은 페이지를 작업 중 보관하면 네 번 읽고 바뀐 1, 2, 3번을 한 번씩 씁니다.",
+   "takeaway": "바뀐 세 칸을 봅니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "끼우기"
+    ],
+    [
+     "읽은 페이지",
+     "4"
+    ],
+    [
+     "쓴 페이지",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       "5"
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "읽기 4",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [
+       1,
+       2,
+       3
+      ],
+      "sub": "밀기",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       null,
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "바뀐 세 칸을 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가운데 찾기",
+   "role": "해 보기",
+   "title": "정렬한 파일에서는 가운데부터 봅니다",
+   "body": "정렬된 키는 반씩 좁혀 찾을 수 있습니다. 0번부터 3번까지 가운데 두 칸 중 낮은 번호인 1번을 먼저 읽습니다. 이번에는 바로 5입니다.",
+   "takeaway": "첫 시도에 읽은 칸을 찾습니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "5 찾기"
+    ],
+    [
+     "읽은 페이지",
+     "1"
+    ],
+    [
+     "쓴 페이지",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       "5"
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "읽기 4",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [
+       1
+      ],
+      "sub": "읽기 1",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       null,
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 시도에 읽은 칸을 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "해시 넣기",
+   "role": "답",
+   "title": "나머지로 페이지를 정합니다",
+   "body": "해시 파일은 키를 4로 나눈 나머지를 페이지 번호로 씁니다. 5를 4로 나누면 1이 남습니다. 비어 있는 1번을 한 번 읽고 한 번 씁니다.",
+   "takeaway": "5를 새로 쓴 칸의 번호를 봅니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "해시 넣기"
+    ],
+    [
+     "읽은 페이지",
+     "1"
+    ],
+    [
+     "쓴 페이지",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       "5"
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "읽기 4",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [
+       1
+      ],
+      "sub": "읽기 1",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [],
+      "sub": "5 % 4 = 1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "5를 새로 쓴 칸의 번호를 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "해시 찾기",
+   "role": "사례",
+   "title": "같은 계산을 다시 합니다",
+   "body": "키 5를 찾을 때도 나머지는 1입니다. 다른 키와 자리가 겹치지 않는 이 예에서는 1번만 읽어 키가 5인지 확인합니다.",
+   "takeaway": "두 파일에서 1번을 고른 근거를 비교합니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "5 찾기"
+    ],
+    [
+     "읽은 페이지",
+     "1"
+    ],
+    [
+     "쓴 페이지",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       "5"
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "읽기 4",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [
+       1
+      ],
+      "sub": "읽기 1",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [
+       1
+      ],
+      "sub": "읽기 1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 파일에서 1번을 고른 근거를 비교합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연속 읽기",
+   "role": "정리",
+   "title": "네 번 읽어도 걸리는 시간은 다릅니다",
+   "body": "힙 파일의 네 페이지가 디스크에 붙어 있다고 합시다. 자리를 잡는 데 5 ms, 페이지 하나를 읽는 데 1 ms라면 차례로 읽을 때는 5 + 4 = 9 ms입니다. 매번 자리를 다시 잡으면 4 × 6 = 24 ms입니다. 장치에 따라 시간은 달라집니다.",
+   "takeaway": "0번부터 연속으로 읽는 네 칸과 나머지 두 파일의 찾기 칸을 비교합니다.",
+   "chips": [
+    [
+     "1칸 = 1페이지",
+     "따로 24 ms"
+    ],
+    [
+     "읽은 페이지",
+     "4"
+    ],
+    [
+     "쓴 페이지",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "7",
+       "4",
+       "6",
+       "5"
+      ],
+      "labels": true,
+      "name": "힙 파일",
+      "nameSide": "below",
+      "marked": [
+       0
+      ],
+      "sub": "0~3 연속 9 ms",
+      "tone": "teal",
+      "labelTones": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal",
+       "3": "teal"
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "순차 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [
+       1
+      ],
+      "sub": "읽기 1",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "labels": true,
+      "name": "해시 파일",
+      "nameSide": "below",
+      "level": "a",
+      "marked": [
+       1
+      ],
+      "sub": "읽기 1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "both": true,
+      "label": "비교"
+     }
+    },
+    "memo": null
+   },
+   "description": "0번부터 연속으로 읽는 네 칸과 나머지 두 파일의 찾기 칸을 비교합니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [18], "d": [36]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
