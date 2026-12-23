@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="프로그램이 아무리 안전해도 그 아래 운영체제가 뚫리면 어떻게 될까요?">
+<title>앱이 기대는 커널과 하드웨어를 작게 두기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d5d8b850cc5d0044"></script>
+<script defer blocking="render" src="./trusted-base.en.js?v=75a27e8e4bc6dc2b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 안전하게 짜는 원칙</p>
+    <h1>앱이 기대는 커널과 하드웨어를 작게 두기</h1>
+    <p>프로그램이 아무리 안전해도 그 아래 운영체제가 뚫리면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">은행 앱이 기대는 것</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">은행 앱이 기대는 것</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/trusted-base.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 은행 앱, 커널 판, 하드웨어 판, 글꼴 부품. 글꼴 부품을 커널 안에 두었을 때와 밖으로 뺐을 때를 견준다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "프로그램이 아무리 안전해도 그 아래 운영체제가 뚫리면 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "신뢰 컴퓨팅 기반",
+   "meaning": "앱의 보안이 기대는 커널과 하드웨어 전체(TCB). 이 가운데 하나라도 뚫리면 그 위의 보안이 모두 무너진다.",
+   "step": 2
+  },
+  {
+   "term": "단순한 메커니즘",
+   "meaning": "보호를 맡은 부분을 되도록 작고 단순하게 만들어 빠짐없이 검사할 수 있게 해야 한다는 원칙.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아래의 구멍",
+   "role": "문제",
+   "title": "은행 앱은 멀쩡한데 아래 커널 속 부품이 뚫렸습니다",
+   "body": "은행 앱은 빈틈없이 만들었습니다. 그런데 이 앱은 커널에 일을 부탁하고, 커널은 하드웨어 위에서 돕니다. 커널 안에서 글자를 그리는 글꼴 부품 하나가 나쁜 글꼴 파일에 뚫렸습니다. 위의 은행 앱은 어떻게 될까요?",
+   "takeaway": "빨간 글꼴 부품에서 커널로 가는 점선과, 물음표가 붙은 은행 앱까지 이어지는 선을 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "글꼴 부품"
+    ],
+    [
+     "글꼴 부품 자리",
+     "커널 안"
+    ],
+    [
+     "은행 앱",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part",
+      "tag": "?"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "reference": true
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "reference": true
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "reference": true
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 판 커널이 있고 왼쪽 아래에 판 하드웨어가 있습니다. 오른쪽 위 은행 앱과 커널, 커널과 하드웨어가 회색 선으로 이어집니다. 하드웨어에는 파란 CPU가 이어져 있습니다. 오른쪽의 빨간 글꼴 부품에서 커널로 회색 점선이 갑니다. 은행 앱 위에 물음표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기대는 전부",
+   "role": "해 보기",
+   "title": "앱의 보안은 아래 전체에 기댑니다",
+   "body": "은행 앱에서 회색 선을 따라 아래로 내려가 봅니다. 커널과 그 안의 부품, 하드웨어와 그 안의 CPU까지 모두 앱이 믿고 맡기는 곳입니다. 이렇게 보안이 기대는 부분 전체를 신뢰 컴퓨팅 기반(TCB)이라 합니다.",
+   "takeaway": "점선 구역 신뢰 컴퓨팅 기반 안에 든 것들과, 밖에 있는 은행 앱을 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "글꼴 부품"
+    ],
+    [
+     "글꼴 부품 자리",
+     "기반 안"
+    ],
+    [
+     "은행 앱",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part",
+      "tag": "?"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part"
+     },
+     "z": {
+      "type": "zone",
+      "x": 6.7,
+      "y": -6.6,
+      "w": 25.8,
+      "d": 25.2,
+      "holds": "kernel hw cpu",
+      "nameSide": "below",
+      "icon": "layers",
+      "name": "신뢰 컴퓨팅 기반",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "reference": true
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "reference": true
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "reference": true
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1단계 그림에 커널, 하드웨어, CPU, 글꼴 부품을 두른 점선 구역이 생기고, 구역 이름은 청록 신뢰 컴퓨팅 기반입니다. 은행 앱은 구역 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위로 번지기",
+   "role": "해 보기",
+   "title": "기반 안이 뚫리면 위의 앱도 뚫립니다",
+   "body": "뚫린 글꼴 부품은 커널 안에 있어서, 공격자의 나쁜 명령을 커널의 힘으로 실행합니다. 커널은 은행 앱의 메모리도 읽고 고칠 수 있습니다. 은행 앱에는 빈틈이 없는데도 함께 뚫렸습니다.",
+   "takeaway": "글꼴 부품에서 커널을 지나 은행 앱까지 가는 나쁜 명령과, 빨갛게 된 은행 앱을 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "글꼴 부품"
+    ],
+    [
+     "글꼴 부품 자리",
+     "기반 안"
+    ],
+    [
+     "은행 앱",
+     "뚫림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part",
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part"
+     },
+     "z": {
+      "type": "zone",
+      "x": 6.7,
+      "y": -6.6,
+      "w": 25.8,
+      "d": 25.2,
+      "holds": "kernel hw cpu",
+      "nameSide": "below",
+      "icon": "layers",
+      "name": "신뢰 컴퓨팅 기반",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "reference": true
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "reference": true
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "carry": {
+       "value": "나쁜 명령",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "carry": {
+       "value": "나쁜 명령",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "글꼴 부품에서 커널로, 커널에서 은행 앱으로 진한 화살표가 가고 빨간 나쁜 명령이 따라갑니다. 명령이 닿자 은행 앱이 빨갛게 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밖에 두었다면",
+   "role": "해 보기",
+   "title": "이번에는 글꼴 부품을 기반 밖에 둡니다",
+   "body": "글자를 그리는 데 커널의 힘은 필요 없습니다. 그래서 글꼴 부품을 기반에서 빼 보통 프로그램으로 둔 컴퓨터를 처음부터 다시 봅니다. 같은 나쁜 글꼴 파일에 이 부품이 뚫리면 은행 앱은 어떻게 될까요?",
+   "takeaway": "점선 구역 안의 빈자리와, 구역 밖으로 나간 글꼴 부품을 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "글꼴 부품"
+    ],
+    [
+     "글꼴 부품 자리",
+     "기반 밖"
+    ],
+    [
+     "은행 앱",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true,
+      "at": "partO"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part"
+     },
+     "z": {
+      "type": "zone",
+      "x": 6.7,
+      "y": -6.6,
+      "w": 25.8,
+      "d": 25.2,
+      "holds": "kernel hw cpu",
+      "nameSide": "below",
+      "icon": "layers",
+      "name": "신뢰 컴퓨팅 기반",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "reference": true
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "reference": true
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "reference": true
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "빨간 글꼴 부품이 점선 구역 밖 왼쪽 위로 옮겨 가고 구역 안에는 커널, 하드웨어, CPU만 남았습니다. 글꼴 부품에서 커널로 회색 점선이 갑니다. 은행 앱은 다시 파란색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 공격",
+   "role": "해 보기",
+   "title": "밖의 부품이 뚫리면 거기서 멈춥니다",
+   "body": "글꼴 부품은 이번에도 뚫렸습니다. 그런데 이제 보통 프로그램이라 커널의 힘이 없습니다. 커널이 허락되지 않은 명령을 거절하니, 나쁜 명령은 기반에 들어가지 못하고 은행 앱은 안전합니다.",
+   "takeaway": "글꼴 부품과 커널 사이의 빨간 ✕와, 파란 은행 앱을 3단계와 견주어 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "글꼴 부품"
+    ],
+    [
+     "글꼴 부품 자리",
+     "기반 밖"
+    ],
+    [
+     "은행 앱",
+     "안전"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true,
+      "at": "partO"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part"
+     },
+     "z": {
+      "type": "zone",
+      "x": 6.7,
+      "y": -6.6,
+      "w": 25.8,
+      "d": 25.2,
+      "holds": "kernel hw cpu",
+      "nameSide": "below",
+      "icon": "layers",
+      "name": "신뢰 컴퓨팅 기반",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "reference": true
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "reference": true
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "reference": true
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "구역 밖의 빨간 글꼴 부품에서 커널로 가는 선이 가운데 ✕가 있는 빨간 점선이 되었습니다. 은행 앱은 파란색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작은 기반",
+   "role": "답",
+   "title": "그래서 기대는 부분은 작고 단순하게 만듭니다",
+   "body": "운영체제가 뚫리면 위의 앱은 아무리 안전해도 함께 뚫립니다. 그래서 커널에는 꼭 필요한 것만 남깁니다. 부품이 적으면 뚫릴 곳이 적고 빠짐없이 검사할 수 있습니다. 이 원칙을 단순한 메커니즘이라 합니다.",
+   "takeaway": "커널 바로 아래에 붙은 부품을 뺀 커널, 단순한 메커니즘을 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "글꼴 부품"
+    ],
+    [
+     "글꼴 부품 자리",
+     "기반 밖"
+    ],
+    [
+     "은행 앱",
+     "안전"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true,
+      "at": "partO"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part"
+     },
+     "z": {
+      "type": "zone",
+      "x": 6.7,
+      "y": -6.6,
+      "w": 25.8,
+      "d": 25.2,
+      "holds": "kernel hw cpu",
+      "nameSide": "below",
+      "icon": "layers",
+      "name": "신뢰 컴퓨팅 기반",
+      "clear": "all"
+     },
+     "kernelN": {
+      "type": "label",
+      "at": "kernelN",
+      "text": "부품을 뺀 커널",
+      "sub": "단순한 메커니즘",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "reference": true
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "reference": true
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "reference": true
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "5단계 그림 그대로, 커널 판 바로 아래에 청록 이름표 부품을 뺀 커널, 둘째 줄 단순한 메커니즘이 붙었습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맨 아래",
+   "role": "사례",
+   "title": "하드웨어에 흠이 있으면 작은 커널도 앱을 지키지 못합니다",
+   "body": "2018년에 많은 컴퓨터와 휴대폰의 CPU에서 흠이 드러났습니다. 앱과 커널이 멀쩡해도 CPU를 거쳐 비밀을 훔쳐볼 수 있었습니다. 하드웨어도 기반 안이라, 여기가 뚫리면 위의 앱까지 위험합니다.",
+   "takeaway": "이번에는 빨간 CPU에서 하드웨어와 커널을 지나 은행 앱에 닿는 나쁜 명령을 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "CPU"
+    ],
+    [
+     "글꼴 부품 자리",
+     "기반 밖"
+    ],
+    [
+     "은행 앱",
+     "뚫림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part",
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true,
+      "at": "partO"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "harmed": true
+     },
+     "z": {
+      "type": "zone",
+      "x": 6.7,
+      "y": -6.6,
+      "w": 25.8,
+      "d": 25.2,
+      "holds": "kernel hw cpu",
+      "nameSide": "below",
+      "icon": "layers",
+      "name": "신뢰 컴퓨팅 기반",
+      "clear": "all"
+     },
+     "kernelN": {
+      "type": "label",
+      "at": "kernelN",
+      "text": "부품을 뺀 커널",
+      "sub": "단순한 메커니즘",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "carry": {
+       "value": "나쁜 명령",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "carry": {
+       "value": "나쁜 명령",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "carry": {
+       "value": "나쁜 명령",
+       "tone": "red"
+      },
+      "phase": 2
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "CPU가 빨갛게 되었습니다. CPU에서 하드웨어로, 하드웨어에서 커널로, 커널에서 은행 앱으로 진한 화살표가 가고 빨간 나쁜 명령이 따라갑니다. 은행 앱이 빨갛게 됩니다. 글꼴 부품과 커널 사이의 선은 여전히 ✕로 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "기반이 뚫리면 위가 모두 무너지니 기반을 작게 둡니다",
+   "body": "앱의 보안은 커널에서 하드웨어까지 신뢰 컴퓨팅 기반 전체에 기댑니다. 기반 안이 뚫리면 앱도 뚫리고, 밖에 둔 부품이 뚫리면 거기서 멈춥니다. 그래서 기반을 작고 단순하게 만듭니다.",
+   "takeaway": "기반 안에서 온 명령은 앱에 닿고, 밖에서 온 명령은 ✕에서 멈춘 것을 견주어 보세요.",
+   "chips": [
+    [
+     "뚫린 곳",
+     "CPU"
+    ],
+    [
+     "글꼴 부품 자리",
+     "기반 밖"
+    ],
+    [
+     "은행 앱",
+     "뚫림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "kernel": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "icon": "settings-2",
+      "name": "커널"
+     },
+     "hw": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.8,
+      "d": 6,
+      "nameSide": "right",
+      "name": "하드웨어"
+     },
+     "bank": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "은행 앱",
+      "size": "part",
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "part": {
+      "type": "device",
+      "icon": "type",
+      "name": "글꼴 부품",
+      "size": "part",
+      "nameSide": "below",
+      "harmed": true,
+      "at": "partO"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "harmed": true
+     },
+     "z": {
+      "type": "zone",
+      "x": 6.7,
+      "y": -6.6,
+      "w": 25.8,
+      "d": 25.2,
+      "holds": "kernel hw cpu",
+      "nameSide": "below",
+      "icon": "layers",
+      "name": "신뢰 컴퓨팅 기반",
+      "clear": "all"
+     },
+     "kernelN": {
+      "type": "label",
+      "at": "kernelN",
+      "text": "부품을 뺀 커널",
+      "sub": "단순한 메커니즘",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "hw",
+      "to": "kernel",
+      "reference": true
+     },
+     "h": {
+      "from": "cpu",
+      "to": "hw",
+      "reference": true
+     },
+     "u": {
+      "from": "kernel",
+      "to": "bank",
+      "reference": true
+     },
+     "p": {
+      "from": "part",
+      "to": "kernel",
+      "cut": true
+     }
+    },
+    "memo": "기반 안이 뚫리면 위도 뚫린다 → 기반은 작고 단순하게"
+   },
+   "description": "7단계 그림 그대로, 메모 기반 안이 뚫리면 위도 뚫린다 → 기반은 작고 단순하게가 붙었습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "layer", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"kernel": [0, 0], "hw": [0, -14.9], "bank": [0, 14.6], "kernelN": [8, -3.1], "part": [13.2, 0], "cpu": [13.2, -14.9], "partO": [-15.4, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.6745});
+</script>
+</body>
+</html>

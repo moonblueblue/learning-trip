@@ -2641,6 +2641,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "security/privilege-separation"
+            },
+            {
+              "id": "10",
+              "ref": "security/trusted-base"
             }
           ]
         }
@@ -8676,6 +8680,19 @@ const courseCatalog = {
             "os/least-privilege"
           ],
           "page": "security/privilege-separation.html"
+        },
+        {
+          "id": "trusted-base",
+          "title": "앱이 기대는 커널과 하드웨어를 작게 두기",
+          "titleEn": "Keep small what every app stands on",
+          "question": "프로그램이 아무리 안전해도 그 아래 운영체제가 뚫리면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/access-checks",
+            "computer-architecture/layers",
+            "os/what-os-does"
+          ],
+          "page": "security/trusted-base.html"
         }
       ]
     },
@@ -10030,6 +10047,7 @@ const courseCatalog = {
     "security/risk": "security",
     "security/access-checks": "security",
     "security/privilege-separation": "security",
+    "security/trusted-base": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
