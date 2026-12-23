@@ -1961,6 +1961,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "computer-architecture/cache-coherence"
+            },
+            {
+              "id": "68",
+              "ref": "computer-architecture/atomic-instructions"
             }
           ]
         }
@@ -6506,6 +6510,18 @@ const courseCatalog = {
             "computer-architecture/cache"
           ],
           "page": "computer-architecture/cache-coherence.html"
+        },
+        {
+          "id": "atomic-instructions",
+          "title": "원자 명령어",
+          "titleEn": "Atomic instruction",
+          "question": "두 코어가 같은 칸의 값에 동시에 1씩 더할 때, 더한 것이 하나도 사라지지 않게 하려면 하드웨어는 무엇을 해 줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cache-coherence",
+            "computer-architecture/isa"
+          ],
+          "page": "computer-architecture/atomic-instructions.html"
         }
       ]
     },
@@ -7944,6 +7960,7 @@ const courseCatalog = {
     "computer-architecture/flynn": "computer-architecture",
     "computer-architecture/hardware-multithreading": "computer-architecture",
     "computer-architecture/cache-coherence": "computer-architecture",
+    "computer-architecture/atomic-instructions": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
