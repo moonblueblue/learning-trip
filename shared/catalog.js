@@ -2329,6 +2329,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "database/relational-algebra"
+            },
+            {
+              "id": "12",
+              "ref": "database/tables"
             }
           ]
         }
@@ -7628,6 +7632,20 @@ const courseCatalog = {
             "math/product-power-set"
           ],
           "page": "database/relational-algebra.html"
+        },
+        {
+          "id": "tables",
+          "title": "테이블",
+          "titleEn": "Table",
+          "question": "학생 세 명의 학번·이름·학년을 담을 표를 만들어 채우고, 한 명이 졸업하면 그 줄을 지우려면 무엇을 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/integrity-rules",
+            "database/declarative-query",
+            "programming/values-types",
+            "math/matrices"
+          ],
+          "page": "database/tables.html"
         }
       ]
     },
@@ -8932,6 +8950,7 @@ const courseCatalog = {
     "database/keys": "databases",
     "database/integrity-rules": "databases",
     "database/relational-algebra": "databases",
+    "database/tables": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
