@@ -2233,6 +2233,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "os/least-privilege"
+            },
+            {
+              "id": "35",
+              "ref": "os/hypervisor"
             }
           ]
         }
@@ -7463,6 +7467,19 @@ const courseCatalog = {
             "computer-architecture/interrupts"
           ],
           "page": "os/devices.html"
+        },
+        {
+          "id": "hypervisor",
+          "title": "하이퍼바이저",
+          "titleEn": "Hypervisor",
+          "question": "컴퓨터 한 대에서 운영체제 둘을 함께 돌리려면 그 아래에 무엇이 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/sharing-cpu",
+            "computer-architecture/protection-virtualization",
+            "computer-architecture/isa"
+          ],
+          "page": "os/hypervisor.html"
         }
       ]
     },
@@ -9071,6 +9088,7 @@ const courseCatalog = {
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
     "os/least-privilege": "operating-systems",
+    "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",

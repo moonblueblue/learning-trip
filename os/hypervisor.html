@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="컴퓨터 한 대에서 운영체제 둘을 함께 돌리려면 그 아래에 무엇이 있어야 할까요?">
+<title>하이퍼바이저</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=4671dd7193887c64"></script>
+<script src="../shared/stage/stage-objects.js?v=d5a9e030089b869a"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ff518e7c2d80ad54"></script>
+<script defer blocking="render" src="./hypervisor.en.js?v=53618d3d167dc904"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 가상화와 컨테이너</p>
+    <h1>하이퍼바이저</h1>
+    <p>컴퓨터 한 대에서 운영체제 둘을 함께 돌리려면 그 아래에 무엇이 있어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">운영체제 아래의 층</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">운영체제 아래의 층</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/hypervisor.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽 위와 오른쪽 위에 가상 머신 둘, 가운데에 하이퍼바이저, 그 아래로 운영체제 층과 CPU.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "hv",
+ "question": "컴퓨터 한 대에서 운영체제 둘을 함께 돌리려면 그 아래에 무엇이 있어야 할까요?",
+ "terms": [
+  {
+   "term": "하이퍼바이저",
+   "meaning": "가상 머신 여럿 아래에서 실제 하드웨어를 나눠 주는 층.",
+   "step": 2
+  },
+  {
+   "term": "게스트 운영체제",
+   "meaning": "가상 머신 안에서 도는 운영체제.",
+   "step": 3
+  },
+  {
+   "term": "에뮬레이션",
+   "meaning": "다른 명령어 집합의 명령을 하나씩 풀이해, 가진 CPU 의 명령 여럿으로 흉내 내는 것.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "운영체제 둘",
+   "role": "문제",
+   "title": "운영체제 둘이 CPU 하나를 원합니다",
+   "body": "컴퓨터 한 대에 가상 머신 둘을 두고, 하나에는 Linux, 하나에는 Windows 를 넣으려 합니다. 그런데 운영체제는 본래 CPU 와 메모리를 혼자 도맡는 프로그램입니다. 둘 다 CPU 를 제 것으로 여기면 다투게 됩니다. 그 아래에 무엇이 있어야 할까요?",
+   "takeaway": "가상 머신 둘의 점선이 모두 CPU 하나로 가는 것을 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "없음"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "?"
+    ],
+    [
+     "명령 하나에",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": null,
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": null,
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Windows (x86)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "x": {
+      "from": "va",
+      "to": "cpu",
+      "via": [
+       [
+        -12.5,
+        -15
+       ]
+      ],
+      "waiting": true
+     },
+     "y": {
+      "from": "vb",
+      "to": "cpu",
+      "via": [
+       [
+        15,
+        12.5
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위에 가상 머신 A(Linux, x86), 오른쪽 위에 가상 머신 B(Windows, x86), 아래에 CPU 가 있고, 두 가상 머신에서 CPU 로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나눠 주는 층",
+   "role": "해 보기",
+   "title": "아래에 하드웨어를 나눠 주는 층을 둡니다",
+   "body": "가상 머신들 아래에 층을 하나 깝니다. 이 층이 하이퍼바이저입니다. 커널이 앱들에게 CPU 를 돌아가며 주듯, 하이퍼바이저는 가상 머신들에게 돌아가며 줍니다. 지금은 A 차례입니다. 이렇게 하드웨어 바로 위에 놓인 것을 1형이라 부릅니다.",
+   "takeaway": "A 의 더하기가 하이퍼바이저를 거쳐 CPU 로 가는 것을 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "하이퍼바이저"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "A"
+    ],
+    [
+     "명령 하나에",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": null,
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": null,
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Windows (x86)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "A 차례",
+      "reveal": "tag"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "sub": "1형",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "va",
+      "to": "hv",
+      "reference": null,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null
+     },
+     "b": {
+      "from": "vb",
+      "to": "hv",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null
+     },
+     "h": {
+      "from": "hv",
+      "to": "cpu",
+      "via": [
+       [
+        15,
+        0
+       ]
+      ],
+      "reference": null,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 층 판 하이퍼바이저(1형)가 생깁니다. 가상 머신 A 에서 더하기 가 하이퍼바이저를 거쳐 CPU 로 가고, CPU 위에 A 차례 라고 붙습니다. 가상 머신 B 는 하이퍼바이저와 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손님 운영체제",
+   "role": "답",
+   "title": "위의 운영체제는 손님입니다",
+   "body": "다음은 B 차례입니다. 가상 머신 안에서 도는 운영체제를 게스트 운영체제라 합니다. 게스트는 자기가 컴퓨터를 다 가진 줄 알지만, 실제 하드웨어는 하이퍼바이저가 쥐고 있습니다. 그래서 Linux 와 Windows 가 서로 모른 채 함께 돕니다.",
+   "takeaway": "CPU 의 차례가 B 로 바뀐 것과 가상 머신 이름의 둘째 줄을 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "하이퍼바이저"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "B"
+    ],
+    [
+     "명령 하나에",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Windows (x86)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "B 차례",
+      "reveal": "tag"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "sub": "1형",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "va",
+      "to": "hv",
+      "reference": true
+     },
+     "b": {
+      "from": "vb",
+      "to": "hv",
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "hv",
+      "to": "cpu",
+      "via": [
+       [
+        15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두 가상 머신의 이름 둘째 줄에 게스트 운영체제 라고 적힙니다. 가상 머신 B 에서 더하기 가 하이퍼바이저를 거쳐 CPU 로 가고, CPU 위의 글이 B 차례 로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앱처럼 얹기",
+   "role": "사례",
+   "title": "쓰던 운영체제 위에 앱처럼 얹기도 합니다",
+   "body": "노트북에서 가상 머신을 쓸 때는 쓰던 운영체제를 지우지 않습니다. 하이퍼바이저를 앱처럼 깔면, 하드웨어와 하이퍼바이저 사이에 운영체제가 한 층 더 있습니다. 이것을 2형이라 부릅니다. 깔기 쉽지만 거치는 층이 하나 늘어납니다. 서버에서는 1형을 많이 씁니다.",
+   "takeaway": "하이퍼바이저와 CPU 사이에 운영체제 층이 하나 끼어든 것을 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "층 둘"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "A"
+    ],
+    [
+     "명령 하나에",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Windows (x86)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "A 차례",
+      "reveal": "tag"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "sub": "2형",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "os": {
+      "type": "layer",
+      "icon": "cog",
+      "name": "운영체제",
+      "sub": "macOS",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "va",
+      "to": "hv",
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "vb",
+      "to": "hv",
+      "reference": true
+     },
+     "o": {
+      "from": "hv",
+      "to": "os",
+      "reference": null,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null
+     },
+     "c": {
+      "from": "os",
+      "to": "cpu",
+      "reference": null,
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "하이퍼바이저의 둘째 줄이 2형 이 되고, 하이퍼바이저와 CPU 사이에 층 판 운영체제(macOS)가 생깁니다. 가상 머신 A 의 더하기 가 하이퍼바이저와 운영체제를 거쳐 CPU 로 갑니다. CPU 위의 글은 A 차례 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 돌리기",
+   "role": "사례",
+   "title": "같은 종류의 명령은 CPU 가 바로 돌립니다",
+   "body": "A 의 Linux 는 x86 명령으로 되어 있고, CPU 도 x86 입니다. 하이퍼바이저가 차례만 정해 그대로 넘기면, CPU 가 더하기 하나를 하나로 바로 돌립니다. 1ns 가 든다고 합시다. 그래서 가상 머신이라도 빠르기가 거의 그대로입니다.",
+   "takeaway": "가상 머신 A 와 CPU 에 똑같이 x86 이 적힌 것을 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "층 둘"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "A"
+    ],
+    [
+     "명령 하나에",
+     "1개, 1ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Windows (x86)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "A: 1개, 1ns",
+      "reveal": "tag",
+      "tagTone": "teal"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "sub": "2형: 그대로 넘김",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "os": {
+      "type": "layer",
+      "icon": "cog",
+      "name": "운영체제",
+      "sub": "macOS",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "va",
+      "to": "hv",
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "vb",
+      "to": "hv",
+      "reference": true
+     },
+     "o": {
+      "from": "hv",
+      "to": "os",
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "c": {
+      "from": "os",
+      "to": "cpu",
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 머신 A 에서 더하기 가 가고, 하이퍼바이저의 둘째 줄이 2형: 그대로 넘김 이 됩니다. 더하기 는 운영체제를 거쳐 CPU 로 가고, CPU 위의 글이 A: 1개, 1ns 로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 종류",
+   "role": "사례",
+   "title": "B 에 다른 종류의 운영체제를 넣습니다",
+   "body": "이번에는 B 에 ARM 용 Android 를 넣습니다. ARM 은 휴대폰에 많이 쓰는 다른 명령어 집합입니다. B 의 더하기를 A 때처럼 그대로 넘기면, x86 CPU 는 그 명령을 알아듣지 못합니다. 어떻게 해야 할까요?",
+   "takeaway": "B 에는 ARM, CPU 에는 x86 이 적힌 것을 견주어 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "층 둘"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "A"
+    ],
+    [
+     "명령 하나에",
+     "B 는 ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Android (ARM)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "A: 1개, 1ns",
+      "reveal": "tag",
+      "tagTone": "teal"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "sub": "2형: 그대로 넘김",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "os": {
+      "type": "layer",
+      "icon": "cog",
+      "name": "운영체제",
+      "sub": "macOS",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "va",
+      "to": "hv",
+      "reference": true
+     },
+     "b": {
+      "from": "vb",
+      "to": "hv",
+      "reference": true
+     },
+     "o": {
+      "from": "hv",
+      "to": "os",
+      "reference": true
+     },
+     "c": {
+      "from": "os",
+      "to": "cpu",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 머신 B 의 꼬리표가 Android (ARM) 으로 바뀝니다. 선은 모두 쉽니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흉내 내기",
+   "role": "사례",
+   "title": "다른 종류의 명령은 풀이해서 흉내 냅니다",
+   "body": "하이퍼바이저가 ARM 명령을 하나씩 읽어, 같은 결과를 내는 x86 명령 여럿으로 바꿔 넘깁니다. 이것이 에뮬레이션입니다. 더하기 하나가 이를테면 열 개가 되어 10ns 가 듭니다. A 의 열 배이니 훨씬 느립니다.",
+   "takeaway": "더하기 하나가 하이퍼바이저에서 10개로 바뀌어 나가는 것을 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "층 둘"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "B"
+    ],
+    [
+     "명령 하나에",
+     "10개, 10ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Android (ARM)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "B: 10개, 10ns",
+      "reveal": "tag",
+      "tagTone": "red"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "sub": "2형: B 는 에뮬레이션",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "os": {
+      "type": "layer",
+      "icon": "cog",
+      "name": "운영체제",
+      "sub": "macOS",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "va",
+      "to": "hv",
+      "reference": true
+     },
+     "b": {
+      "from": "vb",
+      "to": "hv",
+      "carry": {
+       "value": "더하기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "o": {
+      "from": "hv",
+      "to": "os",
+      "carry": {
+       "value": "10개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "c": {
+      "from": "os",
+      "to": "cpu",
+      "carry": {
+       "value": "10개",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 머신 B 에서 더하기 가 하이퍼바이저로 가고, 하이퍼바이저의 둘째 줄이 2형: B 는 에뮬레이션 으로 바뀝니다. 10개가 운영체제를 거쳐 CPU 로 가고, CPU 위의 글은 B: 10개, 10ns 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "아래에는 하이퍼바이저, 빠르기는 명령의 종류",
+   "body": "운영체제 둘을 함께 돌리는 것은 그 아래의 하이퍼바이저입니다. 하드웨어 바로 위면 1형, 운영체제 위면 2형입니다. 게스트의 명령이 CPU 와 같은 종류면 바로 돌고, 다른 종류면 에뮬레이션으로 느리게 돕니다.",
+   "takeaway": "A 와 B 가운데 어느 쪽이 느린지, 어디를 보고 알 수 있는지 짚어 보세요.",
+   "chips": [
+    [
+     "CPU 와의 사이",
+     "층 둘"
+    ],
+    [
+     "CPU 를 쓰는 쪽",
+     "A, B"
+    ],
+    [
+     "명령 하나에",
+     "1ns ↔ 10ns"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "va": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 A",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "left",
+      "tag": "Linux (x86)"
+     },
+     "vb": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "가상 머신 B",
+      "sub": "게스트 운영체제",
+      "size": "part",
+      "nameSide": "right",
+      "tag": "Android (ARM)"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "sub": "x86",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "A 1ns, B 10ns",
+      "reveal": "tag",
+      "tagTone": "paper"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "sub": "2형: B 는 에뮬레이션",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "os": {
+      "type": "layer",
+      "icon": "cog",
+      "name": "운영체제",
+      "sub": "macOS",
+      "w": 6,
+      "d": 6,
+      "ground": true,
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "va",
+      "to": "hv",
+      "reference": true
+     },
+     "b": {
+      "from": "vb",
+      "to": "hv",
+      "reference": true
+     },
+     "o": {
+      "from": "hv",
+      "to": "os",
+      "reference": true
+     },
+     "c": {
+      "from": "os",
+      "to": "cpu",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 선이 쉬고, CPU 위의 글이 A 1ns, B 10ns 로 바뀝니다. 하이퍼바이저의 둘째 줄에는 2형: B 는 에뮬레이션 이 남아 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer"].map(name => [name, Stage.objects[name]]));
+const CFG = {"va": [-12.5, 0], "vb": [0, 12.5], "hv": [0, 0], "os": [15, 0], "cpu": [15, -15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
