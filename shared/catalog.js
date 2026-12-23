@@ -2298,6 +2298,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "network/internet-layers"
+            },
+            {
+              "id": "10",
+              "ref": "network/encapsulation"
             }
           ]
         }
@@ -7602,6 +7606,17 @@ const courseCatalog = {
             "os/process"
           ],
           "page": "network/internet-layers.html"
+        },
+        {
+          "id": "encapsulation",
+          "title": "계층 캡슐화",
+          "titleEn": "Encapsulation",
+          "question": "보낼 내용은 층을 하나씩 내려갈 때마다 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/internet-layers"
+          ],
+          "page": "network/encapsulation.html"
         }
       ]
     },
@@ -9098,6 +9113,7 @@ const courseCatalog = {
     "network/bandwidth": "networking",
     "network/layer-roles": "networking",
     "network/internet-layers": "networking",
+    "network/encapsulation": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",

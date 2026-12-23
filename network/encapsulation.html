@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="보낼 내용은 층을 하나씩 내려갈 때마다 어떻게 달라질까요?">
+<title>계층 캡슐화</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=4671dd7193887c64"></script>
+<script src="../shared/stage/stage-objects.js?v=d5a9e030089b869a"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0d7412346d83c8b9"></script>
+<script defer blocking="render" src="./encapsulation.en.js?v=d860b5dfc13161a8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 계층과 계층 캡슐화</p>
+    <h1>계층 캡슐화</h1>
+    <p>보낼 내용은 층을 하나씩 내려갈 때마다 어떻게 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">내려가며 붙고 올라오며 떨어지는 것</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">내려가며 붙고 올라오며 떨어지는 것</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/encapsulation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 물리 계층은 정보를 붙이지 않고 신호로 바꾸기만 해서 그리지 않았다. 실제 링크 계층은 뒤쪽에도 오류를 살피는 4바이트를 붙인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-stack",
+ "question": "보낼 내용은 층을 하나씩 내려갈 때마다 어떻게 달라질까요?",
+ "terms": [
+  {
+   "term": "헤더",
+   "meaning": "층이 맡은 일에 쓰려고 데이터 앞에 붙이는 정보",
+   "step": 2
+  },
+  {
+   "term": "계층 캡슐화",
+   "meaning": "위층에서 받은 것을 통째로 담고 그 앞에 제 헤더를 붙이는 일",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "인사 한마디",
+   "role": "문제",
+   "title": "인사 한마디를 보내려고 합니다",
+   "body": "메신저에 안녕하세요라고 쓰고 보냈습니다. 이 글자는 보내는 쪽의 네 층을 위에서 아래로 내려간 뒤에 선으로 나갑니다. 내려가는 동안 무엇이 달라질까요?",
+   "takeaway": "가운데 종이에 지금 무엇이 적혀 있는지 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "?"
+    ],
+    [
+     "하는 일",
+     "?"
+    ],
+    [
+     "붙은 헤더",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "안녕하세요"
+      ],
+      "rowTone": {},
+      "tab": "나가는 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "reference": true
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 보내는 쪽의 네 층, 오른쪽에 받는 쪽의 네 층이 있습니다. 가운데 종이에는 안녕하세요만 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앞에 붙이기",
+   "role": "해 보기",
+   "title": "전송 계층이 앞에 제 정보를 붙입니다",
+   "body": "응용 계층이 안녕하세요를 넘기면 전송 계층은 어느 앱이 받을지 적어 그 앞에 붙입니다. 이렇게 층이 데이터 앞에 붙이는 정보를 헤더라고 합니다. 안녕하세요는 고치지 않습니다.",
+   "takeaway": "안녕하세요 위에 새로 생긴 줄을 읽어 보세요. 종이에서는 윗줄이 앞쪽입니다.",
+   "chips": [
+    [
+     "일하는 층",
+     "전송"
+    ],
+    [
+     "하는 일",
+     "붙이기"
+    ],
+    [
+     "붙은 헤더",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ],
+      "marked": [
+       2
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "전송 헤더",
+       "안녕하세요"
+      ],
+      "rowTone": {
+       "0": "amber"
+      },
+      "tab": "나가는 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "carry": {
+       "value": "안녕하세요"
+      },
+      "phase": 0
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽의 전송 칸이 초록이 되고, 종이의 안녕하세요 위에 전송 헤더라는 줄이 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나 더",
+   "role": "해 보기",
+   "title": "네트워크 계층도 앞에 하나 더 붙입니다",
+   "body": "네트워크 계층은 전송 계층이 넘긴 것을 통째로 받아, 마지막에 받을 기기를 적은 헤더를 붙입니다. 전송 헤더와 안녕하세요는 그대로 있습니다.",
+   "takeaway": "새 헤더가 앞의 헤더보다 위인지 아래인지 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "네트워크"
+    ],
+    [
+     "하는 일",
+     "붙이기"
+    ],
+    [
+     "붙은 헤더",
+     "2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ],
+      "marked": [
+       1
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "네트워크 헤더",
+       "전송 헤더",
+       "안녕하세요"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber"
+      },
+      "tab": "나가는 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "carry": {
+       "value": "안녕하세요"
+      },
+      "phase": 0
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽의 네트워크 칸이 초록이 되고, 종이에는 위부터 네트워크 헤더, 전송 헤더, 안녕하세요가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맨 아래층",
+   "role": "해 보기",
+   "title": "링크 계층까지 붙이면 헤더가 셋입니다",
+   "body": "링크 계층은 바로 다음 기기를 적은 헤더를 맨 앞에 붙입니다. 아래층은 위에서 받은 것을 고치지 않고 통째로 담아 제 헤더만 붙입니다. 층마다 되풀이하는 이 일을 계층 캡슐화라고 합니다.",
+   "takeaway": "헤더 셋이 붙은 차례와 층의 차례를 견주어 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "링크"
+    ],
+    [
+     "하는 일",
+     "붙이기"
+    ],
+    [
+     "붙은 헤더",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더",
+       "네트워크 헤더",
+       "전송 헤더",
+       "안녕하세요"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber",
+       "2": "amber"
+      },
+      "tab": "나가는 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "label": "계층 캡슐화",
+      "labelTone": "teal",
+      "carry": {
+       "value": "안녕하세요"
+      },
+      "phase": 0
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽의 링크 칸이 초록이 되고, 보내는 쪽에서 종이로 가는 선에 계층 캡슐화라고 적힙니다. 종이에는 위부터 링크 헤더, 네트워크 헤더, 전송 헤더, 안녕하세요가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "링크부터 떼기",
+   "role": "해 보기",
+   "title": "받는 쪽은 맨 앞 헤더부터 뗍니다",
+   "body": "받는 쪽은 아래층부터 일합니다. 링크 계층이 링크 헤더를 읽고 떼어 낸 뒤 나머지를 위로 넘깁니다. 층마다 짝이 되는 헤더만 읽습니다.",
+   "takeaway": "종이의 맨 윗줄이 앞 단계와 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "링크"
+    ],
+    [
+     "하는 일",
+     "떼기"
+    ],
+    [
+     "붙은 헤더",
+     "2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "네트워크 헤더",
+       "전송 헤더",
+       "안녕하세요"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber"
+      },
+      "tab": "링크 헤더를 뗀 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "label": "계층 캡슐화",
+      "labelTone": "teal",
+      "carry": {
+       "value": "안녕하세요"
+      },
+      "phase": 0
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "안녕하세요"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "종이에서 링크 헤더가 없어지고 네트워크 헤더가 맨 윗줄이 됩니다. 받는 쪽의 링크 칸이 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네트워크 차례",
+   "role": "해 보기",
+   "title": "네트워크 계층이 다음 헤더를 뗍니다",
+   "body": "한 층 올라가면 네트워크 계층이 네트워크 헤더를 읽습니다. 제가 마지막에 받을 기기가 맞으면 그 헤더를 떼고 다시 위로 넘깁니다.",
+   "takeaway": "초록 칸이 어느 쪽으로 옮겨 가는지 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "네트워크"
+    ],
+    [
+     "하는 일",
+     "떼기"
+    ],
+    [
+     "붙은 헤더",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "전송 헤더",
+       "안녕하세요"
+      ],
+      "rowTone": {
+       "0": "amber"
+      },
+      "tab": "네트워크 헤더도 뗀 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ],
+      "marked": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "reference": true,
+      "label": "계층 캡슐화",
+      "labelTone": "teal"
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "안녕하세요"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "받는 쪽의 네트워크 칸이 초록이 되고, 종이에는 전송 헤더와 안녕하세요만 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음 그대로",
+   "role": "답",
+   "title": "내용은 그대로이고 헤더만 붙었다 떨어집니다",
+   "body": "전송 계층이 마지막 헤더를 떼면 안녕하세요만 남아 앱에 닿습니다. 내려갈 때는 층마다 헤더가 하나씩 앞에 붙고, 올라갈 때는 거꾸로 하나씩 떨어진 것입니다.",
+   "takeaway": "종이에 남은 것이 처음과 같은지 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "전송"
+    ],
+    [
+     "하는 일",
+     "떼기"
+    ],
+    [
+     "붙은 헤더",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "안녕하세요"
+      ],
+      "rowTone": {},
+      "tab": "헤더를 다 뗀 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ],
+      "marked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "reference": true,
+      "label": "계층 캡슐화",
+      "labelTone": "teal"
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "안녕하세요"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "받는 쪽의 전송 칸이 초록입니다. 종이에는 헤더가 없고 안녕하세요만 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 글자",
+   "role": "사례",
+   "title": "한 글자를 보내도 헤더 54바이트가 붙습니다",
+   "body": "집에서 흔히 쓰는 방식으로 영어 한 글자, 1바이트를 보내면 전송 20, 네트워크 20, 링크 14바이트의 헤더가 붙습니다. 모두 55바이트가 나갑니다. 그래서 작은 조각을 자주 보내면 헤더를 나르는 데 길을 더 씁니다.",
+   "takeaway": "헤더 셋의 크기를 더해 1바이트와 견주어 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "전송~링크"
+    ],
+    [
+     "하는 일",
+     "붙이기"
+    ],
+    [
+     "붙은 헤더",
+     "3개, 54바이트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더: 14",
+       "네트워크 헤더: 20",
+       "전송 헤더: 20",
+       "글자 a: 1"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber",
+       "2": "amber"
+      },
+      "tab": "나가는 것(바이트)"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "label": "계층 캡슐화",
+      "labelTone": "teal",
+      "carry": {
+       "value": "글자 a"
+      },
+      "phase": 0
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "종이에 위부터 링크 14, 네트워크 20, 전송 20바이트의 헤더가 있고 맨 아래에 글자 1바이트가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "헤더가 놓인 차례가 층의 차례입니다",
+   "body": "맨 앞 헤더는 맨 아래층이 붙였고, 받는 쪽에서 가장 먼저 읽습니다. 기기가 어느 헤더까지 읽는지 보면 몇 층까지 일하는지 압니다. 다음 레슨에서 이것으로 장비를 가릅니다.",
+   "takeaway": "헤더를 맨 위부터 읽으며 붙인 층을 짚어 보세요.",
+   "chips": [
+    [
+     "일하는 층",
+     "네 층"
+    ],
+    [
+     "하는 일",
+     "붙이고 떼기"
+    ],
+    [
+     "붙은 헤더",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-stack",
+      "name": "보내는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "w": 170,
+      "rowGap": 6,
+      "topPad": true,
+      "tabTone": "paper",
+      "rows": [
+       "링크 헤더",
+       "네트워크 헤더",
+       "전송 헤더",
+       "안녕하세요"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber",
+       "2": "amber"
+      },
+      "tab": "나가는 것"
+     },
+     "r": {
+      "type": "slots-stack",
+      "name": "받는 쪽",
+      "nameSide": "below",
+      "cells": [
+       "링크",
+       "네트워크",
+       "전송",
+       "응용"
+      ]
+     }
+    },
+    "links": {
+     "sk": {
+      "from": "s",
+      "to": "k",
+      "reference": true,
+      "label": "계층 캡슐화",
+      "labelTone": "teal"
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": "내려가며 붙이고 올라오며 뗀다"
+   },
+   "description": "종이가 다시 링크 헤더, 네트워크 헤더, 전송 헤더, 안녕하세요를 보입니다. 메모 내려가며 붙이고 올라오며 뗀다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-stack"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "k": [0, 22.5], "r": [22.5, 22.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
