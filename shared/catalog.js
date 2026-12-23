@@ -2375,6 +2375,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "network/transport-services"
+            },
+            {
+              "id": "15",
+              "ref": "network/p2p"
             }
           ]
         }
@@ -8122,6 +8126,18 @@ const courseCatalog = {
             "os/syscall"
           ],
           "page": "network/transport-services.html"
+        },
+        {
+          "id": "p2p",
+          "title": "서버가 다 주기와 나눠 주기",
+          "titleEn": "One server or everyone sharing",
+          "question": "같은 파일을 1000명에게 줄 때, 서버 한 대가 다 줄 때와 받은 사람끼리 나눠 줄 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/bandwidth",
+            "computing-basics/client-server"
+          ],
+          "page": "network/p2p.html"
         }
       ]
     },
@@ -9652,6 +9668,12 @@ const courseCatalog = {
       "lessons": []
     },
     {
+      "id": "ai-intro",
+      "title": "AI 입문",
+      "titleEn": "Intro to AI",
+      "lessons": []
+    },
+    {
       "id": "graphics",
       "title": "그래픽스",
       "titleEn": "Graphics",
@@ -10116,6 +10138,7 @@ const courseCatalog = {
     "network/hourglass": "networking",
     "network/sockets": "networking",
     "network/transport-services": "networking",
+    "network/p2p": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
