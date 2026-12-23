@@ -2136,6 +2136,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "os/ipc"
+            },
+            {
+              "id": "22",
+              "ref": "os/pipes"
             }
           ]
         }
@@ -7084,6 +7088,21 @@ const courseCatalog = {
             "algorithms/divide-conquer"
           ],
           "page": "os/thread-pools.html"
+        },
+        {
+          "id": "pipes",
+          "title": "파이프",
+          "titleEn": "Pipe",
+          "question": "셸에서 두 프로그램을 세로줄로 이으면 앞 프로그램의 출력은 어떻게 뒤 프로그램에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/ipc",
+            "os/shell",
+            "os/exec",
+            "computer-architecture/io-basics",
+            "computing-basics/client-server"
+          ],
+          "page": "os/pipes.html"
         }
       ]
     },
@@ -8410,6 +8429,7 @@ const courseCatalog = {
     "os/concurrency-parallelism": "operating-systems",
     "os/thread-pools": "operating-systems",
     "os/ipc": "operating-systems",
+    "os/pipes": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "database/file-problems": "databases",
