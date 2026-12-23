@@ -1940,6 +1940,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "os/syscall"
+            },
+            {
+              "id": "7",
+              "ref": "os/interrupts"
             }
           ]
         },
@@ -1951,7 +1955,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "os/kernel"
             }
           ]
@@ -6367,6 +6371,20 @@ const courseCatalog = {
             "computer-architecture/toolchain"
           ],
           "page": "os/syscall.html"
+        },
+        {
+          "id": "interrupts",
+          "title": "인터럽트 처리",
+          "titleEn": "Handling interrupts",
+          "question": "키를 누르면 CPU 는 하던 일을 어떻게 멈추고 돌아올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/syscall",
+            "computer-architecture/interrupts",
+            "computer-architecture/hardware-exceptions",
+            "computer-architecture/cpu"
+          ],
+          "page": "os/interrupts.html"
         }
       ]
     },
@@ -7614,6 +7632,7 @@ const courseCatalog = {
     "os/os-kinds": "operating-systems",
     "os/dual-mode": "operating-systems",
     "os/syscall": "operating-systems",
+    "os/interrupts": "operating-systems",
     "os/kernel": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",

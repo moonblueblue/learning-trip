@@ -2784,6 +2784,9 @@ Stage.objects = (() => {
         // The name plate right of the middle of the front edge, below it, its corner clear of the edge.
         // nameSide 'right': mirrored, right of the middle, clear of a line coming in from the front left (v2.55).
         if (e.nameSide === 'right') pill(g, ...plus(P(KEYBOARD.w * .12, -KEYBOARD.d / 2), 6, 20), '키보드', {align: 'left'});
+        // nameSide 'above': level over the back corner, where a plate at the left would make the whole scene wider
+        // (os/interrupts: the keyboard stands at the figure's left end).
+        else if (e.nameSide === 'above') pill(g, ...plus(P(-KEYBOARD.w / 2, KEYBOARD.d / 2, KEYBOARD.h + KEYBOARD.cap), 0, -22), '키보드');
         else pill(g, ...plus(P(-KEYBOARD.w * .12, -KEYBOARD.d / 2), -6, 20), '키보드', {align: 'right'});
       },
     },
@@ -2918,6 +2921,8 @@ Stage.objects = (() => {
     // that row's height, the row's words in the tag's ink (tone: a pill tone, teal by default as a term's). A term that
     // names one line of code (a breakpoint, a base case, an elif, a function's definition) goes there, not under the
     // sheet (guide 5.2, v2.29).
+    // reveal: ['marked'] makes the green frame wait for the flowing value (os/interrupts: the row is found only when the
+    // number reaches the table). Left out, as before.
     // harmed: true paints the board itself the red of a thing harmed or lost (guide 5.3 red), so a sheet whose state
     // changed reads apart by its colour, not by red words alone (linux/copy-move-remove round 1 B: a freed inode).
     // wrong: a table's row indexes marked red with a frame, the one that came out false or failed (a counterexample, guide
@@ -2981,7 +2986,7 @@ Stage.objects = (() => {
           for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#9ecfc0', class: 'cg-band cg-rule'}, face);
           for (const c of placed) {
             if (c.head) make('rect', {x: c.left, y: y + 3, width: c.width, height: body - 2, rx: 3, fill: '#d0f2e9'}, face);
-            else if (marked.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, face);
+            else if (marked.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, reveal.includes('marked') ? Stage.result(face) : face);
             else if (wrong.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.red[0], stroke: Stage.tones.red[1], 'stroke-width': 2, class: 'cg-mark cg-wrong'}, face);
             else if (c.record > 0) make('rect', {x: c.left - .6, y: y + 1.5, width: 1.2, height: body, fill: '#9ecfc0', class: 'cg-band cg-rule'}, face);
           }
