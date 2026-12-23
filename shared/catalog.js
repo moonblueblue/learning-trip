@@ -2436,6 +2436,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "database/constraints"
+            },
+            {
+              "id": "20",
+              "ref": "database/recursive-queries"
             }
           ]
         }
@@ -7996,6 +8000,19 @@ const courseCatalog = {
             "programming/input-validation"
           ],
           "page": "database/constraints.html"
+        },
+        {
+          "id": "recursive-queries",
+          "title": "재귀 질의",
+          "titleEn": "Recursive queries",
+          "question": "선수 과목의 선수 과목까지 끝까지 따라가려면 질의를 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/subqueries",
+            "programming/recursion",
+            "math/dags"
+          ],
+          "page": "database/recursive-queries.html"
         }
       ]
     },
@@ -9320,6 +9337,7 @@ const courseCatalog = {
     "database/views-access": "databases",
     "database/commit-rollback": "databases",
     "database/constraints": "databases",
+    "database/recursive-queries": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
