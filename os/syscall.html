@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="프로그램이 파일을 읽을 때 운영체제는 어디에 끼어들까요?">
+<title>시스템 호출</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=b608a313b97bf51c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b06ebdf61775fc73"></script>
+<script defer blocking="render" src="./syscall.en.js?v=f7d709a69d859de9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 커널과 하드웨어 사이</p>
+    <h1>시스템 호출</h1>
+    <p>프로그램이 파일을 읽을 때 운영체제는 어디에 끼어들까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">입구를 지나 커널로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">입구를 지나 커널로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/syscall.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 메모 앱 → read → CPU 로 꺾여 가고, CPU 에서 앞쪽 커널 판으로 내려와 커널 오른쪽 아래에 저장 장치. 값이 판 뒤로 숨지 않도록 커널 → 저장 장치 는 앞으로 간다. 부탁은 이 길을 따라 가고, 답은 같은 길을 거꾸로 온다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "cpu",
+ "question": "프로그램이 파일을 읽을 때 운영체제는 어디에 끼어들까요?",
+ "terms": [
+  {
+   "term": "트랩",
+   "meaning": "사용자 모드의 코드가 커널에 들어가려고 내는 정해진 입구 명령. CPU 가 모드를 커널로 바꾸고 커널의 정해진 자리로 건너간다.",
+   "step": 3
+  },
+  {
+   "term": "시스템 호출",
+   "meaning": "앱이 트랩으로 커널에 일을 부탁하고, 커널이 대신 한 뒤 돌아오는 부탁 하나. 번호(0 = read, 1 = write)로 무엇을 부탁하는지 정한다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "읽기 부탁",
+   "role": "문제",
+   "title": "메모 앱이 저장 장치의 메모를 읽으려 합니다",
+   "body": "2.1 에서 보았듯 앱은 사용자 모드에서 돌아, 저장 장치를 다루는 특권 명령어를 내면 막힙니다. 그런데 메모 앱은 저장 장치의 메모를 읽어 화면에 띄워야 합니다. 앱은 어디로, 어떻게 부탁해야 할까요?",
+   "takeaway": "꼬리표가 없는 메모 앱, 꼬리표 메모 가 붙은 저장 장치, CPU 의 흰 종이 판 모드: 사용자 를 보세요.",
+   "chips": [
+    [
+     "모드",
+     "사용자"
+    ],
+    [
+     "가는 것",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below"
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "read",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 사용자",
+      "roleTone": "paper",
+      "tagGap": 36
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "lib",
+      "reference": true,
+      "label": null
+     },
+     "t": {
+      "from": "lib",
+      "to": "cpu",
+      "reference": true,
+      "label": null
+     },
+     "k": {
+      "from": "cpu",
+      "to": "kernel",
+      "reference": true,
+      "label": null
+     },
+     "d": {
+      "from": "kernel",
+      "to": "disk",
+      "reference": true,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "상자 메모 앱(실행 파일)에서 상자 라이브러리 함수 read 로, read 에서 상자 CPU(흰 종이 판 모드: 사용자)로 선이 갑니다. CPU 에서 앞쪽 판 커널(이진 약속: 0 = read, 1 = write)로, 커널에서 상자 저장 장치(꼬리표 메모)로 선이 이어집니다. 모두 회색 선이고 상자는 파랑입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함수 부르기",
+   "role": "해 보기",
+   "title": "앱 코드는 라이브러리 함수 read 를 부릅니다",
+   "body": "앱을 짜는 사람은 저장 장치를 다루는 명령을 직접 쓰지 않고, 라이브러리(리눅스에서는 libc)가 주는 함수 read 를 부릅니다. 함수 부르기는 아직 앱 안의 일이라 모드는 사용자 그대로입니다.",
+   "takeaway": "메모 앱에서 read 로 가는 read(메모) 와, 초록으로 바뀐 read 상자를 보세요.",
+   "chips": [
+    [
+     "모드",
+     "사용자"
+    ],
+    [
+     "가는 것",
+     "read(메모)"
+    ],
+    [
+     "결과",
+     "함수 실행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below"
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "read",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left",
+      "run": "running",
+      "reveal": "run"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 사용자",
+      "roleTone": "paper",
+      "tagGap": 36
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "lib",
+      "carry": {
+       "value": "read(메모)",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t": {
+      "from": "lib",
+      "to": "cpu",
+      "reference": true
+     },
+     "k": {
+      "from": "cpu",
+      "to": "kernel",
+      "reference": true
+     },
+     "d": {
+      "from": "kernel",
+      "to": "disk",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "메모 앱에서 라이브러리 함수 read 로 read(메모) 가 가고, 닿으면 read 상자가 재생 표시가 있는 초록 상자로 바뀝니다. CPU 의 종이 판은 흰 모드: 사용자 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "트랩",
+   "role": "해 보기",
+   "title": "함수는 트랩에 번호 0 을 실어 커널로 넘어갑니다",
+   "body": "read 함수 안에는 저장 장치를 다루는 명령이 없습니다. 대신 정해진 입구 명령 하나를 냅니다. 이 명령을 트랩이라 합니다. 트랩에는 무엇을 부탁하는지 번호(read 는 0)를 싣습니다. CPU 는 트랩을 받으면 모드를 커널로 바꾸고 커널의 정해진 자리로 건너갑니다.",
+   "takeaway": "read 에서 CPU 로 가는 선 글 트랩 과 번호 0, CPU 의 보라 종이 판을 보세요.",
+   "chips": [
+    [
+     "모드",
+     "커널"
+    ],
+    [
+     "가는 것",
+     "번호 0"
+    ],
+    [
+     "결과",
+     "모드 바뀜"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below"
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "read",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left",
+      "run": "running",
+      "reveal": "run"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 커널",
+      "roleTone": "violet",
+      "tagGap": 36,
+      "tint": "layer",
+      "tag": "번호 0",
+      "tagTone": "amber",
+      "reveal": [
+       "role",
+       "tint",
+       "tag"
+      ]
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "lib",
+      "carry": {
+       "value": "read(메모)",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "t": {
+      "from": "lib",
+      "to": "cpu",
+      "label": "트랩",
+      "carry": {
+       "value": "번호 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k": {
+      "from": "cpu",
+      "to": "kernel",
+      "reference": true
+     },
+     "d": {
+      "from": "kernel",
+      "to": "disk",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "read 에서 CPU 로 가는 선의 글은 트랩 이고, 그 선을 따라 번호 0 이 갑니다. 닿으면 CPU 상자가 커널 판과 같은 보라가 되고, 흰 종이 판도 보라 모드: 커널 로 바뀌며, CPU 위에 주황 꼬리표 번호 0 이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "대신 읽기",
+   "role": "해 보기",
+   "title": "커널이 번호 0 = read 를 찾아 저장 장치를 대신 읽습니다",
+   "body": "커널은 번호표에서 0 이 read 라는 것을 찾고, 커널 모드에서 저장 장치를 다루는 명령을 내어 메모를 읽습니다. 앱이 하지 못하는 일을 커널이 대신 합니다.",
+   "takeaway": "커널에서 저장 장치로 가는 0 = read 를 보세요.",
+   "chips": [
+    [
+     "모드",
+     "커널"
+    ],
+    [
+     "가는 것",
+     "읽기"
+    ],
+    [
+     "결과",
+     "메모 읽음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below"
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "read",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left",
+      "run": "running",
+      "reveal": "run"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 커널",
+      "roleTone": "violet",
+      "tagGap": 36,
+      "tint": "layer",
+      "tag": "번호 0",
+      "tagTone": "amber",
+      "reveal": [
+       "role",
+       "tint",
+       "tag"
+      ]
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모",
+      "run": "running",
+      "reveal": "run"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "lib",
+      "carry": {
+       "value": "read(메모)",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "t": {
+      "from": "lib",
+      "to": "cpu",
+      "label": "트랩",
+      "carry": {
+       "value": "번호 0",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "k": {
+      "from": "cpu",
+      "to": "kernel",
+      "carry": {
+       "value": "번호 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "d": {
+      "from": "kernel",
+      "to": "disk",
+      "carry": {
+       "value": "0 = read",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "CPU 에서 커널로 번호 0 이 가고, 이어서 커널에서 저장 장치로 0 = read 가 가고, 저장 장치는 재생 표시가 있는 초록 상자가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아오기",
+   "role": "해 보기",
+   "title": "메모는 같은 길을 거꾸로 돌아오고, 모드는 사용자로 돌아갑니다",
+   "body": "커널은 읽은 메모를 앱에 넘기고, 모드를 사용자로 되돌린 뒤 read 함수가 멈춘 자리로 돌아갑니다. read 는 메모를 앱 코드에 돌려줍니다.",
+   "takeaway": "저장 장치에서 메모 앱까지 거꾸로 오는 메모, CPU 의 흰 종이 판, 메모 앱의 꼬리표를 보세요.",
+   "chips": [
+    [
+     "모드",
+     "사용자"
+    ],
+    [
+     "가는 것",
+     "메모"
+    ],
+    [
+     "결과",
+     "앱이 받음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "메모",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "read",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left",
+      "run": "running",
+      "reveal": "run"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 사용자",
+      "roleTone": "paper",
+      "tagGap": 36,
+      "tint": "tripBlue",
+      "tag": "번호 0",
+      "tagTone": "amber",
+      "reveal": [
+       "role",
+       "tint"
+      ]
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모",
+      "reveal": "run"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "lib",
+      "to": "app",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "t": {
+      "from": "cpu",
+      "to": "lib",
+      "label": "트랩 복귀",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "k": {
+      "from": "kernel",
+      "to": "cpu",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "d": {
+      "from": "disk",
+      "to": "kernel",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "저장 장치에서 커널, CPU, read 를 거쳐 메모 앱까지 메모가 거꾸로 옵니다. CPU 에서 read 로 오는 선의 글은 트랩 복귀 입니다. CPU 를 지나면 CPU 상자가 파랑으로, 종이 판이 흰 모드: 사용자 로 돌아가고, 메모 앱에 닿으면 앱에 초록 꼬리표 메모 가 붙고 앱이 초록 상자가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시스템 호출",
+   "role": "답",
+   "title": "이 부탁 하나를 시스템 호출이라 합니다",
+   "body": "앱이 트랩으로 커널에 들어가 일을 부탁하고, 커널이 대신 한 뒤 돌아오는 부탁 하나를 시스템 호출이라 합니다. 부탁의 종류는 번호로 정합니다. 앱 코드가 부르는 라이브러리 함수(read), 그 아래의 시스템 호출(번호 0), 그 번호를 어떻게 싣는지에 대한 실행 파일과 커널 사이의 이진 약속(ABI)이 층을 이룹니다.",
+   "takeaway": "CPU 에서 커널로 가는 선의 글 시스템 호출 을 보세요.",
+   "chips": [
+    [
+     "모드",
+     "사용자"
+    ],
+    [
+     "가는 것",
+     "번호 0"
+    ],
+    [
+     "결과",
+     "시스템 호출"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "메모",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "read",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left",
+      "reveal": "run"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 사용자",
+      "roleTone": "paper",
+      "tagGap": 36,
+      "tint": "tripBlue",
+      "tag": "번호 0",
+      "tagTone": "amber",
+      "reveal": [
+       "role",
+       "tint"
+      ]
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모",
+      "reveal": "run"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "lib",
+      "to": "app",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 3,
+      "reference": true
+     },
+     "t": {
+      "from": "cpu",
+      "to": "lib",
+      "label": "트랩",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "reference": true
+     },
+     "k": {
+      "from": "kernel",
+      "to": "cpu",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "reference": true,
+      "label": "시스템 호출"
+     },
+     "d": {
+      "from": "disk",
+      "to": "kernel",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "선은 쉬고, CPU 와 커널 사이 선의 글이 시스템 호출 이 됩니다. read 와 CPU 사이 선의 글은 트랩 이고, 메모 앱은 초록 상자에 초록 꼬리표 메모 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰기",
+   "role": "사례",
+   "title": "저장할 때도 같은 입구로, 번호 1 = write 를 부탁합니다",
+   "body": "메모를 고쳐 저장하면 앱 코드는 라이브러리 함수 write 를 부르고, write 는 트랩에 번호 1 을 실어 같은 입구로 들어갑니다. 커널은 1 = write 를 찾아 저장 장치에 씁니다. 함수 이름과 번호만 다르고 길은 같습니다. 리눅스·맥처럼 같은 함수 이름(POSIX)을 따르는 운영체제가 많습니다.",
+   "takeaway": "5단계 읽기와 견주어, 함수 이름 write, 번호 1, 커널에서 나가는 1 = write, 초록이 된 저장 장치를 보세요.",
+   "chips": [
+    [
+     "모드",
+     "커널"
+    ],
+    [
+     "가는 것",
+     "번호 1"
+    ],
+    [
+     "결과",
+     "메모 씀"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "메모",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "write",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left",
+      "reveal": "run",
+      "run": "running"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 커널",
+      "roleTone": "violet",
+      "tagGap": 36,
+      "tint": "layer",
+      "tag": "번호 1",
+      "tagTone": "amber",
+      "reveal": [
+       "role",
+       "tint",
+       "tag"
+      ]
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모",
+      "reveal": [
+       "done"
+      ],
+      "done": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "lib",
+      "carry": {
+       "value": "write(메모)",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t": {
+      "from": "lib",
+      "to": "cpu",
+      "label": "트랩",
+      "carry": {
+       "value": "번호 1",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "cpu",
+      "to": "kernel",
+      "carry": {
+       "value": "번호 1",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "시스템 호출"
+     },
+     "d": {
+      "from": "kernel",
+      "to": "disk",
+      "carry": {
+       "value": "1 = write",
+       "tone": "amber"
+      },
+      "phase": 3
+     }
+    },
+    "memo": null
+   },
+   "description": "메모 앱에서 함수 write 로, write 에서 트랩 선을 따라 CPU 로 번호 1 이, CPU 에서 커널로, 커널에서 저장 장치로 1 = write 가 갑니다. CPU 상자와 종이 판이 보라 모드: 커널 이 되고 CPU 꼬리표가 번호 1 이 되며, 1 = write 가 닿은 저장 장치는 초록 상자가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "라이브러리 함수 아래에 시스템 호출이 있습니다",
+   "body": "앱 코드는 라이브러리 함수(read, write)를 부르고, 함수는 트랩에 번호를 실어 커널 모드로 들어갑니다. 커널은 번호를 보고 일을 대신 한 뒤 같은 길로 돌아오며 모드를 사용자로 되돌립니다. 이 부탁 하나가 시스템 호출입니다. 장치의 인터럽트와 견주는 것은 다음 레슨(2.3)에서 봅니다.",
+   "takeaway": "선 글 트랩 과 시스템 호출, 초록 저장 장치를 메모와 짝지어 보세요.",
+   "chips": [
+    [
+     "모드",
+     "사용자로 돌아옴"
+    ],
+    [
+     "가는 것",
+     "번호"
+    ],
+    [
+     "결과",
+     "시스템 호출"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "메모 앱",
+      "sub": "실행 파일",
+      "size": "part",
+      "nameSide": "below",
+      "tag": "메모",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "lib": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "write",
+      "sub": "라이브러리 함수",
+      "size": "small",
+      "nameSide": "left",
+      "reveal": "run",
+      "run": "running"
+     },
+     "cpu": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "CPU",
+      "size": "part",
+      "role": "모드: 사용자",
+      "roleTone": "paper",
+      "tagGap": 36,
+      "tint": "tripBlue",
+      "tag": "번호 1",
+      "tagTone": "amber",
+      "reveal": [
+       "role",
+       "tint",
+       "tag"
+      ]
+     },
+     "kernel": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "sub": "이진 약속: 0 = read, 1 = write",
+      "w": 5,
+      "nameSide": "left"
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "size": "part",
+      "tag": "메모",
+      "reveal": [
+       "done"
+      ],
+      "done": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "lib",
+      "carry": {
+       "value": "write(메모)",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "reference": true
+     },
+     "t": {
+      "from": "lib",
+      "to": "cpu",
+      "label": "트랩",
+      "carry": {
+       "value": "번호 1",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "reference": true
+     },
+     "k": {
+      "from": "cpu",
+      "to": "kernel",
+      "carry": {
+       "value": "번호 1",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "시스템 호출",
+      "reference": true
+     },
+     "d": {
+      "from": "kernel",
+      "to": "disk",
+      "carry": {
+       "value": "1 = write",
+       "tone": "amber"
+      },
+      "phase": 3,
+      "reference": true
+     }
+    },
+    "memo": "함수 → 트랩(번호) → 커널이 대신 → 돌아옴 (시스템 호출)"
+   },
+   "description": "7단계 그림에서 선은 쉬고 메모 앱, write, CPU, 커널, 초록 저장 장치(꼬리표 메모)가 있습니다. CPU 는 파란 상자에 흰 모드: 사용자 로 돌아와 있습니다. 선 글 트랩 과 시스템 호출 이 남아 있고, 메모 함수 → 트랩(번호) → 커널이 대신 → 돌아옴 (시스템 호출) 이 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer"].map(name => [name, Stage.objects[name]]));
+const CFG = {"app": [0, 0], "lib": [0, 15], "cpu": [18.5, 15], "kernel": [18.5, -6], "disk": [33.5, -6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

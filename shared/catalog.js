@@ -1916,6 +1916,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "os/dual-mode"
+            },
+            {
+              "id": "6",
+              "ref": "os/syscall"
             }
           ]
         },
@@ -1927,7 +1931,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "os/kernel"
             }
           ]
@@ -6269,6 +6273,22 @@ const courseCatalog = {
             "computer-architecture/toolchain"
           ],
           "page": "os/kernel.html"
+        },
+        {
+          "id": "syscall",
+          "title": "시스템 호출",
+          "titleEn": "System call",
+          "question": "프로그램이 파일을 읽을 때 운영체제는 어디에 끼어들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/dual-mode",
+            "programming/functions",
+            "programming/file-io",
+            "programming/api",
+            "programming/libraries",
+            "computer-architecture/toolchain"
+          ],
+          "page": "os/syscall.html"
         }
       ]
     },
@@ -7510,6 +7530,7 @@ const courseCatalog = {
     "os/restart-and-storage": "operating-systems",
     "os/os-kinds": "operating-systems",
     "os/dual-mode": "operating-systems",
+    "os/syscall": "operating-systems",
     "os/kernel": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",

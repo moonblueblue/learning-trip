@@ -295,6 +295,13 @@ Stage.objects = (() => {
       rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
       return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
     }
+    // tint (2026-12-23, os/syscall): a palette colour for the box in a state its plate names (the CPU in kernel mode
+    // wears the kernel layer's violet), so the state shows on the box, not only on the plate (guide 5.3). reveal:
+    // 'tint' waits for the flowing value as 'run' does. Left out, as before.
+    if (e.tint && !e.done && !e.harmed && waits(e, 'tint')) {
+      rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
+      return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
+    }
     if (e.run && !e.done && !e.harmed && waits(e, 'run')) {
       rimBlock(g, 0, 0, {...options, color: 'tripBlue'});
       return rimBlock(Stage.result(g), 0, 0, {...options, shadow: false});
@@ -3469,7 +3476,7 @@ Stage.objects = (() => {
       draw(g, e) {
         const D = deviceSize(e), half = D.half;
         if (e.run != null && !RUN[e.run]) throw new Error(`Stage.objects.device: no run "${e.run}". Use 'running', 'stopped' or 'typing', or leave it out.`);
-        const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : 'tripBlue', r: D.r});  // done, harmed: as the computer's
+        const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : e.tint ?? 'tripBlue', r: D.r});  // done, harmed: as the computer's
         if (e.run) runMark(waits(e, 'run') ? Stage.result(g) : g, e.run, half, D.h);
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const held = e.cells ? [].concat(e.cells) : null;
