@@ -2142,6 +2142,19 @@ const courseCatalog = {
               "ref": "os/pipes"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "CPU 스케줄링",
+          "titleEn": "Scheduling",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "23",
+              "ref": "os/scheduler"
+            }
+          ]
         }
       ]
     },
@@ -7107,6 +7120,19 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "os/pipes.html"
+        },
+        {
+          "id": "scheduler",
+          "title": "스케줄러",
+          "titleEn": "Scheduler",
+          "question": "준비된 프로세스가 셋일 때, 다음 차례는 누가 고르고 지금 도는 프로세스는 언제 CPU 를 내놓을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process-states",
+            "os/context-switch",
+            "programming/queues"
+          ],
+          "page": "os/scheduler.html"
         }
       ]
     },
@@ -8446,6 +8472,7 @@ const courseCatalog = {
     "os/thread-pools": "operating-systems",
     "os/ipc": "operating-systems",
     "os/pipes": "operating-systems",
+    "os/scheduler": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "database/file-problems": "databases",
