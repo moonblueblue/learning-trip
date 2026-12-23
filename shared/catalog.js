@@ -2531,6 +2531,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "database/semi-structured"
+            },
+            {
+              "id": "32",
+              "ref": "database/spatial-data"
             }
           ]
         }
@@ -8352,6 +8356,17 @@ const courseCatalog = {
             "computing-basics/metadata"
           ],
           "page": "database/semi-structured.html"
+        },
+        {
+          "id": "spatial-data",
+          "title": "공간 데이터",
+          "titleEn": "Spatial data",
+          "question": "내 위치에서 1 km 안에 있는 가게를 찾으려면 가게마다 무엇을 더 적어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql"
+          ],
+          "page": "database/spatial-data.html"
         }
       ]
     },
@@ -9770,6 +9785,7 @@ const courseCatalog = {
     "database/normal-forms": "databases",
     "database/multivalued-dependencies": "databases",
     "database/semi-structured": "databases",
+    "database/spatial-data": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
