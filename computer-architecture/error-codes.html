@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="메모리 한 비트가 뒤집혀도 알아채고 고칠 수 있을까요?">
+<title>오류 정정</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=7711f47f8e39d8e4"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=170f9a6674ed9a0e"></script>
+<script defer blocking="render" src="./error-codes.en.js?v=8c5b16a009b96958"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 신뢰성</p>
+    <h1>오류 정정</h1>
+    <p>메모리 한 비트가 뒤집혀도 알아채고 고칠 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">1을 두 번, 세 번 쓰기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">1을 두 번, 세 번 쓰기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/error-codes.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 비트를 두 번 또는 세 번 기록하고 첫 칸만 바꾼다. CRC는 생성식 111과 초기값 0, 마지막 반전 없음으로 1을 111로 보낸다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "메모리 한 비트가 뒤집혀도 알아채고 고칠 수 있을까요?",
+ "terms": [
+  {
+   "term": "패리티 비트",
+   "meaning": "1의 개수를 짝수나 홀수로 맞추려고 붙이는 한 비트입니다.",
+   "step": 2
+  },
+  {
+   "term": "오류 정정 부호",
+   "meaning": "정보를 더 붙여 정해진 범위 안에서 틀린 값을 찾아 고칠 수 있는 규칙입니다.",
+   "step": 4
+  },
+  {
+   "term": "순환 중복 검사(CRC)",
+   "meaning": "데이터를 정해진 규칙으로 나눈 나머지를 붙여 전송 중 변화를 검사합니다.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값 하나",
+   "role": "문제",
+   "title": "1을 남깁니다",
+   "body": "원래 값은 1입니다. 나중에 0을 읽었을 때 원본이 없다면 처음부터 0이었는지 구별할 수 없습니다. 그림에는 비교할 원본을 남겨 둡니다.",
+   "takeaway": "켜진 스위치가 하나입니다.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "–"
+    ],
+    [
+     "세 칸",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "켜진 스위치가 하나입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 칸 더",
+   "role": "해 보기",
+   "title": "1을 짝수 개로 맞춥니다",
+   "body": "값 1 옆에 패리티 비트 1을 붙이면 11입니다. 두 칸을 합쳐 1이 두 개입니다. 여기서는 항상 1의 개수가 짝수가 되게 합니다.",
+   "takeaway": "검사 칸의 1을 세세요.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "11"
+    ],
+    [
+     "세 칸",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     },
+     "pair": {
+      "type": "slots-row",
+      "name": "패리티 비트",
+      "nameSide": "below",
+      "level": "src",
+      "cells": [
+       "1",
+       "1"
+      ],
+      "labels": [
+       "값",
+       "검사"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "sub": "짝수 · 통과"
+     }
+    },
+    "links": {
+     "two": {
+      "from": "src",
+      "to": "pair",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "검사 칸의 1을 세세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 뒤집기",
+   "role": "해 보기",
+   "title": "01에서 어느 칸이 틀렸을까요?",
+   "body": "첫 칸이 뒤집혀 01입니다. 1이 한 개라서 잘못을 압니다. 하지만 원본을 가리고 보면 11에서 첫 칸이 바뀌었는지 00에서 둘째 칸이 바뀌었는지 모릅니다.",
+   "takeaway": "두 칸 중 하나만 1입니다.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "01"
+    ],
+    [
+     "세 칸",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     },
+     "pair": {
+      "type": "slots-row",
+      "name": "패리티 비트",
+      "nameSide": "below",
+      "level": "src",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "값",
+       "검사"
+      ],
+      "marked": [],
+      "sub": "홀수 · 오류"
+     }
+    },
+    "links": {
+     "two": {
+      "from": "src",
+      "to": "pair",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 칸 중 하나만 1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 번 쓰기",
+   "role": "해 보기",
+   "title": "이번에는 111을 남깁니다",
+   "body": "원래 값 1을 세 번 기록합니다. 이것은 간단한 오류 정정 부호(ECC)입니다. 세 칸 중 한 칸만 뒤집힌다고 가정합니다.",
+   "takeaway": "세 칸 모두 같은지 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "01"
+    ],
+    [
+     "세 칸",
+     "111"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     },
+     "pair": {
+      "type": "slots-row",
+      "name": "패리티 비트",
+      "nameSide": "below",
+      "level": "src",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "값",
+       "검사"
+      ],
+      "marked": [],
+      "sub": "홀수 · 오류"
+     },
+     "triple": {
+      "type": "slots-row",
+      "name": "오류 정정 부호",
+      "icon": "shield-check",
+      "level": "src",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "1",
+       "1"
+      ],
+      "marked": [],
+      "sub": "세 번"
+     }
+    },
+    "links": {
+     "two": {
+      "from": "src",
+      "to": "pair",
+      "relation": true
+     },
+     "three": {
+      "from": "src",
+      "to": "triple",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 칸 모두 같은지 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 표",
+   "role": "해 보기",
+   "title": "011에서 두 칸이 일치합니다",
+   "body": "세 칸에서도 첫 칸을 뒤집습니다. 둘째와 셋째 칸이 모두 1입니다. 한 번만 뒤집혔다면 같은 두 칸이 원래 값을 알려 줍니다.",
+   "takeaway": "표시된 두 칸이 모두 1입니다.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "01"
+    ],
+    [
+     "세 칸",
+     "011"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     },
+     "pair": {
+      "type": "slots-row",
+      "name": "패리티 비트",
+      "nameSide": "below",
+      "level": "src",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "값",
+       "검사"
+      ],
+      "marked": [],
+      "sub": "홀수 · 오류"
+     },
+     "triple": {
+      "type": "slots-row",
+      "name": "오류 정정 부호",
+      "icon": "shield-check",
+      "level": "src",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "1",
+       "1"
+      ],
+      "marked": [
+       1,
+       2
+      ],
+      "sub": "1 두 표"
+     }
+    },
+    "links": {
+     "two": {
+      "from": "src",
+      "to": "pair",
+      "relation": true
+     },
+     "three": {
+      "from": "src",
+      "to": "triple",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표시된 두 칸이 모두 1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고치기",
+   "role": "답",
+   "title": "다른 한 칸을 1로 고칩니다",
+   "body": "두 칸의 01은 잘못만 알립니다. 세 칸의 011은 1이 더 많아서 첫 칸을 1로 되돌릴 수 있습니다. 원본 없이도 가능합니다.",
+   "takeaway": "첫 칸이 0에서 1로 돌아옵니다.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "01"
+    ],
+    [
+     "세 칸",
+     "111"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     },
+     "pair": {
+      "type": "slots-row",
+      "name": "패리티 비트",
+      "nameSide": "below",
+      "level": "src",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "값",
+       "검사"
+      ],
+      "marked": [],
+      "sub": "홀수 · 오류"
+     },
+     "triple": {
+      "type": "slots-row",
+      "name": "오류 정정 부호",
+      "icon": "shield-check",
+      "level": "src",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "1",
+       "1"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "0 → 1"
+     }
+    },
+    "links": {
+     "two": {
+      "from": "src",
+      "to": "pair",
+      "relation": true
+     },
+     "three": {
+      "from": "src",
+      "to": "triple",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 칸이 0에서 1로 돌아옵니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "전송 검사",
+   "role": "사례",
+   "title": "보낸 비트도 검사합니다",
+   "body": "순환 중복 검사(CRC)는 보낼 데이터에 검사값을 붙입니다. 이 예는 1에 검사값 11을 붙여 111을 보냅니다. 011을 받으면 오류가 나서 다시 보내 달라고 합니다.",
+   "takeaway": "검사 두 칸이 붙은 011을 찾으세요.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "01"
+    ],
+    [
+     "세 칸",
+     "111"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     },
+     "pair": {
+      "type": "slots-row",
+      "name": "패리티 비트",
+      "nameSide": "below",
+      "level": "src",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "값",
+       "검사"
+      ],
+      "marked": [],
+      "sub": "홀수 · 오류"
+     },
+     "crc": {
+      "type": "slots-row",
+      "column": "src",
+      "name": "순환 중복 검사(CRC)",
+      "nameSide": "right",
+      "cells": [
+       "0",
+       "1",
+       "1"
+      ],
+      "labels": [
+       "오류",
+       "C1",
+       "C2"
+      ],
+      "labelTones": {
+       "0": "red"
+      }
+     },
+     "triple": {
+      "type": "slots-row",
+      "name": "오류 정정 부호",
+      "icon": "shield-check",
+      "level": "src",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "1",
+       "1"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "0 → 1"
+     }
+    },
+    "links": {
+     "two": {
+      "from": "src",
+      "to": "pair",
+      "relation": true
+     },
+     "sent": {
+      "from": "src",
+      "to": "crc",
+      "relation": true
+     },
+     "three": {
+      "from": "src",
+      "to": "triple",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "검사 두 칸이 붙은 011을 찾으세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한계",
+   "role": "정리",
+   "title": "두 번 바뀌면 어떨까요?",
+   "body": "두 칸의 11이 모두 뒤집혀 00이 되면 1이 영 개라 짝수입니다. 검사를 통과해도 틀릴 수 있습니다. 세 칸도 둘이 뒤집히면 더 많은 쪽을 믿을 수 없습니다.",
+   "takeaway": "원본 1과 두 칸의 00을 비교하세요.",
+   "chips": [
+    [
+     "원래 값",
+     "1"
+    ],
+    [
+     "두 칸",
+     "00"
+    ],
+    [
+     "세 칸",
+     "111"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "src": {
+      "type": "switches",
+      "bits": "1",
+      "places": [
+       ""
+      ],
+      "name": "원래 값",
+      "separateButtons": true
+     },
+     "pair": {
+      "type": "slots-row",
+      "name": "패리티 비트",
+      "nameSide": "below",
+      "level": "src",
+      "cells": [
+       "0",
+       "0"
+      ],
+      "labels": [
+       "값",
+       "검사"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "sub": "짝수 · 통과"
+     },
+     "crc": {
+      "type": "slots-row",
+      "column": "src",
+      "name": "순환 중복 검사(CRC)",
+      "nameSide": "right",
+      "cells": [
+       "0",
+       "1",
+       "1"
+      ],
+      "labels": [
+       "오류",
+       "C1",
+       "C2"
+      ],
+      "labelTones": {
+       "0": "red"
+      }
+     },
+     "triple": {
+      "type": "slots-row",
+      "name": "오류 정정 부호",
+      "icon": "shield-check",
+      "level": "src",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "1",
+       "1"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "0 → 1"
+     }
+    },
+    "links": {
+     "two": {
+      "from": "src",
+      "to": "pair",
+      "relation": true
+     },
+     "sent": {
+      "from": "src",
+      "to": "crc",
+      "relation": true
+     },
+     "three": {
+      "from": "src",
+      "to": "triple",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원본 1과 두 칸의 00을 비교하세요."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row", "switches"].map(name => [name, Stage.objects[name]]));
+const CFG = {"src": [-4.1, 4.1], "pair": [16.7], "triple": [-15.1], "crc": [18.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

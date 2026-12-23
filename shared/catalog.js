@@ -1904,6 +1904,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "computer-architecture/faults"
+            },
+            {
+              "id": "63",
+              "ref": "computer-architecture/error-codes"
             }
           ]
         }
@@ -6287,6 +6291,18 @@ const courseCatalog = {
             "computer-architecture/hierarchy"
           ],
           "page": "computer-architecture/storage-devices.html"
+        },
+        {
+          "id": "error-codes",
+          "title": "오류 정정",
+          "titleEn": "Error correction",
+          "question": "메모리 한 비트가 뒤집혀도 알아채고 고칠 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/faults",
+            "computer-architecture/words"
+          ],
+          "page": "computer-architecture/error-codes.html"
         }
       ]
     },
@@ -7643,6 +7659,7 @@ const courseCatalog = {
     "computer-architecture/dma": "computer-architecture",
     "computer-architecture/storage-devices": "computer-architecture",
     "computer-architecture/faults": "computer-architecture",
+    "computer-architecture/error-codes": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
