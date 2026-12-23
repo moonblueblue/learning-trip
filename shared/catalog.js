@@ -2619,6 +2619,19 @@ const courseCatalog = {
               "ref": "database/b-plus-tree"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "질의 처리와 최적화",
+          "titleEn": "Query processing",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "database/query-processing"
+            }
+          ]
         }
       ]
     },
@@ -8710,6 +8723,21 @@ const courseCatalog = {
             "algorithms/binary-trees"
           ],
           "page": "database/b-plus-tree.html"
+        },
+        {
+          "id": "query-processing",
+          "title": "실행 계획과 비용 추정",
+          "titleEn": "Execution plans and cost estimation",
+          "question": "SQL 한 문장을 받은 데이터베이스는 여러 실행 방법 가운데 무엇을 기준으로 하나를 고를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/system-structure",
+            "database/relational-algebra",
+            "database/sql",
+            "database/file-organization",
+            "database/clustered-index"
+          ],
+          "page": "database/query-processing.html"
         }
       ]
     },
@@ -10241,6 +10269,7 @@ const courseCatalog = {
     "database/indexing": "databases",
     "database/clustered-index": "databases",
     "database/b-plus-tree": "databases",
+    "database/query-processing": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
