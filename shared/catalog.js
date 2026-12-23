@@ -2234,6 +2234,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "database/data-models"
+            },
+            {
+              "id": "5",
+              "ref": "database/data-independence"
             }
           ]
         }
@@ -7309,6 +7313,18 @@ const courseCatalog = {
             "computing-basics/os-layers"
           ],
           "page": "database/data-models.html"
+        },
+        {
+          "id": "data-independence",
+          "title": "데이터 독립성",
+          "titleEn": "Data independence",
+          "question": "디스크에 저장하는 방식을 바꾸면 앱의 코드도 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/data-models",
+            "computing-basics/os-layers"
+          ],
+          "page": "database/data-independence.html"
         }
       ]
     },
@@ -8596,6 +8612,7 @@ const courseCatalog = {
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
     "database/data-models": "databases",
+    "database/data-independence": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
