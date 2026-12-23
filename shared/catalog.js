@@ -2046,6 +2046,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "os/exec"
+            },
+            {
+              "id": "14",
+              "ref": "os/lifecycle"
             }
           ]
         }
@@ -6723,6 +6727,17 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "os/exec.html"
+        },
+        {
+          "id": "lifecycle",
+          "title": "좀비와 고아 프로세스",
+          "titleEn": "Zombie and orphan processes",
+          "question": "끝난 프로세스는 왜 목록에서 바로 사라지지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/exec"
+          ],
+          "page": "os/lifecycle.html"
         }
       ]
     },
@@ -7992,6 +8007,7 @@ const courseCatalog = {
     "os/kernel": "operating-systems",
     "os/process": "operating-systems",
     "os/exec": "operating-systems",
+    "os/lifecycle": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

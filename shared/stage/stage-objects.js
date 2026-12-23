@@ -3482,10 +3482,21 @@ Stage.objects = (() => {
     // Left out, the box is as before. reveal: 'run' (or a list with it) makes the state wait for the flowing value.
     device: {
       footprint: e => deviceSize(e).half * 2 + 1.2,
-      outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, D.h)]; },
+      outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, e.gone ? 1 : D.h)]; },
       draw(g, e) {
         const D = deviceSize(e), half = D.half;
         if (e.run != null && !RUN[e.run]) throw new Error(`Stage.objects.device: no run "${e.run}". Use 'running', 'stopped' or 'typing', or leave it out.`);
+        // gone (2026-12-23, os/lifecycle): it is no longer there, and only its empty place is left: a dashed square on the
+        // floor, as the missing cell of a slots-row, with its plate (blind review B: an erased process looked the same as
+        // one that had only stopped). Left out, as before.
+        if (e.gone) {
+          const at = [P(-half, half), P(half, half), P(half, -half), P(-half, -half)];
+          make('path', {class: 'cg-gone', d: `M${at.map(p => p.join(' ')).join('L')}Z`, fill: '#fffef9', 'fill-opacity': .55, stroke: '#7f8c86', 'stroke-width': 2, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round'}, g);
+          const look = e.sub ? {sub: e.sub, tone: e.nameTone ?? Stage.nameTone(e.name, e.sub)} : {};
+          if (e.nameSide === 'left') pill(g, ...plus(P(-half, -half), -10, 0), e.name, {align: 'right', ...look});
+          else pill(g, ...plus(P(half, -half), 0, (e.sub ? 29.5 : 22) + (e.nameDrop ?? 0)), e.name, look);
+          return;
+        }
         const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : e.tint ?? 'tripBlue', r: D.r});  // done, harmed: as the computer's
         if (e.run) runMark(waits(e, 'run') ? Stage.result(g) : g, e.run, half, D.h);
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
