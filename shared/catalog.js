@@ -2520,6 +2520,19 @@ const courseCatalog = {
               "ref": "database/multivalued-dependencies"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "반정형과 NoSQL",
+          "titleEn": "NoSQL",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "31",
+              "ref": "database/semi-structured"
+            }
+          ]
         }
       ]
     },
@@ -8320,6 +8333,21 @@ const courseCatalog = {
             "database/attribute-kinds"
           ],
           "page": "database/multivalued-dependencies.html"
+        },
+        {
+          "id": "semi-structured",
+          "title": "반정형 데이터",
+          "titleEn": "Semi-structured data",
+          "question": "회원마다 가진 정보가 조금씩 다르면 표의 칸에 어떻게 담을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/data-models",
+            "database/normal-forms",
+            "programming/nested-data",
+            "programming/dictionaries",
+            "computing-basics/metadata"
+          ],
+          "page": "database/semi-structured.html"
         }
       ]
     },
@@ -9725,6 +9753,7 @@ const courseCatalog = {
     "database/decomposition": "databases",
     "database/normal-forms": "databases",
     "database/multivalued-dependencies": "databases",
+    "database/semi-structured": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
