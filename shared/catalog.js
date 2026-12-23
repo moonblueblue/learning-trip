@@ -2576,6 +2576,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "database/row-column-storage"
+            },
+            {
+              "id": "38",
+              "ref": "database/indexing"
             }
           ]
         }
@@ -8537,6 +8541,20 @@ const courseCatalog = {
             "programming/dictionaries"
           ],
           "page": "database/row-column-storage.html"
+        },
+        {
+          "id": "indexing",
+          "title": "인덱스",
+          "titleEn": "Index",
+          "question": "백만 행에서 이메일이 같은 행을 빨리 찾으려면 무엇을 따로 적어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql",
+            "database/page-layout",
+            "computing-basics/search",
+            "algorithms/search-analysis"
+          ],
+          "page": "database/indexing.html"
         }
       ]
     },
@@ -10002,6 +10020,7 @@ const courseCatalog = {
     "database/file-organization": "databases",
     "database/page-layout": "databases",
     "database/row-column-storage": "databases",
+    "database/indexing": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
