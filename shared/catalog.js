@@ -2597,6 +2597,19 @@ const courseCatalog = {
               "ref": "security/risk"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "보호의 원칙",
+          "titleEn": "Principles",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "8",
+              "ref": "security/access-checks"
+            }
+          ]
         }
       ]
     },
@@ -8535,6 +8548,19 @@ const courseCatalog = {
             "math/sample-space"
           ],
           "page": "security/risk.html"
+        },
+        {
+          "id": "access-checks",
+          "title": "명단에 없으면 막고 올 때마다 확인하기",
+          "titleEn": "Not on the list, not let in, every time",
+          "question": "출입문 검사기는 명단에 없는 사람과 한 번 들어온 사람을 어떻게 다뤄야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/assets-threats",
+            "computing-basics/authentication",
+            "computing-basics/client-server"
+          ],
+          "page": "security/access-checks.html"
         }
       ]
     },
@@ -9882,6 +9908,7 @@ const courseCatalog = {
     "security/attack-surface": "security",
     "security/threatmodel": "security",
     "security/risk": "security",
+    "security/access-checks": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
