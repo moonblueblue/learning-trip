@@ -1945,6 +1945,10 @@ const courseCatalog = {
             {
               "id": "66",
               "ref": "computer-architecture/hardware-multithreading"
+            },
+            {
+              "id": "67",
+              "ref": "computer-architecture/cache-coherence"
             }
           ]
         }
@@ -6437,6 +6441,18 @@ const courseCatalog = {
             "computer-architecture/hazards"
           ],
           "page": "computer-architecture/hardware-multithreading.html"
+        },
+        {
+          "id": "cache-coherence",
+          "title": "캐시 일관성",
+          "titleEn": "Cache coherence",
+          "question": "코어마다 캐시가 있으면 같은 값이 서로 어긋나지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/hardware-multithreading",
+            "computer-architecture/cache"
+          ],
+          "page": "computer-architecture/cache-coherence.html"
         }
       ]
     },
@@ -7841,6 +7857,7 @@ const courseCatalog = {
     "computer-architecture/raid": "computer-architecture",
     "computer-architecture/flynn": "computer-architecture",
     "computer-architecture/hardware-multithreading": "computer-architecture",
+    "computer-architecture/cache-coherence": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
