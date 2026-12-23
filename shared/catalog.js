@@ -2256,6 +2256,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "os/race"
+            },
+            {
+              "id": "43",
+              "ref": "os/lock-granularity"
             }
           ]
         },
@@ -2267,15 +2271,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "os/device-drivers"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "os/devices"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "os/file-operations"
             }
           ]
@@ -2288,11 +2292,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "os/least-privilege"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "os/hypervisor"
             }
           ]
@@ -7940,6 +7944,20 @@ const courseCatalog = {
             "computing-basics/compress-lossless"
           ],
           "page": "os/pagecache.html"
+        },
+        {
+          "id": "lock-granularity",
+          "title": "잠금의 크기",
+          "titleEn": "Lock size",
+          "question": "해시 테이블 전체에 잠금 하나를 걸 때와 칸마다 따로 걸 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/race",
+            "os/threads",
+            "algorithms/hash",
+            "algorithms/linked"
+          ],
+          "page": "os/lock-granularity.html"
         }
       ]
     },
@@ -10119,6 +10137,7 @@ const courseCatalog = {
     "os/cow": "operating-systems",
     "os/pagecache": "operating-systems",
     "os/race": "operating-systems",
+    "os/lock-granularity": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
