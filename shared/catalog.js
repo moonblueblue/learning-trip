@@ -1593,6 +1593,10 @@ const courseCatalog = {
             {
               "id": "72",
               "ref": "algorithms/np-complete"
+            },
+            {
+              "id": "73",
+              "ref": "algorithms/approximation"
             }
           ]
         }
@@ -5661,6 +5665,17 @@ const courseCatalog = {
             "algorithms/knapsack"
           ],
           "page": "algorithms/np-complete.html"
+        },
+        {
+          "id": "approximation",
+          "title": "충분히 좋은 답을 빨리, 근사 알고리즘",
+          "titleEn": "A good enough answer, fast: approximation algorithms",
+          "question": "가장 좋은 답 대신 충분히 좋은 답을 빨리 얻을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/np-complete"
+          ],
+          "page": "algorithms/approximation.html"
         }
       ]
     },
@@ -7809,6 +7824,7 @@ const courseCatalog = {
     "algorithms/tractable": "algorithms",
     "algorithms/p-np": "algorithms",
     "algorithms/np-complete": "algorithms",
+    "algorithms/approximation": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",

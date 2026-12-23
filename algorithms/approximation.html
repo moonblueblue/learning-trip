@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가장 좋은 답 대신 충분히 좋은 답을 빨리 얻을 수 있을까요?">
+<title>충분히 좋은 답을 빨리, 근사 알고리즘</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=9d1061c03a9b4cea"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d19009d477ee6d51"></script>
+<script defer blocking="render" src="./approximation.en.js?v=641a78b663431ed0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">21장 다루기 어려운 문제</p>
+    <h1>충분히 좋은 답을 빨리, 근사 알고리즘</h1>
+    <p>가장 좋은 답 대신 충분히 좋은 답을 빨리 얻을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">일 여섯을 두 기계에 나누기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">일 여섯을 두 기계에 나누기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/approximation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 일의 길이는 3, 2, 1, 3, 3, 4시간. 하나씩: 기계 1에 A(3)와 D(3), 기계 2에 B(2), C(1), E(3)가 놓여 둘 다 6시간이고 F(4)가 더해져 10시간. 최적: A + C + F = 8, B + D + E = 8. 나누는 방법은 2의 6제곱 = 64가지. 1.5배의 까닭: 마지막에 끝나는 일이 시작할 때 두 기계는 모두 그 시각까지 차 있으므로, 시작 시각은 (전체 − 그 일)의 절반을 넘지 않는다. 전체의 절반과 그 일의 길이는 저마다 최적을 넘지 않으니, 끝나는 시각은 최적 + 최적의 절반을 넘지 않는다. 사례: 2, 1, 1, 1, 1, 6시간이면 하나씩 9시간, 최적 6시간. 같은 만큼 찼으면 기계 1에 놓는다. 이 나누기 문제의 정확한 답을 다항 시간에 구하는 방법은 알려지지 않았다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "가장 좋은 답 대신 충분히 좋은 답을 빨리 얻을 수 있을까요?",
+ "terms": [
+  {
+   "term": "근사 비율",
+   "meaning": "근사 알고리즘의 답이 최적의 답보다 많아야 몇 배 나쁜지를 나타내는 보장 값. 여기서는 1.5",
+   "step": 6
+  },
+  {
+   "term": "근사 알고리즘",
+   "meaning": "최적의 답 대신, 최적과의 차이가 정해진 한도 안이라고 보장된 답을 다항 시간에 내는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일 여섯",
+   "role": "문제",
+   "title": "일 여섯을 기계 둘에 어떻게 나눌까요?",
+   "body": "일마다 걸리는 시간이 다릅니다. 두 기계에 나누어 맡겨서 모두 끝나는 때를 가장 이르게 하려고 합니다. 나누는 방법은 2를 여섯 번 곱한 64가지이고, 일이 하나 늘 때마다 두 배가 됩니다.",
+   "takeaway": "표에서 가장 오래 걸리는 일을 찾아보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "?"
+    ],
+    [
+     "최적",
+     "?"
+    ],
+    [
+     "몇 배",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "3"
+       ],
+       [
+        "B",
+        "2"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "3"
+       ],
+       [
+        "E",
+        "3"
+       ],
+       [
+        "F",
+        "4"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [],
+         "tone": "gray"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 표에 일 A부터 F까지와 걸리는 시간 3, 2, 1, 3, 3, 4가 있습니다. 오른쪽 화면에는 시간 축과 빈 줄 넷이 있습니다. 위의 두 줄은 하나씩, 아래 두 줄은 최적입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나씩 놓기",
+   "role": "해 보기",
+   "title": "차례대로 하나씩 기계에 놓아 봅니다",
+   "body": "기계 둘이 모두 비어 있으니 A를 기계 1에 놓습니다. 다음 B는 아직 빈 기계 2에 놓습니다. 이제 기계 1은 3시간, 기계 2는 2시간 찼습니다.",
+   "takeaway": "두 줄 가운데 어느 쪽이 덜 찼는지 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "3시간"
+    ],
+    [
+     "최적",
+     "?"
+    ],
+    [
+     "몇 배",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "3"
+       ],
+       [
+        "B",
+        "2"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "3"
+       ],
+       [
+        "E",
+        "3"
+       ],
+       [
+        "F",
+        "4"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           4
+          ],
+          [
+           0,
+           2,
+           3
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [],
+         "tone": "gray"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "label": "하나씩",
+      "carry": {
+       "value": "A, B"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표가 A와 B를 싣고 표에서 화면으로 갑니다. 화면의 하나씩 1 줄에는 3시간 막대, 하나씩 2 줄에는 2시간 막대가 놓입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "덜 찬 쪽",
+   "role": "해 보기",
+   "title": "다음 일은 늘 덜 찬 기계에 놓습니다",
+   "body": "규칙은 하나입니다. 지금 덜 찬 기계에 놓습니다. C는 3시간 찬 기계 1이 아니라 2시간 찬 기계 2에 놓입니다. 다른 방법과 견줘 보지 않고 바로바로 정합니다.",
+   "takeaway": "새로 붙은 막대가 어느 줄에 놓였는지 앞 단계와 견줘 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "3시간"
+    ],
+    [
+     "최적",
+     "?"
+    ],
+    [
+     "몇 배",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "3"
+       ],
+       [
+        "B",
+        "2"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "3"
+       ],
+       [
+        "E",
+        "3"
+       ],
+       [
+        "F",
+        "4"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           4
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           2,
+           3,
+           3
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [],
+         "tone": "gray"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "label": "덜 찬 쪽에 하나씩",
+      "carry": {
+       "value": "C"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표가 C를 싣고 갑니다. 화살표의 이름이 덜 찬 쪽에 하나씩으로 바뀌고, 하나씩 2 줄에 1시간 막대가 붙어 두 줄이 모두 3에서 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나머지 셋",
+   "role": "해 보기",
+   "title": "같은 규칙으로 여섯을 놓으니 10시간입니다",
+   "body": "D는 기계 1에, E는 덜 찬 기계 2에 놓여 둘 다 6시간이 됩니다. 남은 F는 4시간이나 걸려 어디에 놓아도 10시간에 끝납니다. 여섯 번 만에 답이 하나 나왔습니다. 이보다 나은 답이 있을까요?",
+   "takeaway": "맨 윗줄이 어디에서 끝나는지 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "10시간"
+    ],
+    [
+     "최적",
+     "?"
+    ],
+    [
+     "몇 배",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "3"
+       ],
+       [
+        "B",
+        "2"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "3"
+       ],
+       [
+        "E",
+        "3"
+       ],
+       [
+        "F",
+        "4"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           4
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           3,
+           6,
+           4
+          ],
+          [
+           3,
+           6,
+           3
+          ],
+          [
+           6,
+           10,
+           4
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [],
+         "tone": "gray"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "label": "덜 찬 쪽에 · 6번",
+      "carry": {
+       "value": "D, E, F"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 화살표가 D, E, F를 싣고 갑니다. 화살표의 이름에 6번이 붙습니다. 하나씩 1 줄에는 3시간과 4시간 막대가 더해져 10에서, 하나씩 2 줄에는 3시간 막대가 더해져 6에서 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다 해 보기",
+   "role": "해 보기",
+   "title": "64가지를 다 해 보면 8시간도 됩니다",
+   "body": "이번에는 나누는 방법 64가지를 모두 재서 가장 좋은 것을 고릅니다. A, C, F와 B, D, E로 나누면 둘 다 8시간입니다. 하나씩 놓은 답은 최적의 1.25배입니다. 대신 일이 서른이면 10억 가지가 넘습니다.",
+   "takeaway": "하나씩의 끝 10과 최적의 끝 8을 견줘 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "10시간"
+    ],
+    [
+     "최적",
+     "8시간"
+    ],
+    [
+     "몇 배",
+     "1.25배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "3"
+       ],
+       [
+        "B",
+        "2"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "3"
+       ],
+       [
+        "E",
+        "3"
+       ],
+       [
+        "F",
+        "4"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           4
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           3,
+           6,
+           4
+          ],
+          [
+           3,
+           6,
+           3
+          ],
+          [
+           6,
+           10,
+           4
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           2
+          ],
+          [
+           0,
+           2,
+           1
+          ],
+          [
+           3,
+           4,
+           2
+          ],
+          [
+           2,
+           5,
+           1
+          ],
+          [
+           5,
+           8,
+           1
+          ],
+          [
+           4,
+           8,
+           2
+          ]
+         ],
+         "tone": "gray",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "64가지 다 해 보기",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "reference": true,
+      "label": "덜 찬 쪽에 · 6번"
+     },
+     "b": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        16,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "A~F"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "d",
+      "to": "g",
+      "via": [
+       [
+        16,
+        25.4
+       ]
+      ],
+      "carry": {
+       "value": "8시간"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 64가지 다 해 보기 상자가 생기고, 진한 화살표가 표에서 상자를 거쳐 화면으로 갑니다. 화면의 최적 1과 최적 2 줄에 흰 막대가 놓여 둘 다 8에서 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넘지 않는 선",
+   "role": "답",
+   "title": "어떤 일이 와도 최적의 1.5배를 넘지 않습니다",
+   "body": "덜 찬 쪽에 놓으면 마지막 일은 늘 전체의 절반이 되기 전에 시작합니다. 그래서 기계가 둘일 때 끝나는 시간은 최적의 1.5배, 여기서는 12시간을 넘을 수 없습니다. 이렇게 보장된 배수를 근사 비율이라고 합니다.",
+   "takeaway": "점선이 최적의 끝에서 얼마나 떨어져 있는지 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "10시간"
+    ],
+    [
+     "최적",
+     "8시간"
+    ],
+    [
+     "몇 배",
+     "1.5배까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "3"
+       ],
+       [
+        "B",
+        "2"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "3"
+       ],
+       [
+        "E",
+        "3"
+       ],
+       [
+        "F",
+        "4"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           4
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           3,
+           6,
+           4
+          ],
+          [
+           3,
+           6,
+           3
+          ],
+          [
+           6,
+           10,
+           4
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           2
+          ],
+          [
+           0,
+           2,
+           1
+          ],
+          [
+           3,
+           4,
+           2
+          ],
+          [
+           2,
+           5,
+           1
+          ],
+          [
+           5,
+           8,
+           1
+          ],
+          [
+           4,
+           8,
+           2
+          ]
+         ],
+         "tone": "gray"
+        },
+        {
+         "points": [
+          [
+           12,
+           0
+          ],
+          [
+           12,
+           5
+          ]
+         ],
+         "tone": "violet",
+         "dash": "6 5",
+         "name": "근사 비율: 최적의 1.5배까지"
+        }
+       ]
+      }
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "64가지 다 해 보기",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "reference": true,
+      "label": "덜 찬 쪽에 · 6번"
+     },
+     "b": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        16,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "d",
+      "to": "g",
+      "via": [
+       [
+        16,
+        25.4
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "화면의 12시간 자리에 세로 점선이 생기고 근사 비율 1.5라는 이름이 붙습니다. 하나씩의 막대 끝 10은 이 선 안쪽에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방법의 이름",
+   "role": "답",
+   "title": "차이가 보장된 빠른 방법이 근사 알고리즘입니다",
+   "body": "가장 좋은 답은 포기했지만, 여섯 번 만에 답을 냈고 최적의 1.5배 안이라는 약속도 있습니다. 이런 방법을 근사 알고리즘이라고 합니다. 그냥 어림짐작한 답에는 이 약속이 없습니다.",
+   "takeaway": "6번 만에 가는 길과 64가지를 거치는 길을 견줘 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "10시간"
+    ],
+    [
+     "최적",
+     "8시간"
+    ],
+    [
+     "몇 배",
+     "1.5배까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "3"
+       ],
+       [
+        "B",
+        "2"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "3"
+       ],
+       [
+        "E",
+        "3"
+       ],
+       [
+        "F",
+        "4"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           4
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           3,
+           6,
+           4
+          ],
+          [
+           3,
+           6,
+           3
+          ],
+          [
+           6,
+           10,
+           4
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           3,
+           2
+          ],
+          [
+           0,
+           2,
+           1
+          ],
+          [
+           3,
+           4,
+           2
+          ],
+          [
+           2,
+           5,
+           1
+          ],
+          [
+           5,
+           8,
+           1
+          ],
+          [
+           4,
+           8,
+           2
+          ]
+         ],
+         "tone": "gray"
+        },
+        {
+         "points": [
+          [
+           12,
+           0
+          ],
+          [
+           12,
+           5
+          ]
+         ],
+         "tone": "violet",
+         "dash": "6 5",
+         "name": "근사 비율: 최적의 1.5배까지"
+        }
+       ]
+      }
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "64가지 다 해 보기",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "label": "근사 알고리즘 · 6번",
+      "labelTone": "teal",
+      "carry": {
+       "value": "A~F"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        16,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "d",
+      "to": "g",
+      "via": [
+       [
+        16,
+        25.4
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 화면으로 곧게 가는 선의 이름이 덜 찬 쪽에 · 6번에서 근사 알고리즘 · 6번으로 바뀌고, 진한 화살표가 그 선을 따라갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나쁜 차례",
+   "role": "사례",
+   "title": "큰 일이 맨 뒤에 오면 꼭 1.5배가 됩니다",
+   "body": "이번에는 짧은 일이 먼저 오고 6시간짜리가 맨 뒤에 옵니다. 하나씩 놓으면 9시간, 최적은 6시간입니다. 가장 나쁜 경우인데도 점선에 닿을 뿐 넘지 않습니다.",
+   "takeaway": "맨 윗줄의 막대가 점선의 어디까지 왔는지 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "9시간"
+    ],
+    [
+     "최적",
+     "6시간"
+    ],
+    [
+     "몇 배",
+     "1.5배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "2"
+       ],
+       [
+        "B",
+        "1"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "1"
+       ],
+       [
+        "E",
+        "1"
+       ],
+       [
+        "F",
+        "6"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           2,
+           4
+          ],
+          [
+           0,
+           1,
+           3
+          ],
+          [
+           1,
+           2,
+           3
+          ],
+          [
+           2,
+           3,
+           4
+          ],
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           3,
+           9,
+           4
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           2,
+           1
+          ],
+          [
+           2,
+           3,
+           1
+          ],
+          [
+           3,
+           4,
+           1
+          ],
+          [
+           4,
+           5,
+           1
+          ],
+          [
+           5,
+           6,
+           1
+          ],
+          [
+           0,
+           6,
+           2
+          ]
+         ],
+         "tone": "gray"
+        },
+        {
+         "points": [
+          [
+           9,
+           0
+          ],
+          [
+           9,
+           5
+          ]
+         ],
+         "tone": "violet",
+         "dash": "6 5",
+         "name": "근사 비율: 최적의 1.5배까지"
+        }
+       ],
+       "reveal": true
+      }
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "64가지 다 해 보기",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "label": "근사 알고리즘 · 6번",
+      "labelTone": "teal",
+      "carry": {
+       "value": "A~F"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        16,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "d",
+      "to": "g",
+      "via": [
+       [
+        16,
+        25.4
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 시간이 2, 1, 1, 1, 1, 6으로 바뀝니다. 화면의 하나씩은 9에서, 최적은 6에서 끝나고 점선은 9로 옮겨 막대 끝에 닿습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "조금 모자란 답을, 약속과 함께 빨리 얻습니다",
+   "body": "정확한 답을 빨리 찾는 방법이 없는 문제라도 손을 놓을 필요는 없습니다. 배달 길 짜기나 공장의 일 나누기에서는 최적의 1.5배 안이라고 보장된 답이면 쓸 만할 때가 많습니다.",
+   "takeaway": "하나씩의 끝, 최적의 끝, 점선을 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "하나씩",
+     "9시간"
+    ],
+    [
+     "최적",
+     "6시간"
+    ],
+    [
+     "몇 배",
+     "1.5배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "일 여섯, 기계 둘",
+      "tabTone": "paper",
+      "head": [
+       "일",
+       "시간"
+      ],
+      "rows": [
+       [
+        "A",
+        "2"
+       ],
+       [
+        "B",
+        "1"
+       ],
+       [
+        "C",
+        "1"
+       ],
+       [
+        "D",
+        "1"
+       ],
+       [
+        "E",
+        "1"
+       ],
+       [
+        "F",
+        "6"
+       ]
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 350,
+      "h": 200,
+      "plot": {
+       "x": {
+        "name": "시간",
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "4": "하나씩 1",
+         "3": "하나씩 2",
+         "2": "최적 1",
+         "1": "최적 2"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           2,
+           4
+          ],
+          [
+           0,
+           1,
+           3
+          ],
+          [
+           1,
+           2,
+           3
+          ],
+          [
+           2,
+           3,
+           4
+          ],
+          [
+           2,
+           3,
+           3
+          ],
+          [
+           3,
+           9,
+           4
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           2,
+           1
+          ],
+          [
+           2,
+           3,
+           1
+          ],
+          [
+           3,
+           4,
+           1
+          ],
+          [
+           4,
+           5,
+           1
+          ],
+          [
+           5,
+           6,
+           1
+          ],
+          [
+           0,
+           6,
+           2
+          ]
+         ],
+         "tone": "gray"
+        },
+        {
+         "points": [
+          [
+           9,
+           0
+          ],
+          [
+           9,
+           5
+          ]
+         ],
+         "tone": "violet",
+         "dash": "6 5",
+         "name": "근사 비율: 최적의 1.5배까지"
+        }
+       ]
+      }
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "64가지 다 해 보기",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "t",
+      "to": "g",
+      "reference": true,
+      "label": "근사 알고리즘 · 6번",
+      "labelTone": "teal"
+     },
+     "b": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        16,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "d",
+      "to": "g",
+      "via": [
+       [
+        16,
+        25.4
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "빨리, 1.5배 안에서"
+   },
+   "description": "그림은 그대로이고 메모 빨리, 1.5배 안에서가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [0, 0], "g": [0, 25.4], "d": [16, 10]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
