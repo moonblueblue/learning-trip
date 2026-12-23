@@ -2326,6 +2326,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "network/hourglass"
+            },
+            {
+              "id": "13",
+              "ref": "network/sockets"
             }
           ]
         }
@@ -7747,6 +7751,20 @@ const courseCatalog = {
             "computing-basics/internet"
           ],
           "page": "network/hourglass.html"
+        },
+        {
+          "id": "sockets",
+          "title": "소켓과 포트 번호",
+          "titleEn": "Sockets and port numbers",
+          "question": "한 컴퓨터에서 브라우저와 메신저가 함께 돌 때, 저쪽 서버는 내 브라우저를 무엇으로 가리킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/internet-layers",
+            "os/process",
+            "os/pipes",
+            "computing-basics/internet"
+          ],
+          "page": "network/sockets.html"
         }
       ]
     },
@@ -9318,6 +9336,7 @@ const courseCatalog = {
     "network/encapsulation": "networking",
     "network/layers": "networking",
     "network/hourglass": "networking",
+    "network/sockets": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
