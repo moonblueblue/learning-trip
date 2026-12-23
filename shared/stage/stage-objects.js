@@ -1662,7 +1662,9 @@ Stage.objects = (() => {
 
   function rolePlates(g, e, x, y) {
     // reveal: 'role' (v2.70, linux/editors: '끝남' with the stop mark) makes the role wait for the flowing value too.
-    if (e.role) pill(waits(e, 'role') ? Stage.result(g) : g, x, y, e.role);
+    // roleTone (os/dual-mode, blind review 1 B): the role plate in a pill tone instead of paper, so a state the role
+    // names (the CPU's mode: kernel violet as the kernel's plate) shows in colour as well as in words. Left out, paper.
+    if (e.role) pill(waits(e, 'role') ? Stage.result(g) : g, x, y, e.role, e.roleTone ? {tone: e.roleTone} : {});
     if (e.tag) pill(waits(e, 'tag') ? Stage.result(g) : g, x, y - (e.role ? e.tagGap ?? 28 : 0), e.tag, {tone: e.tagTone ?? 'amber'});
   }
 

@@ -1900,6 +1900,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "os/os-kinds"
+            },
+            {
+              "id": "5",
+              "ref": "os/dual-mode"
             }
           ]
         }
@@ -6180,6 +6184,19 @@ const courseCatalog = {
             "computer-architecture/pipelining"
           ],
           "page": "os/os-kinds.html"
+        },
+        {
+          "id": "dual-mode",
+          "title": "사용자·커널 모드",
+          "titleEn": "Dual mode",
+          "question": "앱과 커널은 같은 CPU 에서 도는데, CPU 는 지금 누구의 코드를 돌리는지 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/what-os-does",
+            "computer-architecture/isa",
+            "computer-architecture/hardware-exceptions"
+          ],
+          "page": "os/dual-mode.html"
         }
       ]
     },
@@ -7417,6 +7434,7 @@ const courseCatalog = {
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
     "os/os-kinds": "operating-systems",
+    "os/dual-mode": "operating-systems",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
