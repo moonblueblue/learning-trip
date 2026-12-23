@@ -2218,6 +2218,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "가상 메모리",
+          "titleEn": "Virtual memory",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "37",
+              "ref": "os/demand-paging"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "잠금·기다림·교착",
           "titleEn": "Locks, waits & deadlock",
@@ -2225,7 +2238,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "os/race"
             }
           ]
@@ -2238,15 +2251,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "os/device-drivers"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "os/devices"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "os/file-operations"
             }
           ]
@@ -2259,11 +2272,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "os/least-privilege"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "os/hypervisor"
             }
           ]
@@ -7713,6 +7726,20 @@ const courseCatalog = {
             "computer-architecture/out-of-order"
           ],
           "page": "os/tlb.html"
+        },
+        {
+          "id": "demand-paging",
+          "title": "요구 페이징",
+          "titleEn": "Demand paging",
+          "question": "프로그램 전체를 메모리에 올리지 않고도 실행할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/pte-bits",
+            "os/interrupts",
+            "computer-architecture/hardware-exceptions",
+            "computer-architecture/latency-numbers"
+          ],
+          "page": "os/demand-paging.html"
         }
       ]
     },
@@ -9565,6 +9592,7 @@ const courseCatalog = {
     "os/pagetable": "operating-systems",
     "os/pte-bits": "operating-systems",
     "os/tlb": "operating-systems",
+    "os/demand-paging": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",

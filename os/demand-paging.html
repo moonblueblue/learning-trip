@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="프로그램 전체를 메모리에 올리지 않고도 실행할 수 있을까요?">
+<title>요구 페이징</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a85f186d0a72c588"></script>
+<script defer blocking="render" src="./demand-paging.en.js?v=178425221f53c4b6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 가상 메모리</p>
+    <h1>요구 페이징</h1>
+    <p>프로그램 전체를 메모리에 올리지 않고도 실행할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">닿을 때 올리는 페이지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">닿을 때 올리는 페이지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/demand-paging.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 맨 뒤에 사진 앱, 왼쪽에 그 페이지 테이블, 오른쪽에 페이지 프레임, 가운데에 커널, 왼쪽 앞에 저장 장치. 6단계부터 오른쪽 앞에 스왑 공간.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "tbl",
+ "question": "프로그램 전체를 메모리에 올리지 않고도 실행할 수 있을까요?",
+ "terms": [
+  {
+   "term": "페이지 부재",
+   "meaning": "표에 – 라 적힌 페이지에 닿아 하드웨어 예외가 나고 커널이 불려 오는 일.",
+   "step": 2
+  },
+  {
+   "term": "요구 페이징",
+   "meaning": "페이지를 미리 올리지 않고, 앱이 닿을 때 저장 장치에서 올리는 방법.",
+   "step": 4
+  },
+  {
+   "term": "스왑 공간",
+   "meaning": "프레임이 모자랄 때 페이지를 내보내 두는, 저장 장치에 따로 마련한 자리.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나도 안 올림",
+   "role": "문제",
+   "title": "앱의 페이지가 하나도 메모리에 없습니다",
+   "body": "사진 앱은 0쪽 코드, 1쪽 그림, 2쪽 도움말의 세 페이지입니다. 모두 저장 장치에 있고, 페이지 테이블에는 셋 다 없다는 뜻의 – 가 적혀 있습니다. 세 페이지를 다 올리지 않고도 실행할 수 있을까요?",
+   "takeaway": "표의 세 칸에 모두 – 가 적힌 것을 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "0"
+    ],
+    [
+     "부재 횟수",
+     "0"
+    ],
+    [
+     "저장 장치를 기다림",
+     "0ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– = 메모리에 없음"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "waiting": null,
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 세 칸짜리 페이지 테이블이 있고 칸마다 – 가 적혀 있습니다. 오른쪽 뒤의 사진 앱이 표와 선으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "없는 페이지",
+   "role": "해 보기",
+   "title": "첫 명령부터 없는 페이지에 닿습니다",
+   "body": "그대로 시작해 봅니다. 앱의 첫 명령은 0번 페이지의 코드에 있습니다. 표에 없다고 적혀 있으니 하드웨어 예외가 나고 커널이 불려 옵니다. 이것이 페이지 부재입니다. 오류처럼 보이지만 앱은 꺼지지 않습니다.",
+   "takeaway": "붉어진 0번 칸을 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "0"
+    ],
+    [
+     "부재 횟수",
+     "1"
+    ],
+    [
+     "저장 장치를 기다림",
+     "0ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "0쪽 필요",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "harmed": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "carry": {
+       "value": "0쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 앱에서 페이지 테이블로 0쪽 이 가고 0번 칸의 – 가 붉어집니다. 이름표 둘째 줄에 – 에 닿음 = 페이지 부재 라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "커널이 올림",
+   "role": "해 보기",
+   "title": "커널이 저장 장치에서 가져옵니다",
+   "body": "커널은 저장 장치에서 코드를 읽어 빈 5번 프레임에 넣습니다. 디스크라면 이 한 번에 10ms 쯤 걸립니다. 메모리에서 읽는 100ns 의 10만 배입니다. 그동안 CPU 는 다른 프로세스를 돌립니다.",
+   "takeaway": "1, 2, 3 을 따라 0쪽이 프레임에 놓이는 길을 짚어 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "1"
+    ],
+    [
+     "부재 횟수",
+     "1"
+    ],
+    [
+     "저장 장치를 기다림",
+     "10ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "0쪽 필요",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "harmed": [
+       0
+      ]
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "w": 7.5,
+      "d": 5.2,
+      "ground": true
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "right",
+      "cells": [
+       "0쪽",
+       null
+      ],
+      "labels": [
+       "5",
+       "6"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "reference": true
+     },
+     "m": {
+      "from": "app",
+      "to": "mem",
+      "waiting": null,
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "f": {
+      "from": "tbl",
+      "to": "ker",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "0쪽 없음",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null
+     },
+     "d": {
+      "from": "disk",
+      "to": "ker",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "0쪽",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null
+     },
+     "u": {
+      "from": "ker",
+      "to": "mem",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "0쪽",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 커널, 왼쪽 앞에 저장 장치, 오른쪽 뒤에 두 칸짜리 페이지 프레임이 생깁니다. 표에서 커널로 0쪽 없음, 저장 장치에서 커널로 0쪽, 커널에서 프레임으로 0쪽 이 차례로 가고 5번 프레임에 0쪽 이 초록으로 놓입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 실행",
+   "role": "답",
+   "title": "닿은 페이지만 올려도 앱이 돕니다",
+   "body": "커널이 표의 0번 칸에 5 를 적고, 막혔던 바로 그 명령부터 다시 실행합니다. 이번에는 프레임으로 곧장 갑니다. 셋 가운데 하나만 올렸는데 앱이 돕니다. 이렇게 닿을 때마다 저장 장치에서 올리는 방법이 요구 페이징입니다.",
+   "takeaway": "0번 칸이 – 에서 5 로 바뀌고, 앱이 프레임에 닿는 것을 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "1"
+    ],
+    [
+     "부재 횟수",
+     "1"
+    ],
+    [
+     "저장 장치를 기다림",
+     "10ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "다시 0쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "–"
+      }
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "w": 7.5,
+      "d": 5.2,
+      "ground": true
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "right",
+      "cells": [
+       "0쪽",
+       null
+      ],
+      "labels": [
+       "5",
+       "6"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "0쪽"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "disk",
+       "ker",
+       "mem"
+      ],
+      "name": "요구 페이징",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "carry": {
+       "value": "0쪽",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "m": {
+      "from": "app",
+      "to": "mem",
+      "carry": {
+       "value": "5",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "f": {
+      "from": "ker",
+      "to": "tbl",
+      "carry": {
+       "value": "5",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "d": {
+      "from": "disk",
+      "to": "ker",
+      "reference": true
+     },
+     "u": {
+      "from": "ker",
+      "to": "mem",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "커널에서 표로 5 가 가서 0번 칸에 적히고, 사진 앱에서 표로, 이어 페이지 프레임으로 값이 갑니다. 저장 장치, 커널, 페이지 프레임을 두르는 테두리 요구 페이징 이 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 페이지 더",
+   "role": "사례",
+   "title": "쓰는 만큼 프레임이 찹니다",
+   "body": "앱이 그림을 엽니다. 다시 페이지 부재가 나고 10ms 가 걸려 6번 프레임이 찼습니다. 도움말은 한 번도 안 열었으니 아직 – 이고, 자리도 시간도 들지 않았습니다.",
+   "takeaway": "표에서 아직 – 인 칸을 찾아보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "2"
+    ],
+    [
+     "부재 횟수",
+     "2"
+    ],
+    [
+     "저장 장치를 기다림",
+     "20ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "1쪽 필요",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "–"
+      }
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "w": 7.5,
+      "d": 5.2,
+      "ground": true
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "right",
+      "cells": [
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "5",
+       "6"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "disk",
+       "ker",
+       "mem"
+      ],
+      "name": "요구 페이징",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "carry": {
+       "value": "1쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "m": {
+      "from": "app",
+      "to": "mem",
+      "reference": true
+     },
+     "f": {
+      "from": "ker",
+      "to": "tbl",
+      "carry": {
+       "value": "6",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "d": {
+      "from": "disk",
+      "to": "ker",
+      "carry": {
+       "value": "1쪽",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "u": {
+      "from": "ker",
+      "to": "mem",
+      "carry": {
+       "value": "1쪽",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 앱에서 표로 1쪽 이 가고, 저장 장치에서 커널을 거쳐 프레임으로 1쪽 이 갑니다. 표는 5, 6, – 가 되고 6번 프레임에 1쪽 이 초록으로 놓입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "내보낼 자리",
+   "role": "사례",
+   "title": "프레임이 꽉 차면 내보낼 자리가 있어야 합니다",
+   "body": "프레임 둘이 모두 찼습니다. 이때 도움말을 열면 올릴 자리가 없으니 하나를 치워야 합니다. 앱이 그림을 고쳤다면 그냥 지울 수도 없습니다. 그래서 저장 장치에 내보낼 페이지를 둘 자리를 따로 마련합니다. 이것이 스왑 공간입니다.",
+   "takeaway": "새로 생긴 스왑 공간의 두 빈 자리를 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "2"
+    ],
+    [
+     "부재 횟수",
+     "2"
+    ],
+    [
+     "저장 장치를 기다림",
+     "20ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "1쪽 필요",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "–"
+      }
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "w": 7.5,
+      "d": 5.2,
+      "ground": true
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "right",
+      "cells": [
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "5",
+       "6"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "disk",
+       "ker",
+       "mem"
+      ],
+      "name": "요구 페이징",
+      "clear": "all"
+     },
+     "swap": {
+      "type": "slots-row",
+      "icon": "arrow-left-right",
+      "name": "스왑 공간",
+      "sub": "저장 장치 안",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 17.5,
+      "cells": [
+       null,
+       null
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "reference": true
+     },
+     "m": {
+      "from": "app",
+      "to": "mem",
+      "reference": true
+     },
+     "f": {
+      "from": "ker",
+      "to": "tbl",
+      "reference": true
+     },
+     "d": {
+      "from": "disk",
+      "to": "ker",
+      "reference": true
+     },
+     "u": {
+      "from": "ker",
+      "to": "mem",
+      "reference": true
+     },
+     "s": {
+      "from": "ker",
+      "to": "swap",
+      "waiting": null,
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 앞에 빈 자리가 둘인 스왑 공간이 생기고 커널과 선으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "내보내기",
+   "role": "사례",
+   "title": "하나를 스왑 공간으로 내보냅니다",
+   "body": "도움말을 엽니다. 또 페이지 부재인데 빈 프레임이 없습니다. 커널은 6번 프레임의 그림을 스왑 공간에 옮겨 적습니다. 이것도 저장 장치에 쓰는 일이라 10ms 가 듭니다.",
+   "takeaway": "1쪽이 6번 프레임에서 스왑 공간으로 가는 것을 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "2"
+    ],
+    [
+     "부재 횟수",
+     "3"
+    ],
+    [
+     "저장 장치를 기다림",
+     "30ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "2쪽 필요",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6",
+       "–"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "harmed": [
+       2
+      ]
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "w": 7.5,
+      "d": 5.2,
+      "ground": true
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "right",
+      "cells": [
+       "0쪽",
+       "1쪽"
+      ],
+      "labels": [
+       "5",
+       "6"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "disk",
+       "ker",
+       "mem"
+      ],
+      "name": "요구 페이징",
+      "clear": "all"
+     },
+     "swap": {
+      "type": "slots-row",
+      "icon": "arrow-left-right",
+      "name": "스왑 공간",
+      "sub": "저장 장치 안",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 17.5,
+      "cells": [
+       "1쪽",
+       null
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "carry": {
+       "value": "2쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "m": {
+      "from": "app",
+      "to": "mem",
+      "reference": true
+     },
+     "f": {
+      "from": "tbl",
+      "to": "ker",
+      "carry": {
+       "value": "2쪽 없음",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "d": {
+      "from": "disk",
+      "to": "ker",
+      "reference": true
+     },
+     "u": {
+      "from": "mem",
+      "to": "ker",
+      "carry": {
+       "value": "1쪽",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "s": {
+      "from": "ker",
+      "to": "swap",
+      "carry": {
+       "value": "1쪽",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 앱에서 표로 2쪽 이 가고 2번 칸의 – 가 붉어집니다. 페이지 프레임에서 커널을 거쳐 스왑 공간으로 1쪽 이 가서 첫 자리에 놓입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈자리에 올림",
+   "role": "사례",
+   "title": "빈자리에 도움말을 올립니다",
+   "body": "6번 프레임에 도움말을 올리고 표를 고칩니다. 1번 페이지는 – 가 되고 2번 페이지가 6 입니다. 나중에 그림을 다시 보면 또 페이지 부재가 나고, 그때는 스왑 공간에서 가져옵니다. 이번 부재 한 번에 20ms 가 들었습니다.",
+   "takeaway": "표의 1번과 2번 칸이 서로 바뀐 것을 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "2"
+    ],
+    [
+     "부재 횟수",
+     "3"
+    ],
+    [
+     "저장 장치를 기다림",
+     "40ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "2쪽 필요",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "–",
+       "6"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "reveal": [
+       1,
+       2
+      ],
+      "was": {
+       "1": "6",
+       "2": "–"
+      }
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "w": 7.5,
+      "d": 5.2,
+      "ground": true
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "right",
+      "cells": [
+       "0쪽",
+       "2쪽"
+      ],
+      "labels": [
+       "5",
+       "6"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "1쪽"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "disk",
+       "ker",
+       "mem"
+      ],
+      "name": "요구 페이징",
+      "clear": "all"
+     },
+     "swap": {
+      "type": "slots-row",
+      "icon": "arrow-left-right",
+      "name": "스왑 공간",
+      "sub": "저장 장치 안",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 17.5,
+      "cells": [
+       "1쪽",
+       null
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "reference": true
+     },
+     "m": {
+      "from": "app",
+      "to": "mem",
+      "reference": true
+     },
+     "f": {
+      "from": "ker",
+      "to": "tbl",
+      "carry": {
+       "value": "6",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "d": {
+      "from": "disk",
+      "to": "ker",
+      "carry": {
+       "value": "2쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "u": {
+      "from": "ker",
+      "to": "mem",
+      "carry": {
+       "value": "2쪽",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "s": {
+      "from": "ker",
+      "to": "swap",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "저장 장치에서 커널을 거쳐 프레임으로 2쪽 이 가고, 커널에서 표로 6 이 갑니다. 표는 5, –, 6 이 되고 6번 프레임에 2쪽 이 초록으로 놓입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "닿으면 올리고, 모자라면 내보냅니다",
+   "body": "없는 페이지에 닿으면 커널이 올리고 그 명령을 다시 실행합니다. 자리가 없으면 하나를 스왑 공간으로 내보냅니다. 프레임보다 큰 앱도 돌지만 저장 장치를 오갈 때마다 10ms 를 냅니다. 그렇다면 어느 페이지를 내보내야 부재가 적을까요?",
+   "takeaway": "세 페이지가 저마다 어디에 있는지 짚어 보세요.",
+   "chips": [
+    [
+     "올린 페이지",
+     "2"
+    ],
+    [
+     "부재 횟수",
+     "3"
+    ],
+    [
+     "저장 장치를 기다림",
+     "40ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "app": {
+      "type": "device",
+      "icon": "image",
+      "name": "사진 앱",
+      "nameDrop": 3,
+      "sub": "2쪽 필요",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "tbl": {
+      "type": "slots-row",
+      "name": "페이지 테이블",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "–",
+       "6"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2"
+      ],
+      "sub": "– 에 닿음 = 페이지 부재",
+      "reveal": [
+       1,
+       2
+      ],
+      "was": {
+       "1": "6",
+       "2": "–"
+      }
+     },
+     "ker": {
+      "type": "layer",
+      "icon": "settings-2",
+      "name": "커널",
+      "w": 7.5,
+      "d": 5.2,
+      "ground": true
+     },
+     "disk": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "sub": "0쪽, 1쪽, 2쪽",
+      "size": "small",
+      "nameSide": "below"
+     },
+     "mem": {
+      "type": "slots-row",
+      "name": "페이지 프레임",
+      "nameSide": "right",
+      "cells": [
+       "0쪽",
+       "2쪽"
+      ],
+      "labels": [
+       "5",
+       "6"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "disk",
+       "ker",
+       "mem"
+      ],
+      "name": "요구 페이징",
+      "clear": "all"
+     },
+     "swap": {
+      "type": "slots-row",
+      "icon": "arrow-left-right",
+      "name": "스왑 공간",
+      "sub": "저장 장치 안",
+      "nameSide": "below",
+      "wide": 2,
+      "cellSize": 17.5,
+      "cells": [
+       "1쪽",
+       null
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "tbl",
+      "reference": true
+     },
+     "m": {
+      "from": "app",
+      "to": "mem",
+      "reference": true
+     },
+     "f": {
+      "from": "ker",
+      "to": "tbl",
+      "reference": true
+     },
+     "d": {
+      "from": "disk",
+      "to": "ker",
+      "reference": true
+     },
+     "u": {
+      "from": "ker",
+      "to": "mem",
+      "reference": true
+     },
+     "s": {
+      "from": "ker",
+      "to": "swap",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 선이 쉽니다. 프레임에는 0쪽, 2쪽 이, 스왑 공간에는 1쪽 이 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"ker": [0, 0], "tbl": [-16.6, 0], "app": [-16.6, 16.2], "disk": [0, -13.9], "mem": [0, 16.2], "swap": [22.5, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
