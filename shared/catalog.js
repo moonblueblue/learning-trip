@@ -1326,10 +1326,18 @@ const courseCatalog = {
             },
             {
               "id": "19",
-              "ref": "algorithms/heaps"
+              "ref": "algorithms/sorting-lower-bound"
             },
             {
               "id": "20",
+              "ref": "algorithms/selection"
+            },
+            {
+              "id": "21",
+              "ref": "algorithms/heaps"
+            },
+            {
+              "id": "22",
               "ref": "algorithms/heapsort"
             }
           ]
@@ -1342,39 +1350,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "23",
               "ref": "algorithms/hash"
             },
             {
-              "id": "22",
+              "id": "24",
               "ref": "algorithms/hash-collisions"
             },
             {
-              "id": "23",
+              "id": "25",
               "ref": "algorithms/rehashing"
             },
             {
-              "id": "24",
+              "id": "26",
               "ref": "algorithms/binary-trees"
             },
             {
-              "id": "25",
+              "id": "27",
               "ref": "algorithms/tree-traversal"
             },
             {
-              "id": "26",
+              "id": "28",
               "ref": "algorithms/bst"
             },
             {
-              "id": "27",
+              "id": "29",
               "ref": "algorithms/bst-delete"
             },
             {
-              "id": "28",
+              "id": "30",
               "ref": "algorithms/tree-balance"
             },
             {
-              "id": "29",
+              "id": "31",
               "ref": "algorithms/balanced-trees"
             }
           ]
@@ -1387,47 +1395,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "32",
               "ref": "algorithms/graph-representation"
             },
             {
-              "id": "31",
+              "id": "33",
               "ref": "algorithms/bfs"
             },
             {
-              "id": "32",
+              "id": "34",
               "ref": "algorithms/dfs"
             },
             {
-              "id": "33",
+              "id": "35",
               "ref": "algorithms/connected-components"
             },
             {
-              "id": "34",
+              "id": "36",
               "ref": "algorithms/topological-sort"
             },
             {
-              "id": "35",
+              "id": "37",
               "ref": "algorithms/strongly-connected"
             },
             {
-              "id": "36",
+              "id": "38",
               "ref": "algorithms/shortest"
             },
             {
-              "id": "37",
+              "id": "39",
               "ref": "algorithms/bellman-ford"
             },
             {
-              "id": "38",
+              "id": "40",
               "ref": "algorithms/mst"
             },
             {
-              "id": "39",
+              "id": "41",
               "ref": "algorithms/prim-kruskal"
             },
             {
-              "id": "40",
+              "id": "42",
               "ref": "algorithms/union-find"
             }
           ]
@@ -1440,43 +1448,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "43",
               "ref": "algorithms/divide-conquer"
             },
             {
-              "id": "42",
+              "id": "44",
               "ref": "algorithms/decrease-conquer"
             },
             {
-              "id": "43",
+              "id": "45",
               "ref": "algorithms/master-theorem"
             },
             {
-              "id": "44",
+              "id": "46",
               "ref": "algorithms/greedy"
             },
             {
-              "id": "45",
+              "id": "47",
               "ref": "algorithms/huffman"
             },
             {
-              "id": "46",
+              "id": "48",
               "ref": "algorithms/dynamic"
             },
             {
-              "id": "47",
+              "id": "49",
               "ref": "algorithms/tabulation"
             },
             {
-              "id": "48",
+              "id": "50",
               "ref": "algorithms/knapsack"
             },
             {
-              "id": "49",
+              "id": "51",
               "ref": "algorithms/lcs"
             },
             {
-              "id": "50",
+              "id": "52",
               "ref": "algorithms/floyd"
             }
           ]
@@ -1489,39 +1497,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "53",
               "ref": "algorithms/brute-force"
             },
             {
-              "id": "52",
+              "id": "54",
               "ref": "algorithms/transform-conquer"
             },
             {
-              "id": "53",
+              "id": "55",
               "ref": "algorithms/backtracking"
             },
             {
-              "id": "54",
+              "id": "56",
               "ref": "algorithms/branch-and-bound"
             },
             {
-              "id": "55",
+              "id": "57",
               "ref": "algorithms/heuristic-search"
             },
             {
-              "id": "56",
+              "id": "58",
               "ref": "algorithms/amortized"
             },
             {
-              "id": "57",
+              "id": "59",
               "ref": "algorithms/randomized"
             },
             {
-              "id": "58",
+              "id": "60",
               "ref": "algorithms/tries"
             },
             {
-              "id": "59",
+              "id": "61",
               "ref": "algorithms/substring-search"
             }
           ]
@@ -1534,23 +1542,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "62",
               "ref": "algorithms/finite-automata"
             },
             {
-              "id": "61",
+              "id": "63",
               "ref": "algorithms/regular-languages"
             },
             {
-              "id": "62",
+              "id": "64",
               "ref": "algorithms/context-free"
             },
             {
-              "id": "63",
+              "id": "65",
               "ref": "algorithms/turing-machines"
             },
             {
-              "id": "64",
+              "id": "66",
               "ref": "algorithms/chomsky"
             }
           ]
@@ -5476,6 +5484,30 @@ const courseCatalog = {
             "algorithms/turing-machines"
           ],
           "page": "algorithms/chomsky.html"
+        },
+        {
+          "id": "sorting-lower-bound",
+          "title": "예와 아니오로 세어 보는 정렬의 한계, 비교 정렬의 하한",
+          "titleEn": "Counting yes and no: the comparison sort lower bound",
+          "question": "비교만으로 정렬하면 더 빨라질 수 없는 한계가 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/quick-sort",
+            "math/permutations-combinations"
+          ],
+          "page": "algorithms/sorting-lower-bound.html"
+        },
+        {
+          "id": "selection",
+          "title": "정렬하지 않고 찾는 몇 번째 값, 순서 통계량",
+          "titleEn": "Finding the kth value without sorting: order statistics",
+          "question": "전체를 정렬하지 않고 중앙값을 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/quick-sort",
+            "math/center"
+          ],
+          "page": "algorithms/selection.html"
         }
       ]
     },
@@ -7419,6 +7451,8 @@ const courseCatalog = {
     "algorithms/merge-sort": "algorithms",
     "algorithms/quick-sort": "algorithms",
     "algorithms/stable-sort": "algorithms",
+    "algorithms/sorting-lower-bound": "algorithms",
+    "algorithms/selection": "algorithms",
     "algorithms/heaps": "algorithms",
     "algorithms/heapsort": "algorithms",
     "algorithms/hash": "algorithms",
