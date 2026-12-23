@@ -1929,6 +1929,14 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "computer-architecture/error-codes"
+            },
+            {
+              "id": "64",
+              "ref": "computer-architecture/raid"
+            },
+            {
+              "id": "65",
+              "ref": "computer-architecture/flynn"
             }
           ]
         }
@@ -6368,6 +6376,30 @@ const courseCatalog = {
             "computer-architecture/words"
           ],
           "page": "computer-architecture/error-codes.html"
+        },
+        {
+          "id": "raid",
+          "title": "RAID",
+          "titleEn": "RAID",
+          "question": "디스크 하나가 망가져도 데이터를 지키려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/error-codes",
+            "computer-architecture/storage-devices"
+          ],
+          "page": "computer-architecture/raid.html"
+        },
+        {
+          "id": "flynn",
+          "title": "플린 분류",
+          "titleEn": "Flynn’s taxonomy",
+          "question": "명령 하나로 여러 데이터를 한꺼번에 계산할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/power-wall",
+            "computing-basics/parallel"
+          ],
+          "page": "computer-architecture/flynn.html"
         }
       ]
     },
@@ -7754,6 +7786,8 @@ const courseCatalog = {
     "computer-architecture/storage-devices": "computer-architecture",
     "computer-architecture/faults": "computer-architecture",
     "computer-architecture/error-codes": "computer-architecture",
+    "computer-architecture/raid": "computer-architecture",
+    "computer-architecture/flynn": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
