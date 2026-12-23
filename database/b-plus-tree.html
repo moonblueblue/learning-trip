@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="인덱스가 수천 페이지로 커져도 한 값을 몇 번의 페이지 읽기로 찾고 넣을 수 있을까요?">
+<title>B+ 트리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=25bee7510e3e9c6c"></script>
+<script defer blocking="render" src="./b-plus-tree.en.js?v=a5828b2c8cca3779"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 인덱스</p>
+    <h1>B+ 트리</h1>
+    <p>인덱스가 수천 페이지로 커져도 한 값을 몇 번의 페이지 읽기로 찾고 넣을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">첫 키 3에서 길 고르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">첫 키 3에서 길 고르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/b-plus-tree.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 판은 한 페이지다. 넘친 리프를 둘로 나누고 두 판의 첫 키와 루트의 경계를 대조한다. 한 값과 범위의 읽기 경로를 센다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "인덱스가 수천 페이지로 커져도 한 값을 몇 번의 페이지 읽기로 찾고 넣을 수 있을까요?",
+ "terms": [
+  {
+   "term": "B+ 트리",
+   "meaning": "정렬된 값을 같은 깊이의 리프에 두고 이웃 리프를 잇는 균형 트리입니다.",
+   "step": 1
+  },
+  {
+   "term": "노드 분할",
+   "meaning": "넘친 노드의 항목을 두 노드에 나누고 위에 경계를 기록하는 일입니다.",
+   "step": 3
+  },
+  {
+   "term": "팬아웃",
+   "meaning": "한 노드가 가질 수 있는 자식 수입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈자리",
+   "role": "문제",
+   "title": "한 페이지가 가득 찼습니다",
+   "body": "B+ 트리에서 칸 판 하나는 노드 하나로 한 페이지에 담습니다. 처음에는 루트가 곧 리프입니다. 리프에 키가 세 개까지 들어가는데 3을 어디에 넣을까요?",
+   "takeaway": "1과 2와 4 사이에 빈칸이 있는지 봅니다.",
+   "chips": [
+    [
+     "작업",
+     "3 넣기"
+    ],
+    [
+     "층수",
+     "1"
+    ],
+    [
+     "읽은 쪽",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "initial": {
+      "at": "a",
+      "dx": 7,
+      "dy": -7,
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "4"
+      ],
+      "name": "루트 리프",
+      "nameSide": "below",
+      "wrong": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "initial"
+      ],
+      "name": "B+ 트리",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "1과 2와 4 사이에 빈칸이 있는지 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넘친 키",
+   "role": "해 보기",
+   "title": "3을 끼워 보면 네 개입니다",
+   "body": "페이지 하나를 읽고 3을 끼운 임시 목록입니다. 네 번째 칸은 실제 페이지에 남길 수 없습니다.",
+   "takeaway": "표시한 3 양옆을 봅니다.",
+   "chips": [
+    [
+     "작업",
+     "3 넣기"
+    ],
+    [
+     "층수",
+     "1"
+    ],
+    [
+     "읽은 쪽",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "initial": {
+      "at": "a",
+      "dx": 7,
+      "dy": -7,
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "name": "초과 1개",
+      "nameSide": "below",
+      "wrong": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "initial"
+      ],
+      "name": "B+ 트리",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "표시한 3 양옆을 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음",
+   "role": "해 보기",
+   "title": "두 리프를 같은 깊이에 둡니다",
+   "body": "노드 분할로 1과 2는 리프 A에, 3과 4는 리프 B에 둡니다. 새 루트에 오른쪽 첫 키 3을 복사합니다. 실제 값 3은 리프에 남습니다.",
+   "takeaway": "루트와 리프 B에서 3을 찾습니다.",
+   "chips": [
+    [
+     "작업",
+     "나누기"
+    ],
+    [
+     "층수",
+     "2"
+    ],
+    [
+     "읽은 쪽",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "3"
+      ],
+      "labels": [
+       "경계"
+      ],
+      "name": "루트",
+      "nameSide": "below",
+      "marked": []
+     },
+     "b": {
+      "type": "slots-row",
+      "column": "a",
+      "cells": [
+       "1",
+       "2"
+      ],
+      "name": "리프 A",
+      "nameSide": "left",
+      "marked": []
+     },
+     "d": {
+      "type": "slots-row",
+      "level": "a",
+      "cells": [
+       "3",
+       "4"
+      ],
+      "name": "리프 B",
+      "nameSide": "below",
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "d"
+      ],
+      "name": "B+ 트리 · 노드 분할",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "a",
+      "to": "b",
+      "label": "<3",
+      "relation": true
+     },
+     "r": {
+      "from": "a",
+      "to": "d",
+      "label": "≥3",
+      "relation": true
+     },
+     "next": {
+      "from": "b",
+      "to": "d",
+      "label": "다음",
+      "bend": "x",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "루트와 리프 B에서 3을 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음",
+   "role": "해 보기",
+   "title": "한 페이지가 여러 길을 가릅니다",
+   "body": "앞선 예의 내부 노드는 경계 하나를 담아 자식을 둘까지 둡니다. 이 한도를 팬아웃이라고 합니다. 팬아웃이 100이고 가득 차면 세 층으로 리프 10,000쪽까지 가리킵니다. 한 키를 찾거나 넣을 자리를 찾을 때 세 쪽을 읽습니다.",
+   "takeaway": "선택한 길과 첫 경계만 그렸습니다. 2는 루트의 100보다 작고 중간의 3보다 작습니다.",
+   "chips": [
+    [
+     "작업",
+     "큰 예 ×100"
+    ],
+    [
+     "층수",
+     "3 (1→100→10,000)"
+    ],
+    [
+     "읽은 쪽",
+     "찾기·넣기 각 3쪽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "rootbig": {
+      "type": "slots-row",
+      "cells": [
+       "100"
+      ],
+      "name": "루트",
+      "nameSide": "left"
+     },
+     "middle": {
+      "type": "slots-row",
+      "cells": [
+       "3"
+      ],
+      "level": "rootbig",
+      "name": "팬아웃 100",
+      "nameSide": "below",
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "zleaf": {
+      "type": "slots-row",
+      "cells": [
+       "2"
+      ],
+      "column": "middle",
+      "name": "리프",
+      "nameSide": "left",
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "rootbig",
+       "middle",
+       "zleaf"
+      ],
+      "name": "B+ 트리 · 노드 분할 뒤",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "down": {
+      "from": "rootbig",
+      "to": "middle",
+      "label": "<100",
+      "phase": 0,
+      "carry": {
+       "value": "2",
+       "tone": "teal"
+      }
+     },
+     "down2": {
+      "from": "middle",
+      "to": "zleaf",
+      "label": "<3",
+      "phase": 1,
+      "carry": {
+       "value": "2",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "선택한 길과 첫 경계만 그렸습니다. 2는 루트의 100보다 작고 중간의 3보다 작습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음",
+   "role": "해 보기",
+   "title": "2를 찾으려면 먼저 3과 견줍니다",
+   "body": "이제 읽은 쪽을 새로 셉니다. 루트의 경계가 3이므로 3보다 작은 키는 왼쪽으로 갑니다.",
+   "takeaway": "루트의 3과 두 선의 부등호를 봅니다.",
+   "chips": [
+    [
+     "작업",
+     "2 찾기"
+    ],
+    [
+     "층수",
+     "2"
+    ],
+    [
+     "읽은 쪽",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "3"
+      ],
+      "labels": [
+       "2 < 3"
+      ],
+      "name": "루트 팬아웃 2",
+      "nameSide": "below",
+      "marked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "column": "a",
+      "cells": [
+       "1",
+       "2"
+      ],
+      "name": "리프 A",
+      "nameSide": "left",
+      "marked": []
+     },
+     "d": {
+      "type": "slots-row",
+      "level": "a",
+      "cells": [
+       "3",
+       "4"
+      ],
+      "name": "리프 B",
+      "nameSide": "below",
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "d"
+      ],
+      "name": "B+ 트리 · 노드 분할",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "a",
+      "to": "b",
+      "label": "<3",
+      "relation": true
+     },
+     "r": {
+      "from": "a",
+      "to": "d",
+      "label": "≥3",
+      "relation": true
+     },
+     "next": {
+      "from": "b",
+      "to": "d",
+      "label": "다음",
+      "bend": "x",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "루트의 3과 두 선의 부등호를 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음",
+   "role": "답",
+   "title": "두 번째 페이지에서 2를 찾습니다",
+   "body": "리프 A에 2가 있습니다. 루트 한 쪽과 리프 한 쪽을 읽었습니다. 인덱스 위에 인덱스를 쌓아도 한 값을 찾을 때 층마다 한 쪽만 읽습니다.",
+   "takeaway": "루트에서 A의 2까지 따라갑니다.",
+   "chips": [
+    [
+     "작업",
+     "2 찾기"
+    ],
+    [
+     "층수",
+     "2"
+    ],
+    [
+     "읽은 쪽",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "3"
+      ],
+      "labels": [
+       "2 < 3"
+      ],
+      "name": "루트 팬아웃 2",
+      "nameSide": "below",
+      "marked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "column": "a",
+      "cells": [
+       "1",
+       "2"
+      ],
+      "name": "리프 A",
+      "nameSide": "left",
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "d": {
+      "type": "slots-row",
+      "level": "a",
+      "cells": [
+       "3",
+       "4"
+      ],
+      "name": "리프 B",
+      "nameSide": "below",
+      "marked": []
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "d"
+      ],
+      "name": "B+ 트리 · 노드 분할",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "a",
+      "to": "b",
+      "label": "<3",
+      "phase": 0,
+      "carry": {
+       "value": "2",
+       "tone": "teal"
+      }
+     },
+     "r": {
+      "from": "a",
+      "to": "d",
+      "label": "≥3",
+      "relation": true
+     },
+     "next": {
+      "from": "b",
+      "to": "d",
+      "label": "다음",
+      "bend": "x",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "루트에서 A의 2까지 따라갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음",
+   "role": "사례",
+   "title": "4까지는 옆 리프로 갑니다",
+   "body": "2부터 4까지라면 2를 찾은 뒤 다음 선으로 B에 가서 3과 4도 읽습니다. 루트로 돌아가지 않습니다.",
+   "takeaway": "두 리프의 표시를 이어 봅니다.",
+   "chips": [
+    [
+     "작업",
+     "2~4"
+    ],
+    [
+     "층수",
+     "2"
+    ],
+    [
+     "읽은 쪽",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "3"
+      ],
+      "labels": [
+       "2 < 3"
+      ],
+      "name": "루트 팬아웃 2",
+      "nameSide": "below",
+      "marked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "column": "a",
+      "cells": [
+       "1",
+       "2"
+      ],
+      "name": "리프 A",
+      "nameSide": "left",
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "d": {
+      "type": "slots-row",
+      "level": "a",
+      "cells": [
+       "3",
+       "4"
+      ],
+      "name": "리프 B",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "d"
+      ],
+      "name": "B+ 트리 · 노드 분할",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "a",
+      "to": "b",
+      "label": "<3",
+      "phase": 0,
+      "carry": {
+       "value": "2",
+       "tone": "teal"
+      }
+     },
+     "r": {
+      "from": "a",
+      "to": "d",
+      "label": "≥3",
+      "relation": true
+     },
+     "next": {
+      "from": "b",
+      "to": "d",
+      "label": "다음",
+      "bend": "x",
+      "phase": 1,
+      "carry": {
+       "value": "≤ 4",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "두 리프의 표시를 이어 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음",
+   "role": "정리",
+   "title": "5는 오른쪽 빈자리에 넣습니다",
+   "body": "5를 새로 넣을 때는 루트에서 3 이상인 길로 갑니다. 두 쪽을 읽어 자리를 찾고 B에 씁니다. 이번에는 세 칸에 맞아 나누지 않습니다.",
+   "takeaway": "리프 B 끝의 5를 봅니다.",
+   "chips": [
+    [
+     "작업",
+     "5 넣기"
+    ],
+    [
+     "층수",
+     "2"
+    ],
+    [
+     "읽은 쪽",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "3"
+      ],
+      "labels": [
+       "5 ≥ 3"
+      ],
+      "name": "루트 팬아웃 2",
+      "nameSide": "below",
+      "marked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "column": "a",
+      "cells": [
+       "1",
+       "2"
+      ],
+      "name": "리프 A",
+      "nameSide": "left",
+      "marked": []
+     },
+     "d": {
+      "type": "slots-row",
+      "level": "a",
+      "cells": [
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "리프 B",
+      "nameSide": "below",
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "d"
+      ],
+      "name": "B+ 트리 · 노드 분할",
+      "room": 6.25,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "a",
+      "to": "b",
+      "label": "<3",
+      "relation": true
+     },
+     "r": {
+      "from": "a",
+      "to": "d",
+      "label": "≥3",
+      "phase": 0,
+      "carry": {
+       "value": "5",
+       "tone": "teal"
+      }
+     },
+     "next": {
+      "from": "b",
+      "to": "d",
+      "label": "다음",
+      "bend": "x",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "리프 B 끝의 5를 봅니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [1.1, -0.7], "b": [-15.4], "d": [15.7], "rootbig": [1, -1], "middle": [15], "zleaf": [-15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

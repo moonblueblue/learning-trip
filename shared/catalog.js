@@ -2592,6 +2592,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "database/clustered-index"
+            },
+            {
+              "id": "40",
+              "ref": "database/b-plus-tree"
             }
           ]
         }
@@ -8625,6 +8629,19 @@ const courseCatalog = {
             "database/file-organization"
           ],
           "page": "database/clustered-index.html"
+        },
+        {
+          "id": "b-plus-tree",
+          "title": "B+ 트리",
+          "titleEn": "B+ tree",
+          "question": "인덱스가 수천 페이지로 커져도 한 값을 몇 번의 페이지 읽기로 찾고 넣을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/clustered-index",
+            "algorithms/balanced-trees",
+            "algorithms/binary-trees"
+          ],
+          "page": "database/b-plus-tree.html"
         }
       ]
     },
@@ -10122,6 +10139,7 @@ const courseCatalog = {
     "database/row-column-storage": "databases",
     "database/indexing": "databases",
     "database/clustered-index": "databases",
+    "database/b-plus-tree": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
