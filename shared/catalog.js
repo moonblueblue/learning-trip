@@ -1548,6 +1548,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "algorithms/turing-machines"
+            },
+            {
+              "id": "64",
+              "ref": "algorithms/chomsky"
             }
           ]
         }
@@ -5453,6 +5457,17 @@ const courseCatalog = {
             "algorithms/context-free"
           ],
           "page": "algorithms/turing-machines.html"
+        },
+        {
+          "id": "chomsky",
+          "title": "기계와 문법이 짝을 이루는 세 층",
+          "titleEn": "Three levels where machines and grammars pair up",
+          "question": "기계가 알아보는 언어에는 어떤 층이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/turing-machines"
+          ],
+          "page": "algorithms/chomsky.html"
         }
       ]
     },
@@ -7412,6 +7427,7 @@ const courseCatalog = {
     "algorithms/regular-languages": "algorithms",
     "algorithms/context-free": "algorithms",
     "algorithms/turing-machines": "algorithms",
+    "algorithms/chomsky": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",

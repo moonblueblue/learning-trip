@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="기계가 알아보는 언어에는 어떤 층이 있을까요?">
+<title>기계와 문법이 짝을 이루는 세 층</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=9ab2dea79c2027e3"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=deba0fe622963464"></script>
+<script defer blocking="render" src="./chomsky.en.js?v=0b780f30ff725574"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 계산 모델과 형식 언어</p>
+    <h1>기계와 문법이 짝을 이루는 세 층</h1>
+    <p>기계가 알아보는 언어에는 어떤 층이 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">낱말과 세 층</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">낱말과 세 층</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/algorithms/chomsky.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 층마다 기계 하나와 언어·문법 하나가 짝이다. 아래에서부터 유한 오토마타 · 정규 언어 · 정규 표현식, 푸시다운 오토마타 · 문맥 자유 언어 · 문맥 자유 문법, 튜링 기계 · 튜링 기계가 알아보는 언어 · 제한 없는 문법. 낱말은 aaab(a 여럿 뒤 b 하나, 식으로는 a*b), (())(짝 맞는 괄호), abab(같은 말이 두 번 이어짐), 사례는 [ ( ) ]. 판정은 낱말 하나가 아니라 그 낱말이 드는 무늬 전체를 알아볼 수 있는가이다. 교과서에는 문맥 자유와 튜링 기계 사이에 문맥 민감 언어 층이 하나 더 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "기계가 알아보는 언어에는 어떤 층이 있을까요?",
+ "terms": [
+  {
+   "term": "촘스키 계층",
+   "meaning": "언어를 그것을 만드는 문법과 알아보는 기계의 힘에 따라 쌓은 층",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 단순한 기계",
+   "role": "문제",
+   "title": "기계마다 알아보는 낱말이 다릅니다",
+   "body": "지금까지 기계 셋을 만났습니다. 어떤 기계는 괄호 짝을 못 보고, 어떤 기계는 봅니다. 가장 단순한 유한 오토마타부터 세워 두고 낱말을 하나씩 넣어, 알아보는 힘의 차례를 매겨 봅시다.",
+   "takeaway": "이 낱말의 무늬를 한마디로 말해 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "aaab"
+    ],
+    [
+     "판정",
+     "?"
+    ],
+    [
+     "언어",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "a",
+       "a",
+       "a",
+       "b"
+      ],
+      "name": "a 여럿 뒤 b",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "유한 오토마타",
+      "sub": "상태 몇 개",
+      "nameSide": "right",
+      "icon": "network"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽에 유한 오토마타라는 판이 있고 왼쪽에 a, a, a, b가 적힌 네 칸 낱말이 있습니다. 둘은 선으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정규 언어",
+   "role": "해 보기",
+   "title": "간단한 무늬는 상태 몇 개로 알아봅니다",
+   "body": "a가 이어지다 b로 끝나는 무늬는 상태 둘이면 알아봅니다. a를 읽는 동안 머물다가 b에서 옮겨 가면 됩니다. 이렇게 상태만으로 알아보는 언어가 정규 언어이고, 그 무늬를 적는 문법 노릇은 정규 표현식이 합니다.",
+   "takeaway": "이 층의 이름표에서 언어와 문법을 짚어 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "aaab"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ],
+    [
+     "언어",
+     "정규"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "a",
+       "a",
+       "a",
+       "b"
+      ],
+      "name": "a 여럿 뒤 b",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "aaab"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말에서 판으로 진한 화살표가 갑니다. 판에 확인 표시가 생기고 이름표가 초록이 되며 둘째 줄이 정규 언어, 문법: 표현식으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "괄호 넣기",
+   "role": "해 보기",
+   "title": "괄호가 겹치면 맨 아래 층은 거부합니다",
+   "body": "이번에는 짝 맞는 괄호를 넣습니다. 몇 겹인지 세어 두어야 하는데 상태 몇 개로는 끝없이 깊어지는 겹을 셀 수 없습니다. 이 층으로는 모자랍니다.",
+   "takeaway": "낱말이 바뀌자 판정이 어떻게 달라졌는지 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "(())"
+    ],
+    [
+     "판정",
+     "못 알아봄"
+    ],
+    [
+     "언어",
+     "정규"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "짝 맞는 괄호",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "(())"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말이 여는 괄호 둘과 닫는 괄호 둘로 바뀝니다. 진한 화살표가 가고, 판의 표시가 가위표로, 이름표가 빨강으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "문맥 자유 언어",
+   "role": "해 보기",
+   "title": "스택을 가진 기계가 그 위층입니다",
+   "body": "못 알아본 낱말은 위층으로 올려 봅니다. 스택을 붙인 푸시다운 오토마타는 괄호 짝을 알아봅니다. 이 층의 언어는 문맥 자유 언어이고, 만드는 규칙은 문맥 자유 문법입니다. 스택을 안 쓰면 아래층 기계와 같으니 aaab도 알아봅니다.",
+   "takeaway": "새 층의 이름표에서 언어와 문법을 짚어 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "(())"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ],
+    [
+     "언어",
+     "문맥 자유"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "(",
+       "(",
+       ")",
+       ")"
+      ],
+      "name": "짝 맞는 괄호",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l2": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 136,
+      "name": "푸시다운 오토마타",
+      "sub": "문맥 자유 언어·문법",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "u1": {
+      "from": "l1",
+      "to": "l2",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        138.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        138.4
+       ]
+      ],
+      "carry": {
+       "value": "(())"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 아래 판 위에 푸시다운 오토마타 판이 쌓입니다. 이름표 둘째 줄은 문맥 자유 언어와 문법이고 초록입니다. 아래 판의 왼쪽 모서리에서 나와 위로 올라간 화살표가 이 판에 닿습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 나온 말",
+   "role": "해 보기",
+   "title": "같은 말이 두 번 나오는지는 스택으로 모자랍니다",
+   "body": "앞 절반 ab가 뒤에 한 번 더 나오는 낱말입니다. 앞의 ab를 쌓았다가 꺼내면 거꾸로 b, a로 나옵니다. 뒤 절반은 a부터 시작하니 순서대로 견줄 수 없습니다.",
+   "takeaway": "a, b를 쌓았다면 맨 위에는 무엇이 있는지 말해 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "abab"
+    ],
+    [
+     "판정",
+     "못 알아봄"
+    ],
+    [
+     "언어",
+     "문맥 자유"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "a",
+       "b",
+       "a",
+       "b"
+      ],
+      "name": "같은 말 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l2": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 136,
+      "name": "푸시다운 오토마타",
+      "sub": "문맥 자유 언어·문법",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "abab"
+      },
+      "phase": 0
+     },
+     "u1": {
+      "from": "l1",
+      "to": "l2",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        138.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        138.4
+       ]
+      ],
+      "carry": {
+       "value": "abab"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말이 a, b, a, b로 바뀌어 아래 판을 거쳐 올라가고, 둘째 층의 표시가 가위표로, 이름표가 빨강으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "튜링 기계",
+   "role": "해 보기",
+   "title": "테이프를 오가는 기계가 맨 위층입니다",
+   "body": "튜링 기계는 테이프를 오가며 앞 절반과 뒤 절반의 글자를 하나씩 견줍니다. 이 층의 문법은 바꿔 쓰는 규칙에 제한이 없습니다. 여기서도 못 알아보는 언어가 있는데, 다음 장에서 만납니다.",
+   "takeaway": "세 층의 기계가 저마다 무엇을 기억에 쓰는지 말해 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "abab"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ],
+    [
+     "언어",
+     "더 넓음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "a",
+       "b",
+       "a",
+       "b"
+      ],
+      "name": "같은 말 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l2": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 136,
+      "name": "푸시다운 오토마타",
+      "sub": "문맥 자유 언어·문법",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l3": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 272,
+      "name": "튜링 기계",
+      "sub": "더 넓은 언어·제한 없는 문법",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "u1": {
+      "from": "l1",
+      "to": "l2",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        138.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        138.4
+       ]
+      ],
+      "reference": true
+     },
+     "u2": {
+      "from": "l2",
+      "to": "l3",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        274.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        274.4
+       ]
+      ],
+      "carry": {
+       "value": "abab"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 위에 튜링 기계 판이 쌓입니다. 이름표 둘째 줄은 더 넓은 언어, 제한 없는 문법이고 초록입니다. 둘째 판에서 올라간 화살표가 이 판에 닿습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "촘스키 계층",
+   "role": "답",
+   "title": "언어, 문법, 기계가 함께 층을 이룹니다",
+   "body": "이 세 층을 묶어 촘스키 계층이라고 합니다. 층마다 언어와 문법과 기계가 짝이고, 위층은 아래층이 알아보는 것을 모두 알아봅니다. 낱말 무늬를 보면 어느 층의 기계가 필요한지 알 수 있습니다.",
+   "takeaway": "층마다 기계, 언어, 문법 셋을 짝지어 말해 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "abab"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ],
+    [
+     "언어",
+     "더 넓음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "a",
+       "b",
+       "a",
+       "b"
+      ],
+      "name": "같은 말 두 번",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "촘스키 계층 1층: 유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l2": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 136,
+      "name": "촘스키 계층 2층: 푸시다운 오토마타",
+      "sub": "문맥 자유 언어·문법",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l3": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 272,
+      "name": "촘스키 계층 3층: 튜링 기계",
+      "sub": "더 넓은 언어·제한 없는 문법",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "abab"
+      },
+      "phase": 0
+     },
+     "u1": {
+      "from": "l1",
+      "to": "l2",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        138.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        138.4
+       ]
+      ],
+      "carry": {
+       "value": "abab"
+      },
+      "phase": 1
+     },
+     "u2": {
+      "from": "l2",
+      "to": "l3",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        274.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        274.4
+       ]
+      ],
+      "carry": {
+       "value": "abab"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 낱말이 아래에서 위로 다시 올라가며, 세 판의 이름이 차례로 촘스키 계층 1층, 2층, 3층이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "코드 편집기",
+   "role": "사례",
+   "title": "코드 편집기는 둘째 층의 기계로 충분합니다",
+   "body": "코드 편집기는 짝이 안 맞는 괄호에 밑줄을 긋습니다. 코드에서 괄호만 뽑으면 [ ( ) ]처럼 겹치니 둘째 층이 필요합니다. 튜링 기계까지는 필요 없으니 더 빠르고 단순한 기계로 끝냅니다.",
+   "takeaway": "같은 낱말을 맨 아래 층에 넣으면 왜 안 되는지 말해 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "[ ( ) ]"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ],
+    [
+     "언어",
+     "문맥 자유"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "[",
+       "(",
+       ")",
+       "]"
+      ],
+      "name": "짝 맞는 괄호",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "촘스키 계층 1층: 유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l2": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 136,
+      "name": "촘스키 계층 2층: 푸시다운 오토마타",
+      "sub": "문맥 자유 언어·문법",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     },
+     "l3": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 272,
+      "name": "촘스키 계층 3층: 튜링 기계",
+      "sub": "더 넓은 언어·제한 없는 문법",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "[()]"
+      },
+      "phase": 0
+     },
+     "u1": {
+      "from": "l1",
+      "to": "l2",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        138.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        138.4
+       ]
+      ],
+      "carry": {
+       "value": "[()]"
+      },
+      "phase": 1
+     },
+     "u2": {
+      "from": "l2",
+      "to": "l3",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        274.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        274.4
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말이 편집기 코드에서 뽑은 괄호 네 칸으로 바뀌고 화살표가 맨 아래 층을 거쳐 둘째 층으로 올라갑니다. 둘째 층이 다시 확인 표시와 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "위층일수록 알아보는 언어가 넓습니다",
+   "body": "상태만 있으면 정규 언어, 스택을 붙이면 문맥 자유 언어, 테이프를 주면 그보다 넓은 언어까지 알아봅니다. 문제를 만나면 어느 층인지부터 따져 가장 단순한 기계를 고릅니다.",
+   "takeaway": "전화번호 무늬는 어느 층이면 되는지 골라 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "[ ( ) ]"
+    ],
+    [
+     "판정",
+     "받아들임"
+    ],
+    [
+     "언어",
+     "문맥 자유"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "cells": [
+       "[",
+       "(",
+       ")",
+       "]"
+      ],
+      "name": "짝 맞는 괄호",
+      "nameSide": "below",
+      "reveal": [
+       0
+      ]
+     },
+     "l1": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 0,
+      "name": "촘스키 계층 1층: 유한 오토마타",
+      "sub": "정규 언어·문법: 표현식",
+      "nameSide": "right",
+      "icon": "circle-x",
+      "nameTone": "red"
+     },
+     "l2": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 136,
+      "name": "촘스키 계층 2층: 푸시다운 오토마타",
+      "sub": "문맥 자유 언어·문법",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     },
+     "l3": {
+      "type": "layer",
+      "w": 8,
+      "d": 5.4,
+      "z": 272,
+      "name": "촘스키 계층 3층: 튜링 기계",
+      "sub": "더 넓은 언어·제한 없는 문법",
+      "nameSide": "right",
+      "icon": "check",
+      "nameTone": "green"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "s",
+      "to": "l1",
+      "via": [
+       [
+        0,
+        -2.7,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "u1": {
+      "from": "l1",
+      "to": "l2",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        21.6
+       ],
+       [
+        -4.0,
+        -6.9,
+        138.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        138.4
+       ]
+      ],
+      "reference": true
+     },
+     "u2": {
+      "from": "l2",
+      "to": "l3",
+      "via": [
+       [
+        -4.0,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        157.6
+       ],
+       [
+        -8.2,
+        -2.7,
+        274.4
+       ],
+       [
+        -4.0,
+        -2.7,
+        274.4
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "위층일수록 넓다"
+   },
+   "description": "그림은 그대로이고 메모 위층일수록 넓다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["layer", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, -16.4], "l1": [0, 0], "l2": [0, 0], "l3": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
