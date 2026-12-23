@@ -2473,6 +2473,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "database/attribute-kinds"
+            },
+            {
+              "id": "24",
+              "ref": "database/cardinality"
             }
           ]
         }
@@ -8143,6 +8147,18 @@ const courseCatalog = {
             "database/er-basics"
           ],
           "page": "database/attribute-kinds.html"
+        },
+        {
+          "id": "cardinality",
+          "title": "사상 수",
+          "titleEn": "Mapping cardinality",
+          "question": "회원 한 명은 책을 몇 권까지, 책 한 권은 한 번에 회원 몇 명에게 빌려질 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/er-basics",
+            "math/injective-surjective"
+          ],
+          "page": "database/cardinality.html"
         }
       ]
     },
@@ -9487,6 +9503,7 @@ const courseCatalog = {
     "database/window-functions": "databases",
     "database/er-basics": "databases",
     "database/attribute-kinds": "databases",
+    "database/cardinality": "databases",
     "security/assets-threats": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
