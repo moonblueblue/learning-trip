@@ -2153,6 +2153,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "os/scheduler"
+            },
+            {
+              "id": "24",
+              "ref": "os/scheduling"
             }
           ]
         },
@@ -2164,11 +2168,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "os/memory-api"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "os/virtual"
             }
           ]
@@ -7192,6 +7196,19 @@ const courseCatalog = {
             "computer-architecture/registers"
           ],
           "page": "os/virtual.html"
+        },
+        {
+          "id": "scheduling",
+          "title": "스케줄링 규칙 견주기",
+          "titleEn": "Comparing scheduling rules",
+          "question": "CPU 코어 하나를 일 셋이 함께 기다릴 때, 각 일이 기다리는 시간은 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/scheduler",
+            "computer-architecture/pipelining",
+            "algorithms/fair-algorithms"
+          ],
+          "page": "os/scheduling.html"
         }
       ]
     },
@@ -8569,6 +8586,7 @@ const courseCatalog = {
     "os/ipc": "operating-systems",
     "os/pipes": "operating-systems",
     "os/scheduler": "operating-systems",
+    "os/scheduling": "operating-systems",
     "os/memory-api": "operating-systems",
     "os/virtual": "operating-systems",
     "network/hosts-links": "networking",
