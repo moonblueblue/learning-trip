@@ -2260,6 +2260,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "os/lock-granularity"
+            },
+            {
+              "id": "44",
+              "ref": "os/locks"
             }
           ]
         },
@@ -2271,15 +2275,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "os/device-drivers"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "os/devices"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "os/file-operations"
             }
           ]
@@ -2292,11 +2296,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "os/least-privilege"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "os/hypervisor"
             }
           ]
@@ -3185,6 +3189,26 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "linux/packet-capture"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-intro",
+      "title": "AI 입문",
+      "titleEn": "Intro to AI",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "AI는 왜 필요한가",
+          "titleEn": "Why AI",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "ai-intro/photo-search"
             }
           ]
         }
@@ -8012,6 +8036,22 @@ const courseCatalog = {
             "algorithms/linked"
           ],
           "page": "os/lock-granularity.html"
+        },
+        {
+          "id": "locks",
+          "title": "스핀락과 뮤텍스",
+          "titleEn": "Spin lock and mutex",
+          "question": "원자 명령어로 잠금을 만들면, 이미 잠긴 잠금을 기다리는 스레드는 그동안 CPU 를 붙잡고 돌아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/race",
+            "os/context-switch",
+            "os/interrupts",
+            "computer-architecture/atomic-instructions",
+            "computer-architecture/isa",
+            "computer-architecture/cache-coherence"
+          ],
+          "page": "os/locks.html"
         }
       ]
     },
@@ -9807,15 +9847,29 @@ const courseCatalog = {
       ]
     },
     {
-      "id": "ai",
-      "title": "인공지능",
-      "titleEn": "Artificial intelligence",
-      "lessons": []
-    },
-    {
       "id": "ai-intro",
       "title": "AI 입문",
       "titleEn": "Intro to AI",
+      "lessons": [
+        {
+          "id": "photo-search",
+          "title": "사진 속 고양이를 찾는 규칙은 누가 적었나",
+          "titleEn": "Who wrote the rules that find the cat?",
+          "question": "휴대폰 사진첩 검색창에 '고양이'라고 치면 고양이 사진만 골라 주는데, 사진 속 고양이를 가려내는 규칙은 누가 적었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/media",
+            "programming/conditionals",
+            "computing-basics/repeatable-instructions"
+          ],
+          "page": "ai-intro/photo-search.html"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "인공지능",
+      "titleEn": "Artificial intelligence",
       "lessons": []
     },
     {
@@ -10259,6 +10313,7 @@ const courseCatalog = {
     "os/pagecache": "operating-systems",
     "os/race": "operating-systems",
     "os/lock-granularity": "operating-systems",
+    "os/locks": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
@@ -10409,6 +10464,7 @@ const courseCatalog = {
     "linux/interfaces": "linux",
     "linux/name-lookup": "linux",
     "linux/listening": "linux",
-    "linux/packet-capture": "linux"
+    "linux/packet-capture": "linux",
+    "ai-intro/photo-search": "ai-intro"
   }
 };
