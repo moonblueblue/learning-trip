@@ -2218,6 +2218,19 @@ const courseCatalog = {
               "ref": "os/file-operations"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "보호·가상화·관찰",
+          "titleEn": "Protection, VMs & observing",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "33",
+              "ref": "os/least-privilege"
+            }
+          ]
         }
       ]
     },
@@ -7389,6 +7402,18 @@ const courseCatalog = {
             "algorithms/arrays"
           ],
           "page": "os/file-operations.html"
+        },
+        {
+          "id": "least-privilege",
+          "title": "최소 권한",
+          "titleEn": "Least privilege",
+          "question": "사진 보정 앱에 연락처를 읽을 권한까지 줄 필요가 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/kernel",
+            "computing-basics/personal-data"
+          ],
+          "page": "os/least-privilege.html"
         }
       ]
     },
@@ -8932,6 +8957,7 @@ const courseCatalog = {
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/file-operations": "operating-systems",
+    "os/least-privilege": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",

@@ -2540,7 +2540,11 @@ Stage.objects = (() => {
     },
     // The framed photo's blank picture shows the stage's sample photo, the one a screen shows (fitted inside the mat).
     photo(g, e, {pic}) {
-      picture(onSpot(g, pic), Math.min(pic.h, pic.w * 56 / 96) * .94);
+      const height = Math.min(pic.h, pic.w * 56 / 96);
+      // fit: true draws it smaller and a little to the left, so the whole picture stays inside the blank (os/least-privilege
+      // round 1 F: its right edge ran over the blank's border). Left out, as before.
+      if (e.fit) picture(make('g', {transform: 'translate(-2.2 -.6)'}, onSpot(g, pic)), height * .8);
+      else picture(onSpot(g, pic), height * .94);
     },
     clock(g, e, {dial}) {
       // Both hands turn from twelve on the blank face (the picture has the marks, the code the hands).
@@ -2786,7 +2790,8 @@ Stage.objects = (() => {
         });
         // The name plate right of the middle of the front edge, below it, its corner clear of the edge.
         // nameSide 'right': mirrored, right of the middle, clear of a line coming in from the front left (v2.55).
-        if (e.nameSide === 'right') pill(g, ...plus(P(KEYBOARD.w * .12, -KEYBOARD.d / 2), 6, 20), '키보드', {align: 'left'});
+        // sub: a second line on that plate, what kind of device it is (os/devices: Character device). Left out, as before.
+        if (e.nameSide === 'right') pill(g, ...plus(P(KEYBOARD.w * .12, -KEYBOARD.d / 2), 6, e.sub ? 28 : 20), '키보드', {align: 'left', sub: e.sub});
         // nameSide 'above': level over the back corner, where a plate at the left would make the whole scene wider
         // (os/interrupts: the keyboard stands at the figure's left end).
         else if (e.nameSide === 'above') pill(g, ...plus(P(-KEYBOARD.w / 2, KEYBOARD.d / 2, KEYBOARD.h + KEYBOARD.cap), 0, -22), '키보드');
@@ -3509,7 +3514,7 @@ Stage.objects = (() => {
           else pill(g, ...plus(P(half, -half), 0, (e.sub ? 29.5 : 22) + (e.nameDrop ?? 0)), e.name, look);
           return;
         }
-        const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run ? RUN[e.run].color : e.tint ?? 'tripBlue', r: D.r});  // done, harmed: as the computer's
+        const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run && !e.tint ? RUN[e.run].color : e.tint ?? 'tripBlue', r: D.r});  // done, harmed: as the computer's; tint with run: the tint, and the run mark stays
         if (e.run) runMark(waits(e, 'run') ? Stage.result(g) : g, e.run, half, D.h);
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const held = e.cells ? [].concat(e.cells) : null;
