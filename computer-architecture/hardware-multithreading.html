@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="코어 하나가 두 일을 번갈아 하면 무엇이 좋아질까요?">
+<title>하드웨어 멀티스레딩</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a6ddc2b80db5ea6b"></script>
+<script src="../shared/stage/stage-objects.js?v=d2a6e3326a0aa314"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1763acd31c4337f8"></script>
+<script defer blocking="render" src="./hardware-multithreading.en.js?v=f4b48af76c6e3777"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 병렬 처리</p>
+    <h1>하드웨어 멀티스레딩</h1>
+    <p>코어 하나가 두 일을 번갈아 하면 무엇이 좋아질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">A가 기다리는 네 박자</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">A가 기다리는 네 박자</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/hardware-multithreading.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 두 흐름의 실행 길이와 메모리 대기 길이를 고정하고 B가 들어가는 자리만 바꾼다. 전환 비용이 없는 가상 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "코어 하나가 두 일을 번갈아 하면 무엇이 좋아질까요?",
+ "terms": [
+  {
+   "term": "하드웨어 멀티스레딩",
+   "meaning": "한 코어가 여러 명령 흐름의 진행 상태를 갖고 실행하는 방식입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시작",
+   "role": "문제",
+   "title": "한 코어가 맡은 두 일",
+   "body": "사진을 읽는 A와 글자를 세는 B가 있습니다. 한 코어가 먼저 A를 두 박자 실행합니다. A가 메모리를 기다리면 코어는 무엇을 할까요?",
+   "takeaway": "먼저 A의 막대 끝을 보세요.",
+   "chips": [
+    [
+     "A 대기",
+     "?"
+    ],
+    [
+     "B 실행",
+     "–"
+    ],
+    [
+     "절약",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "title": "차례대로"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "먼저 A의 막대 끝을 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기다림",
+   "role": "해 보기",
+   "title": "두 막대 사이의 빈 네 박자",
+   "body": "2에서 읽기를 요청하고 6에 답을 받았습니다. A는 남은 두 박자를 실행해 8에 끝납니다.",
+   "takeaway": "2와 6 사이를 보세요.",
+   "chips": [
+    [
+     "A 대기",
+     "4"
+    ],
+    [
+     "B 실행",
+     "–"
+    ],
+    [
+     "절약",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ],
+          [
+           6,
+           8,
+           7
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "title": "차례대로"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "2와 6 사이를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례대로",
+   "role": "해 보기",
+   "title": "A가 끝난 뒤의 B",
+   "body": "B에는 네 박자가 필요합니다. 8에 시작하면 12에 끝납니다.",
+   "takeaway": "위 두 줄에서 가장 오른쪽 끝을 찾으세요.",
+   "chips": [
+    [
+     "A 대기",
+     "4"
+    ],
+    [
+     "B 실행",
+     "4"
+    ],
+    [
+     "절약",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ],
+          [
+           6,
+           8,
+           7
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           8,
+           12,
+           5
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "title": "차례대로"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "B",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "위 두 줄에서 가장 오른쪽 끝을 찾으세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 흐름",
+   "role": "해 보기",
+   "title": "두 진행 위치를 기억하는 한 코어",
+   "body": "한 코어가 여러 명령 흐름의 진행 상태를 갖고 실행하는 방식이 하드웨어 멀티스레딩입니다. 아래쪽에도 같은 A를 놓아 봅시다.",
+   "takeaway": "두 A의 빈자리를 맞춰 보세요.",
+   "chips": [
+    [
+     "A 대기",
+     "4"
+    ],
+    [
+     "B 실행",
+     "4"
+    ],
+    [
+     "절약",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3,
+         1
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ],
+          [
+           6,
+           8,
+           7
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           6,
+           8,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           8,
+           12,
+           5
+          ]
+         ],
+         "reveal": false
+        }
+       ],
+       "title": "하드웨어 멀티스레딩"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "두 A의 빈자리를 맞춰 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번갈아",
+   "role": "해 보기",
+   "title": "기다리는 사이에 들어간 B",
+   "body": "B는 사진이 없어도 할 수 있습니다. A가 멈춘 2에 B를 시작하면 6에 끝나서 곧장 A로 돌아갑니다.",
+   "takeaway": "아래 두 줄의 2부터 6까지를 보세요.",
+   "chips": [
+    [
+     "A 대기",
+     "4"
+    ],
+    [
+     "B 실행",
+     "4"
+    ],
+    [
+     "절약",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3,
+         1
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ],
+          [
+           6,
+           8,
+           7
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           6,
+           8,
+           3
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           8,
+           12,
+           5
+          ],
+          [
+           2,
+           6,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "title": "하드웨어 멀티스레딩"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "B",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 두 줄의 2부터 6까지를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "절약",
+   "role": "답",
+   "title": "12박자에서 8박자로",
+   "body": "아래쪽은 마지막 A가 끝나는 8에 두 일이 모두 끝납니다. 주황 막대는 위쪽보다 줄어든 시간입니다. 여기서는 일을 바꾸는 시간이 없다고 봅니다.",
+   "takeaway": "8에서 12까지의 절약 막대를 보세요.",
+   "chips": [
+    [
+     "A 대기",
+     "4"
+    ],
+    [
+     "B 실행",
+     "4"
+    ],
+    [
+     "절약",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3,
+         1
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ],
+          [
+           6,
+           8,
+           7
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           6,
+           8,
+           3
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           8,
+           12,
+           5
+          ],
+          [
+           2,
+           6,
+           1
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "name": "절약",
+         "tone": "amber",
+         "intervals": [
+          [
+           8,
+           12,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "title": "하드웨어 멀티스레딩"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "4",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "8에서 12까지의 절약 막대를 보세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "짧은 일",
+   "role": "사례",
+   "title": "두 박자만 필요한 B",
+   "body": "글자가 적어 B가 두 박자 만에 끝나면 어떻게 될까요? 아래쪽은 4부터 6까지 할 일이 없습니다.",
+   "takeaway": "B의 길이와 절약 막대를 견주세요.",
+   "chips": [
+    [
+     "A 대기",
+     "4"
+    ],
+    [
+     "B 실행",
+     "2"
+    ],
+    [
+     "절약",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3,
+         1
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ],
+          [
+           6,
+           8,
+           7
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           6,
+           8,
+           3
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           8,
+           10,
+           5
+          ],
+          [
+           2,
+           4,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "절약",
+         "tone": "amber",
+         "intervals": [
+          [
+           8,
+           10,
+           1
+          ]
+         ],
+         "reveal": false
+        }
+       ],
+       "title": "하드웨어 멀티스레딩"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "2",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 길이와 절약 막대를 견주세요."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 비교",
+   "role": "정리",
+   "title": "빈 시간을 채우는 조건",
+   "body": "다시 B가 네 박자라면 빈 시간을 모두 채웁니다. B도 같은 사진을 기다려야 한다면 그동안 실행할 수 없습니다.",
+   "takeaway": "아래 B와 A의 빈자리를 견주어 보세요.",
+   "chips": [
+    [
+     "A 대기",
+     "4"
+    ],
+    [
+     "B 실행",
+     "4"
+    ],
+    [
+     "절약",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "core": {
+      "type": "device",
+      "icon": "cpu",
+      "name": "코어",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 346,
+      "h": 183,
+      "column": "core",
+      "name": "실행 시간",
+      "plot": {
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ],
+        "name": "박자"
+       },
+       "y": {
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         7,
+         5,
+         3,
+         1
+        ],
+        "labels": {
+         "7": "먼저 A",
+         "5": "뒤에 B",
+         "3": "교대 A",
+         "1": "사이 B"
+        }
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           2,
+           7
+          ],
+          [
+           6,
+           8,
+           7
+          ],
+          [
+           0,
+           2,
+           3
+          ],
+          [
+           6,
+           8,
+           3
+          ]
+         ],
+         "reveal": false
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           8,
+           12,
+           5
+          ],
+          [
+           2,
+           6,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "절약",
+         "tone": "amber",
+         "intervals": [
+          [
+           8,
+           12,
+           1
+          ]
+         ],
+         "reveal": false
+        }
+       ],
+       "title": "하드웨어 멀티스레딩"
+      }
+     }
+    },
+    "links": {
+     "time": {
+      "from": "core",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "4",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 B와 A의 빈자리를 견주어 보세요."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"core": [0, 0], "v": [20]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -1937,6 +1937,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "computer-architecture/flynn"
+            },
+            {
+              "id": "66",
+              "ref": "computer-architecture/hardware-multithreading"
             }
           ]
         }
@@ -6400,6 +6404,18 @@ const courseCatalog = {
             "computing-basics/parallel"
           ],
           "page": "computer-architecture/flynn.html"
+        },
+        {
+          "id": "hardware-multithreading",
+          "title": "하드웨어 멀티스레딩",
+          "titleEn": "Hardware multithreading",
+          "question": "코어 하나가 두 일을 번갈아 하면 무엇이 좋아질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/flynn",
+            "computer-architecture/hazards"
+          ],
+          "page": "computer-architecture/hardware-multithreading.html"
         }
       ]
     },
@@ -7788,6 +7804,7 @@ const courseCatalog = {
     "computer-architecture/error-codes": "computer-architecture",
     "computer-architecture/raid": "computer-architecture",
     "computer-architecture/flynn": "computer-architecture",
+    "computer-architecture/hardware-multithreading": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
