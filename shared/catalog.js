@@ -1601,6 +1601,10 @@ const courseCatalog = {
             {
               "id": "74",
               "ref": "algorithms/cook-levin-pspace"
+            },
+            {
+              "id": "75",
+              "ref": "algorithms/fair-algorithms"
             }
           ]
         }
@@ -5695,6 +5699,17 @@ const courseCatalog = {
             "algorithms/np-complete"
           ],
           "page": "algorithms/cook-levin-pspace.html"
+        },
+        {
+          "id": "fair-algorithms",
+          "title": "고르다는 것은 무엇이 고르다는 뜻일까, 공정성",
+          "titleEn": "Even in what way? Fairness",
+          "question": "같은 알고리즘이 사람마다 다르게 작용한다면 무엇을 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/algorithmic-bias"
+          ],
+          "page": "algorithms/fair-algorithms.html"
         }
       ]
     },
@@ -7861,6 +7876,7 @@ const courseCatalog = {
     "algorithms/np-complete": "algorithms",
     "algorithms/approximation": "algorithms",
     "algorithms/cook-levin-pspace": "algorithms",
+    "algorithms/fair-algorithms": "algorithms",
     "computer-architecture/layers": "computer-architecture",
     "computer-architecture/five-components": "computer-architecture",
     "computer-architecture/gates": "computer-architecture",
