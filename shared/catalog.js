@@ -2184,6 +2184,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "database/file-problems"
+            },
+            {
+              "id": "2",
+              "ref": "database/dbms"
             }
           ]
         }
@@ -7154,6 +7158,18 @@ const courseCatalog = {
             "computing-basics/data-information"
           ],
           "page": "database/file-problems.html"
+        },
+        {
+          "id": "dbms",
+          "title": "데이터베이스 관리 시스템",
+          "titleEn": "Database management system",
+          "question": "장부를 한곳에 두고 정해진 프로그램만 고치게 하면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/file-problems",
+            "computing-basics/client-server"
+          ],
+          "page": "database/dbms.html"
         }
       ]
     },
@@ -8433,6 +8449,7 @@ const courseCatalog = {
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "database/file-problems": "databases",
+    "database/dbms": "databases",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
