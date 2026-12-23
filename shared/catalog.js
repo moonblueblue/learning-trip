@@ -2568,6 +2568,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "database/page-layout"
+            },
+            {
+              "id": "37",
+              "ref": "database/row-column-storage"
             }
           ]
         }
@@ -8498,6 +8502,20 @@ const courseCatalog = {
             "computer-architecture/data-layout"
           ],
           "page": "database/page-layout.html"
+        },
+        {
+          "id": "row-column-storage",
+          "title": "행 저장과 열 저장",
+          "titleEn": "Row and column storage",
+          "question": "1억 행에서 가격 열 하나의 평균을 구할 때 행으로 저장한 것과 열로 저장한 것은 읽는 양이 얼마나 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/page-layout",
+            "database/file-organization",
+            "computing-basics/compress-lossless",
+            "programming/dictionaries"
+          ],
+          "page": "database/row-column-storage.html"
         }
       ]
     },
@@ -9949,6 +9967,7 @@ const courseCatalog = {
     "database/graph-databases": "databases",
     "database/file-organization": "databases",
     "database/page-layout": "databases",
+    "database/row-column-storage": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
