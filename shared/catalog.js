@@ -2006,6 +2006,10 @@ const courseCatalog = {
             {
               "id": "74",
               "ref": "computer-architecture/warehouse-scale"
+            },
+            {
+              "id": "75",
+              "ref": "computer-architecture/hardware-trust"
             }
           ]
         }
@@ -6673,6 +6677,18 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "computer-architecture/warehouse-scale.html"
+        },
+        {
+          "id": "hardware-trust",
+          "title": "하드웨어 신뢰",
+          "titleEn": "Hardware trust",
+          "question": "운영체제까지 바꿔치기당해도 이 기기가 진짜인지 칩이 밝힐 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/protection-virtualization",
+            "computing-basics/encryption"
+          ],
+          "page": "computer-architecture/hardware-trust.html"
         }
       ]
     },
@@ -8171,6 +8187,7 @@ const courseCatalog = {
     "computer-architecture/out-of-order": "computer-architecture",
     "computer-architecture/domain-specific": "computer-architecture",
     "computer-architecture/warehouse-scale": "computer-architecture",
+    "computer-architecture/hardware-trust": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
