@@ -2477,6 +2477,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "database/cardinality"
+            },
+            {
+              "id": "25",
+              "ref": "database/weak-entities"
             }
           ]
         }
@@ -8163,6 +8167,18 @@ const courseCatalog = {
             "math/injective-surjective"
           ],
           "page": "database/cardinality.html"
+        },
+        {
+          "id": "weak-entities",
+          "title": "약한 개체 집합",
+          "titleEn": "Weak entity set",
+          "question": "건물마다 있는 '301호'처럼 혼자서는 가려낼 수 없는 것은 어떻게 그릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/cardinality",
+            "database/keys"
+          ],
+          "page": "database/weak-entities.html"
         }
       ]
     },
@@ -9521,6 +9537,7 @@ const courseCatalog = {
     "database/er-basics": "databases",
     "database/attribute-kinds": "databases",
     "database/cardinality": "databases",
+    "database/weak-entities": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "hci-graphics/not-the-user": "hci-graphics",

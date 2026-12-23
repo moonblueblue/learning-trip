@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="건물마다 있는 '301호'처럼 혼자서는 가려낼 수 없는 것은 어떻게 그릴까요?">
+<title>약한 개체 집합</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b4f0d208bc9c13d4"></script>
+<script defer blocking="render" src="./weak-entities.en.js?v=a2d54543263ce736"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 E-R 모델로 설계하기</p>
+    <h1>약한 개체 집합</h1>
+    <p>건물마다 있는 '301호'처럼 혼자서는 가려낼 수 없는 것은 어떻게 그릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 건물의 301호</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 건물의 301호</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/weak-entities.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 건물 번호는 전체에서 유일하고 호수는 한 건물 안에서만 유일하다. 두 줄에 실제 방을 하나씩 놓아 같은 호수의 충돌과 연결의 효과를 보인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "건물마다 있는 '301호'처럼 혼자서는 가려낼 수 없는 것은 어떻게 그릴까요?",
+ "terms": [
+  {
+   "term": "약한 개체 집합",
+   "meaning": "자신의 속성만으로는 구별할 수 없어 다른 개체의 기본키가 필요한 개체 집합입니다.",
+   "step": 3
+  },
+  {
+   "term": "식별 관계 집합",
+   "meaning": "약한 개체를 그 개체가 기대는 대상에 잇는 관계들의 모임입니다.",
+   "step": 4
+  },
+  {
+   "term": "부분 키",
+   "meaning": "같은 대상에 기대는 약한 개체들 사이에서만 구별을 보장하는 속성이나 속성 묶음입니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 방",
+   "role": "문제",
+   "title": "301호로 가 주세요",
+   "body": "두 건물에 301호가 하나씩 있습니다. 택배에 301호만 적혀 있다면 어느 방으로 가야 할까요? 네모 하나가 대상 하나입니다.",
+   "takeaway": "301호라고 적힌 네모 두 개를 찾습니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "?"
+    ],
+    [
+     "식별 관계 집합",
+     "?"
+    ],
+    [
+     "부분 키",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal"
+     },
+     "a": {
+      "type": "node",
+      "name": "건물",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal"
+     },
+     "b": {
+      "type": "node",
+      "name": "건물",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "y",
+       "b"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "301호라고 적힌 네모 두 개를 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "건물 구별",
+   "role": "해 보기",
+   "title": "건물에는 다른 번호가 있습니다",
+   "body": "이곳에서는 건물 번호가 겹치지 않습니다. 건물 하나를 가려내는 기본키로 건물 번호를 고릅니다.",
+   "takeaway": "건물 네모의 이름을 읽습니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "?"
+    ],
+    [
+     "식별 관계 집합",
+     "?"
+    ],
+    [
+     "부분 키",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal"
+     },
+     "a": {
+      "type": "node",
+      "name": "기본키 1동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal"
+     },
+     "b": {
+      "type": "node",
+      "name": "기본키 2동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "y",
+       "b"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "건물 네모의 이름을 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹테두리",
+   "role": "해 보기",
+   "title": "방은 왜 이중 네모일까요?",
+   "body": "방에는 호수만 기록합니다. 다른 대상의 기본키를 빌려야 하나씩 가려지는 무리를 약한 개체 집합이라고 합니다. 방이 그런 예입니다.",
+   "takeaway": "건물과 방의 테두리 수를 비교합니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "301호"
+    ],
+    [
+     "식별 관계 집합",
+     "?"
+    ],
+    [
+     "부분 키",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "a": {
+      "type": "node",
+      "name": "기본키 1동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "b": {
+      "type": "node",
+      "name": "기본키 2동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "y",
+       "b"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "건물과 방의 테두리 수를 비교합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "소속 잇기",
+   "role": "해 보기",
+   "title": "어느 건물에 속할까요?",
+   "body": "방과 그 방이 속한 건물을 잇는 관계들을 식별 관계 집합이라고 합니다. 이중 마름모로 그립니다. 여기서 화살표는 건물에서 방을 찾는 방향입니다.",
+   "takeaway": "1동에서 소속을 거쳐 방까지 따라갑니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "301호"
+    ],
+    [
+     "식별 관계 집합",
+     "소속"
+    ],
+    [
+     "부분 키",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "a": {
+      "type": "node",
+      "name": "기본키 1동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "m": {
+      "type": "node",
+      "level": "a",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "b": {
+      "type": "node",
+      "name": "기본키 2동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "m",
+       "y",
+       "b"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "mx": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1동에서 소속을 거쳐 방까지 따라갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길",
+   "role": "해 보기",
+   "title": "남은 방도 잇습니다",
+   "body": "방은 꼭 한 건물에 속합니다. 나머지 301호는 2동에 속하므로 1동에서 시작한 길과 만나지 않습니다.",
+   "takeaway": "두 이중 마름모의 양끝을 비교합니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "301호"
+    ],
+    [
+     "식별 관계 집합",
+     "소속"
+    ],
+    [
+     "부분 키",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "a": {
+      "type": "node",
+      "name": "기본키 1동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "m": {
+      "type": "node",
+      "level": "a",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "b": {
+      "type": "node",
+      "name": "기본키 2동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "n": {
+      "type": "node",
+      "level": "b",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "m",
+       "y",
+       "b",
+       "n"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "mx": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "bn": {
+      "from": "b",
+      "to": "n",
+      "relation": true
+     },
+     "ny": {
+      "from": "n",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 이중 마름모의 양끝을 비교합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 값",
+   "role": "답",
+   "title": "건물 번호와 호수를 함께 씁니다",
+   "body": "한 건물 안에서는 호수가 겹치지 않습니다. 이처럼 같은 건물 안에서 방을 가려내는 호수가 부분 키입니다. 건물의 기본키와 부분 키를 합치면 방의 기본키가 됩니다.",
+   "takeaway": "1동의 번호를 먼저 쓰고 호수를 뒤에 씁니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "301호"
+    ],
+    [
+     "식별 관계 집합",
+     "소속"
+    ],
+    [
+     "부분 키",
+     "301"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "a": {
+      "type": "node",
+      "name": "기본키 1동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "m": {
+      "type": "node",
+      "level": "a",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "b": {
+      "type": "node",
+      "name": "기본키 2동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "n": {
+      "type": "node",
+      "level": "b",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "m",
+       "y",
+       "b",
+       "n"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "mx": {
+      "from": "m",
+      "to": "x",
+      "relation": true,
+      "label": "키 (1,301)"
+     },
+     "bn": {
+      "from": "b",
+      "to": "n",
+      "relation": true
+     },
+     "ny": {
+      "from": "n",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1동의 번호를 먼저 쓰고 호수를 뒤에 씁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 호수",
+   "role": "사례",
+   "title": "2동의 방이 302호라면?",
+   "body": "2동의 방 번호를 302로 바꿔 봅니다. 지금은 호수만 봐도 다르지만 다른 건물에 302호가 생길 수 있습니다. 건물 번호를 빼면 안 됩니다.",
+   "takeaway": "2동에서 이어지는 방의 호수를 읽습니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "301호"
+    ],
+    [
+     "식별 관계 집합",
+     "소속"
+    ],
+    [
+     "부분 키",
+     "302"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "a": {
+      "type": "node",
+      "name": "기본키 1동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "m": {
+      "type": "node",
+      "level": "a",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "302호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "b": {
+      "type": "node",
+      "name": "기본키 2동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "n": {
+      "type": "node",
+      "level": "b",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "m",
+       "y",
+       "b",
+       "n"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "mx": {
+      "from": "m",
+      "to": "x",
+      "relation": true,
+      "label": "키 (1,301)"
+     },
+     "bn": {
+      "from": "b",
+      "to": "n",
+      "relation": true
+     },
+     "ny": {
+      "from": "n",
+      "to": "y",
+      "relation": true,
+      "label": "키 (2,302)"
+     }
+    },
+    "memo": null
+   },
+   "description": "2동에서 이어지는 방의 호수를 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 찾기",
+   "role": "정리",
+   "title": "두 301호 중 어디일까요?",
+   "body": "다시 두 건물에 301호가 있습니다. 이중 네모는 건물에 기대는 방이고 이중 마름모는 어느 건물인지 알려 줍니다. 택배에 (2, 301)이 적혀 있다면 2동의 301호로 갑니다.",
+   "takeaway": "2동에서 시작해 이중 마름모와 이중 네모를 짚습니다.",
+   "chips": [
+    [
+     "약한 개체 집합",
+     "301호"
+    ],
+    [
+     "식별 관계 집합",
+     "소속"
+    ],
+    [
+     "부분 키",
+     "301"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "level": "a",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "a": {
+      "type": "node",
+      "name": "기본키 1동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "m": {
+      "type": "node",
+      "level": "a",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "level": "b",
+      "nameSide": "right",
+      "name": "301호",
+      "shape": "double-rectangle",
+      "icon": "square-dashed"
+     },
+     "b": {
+      "type": "node",
+      "name": "기본키 2동",
+      "shape": "rectangle",
+      "icon": "rectangle-horizontal",
+      "nameSide": "left"
+     },
+     "n": {
+      "type": "node",
+      "level": "b",
+      "shape": "double-diamond",
+      "icon": "diamond",
+      "name": "소속",
+      "nameSide": "left"
+     },
+     "pair": {
+      "type": "zone",
+      "around": [
+       "x",
+       "a",
+       "m",
+       "y",
+       "b",
+       "n"
+      ],
+      "name": "방의 기본키 찾기",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "mx": {
+      "from": "m",
+      "to": "x",
+      "relation": true,
+      "label": "키 (1,301)"
+     },
+     "bn": {
+      "from": "b",
+      "to": "n",
+      "relation": true
+     },
+     "ny": {
+      "from": "n",
+      "to": "y",
+      "relation": true,
+      "label": "키 (2,301)"
+     }
+    },
+    "memo": null
+   },
+   "description": "2동에서 시작해 이중 마름모와 이중 네모를 짚습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, -7], "m": [8], "n": [8], "x": [22.5], "y": [22.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
