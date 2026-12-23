@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CPU 는 명령을 적힌 순서와 다르게 실행해도 될까요?">
+<title>비순차 실행</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=fb13c004f6accc09"></script>
+<script src="../shared/stage/stage-objects.js?v=df72471a5ef21ba4"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f9c93431ab2a3955"></script>
+<script defer blocking="render" src="./out-of-order.en.js?v=67ae36d4e9a5fc9a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 에너지와 특화 구조 (심화)</p>
+    <h1>비순차 실행</h1>
+    <p>CPU 는 명령을 적힌 순서와 다르게 실행해도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">먼저 계산한 6은 언제 쓸까요?</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">먼저 계산한 6은 언제 쓸까요?</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-architecture/out-of-order.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 코어가 C를 먼저 계산해도 A, B 순으로 결과를 확정해야 C를 확정할 수 있다. 분기 뒤에는 D의 결과를 따로 두고 잘못 짐작한 경우를 보인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "CPU 는 명령을 적힌 순서와 다르게 실행해도 될까요?",
+ "terms": [
+  {
+   "term": "비순차 실행",
+   "meaning": "필요한 값이 준비된 명령부터 실행하고 결과는 적힌 순서대로 확정하는 방식입니다.",
+   "step": 2
+  },
+  {
+   "term": "투기 실행",
+   "meaning": "분기처럼 아직 모르는 일을 짐작해 미리 실행한 뒤 짐작이 맞으면 결과를 쓰고 틀리면 버리는 방식입니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기다림",
+   "role": "문제",
+   "title": "A의 값이 늦게 옵니다",
+   "body": "적힌 순서는 A, B, C입니다. A는 메모리에서 값을 읽고 B는 그 값에 1을 더합니다. C는 2와 3을 곱합니다. 무엇부터 계산할 수 있을까요?",
+   "takeaway": "A의 물음표 옆에 A+1과 2×3이 있습니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "–"
+    ],
+    [
+     "확정 순서",
+     "–"
+    ],
+    [
+     "분기",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "–"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [],
+      "reveal": []
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "waiting": true
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A의 물음표 옆에 A+1과 2×3이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "C 먼저",
+   "role": "해 보기",
+   "title": "C의 6을 잠시 보관합니다",
+   "body": "비순차 실행은 필요한 값이 준비된 명령부터 실행하고 결과는 적힌 순서대로 확정하는 방식입니다. C는 먼저 6을 얻지만 아직 확정할 수 없습니다.",
+   "takeaway": "결과 C만 6이고 흰 칸입니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "C"
+    ],
+    [
+     "확정 순서",
+     "–"
+    ],
+    [
+     "분기",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "–",
+       "–",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [],
+      "reveal": [
+       2
+      ],
+      "sub": "초록은 확정"
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "label": "비순차 실행",
+      "phase": 0,
+      "carry": {
+       "value": "C",
+       "tone": "teal"
+      }
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "6",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "결과 C만 6이고 흰 칸입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 확정",
+   "role": "해 보기",
+   "title": "A가 읽은 4를 확정합니다",
+   "body": "메모리에서 4가 왔습니다. A는 앞에 기다릴 명령이 없어서 4를 바로 확정합니다. 이제 B가 쓸 값도 있습니다.",
+   "takeaway": "A의 4만 초록색입니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "CA"
+    ],
+    [
+     "확정 순서",
+     "A"
+    ],
+    [
+     "분기",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "–",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "sub": "초록은 확정"
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "label": "비순차 실행",
+      "phase": 0,
+      "carry": {
+       "value": "A",
+       "tone": "teal"
+      }
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "4",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "A의 4만 초록색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 확정",
+   "role": "해 보기",
+   "title": "B가 4에 1을 더합니다",
+   "body": "B가 A의 4를 받아 5를 만듭니다. A가 이미 확정되어 B도 뒤이어 확정합니다.",
+   "takeaway": "A와 B는 초록이고 C는 흰색입니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "CAB"
+    ],
+    [
+     "확정 순서",
+     "AB"
+    ],
+    [
+     "분기",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "sub": "초록은 확정"
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "label": "비순차 실행",
+      "phase": 0,
+      "carry": {
+       "value": "B",
+       "tone": "teal"
+      }
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "phase": 1,
+      "carry": {
+       "value": "5",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "A와 B는 초록이고 C는 흰색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "C 확정",
+   "role": "해 보기",
+   "title": "6을 다시 계산하지 않습니다",
+   "body": "앞의 두 명령이 확정됐습니다. 보관한 6을 그대로 확정합니다. 계산을 마친 순서는 C, A, B이지만 확정한 순서는 A, B, C입니다.",
+   "takeaway": "같은 6이 흰색에서 초록색으로 바뀝니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "CAB"
+    ],
+    [
+     "확정 순서",
+     "ABC"
+    ],
+    [
+     "분기",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [],
+      "sub": "초록은 확정"
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "label": "비순차 실행",
+      "relation": true
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 6이 흰색에서 초록색으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "분기 예상",
+   "role": "답",
+   "title": "갈 길도 짐작해 먼저 실행할 수 있습니다",
+   "body": "투기 실행은 갈 길을 짐작해 미리 실행하고 맞으면 결과를 쓰고 틀리면 버리는 방식입니다. 분기 뒤 D로 갈 것 같아 4와 5를 더해 둡니다.",
+   "takeaway": "D의 9는 흰 칸에 따로 있습니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "CABD"
+    ],
+    [
+     "확정 순서",
+     "ABC"
+    ],
+    [
+     "분기",
+     "D"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [],
+      "sub": "초록은 확정"
+     },
+     "d": {
+      "type": "slots-row",
+      "name": "분기 뒤 D",
+      "column": "m",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "labels": [
+       "4+5"
+      ],
+      "labelTones": {},
+      "dropped": [],
+      "reveal": [
+       0
+      ],
+      "sub": "예상"
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "label": "비순차 실행",
+      "relation": true
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "relation": true
+     },
+     "guess": {
+      "from": "m",
+      "to": "d",
+      "label": "투기 실행",
+      "phase": 0,
+      "carry": {
+       "value": "9",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "D의 9는 흰 칸에 따로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "예상 빗나감",
+   "role": "사례",
+   "title": "실제 분기는 D로 가지 않습니다",
+   "body": "분기 결과가 나왔습니다. 다른 길로 가므로 9는 계산이 맞아도 이번 프로그램 결과에 들어가면 안 됩니다.",
+   "takeaway": "분기 표시는 D와 다릅니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "CABD"
+    ],
+    [
+     "확정 순서",
+     "ABC"
+    ],
+    [
+     "분기",
+     "≠ D"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [],
+      "sub": "초록은 확정"
+     },
+     "d": {
+      "type": "slots-row",
+      "name": "분기 뒤 D",
+      "column": "m",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "labels": [
+       "4+5"
+      ],
+      "labelTones": {
+       "0": "red"
+      },
+      "dropped": [],
+      "reveal": [],
+      "sub": "빗나감"
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "label": "비순차 실행",
+      "relation": true
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "relation": true
+     },
+     "guess": {
+      "from": "m",
+      "to": "d",
+      "label": "투기 실행",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "분기 표시는 D와 다릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "버리기",
+   "role": "정리",
+   "title": "확정한 세 값만 남깁니다",
+   "body": "D의 9를 버립니다. C처럼 순서를 앞당겨도 되는 계산과 달리, 잘못 짐작한 길의 결과는 차례가 와도 확정하지 않습니다.",
+   "takeaway": "D에는 ×가 남고 A, B, C는 그대로입니다.",
+   "chips": [
+    [
+     "실행 순서",
+     "CABD"
+    ],
+    [
+     "확정 순서",
+     "ABC"
+    ],
+    [
+     "분기",
+     "≠ D"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-row",
+      "name": "명령어",
+      "icon": "binary",
+      "level": "m",
+      "cells": [
+       "?",
+       "A+1",
+       "2×3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "name": "코어",
+      "icon": "cpu",
+      "nameSide": "right"
+     },
+     "u": {
+      "type": "slots-row",
+      "level": "m",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [],
+      "sub": "초록은 확정"
+     },
+     "d": {
+      "type": "slots-row",
+      "name": "분기 뒤 D",
+      "column": "m",
+      "nameSide": "below",
+      "cells": [
+       "×"
+      ],
+      "labels": [
+       "4+5"
+      ],
+      "labelTones": {},
+      "dropped": [
+       0
+      ],
+      "reveal": [],
+      "sub": "버림"
+     }
+    },
+    "links": {
+     "issue": {
+      "from": "p",
+      "to": "m",
+      "label": "비순차 실행",
+      "relation": true
+     },
+     "result": {
+      "from": "m",
+      "to": "u",
+      "relation": true
+     },
+     "guess": {
+      "from": "m",
+      "to": "d",
+      "label": "투기 실행",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "D에는 ×가 남고 A, B, C는 그대로입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [-24.9], "m": [0, 0], "u": [13.6], "d": [-24.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    ents[key] = e.type === 'zone' ? e : {...e, x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

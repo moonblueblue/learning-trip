@@ -1994,6 +1994,10 @@ const courseCatalog = {
             {
               "id": "71",
               "ref": "computer-architecture/energy"
+            },
+            {
+              "id": "72",
+              "ref": "computer-architecture/out-of-order"
             }
           ]
         }
@@ -6618,6 +6622,17 @@ const courseCatalog = {
             "computer-architecture/power-wall"
           ],
           "page": "computer-architecture/energy.html"
+        },
+        {
+          "id": "out-of-order",
+          "title": "비순차 실행",
+          "titleEn": "Out-of-order execution",
+          "question": "CPU 는 명령을 적힌 순서와 다르게 실행해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/ilp"
+          ],
+          "page": "computer-architecture/out-of-order.html"
         }
       ]
     },
@@ -8087,6 +8102,7 @@ const courseCatalog = {
     "computer-architecture/gpu": "computer-architecture",
     "computer-architecture/scaling": "computer-architecture",
     "computer-architecture/energy": "computer-architecture",
+    "computer-architecture/out-of-order": "computer-architecture",
     "os/what-os-does": "operating-systems",
     "os/sharing-cpu": "operating-systems",
     "os/restart-and-storage": "operating-systems",
