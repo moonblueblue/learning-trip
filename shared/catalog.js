@@ -2212,6 +2212,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "os/device-drivers"
+            },
+            {
+              "id": "32",
+              "ref": "os/file-operations"
             }
           ]
         }
@@ -7366,6 +7370,21 @@ const courseCatalog = {
             "os/context-switch"
           ],
           "page": "os/race.html"
+        },
+        {
+          "id": "file-operations",
+          "title": "파일 열고 읽기",
+          "titleEn": "Opening and reading a file",
+          "question": "같은 파일에 read 를 두 번 하면 두 번째는 어디부터 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/dual-mode",
+            "computing-basics/files-folders",
+            "computing-basics/metadata",
+            "programming/file-io",
+            "algorithms/arrays"
+          ],
+          "page": "os/file-operations.html"
         }
       ]
     },
@@ -8894,6 +8913,7 @@ const courseCatalog = {
     "os/segmentation": "operating-systems",
     "os/race": "operating-systems",
     "os/device-drivers": "operating-systems",
+    "os/file-operations": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
