@@ -2510,6 +2510,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "database/decomposition"
+            },
+            {
+              "id": "29",
+              "ref": "database/normal-forms"
             }
           ]
         }
@@ -8284,6 +8288,18 @@ const courseCatalog = {
             "database/joins"
           ],
           "page": "database/decomposition.html"
+        },
+        {
+          "id": "normal-forms",
+          "title": "정규형",
+          "titleEn": "Normal forms",
+          "question": "학생·학과·과목 정보가 섞인 표를 어디까지 나눠야 같은 사실이 한 번만 적힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/decomposition",
+            "database/relations"
+          ],
+          "page": "database/normal-forms.html"
         }
       ]
     },
@@ -9674,6 +9690,7 @@ const courseCatalog = {
     "database/er-to-relations": "databases",
     "database/anomalies-fd": "databases",
     "database/decomposition": "databases",
+    "database/normal-forms": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
