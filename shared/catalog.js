@@ -2235,6 +2235,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "network/delays"
+            },
+            {
+              "id": "6",
+              "ref": "network/queueing-delay"
             }
           ]
         }
@@ -7398,6 +7402,19 @@ const courseCatalog = {
             "computing-basics/units"
           ],
           "page": "network/delays.html"
+        },
+        {
+          "id": "queueing-delay",
+          "title": "처리 지연과 큐잉 지연",
+          "titleEn": "Processing and queueing delay",
+          "question": "패킷이 몰려 라우터 앞에 줄을 서면 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/delays",
+            "programming/queues",
+            "computer-architecture/io-basics"
+          ],
+          "page": "network/queueing-delay.html"
         }
       ]
     },
@@ -8819,6 +8836,7 @@ const courseCatalog = {
     "network/lan-wan": "networking",
     "network/circuit-packet": "networking",
     "network/delays": "networking",
+    "network/queueing-delay": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
