@@ -2497,6 +2497,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "security/assets-threats"
+            },
+            {
+              "id": "2",
+              "ref": "security/cia"
             }
           ]
         }
@@ -8178,6 +8182,19 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "security/assets-threats.html"
+        },
+        {
+          "id": "cia",
+          "title": "성적표로 가르는 기밀성, 무결성, 인증성",
+          "titleEn": "Confidentiality, integrity and authenticity in a report card",
+          "question": "성적표를 몰래 본 것, 몰래 고친 것, 아무도 못 보게 막은 것, 남인 척 보낸 것은 각각 무엇을 망가뜨렸을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/assets-threats",
+            "computer-architecture/faults",
+            "computing-basics/authentication"
+          ],
+          "page": "security/cia.html"
         }
       ]
     },
@@ -9505,6 +9522,7 @@ const courseCatalog = {
     "database/attribute-kinds": "databases",
     "database/cardinality": "databases",
     "security/assets-threats": "security",
+    "security/cia": "security",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
