@@ -2436,6 +2436,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "network/dns"
+            },
+            {
+              "id": "24",
+              "ref": "network/email"
             }
           ]
         }
@@ -8476,6 +8480,18 @@ const courseCatalog = {
             "computer-architecture/cache"
           ],
           "page": "network/dns.html"
+        },
+        {
+          "id": "email",
+          "title": "메일이 기다리는 곳",
+          "titleEn": "Where mail waits",
+          "question": "받는 사람의 컴퓨터가 꺼져 있어도 보낸 메일은 어디서 기다릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/dns-names",
+            "computing-basics/client-server"
+          ],
+          "page": "network/email.html"
         }
       ]
     },
@@ -10718,6 +10734,7 @@ const courseCatalog = {
     "network/dns-names": "networking",
     "network/name-servers": "networking",
     "network/dns": "networking",
+    "network/email": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
