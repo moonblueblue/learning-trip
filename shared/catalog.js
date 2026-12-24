@@ -3030,6 +3030,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "software-engineering/code-review"
+            },
+            {
+              "id": "7",
+              "ref": "software-engineering/professional-ethics"
             }
           ]
         }
@@ -9963,6 +9967,19 @@ const courseCatalog = {
             "computing-basics/bugs"
           ],
           "page": "software-engineering/code-review.html"
+        },
+        {
+          "id": "professional-ethics",
+          "title": "검사를 건너뛰라는 말을 들으면",
+          "titleEn": "When told to skip the check",
+          "question": "릴리스 날짜를 맞추려고 안전 검사를 건너뛰라는 말을 들으면 개발자는 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/software-lifecycle",
+            "programming/code-responsibility",
+            "computing-basics/intellectual-property"
+          ],
+          "page": "software-engineering/professional-ethics.html"
         }
       ]
     },
@@ -11475,6 +11492,7 @@ const courseCatalog = {
     "software-engineering/teamwork": "software-engineering",
     "software-engineering/team-decisions": "software-engineering",
     "software-engineering/code-review": "software-engineering",
+    "software-engineering/professional-ethics": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
