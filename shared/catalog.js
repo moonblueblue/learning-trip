@@ -3495,6 +3495,10 @@ const courseCatalog = {
             },
             {
               "id": "40",
+              "ref": "security/privacy-control"
+            },
+            {
+              "id": "41",
               "ref": "security/anonymization"
             }
           ]
@@ -3507,7 +3511,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "security/quantum"
             }
           ]
@@ -12124,6 +12128,19 @@ const courseCatalog = {
             "os/access-matrix"
           ],
           "page": "security/reference-monitor.html"
+        },
+        {
+          "id": "privacy-control",
+          "title": "열두 쪽을 다 읽지 않고 정하는 내 정보의 쓰임",
+          "titleEn": "Deciding how my data is used without reading twelve pages",
+          "question": "회사가 적어 둔 긴 개인정보 안내문을 다 읽지 않고도 내 정보가 어디로 가는지 정하고 확인할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/privacy-principles",
+            "security/audit-trail",
+            "algorithms/accountability"
+          ],
+          "page": "security/privacy-control.html"
         }
       ]
     },
@@ -14258,6 +14275,7 @@ const courseCatalog = {
     "security/forged-routes": "security",
     "security/social-engineering": "security",
     "security/privacy-principles": "security",
+    "security/privacy-control": "security",
     "security/anonymization": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
