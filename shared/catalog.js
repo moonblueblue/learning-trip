@@ -3011,6 +3011,14 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "database/oltp-olap"
+            },
+            {
+              "id": "62",
+              "ref": "database/star-schema"
+            },
+            {
+              "id": "63",
+              "ref": "database/data-mining"
             }
           ]
         }
@@ -10354,6 +10362,33 @@ const courseCatalog = {
             "computing-basics/data-cleaning"
           ],
           "page": "database/oltp-olap.html"
+        },
+        {
+          "id": "star-schema",
+          "title": "분석용 표 짜기",
+          "titleEn": "Tables for analysis",
+          "question": "매출을 날짜·지점·상품으로 나눠 보고 월에서 해로 올려 보려면 표와 질의를 어떻게 짤까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/oltp-olap",
+            "database/integrity-rules",
+            "database/nulls-aggregates",
+            "database/window-functions"
+          ],
+          "page": "database/star-schema.html"
+        },
+        {
+          "id": "data-mining",
+          "title": "함께 나타나는 무늬",
+          "titleEn": "Patterns that appear together",
+          "question": "장바구니 기록 백만 건에서 '함께 사는 물건'을 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/star-schema",
+            "math/sample-space",
+            "math/conditional"
+          ],
+          "page": "database/data-mining.html"
         }
       ]
     },
@@ -12407,6 +12442,8 @@ const courseCatalog = {
     "database/inference-attacks": "databases",
     "database/audit-lineage": "databases",
     "database/oltp-olap": "databases",
+    "database/star-schema": "databases",
+    "database/data-mining": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
