@@ -2816,6 +2816,19 @@ const courseCatalog = {
               "ref": "security/key-exchange"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "인증과 접근 제어",
+          "titleEn": "Auth & access",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "17",
+              "ref": "security/auth"
+            }
+          ]
         }
       ]
     },
@@ -9331,6 +9344,19 @@ const courseCatalog = {
             "math/modular"
           ],
           "page": "security/key-exchange.html"
+        },
+        {
+          "id": "auth",
+          "title": "이름 대기, 증명하기, 들어갈 방 정하기",
+          "titleEn": "Say who, prove it, decide which room",
+          "question": "건물에 들어갈 때 이름을 대는 것, 출입증을 보이는 것, 들어갈 방이 정해지는 것은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/access-checks",
+            "security/threatmodel",
+            "computing-basics/authentication"
+          ],
+          "page": "security/auth.html"
         }
       ]
     },
@@ -10816,6 +10842,7 @@ const courseCatalog = {
     "security/kerckhoffs": "security",
     "security/rsa": "security",
     "security/key-exchange": "security",
+    "security/auth": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
     "software-engineering/quality-attributes": "software-engineering",

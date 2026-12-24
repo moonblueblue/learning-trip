@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="건물에 들어갈 때 이름을 대는 것, 출입증을 보이는 것, 들어갈 방이 정해지는 것은 무엇이 다를까요?">
+<title>이름 대기, 증명하기, 들어갈 방 정하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=5d07257065fa0cf8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a8a09f2aeddcd731"></script>
+<script defer blocking="render" src="./auth.en.js?v=f9513590576d8a85"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 인증</p>
+    <h1>이름 대기, 증명하기, 들어갈 방 정하기</h1>
+    <p>건물에 들어갈 때 이름을 대는 것, 출입증을 보이는 것, 들어갈 방이 정해지는 것은 무엇이 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">건물 입구에서 하는 세 가지 일</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">건물 입구에서 하는 세 가지 일</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/security/auth.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 안내원이 하는 일은 컴퓨터에서 서버의 프로그램이 한다. 사람에서 안내원으로 곧장 가는 이름, 앞쪽을 돌아오는 출입증, 안내원 뒤의 두 문이 세 가지 일의 자리다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(3);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "door",
+ "question": "건물에 들어갈 때 이름을 대는 것, 출입증을 보이는 것, 들어갈 방이 정해지는 것은 무엇이 다를까요?",
+ "terms": [
+  {
+   "term": "식별",
+   "meaning": "사용자나 프로그램이 자신이 누구라고 밝히는 일. 여기서는 안내원에게 이름을 대는 것.",
+   "step": 2
+  },
+  {
+   "term": "자격 증명",
+   "meaning": "인증할 때 본인임을 증명하려고 내놓는 것. 비밀번호, 출입증, 인증서가 그렇다.",
+   "step": 5
+  },
+  {
+   "term": "인가",
+   "meaning": "인증을 마친 사람이나 프로그램에게 무엇을 해도 되는지 정해 허락하는 일. 여기서는 열어 줄 문을 정하는 것.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "건물 입구",
+   "role": "문제",
+   "title": "입구를 지나려면 세 가지를 거칩니다",
+   "body": "민지가 회사 건물에 들어가려 합니다. 이름을 대고, 출입증을 보이고, 들어갈 방을 듣습니다. 모두 비슷해 보이는 이 셋 가운데 하나만 빠지면 어떻게 될까요?",
+   "takeaway": "안내원에게 오는 것과, 안내원 뒤에 있는 두 문을 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "?"
+    ],
+    [
+     "출입증",
+     "?"
+    ],
+    [
+     "열린 문",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "민지",
+      "align": "right"
+     },
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": false
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "v",
+      "to": "g",
+      "waiting": true
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "waiting": true,
+      "label": "?"
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 민지에서 가운데의 안내원으로, 안내원에서 오른쪽 위의 닫힌 회의실 문과 서버실 문으로 회색 점선 화살표가 갑니다. 두 문 쪽에는 물음표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 대기",
+   "role": "해 보기",
+   "title": "이름을 대면 누구라고 하는지 압니다",
+   "body": "민지가 이름을 대자 안내원이 회의실 문을 열어 줍니다. 자신이 누구라고 밝히는 이 일을 식별이라고 합니다. 아직 그 말이 맞는지는 아무도 확인하지 않았습니다.",
+   "takeaway": "안내원이 받은 것이 이름 하나뿐인 것을 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "안 봄"
+    ],
+    [
+     "열린 문",
+     "회의실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "민지",
+      "align": "right"
+     },
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": true,
+      "tag": "열림",
+      "tagTone": "green",
+      "reveal": true
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "v",
+      "to": "g",
+      "label": "식별",
+      "labelTone": "teal",
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "carry": {
+       "value": "열기",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "민지에게서 안내원으로 진한 화살표가 가며 민지라는 이름이 따라가고, 선에 청록 식별이 적힙니다. 이어서 안내원에서 회의실로 열기가 가고 회의실 문이 열려 초록 열림이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 이름 대기",
+   "role": "해 보기",
+   "title": "같은 이름은 누구나 댈 수 있습니다",
+   "body": "이번에는 낯선 사람이 와서 민지라고 합니다. 안내원이 듣는 말은 똑같으니 문도 똑같이 열립니다. 이름만으로는 진짜 민지인지 가릴 수 없습니다.",
+   "takeaway": "온 사람은 다른데 안내원에게 간 이름은 같은 것을 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "안 봄"
+    ],
+    [
+     "열린 문",
+     "회의실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": true,
+      "tag": "열림",
+      "tagTone": "green",
+      "reveal": true
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[2]
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "낯선 사람",
+      "align": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "x",
+      "to": "g",
+      "label": "식별",
+      "labelTone": "teal",
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "carry": {
+       "value": "열기",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래가 낯선 사람으로 바뀌었지만 안내원에게 가는 이름은 그대로 민지입니다. 회의실 문이 똑같이 열리고 초록 열림이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "증거 묻기",
+   "role": "해 보기",
+   "title": "보일 출입증이 없으면 열지 않습니다",
+   "body": "안내원이 이제 이름과 함께 출입증도 보여 달라고 합니다. 낯선 사람은 이름은 댔지만 보일 출입증이 없습니다. 그래서 회의실 문이 닫힙니다.",
+   "takeaway": "낯선 사람에게 무엇이 없는지, 그래서 문이 어떻게 됐는지 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "없음"
+    ],
+    [
+     "열린 문",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": false,
+      "tag": "막힘",
+      "tagTone": "red",
+      "reveal": true
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[2]
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "낯선 사람",
+      "align": "right"
+     },
+     "xT": {
+      "type": "label",
+      "at": "xT",
+      "text": "출입증 없음",
+      "tone": "red",
+      "align": "center"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "x",
+      "to": "g",
+      "label": "식별",
+      "labelTone": "teal",
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "carry": {
+       "value": "막기",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "낯선 사람의 머리 위에 빨간 출입증 없음이 붙습니다. 이름 민지는 그대로 안내원에게 갑니다. 안내원에서 회의실로 막기가 가고 문이 닫혀 빨간 막힘이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "출입증 보이기",
+   "role": "해 보기",
+   "title": "출입증이 이름과 맞으면 열립니다",
+   "body": "진짜 민지가 와서 이름을 대고 출입증을 보이니, 두 이름이 같아 문이 열립니다. 출입증처럼 본인임을 증명하려고 내놓는 것을 자격 증명이라고 합니다. 로그인에서는 비밀번호가 이 자리에 옵니다.",
+   "takeaway": "이름과 출입증이 두 길로 와서 안내원에게서 만나는 것을 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "민지"
+    ],
+    [
+     "열린 문",
+     "회의실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": true,
+      "tag": "열림",
+      "tagTone": "green",
+      "reveal": true
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     },
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "민지",
+      "align": "right"
+     },
+     "k": {
+      "type": "card",
+      "value": "민지",
+      "w": 76,
+      "name": "출입증",
+      "nameSide": "right",
+      "sub": "자격 증명",
+      "nameTone": "teal",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "v",
+      "to": "g",
+      "label": "식별",
+      "labelTone": "teal",
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "carry": {
+       "value": "열기",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "waiting": true,
+      "label": "?"
+     },
+     "p": {
+      "from": "v",
+      "to": "k",
+      "via": [
+       [
+        9.8,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "q": {
+      "from": "k",
+      "to": "g",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래가 다시 민지입니다. 민지에게서 안내원으로 이름이, 민지에게서 출입증 카드를 지나 안내원으로 출입증이 갑니다. 출입증에는 민지라고 적혀 있고 이름표 둘째 줄은 청록 자격 증명입니다. 회의실 문이 열리고 초록 열림이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방 정하기",
+   "role": "답",
+   "title": "민지가 맞아도 모든 문이 열리지는 않습니다",
+   "body": "안내원은 민지에게 회의실은 열고 서버실은 막습니다. 확인을 마친 사람에게 무엇을 해도 되는지 정하는 이 일을 인가라고 합니다. 이름은 누구라고 밝히고, 출입증은 그것을 증명하고, 인가는 할 수 있는 일을 정합니다.",
+   "takeaway": "안내원에게서 두 문으로 가는 인가가 한 사람에게 서로 다르게 끝나는 것을 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "민지"
+    ],
+    [
+     "열린 문",
+     "회의실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": true,
+      "tag": "열림",
+      "tagTone": "green",
+      "reveal": true
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false,
+      "tag": "막힘",
+      "tagTone": "red",
+      "reveal": true
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     },
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "민지",
+      "align": "right"
+     },
+     "k": {
+      "type": "card",
+      "value": "민지",
+      "w": 76,
+      "name": "출입증",
+      "nameSide": "right",
+      "sub": "자격 증명",
+      "nameTone": "teal"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "v",
+      "to": "g",
+      "reference": true,
+      "label": "식별",
+      "labelTone": "teal"
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "reference": true,
+      "label": "인가",
+      "labelTone": "teal"
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "label": "인가",
+      "labelTone": "teal",
+      "carry": {
+       "value": "막기",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "p": {
+      "from": "v",
+      "to": "k",
+      "via": [
+       [
+        9.8,
+        -16
+       ]
+      ],
+      "reference": true
+     },
+     "q": {
+      "from": "k",
+      "to": "g",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "안내원에서 두 문으로 가는 두 선에 저마다 청록 인가가 적힙니다. 안내원에서 서버실로 막기가 가고 서버실 문은 닫힌 채 빨간 막힘이 붙습니다. 회의실 문은 열려 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주운 출입증",
+   "role": "사례",
+   "title": "출입증이 남의 손에 가면 증명이 무너집니다",
+   "body": "민지가 잃어버린 출입증을 낯선 사람이 주워 왔습니다. 이름과 출입증이 서로 맞으니 회의실 문이 열립니다. 식별도 인가도 정한 대로 했지만 증명하는 단계가 무너졌고, 비밀번호가 새어 나간 로그인도 이와 같습니다.",
+   "takeaway": "온 사람과 출입증의 이름이 서로 다른 것을 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "민지"
+    ],
+    [
+     "열린 문",
+     "회의실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": true,
+      "tag": "열림",
+      "tagTone": "green",
+      "reveal": true
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false,
+      "tag": "막힘",
+      "tagTone": "red"
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     },
+     "k": {
+      "type": "card",
+      "value": "민지",
+      "w": 76,
+      "name": "주운 출입증",
+      "nameSide": "right",
+      "sub": "자격 증명",
+      "nameTone": "teal",
+      "reveal": true
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[2]
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "낯선 사람",
+      "align": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "x",
+      "to": "g",
+      "label": "식별",
+      "labelTone": "teal",
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "label": "인가",
+      "labelTone": "teal",
+      "carry": {
+       "value": "열기",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "label": "인가",
+      "reference": true,
+      "labelTone": "teal"
+     },
+     "p": {
+      "from": "x",
+      "to": "k",
+      "via": [
+       [
+        9.8,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "q": {
+      "from": "k",
+      "to": "g",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "민지",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래가 낯선 사람으로 바뀌고 출입증 카드의 이름표는 주운 출입증입니다. 이름 민지와 출입증 민지가 안내원에게 가고 회의실 문이 열려 있습니다. 서버실은 닫혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다 열어 준 날",
+   "role": "사례",
+   "title": "아무 방이나 열어 주면 인가가 무너집니다",
+   "body": "이번에는 진짜 민지가 자기 출입증을 보였습니다. 그런데 안내원이 확인을 마쳤다고 서버실까지 열어 줍니다. 식별과 증명은 맞았지만 무엇을 해도 되는지 정하는 단계가 무너졌습니다.",
+   "takeaway": "맞는 사람인데 어느 문이 잘못 열렸는지 찾아보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "민지"
+    ],
+    [
+     "열린 문",
+     "둘 다"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": true,
+      "tag": "열림",
+      "tagTone": "green"
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": true,
+      "tag": "잘못 열림",
+      "tagTone": "red",
+      "reveal": true
+     },
+     "k": {
+      "type": "card",
+      "value": "민지",
+      "w": 76,
+      "name": "출입증",
+      "nameSide": "right",
+      "sub": "자격 증명",
+      "nameTone": "teal"
+     },
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "민지",
+      "align": "right"
+     },
+     "d2M": {
+      "type": "label",
+      "at": "d2M",
+      "text": "서버실",
+      "align": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "v",
+      "to": "g",
+      "reference": true,
+      "label": "식별",
+      "labelTone": "teal"
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "reference": true,
+      "label": "인가",
+      "labelTone": "teal"
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "label": "인가",
+      "labelTone": "teal",
+      "carry": {
+       "value": "열기",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "p": {
+      "from": "v",
+      "to": "k",
+      "via": [
+       [
+        9.8,
+        -16
+       ]
+      ],
+      "reference": true
+     },
+     "q": {
+      "from": "k",
+      "to": "g",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래가 다시 민지이고 출입증도 민지의 것입니다. 회의실 문은 초록 열림으로 열려 있고, 서버실 문도 열려 빨간 잘못 열림이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "밝히고, 증명하고, 해도 되는 일을 정합니다",
+   "body": "이름을 대는 식별은 누구나 할 수 있어 증거가 따로 필요합니다. 출입증 같은 자격 증명이 맞으면 그 사람으로 봅니다. 그다음 인가가 열어 줄 문을 정하니, 셋 가운데 하나만 무너져도 문이 잘못 열립니다.",
+   "takeaway": "이름, 출입증, 두 문에서 세 가지 일을 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "댄 이름",
+     "민지"
+    ],
+    [
+     "출입증",
+     "민지"
+    ],
+    [
+     "열린 문",
+     "회의실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "gN": {
+      "type": "label",
+      "at": "gN",
+      "text": "안내원",
+      "align": "center"
+     },
+     "d1": {
+      "type": "door",
+      "name": "회의실",
+      "nameSide": "right",
+      "open": true,
+      "tag": "열림",
+      "tagTone": "green"
+     },
+     "d2": {
+      "type": "door",
+      "name": "",
+      "open": false,
+      "tag": "막힘",
+      "tagTone": "red"
+     },
+     "k": {
+      "type": "card",
+      "value": "민지",
+      "w": 76,
+      "name": "출입증",
+      "nameSide": "right",
+      "sub": "자격 증명",
+      "nameTone": "teal"
+     },
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "민지",
+      "align": "right"
+     },
+     "d2N": {
+      "type": "label",
+      "at": "d2N",
+      "text": "서버실",
+      "align": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "v",
+      "to": "g",
+      "reference": true,
+      "label": "식별",
+      "labelTone": "teal"
+     },
+     "c": {
+      "from": "g",
+      "to": "d1",
+      "reference": true,
+      "label": "인가",
+      "labelTone": "teal"
+     },
+     "e": {
+      "from": "g",
+      "to": "d2",
+      "via": [
+       [
+        -11.2,
+        0
+       ]
+      ],
+      "label": "인가",
+      "reference": true,
+      "labelTone": "teal"
+     },
+     "p": {
+      "from": "v",
+      "to": "k",
+      "via": [
+       [
+        9.8,
+        -16
+       ]
+      ],
+      "reference": true
+     },
+     "q": {
+      "from": "k",
+      "to": "g",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "누구인지 → 정말인지 → 무엇까지"
+   },
+   "description": "6단계 그림으로 돌아옵니다. 이름이 오는 선에 식별, 출입증에 자격 증명, 두 문으로 가는 선에 인가가 적혀 있습니다. 회의실은 열리고 서버실은 막혀 있습니다. 메모 한 줄에 누구인지 → 정말인지 → 무엇까지라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "door", "label", "person"].map(name => [name, Stage.objects[name]]));
+const CFG = {"v": [0, -16.0], "vN": [-3.1, -16.2], "x": [0, -16.0], "xN": [-3.1, -16.2], "xT": [-5.9, -10.1], "g": [0, 0], "gN": [-5.9, 5.9], "k": [9.8, -7.8], "d1": [0, 15.2], "d2": [-11.2, 12.4], "d2N": [-14.0, 11.1], "d2M": [-15.3, 9.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
