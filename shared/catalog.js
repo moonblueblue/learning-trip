@@ -2652,6 +2652,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "network/cidr"
+            },
+            {
+              "id": "48",
+              "ref": "network/dhcp"
             }
           ]
         },
@@ -2663,19 +2667,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "network/signals"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "network/framing"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "network/multiple-access"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "network/random-access"
             }
           ]
@@ -2688,11 +2692,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "network/wireless-links"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "network/cellular"
             }
           ]
@@ -9688,6 +9692,18 @@ const courseCatalog = {
           "page": "network/cidr.html"
         },
         {
+          "id": "dhcp",
+          "title": "주소를 빌리는 노트북",
+          "titleEn": "A laptop that borrows an address",
+          "question": "새로 켠 노트북은 자기 IP 주소를 어떻게 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/subnets",
+            "network/transport-layer"
+          ],
+          "page": "network/dhcp.html"
+        },
+        {
           "id": "random-access",
           "title": "먼저 듣고, 겹치면 멈추기",
           "titleEn": "Listen first, stop on overlap",
@@ -12681,6 +12697,7 @@ const courseCatalog = {
     "network/router-inside": "networking",
     "network/subnets": "networking",
     "network/cidr": "networking",
+    "network/dhcp": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
