@@ -3307,6 +3307,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "ai-intro/autonomy-adaptivity"
+            },
+            {
+              "id": "4",
+              "ref": "ai-intro/new-photo-errors"
             }
           ]
         }
@@ -10220,6 +10224,19 @@ const courseCatalog = {
             "programming/loops"
           ],
           "page": "ai-intro/autonomy-adaptivity.html"
+        },
+        {
+          "id": "new-photo-errors",
+          "title": "고른 사진만 확인하면 놓치는 실수",
+          "titleEn": "What checking only the picks will miss",
+          "question": "사진첩이 '고양이'로 골라 준 사진만 열어 확인하면, 어떤 실수는 찾아내고 어떤 실수는 끝내 모를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/photo-search",
+            "math/bayes",
+            "math/sampling-bias"
+          ],
+          "page": "ai-intro/new-photo-errors.html"
         }
       ]
     },
@@ -10842,6 +10859,7 @@ const courseCatalog = {
     "linux/packet-capture": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
-    "ai-intro/autonomy-adaptivity": "ai-intro"
+    "ai-intro/autonomy-adaptivity": "ai-intro",
+    "ai-intro/new-photo-errors": "ai-intro"
   }
 };
