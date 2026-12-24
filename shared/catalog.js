@@ -2547,6 +2547,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "network/slow-start"
+            },
+            {
+              "id": "38",
+              "ref": "network/congestion-signals"
             }
           ]
         },
@@ -2558,7 +2562,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "network/signals"
             }
           ]
@@ -2571,7 +2575,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "network/wireless-links"
             }
           ]
@@ -9086,6 +9090,19 @@ const courseCatalog = {
             "network/queueing-delay"
           ],
           "page": "network/wireless-links.html"
+        },
+        {
+          "id": "congestion-signals",
+          "title": "손실보다 먼저 오는 신호",
+          "titleEn": "Signals that come before loss",
+          "question": "보내는 쪽은 손실이 나기 전에 네트워크가 붐비는 것을 알아챌 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/slow-start",
+            "network/congestion",
+            "network/queueing-delay"
+          ],
+          "page": "network/congestion-signals.html"
         }
       ]
     },
@@ -11727,6 +11744,7 @@ const courseCatalog = {
     "network/congestion": "networking",
     "network/aimd": "networking",
     "network/slow-start": "networking",
+    "network/congestion-signals": "networking",
     "network/signals": "networking",
     "network/wireless-links": "networking",
     "database/file-problems": "databases",
