@@ -3304,6 +3304,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "security/one-time-passwords"
+            },
+            {
+              "id": "25",
+              "ref": "security/dac-mac"
             }
           ]
         },
@@ -3315,11 +3319,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/injection"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/memorybug"
             }
           ]
@@ -3332,7 +3336,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/side-channels"
             }
           ]
@@ -3345,15 +3349,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/social-engineering"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/anonymization"
             }
           ]
@@ -3366,7 +3370,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/quantum"
             }
           ]
@@ -11501,6 +11505,20 @@ const courseCatalog = {
             "computing-basics/authentication"
           ],
           "page": "security/one-time-passwords.html"
+        },
+        {
+          "id": "dac-mac",
+          "title": "주인이 정할까, 등급이 정할까",
+          "titleEn": "Does the owner decide, or the level?",
+          "question": "비밀 문서를 누구에게 보여 줄지 문서 주인이 정할 때와 회사 규칙이 정할 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/access-checks",
+            "security/cia",
+            "os/access-matrix",
+            "math/orders"
+          ],
+          "page": "security/dac-mac.html"
         }
       ]
     },
@@ -13493,6 +13511,7 @@ const courseCatalog = {
     "security/certificates": "security",
     "security/auth": "security",
     "security/one-time-passwords": "security",
+    "security/dac-mac": "security",
     "security/injection": "security",
     "security/memorybug": "security",
     "security/side-channels": "security",
