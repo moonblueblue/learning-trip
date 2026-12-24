@@ -3421,6 +3421,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "security/audit-trail"
+            },
+            {
+              "id": "31",
+              "ref": "security/reference-monitor"
             }
           ]
         },
@@ -3432,15 +3436,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/injection"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/memorybug"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/supply-chain"
             }
           ]
@@ -3453,11 +3457,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/secure-boot"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "security/side-channels"
             }
           ]
@@ -3470,15 +3474,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "security/social-engineering"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "security/anonymization"
             }
           ]
@@ -3491,7 +3495,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "security/quantum"
             }
           ]
@@ -12049,6 +12053,20 @@ const courseCatalog = {
             "programming/objects"
           ],
           "page": "security/rbac-abac.html"
+        },
+        {
+          "id": "reference-monitor",
+          "title": "검사 장치를 믿을 수 있게 하는 세 조건",
+          "titleEn": "Three conditions for a checker you can trust",
+          "question": "주인·등급·역할로 정한 허락 규칙을 한 검사 장치가 모두 따진다면, 그 장치를 건너뛸 길이 있거나 누가 몰래 고칠 수 있을 때 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/rbac-abac",
+            "security/access-checks",
+            "security/trusted-base",
+            "os/access-matrix"
+          ],
+          "page": "security/reference-monitor.html"
         }
       ]
     },
@@ -14159,6 +14177,7 @@ const courseCatalog = {
     "security/dac-mac": "security",
     "security/rbac-abac": "security",
     "security/audit-trail": "security",
+    "security/reference-monitor": "security",
     "security/injection": "security",
     "security/memorybug": "security",
     "security/supply-chain": "security",
