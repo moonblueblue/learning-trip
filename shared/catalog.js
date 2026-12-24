@@ -4123,6 +4123,18 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "linux/find-files"
+            },
+            {
+              "id": "15",
+              "ref": "linux/accounts"
+            },
+            {
+              "id": "16",
+              "ref": "linux/superuser"
+            },
+            {
+              "id": "17",
+              "ref": "linux/mode-numbers"
             }
           ]
         },
@@ -4134,35 +4146,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "18",
               "ref": "linux/filters"
             },
             {
-              "id": "16",
+              "id": "19",
               "ref": "linux/fields"
             },
             {
-              "id": "17",
+              "id": "20",
               "ref": "linux/grep-sed"
             },
             {
-              "id": "18",
+              "id": "21",
               "ref": "linux/editors"
             },
             {
-              "id": "19",
+              "id": "22",
               "ref": "linux/shell-variables"
             },
             {
-              "id": "20",
+              "id": "23",
               "ref": "linux/expansions"
             },
             {
-              "id": "21",
+              "id": "24",
               "ref": "linux/quoting"
             },
             {
-              "id": "22",
+              "id": "25",
               "ref": "linux/locale"
             }
           ]
@@ -4175,7 +4187,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "26",
               "ref": "linux/process-hunt"
             }
           ]
@@ -4188,11 +4200,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "27",
               "ref": "linux/block-devices"
             },
             {
-              "id": "25",
+              "id": "28",
               "ref": "linux/partitions"
             }
           ]
@@ -4205,19 +4217,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "29",
               "ref": "linux/interfaces"
             },
             {
-              "id": "27",
+              "id": "30",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "28",
+              "id": "31",
               "ref": "linux/listening"
             },
             {
-              "id": "29",
+              "id": "32",
               "ref": "linux/packet-capture"
             }
           ]
@@ -13763,6 +13775,48 @@ const courseCatalog = {
             "linux/listening"
           ],
           "page": "linux/packet-capture.html"
+        },
+        {
+          "id": "accounts",
+          "title": "사용자와 그룹",
+          "titleEn": "Users and groups",
+          "question": "새 직원의 계정을 만들면 이름, 번호, 홈 폴더, 비밀번호는 각각 어느 파일에 적힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/find-files",
+            "os/users",
+            "algorithms/hash",
+            "computing-basics/authentication"
+          ],
+          "page": "linux/accounts.html"
+        },
+        {
+          "id": "superuser",
+          "title": "슈퍼유저와 sudo",
+          "titleEn": "The superuser and sudo",
+          "question": "관리자 명령을 맡길 사람마다 root 비밀번호를 알려 주지 않고, 누가 무엇을 했는지도 남기려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/accounts",
+            "os/users",
+            "os/least-privilege",
+            "computing-basics/authentication"
+          ],
+          "page": "linux/superuser.html"
+        },
+        {
+          "id": "mode-numbers",
+          "title": "권한을 숫자로 적기",
+          "titleEn": "Permissions as numbers",
+          "question": "내 파일을 그룹은 읽기만, 다른 사람은 아예 못 보게 하려면 `chmod` 뒤에 무엇을 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/accounts",
+            "os/users",
+            "computing-basics/binary-numbers",
+            "os/exec"
+          ],
+          "page": "linux/mode-numbers.html"
         }
       ]
     },
@@ -14879,6 +14933,9 @@ const courseCatalog = {
     "linux/wildcards": "linux",
     "linux/fhs": "linux",
     "linux/find-files": "linux",
+    "linux/accounts": "linux",
+    "linux/superuser": "linux",
+    "linux/mode-numbers": "linux",
     "linux/filters": "linux",
     "linux/fields": "linux",
     "linux/grep-sed": "linux",
