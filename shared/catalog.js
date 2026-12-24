@@ -2749,6 +2749,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "database/failures-storage"
+            },
+            {
+              "id": "49",
+              "ref": "database/security-privacy"
             }
           ]
         }
@@ -9289,6 +9293,21 @@ const courseCatalog = {
             "computing-basics/computer"
           ],
           "page": "database/failures-storage.html"
+        },
+        {
+          "id": "security-privacy",
+          "title": "데이터 보안과 데이터 프라이버시",
+          "titleEn": "Data security and data privacy",
+          "question": "해커가 환자 기록을 훔쳐 가는 일과 병원이 환자 기록을 광고에 쓰는 일은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/views-access",
+            "database/data-lifecycle",
+            "computing-basics/personal-data",
+            "algorithms/differential-privacy",
+            "programming/code-responsibility"
+          ],
+          "page": "database/security-privacy.html"
         }
       ]
     },
@@ -11046,6 +11065,7 @@ const courseCatalog = {
     "database/isolation-levels": "databases",
     "database/serializability": "databases",
     "database/failures-storage": "databases",
+    "database/security-privacy": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",

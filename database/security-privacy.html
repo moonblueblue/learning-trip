@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="해커가 환자 기록을 훔쳐 가는 일과 병원이 환자 기록을 광고에 쓰는 일은 무엇이 다를까요?">
+<title>데이터 보안과 데이터 프라이버시</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=5d07257065fa0cf8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1c22259b2e8c90c9"></script>
+<script defer blocking="render" src="./security-privacy.en.js?v=3843c4e039b0627f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 데이터 보안과 개인정보</p>
+    <h1>데이터 보안과 데이터 프라이버시</h1>
+    <p>해커가 환자 기록을 훔쳐 가는 일과 병원이 환자 기록을 광고에 쓰는 일은 무엇이 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 기록을 누가 어디에 쓸까요?</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 기록을 누가 어디에 쓸까요?</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/security-privacy.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 접근 권한을 받으면 무엇에나 쓸 수 있다고 생각한다. 같은 직원에게 기록을 보내는 길에서 진료와 광고만 바꾼다. 외부인의 길은 계속 막아 두 판단을 가른다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "store",
+ "question": "해커가 환자 기록을 훔쳐 가는 일과 병원이 환자 기록을 광고에 쓰는 일은 무엇이 다를까요?",
+ "terms": [
+  {
+   "term": "데이터 보안",
+   "meaning": "허락받지 않은 접근이나 변경에서 데이터를 지키는 일입니다.",
+   "step": 2
+  },
+  {
+   "term": "데이터 프라이버시",
+   "meaning": "개인에 관한 자료를 어떤 목적으로 어떻게 쓸지에 관한 권리와 보호입니다.",
+   "step": 4
+  },
+  {
+   "term": "목적 제한",
+   "meaning": "자료를 모을 때 밝힌 목적에 맞게 쓰도록 한정하는 원칙입니다.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 요청",
+   "role": "문제",
+   "title": "같은 기록을 두 사람이 원합니다",
+   "body": "병원이 진료를 위해 환자 기록을 모았습니다. 해커에게는 읽을 권한이 없고 병원 직원에게는 진료에 필요한 기록을 읽을 권한이 있습니다.",
+   "takeaway": "기록에서 두 사람에게 갈라지는 길을 봅니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "?"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot"
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "권한 있음",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "waiting": true
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기록에서 두 사람에게 갈라지는 길을 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "접근 차단",
+   "role": "해 보기",
+   "title": "허락 없이 읽는 길을 막습니다",
+   "body": "해커는 환자 기록을 읽도록 허락받지 않았습니다. 이렇게 허락 없는 접근을 막아 기록을 지키는 일이 데이터 보안입니다.",
+   "takeaway": "해커 쪽에서 선이 끊깁니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "?"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "권한 있음",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "cut": true,
+      "label": "데이터 보안"
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "해커 쪽에서 선이 끊깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "진료 요청",
+   "role": "해 보기",
+   "title": "진료 담당자는 기록을 받습니다",
+   "body": "담당 직원이 환자의 진료를 위해 필요한 기록을 요청합니다. 권한이 있고 병원이 밝힌 목적에도 맞습니다.",
+   "takeaway": "기록이 직원에게 닿으면 확인 표시가 나타납니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "?"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "권한 있음 · 진료",
+      "color": "sky",
+      "mark": {
+       "text": "✓",
+       "tone": "green"
+      },
+      "reveal": "mark"
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "cut": true,
+      "label": "데이터 보안"
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "phase": 0,
+      "carry": {
+       "value": "기록",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "기록이 직원에게 닿으면 확인 표시가 나타납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "용도 변경",
+   "role": "해 보기",
+   "title": "같은 직원이 광고에 쓰려고 합니다",
+   "body": "직원이 환자에게 광고를 보내려고 같은 기록을 요청합니다. 권한은 바뀌지 않았습니다. 데이터 프라이버시를 지키려면 개인의 자료를 어디에 쓰는지도 살펴야 합니다.",
+   "takeaway": "모은 목적은 진료인데 직원 용도는 광고입니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "?"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "권한 있음 · 광고",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "cut": true,
+      "label": "데이터 보안"
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "label": "데이터 프라이버시",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모은 목적은 진료인데 직원 용도는 광고입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목적 대조",
+   "role": "해 보기",
+   "title": "진료를 위해 모은 기록입니다",
+   "body": "자료를 모을 때 밝힌 목적에 맞게 쓰도록 하는 원칙이 목적 제한입니다. 이 사례에서는 광고에 쓸 근거가 없으므로 전달을 막습니다.",
+   "takeaway": "권한이 있는 직원 쪽에도 ×가 생깁니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "?"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "목적 제한 · 광고 ×",
+      "color": "sky",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "cut": true,
+      "label": "데이터 보안"
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "label": "데이터 프라이버시",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "권한이 있는 직원 쪽에도 ×가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 기준",
+   "role": "답",
+   "title": "권한과 목적을 따로 확인합니다",
+   "body": "해커는 권한이 없어 막습니다. 병원 직원도 광고에는 쓸 수 없지만 진료를 위해 요청하면 필요한 기록을 받을 수 있습니다.",
+   "takeaway": "직원 용도만 진료로 돌아갑니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "?"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "목적 제한 · 진료 ✓",
+      "color": "sky",
+      "mark": {
+       "text": "✓",
+       "tone": "green"
+      },
+      "reveal": "mark"
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "cut": true,
+      "label": "데이터 보안"
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "label": "데이터 프라이버시",
+      "phase": 0,
+      "carry": {
+       "value": "기록",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "직원 용도만 진료로 돌아갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "광고 제안",
+   "role": "사례",
+   "title": "할 수 있는 일에도 한계가 있습니다",
+   "body": "병원이 광고를 제안해도 기록을 읽는 기능이 그 사용을 정당화하지는 않습니다. 법이 허용하는 범위를 확인하고 환자가 맡긴 정보를 신뢰에 어긋나게 쓰지 않을 윤리적 책임도 살펴야 합니다.",
+   "takeaway": "광고로 바꾸자 같은 직원의 길이 막힙니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "근거 없음"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "약속 위반"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "목적 제한 · 광고 ×",
+      "color": "sky",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "cut": true,
+      "label": "데이터 보안"
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "label": "데이터 프라이버시",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "광고로 바꾸자 같은 직원의 길이 막힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 판단",
+   "role": "정리",
+   "title": "누구에게 왜 주는지 확인합니다",
+   "body": "권한 없는 접근을 막는 것은 데이터 보안입니다. 허락받은 사람도 밝힌 목적에 맞게 쓰도록 하는 것은 데이터 프라이버시를 지키는 한 방법입니다.",
+   "takeaway": "광고 대신 진료로 바뀐 쪽만 기록을 받습니다.",
+   "chips": [
+    [
+     "수집 때 환자에게 알린 목적",
+     "진료"
+    ],
+    [
+     "법 · 사용 근거",
+     "진료 근거 있음"
+    ],
+    [
+     "윤리 · 환자 신뢰",
+     "약속 지킴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "name": "환자 기록 · 진료",
+      "icon": "database",
+      "nameSide": "left"
+     },
+     "h": {
+      "type": "person",
+      "level": "s",
+      "label": "해커",
+      "sub": "권한 없음",
+      "color": "apricot",
+      "mark": {
+       "text": "×",
+       "tone": "red"
+      }
+     },
+     "u": {
+      "type": "person",
+      "column": "s",
+      "label": "병원 직원",
+      "sub": "목적 제한 · 진료 ✓",
+      "color": "sky",
+      "mark": {
+       "text": "✓",
+       "tone": "green"
+      },
+      "reveal": "mark"
+     }
+    },
+    "links": {
+     "deny": {
+      "from": "s",
+      "to": "h",
+      "cut": true,
+      "label": "데이터 보안"
+     },
+     "use": {
+      "from": "s",
+      "to": "u",
+      "label": "데이터 프라이버시",
+      "phase": 0,
+      "carry": {
+       "value": "기록",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "광고 대신 진료로 바뀐 쪽만 기록을 받습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "store"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "h": [20], "u": [-24]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
