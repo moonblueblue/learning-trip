@@ -3453,14 +3453,18 @@ const courseCatalog = {
             },
             {
               "id": "34",
-              "ref": "security/injection"
+              "ref": "security/tls"
             },
             {
               "id": "35",
-              "ref": "security/memorybug"
+              "ref": "security/injection"
             },
             {
               "id": "36",
+              "ref": "security/memorybug"
+            },
+            {
+              "id": "37",
               "ref": "security/supply-chain"
             }
           ]
@@ -3473,15 +3477,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/secure-boot"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "security/side-channels"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "security/forged-routes"
             }
           ]
@@ -3494,19 +3498,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "security/social-engineering"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "security/privacy-control"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "security/anonymization"
             }
           ]
@@ -3519,11 +3523,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "security/quantum"
             }
           ]
@@ -12204,6 +12208,22 @@ const courseCatalog = {
           "page": "security/privacy-control.html"
         },
         {
+          "id": "tls",
+          "title": "첫 연결에서 안전한 채널이 생기는 차례",
+          "titleEn": "How the first connection becomes a secure channel",
+          "question": "브라우저와 서버는 첫 연결에서 무엇을 주고받아야 안전한 채널이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/secure-channel",
+            "security/key-exchange",
+            "security/certificates",
+            "network/tcp-handshake",
+            "computing-basics/web-http",
+            "network/uri"
+          ],
+          "page": "security/tls.html"
+        },
+        {
           "id": "zero-knowledge",
           "title": "비밀은 봉해 둔 채 안다는 것만 보이기",
           "titleEn": "Showing that I know a secret while it stays sealed",
@@ -14385,6 +14405,7 @@ const courseCatalog = {
     "security/audit-trail": "security",
     "security/reference-monitor": "security",
     "security/secure-channel": "security",
+    "security/tls": "security",
     "security/injection": "security",
     "security/memorybug": "security",
     "security/supply-chain": "security",
