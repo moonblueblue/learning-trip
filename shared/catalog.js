@@ -2648,6 +2648,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "network/subnets"
+            },
+            {
+              "id": "47",
+              "ref": "network/cidr"
             }
           ]
         },
@@ -2659,15 +2663,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "network/signals"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "network/framing"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "network/multiple-access"
             }
           ]
@@ -2680,11 +2684,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "network/wireless-links"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "network/cellular"
             }
           ]
@@ -9646,6 +9650,17 @@ const courseCatalog = {
             "computer-architecture/interrupts"
           ],
           "page": "network/multiple-access.html"
+        },
+        {
+          "id": "cidr",
+          "title": "필요한 만큼 자르는 주소",
+          "titleEn": "Addresses cut to size",
+          "question": "주소 덩어리를 꼭 256개나 65,536개 단위로만 나눠 줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/subnets"
+          ],
+          "page": "network/cidr.html"
         }
       ]
     },
@@ -12589,6 +12604,7 @@ const courseCatalog = {
     "network/mtu": "networking",
     "network/router-inside": "networking",
     "network/subnets": "networking",
+    "network/cidr": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
