@@ -2942,6 +2942,7 @@ Stage.objects = (() => {
     // changed reads apart by its colour, not by red words alone (linux/copy-move-remove round 1 B: a freed inode).
     // wrong: a table's row indexes marked red with a frame, the one that came out false or failed (a counterexample, guide
     // 5.3; math/why-proof 2026-12-08: an unmarked false column read as one not checked yet).
+    // wrongCells: [[record, cell], ...] frames single cells in red, as marked does in green (wrong takes whole columns only).
     sheet: {
       footprint: 5,
       outlines: e => { const {w, h} = sheetSize(e); return sheetOutline(e, w, h, e.dx ?? 0); },
@@ -3005,11 +3006,13 @@ Stage.objects = (() => {
             else if (wrong.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.red[0], stroke: Stage.tones.red[1], 'stroke-width': 2, class: 'cg-mark cg-wrong'}, face);
             else if (c.record > 0) make('rect', {x: c.left - .6, y: y + 1.5, width: 1.2, height: body, fill: '#9ecfc0', class: 'cg-band cg-rule'}, face);
           }
-          const one = (c, k) => !c.head && marked.some(m => Array.isArray(m) && m[0] === c.record && m[1] === k);
+          const at = list => (c, k) => !c.head && list.some(m => Array.isArray(m) && m[0] === c.record && m[1] === k);
+          const one = at(marked), bad = at(e.wrongCells ?? []);
           for (const c of placed) c.cells.forEach((cell, k) => {
             if (one(c, k)) make('rect', {x: c.left + 1.5, y: y + 4 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 5, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, hidden(c.record, k) ? Stage.result(face) : face);
+            else if (bad(c, k)) make('rect', {x: c.left + 1.5, y: y + 4 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 5, rx: 4, fill: Stage.tones.red[0], stroke: Stage.tones.red[1], 'stroke-width': 2, class: 'cg-mark cg-wrong'}, hidden(c.record, k) ? Stage.result(face) : face);
             const holder = !c.head && hidden(c.record, k) ? Stage.result(words) : words;
-            faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#21584d' : marked.includes(c.record) || one(c, k) ? Stage.tones.green[1] : wrong.includes(c.record) ? Stage.tones.red[1] : INK);
+            faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#21584d' : marked.includes(c.record) || one(c, k) ? Stage.tones.green[1] : wrong.includes(c.record) || bad(c, k) ? Stage.tones.red[1] : INK);
           });
         }
         if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'sheet');

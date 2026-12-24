@@ -2587,6 +2587,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "IP와 주소",
+          "titleEn": "IP & addressing",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "network/forwarding-routing"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "링크와 LAN",
           "titleEn": "Links & LANs",
@@ -2594,7 +2607,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "network/signals"
             }
           ]
@@ -2607,11 +2620,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "network/wireless-links"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "network/cellular"
             }
           ]
@@ -9269,6 +9282,18 @@ const courseCatalog = {
             "network/transport-layer"
           ],
           "page": "network/http23.html"
+        },
+        {
+          "id": "forwarding-routing",
+          "title": "표를 보는 일과 표를 만드는 일",
+          "titleEn": "Reading the table and making the table",
+          "question": "라우터가 패킷마다 하는 일과 가끔 길을 다시 계산하는 일은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/layers",
+            "computing-basics/internet"
+          ],
+          "page": "network/forwarding-routing.html"
         }
       ]
     },
@@ -11948,6 +11973,7 @@ const courseCatalog = {
     "network/slow-start": "networking",
     "network/congestion-signals": "networking",
     "network/http23": "networking",
+    "network/forwarding-routing": "networking",
     "network/signals": "networking",
     "network/wireless-links": "networking",
     "network/cellular": "networking",
