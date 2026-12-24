@@ -3287,6 +3287,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "ai-intro/what-counts"
+            },
+            {
+              "id": "3",
+              "ref": "ai-intro/autonomy-adaptivity"
             }
           ]
         }
@@ -10135,6 +10139,20 @@ const courseCatalog = {
             "algorithms/tractable"
           ],
           "page": "ai-intro/what-counts.html"
+        },
+        {
+          "id": "autonomy-adaptivity",
+          "title": "자율성과 적응성",
+          "titleEn": "Autonomy and adaptivity",
+          "question": "같은 거실을 청소하는 두 로봇청소기 가운데, 하나는 정해 둔 길만 돌고 다른 하나는 의자에 부딪히면 길을 바꾸며 일주일 뒤에는 더 빨리 끝낸다면, 둘은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/photo-search",
+            "ai-intro/what-counts",
+            "programming/conditionals",
+            "programming/loops"
+          ],
+          "page": "ai-intro/autonomy-adaptivity.html"
         }
       ]
     },
@@ -10752,6 +10770,7 @@ const courseCatalog = {
     "linux/listening": "linux",
     "linux/packet-capture": "linux",
     "ai-intro/photo-search": "ai-intro",
-    "ai-intro/what-counts": "ai-intro"
+    "ai-intro/what-counts": "ai-intro",
+    "ai-intro/autonomy-adaptivity": "ai-intro"
   }
 };

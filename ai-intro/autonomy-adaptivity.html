@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 거실을 청소하는 두 로봇청소기 가운데, 하나는 정해 둔 길만 돌고 다른 하나는 의자에 부딪히면 길을 바꾸며 일주일 뒤에는 더 빨리 끝낸다면, 둘은 무엇이 다를까요?">
+<title>자율성과 적응성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=11bc507777f4ba6e"></script>
+<script defer blocking="render" src="./autonomy-adaptivity.en.js?v=18b190496770b128"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">1장 AI 는 왜 필요한가</p>
+    <h1>자율성과 적응성</h1>
+    <p>같은 거실을 청소하는 두 로봇청소기 가운데, 하나는 정해 둔 길만 돌고 다른 하나는 의자에 부딪히면 길을 바꾸며 일주일 뒤에는 더 빨리 끝낸다면, 둘은 무엇이 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 거실, 두 로봇청소기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 거실, 두 로봇청소기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-intro/autonomy-adaptivity.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데 뒤에 옮긴 의자, 왼쪽 앞 첫째 청소기, 오른쪽 앞 둘째 청소기. 두 청소기의 길이 의자를 사이에 두고 마주 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "chair",
+ "question": "같은 거실을 청소하는 두 로봇청소기 가운데, 하나는 정해 둔 길만 돌고 다른 하나는 의자에 부딪히면 길을 바꾸며 일주일 뒤에는 더 빨리 끝낸다면, 둘은 무엇이 다를까요?",
+ "terms": [
+  {
+   "term": "자율성",
+   "meaning": "사람이 계속 지시하지 않아도 복잡한 곳에서 스스로 일을 해내는 성질. 여기서는 의자에 부딪혀도 스스로 길을 바꿔 끝까지 청소하는 것.",
+   "step": 3
+  },
+  {
+   "term": "적응성",
+   "meaning": "겪은 것에서 배워 같은 일을 점점 더 잘하게 되는 성질. 여기서는 지난 청소에서 얻은 방 모양으로 40분을 25분으로 줄이는 것.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 청소기",
+   "role": "문제",
+   "title": "같은 거실인데 끝내는 시간이 다릅니다",
+   "body": "두 로봇청소기에게 같은 거실을 맡기고, 청소기가 다니는 길목으로 의자를 옮겨 놓았습니다. 일주일 뒤에 재니 첫째는 40분, 둘째는 25분이 걸립니다. 겉모습이 똑같은 둘은 무엇이 다를까요?",
+   "takeaway": "두 청소기의 길에 똑같이 의자가 있는지, 시간은 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "때",
+     "일주일 뒤"
+    ],
+    [
+     "의자에 막히면",
+     "?"
+    ],
+    [
+     "걸린 시간",
+     "40분 · 25분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "옮긴 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "일주일 뒤 40분",
+      "tagTone": "paper"
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "일주일 뒤 25분",
+      "tagTone": "paper"
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "waiting": true,
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ]
+     },
+     "in2": {
+      "from": "second",
+      "to": "chair",
+      "waiting": true,
+      "via": [
+       [
+        16.912,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 뒤에 의자가 있고 왼쪽 앞에 첫째 청소기, 오른쪽 앞에 둘째 청소기가 있다. 두 청소기에서 의자로 회색 점선이 이어진다. 첫째 위에는 일주일 뒤 40분, 둘째 위에는 일주일 뒤 25분이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫째의 첫날",
+   "role": "해 보기",
+   "title": "첫째는 의자에 걸려 멈춥니다",
+   "body": "첫날로 돌아가 첫째부터 봅니다. 첫째는 사람이 정해 둔 길을 순서대로 따라갑니다. 의자가 없던 때의 길이라, 의자에 부딪히면 할 일이 적혀 있지 않아 그 자리에 멈춥니다.",
+   "takeaway": "의자까지 간 길과, 그 뒤에 끊긴 길을 이어서 보세요.",
+   "chips": [
+    [
+     "때",
+     "첫날"
+    ],
+    [
+     "의자에 막히면",
+     "멈춤"
+    ],
+    [
+     "걸린 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "옮긴 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "의자에 걸림",
+      "tagTone": "red",
+      "reveal": true
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "일주일 뒤 25분",
+      "tagTone": "paper"
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "carry": {
+       "value": "청소",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "정해 둔 길"
+     },
+     "in2": {
+      "from": "second",
+      "to": "chair",
+      "waiting": true,
+      "via": [
+       [
+        16.912,
+        0
+       ]
+      ]
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "cut": true,
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "첫째 청소기에서 정해 둔 길을 따라 의자로 간다. 의자에서 첫째로 돌아오는 나머지 길은 빨간 점선이고 가운데에 엑스가 있다. 첫째 위에 의자에 걸림이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째의 첫날",
+   "role": "해 보기",
+   "title": "둘째는 스스로 길을 바꿔 끝까지 갑니다",
+   "body": "둘째도 같은 의자에 부딪힙니다. 하지만 사람이 다시 지시하지 않아도 부딪힌 자리를 피해 다른 길로 돌아 40분 만에 다 청소합니다. 이렇게 계속 지시받지 않아도 복잡한 곳에서 스스로 일을 해내는 성질이 자율성입니다.",
+   "takeaway": "의자에 부딪힌 뒤의 길을 첫째와 둘째에서 견주어 보세요.",
+   "chips": [
+    [
+     "때",
+     "첫날"
+    ],
+    [
+     "의자에 막히면",
+     "스스로 돌아감"
+    ],
+    [
+     "걸린 시간",
+     "40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "옮긴 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "의자에 걸림",
+      "tagTone": "red",
+      "reveal": true
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "끝까지 40분",
+      "tagTone": "paper",
+      "reveal": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기",
+      "sub": "자율성"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "reference": true
+     },
+     "in2": {
+      "from": "second",
+      "to": "chair",
+      "via": [
+       [
+        16.912,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "청소",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "cut": true,
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ]
+     },
+     "rest2": {
+      "from": "chair",
+      "to": "second",
+      "carry": {
+       "value": "청소",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null,
+      "reference": null,
+      "cut": null,
+      "label": "스스로 길 바꿈",
+      "via": [
+       [
+        1.29,
+        4.2
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 청소기가 의자로 가서 부딪힌 뒤, 스스로 길 바꿈이라고 적힌 진한 선을 따라 제자리로 온다. 둘째 위에 끝까지 40분이라고 적히고 이름 아래에 자율성이 붙는다. 첫째의 나머지 길은 빨간 엑스로 끊긴 채다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫째, 일주일 뒤",
+   "role": "해 보기",
+   "title": "첫째는 일주일 내내 40분입니다",
+   "body": "의자를 그대로 두고 날마다 청소를 시켰습니다. 첫째는 어제 걸린 자리에 오늘도 걸려 멈추고, 날마다 사람이 꺼내 주어야 청소를 마칩니다. 그래서 자율성이 없고, 겪은 것도 남지 않아 일곱 번 모두 40분입니다.",
+   "takeaway": "첫째의 길이 첫날과 어디가 다른지 찾아보세요.",
+   "chips": [
+    [
+     "때",
+     "일주일 뒤"
+    ],
+    [
+     "의자에 막히면",
+     "또 멈춤"
+    ],
+    [
+     "걸린 시간",
+     "40분 → 40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "옮긴 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "사람이 꺼내 줌",
+      "tagTone": "red",
+      "role": "늘 40분"
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "끝까지 40분",
+      "tagTone": "paper",
+      "reveal": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기",
+      "sub": "자율성 없음"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기",
+      "sub": "자율성"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "reference": true
+     },
+     "in2": {
+      "from": "second",
+      "to": "chair",
+      "via": [
+       [
+        16.912,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "cut": true,
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ]
+     },
+     "rest2": {
+      "from": "chair",
+      "to": "second",
+      "reference": true,
+      "via": [
+       [
+        1.29,
+        4.2
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "첫째 청소기에서 의자로 가는 길도, 빨간 엑스로 끊긴 나머지 길도 첫날 그대로다. 첫째 위에 빨간 글자판으로 사람이 꺼내 줌, 그 아래 늘 40분, 이름 아래에 자율성 없음이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남는 것",
+   "role": "해 보기",
+   "title": "둘째에게는 다녀온 방 모양이 남습니다",
+   "body": "같은 일주일 동안 둘째는 청소할 때마다 어디까지 갔고 어디서 부딪혔는지 적어 둡니다. 그래서 의자가 선 자리까지 담은 방 모양이 남습니다. 첫째는 정해 둔 길 말고는 남기는 것이 없었습니다.",
+   "takeaway": "의자 둘레에 새로 생긴 테두리가 누구의 것인지 보세요.",
+   "chips": [
+    [
+     "때",
+     "날마다 청소 뒤"
+    ],
+    [
+     "의자에 막히면",
+     "자리를 기억"
+    ],
+    [
+     "걸린 시간",
+     "40분 → ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "옮긴 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "사람이 꺼내 줌",
+      "tagTone": "red",
+      "role": "늘 40분"
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "끝까지 40분",
+      "tagTone": "paper",
+      "reveal": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기",
+      "sub": "자율성 없음"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기",
+      "sub": "자율성"
+     },
+     "mem": {
+      "type": "zone",
+      "around": [
+       "chair"
+      ],
+      "room": 14,
+      "name": "둘째가 기억한 방 모양"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "reference": true
+     },
+     "in2": {
+      "from": "second",
+      "to": "chair",
+      "via": [
+       [
+        16.912,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "cut": true,
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ]
+     },
+     "rest2": {
+      "from": "chair",
+      "to": "second",
+      "reference": true,
+      "via": [
+       [
+        1.29,
+        4.2
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "의자 둘레 바닥에 둘째가 기억한 방 모양이라는 테두리가 새로 생긴다. 의자가 그 안에 있다. 첫째의 길은 의자 뒤에서 여전히 빨간 엑스로 끊겨 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째, 일주일 뒤",
+   "role": "해 보기",
+   "title": "둘째는 의자 자리를 기억해 25분에 끝냅니다",
+   "body": "둘째는 지난 청소에서 얻은 방 모양을 꺼내 씁니다. 의자가 어디 있는지 아니 부딪히기 전에 미리 돌아, 40분 걸리던 일을 25분에 끝냅니다. 이렇게 겪은 것에서 배워 점점 더 잘하게 되는 성질이 적응성입니다.",
+   "takeaway": "둘째의 길이 의자에 닿는지, 첫날보다 얼마나 짧은지 보세요.",
+   "chips": [
+    [
+     "때",
+     "일주일 뒤"
+    ],
+    [
+     "의자에 막히면",
+     "미리 돌아감"
+    ],
+    [
+     "걸린 시간",
+     "40분 → 25분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "미리 피한 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "사람이 꺼내 줌",
+      "tagTone": "red",
+      "role": "늘 40분"
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "끝까지 25분",
+      "tagTone": "green",
+      "reveal": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기",
+      "sub": "자율성 없음"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기",
+      "sub": "자율성 · 적응성"
+     },
+     "mem": {
+      "type": "zone",
+      "around": [
+       "chair"
+      ],
+      "room": 14,
+      "name": "둘째가 기억한 방 모양"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "reference": true
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "cut": true,
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ]
+     },
+     "loop2": {
+      "from": "second",
+      "to": "second",
+      "via": [
+       [
+        16.912,
+        0
+       ],
+       [
+        8.9,
+        0
+       ],
+       [
+        8.9,
+        4.2
+       ]
+      ],
+      "carry": {
+       "value": "청소",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "reference": null,
+      "cut": null
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 청소기의 길은 기억한 방 모양의 의자 자리에 닿기 전에 꺾여 짧게 돌아 제자리로 오고, 의자 이름이 미리 피한 의자로 바뀐다. 둘째 위에 끝까지 25분이라고 적히고 이름 아래에 자율성과 적응성이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘을 견주기",
+   "role": "답",
+   "title": "AI 다운 쪽은 두 표시가 있는 둘째입니다",
+   "body": "처음 그림으로 돌아왔습니다. 40분과 25분을 가른 것은 스스로 일을 해내는 자율성과, 겪은 것으로 나아지는 적응성입니다. 이 둘이 AI 다운 프로그램을 알아보는 두 표시입니다. 정해 둔 길만 도는 첫째에게는 둘 다 없습니다.",
+   "takeaway": "두 청소기의 이름 아래에 붙은 것을 견주어 보세요.",
+   "chips": [
+    [
+     "때",
+     "일주일 뒤"
+    ],
+    [
+     "의자에 막히면",
+     "멈춤 · 돌아감"
+    ],
+    [
+     "걸린 시간",
+     "40분 · 25분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "미리 피한 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "사람이 꺼내 줌",
+      "tagTone": "red",
+      "role": "늘 40분"
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "끝까지 25분",
+      "tagTone": "green",
+      "reveal": true,
+      "role": "AI 다움"
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기",
+      "sub": "자율성 없음"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기",
+      "sub": "자율성 · 적응성"
+     },
+     "mem": {
+      "type": "zone",
+      "around": [
+       "chair"
+      ],
+      "room": 14,
+      "name": "둘째가 기억한 방 모양"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "reference": true
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "cut": true,
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ]
+     },
+     "loop2": {
+      "from": "second",
+      "to": "second",
+      "via": [
+       [
+        16.912,
+        0
+       ],
+       [
+        8.9,
+        0
+       ],
+       [
+        8.9,
+        4.2
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 청소기 위에 AI 다움이라고 적히고, 이름 아래에 자율성과 적응성이 있다. 첫째 이름 아래에는 자율성 없음, 위에는 사람이 꺼내 줌과 늘 40분이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값싼 청소기",
+   "role": "사례",
+   "title": "값싼 청소기는 두 표시 가운데 하나만 있습니다",
+   "body": "가게에는 방 모양을 기억하지 않는 값싼 로봇청소기도 있습니다. 의자에 부딪히면 스스로 돌아가니 자율성은 있습니다. 하지만 일주일이 지나도 같은 의자에 부딪히고 40분 그대로라면, 겪은 것으로 나아지는 적응성은 없습니다.",
+   "takeaway": "왼쪽 청소기의 길과 시간에서 두 표시를 하나씩 찾아보세요.",
+   "chips": [
+    [
+     "때",
+     "일주일 뒤"
+    ],
+    [
+     "의자에 막히면",
+     "스스로 돌아감"
+    ],
+    [
+     "걸린 시간",
+     "40분 → 40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "옮긴 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "스스로 길 바꿈",
+      "tagTone": "paper",
+      "role": "늘 40분"
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "끝까지 25분",
+      "tagTone": "green",
+      "reveal": true,
+      "role": "AI 다움"
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "값싼 청소기",
+      "sub": "자율성만"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기",
+      "sub": "자율성 · 적응성"
+     },
+     "mem": {
+      "type": "zone",
+      "around": [
+       "chair"
+      ],
+      "room": 14,
+      "name": "둘째가 기억한 방 모양"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "carry": {
+       "value": "청소",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ],
+      "carry": {
+       "value": "청소",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "loop2": {
+      "from": "second",
+      "to": "second",
+      "via": [
+       [
+        16.912,
+        0
+       ],
+       [
+        8.9,
+        0
+       ],
+       [
+        8.9,
+        4.2
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 첫째 청소기 자리에 값싼 청소기가 있다. 의자로 가서 부딪히고 돌아온다. 위에 스스로 길 바꿈과 늘 40분, 이름 아래에 자율성만이라고 적혀 있다. 오른쪽에는 두 표시가 다 있는 둘째 청소기가 그대로 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "스스로 해내는지, 겪고 나아지는지 봅니다",
+   "body": "다시 두 청소기입니다. 어떤 프로그램이 AI 다운지 알고 싶으면 두 가지를 물어보면 됩니다. 계속 지시하지 않아도 스스로 해내는가, 겪은 것으로 나아지는가입니다.",
+   "takeaway": "메모의 두 물음을 두 청소기에 하나씩 대 보세요.",
+   "chips": [
+    [
+     "때",
+     "일주일 뒤"
+    ],
+    [
+     "의자에 막히면",
+     "멈춤 · 돌아감"
+    ],
+    [
+     "걸린 시간",
+     "40분 · 25분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "chair": {
+      "type": "chair",
+      "name": false,
+      "tag": "미리 피한 의자",
+      "tagTone": "paper"
+     },
+     "first": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "사람이 꺼내 줌",
+      "tagTone": "red",
+      "role": "늘 40분"
+     },
+     "second": {
+      "type": "robot-vacuum",
+      "name": false,
+      "tag": "끝까지 25분",
+      "tagTone": "green",
+      "reveal": true,
+      "role": "AI 다움"
+     },
+     "n1": {
+      "type": "label",
+      "at": "first",
+      "dx": 5,
+      "dy": -5,
+      "text": "첫째 청소기",
+      "sub": "자율성 없음"
+     },
+     "n2": {
+      "type": "label",
+      "at": "second",
+      "dx": 5,
+      "dy": -5,
+      "text": "둘째 청소기",
+      "sub": "자율성 · 적응성"
+     },
+     "mem": {
+      "type": "zone",
+      "around": [
+       "chair"
+      ],
+      "room": 14,
+      "name": "둘째가 기억한 방 모양"
+     }
+    },
+    "links": {
+     "in1": {
+      "from": "first",
+      "to": "chair",
+      "via": [
+       [
+        0,
+        -16.991999999999997
+       ]
+      ],
+      "reference": true
+     },
+     "rest1": {
+      "from": "chair",
+      "to": "first",
+      "cut": true,
+      "via": [
+       [
+        -4.2,
+        -1.29
+       ]
+      ]
+     },
+     "loop2": {
+      "from": "second",
+      "to": "second",
+      "via": [
+       [
+        16.912,
+        0
+       ],
+       [
+        8.9,
+        0
+       ],
+       [
+        8.9,
+        4.2
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "스스로 해냄 + 겪고 나아짐 = AI 다움"
+   },
+   "description": "7단계 그림으로 돌아온다. 첫째는 자율성이 없고 내내 40분이며, AI 다움이라고 적힌 둘째에게는 자율성과 적응성이 있다. 메모에 스스로 해냄 + 겪고 나아짐 = AI 다움이라고 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["chair", "label", "robot-vacuum", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"chair": [0, 0], "first": [-4.2, -18.9], "second": [18.9, 4.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
