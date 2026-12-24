@@ -2848,6 +2848,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "database/inference-attacks"
+            },
+            {
+              "id": "55",
+              "ref": "database/audit-lineage"
             }
           ]
         }
@@ -9671,6 +9675,19 @@ const courseCatalog = {
             "network/tcp-handshake"
           ],
           "page": "database/data-states.html"
+        },
+        {
+          "id": "audit-lineage",
+          "title": "감사 기록과 데이터 계보",
+          "titleEn": "Audit trails and data lineage",
+          "question": "환자 기록을 누가 언제 열어 봤고 그 기록이 어디서 왔는지 나중에 따라갈 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/security-privacy",
+            "database/procedures-triggers",
+            "database/data-lifecycle"
+          ],
+          "page": "database/audit-lineage.html"
         }
       ]
     },
@@ -11561,6 +11578,7 @@ const courseCatalog = {
     "database/security-privacy": "databases",
     "database/data-states": "databases",
     "database/inference-attacks": "databases",
+    "database/audit-lineage": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
