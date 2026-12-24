@@ -2703,6 +2703,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "database/isolation-levels"
+            },
+            {
+              "id": "47",
+              "ref": "database/serializability"
             }
           ]
         }
@@ -9096,6 +9100,20 @@ const courseCatalog = {
             "database/commit-rollback"
           ],
           "page": "database/isolation-levels.html"
+        },
+        {
+          "id": "serializability",
+          "title": "직렬 가능 스케줄과 선행 그래프",
+          "titleEn": "Serializable schedules and precedence graphs",
+          "question": "번갈아 끼운 스케줄이 어느 차례로 한 것과 같은지 어떻게 알아볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/consistency-isolation",
+            "math/dags",
+            "math/paths-cycles",
+            "algorithms/topological-sort"
+          ],
+          "page": "database/serializability.html"
         }
       ]
     },
@@ -10781,6 +10799,7 @@ const courseCatalog = {
     "database/transactions": "databases",
     "database/consistency-isolation": "databases",
     "database/isolation-levels": "databases",
+    "database/serializability": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",

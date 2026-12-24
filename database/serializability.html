@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="번갈아 끼운 스케줄이 어느 차례로 한 것과 같은지 어떻게 알아볼까요?">
+<title>직렬 가능 스케줄과 선행 그래프</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=5d07257065fa0cf8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=57dd4a45abbb12ba"></script>
+<script defer blocking="render" src="./serializability.en.js?v=484dc43af1fcb9de"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 트랜잭션</p>
+    <h1>직렬 가능 스케줄과 선행 그래프</h1>
+    <p>번갈아 끼운 스케줄이 어느 차례로 한 것과 같은지 어떻게 알아볼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 화살표가 가리키는 순서</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 화살표가 가리키는 순서</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/serializability.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 먼저 시작한 쪽이 꼭 먼저 끝나야 한다고 생각한다. 끝값 하나만으로는 어떤 읽기가 바뀌었는지 모른다. 장면 점검 18의 수정대로 네 연산 표와 두 원판으로 양방향과 한 방향을 비교한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "번갈아 끼운 스케줄이 어느 차례로 한 것과 같은지 어떻게 알아볼까요?",
+ "terms": [
+  {
+   "term": "충돌 연산",
+   "meaning": "다른 트랜잭션이 같은 항목에 하는 연산 중 적어도 하나가 쓰기인 쌍입니다.",
+   "step": 2
+  },
+  {
+   "term": "선행 그래프",
+   "meaning": "트랜잭션을 정점으로 두고 충돌하는 두 연산의 앞뒤를 화살표로 나타낸 그래프입니다.",
+   "step": 1
+  },
+  {
+   "term": "직렬 가능 스케줄",
+   "meaning": "트랜잭션을 하나씩 실행한 것과 같은 효과를 내는 스케줄입니다. 여기서는 충돌하는 쌍의 순서를 보존합니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순서 찾기",
+   "role": "문제",
+   "title": "누구를 먼저 실행할까요?",
+   "body": "트랜잭션 T1과 T2가 처음 값이 0인 A와 B를 다룹니다. 표를 왼쪽부터 읽습니다. 숫자는 트랜잭션 번호이고 R은 읽기, W는 쓰기입니다. 아래 선행 그래프는 먼저 해야 하는 쪽에서 나중 쪽으로 향합니다.",
+   "takeaway": "첫 칸은 T1이 A에 쓰는 연산입니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T2"
+    ],
+    [
+     "차례",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "스케줄",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "8"
+       ]
+      ],
+      "marked": [],
+      "wrong": []
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "A → · B ←"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 칸은 T1이 A에 쓰는 연산입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 비교",
+   "role": "해 보기",
+   "title": "A에서는 T1이 앞서야 합니다",
+   "body": "서로 다른 트랜잭션이 같은 항목을 다루며 적어도 하나가 쓰기이면 충돌 연산입니다. T1이 쓴 A를 T2가 읽으므로 둘을 바꾸면 읽는 값이 달라질 수 있습니다.",
+   "takeaway": "선행 그래프에서 먼저 한 T1부터 T2 쪽 화살촉을 짚습니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T2"
+    ],
+    [
+     "차례",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "충돌 연산 A",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "8"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "wrong": []
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "A → · B ←"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "선행 그래프에서 먼저 한 T1부터 T2 쪽 화살촉을 짚습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 비교",
+   "role": "해 보기",
+   "title": "B에서는 T2가 앞섭니다",
+   "body": "이번에는 T2가 B에 먼저 쓰고 T1이 읽습니다. 충돌하는 두 연산을 앞에서 뒤로 따라가면 T2에서 T1로 향합니다.",
+   "takeaway": "B의 2W와 1R을 따라 T1 쪽 화살촉을 찾습니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T2"
+    ],
+    [
+     "차례",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "충돌 연산 B",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "8"
+       ]
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "wrong": []
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "A → · B ←"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 2W와 1R을 따라 T1 쪽 화살촉을 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사이클",
+   "role": "해 보기",
+   "title": "어느 쪽도 먼저 둘 수 없습니다",
+   "body": "T1에서 T2로 갔다가 T1로 돌아옵니다. 이렇게 사이클이 있으면 두 충돌 쌍의 순서를 모두 지키는 차례가 없습니다.",
+   "takeaway": "두 화살촉이 요구하는 순서를 한꺼번에 봅니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T2"
+    ],
+    [
+     "차례",
+     "불가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "충돌 연산 ×",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "8"
+       ]
+      ],
+      "marked": [],
+      "wrong": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "A → · B ←"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 화살촉이 요구하는 순서를 한꺼번에 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 예",
+   "role": "해 보기",
+   "title": "B의 순서가 다른 예를 봅니다",
+   "body": "이번에는 T1이 B를 읽은 뒤 T2가 씁니다. T1이 읽은 값이 8에서 0으로 바뀝니다. 두 예의 결과가 같다고 가정하지 않습니다.",
+   "takeaway": "B의 1R을 T1에 붙여 봅니다. 1R이 2W보다 앞서니 반대쪽 화살촉이 사라집니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T1"
+    ],
+    [
+     "차례",
+     "T1 → T2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "충돌 연산 B",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "0"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ]
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "wrong": []
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": false,
+      "relation": true,
+      "label": "A → · B →"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "1R",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 1R을 T1에 붙여 봅니다. 1R이 2W보다 앞서니 반대쪽 화살촉이 사라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 방향",
+   "role": "답",
+   "title": "사이클이 없으면 차례를 정할 수 있습니다",
+   "body": "선행 그래프에 사이클이 없으면 들어오는 화살표가 없는 정점부터 하나씩 꺼낼 수 있습니다. 그 순서대로 실행한 것과 같아 직렬 가능 스케줄입니다.",
+   "takeaway": "T1에 들어오는 화살촉이 없습니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T1"
+    ],
+    [
+     "차례",
+     "T1 → T2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "직렬 가능 스케줄",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "0"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ]
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "wrong": []
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": false,
+      "relation": true,
+      "label": "A → · B →"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "T1에 들어오는 화살촉이 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "묶어 실행",
+   "role": "사례",
+   "title": "서로 다른 항목의 읽기를 맞바꿉니다",
+   "body": "가운데 두 연산은 T2가 A를 읽는 일과 T1이 B를 읽는 일입니다. 충돌하지 않아 자리를 맞바꾸면 T1의 두 연산이 앞에 모입니다.",
+   "takeaway": "앞 두 칸이 1W와 1R이고 뒤 두 칸이 2R과 2W입니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T1"
+    ],
+    [
+     "차례",
+     "T1 → T2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "직렬 가능 스케줄",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "0"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "wrong": []
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": false,
+      "relation": true,
+      "label": "A → · B →"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞 두 칸이 1W와 1R이고 뒤 두 칸이 2R과 2W입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 비교",
+   "role": "정리",
+   "title": "번갈아도 두 쌍의 앞뒤는 같습니다",
+   "body": "다시 번갈아 놓아도 A에서 1W가 2R보다 앞이고 B에서 1R이 2W보다 앞입니다. 충돌 쌍으로 화살표를 그려 사이클이 있는지 확인합니다.",
+   "takeaway": "표의 첫째와 셋째 칸이 T1입니다.",
+   "chips": [
+    [
+     "A 먼저",
+     "T1"
+    ],
+    [
+     "B 먼저",
+     "T1"
+    ],
+    [
+     "차례",
+     "T1 → T2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "column": "a",
+      "tab": "직렬 가능 스케줄",
+      "head": [
+       "연산",
+       "항목",
+       "쓰기",
+       "읽기"
+      ],
+      "rows": [
+       [
+        "1W",
+        "A",
+        "5",
+        "–"
+       ],
+       [
+        "2R",
+        "A",
+        "–",
+        "5"
+       ],
+       [
+        "1R",
+        "B",
+        "–",
+        "0"
+       ],
+       [
+        "2W",
+        "B",
+        "8",
+        "–"
+       ]
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "wrong": []
+     },
+     "a": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": "T1",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "icon": "chart-network",
+      "level": "a",
+      "name": "T2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 그래프",
+      "nameSide": "below",
+      "room": 14
+     }
+    },
+    "links": {
+     "edge": {
+      "from": "a",
+      "to": "b",
+      "both": false,
+      "relation": true,
+      "label": "A → · B →"
+     },
+     "first": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 첫째와 셋째 칸이 T1입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [1.6, 0], "b": [18.3], "s": [14.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
