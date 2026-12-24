@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다섯 철학자가 모두 왼쪽 젓가락부터 집으면 어떻게 될까요?">
+<title>교착 상태</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=76568a1135412119"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1bf1cbb5256719e4"></script>
+<script defer blocking="render" src="./deadlock.en.js?v=f035c38ed292c663"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 교착과 동시성 버그</p>
+    <h1>교착 상태</h1>
+    <p>다섯 철학자가 모두 왼쪽 젓가락부터 집으면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">돌고 도는 기다림</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">돌고 도는 기다림</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/deadlock.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 식탁 구역 안의 고리. 오른쪽 끝 철학자 A 에서 시계 반대 방향으로 젓가락 1, B, 젓가락 2, C, 젓가락 3, D, 젓가락 4, E, 젓가락 5. 화살표는 젓가락에서 쥔 사람으로, 사람에서 기다리는 젓가락으로 간다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "a",
+ "question": "다섯 철학자가 모두 왼쪽 젓가락부터 집으면 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "점유와 대기",
+   "meaning": "하나를 쥔 채로 다른 것을 기다리는 것.",
+   "step": 3
+  },
+  {
+   "term": "순환 대기",
+   "meaning": "기다림이 꼬리를 물고 한 바퀴 돌아 처음으로 오는 것.",
+   "step": 4
+  },
+  {
+   "term": "교착 상태",
+   "meaning": "서로가 쥔 것을 기다리느라 모두 영원히 멈춘 상태.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "젓가락 두 짝",
+   "role": "문제",
+   "title": "먹으려면 젓가락 두 짝이 있어야 합니다",
+   "body": "식사하는 철학자 문제입니다. 다섯 철학자가 식탁에 둘러앉고, 두 사람 사이마다 젓가락이 한 짝씩, 모두 다섯 짝 놓여 있습니다. 양쪽의 두 짝을 다 쥐어야 먹는데, 다섯이 모두 왼쪽부터 집으면 어떻게 될까요?",
+   "takeaway": "철학자 A 에서 양쪽 젓가락으로 간 점선 두 개를 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 5"
+    ],
+    [
+     "쥔 것",
+     "0개"
+    ],
+    [
+     "기다림의 끝",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "sky",
+      "name": "철학자 A",
+      "sub": "둘 다 필요"
+     },
+     "b": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "sky",
+      "name": "철학자 B",
+      "nameShift": -16
+     },
+     "c": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "sky",
+      "name": "철학자 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "d": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "sky",
+      "name": "철학자 D",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21
+     },
+     "e": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "sky",
+      "name": "철학자 E",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c1": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 1",
+      "nameShift": -14,
+      "sub": "오른쪽"
+     },
+     "c2": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 3",
+      "nameSide": "left"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 4",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "c5": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "sub": "왼쪽"
+     },
+     "table": {
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "식탁",
+      "holds": "a b c d e c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "reference": null,
+      "relation": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "n2": {
+      "from": "a",
+      "to": "c5",
+      "reference": null,
+      "relation": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "식탁 구역에 사람 그림의 하늘색 철학자 원판 다섯과 젓가락 그림의 원판 다섯이 번갈아 한 바퀴 놓여 있습니다. 오른쪽 끝의 철학자 A 에서 시계 반대 방향으로 젓가락 1, B, 젓가락 2, C, 젓가락 3, D, 젓가락 4, E, 젓가락 5 순서입니다. A 의 이름표에 둘 다 필요 라 적혀 있고, 오른쪽의 젓가락 1과 왼쪽의 젓가락 5로 점선이 하나씩 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "왼쪽 집기",
+   "role": "해 보기",
+   "title": "모두 왼쪽 젓가락을 하나씩 쥡니다",
+   "body": "다섯이 동시에 왼쪽 젓가락을 집었습니다. 젓가락에서 쥔 사람으로 화살표를 그으면, A 는 5를, B 는 1을 쥐었습니다. 모두 하나씩 쥐었고, 식탁에 남은 젓가락은 없습니다.",
+   "takeaway": "젓가락마다 쥔 사람에게 하나씩 간 화살표를 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 5"
+    ],
+    [
+     "쥔 것",
+     "하나씩"
+    ],
+    [
+     "기다림의 끝",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 A",
+      "sub": "둘 다 필요",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 B",
+      "nameShift": -16,
+      "reveal": true
+     },
+     "c": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "reveal": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 D",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21,
+      "reveal": true
+     },
+     "e": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 E",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "reveal": true
+     },
+     "c1": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 1",
+      "nameShift": -14,
+      "sub": "오른쪽"
+     },
+     "c2": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 3",
+      "nameSide": "left"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 4",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "c5": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "sub": "왼쪽"
+     },
+     "each": {
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "하나씩 쥔 식탁",
+      "holds": "a b c d e c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "waiting": true
+     },
+     "ha": {
+      "from": "c5",
+      "to": "a",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "hb": {
+      "from": "c1",
+      "to": "b",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "hc": {
+      "from": "c2",
+      "to": "c",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "hd": {
+      "from": "c3",
+      "to": "d",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "he": {
+      "from": "c4",
+      "to": "e",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "젓가락마다 그것을 왼쪽 것으로 집은 철학자에게 진한 화살표가 하나씩 갑니다. 1은 B, 2는 C, 3은 D, 4는 E, 5는 A 입니다. 화살표가 닿은 철학자 다섯은 파란색이 되었고, 구역 이름은 하나씩 쥔 식탁 입니다. A 는 5를 쥐어, 아직 없는 젓가락 1로 가는 점선 하나만 남았습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 의 기다림",
+   "role": "해 보기",
+   "title": "A 는 하나를 쥔 채 다른 하나를 기다립니다",
+   "body": "A 가 오른쪽 젓가락 1을 집으려 합니다. 그런데 이미 B 가 쥐고 있어, 기다리는 젓가락으로 화살표를 긋습니다. 쥔 5는 놓지 않고 1을 기다리는 것, 이것이 점유와 대기입니다.",
+   "takeaway": "A 로 들어온 화살표와 A 에서 나간 화살표를 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 5"
+    ],
+    [
+     "쥔 것",
+     "하나씩"
+    ],
+    [
+     "기다림의 끝",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "silver",
+      "name": "철학자 A",
+      "sub": "점유와 대기",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 B",
+      "nameShift": -16,
+      "reveal": true
+     },
+     "c": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "reveal": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 D",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21,
+      "reveal": true
+     },
+     "e": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "blue",
+      "name": "철학자 E",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "reveal": true
+     },
+     "c1": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 1",
+      "nameShift": -14,
+      "sub": "B 가 쥠"
+     },
+     "c2": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 3",
+      "nameSide": "left"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 4",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "c5": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "sub": "왼쪽"
+     },
+     "each": {
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "하나씩 쥔 식탁",
+      "holds": "a b c d e c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "carry": {
+       "value": "기다림",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ha": {
+      "from": "c5",
+      "to": "a",
+      "relation": true
+     },
+     "hb": {
+      "from": "c1",
+      "to": "b",
+      "relation": true
+     },
+     "hc": {
+      "from": "c2",
+      "to": "c",
+      "relation": true
+     },
+     "hd": {
+      "from": "c3",
+      "to": "d",
+      "relation": true
+     },
+     "he": {
+      "from": "c4",
+      "to": "e",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "철학자 A 에서 젓가락 1로 기다림 화살표가 가고, A 는 회색이 되어 이름표에 점유와 대기 라 적힙니다. 젓가락 1의 이름표에는 B 가 쥠 이라 적혔습니다. 쥔 화살표 다섯은 회색으로 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "닫힌 고리",
+   "role": "답",
+   "title": "모두 기다리면 고리가 닫혀 영원히 멈춥니다",
+   "body": "B, C, D, E 도 똑같이 합니다. A 에서 화살표를 따라가면 1, B, 2, C, 3, D, 4, E, 5 를 지나 다시 A 로 오는, 방향 그래프의 사이클입니다. 고리에는 먼저 놓을 사람이 없어 모두 영원히 기다리는데, 이런 기다림이 순환 대기입니다.",
+   "takeaway": "끊긴 곳 없이 한 방향으로 도는 화살표 열 개를 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 5"
+    ],
+    [
+     "쥔 것",
+     "하나씩"
+    ],
+    [
+     "기다림의 끝",
+     "오지 않음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "silver",
+      "name": "철학자 A",
+      "sub": "점유와 대기",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "silver",
+      "name": "철학자 B",
+      "nameShift": -16,
+      "reveal": true
+     },
+     "c": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "silver",
+      "name": "철학자 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "reveal": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "silver",
+      "name": "철학자 D",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21,
+      "reveal": true
+     },
+     "e": {
+      "type": "node",
+      "icon": "user-round",
+      "colour": "silver",
+      "name": "철학자 E",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21,
+      "reveal": true
+     },
+     "c1": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 1",
+      "nameShift": -14
+     },
+     "c2": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 3",
+      "nameSide": "left"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 4",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "c5": {
+      "type": "node",
+      "icon": "chopstick",
+      "name": "젓가락 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "ring": {
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "순환 대기",
+      "holds": "a b c d e c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "carry": {
+       "value": "기다림",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ha": {
+      "from": "c5",
+      "to": "a",
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "hb": {
+      "from": "c1",
+      "to": "b",
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "hc": {
+      "from": "c2",
+      "to": "c",
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "hd": {
+      "from": "c3",
+      "to": "d",
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "he": {
+      "from": "c4",
+      "to": "e",
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "rb": {
+      "from": "b",
+      "to": "c2",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "기다림",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "rc": {
+      "from": "c",
+      "to": "c3",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "기다림",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "rd": {
+      "from": "d",
+      "to": "c4",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "기다림",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "re": {
+      "from": "e",
+      "to": "c5",
+      "reference": null,
+      "relation": null,
+      "carry": {
+       "value": "기다림",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "화살표 열 개가 모두 진한 실선이 되어 철학자 A, 젓가락 1, B, 2, C, 3, D, 4, E, 5, 다시 A 로 한 방향으로 돕니다. 철학자 다섯이 모두 회색입니다. 고리를 두른 구역의 이름은 순환 대기 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스레드와 잠금",
+   "role": "사례",
+   "title": "스레드와 잠금도 똑같이 멈춥니다",
+   "body": "철학자를 스레드로, 젓가락을 잠금 같은 자원으로 바꿔 부릅니다. 쥔 것은 실선, 기다리는 것은 점선 화살표로 자원과 스레드를 이으면 고리는 그대로입니다. 서로가 쥔 것을 기다리느라 모두 영원히 멈춘 이 상태가 교착 상태입니다.",
+   "takeaway": "이름만 바뀌고 고리는 그대로인 것을 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 5"
+    ],
+    [
+     "쥔 것",
+     "하나씩"
+    ],
+    [
+     "기다림의 끝",
+     "오지 않음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 A",
+      "sub": "점유와 대기"
+     },
+     "b": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 B",
+      "nameShift": -16
+     },
+     "c": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "d": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 D",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21
+     },
+     "e": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 E",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c1": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 1",
+      "nameShift": -14
+     },
+     "c2": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 3",
+      "nameSide": "left"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 4",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "c5": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "ring2": {
+      "tone": "teal",
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "교착 상태 (순환 대기)",
+      "holds": "a b c d e c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "waiting": true
+     },
+     "ha": {
+      "from": "c5",
+      "to": "a",
+      "relation": true
+     },
+     "hb": {
+      "from": "c1",
+      "to": "b",
+      "relation": true
+     },
+     "hc": {
+      "from": "c2",
+      "to": "c",
+      "relation": true
+     },
+     "hd": {
+      "from": "c3",
+      "to": "d",
+      "relation": true
+     },
+     "he": {
+      "from": "c4",
+      "to": "e",
+      "relation": true
+     },
+     "rb": {
+      "from": "b",
+      "to": "c2",
+      "waiting": true
+     },
+     "rc": {
+      "from": "c",
+      "to": "c3",
+      "waiting": true
+     },
+     "rd": {
+      "from": "d",
+      "to": "c4",
+      "waiting": true
+     },
+     "re": {
+      "from": "e",
+      "to": "c5",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 자리의 철학자 다섯이 실 그림의 회색 스레드 A 부터 E 로, 젓가락 다섯이 자물쇠 그림의 잠금 1부터 5로 바뀌었습니다. 실선은 잠금에서 쥔 스레드로, 점선은 스레드에서 기다리는 잠금으로 갑니다. 고리를 두른 구역의 이름은 교착 상태 (순환 대기) 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남은 두 조건",
+   "role": "사례",
+   "title": "빼앗을 수도, 함께 쓸 수도 없습니다",
+   "body": "고리가 풀리지 않는 까닭이 둘 더 있습니다. D 가 쥔 잠금 3은 D 가 스스로 놓기 전에는 빼앗을 수 없습니다. D 가 기다리는 잠금 4는 한 번에 한 스레드만 쥐는 상호 배제라, E 와 함께 쓸 수 없습니다.",
+   "takeaway": "잠금 3과 잠금 4의 이름표 둘째 줄을 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 5"
+    ],
+    [
+     "쥔 것",
+     "하나씩"
+    ],
+    [
+     "기다림의 끝",
+     "오지 않음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 A",
+      "sub": "점유와 대기"
+     },
+     "b": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 B",
+      "nameShift": -16
+     },
+     "c": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "d": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 D",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21
+     },
+     "e": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 E",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c1": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 1",
+      "nameShift": -14
+     },
+     "c2": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 3",
+      "nameSide": "left",
+      "sub": "못 빼앗음"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 4",
+      "nameSide": "below",
+      "nameGap": 21,
+      "sub": "상호 배제"
+     },
+     "c5": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "ring2": {
+      "tone": "teal",
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "교착 상태 (순환 대기)",
+      "holds": "a b c d e c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "waiting": true
+     },
+     "ha": {
+      "from": "c5",
+      "to": "a",
+      "relation": true
+     },
+     "hb": {
+      "from": "c1",
+      "to": "b",
+      "relation": true
+     },
+     "hc": {
+      "from": "c2",
+      "to": "c",
+      "relation": true
+     },
+     "hd": {
+      "from": "c3",
+      "to": "d",
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "he": {
+      "from": "c4",
+      "to": "e",
+      "relation": true
+     },
+     "rb": {
+      "from": "b",
+      "to": "c2",
+      "waiting": true
+     },
+     "rc": {
+      "from": "c",
+      "to": "c3",
+      "waiting": true
+     },
+     "rd": {
+      "from": "d",
+      "to": "c4",
+      "carry": {
+       "value": "기다림",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "re": {
+      "from": "e",
+      "to": "c5",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "잠금 3에서 스레드 D 로, 스레드 D 에서 잠금 4로 가는 화살표가 진한 실선입니다. 잠금 3의 이름표에 못 빼앗음, 잠금 4의 이름표에 상호 배제 라 적혔습니다. 나머지는 앞 단계와 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넷만 있을 때",
+   "role": "사례",
+   "title": "고리가 끊기면 하나씩 끝납니다",
+   "body": "스레드 E 가 없다면 어떨까요? 넷은 똑같이 왼쪽부터 쥡니다. 하지만 잠금 4를 쥔 스레드가 없어 D 가 둘을 쥐고 일을 끝내고, 이어 C, B, A 도 끝냅니다. 네 조건 가운데 하나만 빠져도 교착 상태가 되지 않습니다.",
+   "takeaway": "E 가 없어 끊긴 고리와, 잠금 둘을 쥐고 도는 D 를 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 4"
+    ],
+    [
+     "쥔 것",
+     "D 만 둘"
+    ],
+    [
+     "기다림의 끝",
+     "D 다음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 A",
+      "sub": "점유와 대기"
+     },
+     "b": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 B",
+      "nameShift": -16
+     },
+     "c": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "d": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "green",
+      "name": "D: 실행",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21,
+      "reveal": true
+     },
+     "c1": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 1",
+      "nameShift": -14
+     },
+     "c2": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 3",
+      "nameSide": "left",
+      "sub": "못 빼앗음"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 4",
+      "nameSide": "below",
+      "nameGap": 21,
+      "sub": "상호 배제"
+     },
+     "c5": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "broken": {
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "교착 상태 아님 (순환 대기 없음)",
+      "holds": "a b c d c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "waiting": true
+     },
+     "ha": {
+      "from": "c5",
+      "to": "a",
+      "relation": true
+     },
+     "hb": {
+      "from": "c1",
+      "to": "b",
+      "relation": true
+     },
+     "hc": {
+      "from": "c2",
+      "to": "c",
+      "relation": true
+     },
+     "hd": {
+      "from": "c3",
+      "to": "d",
+      "relation": true
+     },
+     "rb": {
+      "from": "b",
+      "to": "c2",
+      "waiting": true
+     },
+     "rc": {
+      "from": "c",
+      "to": "c3",
+      "waiting": true
+     },
+     "rd": {
+      "from": "c4",
+      "to": "d",
+      "carry": {
+       "value": "쥠",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "스레드 E 와 거기 닿던 화살표 둘이 없습니다. 잠금 4에서 스레드 D 로 화살표가 가서, D 는 초록이고 이름표에 D: 실행 이라 적혀 있습니다. 스레드 A, B, C 는 회색입니다. 구역 이름은 교착 상태 아님 (순환 대기 없음) 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 조건",
+   "role": "정리",
+   "title": "네 조건이 한꺼번에 맞으면 교착 상태입니다",
+   "body": "다섯 철학자가 모두 왼쪽부터 집으면, 하나씩 쥔 채 서로를 기다리며 영원히 멈춥니다. 상호 배제, 점유와 대기, 못 빼앗음, 순환 대기의 네 조건이 한꺼번에 맞은 것입니다. 스레드가 멈추면 쥔 것과 기다리는 것을 화살표로 그려 고리를 찾습니다.",
+   "takeaway": "청록 이름표 네 개에서 네 조건을 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "끝낸 수",
+     "0 / 5"
+    ],
+    [
+     "쥔 것",
+     "하나씩"
+    ],
+    [
+     "기다림의 끝",
+     "오지 않음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 A",
+      "sub": "점유와 대기"
+     },
+     "b": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 B",
+      "nameShift": -16
+     },
+     "c": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 C",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "d": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 D",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": -21
+     },
+     "c1": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 1",
+      "nameShift": -14
+     },
+     "c2": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 2",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "c3": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 3",
+      "nameSide": "left",
+      "sub": "못 빼앗음",
+      "nameTone": "teal"
+     },
+     "c4": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 4",
+      "nameSide": "below",
+      "nameGap": 21,
+      "sub": "상호 배제",
+      "nameTone": "teal"
+     },
+     "c5": {
+      "type": "node",
+      "icon": "lock",
+      "name": "잠금 5",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "e": {
+      "type": "node",
+      "icon": "spline",
+      "colour": "silver",
+      "name": "스레드 E",
+      "nameSide": "below",
+      "nameGap": 22,
+      "nameShift": 21
+     },
+     "all4": {
+      "tone": "teal",
+      "type": "zone",
+      "x": 0.55,
+      "y": 0.24,
+      "w": 25.56,
+      "d": 32.61,
+      "clear": "all",
+      "nameSide": "below",
+      "name": "교착 상태 (순환 대기)",
+      "holds": "a b c d e c1 c2 c3 c4 c5"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "a",
+      "to": "c1",
+      "waiting": true
+     },
+     "ha": {
+      "from": "c5",
+      "to": "a",
+      "relation": true
+     },
+     "hb": {
+      "from": "c1",
+      "to": "b",
+      "relation": true
+     },
+     "hc": {
+      "from": "c2",
+      "to": "c",
+      "relation": true
+     },
+     "hd": {
+      "from": "c3",
+      "to": "d",
+      "relation": true
+     },
+     "rb": {
+      "from": "b",
+      "to": "c2",
+      "waiting": true
+     },
+     "rc": {
+      "from": "c",
+      "to": "c3",
+      "waiting": true
+     },
+     "rd": {
+      "from": "d",
+      "to": "c4",
+      "waiting": true
+     },
+     "he": {
+      "from": "c4",
+      "to": "e",
+      "reference": null,
+      "relation": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "re": {
+      "from": "e",
+      "to": "c5",
+      "reference": null,
+      "relation": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "스레드 다섯과 잠금 다섯의 고리가 다시 닫혔습니다. 청록 이름표가 넷입니다. 잠금 4에 상호 배제, 스레드 A 에 점유와 대기, 잠금 3에 못 빼앗음, 구역 이름에 교착 상태 (순환 대기) 라 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [6.03, 9.045], "c1": [0.0, 9.045], "b": [-6.03, 9.045], "c2": [-6.03, 3.0150000000000006], "c": [-6.03, -3.0149999999999997], "c3": [-6.03, -9.045], "d": [0.0, -9.045], "c4": [6.03, -9.045], "e": [6.03, -3.0149999999999997], "c5": [6.03, 3.0150000000000006]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

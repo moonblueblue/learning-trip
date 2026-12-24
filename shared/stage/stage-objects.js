@@ -720,6 +720,9 @@ Stage.objects = (() => {
     'scan-face': 'M3 7V5a2 2 0 0 1 2-2h2|M17 3h2a2 2 0 0 1 2 2v2|M21 17v2a2 2 0 0 1-2 2h-2|M7 21H5a2 2 0 0 1-2-2v-2|M8 14s1.5 2 4 2 4-2 4-2|M9 9h.01|M15 9h.01',
     'scan-search': 'M3 7V5a2 2 0 0 1 2-2h2|M17 3h2a2 2 0 0 1 2 2v2|M21 17v2a2 2 0 0 1-2 2h-2|M7 21H5a2 2 0 0 1-2-2v-2|M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z|m16 16-1.9-1.9',
     'stethoscope': 'M11 2v2|M5 2v2|M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1|M8 15a6 6 0 0 0 12 0v-3|M18 10A2 2 0 1 0 22 10A2 2 0 1 0 18 10Z',
+    // Not in Lucide (2026-12-24, os/deadlock): one chopstick, square at the thick end with a band, thin at the tip. Wider
+    // than the 24 box, so that it still reads as a long stick on a disc.
+    'chopstick': 'M-10 18.6L31.4 2.6L33.6 8.2L-9.6 19.8Z|M24.6 5.2L26.4 10.1',
     'utensils': 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2|M7 2v20|M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7',
     'bike-ai': 'M4 15a3 3 0 1 0 6 0 3 3 0 1 0-6 0Zm10 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM8 14l4-7 4 7m-7-4h5', // Drawn for the pairing table.
     'condition-action-rule': 'M4 6h7v12H4Zm10 2h6v8h-6m-3-4h3', // Drawn for the pairing table.
@@ -3442,9 +3445,13 @@ Stage.objects = (() => {
         // a node's name within 6 px of it). Published lessons keep 16.
         // sub (2026-12-23, os/process-states): the plate's second line, what stands in that state now. Left out, as before.
         const look = e.sub ? {sub: e.sub, tone: e.nameTone ?? Stage.nameTone(e.name, e.sub)} : {};
-        if (e.nameSide === 'below') pill(g, 0, ry + (e.nameGap ?? 16) + (e.sub ? 7.5 : 0), e.name, look);
-        else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right', ...look});
-        else pill(g, rx + 16, -1, e.name, {align: 'left', ...look});
+        // nameShift (2026-12-24, os/deadlock): how far the name moves along its side, away from a line on the other end of
+        // it: right (minus: left) for a name below, down (minus: up) for one beside the disc. In a ring a name so keeps
+        // nearer to its own disc than to the next one. Left out, as before.
+        const shift = e.nameShift ?? 0;
+        if (e.nameSide === 'below') pill(g, shift, ry + (e.nameGap ?? 16) + (e.sub ? 7.5 : 0), e.name, look);
+        else if (e.nameSide === 'left') pill(g, -rx - 16, -1 + shift, e.name, {align: 'right', ...look});
+        else pill(g, rx + 16, -1 + shift, e.name, {align: 'left', ...look});
       },
     },
 

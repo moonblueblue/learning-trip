@@ -2284,6 +2284,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "os/concbugs"
+            },
+            {
+              "id": "50",
+              "ref": "os/deadlock"
             }
           ]
         },
@@ -2295,15 +2299,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "os/device-drivers"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "os/devices"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "os/file-operations"
             }
           ]
@@ -2316,11 +2320,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "os/least-privilege"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "os/hypervisor"
             }
           ]
@@ -8376,6 +8380,21 @@ const courseCatalog = {
             "os/condvar"
           ],
           "page": "os/concbugs.html"
+        },
+        {
+          "id": "deadlock",
+          "title": "교착 상태",
+          "titleEn": "Deadlock",
+          "question": "다섯 철학자가 모두 왼쪽 젓가락부터 집으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/concbugs",
+            "os/peterson",
+            "os/scheduler",
+            "math/degree-direction",
+            "math/paths-cycles"
+          ],
+          "page": "os/deadlock.html"
         }
       ]
     },
@@ -11159,6 +11178,7 @@ const courseCatalog = {
     "os/semaphores": "operating-systems",
     "os/readers-writers": "operating-systems",
     "os/concbugs": "operating-systems",
+    "os/deadlock": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
