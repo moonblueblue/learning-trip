@@ -3543,14 +3543,18 @@ const courseCatalog = {
             },
             {
               "id": "52",
-              "ref": "security/privacy-principles"
+              "ref": "security/kill-chain"
             },
             {
               "id": "53",
-              "ref": "security/privacy-control"
+              "ref": "security/privacy-principles"
             },
             {
               "id": "54",
+              "ref": "security/privacy-control"
+            },
+            {
+              "id": "55",
               "ref": "security/anonymization"
             }
           ]
@@ -3563,19 +3567,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "security/security-requirements"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "security/quantum"
             }
           ]
@@ -3786,6 +3790,19 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "software-engineering/compatibility-versioning"
+            }
+          ]
+        },
+        {
+          "id": "07",
+          "title": "플랫폼과 코드",
+          "titleEn": "Platforms & code",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "38",
+              "ref": "software-engineering/platforms"
             }
           ]
         }
@@ -12507,6 +12524,19 @@ const courseCatalog = {
           "page": "security/security-requirements.html"
         },
         {
+          "id": "kill-chain",
+          "title": "네 단계로 이어진 침입과 끊는 자리",
+          "titleEn": "A break-in in four stages, and where to cut it",
+          "question": "실제 침입은 어떤 단계를 거치고, 어느 단계에서 끊을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/malware-types",
+            "security/social-engineering",
+            "security/security-controls"
+          ],
+          "page": "security/kill-chain.html"
+        },
+        {
           "id": "secure-hardware",
           "title": "키가 태어나서 사라질 때까지",
           "titleEn": "From the birth of a key to its end",
@@ -13016,6 +13046,20 @@ const courseCatalog = {
             "software-engineering/software-lifecycle"
           ],
           "page": "software-engineering/compatibility-versioning.html"
+        },
+        {
+          "id": "platforms",
+          "title": "앱이 도는 바탕 견주기",
+          "titleEn": "Comparing where an app runs",
+          "question": "같은 할 일 앱을 컴퓨터, 휴대폰, 화분 물 주는 기계에 만들면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/cpu-io",
+            "computing-basics/computer",
+            "computing-basics/fault-tolerance",
+            "computer-architecture/faults"
+          ],
+          "page": "software-engineering/platforms.html"
         }
       ]
     },
@@ -14998,6 +15042,7 @@ const courseCatalog = {
     "security/forged-routes": "security",
     "security/malware-types": "security",
     "security/social-engineering": "security",
+    "security/kill-chain": "security",
     "security/privacy-principles": "security",
     "security/privacy-control": "security",
     "security/anonymization": "security",
@@ -15042,6 +15087,7 @@ const courseCatalog = {
     "software-engineering/contracts": "software-engineering",
     "software-engineering/rest": "software-engineering",
     "software-engineering/compatibility-versioning": "software-engineering",
+    "software-engineering/platforms": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
