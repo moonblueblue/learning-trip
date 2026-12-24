@@ -2450,6 +2450,19 @@ const courseCatalog = {
               "ref": "network/video-cdn"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "UDP와 신뢰성",
+          "titleEn": "UDP & reliability",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "26",
+              "ref": "network/transport-layer"
+            }
+          ]
         }
       ]
     },
@@ -8573,6 +8586,19 @@ const courseCatalog = {
             "computer-architecture/io-basics"
           ],
           "page": "network/video-cdn.html"
+        },
+        {
+          "id": "transport-layer",
+          "title": "포트 번호로 나눠 주기",
+          "titleEn": "Sharing out by port number",
+          "question": "서버가 내 브라우저에 답을 돌려줄 때, 받을 프로그램의 포트 번호는 어디서 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/sockets",
+            "network/encapsulation",
+            "os/pipes"
+          ],
+          "page": "network/transport-layer.html"
         }
       ]
     },
@@ -10885,6 +10911,7 @@ const courseCatalog = {
     "network/dns": "networking",
     "network/email": "networking",
     "network/video-cdn": "networking",
+    "network/transport-layer": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
