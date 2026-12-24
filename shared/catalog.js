@@ -3126,6 +3126,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "software-engineering/version-control"
+            },
+            {
+              "id": "9",
+              "ref": "software-engineering/branches"
             }
           ]
         }
@@ -10263,6 +10267,17 @@ const courseCatalog = {
             "computing-basics/files-folders"
           ],
           "page": "software-engineering/version-control.html"
+        },
+        {
+          "id": "branches",
+          "title": "쓰는 앱을 두고 새 기능 만들기",
+          "titleEn": "Building a feature apart from the app in use",
+          "question": "사용자가 쓰는 판을 지키면서 새 기능을 따로 만들었다가 합치려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/version-control"
+          ],
+          "page": "software-engineering/branches.html"
         }
       ]
     },
@@ -11802,6 +11817,7 @@ const courseCatalog = {
     "software-engineering/code-review": "software-engineering",
     "software-engineering/professional-ethics": "software-engineering",
     "software-engineering/version-control": "software-engineering",
+    "software-engineering/branches": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
