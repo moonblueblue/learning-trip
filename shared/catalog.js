@@ -3192,6 +3192,10 @@ const courseCatalog = {
             {
               "id": "76",
               "ref": "database/partitioning"
+            },
+            {
+              "id": "77",
+              "ref": "database/replication"
             }
           ]
         }
@@ -11263,6 +11267,19 @@ const courseCatalog = {
             "algorithms/hash"
           ],
           "page": "database/partitioning.html"
+        },
+        {
+          "id": "replication",
+          "title": "다른 건물에 사본 하나 더 두기",
+          "titleEn": "Keeping one more copy in another building",
+          "question": "같은 데이터를 다른 건물의 기계에 하나 더 두면 읽기와 정전에는 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/parallel-architectures",
+            "database/write-ahead-log",
+            "computer-architecture/faults"
+          ],
+          "page": "database/replication.html"
         }
       ]
     },
@@ -13755,6 +13772,7 @@ const courseCatalog = {
     "database/data-governance": "databases",
     "database/parallel-architectures": "databases",
     "database/partitioning": "databases",
+    "database/replication": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
