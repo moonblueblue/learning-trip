@@ -3271,6 +3271,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "security/signatures"
+            },
+            {
+              "id": "22",
+              "ref": "security/certificates"
             }
           ]
         },
@@ -3282,7 +3286,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/auth"
             }
           ]
@@ -3295,11 +3299,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/injection"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/memorybug"
             }
           ]
@@ -3312,7 +3316,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/side-channels"
             }
           ]
@@ -3325,15 +3329,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/social-engineering"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/anonymization"
             }
           ]
@@ -3346,7 +3350,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/quantum"
             }
           ]
@@ -11401,6 +11405,18 @@ const courseCatalog = {
             "security/cia"
           ],
           "page": "security/signatures.html"
+        },
+        {
+          "id": "certificates",
+          "title": "이 공개 키가 정말 은행 것일까?",
+          "titleEn": "Is this public key really the bank’s?",
+          "question": "이 공개 키가 정말 그 은행의 것인지 브라우저는 무엇을 따라가 믿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/signatures",
+            "security/key-exchange"
+          ],
+          "page": "security/certificates.html"
         }
       ]
     },
@@ -13374,6 +13390,7 @@ const courseCatalog = {
     "security/rsa": "security",
     "security/key-exchange": "security",
     "security/signatures": "security",
+    "security/certificates": "security",
     "security/auth": "security",
     "security/injection": "security",
     "security/memorybug": "security",
