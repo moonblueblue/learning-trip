@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사거리에 선 자율 주행 택시는 '앞차 브레이크 등이 켜지면 멈춘다' 같은 규칙만으로는 왼쪽·오른쪽·직진 가운데 하나를 고를 수 없는데, 손님이 말한 목적지가 있으면 어떻게 고를까요?">
+<title>목표 기반</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=8c9f63ec28ec658a"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a3748ef1b11269cc"></script>
+<script defer blocking="render" src="./goal-based.en.js?v=b3e54de4cfb6dfa0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 에이전트의 구조</p>
+    <h1>목표 기반</h1>
+    <p>사거리에 선 자율 주행 택시는 '앞차 브레이크 등이 켜지면 멈춘다' 같은 규칙만으로는 왼쪽·오른쪽·직진 가운데 하나를 고를 수 없는데, 손님이 말한 목적지가 있으면 어떻게 고를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">목적지를 두고 앞서 따져 보기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">목적지를 두고 앞서 따져 보기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-intro/goal-based.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 사거리에서 세 길이 갈라진다. 왼쪽 아래의 에이전트가 사거리에서 어느 길로 갈지 고르고, 길 위의 분은 그 길로 갔을 때 목적지까지 남은 시간이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "사거리에 선 자율 주행 택시는 '앞차 브레이크 등이 켜지면 멈춘다' 같은 규칙만으로는 왼쪽·오른쪽·직진 가운데 하나를 고를 수 없는데, 손님이 말한 목적지가 있으면 어떻게 고를까요?",
+ "terms": [
+  {
+   "term": "목표 기반 에이전트",
+   "meaning": "이루고 싶은 바깥의 모습을 두고, 행동마다 어떻게 될지 앞서 따져 그 모습에 가까워지는 행동을 고르는 에이전트.",
+   "step": 3
+  },
+  {
+   "term": "반응형 에이전트",
+   "meaning": "앞일을 따지지 않고 지각에 곧바로 행동으로 답하는 에이전트.",
+   "step": 6
+  },
+  {
+   "term": "숙고형 에이전트",
+   "meaning": "앞으로 어떻게 될지 따져 본 뒤에 행동을 고르는 에이전트.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사거리",
+   "role": "문제",
+   "title": "규칙만으로 길을 고를 수 있을까요",
+   "body": "택시가 사거리에 섰습니다. 왼쪽 길, 직진 길, 오른쪽 길이 있습니다. 택시의 프로그램에는 앞차 브레이크 등이 켜지면 멈춘다, 빨간불이면 멈춘다 같은 규칙이 있습니다.",
+   "takeaway": "규칙 목록에 길을 고르는 규칙이 있는지 찾아보세요.",
+   "chips": [
+    [
+     "목적지",
+     "없음"
+    ],
+    [
+     "고른 행동",
+     "?"
+    ],
+    [
+     "따진 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 길",
+      "nameSide": "left",
+      "level": "x"
+     },
+     "s": {
+      "type": "node",
+      "name": "직진 길",
+      "nameSide": "right",
+      "column": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "column": "x",
+      "name": "단순 반사 에이전트",
+      "tag": "?",
+      "tagTone": "gray",
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "규칙 목록",
+      "tabTone": "paper",
+      "rows": [
+       "빨간불: 멈춤",
+       "초록불: 출발"
+      ]
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "d": {
+      "from": "d",
+      "to": "x",
+      "waiting": true
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "waiting": true
+     },
+     "s": {
+      "from": "x",
+      "to": "s",
+      "waiting": true
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 사거리에서 왼쪽 길, 직진 길, 오른쪽 길로 점선이 갈라진다. 왼쪽 아래에 단순 반사 에이전트가 있고 그 옆 규칙 목록에 빨간불: 멈춤, 초록불: 출발이 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙만으로",
+   "role": "해 보기",
+   "title": "규칙은 출발만 말하고 길은 못 고릅니다",
+   "body": "초록불이니 규칙은 출발하라고 합니다. 그런데 세 길이 똑같이 출발이라 어느 쪽인지 말해 주지 않습니다. 어디로 가려는지가 규칙에 없기 때문입니다.",
+   "takeaway": "세 길에 적힌 물음표를 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "없음"
+    ],
+    [
+     "고른 행동",
+     "못 고름"
+    ],
+    [
+     "따진 시간",
+     "0.1초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 길",
+      "nameSide": "left",
+      "level": "x"
+     },
+     "s": {
+      "type": "node",
+      "name": "직진 길",
+      "nameSide": "right",
+      "column": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "column": "x",
+      "name": "단순 반사 에이전트",
+      "tag": "길 못 고름",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "규칙 목록",
+      "tabTone": "paper",
+      "rows": [
+       "빨간불: 멈춤",
+       "초록불: 출발"
+      ]
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "carry": {
+       "value": "출발",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "d": {
+      "from": "d",
+      "to": "x",
+      "carry": {
+       "value": "출발",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "waiting": true,
+      "label": "?"
+     },
+     "s": {
+      "from": "x",
+      "to": "s",
+      "waiting": true,
+      "label": "?"
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 목록에서 에이전트로, 에이전트에서 사거리로 화살표가 간다. 사거리에서 갈라지는 세 점선에는 모두 물음표가 붙고 에이전트가 빨강이 되며 길 못 고름이 뜬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앞서 따지기",
+   "role": "해 보기",
+   "title": "목적지가 있으면 앞서 따져 볼 수 있습니다",
+   "body": "손님이 공항이라고 말합니다. 이 에이전트는 세 길을 하나씩 갔다고 치고, 공항까지 얼마나 남을지 따져 봅니다. 이루고 싶은 모습을 두고 앞서 따져 고르는 에이전트를 목표 기반 에이전트라고 합니다.",
+   "takeaway": "세 길에 적힌 분을 견주어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "공항"
+    ],
+    [
+     "고른 행동",
+     "?"
+    ],
+    [
+     "따진 시간",
+     "따지는 중"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 길",
+      "nameSide": "left",
+      "level": "x"
+     },
+     "s": {
+      "type": "node",
+      "name": "직진 길",
+      "nameSide": "right",
+      "column": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "goal-based-agent",
+      "column": "x",
+      "name": "목표 기반 에이전트",
+      "tag": "따지는 중",
+      "tagTone": "amber",
+      "reveal": "tag",
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "목표",
+      "tabTone": "paper",
+      "rows": [
+       "공항에 닿기"
+      ]
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "carry": {
+       "value": "공항",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "d": {
+      "from": "d",
+      "to": "x",
+      "carry": {
+       "value": "갔다고 치기",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "carry": {
+       "value": "갔다고 치기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "공항 2분"
+     },
+     "s": {
+      "from": "x",
+      "to": "s",
+      "carry": {
+       "value": "갔다고 치기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "공항 7분"
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "carry": {
+       "value": "갔다고 치기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "공항 9분"
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 목록 자리에 목표라는 종이가 오고 공항에 닿기라고 적혀 있다. 에이전트의 이름이 목표 기반 에이전트다. 사거리에서 세 길로 모두 화살표가 가고 왼쪽에 공항 2분, 직진에 공항 7분, 오른쪽에 공항 9분이 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고르기",
+   "role": "답",
+   "title": "목적지에 가장 가까워지는 길을 고릅니다",
+   "body": "공항까지 왼쪽은 2분, 직진은 7분, 오른쪽은 9분입니다. 왼쪽이 가장 가까워지니 왼쪽을 고릅니다. 지각에 곧바로 답한 것이 아니라 결과를 견주어 고른 것입니다.",
+   "takeaway": "화살표로 남은 길의 분을 읽어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "공항"
+    ],
+    [
+     "고른 행동",
+     "왼쪽"
+    ],
+    [
+     "따진 시간",
+     "2초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 길",
+      "nameSide": "left",
+      "level": "x"
+     },
+     "s": {
+      "type": "node",
+      "name": "직진 길",
+      "nameSide": "right",
+      "column": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "goal-based-agent",
+      "column": "x",
+      "name": "목표 기반 에이전트",
+      "tag": "왼쪽",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "목표",
+      "tabTone": "paper",
+      "rows": [
+       "공항에 닿기"
+      ]
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "d": {
+      "from": "d",
+      "to": "x",
+      "carry": {
+       "value": "왼쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "carry": {
+       "value": "택시",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "공항 2분"
+     },
+     "s": {
+      "from": "x",
+      "to": "s",
+      "waiting": true,
+      "label": "공항 7분"
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "waiting": true,
+      "label": "공항 9분"
+     }
+    },
+    "memo": null
+   },
+   "description": "에이전트에서 사거리로, 사거리에서 왼쪽 길로 화살표가 간다. 다른 두 길은 점선이 된다. 에이전트가 초록이 되고 왼쪽이라고 뜬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목적지 바꾸기",
+   "role": "사례",
+   "title": "목적지가 바뀌면 목표 하나만 바꿉니다",
+   "body": "이번 손님은 역으로 갑니다. 길마다 규칙을 적어 두었다면 공항으로 가는 규칙 300줄을 모두 다시 적어야 합니다. 목표 기반 에이전트는 목표 한 줄만 역으로 바꾸고 다시 따져 봅니다.",
+   "takeaway": "종이에 적힌 두 줄 수를 견주어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "역"
+    ],
+    [
+     "고른 행동",
+     "오른쪽"
+    ],
+    [
+     "따진 시간",
+     "2초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 길",
+      "nameSide": "left",
+      "level": "x"
+     },
+     "s": {
+      "type": "node",
+      "name": "직진 길",
+      "nameSide": "right",
+      "column": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "goal-based-agent",
+      "column": "x",
+      "name": "목표 기반 에이전트",
+      "tag": "오른쪽",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "목표: 역",
+      "tabTone": "paper",
+      "rows": [
+       "고칠 줄 1",
+       "규칙이면 300"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "carry": {
+       "value": "역",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "d": {
+      "from": "d",
+      "to": "x",
+      "carry": {
+       "value": "오른쪽",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "waiting": true,
+      "label": "역 9분"
+     },
+     "s": {
+      "from": "x",
+      "to": "s",
+      "waiting": true,
+      "label": "역 6분"
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "carry": {
+       "value": "택시",
+       "tone": "green"
+      },
+      "phase": 2,
+      "label": "역 2분"
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 이름이 목표: 역이 되고 고칠 줄 1, 규칙이면 300이라고 적힌다. 세 길의 글이 역 9분, 역 6분, 역 2분으로 바뀌고 오른쪽으로 화살표가 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "급히 멈추기",
+   "role": "사례",
+   "title": "급할 때는 곧바로 답하는 쪽이 낫습니다",
+   "body": "신호등이 갑자기 빨간불로 바뀝니다. 단순 반사 에이전트는 규칙대로 0.1초 만에 멈춥니다. 앞일을 따지는 쪽은 2초가 걸려 늦습니다. 지각에 곧바로 답하는 이런 쪽을 반응형 에이전트라고 부릅니다.",
+   "takeaway": "두 에이전트에 적힌 시간을 견주어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "역"
+    ],
+    [
+     "고른 행동",
+     "멈춤"
+    ],
+    [
+     "따진 시간",
+     "0.1초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "단순 반사 에이전트",
+      "tag": "0.1초 멈춤",
+      "tagTone": "green",
+      "sub": "반응형 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "right",
+      "level": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "goal-based-agent",
+      "column": "x",
+      "name": "목표 기반 에이전트",
+      "tag": "늦음: 2초",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "목표: 역",
+      "tabTone": "paper",
+      "rows": [
+       "고칠 줄 1",
+       "규칙이면 300"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      }
+     },
+     "c": {
+      "type": "traffic-light",
+      "active": "red",
+      "column": "x",
+      "name": "신호등",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "d": {
+      "from": "x",
+      "to": "d",
+      "carry": {
+       "value": "빨간불",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "carry": {
+       "value": "빨간불",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "waiting": true
+     },
+     "c": {
+      "from": "c",
+      "to": "x",
+      "carry": {
+       "value": "신호",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "빨간불"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 길 자리에 단순 반사 에이전트가 서고 이름 아래에 반응형 에이전트라고 적힌다. 직진 길 자리에는 빨간불이 켜진 신호등이 서 있고 거기서 사거리로 빨간불이라고 적힌 화살표가 간다. 단순 반사 에이전트는 초록 0.1초 멈춤, 목표 기반 에이전트는 빨강 늦음: 2초다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 고르기",
+   "role": "사례",
+   "title": "길을 고를 때는 따져 보는 쪽이 낫습니다",
+   "body": "빨간불에 멈춘 사이 역으로 가는 길을 골라야 합니다. 곧바로 답하는 쪽이 하는 일은 멈춤뿐이고, 앞일을 따지는 쪽은 2초를 들여 오른쪽을 고릅니다. 이렇게 앞일을 따져 고르는 쪽을 숙고형 에이전트라고 부릅니다.",
+   "takeaway": "빨강에서 초록으로 바뀐 에이전트의 이름을 읽어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "역"
+    ],
+    [
+     "고른 행동",
+     "오른쪽"
+    ],
+    [
+     "따진 시간",
+     "2초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "단순 반사 에이전트",
+      "tag": "0.1초 멈춤",
+      "tagTone": "green",
+      "sub": "반응형 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "right",
+      "level": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "goal-based-agent",
+      "column": "x",
+      "name": "목표 기반 에이전트",
+      "tag": "오른쪽: 2초",
+      "tagTone": "green",
+      "sub": "숙고형 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "목표: 역",
+      "tabTone": "paper",
+      "rows": [
+       "고칠 줄 1",
+       "규칙이면 300"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      }
+     },
+     "c": {
+      "type": "traffic-light",
+      "active": "red",
+      "column": "x",
+      "name": "신호등",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "d": {
+      "from": "d",
+      "to": "x",
+      "carry": {
+       "value": "오른쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "reference": true
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "carry": {
+       "value": "택시",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "역 2분"
+     },
+     "c": {
+      "from": "c",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "목표 기반 에이전트가 초록이 되고 오른쪽: 2초라고 뜨며 이름 아래에 숙고형 에이전트라고 적힌다. 그 에이전트에서 사거리로, 사거리에서 오른쪽 길로 화살표가 간다. 단순 반사 에이전트는 앞 단계처럼 0.1초 멈춤이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 보기",
+   "role": "정리",
+   "title": "곧바로 답하기와 따져 고르기, 두 갈래입니다",
+   "body": "반응형 에이전트는 빠르지만 앞일을 못 보고, 숙고형 에이전트는 앞일을 보지만 시간이 듭니다. 목표를 두면 목적지가 바뀌어도 규칙을 다시 적지 않습니다. 급한 일인지, 앞일이 중요한 일인지 보고 고릅니다.",
+   "takeaway": "두 에이전트의 이름 아래에 적힌 갈래를 읽어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "역"
+    ],
+    [
+     "고른 행동",
+     "둘 다"
+    ],
+    [
+     "따진 시간",
+     "0.1초, 2초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "node",
+      "name": "택시가 선 사거리",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "l": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "단순 반사 에이전트",
+      "tag": "0.1초 멈춤",
+      "tagTone": "green",
+      "sub": "반응형 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "right",
+      "level": "x"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 길",
+      "nameSide": "below",
+      "level": "x",
+      "nameGap": 26
+     },
+     "d": {
+      "type": "device",
+      "icon": "goal-based-agent",
+      "column": "x",
+      "name": "목표 기반 에이전트",
+      "tag": "오른쪽: 2초",
+      "tagTone": "green",
+      "sub": "숙고형 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "nameSide": "below"
+     },
+     "k": {
+      "level": "d",
+      "type": "sheet",
+      "w": 122,
+      "topPad": true,
+      "tab": "목표: 역",
+      "tabTone": "paper",
+      "rows": [
+       "고칠 줄 1",
+       "규칙이면 300"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      }
+     },
+     "s": {
+      "type": "node",
+      "name": "직진 길",
+      "nameSide": "right",
+      "column": "x"
+     }
+    },
+    "links": {
+     "k": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "d": {
+      "from": "d",
+      "to": "x",
+      "carry": {
+       "value": "오른쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l": {
+      "from": "x",
+      "to": "l",
+      "reference": true
+     },
+     "r": {
+      "from": "x",
+      "to": "r",
+      "carry": {
+       "value": "택시",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "역 2분"
+     },
+     "s": {
+      "from": "x",
+      "to": "s",
+      "waiting": true,
+      "label": "역 6분"
+     }
+    },
+    "memo": "곧바로 = 반응형, 따져서 = 숙고형"
+   },
+   "description": "신호등 자리에 직진 길이 돌아온다. 단순 반사 에이전트는 반응형으로 0.1초 멈춤, 목표 기반 에이전트는 숙고형으로 오른쪽: 2초이고 둘 다 초록이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "node", "sheet", "traffic-light"].map(name => [name, Stage.objects[name]]));
+const CFG = {"x": [1.9, -1.1], "l": [-15.3], "s": [13.9], "r": [21], "d": [-12.3], "k": [-15.4], "c": [15.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

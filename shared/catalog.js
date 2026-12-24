@@ -4384,6 +4384,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "ai-intro/model-based"
+            },
+            {
+              "id": "24",
+              "ref": "ai-intro/goal-based"
             }
           ]
         }
@@ -14138,6 +14142,20 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "ai-intro/model-based.html"
+        },
+        {
+          "id": "goal-based",
+          "title": "목표 기반",
+          "titleEn": "Goal-based",
+          "question": "사거리에 선 자율 주행 택시는 '앞차 브레이크 등이 켜지면 멈춘다' 같은 규칙만으로는 왼쪽·오른쪽·직진 가운데 하나를 고를 수 없는데, 손님이 말한 목적지가 있으면 어떻게 고를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/model-based",
+            "ai-intro/simple-reflex",
+            "ai-intro/dynamic",
+            "algorithms/shortest"
+          ],
+          "page": "ai-intro/goal-based.html"
         }
       ]
     },
@@ -14973,6 +14991,7 @@ const courseCatalog = {
     "ai-intro/classify-environments": "ai-intro",
     "ai-intro/method-fit": "ai-intro",
     "ai-intro/simple-reflex": "ai-intro",
-    "ai-intro/model-based": "ai-intro"
+    "ai-intro/model-based": "ai-intro",
+    "ai-intro/goal-based": "ai-intro"
   }
 };
