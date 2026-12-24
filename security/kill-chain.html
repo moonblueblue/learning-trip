@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="실제 침입은 어떤 단계를 거치고, 어느 단계에서 끊을 수 있을까요?">
+<title>네 단계로 이어진 침입과 끊는 자리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8769253ca7284f33"></script>
+<script defer blocking="render" src="./kill-chain.en.js?v=07af3a2251ff24f7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 공격과 악성코드</p>
+    <h1>네 단계로 이어진 침입과 끊는 자리</h1>
+    <p>실제 침입은 어떤 단계를 거치고, 어느 단계에서 끊을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">고객 정보가 새어 나가기까지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">고객 정보가 새어 나가기까지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/security/kill-chain.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 왼쪽 아래의 공격자에서 오른쪽 위의 파일 서버까지 한 줄이다. 줄의 선은 공격이 나아간 차례이고, 아래쪽 이름표는 그 단계의 목적, 기계 위 이름표의 둘째 줄은 쓴 방법이다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "실제 침입은 어떤 단계를 거치고, 어느 단계에서 끊을 수 있을까요?",
+ "terms": [
+  {
+   "term": "공격 전술",
+   "meaning": "공격자가 한 단계에서 이루려는 목적. 살펴보기, 들어오기 같은 것.",
+   "step": 2
+  },
+  {
+   "term": "킬 체인",
+   "meaning": "침입이 살펴보기부터 목표 달성까지 거치는 단계를 차례로 늘어놓은 것. 어느 단계에서든 끊으면 그 뒤를 막는다.",
+   "step": 3
+  },
+  {
+   "term": "공격 기법",
+   "meaning": "공격자가 한 목적을 이루려고 실제로 쓴 방법. 들어오기 위해 보낸 속이는 메일 같은 것.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새어 나간 뒤",
+   "role": "문제",
+   "title": "새어 나간 뒤에야 알았습니다",
+   "body": "회사의 파일 서버에서 고객 정보가 새어 나갔습니다. 공격자는 처음부터 파일 서버에 있었던 것이 아닙니다. 어떤 길을 거쳐 왔고, 어디에서 끊을 수 있었을까요?",
+   "takeaway": "공격자와 붉은 파일 서버 사이에 무엇이 있는지 보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 1"
+    ],
+    [
+     "공격이 온 곳",
+     "파일 서버"
+    ],
+    [
+     "고객 정보",
+     "새어 나감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "harmed": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "새어 나감"
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "침입한 길",
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "waiting": true
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "waiting": true
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 공격자가 있고, 오른쪽 위로 직원 컴퓨터, 관리 서버, 파일 서버가 한 줄로 서 있습니다. 사이는 점선으로 이어져 있고, 넷을 두른 구역에 침입한 길이라고 적혀 있습니다. 파일 서버만 붉고 새어 나감이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음 두 걸음",
+   "role": "해 보기",
+   "title": "먼저 살펴보고, 그다음 들어옵니다",
+   "body": "기록을 처음부터 되짚어 봅니다. 공격자는 먼저 회사 누리집에서 직원의 메일 주소를 살펴보고, 그 주소로 속이는 메일을 보내 직원 컴퓨터로 들어왔습니다. 이렇게 한 단계에서 이루려는 목적을 공격 전술이라고 합니다.",
+   "takeaway": "선의 양 끝 아래에 적힌 말을 차례로 읽어 보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 1"
+    ],
+    [
+     "공격이 온 곳",
+     "직원 컴퓨터"
+    ],
+    [
+     "고객 정보",
+     "새어 나감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "harmed": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "새어 나감"
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "침입한 길",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "속이는 메일",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "waiting": true
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에서 직원 컴퓨터로 진한 선이 이어집니다. 공격자 아래에 살펴보기, 직원 컴퓨터 아래에 들어오기라고 적힌 이름표가 붙고, 둘 다 둘째 줄에 공격 전술이라고 적혀 있습니다. 직원 컴퓨터가 붉어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 두 걸음",
+   "role": "해 보기",
+   "title": "옆으로 퍼진 뒤에야 목표에 닿습니다",
+   "body": "직원 컴퓨터에는 고객 정보가 없습니다. 공격자는 거기서 훔친 비밀번호로 관리 서버까지 퍼지고, 마침내 파일 서버에서 목표를 이룹니다. 살펴보기부터 목표 달성까지 이어진 이 단계들을 킬 체인이라고 합니다.",
+   "takeaway": "줄 아래에 적힌 네 말을 왼쪽부터 이어 읽어 보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 1"
+    ],
+    [
+     "공격이 온 곳",
+     "파일 서버"
+    ],
+    [
+     "고객 정보",
+     "새어 나감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "harmed": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "새어 나감"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     },
+     "l3": {
+      "type": "label",
+      "at": "l3",
+      "text": "퍼지기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "g"
+     },
+     "l4": {
+      "type": "label",
+      "at": "l4",
+      "text": "목표 달성",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "f"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "킬 체인",
+      "tone": "teal",
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "carry": {
+       "value": "훔친 비밀번호",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "carry": {
+       "value": "파일 요청",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "직원 컴퓨터에서 관리 서버로, 다시 파일 서버로 진한 선이 이어지고 관리 서버가 붉어집니다. 두 물체 아래에 퍼지기와 목표 달성이라는 이름표가 붙습니다. 공격자부터 파일 서버까지 두른 점선 구역에 킬 체인이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방법 적기",
+   "role": "해 보기",
+   "title": "목적과 따로, 쓴 방법을 적습니다",
+   "body": "같은 사건을 다시 따라가며, 기계마다 실제로 쓴 방법을 그 위에 적습니다. 이 방법을 공격 기법이라고 합니다. 실제 사건에서 본 전술과 기법을 이렇게 나눠 표로 모아 공개한 것이 MITRE ATT&CK입니다.",
+   "takeaway": "기계 하나를 골라 아래의 목적과 위의 방법을 짝지어 보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 1"
+    ],
+    [
+     "공격이 온 곳",
+     "파일 서버"
+    ],
+    [
+     "고객 정보",
+     "새어 나감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "harmed": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right",
+      "sub": "공격 기법: 속이는 메일"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right",
+      "sub": "공격 기법: 훔친 비밀번호"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "공격 기법: 파일 빼내기"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     },
+     "l3": {
+      "type": "label",
+      "at": "l3",
+      "text": "퍼지기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "g"
+     },
+     "l4": {
+      "type": "label",
+      "at": "l4",
+      "text": "목표 달성",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "f"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "킬 체인",
+      "tone": "teal",
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "공격",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "carry": {
+       "value": "공격",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "carry": {
+       "value": "공격",
+       "tone": "red"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에서 파일 서버까지 진한 선이 다시 이어집니다. 직원 컴퓨터 위에 공격 기법: 속이는 메일, 관리 서버 위에 공격 기법: 훔친 비밀번호, 파일 서버 위에 공격 기법: 파일 빼내기라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일찍 끊기",
+   "role": "답",
+   "title": "앞에서 끊으면 뒤가 모두 사라집니다",
+   "body": "속이는 메일을 걸러 냈다면 어땠을까요? 들어오지 못했으니 퍼질 수도, 목표에 닿을 수도 없습니다. 단계는 앞이 있어야 뒤가 있으므로, 어느 단계에서 끊어도 그 뒤는 일어나지 않습니다.",
+   "takeaway": "끊긴 자리 뒤에 있는 물체들의 색을 보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 1"
+    ],
+    [
+     "공격이 온 곳",
+     "아직 밖"
+    ],
+    [
+     "고객 정보",
+     "지킴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right",
+      "sub": "메일 거르기",
+      "tone": "paper"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right",
+      "sub": "공격 기법: 훔친 비밀번호"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "공격 기법: 파일 빼내기"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     },
+     "l3": {
+      "type": "label",
+      "at": "l3",
+      "text": "퍼지기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "g"
+     },
+     "l4": {
+      "type": "label",
+      "at": "l4",
+      "text": "목표 달성",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "f"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "킬 체인",
+      "tone": "teal",
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "cut": true
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "waiting": true
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에서 직원 컴퓨터로 가는 선이 붉은 ✕로 끊기고 직원 컴퓨터 위에 메일 거르기라고 적힙니다. 그 뒤의 직원 컴퓨터, 관리 서버, 파일 서버가 모두 붉지 않습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 사건",
+   "role": "사례",
+   "title": "이번에는 방법이 달랐습니다",
+   "body": "메일 거르기를 두었는데 다음 달에 또 새어 나갔습니다. 이번에는 메일 대신 고치지 않은 틈으로 들어왔습니다. 메일을 쓰지 않았으니 메일 거르기로는 막지 못합니다.",
+   "takeaway": "기계 위의 세 방법 가운데 사건 1과 다른 하나를 찾아보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 2"
+    ],
+    [
+     "공격이 온 곳",
+     "파일 서버"
+    ],
+    [
+     "고객 정보",
+     "새어 나감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right",
+      "sub": "공격 기법: 고치지 않은 틈",
+      "tone": "amber"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right",
+      "sub": "공격 기법: 훔친 비밀번호"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "공격 기법: 파일 빼내기"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     },
+     "l3": {
+      "type": "label",
+      "at": "l3",
+      "text": "퍼지기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "g"
+     },
+     "l4": {
+      "type": "label",
+      "at": "l4",
+      "text": "목표 달성",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "f"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "킬 체인",
+      "tone": "teal",
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "공격",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "carry": {
+       "value": "공격",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "carry": {
+       "value": "공격",
+       "tone": "red"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "진한 선이 공격자에서 파일 서버까지 다시 이어지고, 직원 컴퓨터와 관리 서버, 파일 서버가 다시 붉어집니다. 직원 컴퓨터 위의 이름표만 살구색 공격 기법: 고치지 않은 틈으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표로 견주기",
+   "role": "사례",
+   "title": "표로 적으면 다른 줄이 보입니다",
+   "body": "두 사건을 표로 적어 견줍니다. 줄마다 목적을 두고, 사건마다 쓴 방법을 옆에 적습니다. 목적 넷은 모두 같고, 들어오기의 방법만 다릅니다.",
+   "takeaway": "표의 줄을 하나씩 가로로 읽으며 두 사건이 다른 줄을 찾아보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 1 · 사건 2"
+    ],
+    [
+     "공격이 온 곳",
+     "파일 서버"
+    ],
+    [
+     "고객 정보",
+     "새어 나감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right",
+      "sub": "공격 기법: 고치지 않은 틈",
+      "tone": "amber"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right",
+      "sub": "공격 기법: 훔친 비밀번호"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "공격 기법: 파일 빼내기"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     },
+     "l3": {
+      "type": "label",
+      "at": "l3",
+      "text": "퍼지기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "g"
+     },
+     "l4": {
+      "type": "label",
+      "at": "l4",
+      "text": "목표 달성",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "f"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "킬 체인",
+      "tone": "teal",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "t": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 202,
+      "h": 152,
+      "name": "사건 표",
+      "nameSide": "right",
+      "ui": {
+       "kind": "menu",
+       "bar": false,
+       "selected": 2,
+       "rows": [
+        "목적 : 사건 1 / 사건 2",
+        "살펴보기 : 주소 / 같음",
+        "들어오기 : 메일 / 틈",
+        "퍼지기 : 비밀번호 / 같음",
+        "목표 달성 : 파일 / 같음"
+       ]
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "reference": true
+     },
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "reference": true,
+      "via": [
+       [
+        24.1,
+        11.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 사건 표를 띄운 화면이 섭니다. 표의 줄은 목적 : 사건 1 / 사건 2, 살펴보기 : 주소 / 같음, 들어오기 : 메일 / 틈, 퍼지기 : 비밀번호 / 같음, 목표 달성 : 파일 / 같음이고, 들어오기 줄만 색이 다릅니다. 화면은 직원 컴퓨터와 선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늦게라도 끊기",
+   "role": "사례",
+   "title": "마지막에 끊어도 파일은 지킵니다",
+   "body": "두 사건은 들어온 뒤의 방법이 같았습니다. 그래서 파일 서버를 열 때 휴대폰으로 한 번 더 확인하게 했습니다. 이미 관리 서버까지 퍼졌더라도 고객 정보에는 닿지 못해, 두 사건 모두 여기서 멈춥니다.",
+   "takeaway": "붉은 것이 어디까지이고 파일 서버는 어떤지 보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 2"
+    ],
+    [
+     "공격이 온 곳",
+     "관리 서버"
+    ],
+    [
+     "고객 정보",
+     "지킴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right",
+      "sub": "공격 기법: 고치지 않은 틈",
+      "tone": "amber"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right",
+      "sub": "공격 기법: 훔친 비밀번호"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "한 번 더 확인",
+      "tone": "paper"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     },
+     "l3": {
+      "type": "label",
+      "at": "l3",
+      "text": "퍼지기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "g"
+     },
+     "l4": {
+      "type": "label",
+      "at": "l4",
+      "text": "목표 달성",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "f"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "킬 체인",
+      "tone": "teal",
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "관리 서버에서 파일 서버로 가는 선이 붉은 ✕로 끊기고 파일 서버 위에 한 번 더 확인이라고 적힙니다. 직원 컴퓨터와 관리 서버는 붉지만 파일 서버는 붉지 않습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "단계마다 끊을 자리를 둡니다",
+   "body": "침입은 살펴보기, 들어오기, 퍼지기, 목표 달성으로 이어집니다. 목적과 방법을 나눠 적으면 사건끼리 견줄 수 있고, 어느 단계를 끊을지 보입니다. 전술, 기법과 그 세부 절차를 묶어 TTP라고 부르기도 합니다.",
+   "takeaway": "기계마다 아래의 목적과 위의 방법을 하나씩 짝지어 보세요.",
+   "chips": [
+    [
+     "본 사건",
+     "사건 1 · 사건 2"
+    ],
+    [
+     "공격이 온 곳",
+     "관리 서버"
+    ],
+    [
+     "고객 정보",
+     "지킴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "settings-2",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "n1",
+      "text": "공격자",
+      "align": "right"
+     },
+     "n2": {
+      "type": "label",
+      "at": "n2",
+      "text": "직원 컴퓨터",
+      "align": "right",
+      "sub": "공격 기법: 고치지 않은 틈",
+      "tone": "amber"
+     },
+     "n3": {
+      "type": "label",
+      "at": "n3",
+      "text": "관리 서버",
+      "align": "right",
+      "sub": "공격 기법: 훔친 비밀번호"
+     },
+     "n4": {
+      "type": "label",
+      "at": "n4",
+      "text": "파일 서버",
+      "align": "right",
+      "sub": "한 번 더 확인",
+      "tone": "paper"
+     },
+     "l1": {
+      "type": "label",
+      "at": "l1",
+      "text": "살펴보기",
+      "align": "left",
+      "sub": "공격 전술"
+     },
+     "l2": {
+      "type": "label",
+      "at": "l2",
+      "text": "들어오기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "p"
+     },
+     "l3": {
+      "type": "label",
+      "at": "l3",
+      "text": "퍼지기",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "g"
+     },
+     "l4": {
+      "type": "label",
+      "at": "l4",
+      "text": "목표 달성",
+      "align": "left",
+      "sub": "공격 전술",
+      "reveal": "f"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "p",
+       "g",
+       "f"
+      ],
+      "name": "킬 체인",
+      "tone": "teal",
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "cut": true
+     }
+    },
+    "memo": "한 단계만 끊어도 그 뒤는 멈춘다"
+   },
+   "description": "움직이는 값은 없습니다. 킬 체인 구역의 넷마다 아래에 공격 전술이 있고, 직원 컴퓨터와 관리 서버 위에는 쓴 방법이, 파일 서버 위에는 한 번 더 확인이 적혀 있습니다. 관리 서버와 파일 서버 사이가 끊겨 있고 파일 서버는 붉지 않습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "person", "screen", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [24.1, 16.1], "a": [0, 0.0], "p": [0, 11.8], "g": [0, 23.6], "f": [0, 35.4], "l1": [4.5, -2.36], "n1": [-6.43, 5.43], "l2": [5.64, 7.01], "n2": [-7.0, 16.51], "l3": [4.36, 19.96], "n3": [-7.0, 28.31], "l4": [4.43, 32.26], "n4": [-7.96, 38.58]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
