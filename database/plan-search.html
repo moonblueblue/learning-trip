@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 답을 내는 실행 방법이 수십 가지라면 가장 싼 것을 어떻게 찾을까요?">
+<title>가장 싼 실행 계획 찾기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=67ab51c21b6e9745"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d87a8f0a8915d210"></script>
+<script defer blocking="render" src="./plan-search.en.js?v=b94dd4f2dd0f8da9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 질의 최적화와 튜닝</p>
+    <h1>가장 싼 실행 계획 찾기</h1>
+    <p>같은 답을 내는 실행 방법이 수십 가지라면 가장 싼 것을 어떻게 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 테이블을 잇는 가장 싼 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 테이블을 잇는 가장 싼 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/plan-search.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 비용은 읽는 페이지 수로만 센다. 학생 1000명 10쪽, 수강 1만 건 100쪽, 과목 500개 5쪽이고 세찬은 10과목을 듣는다. 인덱스로 수강을 찾으면 인덱스 1쪽과 흩어진 10쪽이다. 작은 쪽은 메모리에 다 들어간다고 본다. 학생과 과목은 같은 열이 없어 둘만 먼저 잇는 묶음은 그리지 않는다. 무작위로 찾거나 그때그때 좋아 보이는 것을 고르는 방법은 다루지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "같은 답을 내는 실행 방법이 수십 가지라면 가장 싼 것을 어떻게 찾을까요?",
+ "terms": [
+  {
+   "term": "동치 규칙",
+   "meaning": "결과를 바꾸지 않고 식의 모양만 바꾸는 규칙",
+   "step": 2
+  },
+  {
+   "term": "접근 경로",
+   "meaning": "테이블 하나에서 필요한 행을 읽어 오는 방법",
+   "step": 3
+  },
+  {
+   "term": "조인 순서",
+   "meaning": "여러 테이블을 어느 것부터 이을지 정한 차례",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 많다",
+   "role": "문제",
+   "title": "같은 답을 내는 계획이 수십 가지입니다",
+   "body": "세찬이 듣는 과목 이름을 찾으려면 학생, 수강, 과목 세 테이블을 이어야 합니다. 먼저 이을 둘, 읽는 방법, 고르는 때를 바꾸면 계획은 수십 가지가 됩니다. 다 따로 셈하지 않고 가장 싼 것을 찾을 수 있을까요?",
+   "takeaway": "아직 모르는 묶음 셋을 찾아보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "모름"
+    ],
+    [
+     "셈",
+     "없음"
+    ],
+    [
+     "읽는 페이지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "t",
+      "dx": -1.38,
+      "dy": -1.38,
+      "text": "고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1000명, 10쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "?",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     }
+    },
+    "links": {
+     "a1": {
+      "from": "s",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ta": {
+      "from": "p",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 줄에 학생 1000명 10쪽, 수강 1만 건 100쪽, 과목 500개 5쪽 원판이 있습니다. 그 위에 학생+수강과 수강+과목, 맨 위에 셋 다 원판이 있고 모두 물음표입니다. 맨 위 옆에 고르기라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고르기 먼저",
+   "role": "해 보기",
+   "title": "고르는 일을 아래로 내려도 답은 같습니다",
+   "body": "셋을 다 이은 뒤 세찬만 고르나, 학생에서 세찬만 고른 뒤 이으나 결과는 같습니다. 이렇게 결과를 바꾸지 않고 식만 바꾸는 규칙을 동치 규칙이라 합니다. 먼저 고르면 이을 학생이 1000명에서 1명으로 줄어듭니다.",
+   "takeaway": "고르기가 어디로 내려왔는지, 학생이 몇 명 남았는지 보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "고르는 때"
+    ],
+    [
+     "셈",
+     "없음"
+    ],
+    [
+     "읽는 페이지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 10쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "?",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "고르기",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "고르기",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "고르기가 맨 위에서 학생+수강을 거쳐 학생으로 내려와, 그 옆에 동치 규칙: 고르기라고 적힙니다. 학생은 1000명에서 1명이 되고, 읽는 페이지는 10쪽 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "읽는 길",
+   "role": "해 보기",
+   "title": "테이블마다 가장 싸게 읽는 길을 고릅니다",
+   "body": "한 테이블에서 행을 읽어 오는 방법을 접근 경로라 합니다. 세찬을 찾으려고 학생 테이블을 다 훑으면 10쪽, 인덱스로 찾으면 인덱스 1쪽과 테이블 1쪽으로 2쪽입니다. 싼 쪽인 2쪽만 적어 둡니다.",
+   "takeaway": "학생의 읽는 페이지가 얼마로 줄었는지 보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "접근 경로"
+    ],
+    [
+     "셈",
+     "1 + 1 = 2쪽"
+    ],
+    [
+     "읽는 페이지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 2쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "?",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "g": {
+      "type": "label",
+      "at": "s",
+      "dx": 1.65,
+      "dy": 1.35,
+      "text": "접근 경로: 인덱스",
+      "align": "left",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 원판 옆에 접근 경로: 인덱스라는 글이 더해지고, 학생은 1명, 10쪽에서 1명, 2쪽이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘을 잇기",
+   "role": "해 보기",
+   "title": "학생과 수강을 잇는 가장 싼 값을 적습니다",
+   "body": "세찬 한 명을 읽는 데 2쪽, 인덱스로 세찬의 수강 10건을 찾는 데 1 + 10 = 11쪽이라 모두 13쪽입니다. 수강 테이블을 다 훑으면 2 + 100 = 102쪽이니 버립니다. 가장 싼 13쪽만 적어 둡니다.",
+   "takeaway": "두 원판에서 온 쪽 수를 더해 보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "둘 잇기"
+    ],
+    [
+     "셈",
+     "2 + 11 = 13쪽"
+    ],
+    [
+     "읽는 페이지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 2쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "10건, 13쪽 < 102쪽",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "g": {
+      "type": "label",
+      "at": "s",
+      "dx": 1.65,
+      "dy": 1.35,
+      "text": "접근 경로: 인덱스",
+      "align": "left",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "carry": {
+       "value": "11쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "a1": {
+      "from": "s",
+      "to": "p",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "2쪽",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학생에서 2쪽, 수강에서 11쪽이 학생+수강 원판으로 갑니다. 그 원판이 초록이 되고 물음표가 10건, 13쪽 < 102쪽이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 둘",
+   "role": "해 보기",
+   "title": "수강과 과목도 같은 방법으로 적습니다",
+   "body": "이번에는 수강과 과목을 먼저 이어 봅니다. 고를 조건이 없어 두 테이블을 다 읽으니 100 + 5 = 105쪽이고 1만 건이 남습니다. 학생과 과목은 같은 열이 없어 둘만 먼저 잇지 않습니다.",
+   "takeaway": "두 묶음에 남은 행 수를 견주어 보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "둘 잇기"
+    ],
+    [
+     "셈",
+     "100 + 5 = 105쪽"
+    ],
+    [
+     "읽는 페이지",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 2쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "10건, 13쪽 < 102쪽",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "1만 건, 105쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "?",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": null
+     },
+     "g": {
+      "type": "label",
+      "at": "s",
+      "dx": 1.65,
+      "dy": 1.35,
+      "text": "접근 경로: 인덱스",
+      "align": "left",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "phase": 0,
+      "reference": true
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "carry": {
+       "value": "100쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "carry": {
+       "value": "5쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "a1": {
+      "from": "s",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "수강에서 100쪽, 과목에서 5쪽이 수강+과목 원판으로 갑니다. 그 원판이 초록이 되고 물음표가 1만 건, 105쪽이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셋을 잇기",
+   "role": "해 보기",
+   "title": "적어 둔 값을 꺼내 순서를 견줍니다",
+   "body": "셋을 이을 때는 적어 둔 값에 남은 테이블을 읽는 쪽 수만 더합니다. 학생+수강에 과목을 이으면 13 + 5 = 18쪽, 수강+과목에 학생을 이으면 105 + 2 = 107쪽입니다. 싼 쪽은 학생, 수강, 과목 차례이고, 이런 차례를 조인 순서라 합니다.",
+   "takeaway": "맨 위에 적힌 두 값 가운데 작은 쪽을 찾아보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "조인 순서"
+    ],
+    [
+     "셈",
+     "13 + 5, 105 + 2"
+    ],
+    [
+     "읽는 페이지",
+     "18쪽 < 107쪽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 2쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "10건, 13쪽 < 102쪽",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "1만 건, 105쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "10건, 18쪽 < 107쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "g": {
+      "type": "label",
+      "at": "s",
+      "dx": 1.65,
+      "dy": 1.35,
+      "text": "접근 경로: 인덱스",
+      "align": "left",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "label",
+      "at": "t",
+      "dx": -1.38,
+      "dy": -1.38,
+      "text": "조인 순서: 학생, 수강, 과목",
+      "align": "right",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "phase": 0,
+      "reference": true
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "phase": 0,
+      "reference": true
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "phase": 0,
+      "reference": true
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "carry": {
+       "value": "105 + 2쪽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a1": {
+      "from": "s",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "ta": {
+      "from": "p",
+      "to": "t",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "13 + 5쪽",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학생+수강에서 13 + 5쪽, 수강+과목에서 105 + 2쪽이 맨 위로 갑니다. 셋 다의 물음표가 10건, 18쪽 < 107쪽이 되고, 옆에 조인 순서: 학생, 수강, 과목이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "싼 것만",
+   "role": "답",
+   "title": "가장 싼 18쪽짜리 계획만 남깁니다",
+   "body": "107쪽이 드는 순서는 버리고 18쪽짜리 계획을 고릅니다. 작은 묶음의 가장 싼 값을 적어 두고 큰 묶음에서 다시 썼으니, 수십 가지 계획을 처음부터 끝까지 따로 셈하지 않아도 됩니다.",
+   "takeaway": "버린 묶음이 어느 것인지 찾아보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "계획 고르기"
+    ],
+    [
+     "셈",
+     "13 + 5 = 18쪽"
+    ],
+    [
+     "읽는 페이지",
+     "18쪽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 2쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "10건, 13쪽 < 102쪽",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "버림: 105쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "colour": "silver"
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "10건, 18쪽 < 107쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "g": {
+      "type": "label",
+      "at": "s",
+      "dx": 1.65,
+      "dy": 1.35,
+      "text": "접근 경로: 인덱스",
+      "align": "left",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "label",
+      "at": "t",
+      "dx": -1.38,
+      "dy": -1.38,
+      "text": "조인 순서: 학생, 수강, 과목",
+      "align": "right",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "phase": 0,
+      "reference": true
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "phase": 0,
+      "reference": true
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "phase": 0,
+      "reference": true
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "phase": 0,
+      "reference": true
+     },
+     "a1": {
+      "from": "s",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "ta": {
+      "from": "p",
+      "to": "t",
+      "reference": true,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "수강+과목 원판이 흐려지며 버림: 105쪽이라고 적힙니다. 학생+수강은 초록 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테이블 열 개",
+   "role": "사례",
+   "title": "테이블이 열 개면 순서만 176억 가지입니다",
+   "body": "왼쪽과 오른쪽을 바꾼 것, 같은 열이 없는 둘을 먼저 잇는 것까지 모두 세면 테이블 셋을 잇는 순서는 12가지지만, 열 개면 176억 가지입니다. 순서마다 따로 셈하면 너무 오래 걸립니다. 묶음마다 값을 적어 두면 테이블 하나짜리까지 쳐도 적을 묶음은 1023개뿐입니다.",
+   "takeaway": "새 판의 두 수를 견주어 보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "세어 보기"
+    ],
+    [
+     "셈",
+     "1023개"
+    ],
+    [
+     "읽는 페이지",
+     "18쪽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 2쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "10건, 13쪽 < 102쪽",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "q": {
+      "type": "node",
+      "name": "수강+과목",
+      "sub": "버림: 105쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "colour": "silver"
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "10건, 18쪽 < 107쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "g": {
+      "type": "label",
+      "at": "s",
+      "dx": 1.65,
+      "dy": 1.35,
+      "text": "접근 경로: 인덱스",
+      "align": "left",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "label",
+      "at": "t",
+      "dx": -1.38,
+      "dy": -1.38,
+      "text": "조인 순서: 학생, 수강, 과목",
+      "align": "right",
+      "tone": "teal"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "테이블 열 개",
+      "tabTone": "paper",
+      "topPad": true,
+      "w": 128,
+      "rows": [
+       "순서 176억 가지",
+       "묶음 1023개"
+      ]
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "phase": 0,
+      "reference": true
+     },
+     "b2": {
+      "from": "e",
+      "to": "q",
+      "phase": 0,
+      "reference": true
+     },
+     "b3": {
+      "from": "c",
+      "to": "q",
+      "phase": 0,
+      "reference": true
+     },
+     "tb": {
+      "from": "q",
+      "to": "t",
+      "phase": 0,
+      "reference": true
+     },
+     "a1": {
+      "from": "s",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "ta": {
+      "from": "p",
+      "to": "t",
+      "reference": true,
+      "phase": 0
+     },
+     "kt": {
+      "from": "k",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위에 테이블 열 개라는 판이 새로 나타나고, 순서 176억 가지, 묶음 1023개라고 적혀 있습니다. 회색 선이 그 판을 맨 위 원판에 잇습니다. 원판 여섯은 앞 단계 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "계획대로",
+   "role": "정리",
+   "title": "고른 계획 하나만 실행합니다",
+   "body": "세찬 1명을 수강 10건과 잇고, 맨 위에서 과목과 이어 과목 이름 열 개를 얻습니다. 실행한 것은 18쪽짜리 계획 하나입니다. 어림한 행 수가 틀리면 가장 싼 것을 놓칠 수 있으니 통계를 자주 새로 고칩니다.",
+   "takeaway": "세 테이블의 행이 어디에서 만나는지 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "정하는 것",
+     "실행"
+    ],
+    [
+     "셈",
+     "13 + 5 = 18쪽"
+    ],
+    [
+     "읽는 페이지",
+     "18쪽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "label",
+      "at": "s",
+      "dx": -1.7,
+      "dy": -1.7,
+      "text": "동치 규칙: 고르기",
+      "align": "right",
+      "tone": "teal"
+     },
+     "s": {
+      "type": "node",
+      "name": "학생",
+      "sub": "1명, 2쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "icon": "table"
+     },
+     "e": {
+      "type": "node",
+      "name": "수강",
+      "sub": "1만 건, 100쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "c": {
+      "type": "node",
+      "name": "과목",
+      "sub": "500과목, 5쪽",
+      "nameSide": "below",
+      "nameGap": 24,
+      "reveal": null,
+      "icon": "table"
+     },
+     "p": {
+      "type": "node",
+      "name": "학생+수강",
+      "sub": "10건, 13쪽 < 102쪽",
+      "nameSide": "left",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "t": {
+      "type": "node",
+      "name": "셋 다",
+      "sub": "10건, 18쪽 < 107쪽",
+      "nameSide": "right",
+      "nameShift": -9,
+      "reveal": true,
+      "colour": "green"
+     },
+     "g": {
+      "type": "label",
+      "at": "s",
+      "dx": 1.65,
+      "dy": 1.35,
+      "text": "접근 경로: 인덱스",
+      "align": "left",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "label",
+      "at": "t",
+      "dx": -1.38,
+      "dy": -1.38,
+      "text": "조인 순서: 학생, 수강, 과목",
+      "align": "right",
+      "tone": "teal"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "테이블 열 개",
+      "tabTone": "paper",
+      "topPad": true,
+      "w": 128,
+      "rows": [
+       "순서 176억 가지",
+       "묶음 1023개"
+      ]
+     }
+    },
+    "links": {
+     "a2": {
+      "from": "e",
+      "to": "p",
+      "phase": 0,
+      "carry": {
+       "value": "10건",
+       "tone": "amber"
+      }
+     },
+     "a1": {
+      "from": "s",
+      "to": "p",
+      "phase": 0,
+      "carry": {
+       "value": "1명",
+       "tone": "amber"
+      }
+     },
+     "ta": {
+      "from": "p",
+      "to": "t",
+      "phase": 1,
+      "carry": {
+       "value": "10건",
+       "tone": "amber"
+      }
+     },
+     "kt": {
+      "from": "k",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "500과목",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "1명이 학생에서, 10건이 수강에서 학생+수강으로 가고, 이어진 10건이 과목에서 온 500과목과 맨 위에서 만납니다. 버린 수강+과목 원판은 치웠습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "node", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-8.9, -8.9], "e": [0, 0], "c": [8.9, 8.9], "p": [-8.9, 0], "q": [0, 8.9], "t": [-8.9, 8.9], "k": [-22, 8.9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

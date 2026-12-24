@@ -3045,6 +3045,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "database/tuning"
+            },
+            {
+              "id": "53",
+              "ref": "database/plan-search"
             }
           ]
         },
@@ -3056,39 +3060,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/transactions"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/serializability"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/locks"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/two-phase-locking"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/phantoms"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "database/timestamp-optimistic"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "database/mvcc"
             }
           ]
@@ -3101,23 +3105,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "database/failures-storage"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "database/security-privacy"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "database/data-states"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3130,23 +3134,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "database/star-schema"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "database/data-mining"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "database/data-governance"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -11040,6 +11044,22 @@ const courseCatalog = {
             "computer-architecture/profiling"
           ],
           "page": "database/tuning.html"
+        },
+        {
+          "id": "plan-search",
+          "title": "가장 싼 실행 계획 찾기",
+          "titleEn": "Finding the cheapest execution plan",
+          "question": "같은 답을 내는 실행 방법이 수십 가지라면 가장 싼 것을 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/query-processing",
+            "database/join-algorithms",
+            "database/selectivity",
+            "database/relational-algebra",
+            "math/equivalence",
+            "algorithms/dynamic"
+          ],
+          "page": "database/plan-search.html"
         }
       ]
     },
@@ -13394,6 +13414,7 @@ const courseCatalog = {
     "database/selectivity": "databases",
     "database/covering-index": "databases",
     "database/tuning": "databases",
+    "database/plan-search": "databases",
     "database/transactions": "databases",
     "database/consistency-isolation": "databases",
     "database/isolation-levels": "databases",
