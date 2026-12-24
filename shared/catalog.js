@@ -3683,6 +3683,19 @@ const courseCatalog = {
               "ref": "software-engineering/code-smells"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "아키텍처와 API",
+          "titleEn": "Architecture & APIs",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "30",
+              "ref": "software-engineering/architecture-views"
+            }
+          ]
         }
       ]
     },
@@ -12516,6 +12529,19 @@ const courseCatalog = {
             "programming/testing"
           ],
           "page": "software-engineering/code-smells.html"
+        },
+        {
+          "id": "architecture-views",
+          "title": "개발자와 운영자에게 따로 그려 주기",
+          "titleEn": "Separate pictures for developers and operators",
+          "question": "같은 시스템을 개발자와 운영자에게 설명할 때 같은 그림 한 장이면 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/design-levels",
+            "software-engineering/modules",
+            "software-engineering/stakeholders"
+          ],
+          "page": "software-engineering/architecture-views.html"
         }
       ]
     },
@@ -14325,6 +14351,7 @@ const courseCatalog = {
     "software-engineering/design-methods": "software-engineering",
     "software-engineering/design-patterns": "software-engineering",
     "software-engineering/code-smells": "software-engineering",
+    "software-engineering/architecture-views": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

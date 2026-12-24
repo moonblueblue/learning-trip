@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 시스템을 개발자와 운영자에게 설명할 때 같은 그림 한 장이면 될까요?">
+<title>개발자와 운영자에게 따로 그려 주기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8a9e31c09b4ec2bc"></script>
+<script defer blocking="render" src="./architecture-views.en.js?v=5b81015219135504"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 소프트웨어 아키텍처</p>
+    <h1>개발자와 운영자에게 따로 그려 주기</h1>
+    <p>같은 시스템을 개발자와 운영자에게 설명할 때 같은 그림 한 장이면 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">쇼핑 앱을 그린 그림</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">쇼핑 앱을 그린 그림</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 사람 색은 만든 뒤 무작위로 바꿨다(가이드 8절).
+// 만든 곳: docs/lesson-data/software-engineering/architecture-views.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 넓은 판은 앱을 그린 그림이고, 그 앞의 종이는 그림의 규칙이다. 초록 표시는 궁금한 것의 답을 얻은 사람이다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(3);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "같은 시스템을 개발자와 운영자에게 설명할 때 같은 그림 한 장이면 될까요?",
+ "terms": [
+  {
+   "term": "아키텍처 뷰",
+   "meaning": "아키텍처를 이해관계자 한 무리의 관심사에 맞춰 한쪽에서 본 모습으로 그린 그림이나 글",
+   "step": 2
+  },
+  {
+   "term": "아키텍처 관점",
+   "meaning": "어떤 관심사를 다루는 그림에서 무엇을 어떤 기호로 그리고 읽을지 정해 둔 규칙",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 장에 그리기",
+   "role": "문제",
+   "title": "그림 한 장에 다 그려 보여 줍니다",
+   "body": "쇼핑 앱의 구조를 그림 한 장에 다 그려 개발자와 운영자에게 보여 주었습니다. 모듈도 서버도 모두 화살표로 이었습니다. 두 사람은 궁금한 것을 이 그림에서 찾을 수 있을까요?",
+   "takeaway": "그림에서 결제로 가는 두 화살표가 저마다 무슨 뜻인지 생각해 보세요.",
+   "chips": [
+    [
+     "그림",
+     "1장"
+    ],
+    [
+     "화살표",
+     "뜻 섞임"
+    ],
+    [
+     "답 얻은 사람",
+     "0명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "icon": null,
+      "name": "주문 → 결제",
+      "sub": "서버 1 → 결제",
+      "nameTone": "paper"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "앱 그림 한 장",
+      "sub": null,
+      "tone": "paper",
+      "align": "center"
+     },
+     "p": {
+      "type": "person",
+      "label": "개발자",
+      "sub": "누가 결제를 부르나?",
+      "mark": "no",
+      "color": PERSON_COLORS[0],
+      "reveal": "mark"
+     },
+     "o": {
+      "type": "person",
+      "label": "운영자",
+      "sub": "서버 2에 무엇이?",
+      "mark": "no",
+      "color": PERSON_COLORS[1],
+      "reveal": "mark"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "앱 그림",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ao": {
+      "from": "a",
+      "to": "o",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "앱 그림",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 앱 그림 한 장이라는 넓은 판이 있고 그 위에 주문 → 결제, 서버 1 → 결제가 적혀 있습니다. 거기서 누가 결제를 부르나를 묻는 개발자와 서버 2에 무엇이 있나를 묻는 운영자에게 화살표가 가고, 두 사람 모두 가슴에 붉은 표시가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "개발자용 그리기",
+   "role": "해 보기",
+   "title": "개발자가 궁금한 것만 골라 그립니다",
+   "body": "개발자는 어느 모듈이 어느 모듈을 부르는지 궁금합니다. 그래서 부름만 남기고 서버는 뺐습니다. 이렇게 이해관계자의 관심사에 맞춰 한쪽에서 본 그림을 아키텍처 뷰라고 합니다.",
+   "takeaway": "개발자와 운영자 가운데 누가 답을 얻었는지 보세요.",
+   "chips": [
+    [
+     "그림",
+     "1장"
+    ],
+    [
+     "화살표",
+     "부름"
+    ],
+    [
+     "답 얻은 사람",
+     "1명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "주문 → 결제",
+      "sub": "주문 → 배송",
+      "nameTone": "paper"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "부름 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     },
+     "p": {
+      "type": "person",
+      "label": "개발자",
+      "sub": "누가 결제를 부르나?",
+      "mark": "ok",
+      "color": PERSON_COLORS[0],
+      "reveal": "mark"
+     },
+     "o": {
+      "type": "person",
+      "label": "운영자",
+      "sub": "서버 2에 무엇이?",
+      "mark": "no",
+      "color": PERSON_COLORS[1],
+      "reveal": null
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ao": {
+      "from": "a",
+      "to": "o",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "판의 이름이 부름 그림, 아키텍처 뷰로 바뀌고, 그 위에는 주문 → 결제, 주문 → 배송만 남았습니다. 판에서 개발자로 화살표가 가고 개발자의 표시가 초록으로 바뀝니다. 운영자는 그대로 붉은 표시입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 적기",
+   "role": "해 보기",
+   "title": "그림을 그린 규칙도 따로 적습니다",
+   "body": "처음 보는 사람은 이 화살표도 다르게 읽을 수 있습니다. 그래서 모듈만 그리고 화살표는 부름이라고 종이에 적어 그림 앞에 두었습니다. 이렇게 무엇을 어떤 기호로 그리고 읽을지 정해 둔 규칙이 아키텍처 관점입니다.",
+   "takeaway": "그림 앞에 새로 생긴 종이를 읽어 보세요.",
+   "chips": [
+    [
+     "그림",
+     "1장"
+    ],
+    [
+     "화살표",
+     "부름"
+    ],
+    [
+     "답 얻은 사람",
+     "1명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "주문 → 결제",
+      "sub": "주문 → 배송",
+      "nameTone": "paper"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "부름 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     },
+     "p": {
+      "type": "person",
+      "label": "개발자",
+      "sub": "누가 결제를 부르나?",
+      "mark": "ok",
+      "color": PERSON_COLORS[0]
+     },
+     "o": {
+      "type": "person",
+      "label": "운영자",
+      "sub": "서버 2에 무엇이?",
+      "mark": "no",
+      "color": PERSON_COLORS[1],
+      "reveal": null
+     },
+     "A": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 모듈",
+       "화살표: 부름"
+      ],
+      "reveal": null,
+      "w": 117
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "ao": {
+      "from": "a",
+      "to": "o",
+      "via": [
+       [
+        9.8,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "Aa": {
+      "from": "A",
+      "to": "a",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "부름 그림 앞에 아키텍처 관점이라는 종이가 생기고 거기서 그림으로 화살표가 갑니다. 종이에는 그릴 것: 모듈, 화살표: 부름이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "운영자용 그리기",
+   "role": "해 보기",
+   "title": "운영자에게는 서버로 다시 그립니다",
+   "body": "운영자는 어느 서버에 무엇이 올라가 있는지 궁금합니다. 그래서 서버를 그리고 화살표는 설치된 곳을 가리킨다는 규칙을 새로 정했습니다. 그 규칙대로 같은 앱을 한 장 더 그렸습니다.",
+   "takeaway": "서버 2가 멈추면 무엇이 멈추는지 오른쪽 그림에서 찾아보세요.",
+   "chips": [
+    [
+     "그림",
+     "2장"
+    ],
+    [
+     "화살표",
+     "그림마다"
+    ],
+    [
+     "답 얻은 사람",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "주문 → 결제",
+      "sub": "주문 → 배송",
+      "nameTone": "paper"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "부름 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     },
+     "p": {
+      "type": "person",
+      "label": "개발자",
+      "sub": "누가 결제를 부르나?",
+      "mark": "ok",
+      "color": PERSON_COLORS[0]
+     },
+     "o": {
+      "type": "person",
+      "label": "운영자",
+      "sub": "서버 2에 무엇이?",
+      "mark": "ok",
+      "color": PERSON_COLORS[1],
+      "reveal": "mark"
+     },
+     "A": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 모듈",
+       "화살표: 부름"
+      ],
+      "reveal": null,
+      "w": 117
+     },
+     "B": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 서버",
+       "화살표: 설치"
+      ],
+      "reveal": null,
+      "w": 117
+     },
+     "b": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "icon": null,
+      "name": "결제 → 서버 1",
+      "sub": "배송 → 서버 2",
+      "nameTone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "서버 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "Aa": {
+      "from": "A",
+      "to": "a",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "Bb": {
+      "from": "B",
+      "to": "b",
+      "carry": {
+       "value": "규칙",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bo": {
+      "from": "b",
+      "to": "o",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 줄에 새 아키텍처 관점 종이와 서버 그림이라는 아키텍처 뷰 판이 생깁니다. 종이에는 그릴 것: 서버, 화살표: 설치라고 적혀 있고, 판에는 결제 → 서버 1, 배송 → 서버 2가 적혀 있습니다. 종이에서 판으로, 판에서 운영자로 화살표가 가고 운영자의 표시가 초록으로 바뀝니다. 두 판은 화살촉 없는 선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 그림 견주기",
+   "role": "답",
+   "title": "앱은 하나이고 그림은 둘입니다",
+   "body": "두 그림에는 똑같이 결제와 배송이 나옵니다. 앱은 하나인데 보는 사람의 관심사가 달라 그림이 둘이 되었습니다. 한 장에 섞었을 때는 답을 얻은 사람이 없었지만, 나눠 그리자 두 사람 모두 얻었습니다.",
+   "takeaway": "두 그림에 모두 나오는 이름을 찾아보세요.",
+   "chips": [
+    [
+     "그림",
+     "2장"
+    ],
+    [
+     "화살표",
+     "그림마다"
+    ],
+    [
+     "답 얻은 사람",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "주문 → 결제",
+      "sub": "주문 → 배송",
+      "nameTone": "paper"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "부름 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     },
+     "p": {
+      "type": "person",
+      "label": "개발자",
+      "sub": "누가 결제를 부르나?",
+      "mark": "ok",
+      "color": PERSON_COLORS[0]
+     },
+     "o": {
+      "type": "person",
+      "label": "운영자",
+      "sub": "서버 2에 무엇이?",
+      "mark": "ok",
+      "color": PERSON_COLORS[1]
+     },
+     "A": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 모듈",
+       "화살표: 부름"
+      ],
+      "reveal": null,
+      "w": 117
+     },
+     "B": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 서버",
+       "화살표: 설치"
+      ],
+      "reveal": null,
+      "w": 117
+     },
+     "b": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "icon": null,
+      "name": "결제 → 서버 1",
+      "sub": "배송 → 서버 2",
+      "nameTone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "서버 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "Aa": {
+      "from": "A",
+      "to": "a",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "같은 앱"
+     },
+     "Bb": {
+      "from": "B",
+      "to": "b",
+      "relation": true
+     },
+     "bo": {
+      "from": "b",
+      "to": "o",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 그림과 오른쪽 그림을 잇는 선에 같은 앱이라고 적힙니다. 개발자와 운영자 모두 초록 표시입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보안 담당자에게",
+   "role": "사례",
+   "title": "보안 담당자에게는 정보로 그립니다",
+   "body": "보안 담당자는 카드 번호와 주소가 어디로 가는지 궁금합니다. 부름 그림에도 서버 그림에도 그 답은 없습니다. 그래서 정보를 그리고 화살표는 가는 곳이라는 규칙을 정해 한 장을 그렸습니다.",
+   "takeaway": "카드 번호가 어느 모듈로 가는지 오른쪽 그림에서 찾아보세요.",
+   "chips": [
+    [
+     "그림",
+     "2장"
+    ],
+    [
+     "화살표",
+     "그림마다"
+    ],
+    [
+     "답 얻은 사람",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "주문 → 결제",
+      "sub": "주문 → 배송",
+      "nameTone": "paper"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "부름 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     },
+     "p": {
+      "type": "person",
+      "label": "개발자",
+      "sub": "누가 결제를 부르나?",
+      "mark": "ok",
+      "color": PERSON_COLORS[0]
+     },
+     "o": {
+      "type": "person",
+      "label": "보안 담당자",
+      "sub": "카드 번호는 어디로?",
+      "mark": "ok",
+      "color": PERSON_COLORS[2],
+      "reveal": "mark"
+     },
+     "A": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 모듈",
+       "화살표: 부름"
+      ],
+      "reveal": null,
+      "w": 117
+     },
+     "B": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 정보",
+       "화살표: 가는 곳"
+      ],
+      "w": 117
+     },
+     "b": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "카드 → 결제",
+      "sub": "주소 → 배송",
+      "nameTone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "정보 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "Aa": {
+      "from": "A",
+      "to": "a",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "같은 앱"
+     },
+     "Bb": {
+      "from": "B",
+      "to": "b",
+      "carry": {
+       "value": "규칙",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bo": {
+      "from": "b",
+      "to": "o",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 배치에서 오른쪽 줄이 보안 담당자의 것으로 바뀌었습니다. 종이에는 그릴 것: 정보, 화살표: 가는 곳이라고 적혀 있고, 정보 그림이라는 판에는 카드 → 결제, 주소 → 배송이 적혀 있습니다. 보안 담당자는 초록 표시입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "관심사마다 그림과 규칙을 둡니다",
+   "body": "한 장에 다 그리면 누구에게도 답이 되지 않습니다. 이해관계자의 관심사마다 아키텍처 뷰를 하나씩 그립니다. 그림마다 무엇을 어떻게 그렸는지 아키텍처 관점을 정해 적어 둡니다.",
+   "takeaway": "내 관심사가 비용이라면 화살표를 무슨 뜻으로 정할지 생각해 보세요.",
+   "chips": [
+    [
+     "그림",
+     "2장"
+    ],
+    [
+     "화살표",
+     "그림마다"
+    ],
+    [
+     "답 얻은 사람",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "주문 → 결제",
+      "sub": "주문 → 배송",
+      "nameTone": "paper"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "부름 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     },
+     "p": {
+      "type": "person",
+      "label": "개발자",
+      "sub": "누가 결제를 부르나?",
+      "mark": "ok",
+      "color": PERSON_COLORS[0]
+     },
+     "o": {
+      "type": "person",
+      "label": "운영자",
+      "sub": "서버 2에 무엇이?",
+      "mark": "ok",
+      "color": PERSON_COLORS[1]
+     },
+     "A": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 모듈",
+       "화살표: 부름"
+      ],
+      "reveal": null,
+      "w": 117
+     },
+     "B": {
+      "type": "sheet",
+      "name": "아키텍처 관점",
+      "nameSide": "below",
+      "nameTone": "teal",
+      "topPad": true,
+      "rows": [
+       "그릴 것: 서버",
+       "화살표: 설치"
+      ],
+      "w": 117
+     },
+     "b": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.4,
+      "d": 7.4,
+      "name": "결제 → 서버 1",
+      "sub": "배송 → 서버 2",
+      "nameTone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 5.75,
+      "dy": -5.75,
+      "text": "서버 그림",
+      "sub": "아키텍처 뷰",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "Aa": {
+      "from": "A",
+      "to": "a",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "같은 앱"
+     },
+     "Bb": {
+      "from": "B",
+      "to": "b",
+      "relation": true
+     },
+     "bo": {
+      "from": "b",
+      "to": "o",
+      "relation": true
+     }
+    },
+    "memo": "관심사마다 그림 하나, 규칙 하나"
+   },
+   "description": "다시 개발자와 운영자로 돌아왔습니다. 두 줄에 규칙 종이, 그림 판, 초록 표시의 사람이 있고 두 그림은 같은 앱이라는 선으로 이어져 있습니다. 오른쪽 아래 메모에 관심사마다 그림 하나, 규칙 하나라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "layer", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-9.8, 0], "p": [-9.8, 11.7], "A": [-9.8, -15.5], "an": [0, 0], "b": [9.8, 0], "o": [9.8, 11.7], "B": [9.8, -15.5], "bn": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
