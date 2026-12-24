@@ -2693,6 +2693,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "network/link-state"
+            },
+            {
+              "id": "54",
+              "ref": "network/distance-vector"
             }
           ]
         },
@@ -2704,23 +2708,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "network/signals"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "network/framing"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "network/multiple-access"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "network/random-access"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "network/ethernet"
             }
           ]
@@ -2733,15 +2737,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "network/wireless-links"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "network/wifi"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "network/cellular"
             }
           ]
@@ -9931,6 +9935,18 @@ const courseCatalog = {
           "page": "network/link-state.html"
         },
         {
+          "id": "distance-vector",
+          "title": "이웃의 말만 듣고 길 찾기",
+          "titleEn": "Finding a path from hearsay",
+          "question": "이웃에게 '어디까지 몇 걸음'만 전해 들어도 길을 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/link-state",
+            "algorithms/bellman-ford"
+          ],
+          "page": "network/distance-vector.html"
+        },
+        {
           "id": "ethernet",
           "title": "기기마다 박힌 주소",
           "titleEn": "An address built into each machine",
@@ -13095,6 +13111,7 @@ const courseCatalog = {
     "network/forwarding": "networking",
     "network/routing": "networking",
     "network/link-state": "networking",
+    "network/distance-vector": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
