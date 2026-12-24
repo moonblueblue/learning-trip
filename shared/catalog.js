@@ -2750,6 +2750,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "network/arp"
+            },
+            {
+              "id": "64",
+              "ref": "network/stp"
             }
           ]
         },
@@ -2761,15 +2765,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "network/wireless-links"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "network/wifi"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "network/cellular"
             }
           ]
@@ -10100,6 +10104,19 @@ const courseCatalog = {
           "page": "network/sdn.html"
         },
         {
+          "id": "stp",
+          "title": "고리를 끊는 스위치",
+          "titleEn": "Switches that break a loop",
+          "question": "스위치 셋을 고리로 이으면 모두에게 보낸 프레임 하나는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/switch",
+            "algorithms/mst",
+            "math/paths-cycles"
+          ],
+          "page": "network/stp.html"
+        },
+        {
           "id": "arp",
           "title": "IP 주소로 MAC 주소 묻기",
           "titleEn": "Asking for a MAC address by IP address",
@@ -13412,6 +13429,7 @@ const courseCatalog = {
     "network/ethernet": "networking",
     "network/switch": "networking",
     "network/arp": "networking",
+    "network/stp": "networking",
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",

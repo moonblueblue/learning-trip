@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="스위치 셋을 고리로 이으면 모두에게 보낸 프레임 하나는 어떻게 될까요?">
+<title>고리를 끊는 스위치</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=7d98c77118485b93"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e1a73371a5b4912e"></script>
+<script defer blocking="render" src="./stp.en.js?v=bc8f734543068819"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 LAN과 스위치</p>
+    <h1>고리를 끊는 스위치</h1>
+    <p>스위치 셋을 고리로 이으면 모두에게 보낸 프레임 하나는 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">고리로 이은 스위치 셋</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">고리로 이은 스위치 셋</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/stp.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 선 하나가 끊기면 막아 둔 링크를 다시 열어 길을 잇는다. 막을 곳은 스위치끼리 소식을 주고받아 정한다. 스패닝 트리 프로토콜은 STP, 링크 묶음의 표준은 LACP라고 쓴다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "스위치 셋을 고리로 이으면 모두에게 보낸 프레임 하나는 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "브로드캐스트 스톰",
+   "meaning": "모두에게 보낸 프레임이 고리를 돌며 끝없이 불어나 네트워크를 가득 채우는 일",
+   "step": 3
+  },
+  {
+   "term": "스패닝 트리 프로토콜",
+   "meaning": "스위치끼리 링크 몇 개를 쉬게 해 고리 없는 나무 모양으로 만드는 약속",
+   "step": 4
+  },
+  {
+   "term": "링크 묶음",
+   "meaning": "두 스위치 사이의 선 여럿을 하나처럼 쓰는 방법",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선 하나 더",
+   "role": "문제",
+   "title": "고장에 대비해 선을 하나 더 이었습니다",
+   "body": "스위치 1, 2, 3이 있습니다. 두 줄이면 모두 이어지지만, 하나가 끊길 때를 대비해 셋째 선을 이었습니다. 선이 고리 모양이 되었습니다. 여기에 모두에게 보내는 프레임이 하나 들어오면 어떻게 될까요?",
+   "takeaway": "스위치 1에서 출발해 제자리로 돌아오는 길을 찾아보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "3개"
+    ],
+    [
+     "나간 프레임",
+     "0개"
+    ],
+    [
+     "고리",
+     "있음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "0번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "?"
+       ],
+       [
+        "하나 쉼",
+        "?"
+       ],
+       [
+        "둘 묶음",
+        "?"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true,
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ]
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "스위치 1, 2, 3이 선 셋으로 고리처럼 이어져 있고, 스위치 1에 컴퓨터가 붙어 있습니다. 컴퓨터 옆의 표에는 결과 세 칸이 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 쪽으로",
+   "role": "해 보기",
+   "title": "하나가 두 쪽으로 나갑니다",
+   "body": "16.2에서 배운 대로 모두에게 보내는 프레임은 들어온 포트만 빼고 다 나갑니다. 스위치 1에 들어온 프레임은 2와 3으로 하나씩 나가 둘이 됩니다.",
+   "takeaway": "프레임이 지금 몇 개인지 화살표로 세어 보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "3개"
+    ],
+    [
+     "나간 프레임",
+     "2개"
+    ],
+    [
+     "고리",
+     "있음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "1번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "?"
+       ],
+       [
+        "하나 쉼",
+        "?"
+       ],
+       [
+        "둘 묶음",
+        "?"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ],
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "컴퓨터에서 스위치 1로 프레임이 하나 오고, 스위치 1에서 2와 3으로 하나씩 나갑니다. 받은 스위치 셋이 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝없이 돌기",
+   "role": "해 보기",
+   "title": "돌아온 프레임이 또 나갑니다",
+   "body": "스위치 2는 받은 것을 3으로, 3은 받은 것을 1로 보냅니다. 1로 돌아온 것은 컴퓨터 쪽으로도, 2로도 또 나갑니다. 프레임에는 멈추게 할 수명도 없습니다. 이렇게 끝없이 불어나는 일을 브로드캐스트 스톰이라고 합니다.",
+   "takeaway": "화살표를 따라가면 어디에서 끝나는지 찾아보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "3개"
+    ],
+    [
+     "나간 프레임",
+     "끝없이"
+    ],
+    [
+     "고리",
+     "있음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "1번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "브로드캐스트 스톰"
+       ],
+       [
+        "하나 쉼",
+        "?"
+       ],
+       [
+        "둘 묶음",
+        "?"
+       ]
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "a",
+      "to": "x",
+      "carry": {
+       "value": "또"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "또"
+      },
+      "phase": 0,
+      "label": "또"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "또"
+      },
+      "phase": 1,
+      "label": "또"
+     },
+     "ac": {
+      "from": "c",
+      "to": "a",
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ],
+      "carry": {
+       "value": "또"
+      },
+      "phase": 2,
+      "label": "또"
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "carry": {
+       "value": "스톰"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임이 스위치 1에서 2로, 2에서 3으로, 3에서 1로 돌고, 컴퓨터에도 또 옵니다. 표의 첫 줄이 빨간 브로드캐스트 스톰이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나 쉬게",
+   "role": "해 보기",
+   "title": "링크 하나를 쉬게 해 고리를 끊습니다",
+   "body": "스위치끼리 소식을 주고받아 2와 3 사이의 링크를 쉬게 합니다. 선은 꽂혀 있지만 프레임을 넘기지 않습니다. 남은 두 선은 고리 없는 나무 모양입니다. 이 약속을 스패닝 트리 프로토콜이라고 합니다.",
+   "takeaway": "쉬는 링크를 빼고도 셋이 다 이어지는지 확인하세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "2개"
+    ],
+    [
+     "나간 프레임",
+     "0개"
+    ],
+    [
+     "고리",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "1번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "브로드캐스트 스톰"
+       ],
+       [
+        "하나 쉼",
+        "?"
+       ],
+       [
+        "둘 묶음",
+        "?"
+       ]
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "c",
+      "dx": 5.7,
+      "dy": -7.4,
+      "text": "스패닝 트리 프로토콜",
+      "sub": "링크 하나를 쉬게 함",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "a",
+      "to": "x",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "waiting": true,
+      "label": "쉼"
+     },
+     "ac": {
+      "from": "c",
+      "to": "a",
+      "reference": true,
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ]
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "스위치 2와 3 사이의 선이 회색 점선이 되고 쉼이라고 적힙니다. 그 옆에 스패닝 트리 프로토콜이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 보내기",
+   "role": "해 보기",
+   "title": "이번에는 한 번씩만 닿고 끝납니다",
+   "body": "모두에게 보내는 프레임을 다시 보냅니다. 스위치 1에서 2와 3으로 하나씩 가고, 더 갈 곳이 없어 멈춥니다. 셋이 모두 한 번씩만 받았습니다.",
+   "takeaway": "둘째 단계와 똑같은 화살표가 이번에는 왜 멈추는지 찾아보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "2개"
+    ],
+    [
+     "나간 프레임",
+     "2개"
+    ],
+    [
+     "고리",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "2번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "브로드캐스트 스톰"
+       ],
+       [
+        "하나 쉼",
+        "한 번씩"
+       ],
+       [
+        "둘 묶음",
+        "?"
+       ]
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "c",
+      "dx": 5.7,
+      "dy": -7.4,
+      "text": "스패닝 트리 프로토콜",
+      "sub": "링크 하나를 쉬게 함",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "waiting": true,
+      "label": "쉼"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ],
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "carry": {
+       "value": "한 번씩"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임이 스위치 1에서 2와 3으로 가고 멈춥니다. 표의 둘째 줄은 초록으로 한 번씩이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "묶어서 쓰기",
+   "role": "해 보기",
+   "title": "같은 두 스위치 사이라면 묶을 수도 있습니다",
+   "body": "쉬는 선은 아깝습니다. 스위치 1과 2 사이에 선을 하나 더 이을 때는 막는 대신 둘을 하나처럼 묶을 수 있습니다. 프레임을 두 선에 나눠 실어 더 많이 나르고, 하나가 끊겨도 이어집니다. 이것이 링크 묶음입니다.",
+   "takeaway": "스위치 1과 2 사이의 선이 몇 줄인지 세어 보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "2개"
+    ],
+    [
+     "나간 프레임",
+     "0개"
+    ],
+    [
+     "고리",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "2번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "브로드캐스트 스톰"
+       ],
+       [
+        "하나 쉼",
+        "한 번씩"
+       ],
+       [
+        "둘 묶음",
+        "?"
+       ]
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "c",
+      "dx": 5.7,
+      "dy": -7.4,
+      "text": "스패닝 트리 프로토콜",
+      "sub": "링크 하나를 쉬게 함",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "묶음",
+      "labelTone": "teal"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "waiting": true,
+      "label": "쉼"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true,
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ]
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "reference": true
+     },
+     "a2": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "via": [
+       [
+        0,
+        -5
+       ],
+       [
+        15.5,
+        -5
+       ]
+      ],
+      "label": "링크 묶음",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "스위치 1과 2 사이에 링크 묶음이라고 적힌 나란한 선이 생기고, 본래 있던 선에는 묶음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쉬게와 묶기",
+   "role": "답",
+   "title": "고리는 끊고, 나란한 선은 묶습니다",
+   "body": "고리에서는 모두에게 보낸 프레임이 끝없이 불어납니다. 셋 이상을 도는 고리는 링크 하나를 쉬게 해 나무로 만들고, 같은 두 스위치 사이의 선은 묶어서 함께 씁니다.",
+   "takeaway": "선 넷을 쉬는 것과 묶은 것으로 가려 보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "2개"
+    ],
+    [
+     "나간 프레임",
+     "0개"
+    ],
+    [
+     "고리",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "2번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "브로드캐스트 스톰"
+       ],
+       [
+        "하나 쉼",
+        "한 번씩"
+       ],
+       [
+        "둘 묶음",
+        "하나처럼"
+       ]
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "c",
+      "dx": 5.7,
+      "dy": -7.4,
+      "text": "스패닝 트리 프로토콜",
+      "sub": "링크 하나를 쉬게 함",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "묶음",
+      "labelTone": "teal"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "waiting": true,
+      "label": "쉼"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true,
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ]
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "reference": true
+     },
+     "a2": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "via": [
+       [
+        0,
+        -5
+       ],
+       [
+        15.5,
+        -5
+       ]
+      ],
+      "label": "링크 묶음",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 셋째 줄이 초록 하나처럼이 됩니다. 1과 2 사이의 두 선은 묶여 있고 2와 3 사이는 쉬고 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사무실의 실수",
+   "role": "사례",
+   "title": "잘못 꽂은 선은 스위치가 막습니다",
+   "body": "책상 밑에 남는 랜 선을 무심코 다른 스위치에 꽂으면 고리가 됩니다. 몇 초 만에 사무실 전체의 인터넷이 멈추기도 합니다. 이 약속을 켜 둔 스위치라면 잘못 꽂은 선을 스스로 막습니다.",
+   "takeaway": "잘못 꽂은 선이 어느 두 스위치 사이인지 보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "2개"
+    ],
+    [
+     "나간 프레임",
+     "0개"
+    ],
+    [
+     "고리",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "2번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "브로드캐스트 스톰"
+       ],
+       [
+        "하나 쉼",
+        "한 번씩"
+       ],
+       [
+        "둘 묶음",
+        "하나처럼"
+       ]
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "c",
+      "dx": 5.7,
+      "dy": -7.4,
+      "text": "스패닝 트리 프로토콜",
+      "sub": "링크 하나를 쉬게 함",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "묶음",
+      "labelTone": "teal"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "막음",
+      "cut": true,
+      "labelTone": "red"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true,
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ]
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "reference": true
+     },
+     "a2": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "via": [
+       [
+        0,
+        -5
+       ],
+       [
+        15.5,
+        -5
+       ]
+      ],
+      "label": "링크 묶음",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "스위치 2와 3 사이의 선이 빨간 막음으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "선은 여분으로, 길은 하나로 둡니다",
+   "body": "여분의 선은 고장에 대비해 필요하지만 늘 열어 두면 프레임이 돕니다. 그래서 평소에는 쉬게 두고 끊기면 엽니다. 19.1의 데이터 센터에서는 쉬는 선 없이 다 쓰는 구조를 배웁니다.",
+   "takeaway": "1과 3 사이가 끊기면 어느 링크가 깨어나야 하는지 말해 보세요.",
+   "chips": [
+    [
+     "쓰는 길",
+     "2개"
+    ],
+    [
+     "나간 프레임",
+     "0개"
+    ],
+    [
+     "고리",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "computer",
+      "size": "part",
+      "name": false,
+      "tag": "2번 보냄",
+      "tagTone": "amber"
+     },
+     "xn": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.2,
+      "dy": 5.2,
+      "text": "스위치 1",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 2",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치 3",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "w": 96,
+      "tab": "모두에게 보내면",
+      "tabTone": "paper",
+      "rowGap": 0,
+      "rows": [
+       [
+        "셋 다 씀",
+        "브로드캐스트 스톰"
+       ],
+       [
+        "하나 쉼",
+        "한 번씩"
+       ],
+       [
+        "둘 묶음",
+        "하나처럼"
+       ]
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "c",
+      "dx": 5.7,
+      "dy": -7.4,
+      "text": "스패닝 트리 프로토콜",
+      "sub": "링크 하나를 쉬게 함",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "묶음",
+      "labelTone": "teal"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "막음",
+      "cut": true,
+      "labelTone": "red"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true,
+      "via": [
+       [
+        0,
+        15.5
+       ]
+      ]
+     },
+     "xt": {
+      "from": "x",
+      "to": "t",
+      "reference": true
+     },
+     "a2": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "via": [
+       [
+        0,
+        -5
+       ],
+       [
+        15.5,
+        -5
+       ]
+      ],
+      "label": "링크 묶음",
+      "labelTone": "teal"
+     }
+    },
+    "memo": "고리는 끊고, 나란한 선은 묶는다"
+   },
+   "description": "오른쪽 아래에 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "device", "label", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"x": [-12.6, 0], "a": [0, 0], "b": [15.5, 0], "c": [15.5, 15.5], "t": [-12.6, 12.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

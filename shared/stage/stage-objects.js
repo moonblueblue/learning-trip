@@ -3001,7 +3001,8 @@ Stage.objects = (() => {
           // line's words in the tag's ink, so a term names one line and not the whole sheet (v2.29: '중단점', '기저 조건',
           // 'elif' and '함수 정의' beside or under a code sheet read as the sheet's name in seven lessons' reviews).
           const [ox, oy] = P(dx / 14, -SHEET.depth / 2, h / 2);
-          for (const t of tags) pill(t.reveal ? Stage.result(g) : g, ox + half + 10, oy + half / 2 + y + 18 + t.row * (SHEET.row + (e.rowGap ?? 0)) - 5, t.text, {tone: t.tone ?? 'teal', align: 'left'});
+          // gap: more room between the board and the tag (database/write-ahead-log: 1.5 px read as touching).
+          for (const t of tags) pill(t.reveal ? Stage.result(g) : g, ox + half + 10 + (t.gap ?? 0), oy + half / 2 + y + 18 + t.row * (SHEET.row + (e.rowGap ?? 0)) - 5, t.text, {tone: t.tone ?? 'teal', align: 'left'});
         } else {
           const body = fields * SHEET.field, marked = [].concat(e.marked ?? []), wrong = [].concat(e.wrong ?? []);
           // Under the words: the header column's fill, a thin rule between two data columns, and a rule between the
