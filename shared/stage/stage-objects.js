@@ -3731,6 +3731,8 @@ Stage.objects = (() => {
         return Object.fromEntries([
           ...e.cells[0].map((_, c) => [`col-${c}`, [e.x + (c - (cols - 1) / 2) * pitch, e.y]]),
           ...e.cells.map((_, r) => [`row-${r}`, [e.x, e.y - (r - (rows - 1) / 2) * pitch]]),
+          // col-gap-1: between columns 1 and 2, so a line from the back passes between two column labels (os/users round 1 J).
+          ...e.cells[0].slice(1).map((_, c) => [`col-gap-${c}`, [e.x + (c + .5 - (cols - 1) / 2) * pitch, e.y]]),
         ]);
       },
       draw(g, e) {
@@ -3775,8 +3777,9 @@ Stage.objects = (() => {
         }));
         // rowLabels, colLabels: words in front of each row (left of column 0) and over each column (behind row 0), lying
         // on the table as the cells do (a Karnaugh map's 00, 01, 11, 10).
+        // labelGap: how far the column words stand behind the board. Left out it is 8, as before (os/users).
         for (const [list, n, at] of [[e.rowLabels, rows, r => [u(0) - pitch * 7 - GRID.board.pad * 14 - 10, v(r) + 4.7, 'end']],
-                                    [e.colLabels, cols, c => [u(c), v(0) - pitch * 7 - GRID.board.pad * 14 - 8, 'middle']]]) {
+                                    [e.colLabels, cols, c => [u(c), v(0) - pitch * 7 - GRID.board.pad * 14 - (e.labelGap ?? 8), 'middle']]]) {
           if (!list) continue;
           if (!Array.isArray(list) || list.length !== n) throw new Error('Stage.objects.slots-grid: rowLabels and colLabels give one word for each row and each column.');
           list.forEach((word, k) => {

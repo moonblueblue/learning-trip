@@ -2398,6 +2398,10 @@ const courseCatalog = {
             },
             {
               "id": "71",
+              "ref": "os/users"
+            },
+            {
+              "id": "72",
               "ref": "os/hypervisor"
             }
           ]
@@ -8957,6 +8961,19 @@ const courseCatalog = {
             "os/device-drivers"
           ],
           "page": "os/vfs.html"
+        },
+        {
+          "id": "users",
+          "title": "사용자와 권한",
+          "titleEn": "Users and permissions",
+          "question": "같은 파일을 한 사람은 고칠 수 있고 다른 사람은 읽기만 할 수 있는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/least-privilege",
+            "os/links",
+            "os/exec"
+          ],
+          "page": "os/users.html"
         }
       ]
     },
@@ -12438,6 +12455,7 @@ const courseCatalog = {
     "os/lfs": "operating-systems",
     "os/data-protection": "operating-systems",
     "os/least-privilege": "operating-systems",
+    "os/users": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
