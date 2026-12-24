@@ -2679,6 +2679,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "database/transactions"
+            },
+            {
+              "id": "45",
+              "ref": "database/consistency-isolation"
             }
           ]
         }
@@ -8987,6 +8991,19 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "database/transactions.html"
+        },
+        {
+          "id": "consistency-isolation",
+          "title": "일관성과 격리성",
+          "titleEn": "Consistency and isolation",
+          "question": "두 이체가 동시에 같은 계좌를 고쳐도 하나씩 차례로 한 것과 결과가 같으려면 무엇이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/transactions",
+            "database/constraints",
+            "os/concurrency-parallelism"
+          ],
+          "page": "database/consistency-isolation.html"
         }
       ]
     },
@@ -10625,6 +10642,7 @@ const courseCatalog = {
     "database/selectivity": "databases",
     "database/covering-index": "databases",
     "database/transactions": "databases",
+    "database/consistency-isolation": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",

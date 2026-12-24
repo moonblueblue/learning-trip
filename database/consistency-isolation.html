@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 이체가 동시에 같은 계좌를 고쳐도 하나씩 차례로 한 것과 결과가 같으려면 무엇이 필요할까요?">
+<title>일관성과 격리성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9a84d7c3efda660a"></script>
+<script defer blocking="render" src="./consistency-isolation.en.js?v=6bdb9db16fdaefaa"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 트랜잭션</p>
+    <h1>일관성과 격리성</h1>
+    <p>두 이체가 동시에 같은 계좌를 고쳐도 하나씩 차례로 한 것과 결과가 같으려면 무엇이 필요할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 1000에서 출발한 두 스케줄</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 1000에서 출발한 두 스케줄</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/consistency-isolation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 두 출금이 다 쓰였는데 하나가 사라지는 까닭을 놓친다. 잔액 카드만으로는 읽은 때를 알 수 없다. 장면 사전 점검 16의 수정대로 두 표에서 R과 W의 순서와 값을 비교한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "두 이체가 동시에 같은 계좌를 고쳐도 하나씩 차례로 한 것과 결과가 같으려면 무엇이 필요할까요?",
+ "terms": [
+  {
+   "term": "스케줄",
+   "meaning": "여러 트랜잭션의 읽기와 쓰기를 실행한 순서입니다.",
+   "step": 1
+  },
+  {
+   "term": "격리성",
+   "meaning": "동시에 실행해도 각 트랜잭션이 혼자 실행된 것처럼 보이는 성질입니다.",
+   "step": 6
+  },
+  {
+   "term": "일관성",
+   "meaning": "규칙을 지키던 데이터베이스가 트랜잭션 뒤에도 규칙을 지키는 성질입니다.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 결과",
+   "role": "문제",
+   "title": "출금 두 건에 끝값이 다릅니다",
+   "body": "계좌 A의 1000에서 이체 1은 100을, 이체 2는 200을 뺍니다. 받는 쪽은 빼고 A만 봅니다. 두 이체의 연산 순서를 적은 표가 스케줄입니다.",
+   "takeaway": "두 표의 A 줄을 왼쪽에서 오른쪽으로 읽습니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "800"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "2R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2W",
+        "800"
+       ]
+      ],
+      "level": "a",
+      "tab": "스케줄 2",
+      "marked": [],
+      "wrong": []
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "끝값"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 표의 A 줄을 왼쪽에서 오른쪽으로 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 읽기",
+   "role": "해 보기",
+   "title": "두 표가 같은 값에서 시작합니다",
+   "body": "R(A)는 A를 읽고 W(A)는 A에 씁니다. 앞 숫자는 이체 번호입니다. A 줄은 읽거나 쓴 값입니다.",
+   "takeaway": "오른쪽 첫 칸의 1R과 1000을 짚습니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "800"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "2R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2W",
+        "800"
+       ]
+      ],
+      "level": "a",
+      "tab": "스케줄 2",
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "wrong": []
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "끝값"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 첫 칸의 1R과 1000을 짚습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끼어들기",
+   "role": "해 보기",
+   "title": "두 번째 읽기가 너무 빠릅니다",
+   "body": "왼쪽은 이체 1이 900을 쓴 뒤에 이체 2가 읽습니다. 오른쪽은 아직 쓰기 전이라 이체 2도 1000을 읽습니다.",
+   "takeaway": "두 표에서 이체 2의 R 옆 값을 찾습니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "800"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "2R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2W",
+        "800"
+       ]
+      ],
+      "level": "a",
+      "tab": "스케줄 2",
+      "marked": [
+       [
+        1,
+        1
+       ]
+      ],
+      "wrong": []
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "끝값"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 표에서 이체 2의 R 옆 값을 찾습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 쓰기",
+   "role": "해 보기",
+   "title": "늦게 쓴 900은 계산에 빠집니다",
+   "body": "오른쪽에서 이체 1이 900을 씁니다. 이체 2는 이미 읽은 1000으로 계산합니다.",
+   "takeaway": "오른쪽 표에서 2R은 1W 왼쪽에 있습니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "800"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "2R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2W",
+        "800"
+       ]
+      ],
+      "level": "a",
+      "tab": "스케줄 2",
+      "marked": [
+       [
+        2,
+        1
+       ]
+      ],
+      "wrong": []
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "끝값"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 표에서 2R은 1W 왼쪽에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "덮어쓰기",
+   "role": "해 보기",
+   "title": "마지막 쓰기가 첫 출금을 덮습니다",
+   "body": "이체 2가 1000에서 200을 뺀 800을 씁니다. 먼저 쓴 900을 덮어서 100을 뺀 효과가 사라집니다.",
+   "takeaway": "오른쪽 마지막 W와 왼쪽 마지막 W를 견줍니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "800"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "2R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2W",
+        "800"
+       ]
+      ],
+      "level": "a",
+      "tab": "스케줄 2 ×",
+      "marked": [],
+      "wrong": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "끝값"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 마지막 W와 왼쪽 마지막 W를 견줍니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "간섭 막기",
+   "role": "답",
+   "title": "앞선 쓰기 뒤에 읽습니다",
+   "body": "오른쪽도 이체 1이 끝난 뒤 이체 2가 읽게 합니다. 동시에 시작해도 이렇게 하나씩 실행한 것과 같은 효과를 내는 성질이 격리성입니다.",
+   "takeaway": "900을 쓴 W 다음 R도 900입니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "700"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "level": "a",
+      "tab": "스케줄 2",
+      "marked": [
+       3
+      ],
+      "wrong": []
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "격리성"
+     }
+    },
+    "memo": null
+   },
+   "description": "900을 쓴 W 다음 R도 900입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반대 순서",
+   "role": "사례",
+   "title": "순서를 뒤집어도 규칙을 지킵니다",
+   "body": "A가 0 이상이어야 한다고 정합니다. 오른쪽은 200부터 빼서 800을 거쳐 700이 됩니다. 규칙을 지킨 상태에서 지키는 상태로 옮기는 성질이 일관성입니다.",
+   "takeaway": "오른쪽 처음 1000과 끝 700은 모두 0 이상입니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "700"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "2R",
+        "1000"
+       ],
+       [
+        "2W",
+        "800"
+       ],
+       [
+        "1R",
+        "800"
+       ],
+       [
+        "1W",
+        "700"
+       ]
+      ],
+      "level": "a",
+      "tab": "스케줄 2",
+      "marked": [
+       0,
+       3
+      ],
+      "wrong": []
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "격리성 · 일관성 A ≥ 0"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 처음 1000과 끝 700은 모두 0 이상입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 약속",
+   "role": "정리",
+   "title": "네 약속을 ACID로 묶습니다",
+   "body": "원자성은 이체 전체를 한 묶음으로, 일관성은 규칙을 지키게, 격리성은 서로 간섭하지 않게, 지속성은 확정한 변경이 남게 합니다. 영어 첫 글자를 모아 ACID라고 합니다.",
+   "takeaway": "왼쪽의 1000과 700을 오른쪽 C의 규칙과 I의 간섭 방지에 연결합니다.",
+   "chips": [
+    [
+     "이체 1과 2",
+     "−100, −200"
+    ],
+    [
+     "왼쪽 끝값",
+     "700"
+    ],
+    [
+     "비교 끝값",
+     "—"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "head": [
+       "연산",
+       "A"
+      ],
+      "rows": [
+       [
+        "1R",
+        "1000"
+       ],
+       [
+        "1W",
+        "900"
+       ],
+       [
+        "2R",
+        "900"
+       ],
+       [
+        "2W",
+        "700"
+       ]
+      ],
+      "at": "a",
+      "tab": "스케줄 1",
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "level": "a",
+      "tab": "ACID",
+      "topPad": true,
+      "rows": [
+       "A  원자성",
+       "C  일관성",
+       "I  격리성",
+       "D  지속성"
+      ],
+      "marked": [
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "both": true,
+      "relation": true,
+      "label": "격리성 · 일관성 A ≥ 0"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 1000과 700을 오른쪽 C의 규칙과 I의 간섭 방지에 연결합니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-7.7, 3.7], "b": [31]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
