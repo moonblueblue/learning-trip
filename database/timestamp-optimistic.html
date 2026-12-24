@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="잠금 없이, 시작한 차례나 끝날 때의 검사만으로 겹친 일을 가려낼 수 있을까요?">
+<title>타임스탬프 순서와 낙관적 제어</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=b6530930e7041e6b"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=57f67ed545bd450d"></script>
+<script defer blocking="render" src="./timestamp-optimistic.en.js?v=7aee08837a149a46"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 동시성 제어</p>
+    <h1>타임스탬프 순서와 낙관적 제어</h1>
+    <p>잠금 없이, 시작한 차례나 끝날 때의 검사만으로 겹친 일을 가려낼 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">잠그지 않고 행 A를 고치는 두 트랜잭션</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">잠그지 않고 행 A를 고치는 두 트랜잭션</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/timestamp-optimistic.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 낙관적 방식의 검사는 읽은 뒤 쓴 번호가 바뀌었는지 보는 한 가지로 줄였다. 여러 기계의 시계를 맞추는 일은 다루지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "잠금 없이, 시작한 차례나 끝날 때의 검사만으로 겹친 일을 가려낼 수 있을까요?",
+ "terms": [
+  {
+   "term": "타임스탬프",
+   "meaning": "트랜잭션이 시작한 차례를 나타내는 번호",
+   "step": 1
+  },
+  {
+   "term": "타임스탬프 순서 규약",
+   "meaning": "번호가 작은 쪽이 먼저 한 것과 같도록, 그 차례를 어기는 읽기나 쓰기를 하려는 트랜잭션을 롤백하는 규칙",
+   "step": 3
+  },
+  {
+   "term": "낙관적 동시성 제어",
+   "meaning": "잠그지 않고 일한 뒤 끝날 때 겹쳤는지 검사하는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호 받기",
+   "role": "문제",
+   "title": "잠금 대신 시작한 차례를 적었습니다",
+   "body": "T1과 T2가 재고가 100인 행 A를 고치려고 합니다. 잠그면 한쪽이 기다립니다. 이번에는 잠그지 않고, 시작한 차례대로 번호 1과 2를 줍니다. 이 번호가 타임스탬프이고 TS(T1)=1처럼 씁니다.",
+   "takeaway": "두 트랜잭션의 번호와 행 A의 세 칸을 확인해 보세요.",
+   "chips": [
+    [
+     "T1",
+     "TS 1"
+    ],
+    [
+     "T2",
+     "TS 2"
+    ],
+    [
+     "행 A",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "100",
+        "0",
+        "0"
+       ]
+      ],
+      "marked": null,
+      "wrongCells": null,
+      "reveal": null,
+      "was": null
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1",
+      "sub": "트랜잭션, 타임스탬프 1",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금"
+      ],
+      "reveal": null,
+      "marked": null,
+      "rows": [
+       [
+        "기다림"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "t1",
+      "to": "a",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null
+     },
+     "l2": {
+      "from": "t2",
+      "to": "a",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null
+     }
+    },
+    "memo": null
+   },
+   "description": "T1과 T2 원판에 타임스탬프 1과 2가 적혀 있습니다. 행 A 표에는 값 100, 읽은 번호 0, 쓴 번호 0이 있고, 옆 표에는 겹치면 잠금은 기다린다고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "T2가 읽기",
+   "role": "해 보기",
+   "title": "읽은 번호가 2가 됩니다",
+   "body": "T2가 먼저 A를 읽어 100을 가져갑니다. 행 A에는 읽은 쪽 가운데 가장 큰 번호 2가 남습니다. 아무도 기다리지 않았습니다.",
+   "takeaway": "행 A의 어느 칸이 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "T1",
+     "TS 1"
+    ],
+    [
+     "T2",
+     "100 읽음"
+    ],
+    [
+     "행 A",
+     "읽은 번호 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "100",
+        "2",
+        "0"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1",
+      "sub": "트랜잭션, 타임스탬프 1",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 100 읽음",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금"
+      ],
+      "reveal": null,
+      "marked": null,
+      "rows": [
+       [
+        "기다림"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "t1",
+      "to": "a",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null
+     },
+     "l2": {
+      "from": "a",
+      "to": "t2",
+      "carry": {
+       "value": "100",
+       "tone": "teal"
+      },
+      "phase": 0
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null
+     }
+    },
+    "memo": null
+   },
+   "description": "100이 행 A에서 T2로 갑니다. 행 A의 읽은 번호 칸이 초록 2로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늦은 쓰기",
+   "role": "해 보기",
+   "title": "차례를 어긴 T1을 되돌립니다",
+   "body": "T1이 A를 90으로 고치려 합니다. 차례대로라면 T2는 T1이 쓴 90을 읽었어야 하는데 벌써 100을 읽었습니다. 읽은 번호 2가 1보다 크니 T1을 롤백합니다. 이 규칙이 타임스탬프 순서 규약입니다.",
+   "takeaway": "T1의 번호와 행 A의 읽은 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "T1",
+     "1 < 2, 롤백"
+    ],
+    [
+     "T2",
+     "100 읽음"
+    ],
+    [
+     "행 A",
+     "그대로 100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "100",
+        "2",
+        "0"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "red",
+      "reveal": true
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1 90 쓰기 롤백",
+      "sub": "트랜잭션, 타임스탬프 1",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 100 읽음",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금",
+       "타임스탬프 순서 규약"
+      ],
+      "reveal": [
+       0
+      ],
+      "rows": [
+       [
+        "기다림",
+        "바로 롤백"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "t1",
+      "carry": {
+       "value": "되돌림",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "t2",
+      "to": "a",
+      "phase": 0,
+      "reference": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "2 > 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "행 A의 읽은 번호 2가 붉고, 되돌림이 행 A에서 T1로 가서 T1 원판이 붉어집니다. 옆 표에 타임스탬프 순서 규약은 바로 롤백이라는 줄이 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 번호",
+   "role": "해 보기",
+   "title": "번호를 새로 받아 다시 씁니다",
+   "body": "T1은 새 번호 3을 받아 처음부터 다시 합니다. 쓴 번호 0보다 크니 100을 읽을 수 있고, 읽은 번호 2보다도 크니 90을 쓸 수 있습니다. 읽은 번호와 쓴 번호가 모두 3이 됩니다.",
+   "takeaway": "쓴 번호가 누구의 번호인지 확인해 보세요.",
+   "chips": [
+    [
+     "T1",
+     "TS 3, 90 씀"
+    ],
+    [
+     "T2",
+     "100 읽음"
+    ],
+    [
+     "행 A",
+     "90"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "90",
+        "3",
+        "3"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       [
+        "100",
+        "2",
+        "0"
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1",
+      "sub": "트랜잭션, 타임스탬프 3",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 100 읽음",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금",
+       "타임스탬프 순서 규약"
+      ],
+      "rows": [
+       [
+        "기다림",
+        "바로 롤백"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "t1",
+      "to": "a",
+      "carry": {
+       "value": "90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "t2",
+      "to": "a",
+      "phase": 0,
+      "reference": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "phase": 0,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "T1 원판이 원래 색으로 돌아오고 타임스탬프 3이 적힙니다. 90이 T1에서 행 A로 가서 값이 90, 읽은 번호와 쓴 번호가 3으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늦은 읽기",
+   "role": "해 보기",
+   "title": "늦게 온 읽기도 되돌립니다",
+   "body": "T2가 A를 한 번 더 읽으려 합니다. 차례대로라면 번호 3이 쓰기 전의 100을 읽어야 하는데, 벌써 90으로 바뀌었습니다. 쓴 번호 3이 2보다 크니 이번에는 T2를 롤백합니다.",
+   "takeaway": "T2의 번호와 행 A의 쓴 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "T1",
+     "TS 3, 90 씀"
+    ],
+    [
+     "T2",
+     "2 < 3, 롤백"
+    ],
+    [
+     "행 A",
+     "90"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "90",
+        "3",
+        "3"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "red",
+      "reveal": true
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1",
+      "sub": "트랜잭션, 타임스탬프 3",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 읽기 롤백",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금",
+       "타임스탬프 순서 규약"
+      ],
+      "rows": [
+       [
+        "기다림",
+        "바로 롤백"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "t1",
+      "to": "a",
+      "phase": 0,
+      "reference": true
+     },
+     "l2": {
+      "from": "a",
+      "to": "t2",
+      "phase": 0,
+      "carry": {
+       "value": "되돌림",
+       "tone": "red"
+      }
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "phase": 0,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "행 A의 쓴 번호 3이 붉고, 되돌림이 행 A에서 T2로 가서 T2 원판이 붉어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본에서 일하기",
+   "role": "해 보기",
+   "title": "이번에는 검사를 끝으로 미룹니다",
+   "body": "행 A와 두 트랜잭션을 처음으로 되돌립니다. 이번에는 읽은 번호를 적지 않습니다. T1이 100을 읽어 자기 사본에서 고칩니다. 그사이 T2도 100을 읽고 먼저 끝나 80을 쓰고, 쓴 번호가 2가 됩니다.",
+   "takeaway": "T1의 사본이 무엇을 보고 만든 것인지 생각해 보세요.",
+   "chips": [
+    [
+     "T1",
+     "사본 90"
+    ],
+    [
+     "T2",
+     "80 씀"
+    ],
+    [
+     "행 A",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "80",
+        "–",
+        "2"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       [
+        "100",
+        "–",
+        "0"
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "green"
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1 사본 100→90",
+      "sub": "트랜잭션, 타임스탬프 1",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 끝남",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금",
+       "타임스탬프 순서 규약"
+      ],
+      "rows": [
+       [
+        "기다림",
+        "바로 롤백"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "t1",
+      "phase": 0,
+      "carry": {
+       "value": "100",
+       "tone": "teal"
+      }
+     },
+     "l2": {
+      "from": "t2",
+      "to": "a",
+      "phase": 1,
+      "carry": {
+       "value": "80",
+       "tone": "amber"
+      }
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "phase": 0,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "100이 행 A에서 T1로 가고, 이어서 80이 T2에서 행 A로 가서 값이 80, 쓴 번호가 2로 바뀝니다. T1에는 사본 100→90이 적혀 있고 T2 원판은 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝날 때 검사",
+   "role": "답",
+   "title": "읽은 뒤 바뀌었으면 되돌립니다",
+   "body": "T1이 끝내기 전에 검사합니다. 읽을 때 0이던 쓴 번호가 지금은 2라 롤백합니다. 이렇게 일단 하고 끝날 때 검사하는 방법이 낙관적 동시성 제어입니다. 앞의 규약은 읽거나 쓰는 그때, 이 방법은 끝날 때 겹침을 가려냅니다.",
+   "takeaway": "쓴 번호가 T1이 읽을 때의 0과 다른지 확인해 보세요.",
+   "chips": [
+    [
+     "T1",
+     "0 → 2, 롤백"
+    ],
+    [
+     "T2",
+     "끝남"
+    ],
+    [
+     "행 A",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "80",
+        "–",
+        "2"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "red",
+      "reveal": true
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "green"
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1 롤백",
+      "sub": "트랜잭션, 타임스탬프 1",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 끝남",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금",
+       "타임스탬프 순서 규약",
+       "낙관적 동시성 제어"
+      ],
+      "rows": [
+       [
+        "기다림",
+        "바로 롤백",
+        "끝에 롤백"
+       ]
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "t1",
+      "phase": 0,
+      "carry": {
+       "value": "되돌림",
+       "tone": "red"
+      }
+     },
+     "l2": {
+      "from": "t2",
+      "to": "a",
+      "phase": 1,
+      "reference": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "phase": 0,
+      "carry": {
+       "value": "0 → 2",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "행 A의 쓴 번호 2가 붉고, 되돌림이 행 A에서 T1로 가서 T1 원판이 붉어집니다. 옆 표에 낙관적 동시성 제어는 끝에 롤백이라는 줄이 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹치지 않을 때",
+   "role": "사례",
+   "title": "T2가 다른 행을 고쳤다면 통과합니다",
+   "body": "T2가 A가 아닌 다른 행을 고쳤다고 해 봅시다. A의 쓴 번호는 읽을 때처럼 0이라 T1이 검사를 통과해 90을 씁니다. 문서를 저장할 때 그사이 다른 사람이 고쳤는지만 확인하는 위키도 이런 방법입니다.",
+   "takeaway": "검사를 통과한 뒤 쓴 번호가 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "T1",
+     "90 씀"
+    ],
+    [
+     "T2",
+     "다른 행"
+    ],
+    [
+     "행 A",
+     "90"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "90",
+        "–",
+        "1"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       [
+        "100",
+        "–",
+        "0"
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "green"
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "green"
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1 통과",
+      "sub": "트랜잭션, 타임스탬프 1",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 끝남",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "겹치면",
+      "tabTone": "paper",
+      "head": [
+       "잠금",
+       "타임스탬프 순서 규약",
+       "낙관적 동시성 제어"
+      ],
+      "rows": [
+       [
+        "기다림",
+        "바로 롤백",
+        "끝에 롤백"
+       ]
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "t1",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "90",
+       "tone": "amber"
+      }
+     },
+     "l2": {
+      "from": "t2",
+      "to": "a",
+      "phase": 1,
+      "reference": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "phase": 0,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "90이 T1에서 행 A로 가서 값이 90, 쓴 번호가 1로 바뀝니다. T1 원판이 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고르기",
+   "role": "정리",
+   "title": "겹침이 드물면 검사, 잦으면 잠금",
+   "body": "겹침이 드물면 기다리지 않는 두 방법이 유리합니다. 겹침이 잦으면 롤백한 일을 자꾸 다시 하게 되니 잠그고 기다리는 편이 낫습니다. 얼마나 자주 겹치는지 재어 보고 고릅니다.",
+   "takeaway": "세 방식이 언제 알맞은지 견주어 보세요.",
+   "chips": [
+    [
+     "T1",
+     "90 씀"
+    ],
+    [
+     "T2",
+     "다른 행"
+    ],
+    [
+     "행 A",
+     "90"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "행 A",
+      "tabTone": "paper",
+      "head": [
+       "값",
+       "읽은 번호",
+       "쓴 번호"
+      ],
+      "rows": [
+       [
+        "90",
+        "–",
+        "1"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       [
+        "100",
+        "–",
+        "0"
+       ]
+      ]
+     },
+     "t1": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "green"
+     },
+     "t2": {
+      "type": "node",
+      "icon": "chart-network",
+      "name": false,
+      "colour": "green"
+     },
+     "n1": {
+      "type": "label",
+      "at": "t1",
+      "dx": -3,
+      "dy": 3,
+      "text": "T1 통과",
+      "sub": "트랜잭션, 타임스탬프 1",
+      "align": "center"
+     },
+     "n2": {
+      "type": "label",
+      "at": "t2",
+      "dx": 3,
+      "dy": -3,
+      "text": "T2 끝남",
+      "sub": "트랜잭션, 타임스탬프 2",
+      "align": "center"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "알맞은 때",
+      "tabTone": "paper",
+      "head": [
+       "잠금",
+       "타임스탬프 순서 규약",
+       "낙관적 동시성 제어"
+      ],
+      "rows": [
+       [
+        "잦을 때",
+        "드물 때",
+        "드물 때"
+       ]
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "t1",
+      "to": "a",
+      "phase": 0,
+      "reference": true
+     },
+     "l2": {
+      "from": "t2",
+      "to": "a",
+      "phase": 1,
+      "reference": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "phase": 0,
+      "carry": {
+       "value": "겹침?",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": "겹침이 드물면 검사하고, 잦으면 잠근다"
+   },
+   "description": "옆 표가 알맞은 때로 바뀝니다. 잠금은 잦을 때, 나머지 둘은 드물 때입니다. 메모 겹침이 드물면 검사하고, 잦으면 잠근다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "node", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "t1": [-14.2, 0], "t2": [13.6, 0], "w": [0, 18.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
