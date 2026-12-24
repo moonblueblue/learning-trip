@@ -2911,6 +2911,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "security/social-engineering"
+            },
+            {
+              "id": "20",
+              "ref": "security/privacy-principles"
             }
           ]
         },
@@ -2922,7 +2926,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/quantum"
             }
           ]
@@ -9642,6 +9646,19 @@ const courseCatalog = {
             "security/crypto"
           ],
           "page": "security/quantum.html"
+        },
+        {
+          "id": "privacy-principles",
+          "title": "쓸 곳이 있는 칸만 남긴 가입 양식",
+          "titleEn": "A sign-up form that keeps only the fields it uses",
+          "question": "회원 가입에 생년월일과 집 주소까지 받을 필요가 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/risk",
+            "computing-basics/personal-data",
+            "database/security-privacy"
+          ],
+          "page": "security/privacy-principles.html"
         }
       ]
     },
@@ -11178,6 +11195,7 @@ const courseCatalog = {
     "security/auth": "security",
     "security/side-channels": "security",
     "security/social-engineering": "security",
+    "security/privacy-principles": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
