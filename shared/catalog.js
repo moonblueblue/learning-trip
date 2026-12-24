@@ -2531,6 +2531,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "network/flow"
+            },
+            {
+              "id": "35",
+              "ref": "network/congestion"
             }
           ]
         },
@@ -2542,7 +2546,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "network/signals"
             }
           ]
@@ -8983,6 +8987,19 @@ const courseCatalog = {
             "computer-architecture/io-basics"
           ],
           "page": "network/flow.html"
+        },
+        {
+          "id": "congestion",
+          "title": "모두가 빨리 보내면",
+          "titleEn": "When everyone sends faster",
+          "question": "모두가 더 빨리 보내려 하면 네트워크 전체가 나르는 양은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/queueing-delay",
+            "network/bandwidth",
+            "network/ack-retransmit"
+          ],
+          "page": "network/congestion.html"
         }
       ]
     },
@@ -11575,6 +11592,7 @@ const courseCatalog = {
     "network/tcp": "networking",
     "network/tcp-states": "networking",
     "network/flow": "networking",
+    "network/congestion": "networking",
     "network/signals": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",

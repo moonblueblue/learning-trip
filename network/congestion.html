@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="모두가 더 빨리 보내려 하면 네트워크 전체가 나르는 양은 어떻게 될까요?">
+<title>모두가 빨리 보내면</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=76568a1135412119"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9b84f0988b51a555"></script>
+<script defer blocking="render" src="./congestion.en.js?v=dd0c96d78c52b289"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 혼잡 제어와 HTTP 버전</p>
+    <h1>모두가 빨리 보내면</h1>
+    <p>모두가 더 빨리 보내려 하면 네트워크 전체가 나르는 양은 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">100 Mbps 링크 하나를 두 컴퓨터가 함께</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">100 Mbps 링크 하나를 두 컴퓨터가 함께</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/congestion.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림의 25 Mbps는 모양을 보이려고 정한 예이다. 얼마나 떨어지는지는 재전송을 얼마나 자주 하는지, 큐가 얼마나 긴지에 따라 다르다. 보내는 양을 어떻게 줄이고 늘리는지는 11.2에서 다룬다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "모두가 더 빨리 보내려 하면 네트워크 전체가 나르는 양은 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "혼잡",
+   "meaning": "들어오는 양이 링크가 나를 수 있는 양을 넘어 큐가 길어지고 버려지는 상태",
+   "step": 2
+  },
+  {
+   "term": "혼잡 붕괴",
+   "meaning": "헛된 재전송이 링크를 채워, 많이 보낼수록 새로 닿는 양이 줄어드는 일",
+   "step": 4
+  },
+  {
+   "term": "혼잡 제어",
+   "meaning": "붐비지 않도록 보내는 쪽이 보내는 양을 스스로 줄이는 일",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "딱 맞는 양",
+   "role": "문제",
+   "title": "두 컴퓨터가 링크 하나를 함께 씁니다",
+   "body": "두 컴퓨터가 저마다 1초에 50 Mb씩 보냅니다. 둘을 더하면 100 Mbps, 링크가 나를 수 있는 양과 같습니다. 둘 다 더 빨리 보내면 더 많이 닿을까요?",
+   "takeaway": "두 컴퓨터가 보내는 양을 더해 링크와 견주어 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "100 Mbps"
+    ],
+    [
+     "큐",
+     "비어 있음"
+    ],
+    [
+     "새로 닿은 양",
+     "100 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "50 Mbps"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "50 Mbps"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "labels": [
+       "넘침",
+       "빈칸",
+       "빈칸",
+       "빈칸",
+       "빈칸"
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "새 데이터 100 Mbps"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "waiting": null,
+      "reference": true,
+      "label": "한계 100 Mbps"
+     }
+    },
+    "memo": null
+   },
+   "description": "50 Mbps로 보내는 컴퓨터 둘이 라우터로 이어지고, 큐에서 100 Mbps 링크가 받는 컴퓨터로 갑니다. 큐는 비어 있고 받는 컴퓨터에 새 데이터 100 Mbps라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘 다 두 배",
+   "role": "해 보기",
+   "title": "더 많이 보내면 큐가 차고 버려집니다",
+   "body": "둘 다 100 Mbps로 올려 200 Mbps가 들어옵니다. 링크는 100 Mbps만 나르니 큐가 가득 차고 나머지는 버려집니다. 이렇게 나를 수 있는 양을 넘어 붐비는 상태를 혼잡이라고 합니다.",
+   "takeaway": "큐의 칸이 몇 개나 찼는지 세어 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "200 Mbps"
+    ],
+    [
+     "큐",
+     "가득, 버림"
+    ],
+    [
+     "새로 닿은 양",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "100 Mbps"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "100 Mbps"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ],
+      "labels": [
+       "버림",
+       "패킷",
+       "패킷",
+       "패킷",
+       "패킷"
+      ],
+      "harmed": [
+       0
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "새 데이터 ?"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part"
+     },
+     "cg": {
+      "type": "label",
+      "at": "q",
+      "dx": -9.05,
+      "dy": 8.45,
+      "text": "혼잡",
+      "sub": "큐가 꽉 차 넘침",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 0
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 0
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "label": "한계 100 Mbps",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두 컴퓨터가 100 Mbps로 바뀌고 큐의 네 칸이 모두 찹니다. 큐 옆에 혼잡이라는 이름표가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 보내기",
+   "role": "해 보기",
+   "title": "같은 것을 다시 보내느라 링크를 씁니다",
+   "body": "답이 오지 않으니 두 컴퓨터는 같은 패킷을 다시 보냅니다. 늦었을 뿐 이미 닿은 것까지 또 보내기도 합니다. 링크는 여전히 꽉 차 있지만 새 데이터는 25 Mbps뿐입니다.",
+   "takeaway": "다시라고 적힌 칸이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "200 Mbps"
+    ],
+    [
+     "큐",
+     "가득, 버림"
+    ],
+    [
+     "새로 닿은 양",
+     "25 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "100 Mbps"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "100 Mbps"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ],
+      "labels": [
+       "버림",
+       "다시",
+       "다시",
+       "다시",
+       "새것"
+      ],
+      "harmed": [
+       0
+      ],
+      "marked": [
+       4
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "새 데이터 25 Mbps"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part",
+      "harmed": true
+     },
+     "cg": {
+      "type": "label",
+      "at": "q",
+      "dx": -9.05,
+      "dy": 8.45,
+      "text": "혼잡",
+      "sub": "큐가 꽉 차 넘침",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 0
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 0
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "label": "한계 100 Mbps",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "큐의 네 칸 가운데 셋에 다시, 하나에 새것이라고 적힙니다. 받는 컴퓨터가 붉어지고 새 데이터 25 Mbps라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "많이 보낼수록",
+   "role": "해 보기",
+   "title": "많이 보낼수록 덜 닿습니다",
+   "body": "100 Mbps를 보낼 때는 100이 다 새로 닿았는데, 200 Mbps를 보내니 25만 새로 닿습니다. 두 배로 보냈더니 4분의 1만 닿습니다. 이렇게 무너지는 일을 혼잡 붕괴라고 합니다.",
+   "takeaway": "받는 컴퓨터에 적힌 두 수를 견주어 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "200 Mbps"
+    ],
+    [
+     "큐",
+     "가득, 버림"
+    ],
+    [
+     "새로 닿은 양",
+     "25 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "100 Mbps"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "100 Mbps"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ],
+      "labels": [
+       "버림",
+       "다시",
+       "다시",
+       "다시",
+       "새것"
+      ],
+      "harmed": [
+       0
+      ],
+      "marked": [
+       4
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "새 데이터 100에서 25로"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part",
+      "harmed": true,
+      "tag": "혼잡 붕괴",
+      "tagTone": "red"
+     },
+     "cg": {
+      "type": "label",
+      "at": "q",
+      "dx": -9.05,
+      "dy": 8.45,
+      "text": "혼잡",
+      "sub": "큐가 꽉 차 넘침",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "label": "한계 100 Mbps",
+      "carry": {
+       "value": "새 패킷 25"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "받는 컴퓨터에 혼잡 붕괴, 새 데이터 100에서 25로라고 적힙니다. 큐는 다시 보낸 패킷으로 가득합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스스로 줄이기",
+   "role": "해 보기",
+   "title": "보내는 쪽이 줄이면 다시 다 닿습니다",
+   "body": "두 컴퓨터가 50 Mbps로 줄이면 큐가 비고 100 Mbps가 다 새 데이터입니다. 이렇게 보내는 쪽이 보내는 양을 스스로 줄이는 일을 혼잡 제어라고 합니다. TCP가 이 일을 합니다.",
+   "takeaway": "두 컴퓨터가 얼마로 줄였고 얼마가 닿는지 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "100 Mbps"
+    ],
+    [
+     "큐",
+     "비어 있음"
+    ],
+    [
+     "새로 닿은 양",
+     "100 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어: 50 Mbps로",
+      "tagTone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어: 50 Mbps로",
+      "tagTone": "teal"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "labels": [
+       "넘침",
+       "빈칸",
+       "빈칸",
+       "빈칸",
+       "빈칸"
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "새 데이터 100 Mbps"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part",
+      "tag": "혼잡 붕괴 끝",
+      "tagTone": "green"
+     },
+     "cg": {
+      "type": "label",
+      "at": "q",
+      "dx": -9.05,
+      "dy": 8.45,
+      "text": "혼잡 풀림",
+      "sub": "큐가 비었음",
+      "tone": "green",
+      "align": "center"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "carry": {
+       "value": "50 Mbps"
+      },
+      "phase": 0
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "50 Mbps"
+      },
+      "phase": 0
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "label": "한계 100 Mbps",
+      "carry": {
+       "value": "50 Mbps"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두 컴퓨터에 혼잡 제어: 50 Mbps로라고 적히고 큐가 비며, 받는 컴퓨터는 붉은 색이 가시고 혼잡 붕괴 끝, 새 데이터 100 Mbps라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "줄여야 할 까닭",
+   "role": "답",
+   "title": "한계를 넘겨 보내면 전체가 덜 나릅니다",
+   "body": "200 Mbps로 보내면 새 데이터는 25 Mbps, 100 Mbps로 보내면 100 Mbps입니다. 넘친 양은 큐에서 버려지고 재전송이 링크를 채웁니다. 링크는 스스로 막지 못하니 보내는 쪽이 줄여야 합니다.",
+   "takeaway": "두 배로 보낸 지금과 앞 단계에서 닿은 양을 견주어 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "200 Mbps"
+    ],
+    [
+     "큐",
+     "가득, 버림"
+    ],
+    [
+     "새로 닿은 양",
+     "25 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어 없음",
+      "tagTone": "gray"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어 없음",
+      "tagTone": "gray"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ],
+      "labels": [
+       "버림",
+       "다시",
+       "다시",
+       "다시",
+       "새것"
+      ],
+      "harmed": [
+       0
+      ],
+      "marked": [
+       4
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "새 데이터 100에서 25로"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part",
+      "tag": "혼잡 붕괴",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "cg": {
+      "type": "label",
+      "at": "q",
+      "dx": -9.05,
+      "dy": 8.45,
+      "text": "혼잡",
+      "sub": "큐가 꽉 차 넘침",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 0
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 0
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "label": "한계 100 Mbps",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두 컴퓨터에 혼잡 제어 없음이라고 적혀 있고 큐는 다시 보낸 패킷으로 가득합니다. 받는 컴퓨터는 다시 붉고 혼잡 붕괴, 새 데이터 100에서 25로라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1986년",
+   "role": "사례",
+   "title": "인터넷이 정말로 무너진 적이 있습니다",
+   "body": "1986년 10월, 버클리 대학과 400야드 떨어진 연구소 사이가 32 Kbps에서 40 bps로 떨어졌습니다. 800분의 1입니다. 이 일을 겪고 TCP에 혼잡 제어가 들어갔습니다.",
+   "takeaway": "받는 컴퓨터에 적힌 값이 얼마인지 읽어 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "한계 넘음"
+    ],
+    [
+     "큐",
+     "가득, 버림"
+    ],
+    [
+     "새로 닿은 양",
+     "40 bps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어 없음",
+      "tagTone": "gray"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어 없음",
+      "tagTone": "gray"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ],
+      "labels": [
+       "버림",
+       "다시",
+       "다시",
+       "다시",
+       "새것"
+      ],
+      "harmed": [
+       0
+      ],
+      "marked": [
+       4
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "1986년: 32,000에서 40 bps로"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part",
+      "tag": "혼잡 붕괴",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "cg": {
+      "type": "label",
+      "at": "q",
+      "dx": -9.05,
+      "dy": 8.45,
+      "text": "혼잡",
+      "sub": "큐가 꽉 차 넘침",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 0
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "또 1"
+      },
+      "phase": 0
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "reference": true,
+      "label": "한계 32,000 bps"
+     }
+    },
+    "memo": null
+   },
+   "description": "받는 컴퓨터의 이름 아래 글이 1986년: 32,000에서 40 bps로가 되고, 링크의 글이 한계 32,000 bps로 바뀝니다. 나머지는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "덜 보내는 것이 더 많이 나르는 길입니다",
+   "body": "느려진 네트워크에 더 보내면 더 느려집니다. 앱이 답이 없을 때 곧바로 여러 번 다시 묻지 않고 기다리는 시간을 늘리는 것도 같은 까닭입니다. 다음 레슨에서 얼마나 줄이고 늘리는지 봅니다.",
+   "takeaway": "네트워크를 살린 것이 어느 쪽 컴퓨터인지 짚어 보세요.",
+   "chips": [
+    [
+     "보낸 양",
+     "100 Mbps"
+    ],
+    [
+     "큐",
+     "비어 있음"
+    ],
+    [
+     "새로 닿은 양",
+     "100 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.1,
+      "dy": -4.1,
+      "text": "보내는 컴퓨터 1",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어: 50 Mbps로",
+      "tagTone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.5,
+      "dy": -3.7,
+      "text": "보내는 컴퓨터 2",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor",
+      "name": false,
+      "tag": "혼잡 제어: 50 Mbps로",
+      "tagTone": "teal"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "arrow-right-left",
+      "name": "라우터의 패킷 큐",
+      "nameSide": "left",
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "labels": [
+       "넘침",
+       "빈칸",
+       "빈칸",
+       "빈칸",
+       "빈칸"
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "받는 컴퓨터",
+      "align": "center",
+      "sub": "새 데이터 100 Mbps"
+     },
+     "d": {
+      "type": "computer",
+      "size": "part",
+      "tag": "혼잡 붕괴 끝",
+      "tagTone": "green"
+     },
+     "cg": {
+      "type": "label",
+      "at": "q",
+      "dx": -9.05,
+      "dy": 8.45,
+      "text": "혼잡 풀림",
+      "sub": "큐가 비었음",
+      "tone": "green",
+      "align": "center"
+     }
+    },
+    "links": {
+     "aq": {
+      "from": "a",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     },
+     "qd": {
+      "from": "q",
+      "to": "d",
+      "reference": true,
+      "label": "한계 100 Mbps"
+     }
+    },
+    "memo": "붐비면 보내는 쪽이 줄인다"
+   },
+   "description": "두 컴퓨터에 혼잡 제어: 50 Mbps로라고 적혀 있고 큐가 비며 받는 컴퓨터에 혼잡 붕괴 끝, 새 데이터 100 Mbps라고 적혀 있습니다. 메모 붐비면 보내는 쪽이 줄인다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "device", "label", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-13.5, 0], "b": [0, 16.5], "q": [0, 0], "d": [23.35, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
