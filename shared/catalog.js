@@ -2676,6 +2676,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "라우팅",
+          "titleEn": "Routing",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "52",
+              "ref": "network/routing"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "링크와 LAN",
           "titleEn": "Links & LANs",
@@ -2683,19 +2696,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "network/signals"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "network/framing"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "network/multiple-access"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "network/random-access"
             }
           ]
@@ -2708,15 +2721,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "network/wireless-links"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "network/wifi"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "network/cellular"
             }
           ]
@@ -9852,6 +9865,19 @@ const courseCatalog = {
             "network/network-devices"
           ],
           "page": "network/wifi.html"
+        },
+        {
+          "id": "routing",
+          "title": "길이 끊기면 누가 고치나",
+          "titleEn": "Who fixes a broken path",
+          "question": "라우터의 포워딩 테이블에 적힌 다음 라우터는 누가 채워 넣고, 길이 끊기면 누가 고칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/forwarding",
+            "network/subnets",
+            "computing-basics/fault-tolerance"
+          ],
+          "page": "network/routing.html"
         }
       ]
     },
@@ -12961,6 +12987,7 @@ const courseCatalog = {
     "network/nat": "networking",
     "network/ipv6": "networking",
     "network/forwarding": "networking",
+    "network/routing": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
