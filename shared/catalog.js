@@ -3884,6 +3884,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "ai-intro/rationality"
+            },
+            {
+              "id": "13",
+              "ref": "ai-intro/peas"
             }
           ]
         }
@@ -12187,6 +12191,19 @@ const courseCatalog = {
             "math/sample-space"
           ],
           "page": "ai-intro/rationality.html"
+        },
+        {
+          "id": "peas",
+          "title": "네 칸 표",
+          "titleEn": "Task sheet",
+          "question": "자율 주행 택시를 만들기 전에, 무엇을 잘했다고 칠지, 어디서 달리는지, 무엇을 움직여 바깥을 바꾸는지, 무엇으로 바깥을 재는지를 어떻게 한 장에 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agents",
+            "ai-intro/performance-measure",
+            "ai-intro/rationality"
+          ],
+          "page": "ai-intro/peas.html"
         }
       ]
     },
@@ -12915,6 +12932,7 @@ const courseCatalog = {
     "ai-intro/agents": "ai-intro",
     "ai-intro/agent-function": "ai-intro",
     "ai-intro/performance-measure": "ai-intro",
-    "ai-intro/rationality": "ai-intro"
+    "ai-intro/rationality": "ai-intro",
+    "ai-intro/peas": "ai-intro"
   }
 };
