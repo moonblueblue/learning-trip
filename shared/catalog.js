@@ -2888,6 +2888,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "database/locks"
+            },
+            {
+              "id": "52",
+              "ref": "database/two-phase-locking"
             }
           ]
         },
@@ -2899,23 +2903,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/failures-storage"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/security-privacy"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/data-states"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/audit-lineage"
             }
           ]
@@ -9973,6 +9977,22 @@ const courseCatalog = {
             "os/filesystem"
           ],
           "page": "database/hash-bitmap-index.html"
+        },
+        {
+          "id": "two-phase-locking",
+          "title": "2단계 잠금과 교착 상태",
+          "titleEn": "Two-phase locking and deadlock",
+          "question": "잠금을 언제부터 풀어야 번갈아 끼운 실행이 차례로 한 것과 같아지고, 그러면 두 트랜잭션은 어떤 곤경에 빠질 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/locks",
+            "database/isolation-levels",
+            "database/serializability",
+            "os/deadlock",
+            "os/deadlock-handling",
+            "math/paths-cycles"
+          ],
+          "page": "database/two-phase-locking.html"
         }
       ]
     },
@@ -11927,6 +11947,7 @@ const courseCatalog = {
     "database/isolation-levels": "databases",
     "database/serializability": "databases",
     "database/locks": "databases",
+    "database/two-phase-locking": "databases",
     "database/failures-storage": "databases",
     "database/security-privacy": "databases",
     "database/data-states": "databases",
