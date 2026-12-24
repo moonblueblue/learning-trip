@@ -2660,6 +2660,19 @@ const courseCatalog = {
               "ref": "database/covering-index"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "트랜잭션과 동시성",
+          "titleEn": "Transactions",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "44",
+              "ref": "database/transactions"
+            }
+          ]
         }
       ]
     },
@@ -8909,6 +8922,19 @@ const courseCatalog = {
             "database/b-plus-tree"
           ],
           "page": "database/covering-index.html"
+        },
+        {
+          "id": "transactions",
+          "title": "원자성과 지속성",
+          "titleEn": "Atomicity and durability",
+          "question": "이체가 커밋됐다는 답을 받은 바로 뒤에 전원이 꺼지면 두 계좌의 돈은 어떻게 되어 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/commit-rollback",
+            "database/system-structure",
+            "math/state-machines"
+          ],
+          "page": "database/transactions.html"
         }
       ]
     },
@@ -10516,6 +10542,7 @@ const courseCatalog = {
     "database/query-processing": "databases",
     "database/selectivity": "databases",
     "database/covering-index": "databases",
+    "database/transactions": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
