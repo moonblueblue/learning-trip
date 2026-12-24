@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="암호화한 글을 중간에서 몰래 바꾸면 받는 사람은 알아챌 수 있을까요?">
+<title>키를 섞은 값으로 들통나는 바꿔치기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=d9b62355873c14f6"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1c2d3a1ca45b4d23"></script>
+<script defer blocking="render" src="./mac.en.js?v=78105c70ba917b71"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 해시와 메시지 인증</p>
+    <h1>키를 섞은 값으로 들통나는 바꿔치기</h1>
+    <p>암호화한 글을 중간에서 몰래 바꾸면 받는 사람은 알아챌 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">길에서 바뀐 글과 붙인 값</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">길에서 바뀐 글과 붙인 값</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/security/mac.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 내가 보낸 글이 공격자를 지나 친구에게 간다. 잠근 글은 16진수 네 글자이고, 값은 앞 네 글자만 적었다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "암호화한 글을 중간에서 몰래 바꾸면 받는 사람은 알아챌 수 있을까요?",
+ "terms": [
+  {
+   "term": "메시지 인증 코드",
+   "meaning": "메시지와 암호 키를 함께 넣어 계산한 짧은 값으로, 받는 쪽이 같은 키로 다시 계산해 메시지가 바뀌지 않았고 키를 가진 쪽이 보냈음을 확인한다.",
+   "step": 4
+  },
+  {
+   "term": "인증 암호화",
+   "meaning": "한 번의 계산으로 글을 감추는 암호화와 글이 바뀌지 않았음을 확인하는 값을 함께 만들어, 읽지도 몰래 바꾸지도 못하게 하는 대칭 키 암호 방식.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 위의 글",
+   "role": "문제",
+   "title": "잠근 글은 공격자를 지나 친구에게 갑니다",
+   "body": "친구에게 10을 보내 달라는 글을 암호 키로 잠가 보냅니다. 길 중간의 공격자는 잠긴 글을 손에 넣어도 읽지 못합니다. 그런데 읽지 못한 채로 바꿔 버리면 친구는 알아챌 수 있을까요?",
+   "takeaway": "보낸 글이 친구에게 닿기 전에 누구를 지나는지 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "못 읽음"
+    ],
+    [
+     "받은 글",
+     "?"
+    ],
+    [
+     "바뀜 확인",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "icon": "mail",
+      "locked": true,
+      "value": "2e57",
+      "caption": "10을 잠금"
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "보낸 글",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "못 읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "?",
+      "tab": "받은 글",
+      "tabTone": "paper"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "waiting": true
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 자물쇠와 2e57, 10을 잠금이 적힌 보낸 글이 있습니다. 가운데 위에 못 읽음이라고 적힌 공격자가 있고, 오른쪽에 물음표가 적힌 받은 글이 있습니다. 셋이 점선 화살표로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "몰래 바꾸기",
+   "role": "해 보기",
+   "title": "읽지 못해도 바꿀 수는 있습니다",
+   "body": "공격자가 잠긴 글의 비트 하나를 뒤집어 2e57을 2657로 바꿉니다. 친구가 키로 풀면 10이 아니라 90이 나옵니다. 잠그기만 한 글에는 견줘 볼 값이 없어 바뀐 줄 모릅니다.",
+   "takeaway": "보낸 10과 받은 90을 견주어 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "못 읽음"
+    ],
+    [
+     "받은 글",
+     "90"
+    ],
+    [
+     "바뀜 확인",
+     "안 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "icon": "mail",
+      "locked": true,
+      "value": "2e57",
+      "caption": "10을 잠금"
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "보낸 글",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "못 읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "90",
+      "tab": "받은 글",
+      "tabTone": "paper",
+      "caption": "키로 풂",
+      "reveal": true
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "carry": {
+       "value": "2e57",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "carry": {
+       "value": "2657",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "보낸 글에서 공격자로 2e57이 가고, 공격자에게서 받은 글로 2657이 갑니다. 받은 글에는 90과 키로 풂이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "해시값 붙이기",
+   "role": "해 보기",
+   "title": "해시값은 글과 함께 바꿔치기됩니다",
+   "body": "이번에는 잠근 글의 해시값을 붙여 보냅니다. 해시 함수는 누구나 쓸 수 있어서, 공격자는 글을 바꾼 뒤 그 글의 해시값을 새로 만들어 바꿔 붙입니다. 친구가 온 글로 계산한 값은 온 값과 같아서 이번에도 속습니다.",
+   "takeaway": "왼쪽에 붙인 해시값과 오른쪽에 온 값의 앞 글자를 견주어 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "못 읽음"
+    ],
+    [
+     "받은 글",
+     "90"
+    ],
+    [
+     "바뀜 확인",
+     "안 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "icon": "mail",
+      "locked": true,
+      "value": "2e57",
+      "caption": "10을 잠금",
+      "head": "해시값 3b0b…"
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "글 + 붙인 값",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "못 읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "90",
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "caption": "계산 8717…",
+      "head": "온 값 8717…",
+      "reveal": true
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "carry": {
+       "value": "2e57 · 3b0b…",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "carry": {
+       "value": "2657 · 8717…",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 글의 위쪽 띠에 해시값 3b0b…가 붙고 이름이 글 + 붙인 값이 됩니다. 2e57과 3b0b…가 공격자에게 가고, 2657과 8717…이 나갑니다. 받은 글에는 90이 있고 온 값과 계산한 값이 모두 8717…이며, 이름표가 초록으로 받은 글 · 같음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "키 섞기",
+   "role": "답",
+   "title": "키를 섞은 값은 공격자가 만들지 못합니다",
+   "body": "이제 잠근 글에 둘만 아는 암호 키를 섞어 값을 만듭니다. 이런 값이 메시지 인증 코드이고 줄여서 MAC, 그 가운데 해시 함수로 만드는 방식을 HMAC이라고 적습니다. 키가 없는 공격자의 값은 친구가 키로 계산한 값과 달라서, 바뀐 글이 드러납니다.",
+   "takeaway": "앞 단계와 똑같이 바꿔치기했는데 받은 글의 이름표가 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "못 읽음"
+    ],
+    [
+     "받은 글",
+     "90"
+    ],
+    [
+     "바뀜 확인",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "locked": true,
+      "value": "2e57",
+      "caption": "10을 잠금",
+      "head": "MAC 64b8…",
+      "tab": "메시지 인증 코드",
+      "tabTone": "teal"
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "글 + 붙인 값",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "못 읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "90",
+      "tab": "받은 글 · 다름",
+      "tabTone": "red",
+      "caption": "키로 d5af…",
+      "head": "온 값 8717…",
+      "reveal": true
+     },
+     "k": {
+      "type": "card",
+      "icon": "key",
+      "value": "3268…",
+      "caption": "나와 친구",
+      "tab": "암호 키",
+      "tabTone": "paper"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "carry": {
+       "value": "2e57 · 64b8…",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "carry": {
+       "value": "2657 · 8717…",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "n": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "64b8…",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "k",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 3268…, 나와 친구가 적힌 암호 키가 서고, 받은 글로 회색 선이, 왼쪽 글로 화살표가 가 위쪽 띠가 MAC 64b8…이 됩니다. 그 위에 청록으로 메시지 인증 코드라고 적힙니다. 공격자는 앞과 같이 2657과 8717…을 보냅니다. 받은 글의 온 값은 8717…, 키로 계산한 값은 d5af…이라 이름표가 빨갛게 받은 글 · 다름입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로 온 글",
+   "role": "사례",
+   "title": "값이 같으면 키를 가진 내가 보낸 그대로입니다",
+   "body": "이번에는 공격자가 손대지 않고 지나 보냅니다. 온 값이 친구가 같은 키로 계산한 값과 같습니다. 이 값은 키가 있어야 만드니, 글이 바뀌지 않았고 키를 가진 내가 보냈다는 것까지 확인됩니다.",
+   "takeaway": "왼쪽의 MAC과 오른쪽에 온 값을 견주어 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "못 읽음"
+    ],
+    [
+     "받은 글",
+     "10"
+    ],
+    [
+     "바뀜 확인",
+     "같음 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "locked": true,
+      "value": "2e57",
+      "caption": "10을 잠금",
+      "head": "MAC 64b8…",
+      "tab": "메시지 인증 코드",
+      "tabTone": "teal"
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "글 + 붙인 값",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "못 읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "10",
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "caption": "키로 64b8…",
+      "head": "온 값 64b8…",
+      "reveal": true
+     },
+     "k": {
+      "type": "card",
+      "icon": "key",
+      "value": "3268…",
+      "caption": "나와 친구",
+      "tab": "암호 키",
+      "tabTone": "paper"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "carry": {
+       "value": "2e57 · 64b8…",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "carry": {
+       "value": "2e57 · 64b8…",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "n": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "64b8…",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "k",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "2e57과 64b8…이 공격자를 그대로 지나갑니다. 받은 글에는 10이 있고 온 값과 계산한 값이 모두 64b8…이며, 이름표는 초록으로 받은 글 · 같음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잠그지 않기",
+   "role": "사례",
+   "title": "메시지 인증 코드는 글을 감추지 않습니다",
+   "body": "글을 잠그지 않고 메시지 인증 코드만 붙이면 어떨까요? 바뀌었는지는 여전히 확인되지만, 공격자가 10을 그대로 읽습니다. 확인하는 일과 감추는 일은 따로입니다.",
+   "takeaway": "자물쇠가 사라진 글과 공격자의 표시를 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "읽음"
+    ],
+    [
+     "받은 글",
+     "10"
+    ],
+    [
+     "바뀜 확인",
+     "같음 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "value": "10",
+      "caption": "안 잠금",
+      "head": "MAC f931…",
+      "tab": "메시지 인증 코드",
+      "tabTone": "teal",
+      "reveal": true
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "글 + 붙인 값",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "ok",
+      "color": PERSON_COLORS[0],
+      "reveal": "mark"
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "10",
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "caption": "키로 f931…",
+      "head": "온 값 f931…",
+      "reveal": true
+     },
+     "k": {
+      "type": "card",
+      "icon": "key",
+      "value": "3268…",
+      "caption": "나와 친구",
+      "tab": "암호 키",
+      "tabTone": "paper"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "carry": {
+       "value": "10 · f931…",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "carry": {
+       "value": "10 · f931…",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "n": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "f931…",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "k",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 글에서 자물쇠가 사라지고 10이 그대로 적힙니다. 위쪽 띠는 MAC f931…이 됩니다. 공격자는 읽음이 되고 초록 표시가 붙습니다. 받은 글은 10이고 같음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번에 하기",
+   "role": "사례",
+   "title": "감추기와 확인을 한 번에 하는 방식을 고릅니다",
+   "body": "암호 키로 한 번 계산해 잠근 글과 메시지 인증 코드를 함께 만드는 방식이 인증 암호화입니다. 덧붙인 자료까지 확인하는 것은 AEAD라고 적습니다. 읽지도 몰래 바꾸지도 못하게 하려면 이 방식을 고르면 됩니다.",
+   "takeaway": "구역에서 나온 화살표가 왼쪽 글에 무엇 두 가지를 만들었는지 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "못 읽음"
+    ],
+    [
+     "받은 글",
+     "10"
+    ],
+    [
+     "바뀜 확인",
+     "같음 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "value": "2e57",
+      "caption": "10을 잠금",
+      "head": "MAC 0c69…",
+      "tab": "메시지 인증 코드",
+      "tabTone": "teal",
+      "locked": true,
+      "reveal": true
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "글 + 붙인 값",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "못 읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0],
+      "reveal": "mark"
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "10",
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "caption": "키로 0c69…",
+      "head": "온 값 0c69…",
+      "reveal": true
+     },
+     "k": {
+      "type": "card",
+      "icon": "key",
+      "value": "3268…",
+      "caption": "나와 친구",
+      "tab": "암호 키",
+      "tabTone": "paper"
+     },
+     "t": {
+      "type": "card",
+      "value": "10",
+      "w": 76,
+      "name": "원래 글",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "zone",
+      "around": [
+       "k",
+       "t"
+      ],
+      "name": "인증 암호화",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "carry": {
+       "value": "2e57 · 0c69…",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "carry": {
+       "value": "2e57 · 0c69…",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "n": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "2e57 · 0c69…",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "k",
+      "to": "b",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "k",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "10이 적힌 원래 글이 암호 키 앞에 서고, 둘이 인증 암호화라는 청록 구역에 묶입니다. 암호 키에서 나온 화살표 하나가 왼쪽 글로 2e57과 0c69…를 함께 나릅니다. 왼쪽 글에 자물쇠가 다시 생기고 위쪽 띠는 MAC 0c69…입니다. 공격자는 못 읽음, 받은 글은 10이고 같음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "키를 섞은 값이 있어야 바꿔치기를 알아챕니다",
+   "body": "잠그기만 하면 몰래 바꿀 수 있고, 해시값은 글과 함께 바꿔치기됩니다. 암호 키를 섞은 메시지 인증 코드는 키 없는 사람이 만들지 못해 바뀐 글이 드러납니다. 감추기까지 한 번에 하려면 인증 암호화를 고릅니다.",
+   "takeaway": "왼쪽 글의 자물쇠와 MAC이 저마다 무엇을 막는지 짚어 보세요.",
+   "chips": [
+    [
+     "공격자가 읽나",
+     "못 읽음"
+    ],
+    [
+     "받은 글",
+     "10"
+    ],
+    [
+     "바뀜 확인",
+     "같음 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "value": "2e57",
+      "caption": "10을 잠금",
+      "head": "MAC 0c69…",
+      "tab": "메시지 인증 코드",
+      "tabTone": "teal",
+      "locked": true
+     },
+     "aN": {
+      "type": "label",
+      "at": "aN",
+      "text": "글 + 붙인 값",
+      "align": "center"
+     },
+     "xN": {
+      "type": "label",
+      "at": "xN",
+      "text": "공격자",
+      "sub": "못 읽음",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "card",
+      "icon": "mail",
+      "value": "10",
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "caption": "키로 0c69…",
+      "head": "온 값 0c69…"
+     },
+     "k": {
+      "type": "card",
+      "icon": "key",
+      "value": "3268…",
+      "caption": "나와 친구",
+      "tab": "암호 키",
+      "tabTone": "paper"
+     },
+     "t": {
+      "type": "card",
+      "value": "10",
+      "w": 76,
+      "name": "원래 글",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "zone",
+      "around": [
+       "k",
+       "t"
+      ],
+      "name": "인증 암호화",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "p": {
+      "from": "a",
+      "to": "x",
+      "via": [
+       [
+        0,
+        0.9
+       ]
+      ],
+      "relation": true
+     },
+     "q": {
+      "from": "x",
+      "to": "b",
+      "relation": true
+     },
+     "n": {
+      "from": "k",
+      "to": "a",
+      "relation": true
+     },
+     "h": {
+      "from": "k",
+      "to": "b",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "k",
+      "relation": true
+     }
+    },
+    "memo": "잠근 글 + 키를 섞은 값 = 감추고 확인"
+   },
+   "description": "앞 단계의 그림에서 화살표가 모두 회색으로 쉬고 한 줄 메모가 붙습니다. 인증 암호화 구역에서 나온 왼쪽 글이 공격자를 지나 받은 글로 이어집니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "label", "person", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -12.2], "aN": [3.0, -16.2], "k": [17.6, -12.2], "t": [17.6, -21.4], "x": [5, 0.9], "xN": [-1.2, 7.1], "b": [17.6, 0.9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

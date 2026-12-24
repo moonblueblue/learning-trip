@@ -3133,6 +3133,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "security/crypto-hash"
+            },
+            {
+              "id": "16",
+              "ref": "security/mac"
             }
           ]
         },
@@ -3144,11 +3148,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "security/rsa"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "security/key-exchange"
             }
           ]
@@ -3161,7 +3165,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "security/auth"
             }
           ]
@@ -3174,11 +3178,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/injection"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/memorybug"
             }
           ]
@@ -3191,7 +3195,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/side-channels"
             }
           ]
@@ -3204,15 +3208,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/social-engineering"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/anonymization"
             }
           ]
@@ -3225,7 +3229,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/quantum"
             }
           ]
@@ -10834,6 +10838,19 @@ const courseCatalog = {
             "os/data-protection"
           ],
           "page": "security/crypto-hash.html"
+        },
+        {
+          "id": "mac",
+          "title": "키를 섞은 값으로 들통나는 바꿔치기",
+          "titleEn": "A swap given away by a value mixed with a key",
+          "question": "암호화한 글을 중간에서 몰래 바꾸면 받는 사람은 알아챌 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto-hash",
+            "security/block-ciphers",
+            "security/cia"
+          ],
+          "page": "security/mac.html"
         }
       ]
     },
@@ -12620,6 +12637,7 @@ const courseCatalog = {
     "security/block-ciphers": "security",
     "security/kerckhoffs": "security",
     "security/crypto-hash": "security",
+    "security/mac": "security",
     "security/rsa": "security",
     "security/key-exchange": "security",
     "security/auth": "security",
