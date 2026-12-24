@@ -2836,6 +2836,10 @@ const courseCatalog = {
             {
               "id": "77",
               "ref": "network/spine-leaf"
+            },
+            {
+              "id": "78",
+              "ref": "network/middleboxes"
             }
           ]
         }
@@ -10455,6 +10459,20 @@ const courseCatalog = {
             "network/subnets"
           ],
           "page": "network/mitm.html"
+        },
+        {
+          "id": "middleboxes",
+          "title": "가운데에서 여는 손",
+          "titleEn": "Hands that open it on the way",
+          "question": "네트워크 가운데의 장치가 패킷을 열어 보고 고치면 끝에 있는 프로그램은 무엇을 믿을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/netfilter",
+            "network/nat",
+            "network/web-caching",
+            "network/hourglass"
+          ],
+          "page": "network/middleboxes.html"
         }
       ]
     },
@@ -13998,6 +14016,7 @@ const courseCatalog = {
     "network/delays": "networking",
     "network/queueing-delay": "networking",
     "network/bandwidth": "networking",
+    "network/middleboxes": "networking",
     "network/layer-roles": "networking",
     "network/internet-layers": "networking",
     "network/encapsulation": "networking",

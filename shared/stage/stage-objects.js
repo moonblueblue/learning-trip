@@ -3345,7 +3345,12 @@ Stage.objects = (() => {
       draw(g, e) {
         const w = e.w ?? LAYER.w, d = e.d ?? LAYER.d, h = LAYER.h;
         // harmed (os/virtualization): the plate turns red once it has stopped or broken, as a device does. Left out, as before.
-        rimBlock(g, 0, 0, {w, d, h, color: e.harmed ? 'red' : 'layer', r: 9});
+        // done (network/overlay): the plate turns green once a value has reached it, as a device does; reveal: ['done'] makes
+        // it wait for the value. Left out, as before.
+        if (e.done && !e.harmed && waits(e, 'done')) {
+          rimBlock(g, 0, 0, {w, d, h, color: 'layer', r: 9});
+          rimBlock(Stage.result(g), 0, 0, {w, d, h, color: 'green', r: 9, shadow: false});
+        } else rimBlock(g, 0, 0, {w, d, h, color: e.harmed ? 'red' : e.done ? 'green' : 'layer', r: 9});
         // The top is a slanted band along x: with an icon, the icon stands toward its upper-left end and the name below
         // it, toward the lower-right end, both level; without one, the name is in the middle.
         // Does the name fit on the top with 6 round it? Its box: the name's width, from 10 over to 4 under its baseline.
