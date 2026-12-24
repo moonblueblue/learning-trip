@@ -2362,6 +2362,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "os/journaling"
+            },
+            {
+              "id": "65",
+              "ref": "os/lfs"
             }
           ]
         },
@@ -2373,11 +2377,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "os/least-privilege"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "os/hypervisor"
             }
           ]
@@ -8790,6 +8794,19 @@ const courseCatalog = {
           "page": "os/disk-scheduling.html"
         },
         {
+          "id": "lfs",
+          "title": "고친 블록을 맨 뒤에 이어 쓰는 디스크",
+          "titleEn": "A disk that adds changed blocks at the end",
+          "question": "고친 블록을 제자리에 덮어쓰지 않고 늘 맨 뒤에 이어 쓰면 무엇이 좋아지고 무엇이 쌓일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/journaling",
+            "os/disk-scheduling",
+            "os/cow"
+          ],
+          "page": "os/lfs.html"
+        },
+        {
           "id": "fd",
           "title": "파일 디스크립터",
           "titleEn": "File descriptor",
@@ -12080,6 +12097,7 @@ const courseCatalog = {
     "os/allocation": "operating-systems",
     "os/read-path": "operating-systems",
     "os/journaling": "operating-systems",
+    "os/lfs": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
