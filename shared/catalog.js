@@ -3016,10 +3016,14 @@ const courseCatalog = {
             },
             {
               "id": "49",
-              "ref": "database/selectivity"
+              "ref": "database/execution-models"
             },
             {
               "id": "50",
+              "ref": "database/selectivity"
+            },
+            {
+              "id": "51",
               "ref": "database/covering-index"
             }
           ]
@@ -3032,39 +3036,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/transactions"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/serializability"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/locks"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/two-phase-locking"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/phantoms"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/timestamp-optimistic"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/mvcc"
             }
           ]
@@ -3077,23 +3081,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "database/failures-storage"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "database/security-privacy"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "database/data-states"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3106,23 +3110,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "database/star-schema"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "database/data-mining"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "database/data-governance"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -10904,6 +10908,19 @@ const courseCatalog = {
             "algorithms/hash"
           ],
           "page": "database/join-algorithms.html"
+        },
+        {
+          "id": "execution-models",
+          "title": "결과를 넘기는 세 방식",
+          "titleEn": "Three ways to pass results",
+          "question": "조인 결과를 다 만든 뒤 넘길까요, 한 행씩 바로 넘길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/join-algorithms",
+            "computer-architecture/pipelining",
+            "computer-architecture/flynn"
+          ],
+          "page": "database/execution-models.html"
         }
       ]
     },
@@ -13185,6 +13202,7 @@ const courseCatalog = {
     "database/query-processing": "databases",
     "database/external-sort": "databases",
     "database/join-algorithms": "databases",
+    "database/execution-models": "databases",
     "database/selectivity": "databases",
     "database/covering-index": "databases",
     "database/transactions": "databases",

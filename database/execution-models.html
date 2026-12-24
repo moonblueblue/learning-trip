@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="조인 결과를 다 만든 뒤 넘길까요, 한 행씩 바로 넘길까요?">
+<title>결과를 넘기는 세 방식</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=b32eaae3e9863a13"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=db851f3b35e4e2b3"></script>
+<script defer blocking="render" src="./execution-models.en.js?v=22f2321220cd4210"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 질의 처리</p>
+    <h1>결과를 넘기는 세 방식</h1>
+    <p>조인 결과를 다 만든 뒤 넘길까요, 한 행씩 바로 넘길까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">여섯 행을 위 연산에 넘기기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">여섯 행을 위 연산에 넘기기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/execution-models.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 칸 하나가 한 행이고, 수는 조인이 만든 차례다. 부른 횟수는 위 연산이 아래 연산을 부른 횟수, 둔 행은 메모리에 한꺼번에 놓인 행의 가장 큰 수다. 끝났는지 알아보는 마지막 부르기는 빼고 셌다. 정렬처럼 모든 행을 받아야 첫 행을 내보내는 연산은 한 행씩 받아도 어딘가에 쌓아 두어야 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "조인 결과를 다 만든 뒤 넘길까요, 한 행씩 바로 넘길까요?",
+ "terms": [
+  {
+   "term": "구체화",
+   "meaning": "한 연산의 결과를 다 만들어 둔 뒤 다음 연산에 넘기는 실행 방식",
+   "step": 3
+  },
+  {
+   "term": "반복자 모델",
+   "meaning": "위 연산이 아래 연산에 다음 행을 달라고 부를 때마다 한 행씩 넘기는 실행 방식",
+   "step": 5
+  },
+  {
+   "term": "벡터화 실행",
+   "meaning": "위 연산이 부를 때마다 한 행 대신 여러 행의 묶음을 넘기는 실행 방식",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "언제 넘길까",
+   "role": "문제",
+   "title": "조인이 짝 여섯을 찾을 참입니다",
+   "body": "학생 표와 수강 표를 이으면 여섯 행이 나옵니다. 그 위의 연산은 행마다 이름만 남겨 결과로 냅니다. 조인은 만든 행을 언제 위로 넘기면 좋을까요?",
+   "takeaway": "아래 연산에서 결과까지 이어진 선을 따라가 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "넘기기"
+    ],
+    [
+     "부른 횟수",
+     "0번"
+    ],
+    [
+     "둔 행",
+     "0행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "labels": null
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "sub": null,
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "labels": null
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "부른 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": null,
+      "reveal": null,
+      "was": null
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null,
+      "toPart": "cell-0"
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null,
+      "fromPart": "cell-5"
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 연산인 조인과 위 연산인 이름만 남기기가 넘길 행의 빈칸 여섯에 회색 선으로 이어집니다. 두 연산끼리도 이어지고, 위 연산은 결과와 오른쪽 표에도 이어집니다. 결과의 여섯 칸도 비어 있고, 오른쪽 표에는 물음표만 셋 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다 만들기",
+   "role": "해 보기",
+   "title": "먼저 여섯 행을 다 만들어 둡니다",
+   "body": "위 연산이 전부 달라고 한 번 부릅니다. 조인은 여섯 행을 다 만들어 메모리에 쌓습니다. 그동안 위 연산은 기다리고, 결과는 아직 한 행도 없습니다.",
+   "takeaway": "메모리의 칸과 결과의 칸을 견주어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "전부 받기"
+    ],
+    [
+     "부른 횟수",
+     "1번"
+    ],
+    [
+     "둔 행",
+     "6행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "sub": null,
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "labels": null
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "부른 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": null,
+      "reveal": null,
+      "was": null
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "relation": true,
+      "label": "전부"
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "carry": {
+       "value": "여섯 행",
+       "tone": "amber"
+      },
+      "toPart": "cell-0",
+      "phase": 1
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null,
+      "fromPart": "cell-5"
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "전부라고 적힌 회색 화살표가 위 연산에서 조인으로 갑니다. 여섯 행이 조인에서 메모리로 가서 넘길 행이 1부터 6까지 찹니다. 결과는 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한꺼번에 넘기기",
+   "role": "해 보기",
+   "title": "다 만든 뒤에야 위로 올라갑니다",
+   "body": "여섯 행이 한꺼번에 위 연산으로 가고 결과가 찹니다. 이렇게 한 연산의 결과를 다 만들어 둔 뒤 넘기는 방식이 구체화입니다. 부르기는 한 번이지만, 여섯 행이 다 만들어져야 첫 결과가 나옵니다.",
+   "takeaway": "결과의 첫 행이 나오기 전에 만든 행을 세어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "전부 받기"
+    ],
+    [
+     "부른 횟수",
+     "1번"
+    ],
+    [
+     "둔 행",
+     "6행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "부른 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "구체화 1번, 6행",
+       "?",
+       "?"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       "?",
+       "?",
+       "?"
+      ]
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "reference": true
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "toPart": "cell-0",
+      "phase": 1,
+      "reference": true
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "carry": {
+       "value": "여섯 행",
+       "tone": "amber"
+      },
+      "fromPart": "cell-5",
+      "phase": 0
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "carry": {
+       "value": "여섯 행",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "carry": {
+       "value": "1번, 6행",
+       "tone": "teal"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 행이 메모리에서 위 연산으로 가고, 이어서 결과로 가서 1부터 6까지 찹니다. 오른쪽 표의 첫 줄에 구체화 1번, 6행이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 행 부르기",
+   "role": "해 보기",
+   "title": "이번에는 한 행만 달라고 부릅니다",
+   "body": "처음부터 다시 해 봅시다. 위 연산이 다음 행을 달라고 부르면 조인은 짝 하나만 찾아 넘깁니다. 넘긴 행은 바로 결과가 됩니다. 메모리에는 한 행만 있으면 됩니다.",
+   "takeaway": "결과에 첫 행이 나온 때 메모리의 행을 세어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "한 행씩"
+    ],
+    [
+     "부른 횟수",
+     "1번"
+    ],
+    [
+     "둔 행",
+     "1행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "부른 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "구체화 1번, 6행",
+       "?",
+       "?"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       "?",
+       "?",
+       "?"
+      ]
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "relation": true,
+      "label": "한 행"
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "toPart": "cell-0",
+      "phase": 1,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      }
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "fromPart": "cell-5",
+      "phase": 2
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "phase": 1,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위 연산에서 조인으로 가는 화살표에 한 행이라고 적혀 있습니다. 1이 조인에서 메모리로, 메모리에서 위 연산으로, 위 연산에서 결과로 갑니다. 메모리와 결과에는 1만 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여섯 번 부르기",
+   "role": "해 보기",
+   "title": "끝까지 가려면 여섯 번 부릅니다",
+   "body": "같은 일을 다섯 번 더 되풀이합니다. 새 행은 앞 행이 있던 칸을 다시 씁니다. 이렇게 다음 행을 부를 때마다 한 행씩 넘기는 방식이 반복자 모델입니다. 자리는 한 행뿐이지만 행마다 부르기가 하나씩 듭니다.",
+   "takeaway": "메모리에 남은 마지막 행의 번호를 확인해 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "한 행씩"
+    ],
+    [
+     "부른 횟수",
+     "6번"
+    ],
+    [
+     "둔 행",
+     "1행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "6",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      }
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "부른 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "구체화 1번, 6행",
+       "반복자 모델 6번, 1행",
+       "?"
+      ],
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": [
+       "구체화 1번, 6행",
+       "?",
+       "?"
+      ]
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "relation": true,
+      "label": "한 행"
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "toPart": "cell-0",
+      "phase": 1,
+      "carry": {
+       "value": "2 ~ 6",
+       "tone": "amber"
+      }
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "carry": {
+       "value": "2 ~ 6",
+       "tone": "amber"
+      },
+      "fromPart": "cell-5",
+      "phase": 2
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "carry": {
+       "value": "2 ~ 6",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "phase": 3,
+      "carry": {
+       "value": "6번, 1행",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "조인으로 가는 화살표에는 그대로 한 행이라고 적혀 있습니다. 2부터 6까지 한 행씩 메모리와 위 연산을 거쳐 결과로 갑니다. 메모리에는 6만 있고, 오른쪽 표의 둘째 줄에 반복자 모델 6번, 1행이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "묶음으로 부르기",
+   "role": "답",
+   "title": "세 행씩 달라고 하면 둘 다 적게 듭니다",
+   "body": "이번에는 다음 세 행을 달라고 부릅니다. 두 번이면 여섯 행이 다 올라가고, 메모리에는 세 행만 둡니다. 이것이 벡터화 실행입니다. 묶음 안의 값들은 같은 계산을 한꺼번에 하는 SIMD 명령으로 처리하기도 좋습니다.",
+   "takeaway": "오른쪽 표의 세 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "세 행씩"
+    ],
+    [
+     "부른 횟수",
+     "2번"
+    ],
+    [
+     "둔 행",
+     "3행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "5",
+       "6",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "was": {
+       "0": "6"
+      }
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "부른 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "구체화 1번, 6행",
+       "반복자 모델 6번, 1행",
+       "벡터화 실행 2번, 3행"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ],
+      "was": [
+       "구체화 1번, 6행",
+       "반복자 모델 6번, 1행",
+       "?"
+      ]
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "relation": true,
+      "label": "세 행"
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "toPart": "cell-0",
+      "phase": 1,
+      "carry": {
+       "value": "세 행씩",
+       "tone": "amber"
+      }
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "carry": {
+       "value": "세 행씩",
+       "tone": "amber"
+      },
+      "fromPart": "cell-5",
+      "phase": 2
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "carry": {
+       "value": "세 행씩",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "phase": 3,
+      "carry": {
+       "value": "2번, 3행",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "조인으로 가는 화살표의 글이 세 행으로 바뀝니다. 세 행씩 메모리와 위 연산을 거쳐 결과로 가서 1부터 6까지 찹니다. 메모리에는 뒤 묶음인 4, 5, 6이 있고, 오른쪽 표의 셋째 줄에 벡터화 실행 2번, 3행이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셋만 필요할 때",
+   "role": "사례",
+   "title": "필요한 만큼만 부르고 멈춥니다",
+   "body": "화면에 앞의 세 행만 보여 준다고 합시다. 한 번 불러 세 행을 받으면 더 부르지 않고, 조인도 나머지 짝을 찾지 않습니다. 구체화였다면 보여 주지 않을 세 행까지 만들었을 것입니다.",
+   "takeaway": "결과에서 끝까지 비어 있는 칸을 세어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "앞의 세 행"
+    ],
+    [
+     "부른 횟수",
+     "1번"
+    ],
+    [
+     "둔 행",
+     "3행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "부른 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "구체화 1번, 6행",
+       "반복자 모델 6번, 1행",
+       "벡터화 실행 2번, 3행"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ],
+      "was": [
+       "구체화 1번, 6행",
+       "반복자 모델 6번, 1행",
+       "?"
+      ]
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "relation": true,
+      "label": "세 행"
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "toPart": "cell-0",
+      "phase": 1,
+      "carry": {
+       "value": "1, 2, 3",
+       "tone": "amber"
+      }
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "carry": {
+       "value": "1, 2, 3",
+       "tone": "amber"
+      },
+      "fromPart": "cell-5",
+      "phase": 2
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "carry": {
+       "value": "1, 2, 3",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "phase": 3,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "조인으로 가는 화살표에는 세 행이라고 적혀 있습니다. 1, 2, 3이 메모리와 위 연산을 거쳐 결과로 갑니다. 결과의 뒤 세 칸은 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크게 세기",
+   "role": "정리",
+   "title": "백만 행이면 차이가 뚜렷합니다",
+   "body": "한 묶음을 1024행으로 잡으면 백만 행도 977번만 부르고, 메모리에는 1024행만 둡니다. 다 만들어 두면 백만 행의 자리가 들고, 한 행씩이면 백만 번 부릅니다. 그래서 많은 행을 훑는 분석용 데이터베이스가 묶음을 즐겨 씁니다.",
+   "takeaway": "세 줄에서 부른 횟수와 둔 행이 모두 적은 것을 찾아보세요.",
+   "chips": [
+    [
+     "할 일",
+     "백만 행"
+    ],
+    [
+     "부른 횟수",
+     "977번"
+    ],
+    [
+     "둔 행",
+     "1024행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "넘길 행",
+      "sub": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "…",
+       "…",
+       "끝",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "was": {
+       "0": "1",
+       "1": "2",
+       "2": "3"
+      }
+     },
+     "j": {
+      "type": "device",
+      "size": "part",
+      "icon": "combine",
+      "name": "조인",
+      "sub": "아래 연산",
+      "nameSide": "below"
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-filter",
+      "name": "이름만 남기기",
+      "sub": "위 연산",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "결과",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "…",
+       "…",
+       "끝"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       3,
+       4,
+       5
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "백만 행: 횟수, 둔 행",
+      "tabTone": "paper",
+      "w": 224,
+      "topPad": true,
+      "rows": [
+       "구체화 1번, 100만 행",
+       "반복자 모델 100만 번, 1행",
+       "벡터화 실행 977번, 1024행"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "was": [
+       "구체화 1번, 6행",
+       "반복자 모델 6번, 1행",
+       "벡터화 실행 2번, 3행"
+      ]
+     }
+    },
+    "links": {
+     "uj": {
+      "from": "u",
+      "to": "j",
+      "relation": true,
+      "label": "한 묶음"
+     },
+     "jm": {
+      "from": "j",
+      "to": "m",
+      "toPart": "cell-0",
+      "phase": 1,
+      "carry": {
+       "value": "1024행씩",
+       "tone": "amber"
+      }
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "carry": {
+       "value": "1024행씩",
+       "tone": "amber"
+      },
+      "fromPart": "cell-5",
+      "phase": 2
+     },
+     "ur": {
+      "from": "u",
+      "to": "r",
+      "carry": {
+       "value": "1024행씩",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "ut": {
+      "from": "u",
+      "to": "t",
+      "phase": 3,
+      "carry": {
+       "value": "977번, 1024행",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": "묶음은 부르기도 자리도 적다"
+   },
+   "description": "오른쪽 표의 수가 백만 행일 때의 것으로 바뀌어 구체화 1번, 100만 행, 반복자 모델 100만 번, 1행, 벡터화 실행 977번, 1024행이 됩니다. 조인으로 가는 화살표에는 한 묶음이라고 적혀 있고, 1024행씩 메모리와 위 연산을 거쳐 결과로 갑니다. 메모리에는 끝이라고 적힌 마지막 묶음만 세 칸에 있고, 결과는 1, 2, 3에서 끝까지 여섯 칸이 모두 찹니다. 메모에는 묶음은 부르기도 자리도 적다고 적힙니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "j": [12.2, -7.7], "u": [12.2, 7.5], "r": [23.7, 7.5], "t": [12.2, 20.1]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
