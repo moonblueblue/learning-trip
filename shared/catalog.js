@@ -3438,6 +3438,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "ai-intro/four-approaches"
+            },
+            {
+              "id": "6",
+              "ref": "ai-intro/turing-test"
             }
           ]
         }
@@ -10571,6 +10575,18 @@ const courseCatalog = {
             "programming/simulation"
           ],
           "page": "ai-intro/four-approaches.html"
+        },
+        {
+          "id": "turing-test",
+          "title": "사람인 척하면 생각하는 걸까",
+          "titleEn": "Does passing as human mean thinking?",
+          "question": "채팅 창 너머의 상대가 사람인지 기계인지 5분 동안 묻고도 가려내지 못했다면, 그 기계는 생각한다고 말해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/four-approaches",
+            "algorithms/turing-machines"
+          ],
+          "page": "ai-intro/turing-test.html"
         }
       ]
     },
@@ -11210,6 +11226,7 @@ const courseCatalog = {
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
     "ai-intro/new-photo-errors": "ai-intro",
-    "ai-intro/four-approaches": "ai-intro"
+    "ai-intro/four-approaches": "ai-intro",
+    "ai-intro/turing-test": "ai-intro"
   }
 };
