@@ -3702,6 +3702,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "software-engineering/architecture-views"
+            },
+            {
+              "id": "31",
+              "ref": "software-engineering/architecture-styles"
             }
           ]
         }
@@ -12578,6 +12582,21 @@ const courseCatalog = {
             "software-engineering/stakeholders"
           ],
           "page": "software-engineering/architecture-views.html"
+        },
+        {
+          "id": "architecture-styles",
+          "title": "일의 모양에 맞춰 앱 나누기",
+          "titleEn": "Splitting an app to fit the shape of its work",
+          "question": "가게 앱, 사진 보정 앱, 표와 그래프로 보는 가계부 앱은 큰 덩어리를 각각 어떻게 나눌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/architecture-views",
+            "software-engineering/coupling-cohesion",
+            "software-engineering/design-patterns",
+            "computing-basics/client-server",
+            "os/pipes"
+          ],
+          "page": "software-engineering/architecture-styles.html"
         }
       ]
     },
@@ -14390,6 +14409,7 @@ const courseCatalog = {
     "software-engineering/design-patterns": "software-engineering",
     "software-engineering/code-smells": "software-engineering",
     "software-engineering/architecture-views": "software-engineering",
+    "software-engineering/architecture-styles": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
