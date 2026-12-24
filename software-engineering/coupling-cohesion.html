@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="모듈 하나를 고쳤는데 다른 모듈 다섯 개가 함께 깨지는 까닭은 무엇일까요?">
+<title>결제 하나를 고치자 다섯 모듈이 깨진 까닭</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=2b1ddf04ef54cb66"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7e33460580a4e13a"></script>
+<script defer blocking="render" src="./coupling-cohesion.en.js?v=06e50c473f200a69"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 소프트웨어 설계</p>
+    <h1>결제 하나를 고치자 다섯 모듈이 깨진 까닭</h1>
+    <p>모듈 하나를 고쳤는데 다른 모듈 다섯 개가 함께 깨지는 까닭은 무엇일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">쇼핑 앱의 모듈</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">쇼핑 앱의 모듈</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/coupling-cohesion.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 상자 하나가 모듈 하나다. 화살표는 쓰는 쪽에서 쓰이는 쪽으로 간다. 노란 면은 고친 모듈, 붉은 면과 ✕ 는 함께 깨진 모듈이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "모듈 하나를 고쳤는데 다른 모듈 다섯 개가 함께 깨지는 까닭은 무엇일까요?",
+ "terms": [
+  {
+   "term": "의존성",
+   "meaning": "한 모듈이 제대로 돌려면 다른 모듈이 있어야 하는 관계. 화살표 하나가 의존성 하나다",
+   "step": 2
+  },
+  {
+   "term": "결합도",
+   "meaning": "모듈들이 서로에게 얼마나 기대고 얽혀 있는지를 나타내는 정도. 낮을수록 하나를 고쳐도 다른 모듈이 덜 깨진다",
+   "step": 3
+  },
+  {
+   "term": "응집도",
+   "meaning": "한 모듈 안의 것들이 하나의 일을 위해 얼마나 서로 관련되어 있는지를 나타내는 정도. 높을수록 모듈이 한 가지 일에 집중한다",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나를 고침",
+   "role": "문제",
+   "title": "결제를 고치자 다섯 모듈이 깨졌습니다",
+   "body": "쇼핑 앱에서 결제 모듈을 고쳤습니다. 그런데 손대지 않은 주문, 카트, 상품, 구독, 선물까지 깨졌습니다. 모듈들이 이어져 있다는 것만 알 때, 왜 다섯 개가 함께 깨졌을까요?",
+   "takeaway": "고친 모듈은 하나인데 ✕ 가 붙은 붉은 모듈은 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제"
+    ],
+    [
+     "깨진 모듈",
+     "5개"
+    ],
+    [
+     "고리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "✕ 구독",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "✕ 카트",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "✕ 상품",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "✕ 선물",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null
+     },
+     "co": {
+      "from": "c",
+      "to": "o",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "via": [
+       [
+        9.3,
+        0
+       ]
+      ]
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ]
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": null
+   },
+   "description": "쇼핑 앱의 모듈 여섯이 화살촉 없는 선으로 이어져 있습니다. 노란 결제 모듈 위에는 고침이라는 표가 있고, 나머지 다섯 모듈은 붉고 이름 앞에 ✕ 가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "화살표 긋기",
+   "role": "해 보기",
+   "title": "쓰는 쪽에서 쓰이는 쪽으로 화살표를 긋습니다",
+   "body": "이어진 선마다 어느 쪽이 어느 쪽을 쓰는지 화살표로 그렸습니다. 주문은 결제를 쓰므로 주문에서 결제로 화살표가 갑니다. 이렇게 다른 모듈이 있어야 돌 수 있는 관계를 의존성이라고 합니다.",
+   "takeaway": "결제로 들어오는 화살표가 어느 모듈에서 오는지 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제"
+    ],
+    [
+     "깨진 모듈",
+     "5개"
+    ],
+    [
+     "고리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "✕ 구독",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "✕ 카트",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "✕ 상품",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "✕ 선물",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "relation": true,
+      "label": "의존성",
+      "labelTone": "teal"
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "co": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "via": [
+       [
+        9.3,
+        0
+       ]
+      ]
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ]
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "선 여섯에 화살촉이 생겼습니다. 주문에서 결제로, 결제에서 카트로, 카트에서 주문으로, 상품과 선물에서 카트로, 구독에서 상품으로 갑니다. 주문에서 결제로 가는 화살표에 의존성이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고리 따라가기",
+   "role": "해 보기",
+   "title": "세 모듈이 고리로 얽혀 있습니다",
+   "body": "주문이 부른 일이 결제와 카트를 지나 다시 주문으로 돌아옵니다. 고리 안에서는 어디를 고쳐도 셋이 함께 흔들리고, 고리에 기댄 상품, 선물, 구독도 따라 깨집니다. 모듈이 서로 얽힌 정도를 결합도라고 하며, 지금은 높습니다.",
+   "takeaway": "주문에서 떠난 부름이 어디로 돌아오는지 따라가 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제"
+    ],
+    [
+     "깨진 모듈",
+     "5개"
+    ],
+    [
+     "고리",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "tag": "돌아온 부름",
+      "harmed": true,
+      "reveal": "tag"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "✕ 구독",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "✕ 카트",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "✕ 상품",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "✕ 선물",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o",
+       "p",
+       "c"
+      ],
+      "name": "결합도 높음",
+      "tone": "teal",
+      "clear": "all",
+      "room": 7.1
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "label": "의존성",
+      "labelTone": "teal",
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "co": {
+      "from": "c",
+      "to": "o",
+      "via": [
+       [
+        9.3,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ]
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "주문, 결제, 카트를 잇는 세 화살표가 진해지고, 부름이 주문에서 결제로, 결제에서 카트로, 카트에서 다시 주문으로 돕니다. 부름이 돌아오면 주문 위에 돌아온 부름이라는 표가 뜹니다. 세 모듈을 두른 구역의 이름은 결합도 높음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주문 안 보기",
+   "role": "해 보기",
+   "title": "주문 모듈에 다른 일이 섞여 있습니다",
+   "body": "카트가 주문을 쓰는 까닭은 할인 계산이 주문 안에 있기 때문입니다. 주문 받기와 할인 계산은 서로 다른 일입니다. 한 모듈 안의 것들이 한 가지 일로 모인 정도를 응집도라고 하며, 주문은 낮습니다.",
+   "takeaway": "주문 위에 붙은 일이 몇 가지인지 세어 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제"
+    ],
+    [
+     "깨진 모듈",
+     "5개"
+    ],
+    [
+     "고리",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "tag": "할인 계산",
+      "harmed": true,
+      "sub": "응집도 낮음",
+      "nameTone": "teal",
+      "role": "주문 받기",
+      "tagGap": 30
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "✕ 구독",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "✕ 카트",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "✕ 상품",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "✕ 선물",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o",
+       "p",
+       "c"
+      ],
+      "name": "결합도 높음",
+      "tone": "teal",
+      "clear": "all",
+      "room": 7.1
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "label": "의존성",
+      "labelTone": "teal",
+      "phase": 0,
+      "relation": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "phase": 1,
+      "relation": true
+     },
+     "co": {
+      "from": "c",
+      "to": "o",
+      "via": [
+       [
+        9.3,
+        0
+       ]
+      ],
+      "phase": 2,
+      "relation": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ]
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 모듈 위에 주문 받기와 할인 계산이라는 두 표가 붙고, 이름표 둘째 줄에 응집도 낮음이라고 적힙니다. 카트에서 주문으로 가는 화살표가 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일 하나 떼기",
+   "role": "해 보기",
+   "title": "할인 계산을 새 모듈로 떼어 냅니다",
+   "body": "할인 계산을 떼어 할인 모듈을 만들자, 카트는 주문이 아니라 할인을 씁니다. 주문에서 다시 부르면 할인에서 끝나고 주문으로 돌아오지 않습니다. 고리가 끊겨 결합도는 낮아지고, 한 가지 일만 남은 주문은 응집도가 높아졌습니다.",
+   "takeaway": "주문에서 떠난 부름이 이번에는 어디에서 끝나는지 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제"
+    ],
+    [
+     "깨진 모듈",
+     "5개"
+    ],
+    [
+     "고리",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "harmed": true,
+      "sub": "응집도 높음",
+      "nameTone": "teal",
+      "role": "주문 받기",
+      "tagGap": 30
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "✕ 구독",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "✕ 카트",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "✕ 상품",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "✕ 선물",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "harmed": true,
+      "tint": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o",
+       "p",
+       "c",
+       "d"
+      ],
+      "name": "결합도 낮음",
+      "tone": "teal",
+      "clear": "all",
+      "room": 7.1
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "ticket",
+      "name": "할인",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "끝난 부름",
+      "tagTone": null,
+      "harmed": null,
+      "tint": null,
+      "reveal": "tag"
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "label": "의존성",
+      "labelTone": "teal",
+      "phase": 0,
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      }
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "phase": 1,
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      }
+     },
+     "co": {
+      "from": "c",
+      "to": "d",
+      "phase": 2,
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      }
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ]
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "고리가 꺾이던 자리에 할인 계산을 맡은 할인 모듈이 생기고, 카트의 화살표가 할인에서 멈춥니다. 부름은 주문, 결제, 카트를 지나 할인에서 끝나고, 할인 위에 끝난 부름이라는 표가 뜹니다. 주문 위에는 주문 받기만 남고 이름표는 응집도 높음, 구역은 결합도 낮음이 됩니다. 먼저 깨진 다섯 모듈은 아직 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 고치기",
+   "role": "답",
+   "title": "결제를 고쳐도 주문 하나만 깨집니다",
+   "body": "깨진 모듈을 되돌리고 결제를 똑같이 다시 고쳤습니다. 구독과 선물에서 떠난 부름은 결제를 지나지 않으므로, 결제를 쓰는 주문만 깨집니다. 처음에 다섯이 깨진 까닭은 고리로 얽혀 모두 결제에 닿았기 때문입니다.",
+   "takeaway": "구독에서 떠난 부름이 결제에 닿는지 따라가 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제"
+    ],
+    [
+     "깨진 모듈",
+     "1개"
+    ],
+    [
+     "고리",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "harmed": true,
+      "sub": "응집도 높음",
+      "nameTone": "teal",
+      "role": "주문 받기",
+      "tagGap": 30
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "구독",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "카트",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "상품",
+      "nameSide": "below",
+      "nameDrop": 4
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "선물"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o",
+       "p",
+       "c",
+       "d"
+      ],
+      "name": "결합도 낮음",
+      "tone": "teal",
+      "clear": "all",
+      "room": 7.1
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "ticket",
+      "name": "할인",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "label": "의존성",
+      "labelTone": "teal",
+      "phase": 0,
+      "relation": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "phase": 1,
+      "relation": true
+     },
+     "co": {
+      "from": "c",
+      "to": "d",
+      "phase": 2,
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      }
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ],
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "결제 모듈 위에 고침이라는 표가 있고, 주문 모듈 하나만 붉습니다. 부름이 구독에서 상품과 카트를 지나, 선물에서 카트를 지나 할인에서 끝납니다. 카트, 상품, 구독, 선물, 할인은 제 색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선물도 고치기",
+   "role": "사례",
+   "title": "아무도 쓰지 않는 모듈은 마음 놓고 고칩니다",
+   "body": "이번에는 선물 모듈도 고쳤습니다. 선물로 들어오는 화살표가 없으므로 더 깨지는 모듈이 없습니다. 고치기 전에 들어오는 화살표를 거슬러 가 보면 어디가 깨질지 알 수 있습니다.",
+   "takeaway": "선물에 닿은 화살표가 들어오는지 나가는지 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제, 선물"
+    ],
+    [
+     "깨진 모듈",
+     "1개"
+    ],
+    [
+     "고리",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "harmed": true,
+      "sub": "응집도 높음",
+      "nameTone": "teal",
+      "role": "주문 받기",
+      "tagGap": 30
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "구독",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "카트",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "상품",
+      "nameSide": "below",
+      "nameDrop": 4
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "선물",
+      "tag": "고침",
+      "tint": "yellow"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o",
+       "p",
+       "c",
+       "d"
+      ],
+      "name": "결합도 낮음",
+      "tone": "teal",
+      "clear": "all",
+      "room": 7.1
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "ticket",
+      "name": "할인",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "label": "의존성",
+      "labelTone": "teal",
+      "phase": 0,
+      "relation": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "phase": 1,
+      "relation": true
+     },
+     "co": {
+      "from": "c",
+      "to": "d",
+      "phase": 2,
+      "relation": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "phase": 1,
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ],
+      "phase": 0,
+      "relation": true
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "phase": 0,
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "선물 모듈도 노란색이 되고 고침 표가 붙었습니다. 선물에서는 카트로 나가는 화살표만 있고, 붉은 모듈은 여전히 주문 하나입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "얽힘은 줄이고 한 가지 일로 모읍니다",
+   "body": "모듈 사이의 얽힘은 결합도, 모듈 안의 모임은 응집도입니다. 섞인 일을 떼어 한 모듈이 한 가지 일을 맡게 하면 고리가 끊깁니다. 화살표가 한쪽으로만 흐르면, 고친 모듈을 쓰는 쪽만 흔들립니다.",
+   "takeaway": "결합도와 응집도가 저마다 무엇에 붙어 있는지 짚어 보세요.",
+   "chips": [
+    [
+     "고친 모듈",
+     "결제, 선물"
+    ],
+    [
+     "깨진 모듈",
+     "1개"
+    ],
+    [
+     "고리",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "✕ 주문",
+      "nameSide": "left",
+      "harmed": true,
+      "sub": "응집도 높음",
+      "nameTone": "teal",
+      "role": "주문 받기",
+      "tagGap": 30
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": null,
+      "sub": null,
+      "nameTone": null,
+      "role": null,
+      "tag": "고침",
+      "tagTone": null,
+      "harmed": null,
+      "tint": "yellow"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "repeat",
+      "name": "구독",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "카트",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "상품",
+      "nameSide": "below",
+      "nameDrop": 4
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "gift",
+      "name": "선물",
+      "tag": "고침",
+      "tint": "yellow"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o",
+       "p",
+       "c",
+       "d"
+      ],
+      "name": "결합도 낮음",
+      "tone": "teal",
+      "clear": "all",
+      "room": 7.1
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "ticket",
+      "name": "할인",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "label": "의존성",
+      "labelTone": "teal",
+      "phase": 0,
+      "relation": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "phase": 1,
+      "relation": true
+     },
+     "co": {
+      "from": "c",
+      "to": "d",
+      "phase": 2,
+      "relation": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "phase": 1,
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        9.3,
+        29.5
+       ]
+      ],
+      "phase": 0,
+      "relation": true
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "phase": 0,
+      "relation": true
+     }
+    },
+    "memo": "얽힘은 적게, 모임은 촘촘히"
+   },
+   "description": "7단계와 같은 배치입니다. 결제와 선물은 노랗고 고침 표가 있으며 주문만 붉습니다. 오른쪽 아래 메모에 얽힘은 적게, 모임은 촘촘히라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"o": [0, 0], "p": [0, 16.55], "c": [9.3, 16.55], "d": [9.3, 0], "s": [20.55, 16.55], "u": [20.55, 7.2], "g": [0, 29.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
