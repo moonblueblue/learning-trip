@@ -2644,6 +2644,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "network/router-inside"
+            },
+            {
+              "id": "46",
+              "ref": "network/subnets"
             }
           ]
         },
@@ -2655,15 +2659,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "network/signals"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "network/framing"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "network/multiple-access"
             }
           ]
@@ -2676,11 +2680,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "network/wireless-links"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "network/cellular"
             }
           ]
@@ -3300,6 +3304,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "software-engineering/iterative-incremental"
+            },
+            {
+              "id": "14",
+              "ref": "software-engineering/agile"
             }
           ]
         }
@@ -9603,6 +9611,19 @@ const courseCatalog = {
           "page": "network/router-inside.html"
         },
         {
+          "id": "subnets",
+          "title": "같은 네트워크인지 가르기",
+          "titleEn": "Is it on the same network?",
+          "question": "목적지가 같은 네트워크 안에 있는지 컴퓨터는 어떻게 가를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/ip-datagram",
+            "computing-basics/binary-numbers",
+            "computer-architecture/gates"
+          ],
+          "page": "network/subnets.html"
+        },
+        {
           "id": "multiple-access",
           "title": "선 하나를 나눠 쓰기",
           "titleEn": "Sharing one line",
@@ -10978,6 +10999,18 @@ const courseCatalog = {
             "software-engineering/waterfall"
           ],
           "page": "software-engineering/iterative-incremental.html"
+        },
+        {
+          "id": "agile",
+          "title": "두 주마다 할 일과 방식을 다시 고르기",
+          "titleEn": "Choosing again every two weeks",
+          "question": "두 주마다 돌아가는 것을 보여 주고 다음 할 일과 일하는 방식을 다시 고르면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/iterative-incremental",
+            "software-engineering/teamwork"
+          ],
+          "page": "software-engineering/agile.html"
         }
       ]
     },
@@ -12502,6 +12535,7 @@ const courseCatalog = {
     "network/ping": "networking",
     "network/mtu": "networking",
     "network/router-inside": "networking",
+    "network/subnets": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
@@ -12609,6 +12643,7 @@ const courseCatalog = {
     "software-engineering/branching-strategies": "software-engineering",
     "software-engineering/waterfall": "software-engineering",
     "software-engineering/iterative-incremental": "software-engineering",
+    "software-engineering/agile": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
