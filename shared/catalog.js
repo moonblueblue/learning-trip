@@ -2790,6 +2790,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "security/rsa"
+            },
+            {
+              "id": "16",
+              "ref": "security/key-exchange"
             }
           ]
         }
@@ -9226,6 +9230,20 @@ const courseCatalog = {
             "math/modular-inverse"
           ],
           "page": "security/rsa.html"
+        },
+        {
+          "id": "key-exchange",
+          "title": "엿들어도 모르는 같은 키 만들기",
+          "titleEn": "Making the same key while someone listens",
+          "question": "엿듣는 사람이 있는 길에서 처음 만난 두 사람이 같은 암호 키를 가질 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/rsa",
+            "security/block-ciphers",
+            "computing-basics/public-key",
+            "math/modular"
+          ],
+          "page": "security/key-exchange.html"
         }
       ]
     },
@@ -10692,6 +10710,7 @@ const courseCatalog = {
     "security/block-ciphers": "security",
     "security/kerckhoffs": "security",
     "security/rsa": "security",
+    "security/key-exchange": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
     "software-engineering/quality-attributes": "software-engineering",
