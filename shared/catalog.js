@@ -2527,6 +2527,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "network/tcp-states"
+            },
+            {
+              "id": "34",
+              "ref": "network/flow"
             }
           ]
         },
@@ -2538,7 +2542,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "network/signals"
             }
           ]
@@ -8936,6 +8940,19 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "network/tcp-states.html"
+        },
+        {
+          "id": "flow",
+          "title": "받는 쪽에 맞춰 보내기",
+          "titleEn": "Sending what the receiver can take",
+          "question": "받는 프로그램이 느리게 읽으면 보내는 쪽은 얼마나 보내야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/tcp",
+            "network/sliding-window",
+            "computer-architecture/io-basics"
+          ],
+          "page": "network/flow.html"
         }
       ]
     },
@@ -11488,6 +11505,7 @@ const courseCatalog = {
     "network/tcp-handshake": "networking",
     "network/tcp": "networking",
     "network/tcp-states": "networking",
+    "network/flow": "networking",
     "network/signals": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
