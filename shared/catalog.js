@@ -3502,14 +3502,18 @@ const courseCatalog = {
             },
             {
               "id": "44",
-              "ref": "security/secure-boot"
+              "ref": "security/privilege-escalation"
             },
             {
               "id": "45",
-              "ref": "security/side-channels"
+              "ref": "security/secure-boot"
             },
             {
               "id": "46",
+              "ref": "security/side-channels"
+            },
+            {
+              "id": "47",
               "ref": "security/forged-routes"
             }
           ]
@@ -3522,19 +3526,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "security/social-engineering"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "security/privacy-control"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "security/anonymization"
             }
           ]
@@ -3547,11 +3551,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "security/quantum"
             }
           ]
@@ -12355,6 +12359,25 @@ const courseCatalog = {
           "page": "security/end-to-end.html"
         },
         {
+          "id": "privilege-escalation",
+          "title": "앱 하나에서 기계 전체로 번지는 길",
+          "titleEn": "From one app to the whole machine",
+          "question": "일반 사용자로 실행한 프로그램이나 컨테이너 하나가 기계 전체를 차지하게 되는 길은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/stack-smashing",
+            "security/privilege-separation",
+            "security/trusted-base",
+            "computer-architecture/protection-virtualization",
+            "os/dual-mode",
+            "os/users",
+            "os/hypervisor",
+            "os/virtualization",
+            "os/race"
+          ],
+          "page": "security/privilege-escalation.html"
+        },
+        {
           "id": "sessions",
           "title": "비밀번호 대신 실어 보내는 값",
           "titleEn": "The value sent in place of a password",
@@ -14680,6 +14703,7 @@ const courseCatalog = {
     "security/supply-chain": "security",
     "security/sessions": "security",
     "security/same-origin": "security",
+    "security/privilege-escalation": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
     "security/forged-routes": "security",
