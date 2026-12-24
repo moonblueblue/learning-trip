@@ -4412,6 +4412,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "ai-intro/goal-based"
+            },
+            {
+              "id": "25",
+              "ref": "ai-intro/utility-based"
             }
           ]
         }
@@ -14269,6 +14273,20 @@ const courseCatalog = {
             "algorithms/shortest"
           ],
           "page": "ai-intro/goal-based.html"
+        },
+        {
+          "id": "utility-based",
+          "title": "효용 기반",
+          "titleEn": "Utility-based",
+          "question": "공항까지 가는 길이 둘인데 한쪽은 늘 20분이고 다른 쪽은 열 번에 여덟 번 15분, 두 번 40분이 걸린다면, 비행기가 25분 뒤에 뜨는 손님을 태운 택시는 무엇을 보고 길을 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/goal-based",
+            "ai-intro/rationality",
+            "ai-intro/stochastic",
+            "math/expectation"
+          ],
+          "page": "ai-intro/utility-based.html"
         }
       ]
     },
@@ -15111,6 +15129,7 @@ const courseCatalog = {
     "ai-intro/method-fit": "ai-intro",
     "ai-intro/simple-reflex": "ai-intro",
     "ai-intro/model-based": "ai-intro",
-    "ai-intro/goal-based": "ai-intro"
+    "ai-intro/goal-based": "ai-intro",
+    "ai-intro/utility-based": "ai-intro"
   }
 };

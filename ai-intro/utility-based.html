@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="공항까지 가는 길이 둘인데 한쪽은 늘 20분이고 다른 쪽은 열 번에 여덟 번 15분, 두 번 40분이 걸린다면, 비행기가 25분 뒤에 뜨는 손님을 태운 택시는 무엇을 보고 길을 골라야 할까요?">
+<title>효용 기반</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=615985ddeb0f5edf"></script>
+<script defer blocking="render" src="./utility-based.en.js?v=34f7bbf71f810f6d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 에이전트의 구조</p>
+    <h1>효용 기반</h1>
+    <p>공항까지 가는 길이 둘인데 한쪽은 늘 20분이고 다른 쪽은 열 번에 여덟 번 15분, 두 번 40분이 걸린다면, 비행기가 25분 뒤에 뜨는 손님을 태운 택시는 무엇을 보고 길을 골라야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">닿기만 하면 다 같을까</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">닿기만 하면 다 같을까</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-intro/utility-based.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽 판에 적힌 기준 → 택시 프로그램 → 화면. 화면에서 점 하나가 하루이고, 빨간 가로줄보다 위면 늦은 날이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "공항까지 가는 길이 둘인데 한쪽은 늘 20분이고 다른 쪽은 열 번에 여덟 번 15분, 두 번 40분이 걸린다면, 비행기가 25분 뒤에 뜨는 손님을 태운 택시는 무엇을 보고 길을 골라야 할까요?",
+ "terms": [
+  {
+   "term": "효용 기반 에이전트",
+   "meaning": "바깥의 모습마다 얼마나 바람직한지 매겨 두고, 가장 바람직한 쪽으로 이끌 행동을 고르는 에이전트. 결과가 불확실하면 그 확률도 함께 따진다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길",
+   "role": "문제",
+   "title": "목표만으로 길을 고를 수 있을까요",
+   "body": "택시가 손님을 태우고 공항으로 갑니다. 비행기는 25분 뒤에 뜹니다. 첫째 길도 둘째 길도 공항에 닿으니, 공항이라는 목표만으로는 어느 길이 나은지 알 수 없습니다.",
+   "takeaway": "왼쪽 판에서 두 길의 칸이 다른지 견주어 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "?"
+    ],
+    [
+     "둘째 길 늦음",
+     "?"
+    ],
+    [
+     "고른 길",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "닿음",
+       "닿음"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "첫째",
+       "둘째"
+      ],
+      "name": "목표: 공항",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "?",
+      "tagTone": "gray"
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "걸린 분",
+       "x": {
+        "name": "날",
+        "min": 0.4,
+        "max": 10.6,
+        "ticks": [
+         1,
+         4,
+         9
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": 9,
+        "max": 50,
+        "ticks": [
+         20,
+         40
+        ],
+        "labels": {
+         "20": "20",
+         "40": "40"
+        },
+        "zero": false
+       },
+       "series": []
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 목표: 공항이라는 판에 첫째 길과 둘째 길이 모두 초록 닿음이다. 거기서 택시 프로그램으로 회색 선이, 프로그램에서 빈 그래프가 뜬 화면으로 점선이 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 시간",
+   "role": "해 보기",
+   "title": "평균 시간도 똑같이 20분입니다",
+   "body": "열흘 동안 걸린 시간을 찍어 봅니다. 첫째 길은 날마다 20분입니다. 둘째 길은 여덟 번 15분, 두 번 40분이라 모두 200분, 평균은 역시 20분입니다. 평균 시간으로도 고를 수 없습니다.",
+   "takeaway": "첫째 길의 선과 둘째 길의 점을 견주어 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "?"
+    ],
+    [
+     "둘째 길 늦음",
+     "?"
+    ],
+    [
+     "고른 길",
+     "못 고름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "닿음",
+       "닿음"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "첫째",
+       "둘째"
+      ],
+      "name": "목표: 공항",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "못 고름",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "걸린 분",
+       "x": {
+        "name": "날",
+        "min": 0.4,
+        "max": 10.6,
+        "ticks": [
+         1,
+         4,
+         9
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": 9,
+        "max": 50,
+        "ticks": [
+         20,
+         40
+        ],
+        "labels": {
+         "20": "20",
+         "40": "40"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "첫째 길 20",
+         "points": [
+          [
+           1,
+           20
+          ],
+          [
+           2,
+           20
+          ],
+          [
+           3,
+           20
+          ],
+          [
+           4,
+           20
+          ],
+          [
+           5,
+           20
+          ],
+          [
+           6,
+           20
+          ],
+          [
+           7,
+           20
+          ],
+          [
+           8,
+           20
+          ],
+          [
+           9,
+           20
+          ],
+          [
+           10,
+           20
+          ]
+         ],
+         "marks": [
+          4,
+          9
+         ],
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "name": "둘째 길 15, 40",
+         "points": [
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           40
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           15
+          ],
+          [
+           7,
+           15
+          ],
+          [
+           8,
+           15
+          ],
+          [
+           9,
+           40
+          ],
+          [
+           10,
+           15
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "carry": {
+       "value": "걸린 시간",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "열흘의 평균",
+     "lines": [
+      "첫째 20 × 10 ÷ 10 = 20",
+      "둘째 (15 × 8 + 40 × 2) ÷ 10",
+      "둘 다 20분"
+     ]
+    }
+   },
+   "description": "프로그램에서 화면으로 화살표가 간다. 첫째 길은 20분에 곧은 선이고, 둘째 길의 점은 15분에 여덟, 40분에 둘이다. 카드에 둘 다 평균 20분이라는 셈이 있고 프로그램은 빨강 못 고름이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "25분 줄",
+   "role": "해 보기",
+   "title": "25분 줄을 그으면 늦는 날이 보입니다",
+   "body": "손님에게 중요한 것은 몇 분 걸리느냐보다 25분 안에 닿느냐입니다. 25분에 줄을 그으면 첫째 길은 늘 줄 아래입니다. 둘째 길은 두 번이 줄 위로 올라가 비행기를 놓칩니다.",
+   "takeaway": "줄보다 위에 있는 점을 세어 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "0번"
+    ],
+    [
+     "둘째 길 늦음",
+     "2번"
+    ],
+    [
+     "고른 길",
+     "못 고름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "닿음",
+       "닿음"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "첫째",
+       "둘째"
+      ],
+      "name": "목표: 공항",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "못 고름",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "걸린 분",
+       "x": {
+        "name": "날",
+        "min": 0.4,
+        "max": 10.6,
+        "ticks": [
+         1,
+         4,
+         9
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": 9,
+        "max": 50,
+        "ticks": [
+         25
+        ],
+        "labels": {
+         "25": "비행기 25"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "첫째 길 20",
+         "points": [
+          [
+           1,
+           20
+          ],
+          [
+           2,
+           20
+          ],
+          [
+           3,
+           20
+          ],
+          [
+           4,
+           20
+          ],
+          [
+           5,
+           20
+          ],
+          [
+           6,
+           20
+          ],
+          [
+           7,
+           20
+          ],
+          [
+           8,
+           20
+          ],
+          [
+           9,
+           20
+          ],
+          [
+           10,
+           20
+          ]
+         ],
+         "marks": [
+          4,
+          9
+         ],
+         "tone": "green"
+        },
+        {
+         "kind": "dots",
+         "name": "둘째 길 15, 40",
+         "points": [
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           40
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           15
+          ],
+          [
+           7,
+           15
+          ],
+          [
+           8,
+           15
+          ],
+          [
+           9,
+           40
+          ],
+          [
+           10,
+           15
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.4,
+           25
+          ],
+          [
+           10.6,
+           25
+          ]
+         ],
+         "marks": [],
+         "tone": "red"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "화면에 비행기 25라는 빨간 가로줄이 그어진다. 첫째 길의 선은 줄 아래이고 둘째 길의 점 둘이 줄 위에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "매겨 두기",
+   "role": "답",
+   "title": "얼마나 바람직한지 매겨 두고 고릅니다",
+   "body": "제때 닿으면 좋음, 늦으면 나쁨이라고 매겨 둡니다. 첫째 길은 늘 좋음이고 둘째 길은 열 번에 두 번 나쁨이니 첫째 길을 고릅니다. 이렇게 바깥의 모습마다 바람직한 정도를 매겨 고르는 에이전트를 효용 기반 에이전트라고 합니다.",
+   "takeaway": "왼쪽 판의 두 칸을 화면의 줄 아래와 위에 짝지어 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "0번"
+    ],
+    [
+     "둘째 길 늦음",
+     "2번"
+    ],
+    [
+     "고른 길",
+     "첫째 길"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "좋음",
+       "나쁨"
+      ],
+      "marked": [
+       0
+      ],
+      "labels": [
+       "제때",
+       "늦음"
+      ],
+      "name": "바람직함",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "첫째 길",
+      "tagTone": "green",
+      "sub": "효용 기반 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "걸린 분",
+       "x": {
+        "name": "날",
+        "min": 0.4,
+        "max": 10.6,
+        "ticks": [
+         1,
+         4,
+         9
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": 9,
+        "max": 50,
+        "ticks": [
+         25
+        ],
+        "labels": {
+         "25": "비행기 25"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "첫째 길 20",
+         "points": [
+          [
+           1,
+           20
+          ],
+          [
+           2,
+           20
+          ],
+          [
+           3,
+           20
+          ],
+          [
+           4,
+           20
+          ],
+          [
+           5,
+           20
+          ],
+          [
+           6,
+           20
+          ],
+          [
+           7,
+           20
+          ],
+          [
+           8,
+           20
+          ],
+          [
+           9,
+           20
+          ],
+          [
+           10,
+           20
+          ]
+         ],
+         "marks": [
+          4,
+          9
+         ],
+         "tone": "green"
+        },
+        {
+         "kind": "dots",
+         "name": "둘째 길 15, 40",
+         "points": [
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           40
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           15
+          ],
+          [
+           7,
+           15
+          ],
+          [
+           8,
+           15
+          ],
+          [
+           9,
+           40
+          ],
+          [
+           10,
+           15
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.4,
+           25
+          ],
+          [
+           10.6,
+           25
+          ]
+         ],
+         "marks": [],
+         "tone": "red"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "carry": {
+       "value": "좋음과 나쁨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 판이 바람직함으로 바뀌어 제때는 초록 좋음, 늦음은 나쁨이다. 판에서 프로그램으로 화살표가 가고 프로그램이 초록이 되며 첫째 길이라고 뜬다. 이름 아래에 효용 기반 에이전트라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "45분 비행기",
+   "role": "사례",
+   "title": "비행기가 45분 뒤면 어느 길이든 좋습니다",
+   "body": "이번에는 비행기가 45분 뒤에 뜹니다. 줄이 올라가 40분 걸리는 날도 줄 아래입니다. 걸리는 시간은 그대로인데 둘째 길도 늘 좋음이 되어, 이제는 어느 길이든 똑같이 바람직합니다.",
+   "takeaway": "줄이 올라가자 줄 위에 남은 점이 있는지 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "0번"
+    ],
+    [
+     "둘째 길 늦음",
+     "0번"
+    ],
+    [
+     "고른 길",
+     "어느 쪽이든"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "좋음",
+       "나쁨"
+      ],
+      "marked": [
+       0
+      ],
+      "labels": [
+       "제때",
+       "늦음"
+      ],
+      "name": "바람직함",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "어느 쪽이든",
+      "tagTone": "green",
+      "sub": "효용 기반 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "걸린 분",
+       "x": {
+        "name": "날",
+        "min": 0.4,
+        "max": 10.6,
+        "ticks": [
+         1,
+         4,
+         9
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": 9,
+        "max": 50,
+        "ticks": [
+         45
+        ],
+        "labels": {
+         "45": "비행기 45"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "첫째 길 20",
+         "points": [
+          [
+           1,
+           20
+          ],
+          [
+           2,
+           20
+          ],
+          [
+           3,
+           20
+          ],
+          [
+           4,
+           20
+          ],
+          [
+           5,
+           20
+          ],
+          [
+           6,
+           20
+          ],
+          [
+           7,
+           20
+          ],
+          [
+           8,
+           20
+          ],
+          [
+           9,
+           20
+          ],
+          [
+           10,
+           20
+          ]
+         ],
+         "marks": [
+          4,
+          9
+         ],
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "name": "둘째 길 15, 40",
+         "points": [
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           40
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           15
+          ],
+          [
+           7,
+           15
+          ],
+          [
+           8,
+           15
+          ],
+          [
+           9,
+           40
+          ],
+          [
+           10,
+           15
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.4,
+           45
+          ],
+          [
+           10.6,
+           45
+          ]
+         ],
+         "marks": [],
+         "tone": "red"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "carry": {
+       "value": "비행기 45분",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "가로줄이 비행기 45로 올라간다. 첫째 길의 선과 둘째 길의 점 열 개가 모두 줄 아래에 있다. 프로그램에 어느 쪽이든이 뜬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률과 함께",
+   "role": "사례",
+   "title": "결과가 불확실하면 확률과 함께 따집니다",
+   "body": "다시 25분 뒤 비행기입니다. 길을 고를 때 오늘이 늦는 날인지는 모릅니다. 그래서 바람직함만이 아니라 좋음이 될 확률, 첫째 길 10/10과 둘째 길 8/10을 함께 따집니다. 그 셈은 나중에 배웁니다.",
+   "takeaway": "두 길의 초록 막대와 빨간 막대의 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "0번"
+    ],
+    [
+     "둘째 길 늦음",
+     "2번"
+    ],
+    [
+     "고른 길",
+     "첫째 길"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "좋음",
+       "나쁨"
+      ],
+      "marked": [
+       0
+      ],
+      "labels": [
+       "제때",
+       "늦음"
+      ],
+      "name": "바람직함",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "첫째 길",
+      "tagTone": "green",
+      "sub": "효용 기반 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "열 번에",
+       "x": {
+        "name": "",
+        "min": 0.4,
+        "max": 2.6,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "첫째 길",
+         "2": "둘째 길"
+        }
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "좋음",
+         "points": [
+          [
+           1,
+           10
+          ],
+          [
+           2,
+           8
+          ]
+         ],
+         "label": true,
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "name": "나쁨",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "label": true,
+         "tone": "red",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "carry": {
+       "value": "좋음의 확률",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "확률까지"
+     }
+    },
+    "memo": null
+   },
+   "description": "화면이 열 번에라는 막대그래프로 바뀐다. 첫째 길은 좋음 10, 나쁨 0이고 둘째 길은 좋음 8, 나쁨 2다. 화살표에 확률까지라고 적히고 프로그램은 첫째 길을 고른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "운 좋은 날",
+   "role": "사례",
+   "title": "둘째 길이 빨랐던 날에도 잘 고른 것입니다",
+   "body": "오늘 가 보니 둘째 길은 15분이었습니다. 그래도 첫째 길을 고른 것은 틀리지 않았습니다. 고를 때는 오늘이 어떤 날인지 몰랐고, 아는 것만으로는 첫째 길이 가장 바람직했기 때문입니다. 합리성은 결과가 아니라 아는 것으로 판단합니다.",
+   "takeaway": "오늘의 두 점이 모두 줄 아래인지 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "0번"
+    ],
+    [
+     "둘째 길 늦음",
+     "2번"
+    ],
+    [
+     "고른 길",
+     "첫째 길"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "좋음",
+       "나쁨"
+      ],
+      "marked": [
+       0
+      ],
+      "labels": [
+       "제때",
+       "늦음"
+      ],
+      "name": "바람직함",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "합리적: 첫째 길",
+      "tagTone": "green",
+      "sub": "효용 기반 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "오늘 걸린 분",
+       "x": {
+        "name": "",
+        "min": 0.4,
+        "max": 2.6,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "첫째 길",
+         "2": "둘째 길"
+        }
+       },
+       "y": {
+        "name": "",
+        "min": 9,
+        "max": 33,
+        "ticks": [
+         25
+        ],
+        "labels": {
+         "25": "비행기 25"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           20
+          ]
+         ],
+         "label": true,
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           2,
+           15
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.4,
+           25
+          ],
+          [
+           2.6,
+           25
+          ]
+         ],
+         "marks": [],
+         "tone": "red"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "carry": {
+       "value": "오늘의 결과",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "몰랐던 오늘"
+     }
+    },
+    "memo": null
+   },
+   "description": "화면이 오늘 하루의 점 둘로 바뀐다. 첫째 길 20분과 둘째 길 15분이 모두 비행기 25 줄 아래에 있다. 프로그램에서 화면으로 가는 화살표에 몰랐던 오늘이라고 적히고, 프로그램은 초록 합리적: 첫째 길이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 보기",
+   "role": "정리",
+   "title": "바람직한 정도와 확률로 고릅니다",
+   "body": "효용 기반 에이전트는 목표에 닿는지만 보지 않고, 닿은 모습이 얼마나 바람직한지 매깁니다. 결과가 불확실하거나 모르는 것이 있어도, 바람직함과 확률을 함께 따지면 합리성대로 고를 수 있습니다.",
+   "takeaway": "바람직함이 화면의 어느 점을 나쁨으로 가르는지 짚어 보세요.",
+   "chips": [
+    [
+     "첫째 길 늦음",
+     "0번"
+    ],
+    [
+     "둘째 길 늦음",
+     "2번"
+    ],
+    [
+     "고른 길",
+     "첫째 길"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "level": "d",
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "좋음",
+       "나쁨"
+      ],
+      "marked": [
+       0
+      ],
+      "labels": [
+       "제때",
+       "늦음"
+      ],
+      "name": "바람직함",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "gauge",
+      "name": "택시 프로그램",
+      "nameSide": "below",
+      "tag": "합리적: 첫째 길",
+      "tagTone": "green",
+      "sub": "효용 기반 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p": {
+      "column": "d",
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 190,
+      "name": "화면",
+      "plot": {
+       "title": "걸린 분",
+       "x": {
+        "name": "날",
+        "min": 0.4,
+        "max": 10.6,
+        "ticks": [
+         1,
+         4,
+         9
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": 9,
+        "max": 50,
+        "ticks": [
+         25
+        ],
+        "labels": {
+         "25": "비행기 25"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "첫째 길 20",
+         "points": [
+          [
+           1,
+           20
+          ],
+          [
+           2,
+           20
+          ],
+          [
+           3,
+           20
+          ],
+          [
+           4,
+           20
+          ],
+          [
+           5,
+           20
+          ],
+          [
+           6,
+           20
+          ],
+          [
+           7,
+           20
+          ],
+          [
+           8,
+           20
+          ],
+          [
+           9,
+           20
+          ],
+          [
+           10,
+           20
+          ]
+         ],
+         "marks": [
+          4,
+          9
+         ],
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "name": "둘째 길 15, 40",
+         "points": [
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           40
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           15
+          ],
+          [
+           7,
+           15
+          ],
+          [
+           8,
+           15
+          ],
+          [
+           9,
+           40
+          ],
+          [
+           10,
+           15
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.4,
+           25
+          ],
+          [
+           10.6,
+           25
+          ]
+         ],
+         "marks": [],
+         "tone": "red"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "k",
+      "to": "d",
+      "carry": {
+       "value": "좋음과 나쁨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "d",
+      "to": "p",
+      "carry": {
+       "value": "걸린 시간",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "바람직함과 확률을 함께 본다"
+   },
+   "description": "4단계의 그림으로 돌아온다. 바람직함 판에서 프로그램으로, 프로그램에서 화면으로 화살표가 가고 둘째 길의 점 둘만 비행기 25 줄 위에 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"d": [0, 2.0], "p": [21.0], "k": [-17]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
