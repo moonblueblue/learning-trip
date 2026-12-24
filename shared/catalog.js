@@ -3359,6 +3359,19 @@ const courseCatalog = {
               "ref": "ai-intro/new-photo-errors"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "지능이라는 말",
+          "titleEn": "Intelligence",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "5",
+              "ref": "ai-intro/four-approaches"
+            }
+          ]
         }
       ]
     }
@@ -10374,6 +10387,20 @@ const courseCatalog = {
             "math/sampling-bias"
           ],
           "page": "ai-intro/new-photo-errors.html"
+        },
+        {
+          "id": "four-approaches",
+          "title": "사람처럼, 아니면 가장 좋게",
+          "titleEn": "Like a person, or for the best",
+          "question": "길 안내 AI 를 만든다면, 노련한 택시 기사가 고를 길을 흉내 내게 해야 할까요, 기사가 생각하는 방식을 본뜨게 해야 할까요, 아니면 가장 빨리 닿는 길을 고르게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/photo-search",
+            "ai-intro/what-counts",
+            "math/inference",
+            "programming/simulation"
+          ],
+          "page": "ai-intro/four-approaches.html"
         }
       ]
     },
@@ -11004,6 +11031,7 @@ const courseCatalog = {
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
-    "ai-intro/new-photo-errors": "ai-intro"
+    "ai-intro/new-photo-errors": "ai-intro",
+    "ai-intro/four-approaches": "ai-intro"
   }
 };
