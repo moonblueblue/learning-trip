@@ -2477,6 +2477,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "network/sequence-numbers"
+            },
+            {
+              "id": "29",
+              "ref": "network/sliding-window"
             }
           ]
         }
@@ -8717,6 +8721,19 @@ const courseCatalog = {
             "network/ack-retransmit"
           ],
           "page": "network/sequence-numbers.html"
+        },
+        {
+          "id": "sliding-window",
+          "title": "기다리지 않고 이어 보내기",
+          "titleEn": "Sending on without waiting",
+          "question": "조각 하나 보내고 답을 기다리기를 되풀이하면 대역폭을 얼마나 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/sequence-numbers",
+            "network/delays",
+            "computer-architecture/pipelining"
+          ],
+          "page": "network/sliding-window.html"
         }
       ]
     },
@@ -11126,6 +11143,7 @@ const courseCatalog = {
     "network/transport-layer": "networking",
     "network/ack-retransmit": "networking",
     "network/sequence-numbers": "networking",
+    "network/sliding-window": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
