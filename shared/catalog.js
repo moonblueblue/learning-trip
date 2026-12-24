@@ -3118,18 +3118,22 @@ const courseCatalog = {
             },
             {
               "id": "64",
-              "ref": "database/security-privacy"
+              "ref": "database/write-ahead-log"
             },
             {
               "id": "65",
-              "ref": "database/data-states"
+              "ref": "database/security-privacy"
             },
             {
               "id": "66",
-              "ref": "database/inference-attacks"
+              "ref": "database/data-states"
             },
             {
               "id": "67",
+              "ref": "database/inference-attacks"
+            },
+            {
+              "id": "68",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3142,23 +3146,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "68",
+              "id": "69",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "database/star-schema"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "database/data-mining"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "database/data-governance"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -11110,6 +11114,19 @@ const courseCatalog = {
             "algorithms/dynamic"
           ],
           "page": "database/plan-search.html"
+        },
+        {
+          "id": "write-ahead-log",
+          "title": "페이지보다 로그를 먼저 적기",
+          "titleEn": "Write the log before the page",
+          "question": "로그 한 줄에 바꾸기 전 값과 바꾼 뒤 값을 둘 다 적는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/failures-storage",
+            "database/buffer-pool",
+            "database/transactions"
+          ],
+          "page": "database/write-ahead-log.html"
         }
       ]
     },
@@ -13532,6 +13549,7 @@ const courseCatalog = {
     "database/timestamp-optimistic": "databases",
     "database/mvcc": "databases",
     "database/failures-storage": "databases",
+    "database/write-ahead-log": "databases",
     "database/security-privacy": "databases",
     "database/data-states": "databases",
     "database/inference-attacks": "databases",
