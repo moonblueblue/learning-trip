@@ -3369,6 +3369,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "software-engineering/writing-requirements"
+            },
+            {
+              "id": "18",
+              "ref": "software-engineering/requirements-analysis"
             }
           ]
         }
@@ -11244,6 +11248,20 @@ const courseCatalog = {
             "software-engineering/agile"
           ],
           "page": "software-engineering/writing-requirements.html"
+        },
+        {
+          "id": "requirements-analysis",
+          "title": "만들기 전에 요구사항 살피기",
+          "titleEn": "Checking requirements before making",
+          "question": "요구사항 목록의 흐릿한 말, 부딪히는 말, 잘못 이해한 말을 만들기 전에 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/writing-requirements",
+            "software-engineering/quality-attributes",
+            "software-engineering/code-review",
+            "programming/specification"
+          ],
+          "page": "software-engineering/requirements-analysis.html"
         }
       ]
     },
@@ -12903,6 +12921,7 @@ const courseCatalog = {
     "software-engineering/stakeholders": "software-engineering",
     "software-engineering/functional-nonfunctional": "software-engineering",
     "software-engineering/writing-requirements": "software-engineering",
+    "software-engineering/requirements-analysis": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
