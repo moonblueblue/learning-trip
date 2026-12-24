@@ -3494,14 +3494,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "42",
-              "ref": "security/secure-boot"
+              "ref": "security/sessions"
             },
             {
               "id": "43",
-              "ref": "security/side-channels"
+              "ref": "security/secure-boot"
             },
             {
               "id": "44",
+              "ref": "security/side-channels"
+            },
+            {
+              "id": "45",
               "ref": "security/forged-routes"
             }
           ]
@@ -3514,19 +3518,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "security/social-engineering"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "security/privacy-control"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "security/anonymization"
             }
           ]
@@ -3539,11 +3543,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "security/quantum"
             }
           ]
@@ -12328,6 +12332,19 @@ const courseCatalog = {
             "network/email"
           ],
           "page": "security/end-to-end.html"
+        },
+        {
+          "id": "sessions",
+          "title": "비밀번호 대신 실어 보내는 값",
+          "titleEn": "The value sent in place of a password",
+          "question": "로그인한 뒤 브라우저가 요청마다 실어 보내는 값을 누가 훔쳐 가면, 그 사람은 비밀번호 없이 내 계정에 들어올 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/auth",
+            "security/tls",
+            "network/cookies"
+          ],
+          "page": "security/sessions.html"
         }
       ]
     },
@@ -14596,6 +14613,7 @@ const courseCatalog = {
     "security/memorybug": "security",
     "security/stack-smashing": "security",
     "security/supply-chain": "security",
+    "security/sessions": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
     "security/forged-routes": "security",

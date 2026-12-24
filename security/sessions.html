@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="로그인한 뒤 브라우저가 요청마다 실어 보내는 값을 누가 훔쳐 가면, 그 사람은 비밀번호 없이 내 계정에 들어올 수 있을까요?">
+<title>비밀번호 대신 실어 보내는 값</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fc306ca928159734"></script>
+<script defer blocking="render" src="./sessions.en.js?v=9592ffbc138a57e4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 웹 보안</p>
+    <h1>비밀번호 대신 실어 보내는 값</h1>
+    <p>로그인한 뒤 브라우저가 요청마다 실어 보내는 값을 누가 훔쳐 가면, 그 사람은 비밀번호 없이 내 계정에 들어올 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">로그인한 쇼핑몰</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">로그인한 쇼핑몰</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/sessions.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽 아래의 민지 브라우저가 오른쪽 위의 쇼핑몰 서버에 요청을 보낸다. 브라우저 뒤에는 브라우저가 간직한 쿠키가, 서버 뒤에는 어느 값이 누구인지 적은 기록이 서 있다. 네 글자 값은 지어낸 예이고, 실제 값은 훨씬 길다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "로그인한 뒤 브라우저가 요청마다 실어 보내는 값을 누가 훔쳐 가면, 그 사람은 비밀번호 없이 내 계정에 들어올 수 있을까요?",
+ "terms": [
+  {
+   "term": "세션",
+   "meaning": "로그인한 뒤 서버가 내준 값을 브라우저나 앱이 요청마다 실어 보내, 서버가 비밀번호를 다시 묻지 않고 같은 사람의 요청으로 잇는 사용 기간.",
+   "step": 2
+  },
+  {
+   "term": "세션 탈취",
+   "meaning": "남의 세션 값을 훔치거나 미리 심어 두어, 비밀번호 없이 그 사람으로 들어가는 공격.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "내준 값",
+   "role": "문제",
+   "title": "로그인하면 서버가 값을 하나 내줍니다",
+   "body": "민지가 쇼핑몰에 비밀번호로 로그인했습니다. 서버는 4f1a라는 값을 만들어 민지라고 기록하고, 같은 값을 브라우저에 쿠키로 줍니다. 이제 비밀번호는 다시 묻지 않습니다. 이 값을 누가 훔쳐 가면 어떻게 될까요?",
+   "takeaway": "같은 값이 적힌 곳 둘을 찾아보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "없음"
+    ],
+    [
+     "서버가 본 사람",
+     "민지"
+    ],
+    [
+     "공격자",
+     "아직"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "비밀번호 확인함"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "4f1a",
+      "w": 128,
+      "caption": "표시 없음",
+      "tab": "쿠키",
+      "tabTone": "paper",
+      "reveal": true
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "4f1a = 민지",
+       "그 밖 = 모름"
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "u",
+      "carry": {
+       "value": "4f1a",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "4f1a",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "4f1a",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위의 쇼핑몰 서버에서 4f1a가 뒤쪽의 서버 기록과 왼쪽 아래의 민지 브라우저로 갑니다. 기록에는 4f1a = 민지, 그 밖 = 모름이라고 적힙니다. 브라우저 뒤의 쿠키에는 4f1a, 표시 없음이라고 적힙니다. 서버 이름표에는 비밀번호 확인함이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요청마다",
+   "role": "해 보기",
+   "title": "요청마다 값이 비밀번호를 대신합니다",
+   "body": "주문 목록을 열면 브라우저가 쿠키의 4f1a를 요청에 실어 보냅니다. 서버는 기록에서 4f1a를 찾아 민지로 봅니다. 이렇게 로그인부터 로그아웃까지 값 하나로 이어지는 기간이 세션입니다.",
+   "takeaway": "서버가 민지임을 무엇으로 아는지 짚어 보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "4f1a"
+    ],
+    [
+     "서버가 본 사람",
+     "민지"
+    ],
+    [
+     "공격자",
+     "아직"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "비밀번호 안 물음"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "4f1a",
+      "w": 128,
+      "caption": "표시 없음",
+      "tab": "쿠키",
+      "tabTone": "paper"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "4f1a = 민지",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "u",
+      "to": "s",
+      "label": "세션",
+      "labelTone": "teal",
+      "carry": {
+       "value": "4f1a",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "c",
+      "to": "u",
+      "carry": {
+       "value": "4f1a",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "쿠키에서 4f1a가 브라우저를 지나 쇼핑몰 서버로 가고, 서버 기록의 4f1a = 민지 줄이 초록 글씨가 됩니다. 브라우저와 서버를 잇는 선에 청록으로 세션이라고 적힙니다. 서버 이름표는 비밀번호 안 물음으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "훔친 값",
+   "role": "해 보기",
+   "title": "값을 훔친 사람도 민지로 들어갑니다",
+   "body": "공격자가 페이지에 숨긴 스크립트로 쿠키를 읽거나 잠기지 않은 연결을 엿들어 4f1a를 얻었습니다. 그 값을 실어 보내니 서버는 또 민지로 봅니다. 비밀번호는 묻지 않았습니다. 이것이 세션 탈취입니다.",
+   "takeaway": "서버에 닿는 두 길에서 실어 온 값이 같은지 보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "4f1a"
+    ],
+    [
+     "서버가 본 사람",
+     "민지"
+    ],
+    [
+     "공격자",
+     "들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "비밀번호 안 물음"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "4f1a",
+      "w": 128,
+      "caption": "표시 없음",
+      "tab": "쿠키",
+      "tabTone": "paper"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "4f1a = 민지",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "mark": "ok",
+      "reveal": "mark"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "u",
+      "to": "s",
+      "reference": true,
+      "label": "세션",
+      "labelTone": "teal"
+     },
+     "k": {
+      "from": "c",
+      "to": "u",
+      "reference": true
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "p": {
+      "from": "u",
+      "to": "x",
+      "via": [
+       [
+        9.8,
+        -11
+       ]
+      ],
+      "label": "스크립트·엿듣기",
+      "carry": {
+       "value": "4f1a",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "x",
+      "to": "s",
+      "via": [
+       [
+        9.8,
+        11
+       ]
+      ],
+      "label": "세션 탈취",
+      "labelTone": "teal",
+      "carry": {
+       "value": "4f1a",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 공격자가 나타납니다. 브라우저에서 공격자로 4f1a가 가고, 공격자에게서 쇼핑몰 서버로 4f1a가 갑니다. 공격자에게 초록 표시가 붙고, 서버로 가는 선에 청록으로 세션 탈취라고 적힙니다. 브라우저에서 공격자로 가는 선에는 스크립트·엿듣기라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쿠키의 표시",
+   "role": "해 보기",
+   "title": "쿠키에 표시를 달아 새는 길을 막습니다",
+   "body": "서버가 쿠키를 줄 때 표시 둘을 답니다. HttpOnly는 페이지의 스크립트가 쿠키를 못 읽게 하고, Secure는 TLS로 암호화한 연결로만 보내게 합니다. 공격자에게 4f1a가 오지 않습니다.",
+   "takeaway": "쿠키의 띠와 끊긴 길을 함께 보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "4f1a"
+    ],
+    [
+     "서버가 본 사람",
+     "민지"
+    ],
+    [
+     "공격자",
+     "못 들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14,
+      "sub": "HttpOnly: 스크립트 막음"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "Secure: 암호화 길만"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "4f1a",
+      "w": 128,
+      "tab": "쿠키",
+      "tabTone": "paper",
+      "head": "HttpOnly, Secure",
+      "locked": true,
+      "reveal": true
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "4f1a = 민지",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "mark": "no"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "u",
+      "label": "세션",
+      "labelTone": "teal",
+      "carry": {
+       "value": "4f1a + 표시",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "4f1a + 표시",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "p": {
+      "from": "u",
+      "to": "x",
+      "via": [
+       [
+        9.8,
+        -11
+       ]
+      ],
+      "label": "스크립트·엿듣기",
+      "cut": true
+     },
+     "h": {
+      "from": "x",
+      "to": "s",
+      "via": [
+       [
+        9.8,
+        11
+       ]
+      ],
+      "label": "세션 탈취",
+      "labelTone": "teal",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버에서 브라우저를 지나 쿠키로 4f1a와 표시가 가고, 쿠키 위쪽에 HttpOnly, Secure라고 적힌 초록 띠가 생깁니다. 브라우저에서 공격자로 가던 선은 ✕로 끊긴 빨간 점선이 되고, 공격자에게 빨간 표시가 붙습니다. 공격자에게서 서버로 가는 선은 회색 점선입니다. 쿠키의 값 앞에 자물쇠가 생깁니다. 브라우저 이름표에는 HttpOnly: 스크립트 막음, 서버 이름표에는 Secure: 암호화 길만, 끊긴 선에는 스크립트·엿듣기라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "심어 둔 값",
+   "role": "해 보기",
+   "title": "훔치지 않고 미리 심어 둘 수도 있습니다",
+   "body": "공격자가 자기가 아는 값 77aa를 민지의 브라우저에 미리 심었습니다. 민지가 로그인하자 서버가 그 값을 그대로 두고 민지라고 기록합니다. 공격자는 훔칠 것 없이 77aa로 들어갑니다.",
+   "takeaway": "이번에는 값이 어느 쪽에서 어느 쪽으로 먼저 갔는지 보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "77aa"
+    ],
+    [
+     "서버가 본 사람",
+     "민지"
+    ],
+    [
+     "공격자",
+     "들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "로그인 때 값 그대로"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "77aa",
+      "w": 128,
+      "tab": "쿠키",
+      "tabTone": "paper",
+      "head": "HttpOnly, Secure",
+      "locked": true,
+      "reveal": true
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "77aa = 민지",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "mark": "ok"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "u",
+      "to": "s",
+      "label": "세션",
+      "labelTone": "teal",
+      "carry": {
+       "value": "비밀번호 + 77aa",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "77aa",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "77aa",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "p": {
+      "from": "x",
+      "to": "u",
+      "via": [
+       [
+        9.8,
+        -11
+       ]
+      ],
+      "label": "미리 심기",
+      "carry": {
+       "value": "77aa",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "x",
+      "to": "s",
+      "via": [
+       [
+        9.8,
+        11
+       ]
+      ],
+      "label": "세션 탈취",
+      "labelTone": "teal",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에게서 브라우저로 77aa가 가고 쿠키가 77aa로 바뀝니다. 브라우저에서 서버로 비밀번호와 77aa가 가고, 서버 기록의 첫 줄이 77aa = 민지가 됩니다. 공격자에게서 서버로 가는 화살표는 실선이고 공격자에게 초록 표시가 붙습니다. 공격자에게서 온 선에는 미리 심기, 서버 이름표에는 로그인 때 값 그대로라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 값으로",
+   "role": "해 보기",
+   "title": "로그인할 때마다 값을 새로 바꿉니다",
+   "body": "이번에는 민지가 로그인하는 순간 서버가 77aa를 버리고 새 값 9c2e를 만들어 기록하고 브라우저에 줍니다. 공격자가 아는 77aa는 기록에 없는 값이 되어 모르는 사람의 요청으로 돌아갑니다.",
+   "takeaway": "공격자가 아는 77aa는 서버 기록의 어느 줄에 드는지 짚어 보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "9c2e"
+    ],
+    [
+     "서버가 본 사람",
+     "민지"
+    ],
+    [
+     "공격자",
+     "못 들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "로그인 때 새 값"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "9c2e",
+      "w": 128,
+      "tab": "쿠키",
+      "tabTone": "paper",
+      "head": "HttpOnly, Secure",
+      "locked": true,
+      "reveal": true
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "9c2e = 민지",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "mark": "no"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "u",
+      "label": "세션",
+      "labelTone": "teal",
+      "carry": {
+       "value": "9c2e",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "9c2e",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "9c2e",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p": {
+      "from": "u",
+      "to": "x",
+      "via": [
+       [
+        9.8,
+        -11
+       ]
+      ],
+      "label": "버린 77aa",
+      "cut": true
+     },
+     "h": {
+      "from": "x",
+      "to": "s",
+      "via": [
+       [
+        9.8,
+        11
+       ]
+      ],
+      "label": "세션 탈취",
+      "labelTone": "teal",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버에서 기록과 브라우저로 9c2e가 가고, 기록의 첫 줄은 9c2e = 민지, 쿠키는 9c2e가 됩니다. 공격자에게서 브라우저로 가던 선은 ✕로 끊긴 빨간 점선이, 서버로 가던 선은 회색 점선이 되고, 공격자에게 빨간 표시가 붙습니다. 끊긴 선에는 버린 77aa, 서버 이름표에는 로그인 때 새 값이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거두기",
+   "role": "답",
+   "title": "훔친 값은 통하지만, 서버가 거두면 멈춥니다",
+   "body": "값만 있으면 비밀번호 없이 들어옵니다. 표시를 달고 로그인 때 바꿔도, 자리를 비운 사이 누가 9c2e를 베껴 갈 수 있습니다. 그래서 끝에는 거둡니다. 민지가 로그아웃하거나 기한이 지나면 서버가 9c2e를 지웁니다. 그 뒤에는 훔친 9c2e도 통하지 않습니다.",
+   "takeaway": "공격자가 맞는 값을 가져왔는데도 왜 막혔는지 기록에서 찾아보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "9c2e"
+    ],
+    [
+     "서버가 본 사람",
+     "모름"
+    ],
+    [
+     "공격자",
+     "못 들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "로그아웃·기한 끝"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "9c2e",
+      "w": 128,
+      "tab": "쿠키",
+      "tabTone": "paper",
+      "head": "HttpOnly, Secure",
+      "locked": true
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "9c2e 거둠",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "mark": "no"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "u",
+      "to": "s",
+      "label": "세션",
+      "labelTone": "teal",
+      "carry": {
+       "value": "로그아웃",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "c",
+      "to": "u",
+      "carry": {
+       "value": "9c2e",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "로그아웃",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "p": {
+      "from": "u",
+      "to": "x",
+      "via": [
+       [
+        9.8,
+        -11
+       ]
+      ],
+      "label": "베낀 값",
+      "carry": {
+       "value": "9c2e",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "h": {
+      "from": "x",
+      "to": "s",
+      "via": [
+       [
+        9.8,
+        11
+       ]
+      ],
+      "label": "세션 탈취",
+      "labelTone": "teal",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "쿠키의 9c2e가 브라우저를 지나 공격자로 새어 나갑니다. 이어서 브라우저에서 서버로 로그아웃이 가고, 서버에서 기록으로 이어져 첫 줄이 빨간 글씨로 9c2e 거둠이 됩니다. 공격자에게서 서버로 가는 선은 회색 점선이고, 공격자에게 빨간 표시가 있습니다. 공격자로 간 선에는 베낀 값, 서버 이름표에는 로그아웃·기한 끝이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "휴대폰 앱",
+   "role": "사례",
+   "title": "앱에 둔 값도 서버에서 거둡니다",
+   "body": "같은 쇼핑몰을 휴대폰 앱으로 씁니다. 앱은 세션 값 b70d를 쿠키가 아니라 그 앱만 읽는 곳에 둡니다. 휴대폰을 잃어버려 주운 사람이 값을 꺼내도, 민지가 다른 기기에서 모두 로그아웃을 누르면 서버가 b70d를 거둡니다.",
+   "takeaway": "브라우저일 때와 견주어 무엇이 바뀌고 무엇이 그대로인지 찾아보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "b70d"
+    ],
+    [
+     "서버가 본 사람",
+     "모름"
+    ],
+    [
+     "공격자",
+     "못 들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "app-window",
+      "size": "part",
+      "name": "휴대폰 앱",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "모두 로그아웃"
+     },
+     "c": {
+      "type": "card",
+      "icon": "app-window",
+      "value": "b70d",
+      "w": 128,
+      "tab": "앱만 읽는 곳",
+      "tabTone": "paper",
+      "caption": "쿠키 아님"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "b70d 거둠",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "mark": "no"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "u",
+      "to": "s",
+      "reference": true,
+      "label": "세션",
+      "labelTone": "teal"
+     },
+     "k": {
+      "from": "c",
+      "to": "u",
+      "carry": {
+       "value": "b70d",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "모두 로그아웃",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "p": {
+      "from": "u",
+      "to": "x",
+      "via": [
+       [
+        9.8,
+        -11
+       ]
+      ],
+      "label": "주운 휴대폰",
+      "carry": {
+       "value": "b70d",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "h": {
+      "from": "x",
+      "to": "s",
+      "via": [
+       [
+        9.8,
+        11
+       ]
+      ],
+      "label": "세션 탈취",
+      "labelTone": "teal",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "브라우저 자리에 휴대폰 앱이, 쿠키 자리에 앱만 읽는 곳, b70d가 있습니다. b70d가 앱을 지나 공격자에게 갑니다. 서버에서 기록으로 모두 로그아웃이 가서 첫 줄이 빨간 b70d 거둠이 됩니다. 공격자에게서 서버로 가는 선은 회색 점선이고 공격자에게 빨간 표시가 있습니다. 앱만 읽는 곳의 아랫줄은 쿠키 아님, 공격자로 간 선은 주운 휴대폰, 서버 이름표는 모두 로그아웃입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "값이 곧 나이니, 숨기고 바꾸고 거둡니다",
+   "body": "세션 동안 서버는 값으로 사람을 알아봅니다. 값을 훔치거나 심는 것이 세션 탈취입니다. 표시로 숨기고, 로그인 때 바꾸고, 기한과 로그아웃으로 거둡니다. 공용 컴퓨터에서는 창만 닫지 말고 로그아웃하세요.",
+   "takeaway": "쿠키와 서버 기록에서 막는 방법 셋을 하나씩 찾아보세요.",
+   "chips": [
+    [
+     "실어 온 값",
+     "9c2e"
+    ],
+    [
+     "서버가 본 사람",
+     "모름"
+    ],
+    [
+     "공격자",
+     "못 들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "name": "민지 브라우저",
+      "nameSide": "left",
+      "nameDrop": 14
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "name": "쇼핑몰 서버",
+      "nameSide": "right",
+      "sub": "로그아웃·기한 끝"
+     },
+     "c": {
+      "type": "card",
+      "icon": "cookie",
+      "value": "9c2e",
+      "w": 128,
+      "tab": "쿠키",
+      "tabTone": "paper",
+      "locked": true,
+      "head": "HttpOnly, Secure"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "서버 기록",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 8,
+      "topPad": true,
+      "rows": [
+       "9c2e 거둠",
+       "그 밖 = 모름"
+      ],
+      "rowTone": {
+       "0": "red"
+      }
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "mark": "no"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "u",
+      "to": "s",
+      "reference": true,
+      "label": "세션",
+      "labelTone": "teal"
+     },
+     "k": {
+      "from": "u",
+      "to": "c",
+      "reference": true
+     },
+     "r": {
+      "from": "s",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "p": {
+      "from": "u",
+      "to": "x",
+      "via": [
+       [
+        9.8,
+        -11
+       ]
+      ],
+      "label": "베낀 값",
+      "reference": true
+     },
+     "h": {
+      "from": "x",
+      "to": "s",
+      "via": [
+       [
+        9.8,
+        11
+       ]
+      ],
+      "label": "세션 탈취",
+      "labelTone": "teal",
+      "waiting": true
+     }
+    },
+    "memo": "숨기고, 바꾸고, 거두기"
+   },
+   "description": "7단계의 그림에서 화살표가 모두 회색으로 쉬고 한 줄 메모가 붙습니다. 메모는 숨기고, 바꾸고, 거두기입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"u": [0, -11], "s": [0, 11], "c": [-15.1, -11], "t": [-15.4, 11], "x": [9.8, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
