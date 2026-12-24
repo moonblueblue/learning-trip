@@ -2767,6 +2767,19 @@ const courseCatalog = {
               "ref": "security/kerckhoffs"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "공개 키와 인증서",
+          "titleEn": "Public keys",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "security/rsa"
+            }
+          ]
         }
       ]
     },
@@ -9140,6 +9153,21 @@ const courseCatalog = {
             "computing-basics/intellectual-property"
           ],
           "page": "security/kerckhoffs.html"
+        },
+        {
+          "id": "rsa",
+          "title": "두 소수로 만드는 잠그는 키와 여는 키",
+          "titleEn": "A locking key and an opening key made from two primes",
+          "question": "누구나 아는 잠금 키로 잠근 쪽지를 받는 사람만 열려면, 키 한 쌍을 어떻게 만들고 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/block-ciphers",
+            "computing-basics/public-key",
+            "math/primes",
+            "math/fermat-euler",
+            "math/modular-inverse"
+          ],
+          "page": "security/rsa.html"
         }
       ]
     },
@@ -10575,6 +10603,7 @@ const courseCatalog = {
     "security/classical-ciphers": "security",
     "security/block-ciphers": "security",
     "security/kerckhoffs": "security",
+    "security/rsa": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
