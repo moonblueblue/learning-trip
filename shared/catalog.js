@@ -2943,6 +2943,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "database/hash-bitmap-index"
+            },
+            {
+              "id": "45",
+              "ref": "database/storage"
             }
           ]
         },
@@ -2954,15 +2958,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "database/query-processing"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "database/selectivity"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "database/covering-index"
             }
           ]
@@ -2975,39 +2979,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "database/transactions"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/serializability"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/locks"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/two-phase-locking"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/phantoms"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/timestamp-optimistic"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/mvcc"
             }
           ]
@@ -3020,23 +3024,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/failures-storage"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/security-privacy"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/data-states"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3049,23 +3053,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "database/star-schema"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "database/data-mining"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "database/data-governance"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -10642,6 +10646,21 @@ const courseCatalog = {
             "os/pagecache"
           ],
           "page": "database/buffer-pool.html"
+        },
+        {
+          "id": "storage",
+          "title": "덧붙여 쓰는 저장소",
+          "titleEn": "Storage that only appends",
+          "question": "쓰기가 아주 많을 때 디스크의 제자리를 고치지 않고 덧붙이기만 하면, 새 값과 옛 값 중 무엇을 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/clustered-index",
+            "algorithms/merge-sort",
+            "algorithms/hash",
+            "math/sample-space",
+            "math/bayes"
+          ],
+          "page": "database/storage.html"
         }
       ]
     },
@@ -12817,6 +12836,7 @@ const courseCatalog = {
     "database/clustered-index": "databases",
     "database/b-plus-tree": "databases",
     "database/hash-bitmap-index": "databases",
+    "database/storage": "databases",
     "database/query-processing": "databases",
     "database/selectivity": "databases",
     "database/covering-index": "databases",
