@@ -4072,6 +4072,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "ai-intro/stochastic"
+            },
+            {
+              "id": "16",
+              "ref": "ai-intro/multiagent"
             }
           ]
         }
@@ -12883,6 +12887,20 @@ const courseCatalog = {
             "algorithms/nondeterminism"
           ],
           "page": "ai-intro/stochastic.html"
+        },
+        {
+          "id": "multiagent",
+          "title": "단일·다중 에이전트",
+          "titleEn": "Single or multiagent",
+          "question": "혼자 푸는 십자말풀이, 상대가 있는 바둑, 다른 차들 사이를 달리는 택시에서, 에이전트는 자기 말고 다른 에이전트를 어떻게 다뤄야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/stochastic",
+            "ai-intro/performance-measure",
+            "ai-intro/agents",
+            "programming/random"
+          ],
+          "page": "ai-intro/multiagent.html"
         }
       ]
     },
@@ -13649,6 +13667,7 @@ const courseCatalog = {
     "ai-intro/rationality": "ai-intro",
     "ai-intro/peas": "ai-intro",
     "ai-intro/observability": "ai-intro",
-    "ai-intro/stochastic": "ai-intro"
+    "ai-intro/stochastic": "ai-intro",
+    "ai-intro/multiagent": "ai-intro"
   }
 };

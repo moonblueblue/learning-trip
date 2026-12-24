@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="혼자 푸는 십자말풀이, 상대가 있는 바둑, 다른 차들 사이를 달리는 택시에서, 에이전트는 자기 말고 다른 에이전트를 어떻게 다뤄야 할까요?">
+<title>단일·다중 에이전트</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=7d98c77118485b93"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e9a222a5cc5122e3"></script>
+<script defer blocking="render" src="./multiagent.en.js?v=4f5810ca582464e7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 에이전트 환경의 성질 1</p>
+    <h1>단일·다중 에이전트</h1>
+    <p>혼자 푸는 십자말풀이, 상대가 있는 바둑, 다른 차들 사이를 달리는 택시에서, 에이전트는 자기 말고 다른 에이전트를 어떻게 다뤄야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">상대의 점수가 내 점수에 걸려 있나</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">상대의 점수가 내 점수에 걸려 있나</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// docs/lesson-data/ai-intro/multiagent.py 로 만들고(scripts/lesson-build.py), 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 왼쪽 가운데 에이전트가 세 상대와 선으로 이어진다. 점수가 서로 걸린 상대에게만 점수가 뜬다.
+const PERSON_COLOR = Stage.objects.randomPersonColor();
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "car",
+ "question": "혼자 푸는 십자말풀이, 상대가 있는 바둑, 다른 차들 사이를 달리는 택시에서, 에이전트는 자기 말고 다른 에이전트를 어떻게 다뤄야 할까요?",
+ "terms": [
+  {
+   "term": "단일 에이전트 환경",
+   "meaning": "성능 척도가 내 것과 걸린 다른 에이전트가 없어, 에이전트 하나만 따지면 되는 에이전트 환경.",
+   "step": 2
+  },
+  {
+   "term": "다중 에이전트 환경",
+   "meaning": "성능 척도가 서로 걸린 에이전트가 둘 이상 있는 에이전트 환경.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 상대",
+   "role": "문제",
+   "title": "셋 가운데 어느 것을 에이전트로 볼까요",
+   "body": "에이전트 하나가 십자말풀이를 풀고, 바둑을 두고, 다른 차 옆을 달립니다. 셋을 모두 같은 물건으로 다뤄도 될까요? 아니면 어떤 것은 나처럼 스스로 고르는 에이전트로 봐야 할까요?",
+   "takeaway": "에이전트와 점선으로 이어진 것 셋을 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "?"
+    ],
+    [
+     "내 점수",
+     "?"
+    ],
+    [
+     "에이전트 수",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "?",
+      "tagTone": "gray"
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: ?"
+      ]
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "바둑 상대"
+     },
+     "car": {
+      "type": "car",
+      "name": false
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "다른 차"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "waiting": true
+     },
+     "game": {
+      "from": "opp",
+      "to": "bot",
+      "waiting": true
+     },
+     "road": {
+      "from": "car",
+      "to": "bot",
+      "bend": "y",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 물음표가 뜬 에이전트가 있다. 에이전트에서 십자말풀이 종이로, 바둑 상대인 사람과 다른 차에서 에이전트로 점선이 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "혼자 풀기",
+   "role": "해 보기",
+   "title": "십자말풀이에는 점수를 얻는 상대가 없습니다",
+   "body": "에이전트가 낱말을 채우면 자기 점수만 1점 오릅니다. 종이에는 점수가 없습니다. 이렇게 성능 척도가 걸린 상대가 없어 자기만 따지면 되는 에이전트 환경을 단일 에이전트 환경이라고 합니다.",
+   "takeaway": "점수가 어디에만 떴는지 찾아보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "없음"
+    ],
+    [
+     "내 점수",
+     "+1"
+    ],
+    [
+     "에이전트 수",
+     "하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "+1",
+      "tagTone": "green",
+      "done": true
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "바둑 상대"
+     },
+     "car": {
+      "type": "car",
+      "name": false
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "다른 차"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "label": "낱말",
+      "carry": {
+       "value": "낱말",
+       "tone": "amber"
+      }
+     },
+     "game": {
+      "from": "opp",
+      "to": "bot",
+      "waiting": true
+     },
+     "road": {
+      "from": "car",
+      "to": "bot",
+      "bend": "y",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "초록 에이전트 상자 위에 +1이 있다. 에이전트에서 십자말풀이로 화살표가 가고 세로 칸이 초록 글자로 채워진다. 이름 아래에 단일 에이전트 환경이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바둑 두기",
+   "role": "해 보기",
+   "title": "바둑에서는 상대가 오르면 내가 깎입니다",
+   "body": "상대가 이기면 상대는 1점을 얻고 나는 1점을 잃습니다. 두 점수가 걸려 있으니 상대도 에이전트로 봅니다. 이렇게 에이전트가 둘 이상이면 다중 에이전트 환경이고, 이 사이는 경쟁입니다.",
+   "takeaway": "상대의 점수와 에이전트의 점수를 견주어 보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "+1"
+    ],
+    [
+     "내 점수",
+     "−1"
+    ],
+    [
+     "에이전트 수",
+     "둘 이상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "−1",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false,
+      "mark": {
+       "text": "+1",
+       "tone": "green"
+      }
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "바둑 상대",
+      "sub": "다중 에이전트 환경"
+     },
+     "car": {
+      "type": "car",
+      "name": false
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "다른 차"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "reference": true
+     },
+     "game": {
+      "from": "opp",
+      "to": "bot",
+      "label": "경쟁",
+      "carry": {
+       "value": "이기는 수",
+       "tone": "amber"
+      }
+     },
+     "road": {
+      "from": "car",
+      "to": "bot",
+      "bend": "y",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "바둑 상대의 가슴에 초록 +1이 뜨고, 경쟁이라는 화살표가 에이전트로 가서 에이전트 상자가 빨강이 되며 그 위의 점수가 −1이 된다. 바둑 상대의 이름 아래에 다중 에이전트 환경이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 달리기",
+   "role": "해 보기",
+   "title": "길에서는 함께 피해야 둘 다 오릅니다",
+   "body": "다른 차가 길을 비켜 주면 부딪히지 않아 둘 다 1점을 얻습니다. 여기서도 점수가 걸려 있으니 다른 차를 에이전트로 봅니다. 하지만 함께 오르므로 이 사이는 협력입니다.",
+   "takeaway": "바둑 때와 달리 두 점수가 같은 쪽으로 움직이는지 보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "+1"
+    ],
+    [
+     "내 점수",
+     "+1"
+    ],
+    [
+     "에이전트 수",
+     "둘 이상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "안 부딪힘 +1",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false,
+      "mark": {
+       "text": "+1",
+       "tone": "green"
+      }
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "바둑 상대",
+      "sub": "다중 에이전트 환경"
+     },
+     "car": {
+      "type": "car",
+      "name": false,
+      "tag": "안 부딪힘 +1",
+      "tagTone": "green"
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "다른 차",
+      "sub": "다중 에이전트 환경"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "reference": true
+     },
+     "game": {
+      "from": "opp",
+      "to": "bot",
+      "reference": true,
+      "label": "경쟁"
+     },
+     "road": {
+      "from": "car",
+      "to": "bot",
+      "bend": "y",
+      "label": "협력",
+      "carry": {
+       "value": "비켜 줌",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 차 위에 초록 안 부딪힘 +1이 뜨고, 협력이라는 화살표가 에이전트로 가서 에이전트 상자가 초록이 되며 그 위에도 안 부딪힘 +1이 뜬다. 다른 차의 이름 아래에 다중 에이전트 환경이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "예측하기",
+   "role": "답",
+   "title": "점수가 걸린 상대는 예측하며 다룹니다",
+   "body": "바둑 상대와 다른 차는 자기 점수를 높이려고 스스로 고릅니다. 그래서 에이전트는 둘이 무엇을 고를지 예측해서 자기 행동을 정합니다. 점수가 없는 십자말풀이는 예측할 것이 없습니다.",
+   "takeaway": "화살표가 온 둘과 회색 선인 하나의 다른 점을 찾아보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "걸려 있음"
+    ],
+    [
+     "내 점수",
+     "예측해서 얻음"
+    ],
+    [
+     "에이전트 수",
+     "둘 이상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "둘 다 예측",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false,
+      "mark": {
+       "text": "+1",
+       "tone": "green"
+      }
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "바둑 상대",
+      "sub": "다중 에이전트 환경"
+     },
+     "car": {
+      "type": "car",
+      "name": false,
+      "tag": "안 부딪힘 +1",
+      "tagTone": "green"
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "다른 차",
+      "sub": "다중 에이전트 환경"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "reference": true
+     },
+     "game": {
+      "from": "opp",
+      "to": "bot",
+      "label": "경쟁",
+      "carry": {
+       "value": "고를 수",
+       "tone": "amber"
+      }
+     },
+     "road": {
+      "from": "car",
+      "to": "bot",
+      "bend": "y",
+      "label": "협력",
+      "carry": {
+       "value": "갈 길",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "점수가 있는 바둑 상대와 다른 차에서 화살표가 함께 에이전트로 가고, 에이전트 위에 초록 둘 다 예측이 뜬다. 점수가 없는 십자말풀이는 회색 선이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구르는 공",
+   "role": "사례",
+   "title": "움직여도 점수가 없으면 에이전트로 보지 않습니다",
+   "body": "길로 공이 굴러옵니다. 공은 움직이지만 얻으려는 점수가 없습니다. 그래서 상대로 보지 않고, 어디로 구를지만 따져 피하면 됩니다. 움직이느냐가 아니라 점수가 걸렸느냐가 기준입니다.",
+   "takeaway": "공 위에도 점수가 있는지 보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "없음"
+    ],
+    [
+     "내 점수",
+     "+1"
+    ],
+    [
+     "에이전트 수",
+     "하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "피함 +1",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false,
+      "mark": {
+       "text": "+1",
+       "tone": "green"
+      }
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "바둑 상대",
+      "sub": "다중 에이전트 환경"
+     },
+     "car": {
+      "type": "ball",
+      "name": false
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "구르는 공",
+      "sub": "단일 에이전트 환경"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "reference": true
+     },
+     "game": {
+      "from": "opp",
+      "to": "bot",
+      "reference": true,
+      "label": "경쟁"
+     },
+     "road": {
+      "from": "car",
+      "to": "bot",
+      "bend": "y",
+      "label": "점수 없음",
+      "carry": {
+       "value": "굴러옴",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 차 자리에 공이 있고 공 위에는 점수가 없다. 공에서 점수 없음이라는 화살표가 에이전트로 가고 에이전트 위에 초록 피함 +1이 뜬다. 공의 이름 아래에 단일 에이전트 환경이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주차 자리",
+   "role": "사례",
+   "title": "같은 두 택시가 협력하면서 경쟁하기도 합니다",
+   "body": "두 택시는 길에서 서로 비켜 줍니다. 그런데 빈 주차 자리가 하나뿐이면 한쪽만 설 수 있습니다. 한 바깥에 협력과 경쟁이 섞여 있으니, 무엇을 두고 만났는지마다 따져야 합니다.",
+   "takeaway": "내 택시에서 나간 두 화살표의 이름이 다른지 보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "+1, −1"
+    ],
+    [
+     "내 점수",
+     "+1, +1"
+    ],
+    [
+     "에이전트 수",
+     "둘 이상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "car",
+      "name": "내 택시"
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "opp": {
+      "type": "sheet",
+      "name": "한 자리 주차 점수",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "sub": "다중 에이전트 환경",
+      "rows": [
+       "내 택시 섬: +1",
+       "상대 못 섬: −1"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "car": {
+      "type": "car",
+      "name": false,
+      "tag": "안 부딪힘 +1",
+      "tagTone": "green",
+      "reveal": true
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "다른 택시",
+      "sub": "다중 에이전트 환경"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "reference": true
+     },
+     "game": {
+      "from": "bot",
+      "to": "opp",
+      "label": "경쟁",
+      "carry": {
+       "value": "먼저 섬",
+       "tone": "amber"
+      }
+     },
+     "road": {
+      "from": "bot",
+      "to": "car",
+      "bend": "x",
+      "label": "협력",
+      "carry": {
+       "value": "비켜 줌",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "내 택시에서 협력 화살표가 다른 택시로 가고, 경쟁 화살표가 한 자리 주차 점수라는 종이로 간다. 종이에는 내 택시 섬 +1이 초록으로, 상대 못 섬 −1이 빨강으로 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무작위 손",
+   "role": "사례",
+   "title": "일부러 무작위로 행동하는 것이 나을 때도 있습니다",
+   "body": "가위바위보에서 늘 바위만 내면 상대가 예측해 늘 보를 냅니다. 무작위로 내면 상대가 예측할 수 없어 평균 0점입니다. 상대가 나를 예측할 때는 일부러 무작위로 고르는 것이 좋은 행동이 됩니다.",
+   "takeaway": "종이에 적힌 두 평균 점수를 견주어 보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "0"
+    ],
+    [
+     "내 점수",
+     "0"
+    ],
+    [
+     "에이전트 수",
+     "둘 이상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "무작위로",
+      "tagTone": "amber"
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false,
+      "mark": {
+       "text": "?",
+       "tone": "gray"
+      },
+      "reveal": "mark"
+     },
+     "car": {
+      "type": "sheet",
+      "name": "평균 점수",
+      "nameSide": "below",
+      "rows": [
+       "늘 바위: −1",
+       "무작위: 0"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "가위바위보 상대",
+      "sub": "다중 에이전트 환경"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "reference": true
+     },
+     "game": {
+      "from": "bot",
+      "to": "opp",
+      "label": "무작위 손",
+      "carry": {
+       "value": "무작위 손",
+       "tone": "amber"
+      }
+     },
+     "road": {
+      "from": "bot",
+      "to": "car",
+      "bend": "x",
+      "label": "평균",
+      "carry": {
+       "value": "평균",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "에이전트 위에 무작위로가 있다. 에이전트에서 가위바위보 상대로 화살표가 가고 상대의 가슴에 물음표가 뜬다. 평균 점수 종이로도 화살표가 가서 늘 바위는 −1이 빨강, 무작위는 0이 초록으로 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 보기",
+   "role": "정리",
+   "title": "점수가 걸렸는지 보고 상대를 다룹니다",
+   "body": "점수가 걸린 상대가 없으면 자기만 따지면 됩니다. 걸린 상대가 있으면 경쟁인지 협력인지 보고, 무엇을 고를지 예측합니다. 새 기계를 볼 때 누구의 점수가 이 기계에 걸려 있는지 물어보세요.",
+   "takeaway": "점수가 뜬 상대가 몇인지 다시 세어 보세요.",
+   "chips": [
+    [
+     "상대 점수",
+     "걸려 있음"
+    ],
+    [
+     "내 점수",
+     "예측해서 얻음"
+    ],
+    [
+     "에이전트 수",
+     "둘 이상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "column": "opp",
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "에이전트",
+      "nameSide": "below",
+      "tag": "둘 다 예측",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "cross": {
+      "type": "sheet",
+      "w": 118,
+      "name": "십자말풀이",
+      "nameSide": "right",
+      "nameTone": "paper",
+      "rows": [
+       "가로: 고양이",
+       "세로: 이름"
+      ],
+      "sub": "단일 에이전트 환경",
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "opp": {
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": false,
+      "mark": {
+       "text": "+1",
+       "tone": "green"
+      }
+     },
+     "car": {
+      "type": "car",
+      "name": false,
+      "tag": "안 부딪힘 +1",
+      "tagTone": "green"
+     },
+     "opn": {
+      "type": "label",
+      "at": "opp",
+      "dx": 2.7,
+      "dy": 0.3,
+      "align": "left",
+      "tone": "paper",
+      "text": "바둑 상대",
+      "sub": "다중 에이전트 환경"
+     },
+     "carn": {
+      "type": "label",
+      "at": "car",
+      "dx": 4.8,
+      "dy": -4.8,
+      "tone": "paper",
+      "text": "다른 차",
+      "sub": "다중 에이전트 환경"
+     }
+    },
+    "links": {
+     "solo": {
+      "from": "bot",
+      "to": "cross",
+      "bend": "x",
+      "reference": true
+     },
+     "game": {
+      "from": "opp",
+      "to": "bot",
+      "label": "경쟁",
+      "carry": {
+       "value": "고를 수",
+       "tone": "amber"
+      }
+     },
+     "road": {
+      "from": "car",
+      "to": "bot",
+      "bend": "y",
+      "label": "협력",
+      "carry": {
+       "value": "갈 길",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": "점수가 걸린 상대 = 예측할 에이전트"
+   },
+   "description": "5단계와 같은 그림이다. 점수가 있는 바둑 상대와 다른 차에서 화살표가 에이전트로 가고, 십자말풀이는 회색 선이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["ball", "car", "device", "label", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"bot": [-8.7], "opp": [-0.6, 13.4], "cross": [-13.4, 4.6], "car": [18.2, 1]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
