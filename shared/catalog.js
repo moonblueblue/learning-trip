@@ -3774,6 +3774,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "software-engineering/rest"
+            },
+            {
+              "id": "37",
+              "ref": "software-engineering/compatibility-versioning"
             }
           ]
         }
@@ -12944,6 +12948,18 @@ const courseCatalog = {
             "network/uri"
           ],
           "page": "software-engineering/rest.html"
+        },
+        {
+          "id": "compatibility-versioning",
+          "title": "새 판에 버전 번호 매기기",
+          "titleEn": "Numbering a new version",
+          "question": "API의 칸 이름 하나를 바꾸거나, 문서에 적지 않았던 결과 목록의 순서를 바꾼 새 판에는 버전 번호를 어떻게 매겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/rest",
+            "software-engineering/software-lifecycle"
+          ],
+          "page": "software-engineering/compatibility-versioning.html"
         }
       ]
     },
@@ -14892,6 +14908,7 @@ const courseCatalog = {
     "software-engineering/architecture-evaluation": "software-engineering",
     "software-engineering/contracts": "software-engineering",
     "software-engineering/rest": "software-engineering",
+    "software-engineering/compatibility-versioning": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
