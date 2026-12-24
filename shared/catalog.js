@@ -3536,6 +3536,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "ai-intro/chinese-room"
+            },
+            {
+              "id": "8",
+              "ref": "ai-intro/narrow-general"
             }
           ]
         }
@@ -10933,6 +10937,18 @@ const courseCatalog = {
             "computing-basics/text"
           ],
           "page": "ai-intro/chinese-room.html"
+        },
+        {
+          "id": "narrow-general",
+          "title": "좁은 AI와 AGI",
+          "titleEn": "Narrow AI and AGI",
+          "question": "바둑에서 세계 최고 기사를 이긴 프로그램은 체스를 두지 못하는데, 번역도 하고 요약도 하는 대화형 AI 는 사람이 하는 일이라면 무엇이든 해낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/chinese-room",
+            "ai-intro/what-counts"
+          ],
+          "page": "ai-intro/narrow-general.html"
         }
       ]
     },
@@ -11592,6 +11608,7 @@ const courseCatalog = {
     "ai-intro/new-photo-errors": "ai-intro",
     "ai-intro/four-approaches": "ai-intro",
     "ai-intro/turing-test": "ai-intro",
-    "ai-intro/chinese-room": "ai-intro"
+    "ai-intro/chinese-room": "ai-intro",
+    "ai-intro/narrow-general": "ai-intro"
   }
 };
