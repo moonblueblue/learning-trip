@@ -2621,6 +2621,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "network/signals"
+            },
+            {
+              "id": "44",
+              "ref": "network/framing"
             }
           ]
         },
@@ -2632,11 +2636,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "network/wireless-links"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "network/cellular"
             }
           ]
@@ -9373,6 +9377,20 @@ const courseCatalog = {
             "network/udp"
           ],
           "page": "network/ip-datagram.html"
+        },
+        {
+          "id": "framing",
+          "title": "어디서 끊어 읽을까",
+          "titleEn": "Where to cut",
+          "question": "끝없이 이어지는 비트에서 받는 쪽은 한 묶음의 시작과 끝을 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/signals",
+            "network/udp",
+            "network/encapsulation",
+            "computer-architecture/error-codes"
+          ],
+          "page": "network/framing.html"
         }
       ]
     },
@@ -12107,6 +12125,7 @@ const courseCatalog = {
     "network/forwarding-routing": "networking",
     "network/ip-datagram": "networking",
     "network/signals": "networking",
+    "network/framing": "networking",
     "network/wireless-links": "networking",
     "network/cellular": "networking",
     "database/file-problems": "databases",

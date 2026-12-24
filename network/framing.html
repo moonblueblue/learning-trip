@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="끝없이 이어지는 비트에서 받는 쪽은 한 묶음의 시작과 끝을 어떻게 알까요?">
+<title>어디서 끊어 읽을까</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=b6530930e7041e6b"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7aed5fdfec4fcf42"></script>
+<script defer blocking="render" src="./framing.en.js?v=89258c4a376045f4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 링크 계층과 물리 계층 기초</p>
+    <h1>어디서 끊어 읽을까</h1>
+    <p>끝없이 이어지는 비트에서 받는 쪽은 한 묶음의 시작과 끝을 어떻게 알까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이어지는 바이트와 끊는 자리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이어지는 바이트와 끊는 자리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/framing.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 셈을 눈으로 따라가도록 검사 값을 더하기로 구했다. 실제로는 CRC를 쓴다. 실제 줄에서는 표시와 같은 비트가 내용에 나오면 보내는 쪽이 비트를 하나 끼워 넣거나 다른 값으로 바꿔 적는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "끝없이 이어지는 비트에서 받는 쪽은 한 묶음의 시작과 끝을 어떻게 알까요?",
+ "terms": [
+  {
+   "term": "프레이밍",
+   "meaning": "끝없이 이어지는 비트에서 묶음 하나의 시작과 끝을 알아보게 표시하고, 그 표시로 끊는 일",
+   "step": 3
+  },
+  {
+   "term": "프레임",
+   "meaning": "링크 계층이 한 번에 주고받는 묶음. 앞에 링크 헤더, 끝에 검사 값이 붙는다",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝없는 줄",
+   "role": "문제",
+   "title": "어디서 끊어 읽어야 할지 모릅니다",
+   "body": "15.1에서 신호를 0과 1로 되돌렸습니다. 8비트씩 묶어 수로 적으면 이런 줄이 되고, 앞뒤로 끝없이 이어집니다. 한 묶음은 어디서 어디까지일까요?",
+   "takeaway": "줄에 두 번 나오는 수를 찾아보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "?"
+    ],
+    [
+     "다시 셈한 값",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "126",
+       "3",
+       "1",
+       "20",
+       "24",
+       "126",
+       "5"
+      ],
+      "labels": [
+       "먼저 옴",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "나중 옴"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below"
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "?"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "한 묶음"
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "waiting": null,
+      "cut": null,
+      "reference": true,
+      "toPart": "cell-5"
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "reference": null,
+      "cut": null,
+      "waiting": true,
+      "fromPart": "cell-2"
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "reference": null,
+      "cut": null,
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽 컴퓨터에서 바이트 여덟 칸이 이어진 줄로 선이 갑니다. 칸에는 8, 126, 3, 1, 20, 24, 126, 5가 있습니다. 줄에서 물음표가 적힌 한 묶음 종이를 거쳐 받는 앱까지 점선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시작 표시",
+   "role": "해 보기",
+   "title": "약속한 수 126이 나오면 시작입니다",
+   "body": "보내는 쪽과 받는 쪽은 묶음 앞에 126을 넣기로 미리 약속했습니다. 비트로는 01111110입니다. 받는 쪽은 126을 찾으면 그 다음 칸부터 새 묶음으로 읽습니다.",
+   "takeaway": "초록 칸 바로 다음 칸의 수를 읽어 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "3부터"
+    ],
+    [
+     "다시 셈한 값",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "126",
+       "3",
+       "1",
+       "20",
+       "24",
+       "126",
+       "5"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1
+      ],
+      "sub": "126이 묶음 표시"
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "?"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "한 묶음"
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "waiting": null,
+      "cut": null,
+      "reference": true,
+      "toPart": "cell-5"
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "reference": null,
+      "cut": null,
+      "waiting": true,
+      "fromPart": "cell-2"
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "reference": null,
+      "cut": null,
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "줄 이름 아래에 126이 묶음 표시라고 적히고, 둘째 칸 126이 초록이 되며 그 앞에 시작이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝 표시",
+   "role": "해 보기",
+   "title": "126이 다시 나오면 거기서 끊습니다",
+   "body": "126이 한 번 더 나오면 묶음이 끝난 것이므로 두 표시 사이를 떼어 냅니다. 이렇게 표시로 묶음의 시작과 끝을 알아보는 일을 프레이밍이라고 합니다. 내용에 126이 있으면 보내는 쪽이 다르게 바꿔 적어 헷갈리지 않게 합니다.",
+   "takeaway": "두 초록 칸 사이의 네 수를 종이의 수와 맞춰 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "3, 1, 20, 24"
+    ],
+    [
+     "다시 셈한 값",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "126",
+       "3",
+       "1",
+       "20",
+       "24",
+       "126",
+       "5"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "헤더",
+       "내용",
+       "내용",
+       "?",
+       "끝",
+       "뒤 묶음"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1,
+       6
+      ],
+      "sub": "126이 묶음 표시"
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "링크 헤더: 3",
+       "내용: 1, 20",
+       "?: 24"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "한 묶음",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "waiting": null,
+      "cut": null,
+      "reference": true,
+      "toPart": "cell-5"
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "fromPart": "cell-2",
+      "label": "프레이밍",
+      "labelTone": "teal",
+      "carry": {
+       "value": "한 묶음"
+      },
+      "phase": 0
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "reference": null,
+      "cut": null,
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "일곱째 칸 126도 초록이 되고 끝이라고 적힙니다. 줄에서 종이로 가는 선에 프레이밍이라고 적히고, 종이에 링크 헤더 3, 내용 1과 20, 물음표 24가 나타납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝의 검사 값",
+   "role": "해 보기",
+   "title": "끝 바로 앞의 24는 검사 값입니다",
+   "body": "오는 길에 비트가 뒤집힐 수 있습니다. 그래서 보내는 쪽은 8.2의 검사합처럼 앞의 수로 셈한 값을 묶음 끝에 붙입니다. 여기서는 쉽게 더해서 3 + 1 + 20 = 24입니다.",
+   "takeaway": "헤더와 내용의 세 수를 직접 더해 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "3, 1, 20, 24"
+    ],
+    [
+     "다시 셈한 값",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "3 + 1 + 20 = 24"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "126",
+       "3",
+       "1",
+       "20",
+       "24",
+       "126",
+       "5"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "헤더",
+       "내용",
+       "내용",
+       "검사 값",
+       "끝",
+       "뒤 묶음"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1,
+       6
+      ],
+      "sub": "126이 묶음 표시",
+      "labelTones": {
+       "5": "amber"
+      }
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "링크 헤더: 3",
+       "내용: 1, 20",
+       "검사 값: 24"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "한 묶음",
+      "reveal": [
+       2
+      ],
+      "rowTone": {
+       "2": "amber"
+      }
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "toPart": "cell-5",
+      "carry": {
+       "value": "24"
+      },
+      "phase": 0
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "fromPart": "cell-2",
+      "label": "프레이밍",
+      "labelTone": "teal",
+      "carry": {
+       "value": "24"
+      },
+      "phase": 1
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "reference": null,
+      "cut": null,
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯째 칸과 종이의 마지막 줄에서 물음표가 검사 값으로 바뀌고 그 이름과 줄이 살구색이 됩니다. 보내는 쪽에는 3 + 1 + 20 = 24라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같으면 넘김",
+   "role": "해 보기",
+   "title": "다시 셈해서 같으면 위로 넘깁니다",
+   "body": "받는 쪽도 3, 1, 20을 다시 더합니다. 24가 나와 적힌 검사 값과 같으니 온전한 묶음입니다. 헤더와 검사 값까지 붙여 링크 계층이 한 번에 주고받는 이 묶음을 프레임이라고 합니다.",
+   "takeaway": "종이에 적힌 검사 값과 다시 셈한 값을 견주어 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "3, 1, 20, 24"
+    ],
+    [
+     "다시 셈한 값",
+     "24"
+    ],
+    [
+     "결과",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "3 + 1 + 20 = 24"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "126",
+       "3",
+       "1",
+       "20",
+       "24",
+       "126",
+       "5"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "헤더",
+       "내용",
+       "내용",
+       "검사 값",
+       "끝",
+       "뒤 묶음"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1,
+       6
+      ],
+      "sub": "126이 묶음 표시",
+      "labelTones": {
+       "5": "amber"
+      }
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "링크 헤더: 3",
+       "내용: 1, 20",
+       "검사 값: 24"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "온전한 프레임",
+      "reveal": [
+       2
+      ],
+      "rowTone": {
+       "2": "amber"
+      },
+      "nameTone": "teal",
+      "sub": "다시 셈하니 24"
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "받음",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "waiting": null,
+      "cut": null,
+      "reference": true,
+      "toPart": "cell-5"
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "reference": true,
+      "fromPart": "cell-2",
+      "label": "프레이밍",
+      "labelTone": "teal"
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "carry": {
+       "value": "내용 1, 20"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 이름이 온전한 프레임으로 바뀌고 다시 셈하니 24라고 적힙니다. 내용이 받는 앱에 닿아 앱이 초록이 되고 받음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다르면 버림",
+   "role": "해 보기",
+   "title": "한 칸이라도 바뀌면 프레임을 버립니다",
+   "body": "이번에는 오는 길에 비트가 뒤집혀 20이 21이 되었습니다. 다시 더하면 25라서 적힌 24와 다릅니다. 받는 쪽은 어느 칸이 틀렸는지 따지지 않고 프레임을 통째로 버립니다.",
+   "takeaway": "빨간 칸의 수와 보내는 쪽에 적힌 수를 견주어 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "3, 1, 21, 24"
+    ],
+    [
+     "다시 셈한 값",
+     "25"
+    ],
+    [
+     "결과",
+     "다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "3 + 1 + 20 = 24"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "126",
+       "3",
+       "1",
+       "21",
+       "24",
+       "126",
+       "5"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "헤더",
+       "내용",
+       "내용",
+       "검사 값",
+       "끝",
+       "뒤 묶음"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1,
+       6
+      ],
+      "sub": "126이 묶음 표시",
+      "labelTones": {
+       "5": "amber"
+      },
+      "harmed": [
+       4
+      ],
+      "reveal": [
+       4
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "링크 헤더: 3",
+       "내용: 1, 21",
+       "검사 값: 24"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "버린 프레임",
+      "reveal": [
+       1
+      ],
+      "rowTone": {
+       "2": "amber"
+      },
+      "nameTone": "red",
+      "sub": "다시 셈하니 25",
+      "harmed": true
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below",
+      "tag": "못 받음",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "toPart": "cell-5",
+      "carry": {
+       "value": "한 묶음"
+      },
+      "phase": 0
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "fromPart": "cell-2",
+      "label": "프레이밍",
+      "labelTone": "teal",
+      "carry": {
+       "value": "한 묶음"
+      },
+      "phase": 1
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다섯째 칸이 21로 바뀌어 빨강이 됩니다. 종이가 붉어지고 버린 프레임, 다시 셈하니 25라고 적힙니다. 앱으로 가는 선이 끊기고 앱에는 못 받음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 묶음도",
+   "role": "답",
+   "title": "표시로 끊고 검사 값으로 거릅니다",
+   "body": "다음 묶음도 똑같이 합니다. 앞뒤의 126을 찾아 끊고, 5 + 2 + 9 = 16을 적힌 값과 견줍니다. 그래서 끝없는 줄에서도 온전한 프레임만 골라 넘길 수 있습니다.",
+   "takeaway": "초록 칸 둘과 검사 값 칸이 저마다 무엇을 알려 주는지 말해 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "5, 2, 9, 16"
+    ],
+    [
+     "다시 셈한 값",
+     "16"
+    ],
+    [
+     "결과",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "5 + 2 + 9 = 16"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "24",
+       "126",
+       "5",
+       "2",
+       "9",
+       "16",
+       "126",
+       "7"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "헤더",
+       "내용",
+       "내용",
+       "검사 값",
+       "끝",
+       "뒤 묶음"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1,
+       6
+      ],
+      "sub": "126이 묶음 표시",
+      "labelTones": {
+       "5": "amber"
+      }
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "링크 헤더: 5",
+       "내용: 2, 9",
+       "검사 값: 16"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "온전한 프레임",
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "2": "amber"
+      },
+      "nameTone": "teal",
+      "sub": "다시 셈하니 16"
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below",
+      "tag": "받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "waiting": null,
+      "cut": null,
+      "reference": true,
+      "toPart": "cell-5"
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "fromPart": "cell-2",
+      "label": "프레이밍",
+      "labelTone": "teal",
+      "carry": {
+       "value": "한 묶음"
+      },
+      "phase": 0
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "carry": {
+       "value": "내용 2, 9"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "줄이 다음 묶음으로 나아가, 칸이 24, 126, 5, 2, 9, 16, 126, 7이 됩니다. 종이는 링크 헤더 5, 내용 2와 9, 검사 값 16인 프레임이고 다시 셈하니 16입니다. 앱이 다시 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "배 위치 지도",
+   "role": "사례",
+   "title": "배의 위치도 프레임으로 옵니다",
+   "body": "배는 제 번호와 위치를 몇 초마다 전파로 알리고, 이때도 앞뒤에 126을 넣습니다. 검사 값은 더하기보다 잘못을 잘 찾는 CRC로 구하고, 그 칸을 FCS라고 적습니다. 잡음으로 비트가 뒤집힌 프레임은 버려져, 지도의 배는 다음 프레임이 올 때까지 옛 자리에 있습니다.",
+   "takeaway": "빨간 칸의 수가 배에 적힌 위치와 같은지 견주어 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "7, 45, 12, 33"
+    ],
+    [
+     "다시 셈한 값",
+     "117"
+    ],
+    [
+     "결과",
+     "다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽: 배",
+      "align": "center",
+      "sub": "위치 41, CRC 33"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "88",
+       "126",
+       "7",
+       "45",
+       "12",
+       "33",
+       "126",
+       "31"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "배 번호",
+       "위치",
+       "속력",
+       "FCS",
+       "끝",
+       "뒤 묶음"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1,
+       6
+      ],
+      "sub": "126이 묶음 표시",
+      "labelTones": {
+       "5": "amber"
+      },
+      "harmed": [
+       3
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "배 번호: 7",
+       "위치: 45",
+       "속력: 12",
+       "검사 값(FCS): 33"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "버린 프레임",
+      "reveal": [
+       1
+      ],
+      "rowTone": {
+       "3": "amber"
+      },
+      "nameTone": "red",
+      "sub": "CRC를 다시 셈하니 117",
+      "harmed": true
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "배 위치 지도",
+      "nameSide": "below",
+      "tag": "옛 자리 그대로",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "toPart": "cell-5",
+      "carry": {
+       "value": "한 묶음"
+      },
+      "phase": 0
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "fromPart": "cell-2",
+      "label": "프레이밍",
+      "labelTone": "teal",
+      "carry": {
+       "value": "한 묶음"
+      },
+      "phase": 1
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽이 배로, 앱이 배 위치 지도로 바뀝니다. 배에는 위치 41, CRC 33이라고 적혀 있습니다. 줄의 이름은 배 번호, 위치, 속력, FCS이고 위치 칸이 45로 빨강입니다. 붉은 종이에 버린 프레임, CRC를 다시 셈하니 117이라고 적히고 지도로 가는 선이 끊겨 옛 자리 그대로라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "묶음마다 앞뒤 표시와 검사 값이 있습니다",
+   "body": "받는 쪽은 표시로 프레임을 떼어 내고, 검사 값을 다시 셈해 온전한 것만 넘깁니다. 버린 프레임을 다시 보내는 일은 따로 맡은 쪽이 합니다. 다음 레슨에서는 길 하나를 여럿이 함께 쓸 때 누가 먼저 보낼지 정합니다.",
+   "takeaway": "끝 표시를 놓치면 어디까지 한 묶음으로 읽을지 말해 보세요.",
+   "chips": [
+    [
+     "떼어 낸 묶음",
+     "3, 1, 20, 24"
+    ],
+    [
+     "다시 셈한 값",
+     "24"
+    ],
+    [
+     "결과",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.2,
+      "dy": -4.2,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "3 + 1 + 20 = 24"
+     },
+     "r": {
+      "type": "slots-row",
+      "cells": [
+       "8",
+       "126",
+       "3",
+       "1",
+       "20",
+       "24",
+       "126",
+       "5"
+      ],
+      "labels": [
+       "앞 묶음",
+       "시작",
+       "헤더",
+       "내용",
+       "내용",
+       "검사 값",
+       "끝",
+       "뒤 묶음"
+      ],
+      "name": "받는 쪽이 읽은 바이트",
+      "nameSide": "below",
+      "marked": [
+       1,
+       6
+      ],
+      "sub": "126이 묶음 표시",
+      "labelTones": {
+       "5": "amber"
+      }
+     },
+     "k": {
+      "type": "sheet",
+      "rows": [
+       "링크 헤더: 3",
+       "내용: 1, 20",
+       "검사 값: 24"
+      ],
+      "w": 140,
+      "topPad": true,
+      "rowGap": 4,
+      "name": "온전한 프레임",
+      "rowTone": {
+       "2": "amber"
+      },
+      "nameTone": "teal",
+      "sub": "다시 셈하니 24"
+     },
+     "c": {
+      "type": "device",
+      "icon": "app-window",
+      "name": "받는 앱",
+      "nameSide": "below",
+      "tag": "받음",
+      "tagTone": "green",
+      "done": true
+     }
+    },
+    "links": {
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "waiting": null,
+      "cut": null,
+      "reference": true,
+      "toPart": "cell-5"
+     },
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "reference": true,
+      "fromPart": "cell-2",
+      "label": "프레이밍",
+      "labelTone": "teal"
+     },
+     "kc": {
+      "from": "k",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": "끊고, 셈하고, 견준다"
+   },
+   "description": "처음의 줄과 온전한 프레임으로 돌아오고, 메모에 끊고, 셈하고, 견준다고 적힙니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "device", "label", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-16.4, 4.35], "r": [0, 0], "k": [20.4, -4.35], "c": [20.4, 12.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>
