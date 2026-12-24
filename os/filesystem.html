@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="빈 디스크에 파일 시스템을 만들면 디스크는 어떤 구역으로 나뉠까요?">
+<title>빈 디스크를 네 구역으로 나누기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=76568a1135412119"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4962761cc0b2987b"></script>
+<script defer blocking="render" src="./filesystem.en.js?v=09613c114bcfeb31"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 파일 시스템 구현</p>
+    <h1>빈 디스크를 네 구역으로 나누기</h1>
+    <p>빈 디스크에 파일 시스템을 만들면 디스크는 어떤 구역으로 나뉠까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">디스크의 구역과 빈칸 찾기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">디스크의 구역과 빈칸 찾기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/filesystem.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데 줄이 디스크의 여덟 블록이다. 오른쪽 앞에 슈퍼블록의 속, 왼쪽 뒤에 비트맵의 속, 오른쪽에 저장할 일기가 선다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "빈 디스크에 파일 시스템을 만들면 디스크는 어떤 구역으로 나뉠까요?",
+ "terms": [
+  {
+   "term": "슈퍼블록",
+   "meaning": "파일 시스템의 앞쪽 블록에 두어, 전체 크기와 각 구역이 어디서 시작하는지 같은 정보를 담는 블록.",
+   "step": 2
+  },
+  {
+   "term": "비트맵",
+   "meaning": "블록마다 비트 하나씩을 두고, 쓰고 있으면 1, 비어 있으면 0으로 적어 빈칸을 찾게 하는 표.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈 디스크",
+   "role": "문제",
+   "title": "디스크에는 번호 붙은 빈 블록뿐입니다",
+   "body": "새 디스크에 일기를 저장하려 합니다. 디스크에는 0번부터 7번까지 빈 블록이 있을 뿐입니다. 아무 데나 쓰면 나중에 어디가 비었는지, 일기가 어디 있는지 어떻게 알까요?",
+   "takeaway": "여덟 칸이 모두 비어 있고 번호만 있는 것을 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "8개"
+    ],
+    [
+     "방금 쓴 곳",
+     "없음"
+    ],
+    [
+     "찾느라 읽음",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "wide": 2,
+      "labels": [
+       "0번 블록",
+       "1번 블록",
+       "2번 블록",
+       "3번 블록",
+       "4번 블록",
+       "5번 블록",
+       "6번 블록",
+       "7번 블록"
+      ]
+     },
+     "f": {
+      "type": "sheet",
+      "title": "일기",
+      "rows": [
+       "A~H"
+      ],
+      "w": 80
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "d",
+      "toPart": "cell-4",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 디스크가 길게 누워 있고 0번부터 7번까지 빈 칸이 여덟 개 있습니다. 오른쪽에 A~H 가 적힌 일기 종이가 있고, 점선이 디스크로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0번 채우기",
+   "role": "해 보기",
+   "title": "맨 앞에 디스크 전체의 정보를 적습니다",
+   "body": "파일 시스템을 만들면 0번 블록에 디스크 전체의 정보를 먼저 적습니다. 어느 구역이 몇 번부터 몇 번까지인지가 여기 있습니다. 이 블록이 슈퍼블록이고, 디스크를 쓸 때 가장 먼저 읽습니다.",
+   "takeaway": "종이에 적힌 번호가 디스크의 어느 칸인지 짚어 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "7개"
+    ],
+    [
+     "방금 쓴 곳",
+     "0번"
+    ],
+    [
+     "찾느라 읽음",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1번 블록",
+       "2번 블록",
+       "3번 블록",
+       "4번 블록",
+       "5번 블록",
+       "6번 블록",
+       "7번 블록"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "f": {
+      "type": "sheet",
+      "title": "일기",
+      "rows": [
+       "A~H"
+      ],
+      "w": 80
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "1"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "d",
+      "toPart": "cell-4",
+      "waiting": true
+     },
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "정보",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "디스크 오른쪽 앞에 종이가 생깁니다. 이름은 청록 슈퍼블록입니다. 아이노드 2~3, 데이터 4~7, 빈칸 1이 적혀 있습니다. 종이에서 정보가 0번 칸으로 가 칸이 초록으로 채워지고, 칸 앞에 전체 정보라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1번 채우기",
+   "role": "해 보기",
+   "title": "1번에는 빈칸을 비트로 표시합니다",
+   "body": "1번 블록에는 데이터를 넣을 블록마다 비트를 하나씩 둡니다. 쓰고 있으면 1, 비어 있으면 0입니다. 이 표가 비트맵이고, 아직 파일이 없으니 모두 0입니다.",
+   "takeaway": "비트 앞의 번호와 디스크의 칸 번호를 맞춰 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "6개"
+    ],
+    [
+     "방금 쓴 곳",
+     "1번"
+    ],
+    [
+     "찾느라 읽음",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "비트",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1 빈칸 표시",
+       "2번 블록",
+       "3번 블록",
+       "4번 블록",
+       "5번 블록",
+       "6번 블록",
+       "7번 블록"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "f": {
+      "type": "sheet",
+      "title": "일기",
+      "rows": [
+       "A~H"
+      ],
+      "w": 80
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "1"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     },
+     "bm": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "7"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "5"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "비트맵",
+      "tone": "teal",
+      "nameSide": "right",
+      "nameGap": 7
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "d",
+      "toPart": "cell-4",
+      "waiting": true
+     },
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "b": {
+      "from": "bm",
+      "to": "d",
+      "toPart": "cell-1",
+      "via": [
+       [
+        -14.8,
+        -7.25
+       ]
+      ],
+      "carry": {
+       "value": "비트",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "디스크 왼쪽 뒤에 비트 네 개가 디스크와 나란히 놓인 판이 생깁니다. 이름은 청록 비트맵이고, 4부터 7까지 번호 옆에 모두 0이 있습니다. 판에서 비트가 1번 칸으로 가 칸이 초록으로 채워지고, 칸 앞에 빈칸 표시라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "2, 3번 채우기",
+   "role": "해 보기",
+   "title": "2, 3번은 아이노드, 나머지는 데이터 자리입니다",
+   "body": "슈퍼블록에 적힌 대로 2번과 3번 블록에는 파일마다 하나씩 쓸 아이노드를 만들어 둡니다. 아직 파일이 없어 빈 기록입니다. 남은 4번부터 7번까지가 파일의 내용을 넣는 데이터 구역입니다.",
+   "takeaway": "칸 앞에 적힌 이름으로 네 구역을 나눠 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "4개"
+    ],
+    [
+     "방금 쓴 곳",
+     "2~3번"
+    ],
+    [
+     "찾느라 읽음",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "비트",
+       "새 기록",
+       "새 기록",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1 빈칸 표시",
+       "2 아이노드",
+       "3 아이노드",
+       "4 데이터",
+       "5 데이터",
+       "6 데이터",
+       "7 데이터"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "reveal": [
+       2,
+       3
+      ]
+     },
+     "f": {
+      "type": "sheet",
+      "title": "일기",
+      "rows": [
+       "A~H"
+      ],
+      "w": 80
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "1"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     },
+     "bm": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "7"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "5"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "비트맵",
+      "tone": "teal",
+      "nameSide": "right",
+      "nameGap": 7
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "d",
+      "toPart": "cell-4",
+      "waiting": true
+     },
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "2~3번",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "bm",
+      "to": "d",
+      "toPart": "cell-1",
+      "reference": true,
+      "via": [
+       [
+        -14.8,
+        -7.25
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "슈퍼블록에서 2~3번이 디스크로 갑니다. 2번과 3번 칸에 새 기록이라고 초록으로 채워지고 칸 앞에 아이노드라고 적힙니다. 4번부터 7번 칸 앞에는 데이터라고 적혔습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일기 저장",
+   "role": "답",
+   "title": "네 구역이 함께 일기를 맡습니다",
+   "body": "비트맵에서 처음 0인 자리는 4번입니다. 일기의 내용을 4번 블록에 쓰고, 비트맵의 4번 비트를 1로, 아이노드의 내용 자리를 4번으로 적습니다. 이제 어디가 비었는지도, 일기가 어디 있는지도 디스크에 남습니다.",
+   "takeaway": "4번이라는 번호가 비트맵, 아이노드, 디스크에서 같은 칸을 가리키는지 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "3개"
+    ],
+    [
+     "방금 쓴 곳",
+     "4번 블록"
+    ],
+    [
+     "찾느라 읽음",
+     "한 번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "비트",
+       "내용 4",
+       "새 기록",
+       "A~H",
+       "",
+       "",
+       ""
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1 빈칸 표시",
+       "2 아이노드",
+       "3 아이노드",
+       "4 데이터",
+       "5 데이터",
+       "6 데이터",
+       "7 데이터"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "reveal": [
+       2,
+       4
+      ],
+      "was": {
+       "2": "새 기록"
+      }
+     },
+     "f": {
+      "type": "sheet",
+      "title": "일기",
+      "rows": [
+       "A~H"
+      ],
+      "w": 80
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "1"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     },
+     "bm": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "7"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "5"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "4"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ]
+      ],
+      "name": "비트맵",
+      "tone": "teal",
+      "nameSide": "right",
+      "nameGap": 7,
+      "reveal": [
+       [
+        3,
+        1
+       ]
+      ]
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "d",
+      "toPart": "cell-4",
+      "carry": {
+       "value": "A~H",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "bm",
+      "via": [
+       [
+        -14.8,
+        -7.25
+       ]
+      ],
+      "carry": {
+       "value": "4번 씀",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "fromPart": "cell-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "일기에서 A~H 가 4번 칸으로 가 초록으로 채워집니다. 2번 칸의 새 기록은 내용 4가 됩니다. 이어 디스크에서 비트맵으로 4번 씀이 가 4번 비트가 초록 1이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목록으로 잇기",
+   "role": "사례",
+   "title": "빈 블록끼리 번호로 이을 수도 있습니다",
+   "body": "비트맵 대신 빈 블록마다 다음 빈 블록의 번호를 적어 둘 수도 있습니다. 슈퍼블록에는 첫 번호인 5번만 적습니다. 견주어 보려고 비트맵도 그대로 두었습니다.",
+   "takeaway": "5번 칸에서 시작해 적힌 번호를 따라가 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "3개"
+    ],
+    [
+     "방금 쓴 곳",
+     "5~7번"
+    ],
+    [
+     "찾느라 읽음",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "비트",
+       "내용 4",
+       "새 기록",
+       "A~H",
+       "다음 6",
+       "다음 7",
+       "마지막"
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1 빈칸 표시",
+       "2 아이노드",
+       "3 아이노드",
+       "4 데이터",
+       "5 데이터",
+       "6 데이터",
+       "7 데이터"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "reveal": [
+       5,
+       6,
+       7
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "5"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     },
+     "bm": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "7"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "5"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "4"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ]
+      ],
+      "name": "비트맵",
+      "tone": "teal",
+      "nameSide": "right",
+      "nameGap": 7
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "5번 블록",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "bm",
+      "to": "d",
+      "toPart": "cell-1",
+      "reference": true,
+      "via": [
+       [
+        -14.8,
+        -7.25
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "일기 종이는 치웠습니다. 슈퍼블록의 빈칸이 5로 바뀌고, 거기서 5번 블록이 디스크로 갑니다. 빈 칸 5번과 6번에는 다음 6, 다음 7이, 7번에는 마지막이라고 적히지만 칸은 빈칸처럼 하얗습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비트맵으로 셋",
+   "role": "사례",
+   "title": "비트맵은 한 번 읽어 셋을 고릅니다",
+   "body": "블록 셋이 필요한 사진을 저장하려 합니다. 비트맵이 든 1번 블록을 한 번 읽으면 모든 블록의 상태가 보입니다. 그 자리에서 0인 5, 6, 7번을 고릅니다.",
+   "takeaway": "하늘색이 된 0 셋을 한 판에서 찾아 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "3개"
+    ],
+    [
+     "방금 쓴 곳",
+     "없음"
+    ],
+    [
+     "찾느라 읽음",
+     "한 번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "비트",
+       "내용 4",
+       "새 기록",
+       "A~H",
+       "다음 6",
+       "다음 7",
+       "마지막"
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1 빈칸 표시",
+       "2 아이노드",
+       "3 아이노드",
+       "4 데이터",
+       "5 데이터",
+       "6 데이터",
+       "7 데이터"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "5"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     },
+     "bm": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "7"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "6"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "5"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "4"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ]
+      ],
+      "name": "비트맵",
+      "tone": "teal",
+      "nameSide": "right",
+      "nameGap": 7,
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "b": {
+      "from": "d",
+      "to": "bm",
+      "via": [
+       [
+        -14.8,
+        -7.25
+       ]
+      ],
+      "carry": {
+       "value": "비트",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "fromPart": "cell-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "디스크의 1번 칸에서 비트가 비트맵 판으로 가고, 5, 6, 7번 비트가 하늘색이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목록으로 셋",
+   "role": "사례",
+   "title": "목록은 블록을 하나씩 읽어야 합니다",
+   "body": "목록에서는 5번을 읽어야 다음이 6번인 것을 알고, 6번을 읽어야 7번을 압니다. 셋을 찾느라 디스크를 세 번 읽습니다. 하나만 필요하면 5번 하나로 끝나니 목록도 빠릅니다.",
+   "takeaway": "흰 칸 셋이 몇 번째로 읽혔는지 앞에 적힌 초록 글을 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "3개"
+    ],
+    [
+     "방금 쓴 곳",
+     "없음"
+    ],
+    [
+     "찾느라 읽음",
+     "한 번 ↔ 세 번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "비트",
+       "내용 4",
+       "새 기록",
+       "A~H",
+       "다음 6",
+       "다음 7",
+       "마지막"
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1 빈칸 표시",
+       "2 아이노드",
+       "3 아이노드",
+       "4 데이터",
+       "5 첫째 읽기",
+       "6 둘째 읽기",
+       "7 셋째 읽기"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "labelTones": {
+       "5": "green",
+       "6": "green",
+       "7": "green"
+      },
+      "reveal": [
+       5,
+       6,
+       7
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "5"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     },
+     "bm": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "7"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "6"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "5"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "4"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ]
+      ],
+      "name": "비트맵",
+      "tone": "teal",
+      "nameSide": "right",
+      "nameGap": 7
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "5번 블록",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "bm",
+      "to": "d",
+      "toPart": "cell-1",
+      "reference": true,
+      "via": [
+       [
+        -14.8,
+        -7.25
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "슈퍼블록에서 5번 블록이 디스크로 가고, 5, 6, 7번 칸 앞의 글이 초록 첫째 읽기, 둘째 읽기, 셋째 읽기로 바뀝니다. 비트맵 쪽은 앞 단계 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "네 구역으로 나누고 빈칸을 적어 둡니다",
+   "body": "파일 시스템은 디스크를 전체 정보, 빈칸 표시, 아이노드, 데이터로 나눕니다. 비트맵은 한 번 읽어 여러 빈칸을 찾는 대신 표를 둘 블록이 듭니다. 목록은 따로 드는 블록이 없는 대신 하나씩 따라가야 합니다.",
+   "takeaway": "하늘색 비트 셋과 초록 글이 붙은 칸 셋이 같은 블록인지 맞춰 보세요.",
+   "chips": [
+    [
+     "빈 블록",
+     "3개"
+    ],
+    [
+     "방금 쓴 곳",
+     "없음"
+    ],
+    [
+     "찾느라 읽음",
+     "한 번 ↔ 세 번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "below",
+      "cells": [
+       "정보",
+       "비트",
+       "내용 4",
+       "새 기록",
+       "A~H",
+       "다음 6",
+       "다음 7",
+       "마지막"
+      ],
+      "wide": 2,
+      "labels": [
+       "0 전체 정보",
+       "1 빈칸 표시",
+       "2 아이노드",
+       "3 아이노드",
+       "4 데이터",
+       "5 첫째 읽기",
+       "6 둘째 읽기",
+       "7 셋째 읽기"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "labelTones": {
+       "5": "green",
+       "6": "green",
+       "7": "green"
+      }
+     },
+     "s": {
+      "type": "sheet",
+      "head": [
+       "아이노드",
+       "데이터",
+       "빈칸"
+      ],
+      "rows": [
+       [
+        "2~3",
+        "4~7",
+        "5"
+       ]
+      ],
+      "w": 86,
+      "name": "슈퍼블록",
+      "nameTone": "teal",
+      "nameSide": "right"
+     },
+     "bm": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "silver",
+         "value": "7"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "6"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "5"
+        },
+        {
+         "colour": "sky",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "silver",
+         "value": "4"
+        },
+        {
+         "colour": "green",
+         "value": "1"
+        }
+       ]
+      ],
+      "name": "비트맵",
+      "tone": "teal",
+      "nameSide": "right",
+      "nameGap": 7
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "d",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "b": {
+      "from": "bm",
+      "to": "d",
+      "toPart": "cell-1",
+      "reference": true,
+      "via": [
+       [
+        -14.8,
+        -7.25
+       ]
+      ]
+     }
+    },
+    "memo": "비트맵은 한눈에, 목록은 하나씩"
+   },
+   "description": "8단계 그림에서 선이 모두 회색으로 쉬고 메모 한 줄이 더해집니다. 메모에는 비트맵은 한눈에, 목록은 하나씩이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-grid", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"d": [0, 0], "s": [20.5, -10.15], "bm": [-14.8, 4.4], "f": [22, 1.45]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>

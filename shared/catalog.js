@@ -2317,6 +2317,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "09",
+          "title": "파일 시스템과 크래시",
+          "titleEn": "File systems & crashes",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "55",
+              "ref": "os/filesystem"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "보호·가상화·관찰",
           "titleEn": "Protection, VMs & observing",
@@ -2324,11 +2337,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "os/least-privilege"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "os/hypervisor"
             }
           ]
@@ -8477,6 +8490,19 @@ const courseCatalog = {
             "computing-basics/metadata"
           ],
           "page": "os/links.html"
+        },
+        {
+          "id": "filesystem",
+          "title": "빈 디스크를 네 구역으로 나누기",
+          "titleEn": "Dividing an empty disk into four regions",
+          "question": "빈 디스크에 파일 시스템을 만들면 디스크는 어떤 구역으로 나뉠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/links",
+            "os/devices",
+            "os/file-operations"
+          ],
+          "page": "os/filesystem.html"
         }
       ]
     },
@@ -11426,6 +11452,7 @@ const courseCatalog = {
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
     "os/links": "operating-systems",
+    "os/filesystem": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
