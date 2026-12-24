@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="격리를 조금 느슨하게 하면 어떤 이상한 결과를 보게 될까요?">
+<title>격리 수준</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=5d07257065fa0cf8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f9f986e04f32f719"></script>
+<script defer blocking="render" src="./isolation-levels.en.js?v=877e4b135138f69b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 트랜잭션</p>
+    <h1>격리 수준</h1>
+    <p>격리를 조금 느슨하게 하면 어떤 이상한 결과를 보게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">계좌 A의 900을 언제 읽을까</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">계좌 A의 900을 언제 읽을까</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/isolation-levels.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 커밋 전 900을 본 일과 두 번째 읽기만 900이 된 일을 혼동한다. 수준별 이름 목록은 읽은 시점을 놓친다. 같은 행의 미확정 값과 확정 값에 읽기 기록 두 갈래를 붙인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "격리를 조금 느슨하게 하면 어떤 이상한 결과를 보게 될까요?",
+ "terms": [
+  {
+   "term": "격리 수준",
+   "meaning": "트랜잭션이 다른 트랜잭션의 변경을 어디까지 볼 수 있는지 정하는 단계입니다.",
+   "step": 1
+  },
+  {
+   "term": "더티 읽기",
+   "meaning": "다른 트랜잭션이 아직 커밋하지 않은 값을 읽는 일입니다.",
+   "step": 2
+  },
+  {
+   "term": "반복 불가능 읽기",
+   "meaning": "한 트랜잭션에서 같은 행을 다시 읽을 때 다른 트랜잭션의 커밋 때문에 값이 달라지는 일입니다.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작업 값",
+   "role": "문제",
+   "title": "확정한 값과 작업 값이 다릅니다",
+   "body": "계좌 A의 확정 잔액은 1000입니다. 트랜잭션 T1이 900으로 바꾸고 아직 커밋하지 않았습니다. 다른 쪽에서 볼 수 있는 범위를 격리 수준으로 정합니다.",
+   "takeaway": "T1의 확정 칸과 작업 칸을 견줍니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "RU"
+    ],
+    [
+     "커밋 전 읽기",
+     "가능"
+    ],
+    [
+     "재독 값 변경",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "1000",
+        "900"
+       ]
+      ],
+      "marked": []
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "–",
+        "–"
+       ]
+      ],
+      "wrong": [],
+      "reveal": []
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "읽기 전",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기"
+      ],
+      "rows": [
+       [
+        "–",
+        "–"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "waiting": true
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "T1의 확정 칸과 작업 칸을 견줍니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 읽기",
+   "role": "해 보기",
+   "title": "T2가 확정 전의 900을 씁니다",
+   "body": "READ UNCOMMITTED인 RU에서는 T2가 아직 확정되지 않은 900을 읽을 수 있습니다. 이것이 더티 읽기입니다. T2는 이 값에서 100을 뺀 800을 계산합니다.",
+   "takeaway": "900이 T2로 건너가 800의 근거가 됩니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "RU"
+    ],
+    [
+     "커밋 전 읽기",
+     "가능"
+    ],
+    [
+     "재독 값 변경",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "1000",
+        "900"
+       ]
+      ],
+      "marked": []
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "900",
+        "800"
+       ]
+      ],
+      "wrong": [],
+      "reveal": [
+       0
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "읽기 전",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기"
+      ],
+      "rows": [
+       [
+        "–",
+        "–"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "label": "더티 읽기",
+      "phase": 0,
+      "carry": {
+       "value": "900",
+       "tone": "teal"
+      }
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "900이 T2로 건너가 800의 근거가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연쇄 취소",
+   "role": "해 보기",
+   "title": "T1을 되돌리자 T2도 되돌립니다",
+   "body": "T1이 롤백하면 900이 사라집니다. 그 값을 믿고 다른 변경을 해 둔 T2도 아직 커밋 전이라 함께 롤백합니다. 이런 의존이 이어지면 취소가 줄줄이 번집니다.",
+   "takeaway": "T1의 작업과 T2의 사용이 차례로 취소됩니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "RU"
+    ],
+    [
+     "커밋 전 읽기",
+     "가능"
+    ],
+    [
+     "재독 값 변경",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "1000",
+        "취소"
+       ]
+      ],
+      "marked": []
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "900",
+        "취소"
+       ]
+      ],
+      "wrong": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "읽기 전",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기"
+      ],
+      "rows": [
+       [
+        "–",
+        "–"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "label": "더티 읽기",
+      "phase": 0,
+      "carry": {
+       "value": "롤백",
+       "tone": "red"
+      }
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "T1의 작업과 T2의 사용이 차례로 취소됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확정만",
+   "role": "해 보기",
+   "title": "이번에는 1000을 먼저 읽습니다",
+   "body": "같은 예를 READ COMMITTED인 RC로 다시 시작합니다. 커밋 전 900은 읽지 못합니다. T1이 기다리지 않고 트랜잭션 T3이 확정된 1000을 읽는 예입니다.",
+   "takeaway": "취소된 T2의 900과 T3 첫 칸의 1000을 봅니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "RC"
+    ],
+    [
+     "커밋 전 읽기",
+     "차단"
+    ],
+    [
+     "재독 값 변경",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "1000",
+        "900"
+       ]
+      ],
+      "marked": []
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "900",
+        "취소"
+       ]
+      ],
+      "wrong": [
+       0
+      ],
+      "reveal": []
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "READ COMMITTED",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기",
+       "T1 대기"
+      ],
+      "rows": [
+       [
+        "1000",
+        "–",
+        "0 s"
+       ]
+      ],
+      "reveal": [
+       0
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "label": "더티 읽기 · 취소",
+      "relation": true
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "phase": 0,
+      "carry": {
+       "value": "1000",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "취소된 T2의 900과 T3 첫 칸의 1000을 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 값",
+   "role": "해 보기",
+   "title": "두 번째에는 900이 보입니다",
+   "body": "이번에는 T1이 900을 커밋합니다. 끝나지 않은 T3이 같은 A를 다시 읽어 900을 봅니다. 이것이 반복 불가능 읽기입니다.",
+   "takeaway": "T3의 첫 칸 1000과 둘째 칸 900을 견줍니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "RC"
+    ],
+    [
+     "커밋 전 읽기",
+     "차단"
+    ],
+    [
+     "재독 값 변경",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "900",
+        "–"
+       ]
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "900",
+        "취소"
+       ]
+      ],
+      "wrong": [
+       0
+      ],
+      "reveal": []
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "READ COMMITTED",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기",
+       "T1 대기"
+      ],
+      "rows": [
+       [
+        "1000",
+        "900",
+        "0 s"
+       ]
+      ],
+      "reveal": [
+       0
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "label": "더티 읽기 · 취소",
+      "relation": true
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "label": "반복 불가능 읽기",
+      "phase": 0,
+      "carry": {
+       "value": "900",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "T3의 첫 칸 1000과 둘째 칸 900을 견줍니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 값",
+   "role": "답",
+   "title": "같은 행을 다시 읽어도 값이 같습니다",
+   "body": "REPEATABLE READ인 RR에서는 두 현상을 모두 막습니다. T3이 처음 본 값을 계속 읽을 수 있게 한 예입니다. T1이 커밋했어도 T3 안에서는 1000을 다시 봅니다.",
+   "takeaway": "T3로 가는 길의 차단 표시와 두 1000을 짚습니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "RR"
+    ],
+    [
+     "커밋 전 읽기",
+     "차단"
+    ],
+    [
+     "재독 값 변경",
+     "차단"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "900",
+        "–"
+       ]
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "900",
+        "취소"
+       ]
+      ],
+      "wrong": [
+       0
+      ],
+      "reveal": []
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "REPEATABLE READ",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기",
+       "T1 대기"
+      ],
+      "rows": [
+       [
+        "1000",
+        "1000",
+        "미정"
+       ]
+      ],
+      "reveal": [],
+      "marked": []
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "label": "더티 읽기 · 취소",
+      "relation": true
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "label": "반복 불가능 읽기",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "T3로 가는 길의 차단 표시와 두 1000을 짚습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례대로",
+   "role": "사례",
+   "title": "하나씩 실행한 결과와 맞춥니다",
+   "body": "SERIALIZABLE인 S에서는 성공한 트랜잭션이 하나씩 실행된 것과 같은 효과를 냅니다. T3을 먼저 마치도록 T1의 쓰기를 2초 늦춘 예입니다. 대기 시간은 예시입니다.",
+   "takeaway": "T3이 두 번 읽은 뒤 T1이 900을 남긴 순서로 봅니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "S"
+    ],
+    [
+     "커밋 전 읽기",
+     "차단"
+    ],
+    [
+     "재독 값 변경",
+     "차단"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "900",
+        "–"
+       ]
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "900",
+        "취소"
+       ]
+      ],
+      "wrong": [
+       0
+      ],
+      "reveal": []
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "SERIALIZABLE",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기",
+       "T1 대기"
+      ],
+      "rows": [
+       [
+        "1000",
+        "1000",
+        "2 s"
+       ]
+      ],
+      "reveal": [],
+      "marked": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "label": "더티 읽기 · 취소",
+      "relation": true
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "label": "반복 불가능 읽기",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "T3이 두 번 읽은 뒤 T1이 900을 남긴 순서로 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "정리",
+   "title": "반복해서 같은 값을 읽어야 할까요?",
+   "body": "같은 거래에서 두 번 본 잔액이 같아야 하면 RC로는 부족합니다. 더 강한 격리는 기다리거나 다시 시도하는 비용이 들 수 있습니다. 막아야 할 현상을 정하고 처리 시간을 재어 고릅니다.",
+   "takeaway": "앞서 본 RC의 대기 0초와 지금 S의 대기 2초를 견줍니다.",
+   "chips": [
+    [
+     "격리 수준",
+     "S"
+    ],
+    [
+     "커밋 전 읽기",
+     "차단"
+    ],
+    [
+     "재독 값 변경",
+     "차단"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "T1 · A",
+      "head": [
+       "확정",
+       "작업"
+      ],
+      "rows": [
+       [
+        "900",
+        "–"
+       ]
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "column": "s",
+      "name": "T2 · 격리 수준",
+      "sub": "READ UNCOMMITTED",
+      "nameSide": "below",
+      "head": [
+       "읽기",
+       "사용"
+      ],
+      "rows": [
+       [
+        "900",
+        "취소"
+       ]
+      ],
+      "wrong": [
+       0
+      ],
+      "reveal": []
+     },
+     "r": {
+      "type": "sheet",
+      "level": "s",
+      "name": "T3 · 격리 수준",
+      "sub": "SERIALIZABLE",
+      "nameSide": "below",
+      "head": [
+       "첫 읽기",
+       "재읽기",
+       "T1 대기"
+      ],
+      "rows": [
+       [
+        "1000",
+        "1000",
+        "2 s"
+       ]
+      ],
+      "reveal": [],
+      "marked": [
+       [
+        0,
+        2
+       ]
+      ]
+     }
+    },
+    "links": {
+     "early": {
+      "from": "s",
+      "to": "d",
+      "label": "더티 읽기 · 취소",
+      "relation": true
+     },
+     "again": {
+      "from": "s",
+      "to": "r",
+      "label": "반복 불가능 읽기",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞서 본 RC의 대기 0초와 지금 S의 대기 2초를 견줍니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 2.0], "d": [-17], "r": [26.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

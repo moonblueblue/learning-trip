@@ -2691,6 +2691,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "database/consistency-isolation"
+            },
+            {
+              "id": "46",
+              "ref": "database/isolation-levels"
             }
           ]
         }
@@ -9044,6 +9048,18 @@ const courseCatalog = {
             "os/concurrency-parallelism"
           ],
           "page": "database/consistency-isolation.html"
+        },
+        {
+          "id": "isolation-levels",
+          "title": "격리 수준",
+          "titleEn": "Isolation level",
+          "question": "격리를 조금 느슨하게 하면 어떤 이상한 결과를 보게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/consistency-isolation",
+            "database/commit-rollback"
+          ],
+          "page": "database/isolation-levels.html"
         }
       ]
     },
@@ -10713,6 +10729,7 @@ const courseCatalog = {
     "database/covering-index": "databases",
     "database/transactions": "databases",
     "database/consistency-isolation": "databases",
+    "database/isolation-levels": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
