@@ -3331,10 +3331,14 @@ const courseCatalog = {
             },
             {
               "id": "26",
-              "ref": "security/dac-mac"
+              "ref": "security/oauth"
             },
             {
               "id": "27",
+              "ref": "security/dac-mac"
+            },
+            {
+              "id": "28",
               "ref": "security/audit-trail"
             }
           ]
@@ -3347,11 +3351,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/injection"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/memorybug"
             }
           ]
@@ -3364,7 +3368,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/side-channels"
             }
           ]
@@ -3377,15 +3381,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/social-engineering"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/anonymization"
             }
           ]
@@ -3398,7 +3402,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/quantum"
             }
           ]
@@ -11632,6 +11636,20 @@ const courseCatalog = {
           "page": "security/single-sign-on.html"
         },
         {
+          "id": "oauth",
+          "title": "비밀번호 대신 사진만 열리는 표를 건네기",
+          "titleEn": "Handing over a ticket that opens only the photos",
+          "question": "사진 인쇄 앱이 내가 인터넷에 저장해 둔 사진을 읽게 하려면 비밀번호를 알려 줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/single-sign-on",
+            "programming/api",
+            "network/name-servers",
+            "os/least-privilege"
+          ],
+          "page": "security/oauth.html"
+        },
+        {
           "id": "audit-trail",
           "title": "관리자도 못 고치는 기록",
           "titleEn": "A record even admins cannot change",
@@ -13670,6 +13688,7 @@ const courseCatalog = {
     "security/auth": "security",
     "security/one-time-passwords": "security",
     "security/single-sign-on": "security",
+    "security/oauth": "security",
     "security/dac-mac": "security",
     "security/audit-trail": "security",
     "security/injection": "security",
