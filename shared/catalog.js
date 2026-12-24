@@ -3322,6 +3322,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "security/trusted-base"
+            },
+            {
+              "id": "11",
+              "ref": "security/defense-in-depth"
             }
           ]
         },
@@ -3333,35 +3337,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "security/crypto"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "security/classical-ciphers"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "security/block-ciphers"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "security/kerckhoffs"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "security/crypto-hash"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "security/mac"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "security/password-storage"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "security/hash-resistance"
             }
           ]
@@ -3374,19 +3378,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/rsa"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/key-exchange"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/signatures"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/certificates"
             }
           ]
@@ -3399,39 +3403,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/auth"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/one-time-passwords"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/single-sign-on"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/oauth"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/credential-attacks"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/dac-mac"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/rbac-abac"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/audit-trail"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/reference-monitor"
             }
           ]
@@ -3444,15 +3448,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/injection"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/memorybug"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/supply-chain"
             }
           ]
@@ -3465,15 +3469,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "security/secure-boot"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "security/side-channels"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/forged-routes"
             }
           ]
@@ -3486,19 +3490,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "security/social-engineering"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "security/privacy-control"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "security/anonymization"
             }
           ]
@@ -3511,7 +3515,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "security/quantum"
             }
           ]
@@ -12147,6 +12151,19 @@ const courseCatalog = {
           "page": "security/reference-monitor.html"
         },
         {
+          "id": "defense-in-depth",
+          "title": "울타리 하나에 기대지 않고 겹겹이 막기",
+          "titleEn": "Many defenses, not one fence",
+          "question": "바깥 울타리 하나에 기대던 회사가 울타리 안에서도 요청마다 확인하게 하면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/access-checks",
+            "security/security-mindset",
+            "network/dmz"
+          ],
+          "page": "security/defense-in-depth.html"
+        },
+        {
           "id": "privacy-control",
           "title": "열두 쪽을 다 읽지 않고 정하는 내 정보의 쓰임",
           "titleEn": "Deciding how my data is used without reading twelve pages",
@@ -14290,6 +14307,7 @@ const courseCatalog = {
     "security/access-checks": "security",
     "security/privilege-separation": "security",
     "security/trusted-base": "security",
+    "security/defense-in-depth": "security",
     "security/crypto": "security",
     "security/classical-ciphers": "security",
     "security/block-ciphers": "security",
