@@ -2664,6 +2664,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "network/nat"
+            },
+            {
+              "id": "50",
+              "ref": "network/ipv6"
             }
           ]
         },
@@ -2675,19 +2679,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "network/signals"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "network/framing"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "network/multiple-access"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "network/random-access"
             }
           ]
@@ -2700,11 +2704,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "network/wireless-links"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "network/cellular"
             }
           ]
@@ -9763,6 +9767,19 @@ const courseCatalog = {
             "network/transport-layer"
           ],
           "page": "network/nat.html"
+        },
+        {
+          "id": "ipv6",
+          "title": "더 긴 새 주소",
+          "titleEn": "A longer new address",
+          "question": "IPv4 주소가 바닥나자 만든 새 주소는 어떻게 생겼고, 옛 주소만 아는 네트워크와는 어떻게 함께 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/cidr",
+            "network/nat",
+            "network/encapsulation"
+          ],
+          "page": "network/ipv6.html"
         }
       ]
     },
@@ -12804,6 +12821,7 @@ const courseCatalog = {
     "network/cidr": "networking",
     "network/dhcp": "networking",
     "network/nat": "networking",
+    "network/ipv6": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
