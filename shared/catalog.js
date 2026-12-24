@@ -2416,6 +2416,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "network/safe-idempotent"
+            },
+            {
+              "id": "21",
+              "ref": "network/dns-names"
             }
           ]
         }
@@ -8356,6 +8360,19 @@ const courseCatalog = {
             "network/http"
           ],
           "page": "network/safe-idempotent.html"
+        },
+        {
+          "id": "dns-names",
+          "title": "이름과 그 기록",
+          "titleEn": "Names and their records",
+          "question": "shop.example.com 같은 이름은 어떻게 짜여 있고, 그 이름에 딸린 기록에는 어떤 정보가 적혀 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/uri",
+            "math/trees-math",
+            "computing-basics/internet"
+          ],
+          "page": "network/dns-names.html"
         }
       ]
     },
@@ -10499,6 +10516,7 @@ const courseCatalog = {
     "network/cookies": "networking",
     "network/web-caching": "networking",
     "network/safe-idempotent": "networking",
+    "network/dns-names": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",

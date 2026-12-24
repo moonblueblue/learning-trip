@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="shop.example.com 같은 이름은 어떻게 짜여 있고, 그 이름에 딸린 기록에는 어떤 정보가 적혀 있을까요?">
+<title>이름과 그 기록</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e88cf43e8e253d3e"></script>
+<script defer blocking="render" src="./dns-names.en.js?v=8113bf87823beeba"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 DNS</p>
+    <h1>이름과 그 기록</h1>
+    <p>shop.example.com 같은 이름은 어떻게 짜여 있고, 그 이름에 딸린 기록에는 어떤 정보가 적혀 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이름 나무와 기록</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이름 나무와 기록</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/dns-names.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 기록의 이름은 짧게 적었다. 실제로는 shop.example.com처럼 전체 이름을 쓴다. 이름의 맨 끝에도 루트를 뜻하는 점이 있지만 평소에는 적지 않는다. IPv6 주소를 적는 AAAA 기록은 13.6에서 배운다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "shop.example.com 같은 이름은 어떻게 짜여 있고, 그 이름에 딸린 기록에는 어떤 정보가 적혀 있을까요?",
+ "terms": [
+  {
+   "term": "도메인 이름",
+   "meaning": "점으로 이어 붙인 이름. 나무에서 한 자리를 가리킨다",
+   "step": 2
+  },
+  {
+   "term": "자원 레코드",
+   "meaning": "이름 하나에 딸린 정보 한 줄. 이름, 종류, 값으로 이뤄진다",
+   "step": 4
+  },
+  {
+   "term": "도메인 이름 시스템(DNS)",
+   "meaning": "이름 나무와 기록을 여러 서버에 나눠 두고 찾아 주는 체계",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "긴 이름",
+   "role": "문제",
+   "title": "점으로 이은 이름에는 순서가 있습니다",
+   "body": "브라우저에 shop.example.com을 적었습니다. 컴퓨터가 서버를 찾으려면 IP 주소가 있어야 합니다. 이 이름은 어떻게 짜여 있고, 주소는 어디에 적혀 있을까요?",
+   "takeaway": "이름을 점에서 끊으면 그림의 원 몇 개가 되는지 세어 보세요.",
+   "chips": [
+    [
+     "이름",
+     "shop.example.com"
+    ],
+    [
+     "종류",
+     "?"
+    ],
+    [
+     "값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "점 하나, com, example, shop이 원 넷으로 서 있고 점선으로 차례로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오른쪽부터",
+   "role": "해 보기",
+   "title": "이름은 오른쪽부터 내려갑니다",
+   "body": "맨 오른쪽 com에서 시작해 example, shop으로 한 단계씩 내려갑니다. com 위에는 이름 없는 루트가 있고 점(.)으로 적습니다. 이렇게 점으로 이은 이름을 도메인 이름이라고 합니다.",
+   "takeaway": "선을 따라가며 이름을 거꾸로 읽어 보세요.",
+   "chips": [
+    [
+     "이름",
+     "shop.example.com"
+    ],
+    [
+     "종류",
+     "?"
+    ],
+    [
+     "값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26,
+      "sub": "도메인 이름: shop.example.com"
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "com"
+      },
+      "phase": 0
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "carry": {
+       "value": "example"
+      },
+      "phase": 1
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "carry": {
+       "value": "shop"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "루트에서 com, example, shop으로 이름 조각이 차례로 내려가고, shop 아래에 도메인 이름: shop.example.com이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가지",
+   "role": "해 보기",
+   "title": "아래로 갈수록 가지가 갈라집니다",
+   "body": "example 아래에는 shop 말고 www도 있습니다. 두 이름은 example.com까지 같고 마지막에서 갈라집니다. 그래서 이름 전체는 거꾸로 선 나무 모양입니다.",
+   "takeaway": "www의 전체 이름을 원을 따라 적어 보세요.",
+   "chips": [
+    [
+     "이름",
+     "www.example.com"
+    ],
+    [
+     "종류",
+     "?"
+    ],
+    [
+     "값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26,
+      "sub": "도메인 이름: shop.example.com"
+     },
+     "w": {
+      "type": "node",
+      "group": "tree",
+      "name": "www",
+      "nameSide": "below",
+      "nameGap": 26
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "carry": {
+       "value": "www"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "example 원에서 www라는 원으로 가지가 하나 더 갈라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 기록",
+   "role": "해 보기",
+   "title": "이름마다 기록이 딸려 있습니다",
+   "body": "shop에 딸린 기록을 펼쳐 봅니다. 종류가 A인 기록에는 IP 주소가 적혀 있고, 값은 192.0.2.5입니다. 이름, 종류, 값으로 된 이 한 줄을 자원 레코드라고 합니다.",
+   "takeaway": "기록 한 줄에서 이름, 종류, 값을 끊어 읽어 보세요.",
+   "chips": [
+    [
+     "이름",
+     "shop.example.com"
+    ],
+    [
+     "종류",
+     "A: 주소"
+    ],
+    [
+     "값",
+     "192.0.2.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26,
+      "sub": "도메인 이름: shop.example.com"
+     },
+     "w": {
+      "type": "node",
+      "group": "tree",
+      "name": "www",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "t": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "자원 레코드: 한 줄에 하나",
+      "rows": [
+       "shop, A 주소: 192.0.2.5"
+      ],
+      "w": 208,
+      "rowGap": 4,
+      "topPad": true
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "reference": true
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "A"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "shop 원에서 자원 레코드라는 종이로 선이 이어지고, 종이에 shop, A 주소: 192.0.2.5라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 종류",
+   "role": "해 보기",
+   "title": "종류가 다르면 값의 뜻도 다릅니다",
+   "body": "CNAME은 별명을 적습니다. www는 shop의 별명이니 shop을 보라는 뜻입니다. MX는 그 이름으로 오는 메일을 받을 서버를 적습니다. 이름 하나에 여러 종류가 딸릴 수도 있습니다.",
+   "takeaway": "세 줄의 가운데 낱말을 견주어 보세요.",
+   "chips": [
+    [
+     "이름",
+     "www.example.com"
+    ],
+    [
+     "종류",
+     "CNAME: 별명"
+    ],
+    [
+     "값",
+     "shop"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26,
+      "sub": "도메인 이름: shop.example.com"
+     },
+     "w": {
+      "type": "node",
+      "group": "tree",
+      "name": "www",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "t": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "자원 레코드: 한 줄에 하나",
+      "rows": [
+       "shop, A 주소: 192.0.2.5",
+       "www, CNAME 별명: shop",
+       "example, MX 메일 서버: mail"
+      ],
+      "w": 208,
+      "rowGap": 4,
+      "topPad": true,
+      "rowTone": {
+       "1": "amber"
+      }
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "reference": true
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "종이에 www, CNAME 별명: shop 줄과 example, MX 메일 서버: mail 줄이 더해지고, 가운데 www 줄이 갈색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나무와 기록",
+   "role": "답",
+   "title": "이름 나무와 기록을 함께 찾아 줍니다",
+   "body": "이름은 점에서 갈라지는 나무이고, 이름마다 주소 같은 정보를 적은 기록이 딸려 있습니다. 이 나무와 기록을 찾아 주는 체계가 도메인 이름 시스템, 곧 DNS입니다.",
+   "takeaway": "루트에서 shop을 지나 IP 주소까지 짚어 보세요.",
+   "chips": [
+    [
+     "이름",
+     "shop.example.com"
+    ],
+    [
+     "종류",
+     "A: 주소"
+    ],
+    [
+     "값",
+     "192.0.2.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26,
+      "sub": "도메인 이름: shop.example.com"
+     },
+     "w": {
+      "type": "node",
+      "group": "tree",
+      "name": "www",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "t": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "자원 레코드: 한 줄에 하나",
+      "rows": [
+       "shop, A 주소: 192.0.2.5",
+       "www, CNAME 별명: shop",
+       "example, MX 메일 서버: mail"
+      ],
+      "w": 208,
+      "rowGap": 4,
+      "topPad": true,
+      "rowTone": {
+       "0": "amber"
+      }
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "reference": true
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "label": "도메인 이름 시스템(DNS)",
+      "labelTone": "teal",
+      "carry": {
+       "value": "A"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "shop에서 기록으로 가는 선에 도메인 이름 시스템(DNS)이라고 적힙니다. 루트에서 shop을 지나 종이까지 선이 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버 이사",
+   "role": "사례",
+   "title": "서버를 옮겨도 이름은 그대로입니다",
+   "body": "쇼핑몰이 서버를 새 기계로 옮겨 IP 주소가 192.0.2.80이 됐습니다. A 기록의 값만 고치면 됩니다. 손님은 전처럼 shop.example.com을 열면 새 서버로 갑니다.",
+   "takeaway": "기록에서 바뀐 곳과 그대로인 곳을 찾아보세요.",
+   "chips": [
+    [
+     "이름",
+     "shop.example.com"
+    ],
+    [
+     "종류",
+     "A: 주소"
+    ],
+    [
+     "값",
+     "192.0.2.80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26,
+      "sub": "도메인 이름: shop.example.com"
+     },
+     "w": {
+      "type": "node",
+      "group": "tree",
+      "name": "www",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "t": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "자원 레코드: 한 줄에 하나",
+      "rows": [
+       "shop, A 주소: 192.0.2.80",
+       "www, CNAME 별명: shop",
+       "example, MX 메일 서버: mail"
+      ],
+      "w": 208,
+      "rowGap": 4,
+      "topPad": true,
+      "rowTone": {
+       "0": "amber"
+      }
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "reference": true
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "label": "도메인 이름 시스템(DNS)",
+      "labelTone": "teal",
+      "carry": {
+       "value": "A"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 첫 줄 값이 192.0.2.80으로 바뀝니다. 나무는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "이름은 나무, 정보는 기록입니다",
+   "body": "도메인 이름은 오른쪽부터 읽어 내려가는 나무의 한 자리입니다. 자원 레코드에는 이름, 종류, 값이 있습니다. A는 주소, CNAME은 다른 이름, MX는 메일 서버입니다.",
+   "takeaway": "자주 가는 사이트의 이름을 오른쪽부터 끊어 읽어 보세요.",
+   "chips": [
+    [
+     "이름",
+     "shop.example.com"
+    ],
+    [
+     "종류",
+     "A: 주소"
+    ],
+    [
+     "값",
+     "192.0.2.80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "m": {
+      "type": "node",
+      "group": "tree",
+      "name": "com",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -1.75,
+      "dy": -0.9,
+      "text": "example",
+      "align": "right"
+     },
+     "s": {
+      "type": "node",
+      "group": "tree",
+      "name": "shop",
+      "nameSide": "below",
+      "nameGap": 26,
+      "sub": "도메인 이름: shop.example.com"
+     },
+     "w": {
+      "type": "node",
+      "group": "tree",
+      "name": "www",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "t": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "자원 레코드: 한 줄에 하나",
+      "rows": [
+       "shop, A 주소: 192.0.2.80",
+       "www, CNAME 별명: shop",
+       "example, MX 메일 서버: mail"
+      ],
+      "w": 208,
+      "rowGap": 4,
+      "topPad": true
+     }
+    },
+    "links": {
+     "dc": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "ce": {
+      "from": "m",
+      "to": "e",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "reference": true
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "reference": true,
+      "label": "도메인 이름 시스템(DNS)",
+      "labelTone": "teal"
+     }
+    },
+    "memo": "기록 한 줄 = 이름, 종류, 값"
+   },
+   "description": "나무와 고친 기록이 그대로이고 선이 조용합니다. 메모 기록 한 줄 = 이름, 종류, 값이 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "node", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"tree": [0, 0], "d": [0, 0], "m": [11, 0], "e": [11, -11], "s": [22, -11], "w": [11, -22], "t": [22, 9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
