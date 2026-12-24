@@ -3502,18 +3502,22 @@ const courseCatalog = {
             },
             {
               "id": "44",
-              "ref": "security/privilege-escalation"
+              "ref": "security/webattack"
             },
             {
               "id": "45",
-              "ref": "security/secure-boot"
+              "ref": "security/privilege-escalation"
             },
             {
               "id": "46",
-              "ref": "security/side-channels"
+              "ref": "security/secure-boot"
             },
             {
               "id": "47",
+              "ref": "security/side-channels"
+            },
+            {
+              "id": "48",
               "ref": "security/forged-routes"
             }
           ]
@@ -3526,23 +3530,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "security/malware-types"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "security/social-engineering"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "security/privacy-control"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "security/anonymization"
             }
           ]
@@ -3555,15 +3559,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "security/security-requirements"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "security/quantum"
             }
           ]
@@ -12417,6 +12421,19 @@ const courseCatalog = {
           "page": "security/same-origin.html"
         },
         {
+          "id": "webattack",
+          "title": "글인 척 들어온 코드",
+          "titleEn": "Code that comes in as a post",
+          "question": "게시판 글에 숨긴 코드가 다른 사람의 브라우저에서 실행되면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/same-origin",
+            "security/sessions",
+            "security/injection"
+          ],
+          "page": "security/webattack.html"
+        },
+        {
           "id": "malware-types",
           "title": "붙어서, 혼자서, 속여서 들어오는 악성 코드",
           "titleEn": "Malware that attaches, travels alone, or tricks you",
@@ -14754,6 +14771,7 @@ const courseCatalog = {
     "security/supply-chain": "security",
     "security/sessions": "security",
     "security/same-origin": "security",
+    "security/webattack": "security",
     "security/privilege-escalation": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
