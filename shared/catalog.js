@@ -2423,6 +2423,10 @@ const courseCatalog = {
             {
               "id": "77",
               "ref": "os/trap-emulate"
+            },
+            {
+              "id": "78",
+              "ref": "os/observe"
             }
           ]
         }
@@ -9368,6 +9372,17 @@ const courseCatalog = {
             "os/device-drivers"
           ],
           "page": "os/trap-emulate.html"
+        },
+        {
+          "id": "observe",
+          "title": "운영체제 관찰",
+          "titleEn": "Observing the operating system",
+          "question": "컴퓨터가 느려졌을 때 CPU, 메모리, 디스크 가운데 무엇이 모자란지 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/scheduler"
+          ],
+          "page": "os/observe.html"
         }
       ]
     },
@@ -13716,6 +13731,7 @@ const courseCatalog = {
     "os/virtualization": "operating-systems",
     "os/overlay": "operating-systems",
     "os/trap-emulate": "operating-systems",
+    "os/observe": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
