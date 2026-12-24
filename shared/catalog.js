@@ -3260,6 +3260,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "software-engineering/branching-strategies"
+            },
+            {
+              "id": "12",
+              "ref": "software-engineering/waterfall"
             }
           ]
         }
@@ -10798,6 +10802,17 @@ const courseCatalog = {
             "software-engineering/software-lifecycle"
           ],
           "page": "software-engineering/branching-strategies.html"
+        },
+        {
+          "id": "waterfall",
+          "title": "한 번씩 차례로 끝내는 개발",
+          "titleEn": "Finishing each stage once, in order",
+          "question": "요구사항 정하기, 설계, 만들기, 테스트를 한 번씩 차례로 끝내면 늦게 바뀐 요구사항은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/software-lifecycle"
+          ],
+          "page": "software-engineering/waterfall.html"
         }
       ]
     },
@@ -12393,6 +12408,7 @@ const courseCatalog = {
     "software-engineering/branches": "software-engineering",
     "software-engineering/collaboration": "software-engineering",
     "software-engineering/branching-strategies": "software-engineering",
+    "software-engineering/waterfall": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
