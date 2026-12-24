@@ -3669,6 +3669,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "software-engineering/design-patterns"
+            },
+            {
+              "id": "29",
+              "ref": "software-engineering/code-smells"
             }
           ]
         }
@@ -12460,6 +12464,19 @@ const courseCatalog = {
             "programming/conditionals"
           ],
           "page": "software-engineering/design-patterns.html"
+        },
+        {
+          "id": "code-smells",
+          "title": "테스트를 통과한 코드를 고치는 까닭",
+          "titleEn": "Why fix code that passes every test",
+          "question": "테스트를 모두 통과하는 코드에서도 무엇이 고칠 때가 됐다고 알려 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/design-patterns",
+            "software-engineering/code-review",
+            "programming/testing"
+          ],
+          "page": "software-engineering/code-smells.html"
         }
       ]
     },
@@ -14252,6 +14269,7 @@ const courseCatalog = {
     "software-engineering/coupling-cohesion": "software-engineering",
     "software-engineering/design-methods": "software-engineering",
     "software-engineering/design-patterns": "software-engineering",
+    "software-engineering/code-smells": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
