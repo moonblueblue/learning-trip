@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="3학년 학생 수를 두 번 세는 사이에 새 3학년이 들어오지 못하게 하려면 무엇을 잠가야 할까요?">
+<title>팬텀과 잠금의 범위</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=77928fc402ed07a8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2d1c6b908416f7af"></script>
+<script defer blocking="render" src="./phantoms.en.js?v=32a0ca6b0980a185"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 동시성 제어</p>
+    <h1>팬텀과 잠금의 범위</h1>
+    <p>3학년 학생 수를 두 번 세는 사이에 새 3학년이 들어오지 못하게 하려면 무엇을 잠가야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">3학년을 두 번 세는 트랜잭션</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">3학년을 두 번 세는 트랜잭션</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/phantoms.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 학생 테이블의 학년만 차례대로 놓았다. 빈칸은 새 행이 들어갈 자리이다. 잠금 단위를 자동으로 올리는 일은 다루지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "3학년 학생 수를 두 번 세는 사이에 새 3학년이 들어오지 못하게 하려면 무엇을 잠가야 할까요?",
+ "terms": [
+  {
+   "term": "팬텀",
+   "meaning": "같은 조건으로 다시 읽을 때 새로 나타난 행",
+   "step": 2
+  },
+  {
+   "term": "다중 단위 잠금",
+   "meaning": "테이블, 페이지, 행 가운데 알맞은 크기로 잠그고, 위 단위에는 아래에 잠금이 있음을 미리 알리는 방법",
+   "step": 4
+  },
+  {
+   "term": "술어 잠금",
+   "meaning": "행이 아니라 조건을 잠가, 그 조건에 드는 행을 새로 넣지도 못하게 하는 잠금",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행만 잠그기",
+   "role": "문제",
+   "title": "지금 있는 3학년 둘을 잠갔습니다",
+   "body": "T1은 3학년 수를 세고 잠시 뒤 다시 셉니다. 그동안 바뀌지 않도록 3학년 두 행에 공유 잠금(S)을 걸었습니다. T2는 새 3학년 한 명을 넣으려고 합니다.",
+   "takeaway": "잠긴 초록 칸과 잠기지 않은 칸을 구별해 보세요.",
+   "chips": [
+    [
+     "T1",
+     "3학년 행 S"
+    ],
+    [
+     "T2",
+     "3학년 넣기"
+    ],
+    [
+     "다시 센 수",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "쥔 잠금",
+      "head": [
+       "단위",
+       "T1",
+       "T2"
+      ],
+      "rows": [
+       [
+        "테이블",
+        "–",
+        "–"
+       ],
+       [
+        "페이지",
+        "–",
+        "–"
+       ],
+       [
+        "행",
+        "S",
+        "–"
+       ]
+      ],
+      "tabTone": "paper"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생의 학년",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "",
+       "5",
+       ""
+      ],
+      "marked": [
+       1,
+       2
+      ],
+      "harmed": []
+     },
+     "n": {
+      "type": "slots-row",
+      "icon": "plus",
+      "name": "T2가 넣을 행",
+      "nameSide": "right",
+      "cells": [
+       "3"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "센 수: 처음, 다시",
+      "cells": [
+       "2",
+       "?"
+      ],
+      "marked": [],
+      "harmed": []
+     }
+    },
+    "links": {
+     "kb": {
+      "from": "k",
+      "to": "b",
+      "reference": null,
+      "carry": {
+       "value": "S",
+       "tone": "teal"
+      },
+      "phase": 0
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "toPart": "cell-3",
+      "waiting": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-1",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 여섯 가운데 3이 적힌 두 칸만 초록입니다. 그 옆 빈칸은 잠기지 않았습니다. T1이 센 수는 처음 2이고 다시 센 수는 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 행 넣기",
+   "role": "해 보기",
+   "title": "없던 행은 잠글 수 없었습니다",
+   "body": "T2의 새 3학년이 빈칸에 들어갑니다. 그 자리에는 잠금이 없어 막히지 않습니다. T2가 커밋한 뒤 T1이 다시 세면 3이 나옵니다. 이렇게 새로 나타난 행을 팬텀이라고 합니다.",
+   "takeaway": "새로 들어온 칸과 두 번째로 센 수를 견주어 보세요.",
+   "chips": [
+    [
+     "T1",
+     "3학년 행 S"
+    ],
+    [
+     "T2",
+     "들어감"
+    ],
+    [
+     "다시 센 수",
+     "3명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "쥔 잠금",
+      "head": [
+       "단위",
+       "T1",
+       "T2"
+      ],
+      "rows": [
+       [
+        "테이블",
+        "–",
+        "–"
+       ],
+       [
+        "페이지",
+        "–",
+        "–"
+       ],
+       [
+        "행",
+        "S",
+        "–"
+       ]
+      ],
+      "tabTone": "paper"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생의 학년",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       ""
+      ],
+      "marked": [
+       1,
+       2
+      ],
+      "harmed": [
+       3
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "n": {
+      "type": "slots-row",
+      "icon": "plus",
+      "name": "T2가 넣을 행",
+      "nameSide": "right",
+      "cells": [
+       "3"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "센 수: 처음, 다시",
+      "cells": [
+       "2",
+       "3"
+      ],
+      "marked": [],
+      "harmed": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "ph": {
+      "type": "label",
+      "at": "b",
+      "dx": -6.05,
+      "dy": 8.15,
+      "text": "팬텀",
+      "align": "center"
+     }
+    },
+    "links": {
+     "kb": {
+      "from": "k",
+      "to": "b",
+      "reference": true,
+      "phase": 0
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "toPart": "cell-3",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-1",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "빈칸에 3이 들어가 붉게 표시되고 팬텀이라고 적힙니다. T1이 다시 센 수가 붉은 3이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테이블 잠그기",
+   "role": "해 보기",
+   "title": "전부 잠그면 막히지만 다른 학년도 기다립니다",
+   "body": "이번에는 T1이 테이블 전체에 S를 겁니다. T2는 새 행을 넣을 수 없어 기다리고, 다시 세어도 2입니다. 하지만 1학년이나 5학년을 넣는 일까지 모두 멈춥니다.",
+   "takeaway": "초록 칸이 어디까지 늘었는지 보세요.",
+   "chips": [
+    [
+     "T1",
+     "테이블 S"
+    ],
+    [
+     "T2",
+     "기다림"
+    ],
+    [
+     "다시 센 수",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "쥔 잠금",
+      "head": [
+       "단위",
+       "T1",
+       "T2"
+      ],
+      "rows": [
+       [
+        "테이블",
+        "S",
+        "–"
+       ],
+       [
+        "페이지",
+        "–",
+        "–"
+       ],
+       [
+        "행",
+        "–",
+        "–"
+       ]
+      ],
+      "tabTone": "paper"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생의 학년",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "",
+       "5",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "harmed": [],
+      "reveal": [
+       3
+      ]
+     },
+     "n": {
+      "type": "slots-row",
+      "icon": "plus",
+      "name": "T2가 넣을 행",
+      "nameSide": "right",
+      "cells": [
+       "3"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "센 수: 처음, 다시",
+      "cells": [
+       "2",
+       "2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "reveal": [
+       1
+      ]
+     },
+     "ph": {
+      "type": "label",
+      "at": "b",
+      "dx": -6.05,
+      "dy": 8.15,
+      "text": "팬텀 자리",
+      "align": "center"
+     }
+    },
+    "links": {
+     "kb": {
+      "from": "k",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "S",
+       "tone": "teal"
+      }
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "toPart": "cell-3",
+      "phase": 0,
+      "cut": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-1",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 칸이 모두 초록입니다. T2의 새 행에서 오는 선이 끊겨 있습니다. 다시 센 수는 2입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "단위마다 알리기",
+   "role": "해 보기",
+   "title": "위 단위에는 표시만 해 둡니다",
+   "body": "행에 S를 걸기 전에, 아래에 S가 있다는 표시 IS를 테이블과 페이지에 먼저 겁니다. 새 행에 X를 걸 T2는 위에 IX를 겁니다. IS와 IX는 함께 있을 수 있어 덜 기다립니다. 이것이 다중 단위 잠금입니다. T2가 커밋한 뒤 다시 세면 팬텀이 또 나옵니다.",
+   "takeaway": "표에서 T1과 T2가 함께 표시한 칸을 찾아보세요.",
+   "chips": [
+    [
+     "T1",
+     "행 S, 위는 IS"
+    ],
+    [
+     "T2",
+     "들어감"
+    ],
+    [
+     "다시 센 수",
+     "3명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "다중 단위 잠금",
+      "head": [
+       "단위",
+       "T1",
+       "T2"
+      ],
+      "rows": [
+       [
+        "테이블",
+        "IS",
+        "IX"
+       ],
+       [
+        "페이지",
+        "IS",
+        "IX"
+       ],
+       [
+        "행",
+        "S",
+        "X"
+       ]
+      ],
+      "tabTone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생의 학년",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       ""
+      ],
+      "marked": [
+       1,
+       2
+      ],
+      "harmed": [
+       3
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "n": {
+      "type": "slots-row",
+      "icon": "plus",
+      "name": "T2가 넣을 행",
+      "nameSide": "right",
+      "cells": [
+       "3"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "센 수: 처음, 다시",
+      "cells": [
+       "2",
+       "3"
+      ],
+      "marked": [],
+      "harmed": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "ph": {
+      "type": "label",
+      "at": "b",
+      "dx": -6.05,
+      "dy": 8.15,
+      "text": "팬텀",
+      "align": "center"
+     }
+    },
+    "links": {
+     "kb": {
+      "from": "k",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "S",
+       "tone": "teal"
+      }
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "toPart": "cell-3",
+      "phase": 1,
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      }
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-1",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 테이블과 페이지 칸에 T1의 IS와 T2의 IX가 함께 있습니다. 초록 칸은 다시 둘이고 붉은 3이 들어와 다시 센 수가 3입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조건 잠그기",
+   "role": "답",
+   "title": "3학년이라는 조건을 잠급니다",
+   "body": "T1이 행 대신 학년이 3이라는 조건에 S를 겁니다. 아직 없는 3학년의 자리도 조건에 드니 T2가 기다립니다. 이것이 술어 잠금입니다. 1학년과 5학년은 막지 않습니다.",
+   "takeaway": "초록 칸에 빈칸이 하나 들어 있는지 확인해 보세요.",
+   "chips": [
+    [
+     "T1",
+     "학년=3에 S"
+    ],
+    [
+     "T2",
+     "기다림"
+    ],
+    [
+     "다시 센 수",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "다중 단위 잠금",
+      "head": [
+       "단위",
+       "T1",
+       "T2"
+      ],
+      "rows": [
+       [
+        "테이블",
+        "IS",
+        "IX"
+       ],
+       [
+        "술어 잠금",
+        "S 3",
+        "–"
+       ]
+      ],
+      "tabTone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생의 학년",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "",
+       "5",
+       ""
+      ],
+      "marked": [
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "reveal": [
+       3
+      ]
+     },
+     "n": {
+      "type": "slots-row",
+      "icon": "plus",
+      "name": "T2가 넣을 행",
+      "nameSide": "right",
+      "cells": [
+       "3"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "센 수: 처음, 다시",
+      "cells": [
+       "2",
+       "2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "reveal": [
+       1
+      ]
+     },
+     "ph": {
+      "type": "label",
+      "at": "b",
+      "dx": -6.05,
+      "dy": 8.15,
+      "text": "팬텀 자리",
+      "align": "center"
+     }
+    },
+    "links": {
+     "kb": {
+      "from": "k",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "S",
+       "tone": "teal"
+      }
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "toPart": "cell-3",
+      "phase": 1,
+      "cut": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-1",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 페이지 칸과 행 칸이 없어지고, 새로 생긴 술어 잠금 칸에 S 3이 적힙니다. 3이 적힌 두 칸과 그 옆 빈칸이 초록입니다. T2의 새 행에서 오는 선이 끊겨 있고 다시 센 수는 2입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "인덱스 범위",
+   "role": "사례",
+   "title": "실제로는 인덱스의 범위를 잠급니다",
+   "body": "조건끼리 겹치는지 매번 따지면 느립니다. 그래서 많은 데이터베이스는 학년 인덱스에서 3부터 5 앞까지를 잠급니다. 4학년도 함께 막히지만 확인이 빠릅니다.",
+   "takeaway": "표에 새로 생긴 오른쪽 끝 칸을 보세요.",
+   "chips": [
+    [
+     "T1",
+     "3~4학년에 S"
+    ],
+    [
+     "T2",
+     "기다림"
+    ],
+    [
+     "다시 센 수",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "다중 단위 잠금",
+      "head": [
+       "단위",
+       "T1",
+       "T2"
+      ],
+      "rows": [
+       [
+        "테이블",
+        "IS",
+        "IX"
+       ],
+       [
+        "술어 잠금",
+        "–",
+        "–"
+       ],
+       [
+        "인덱스",
+        "S 3–4",
+        "–"
+       ]
+      ],
+      "tabTone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생의 학년",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "",
+       "5",
+       ""
+      ],
+      "marked": [
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "reveal": [
+       3
+      ]
+     },
+     "n": {
+      "type": "slots-row",
+      "icon": "plus",
+      "name": "T2가 넣을 행",
+      "nameSide": "right",
+      "cells": [
+       "3"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "센 수: 처음, 다시",
+      "cells": [
+       "2",
+       "2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "reveal": [
+       1
+      ]
+     },
+     "ph": {
+      "type": "label",
+      "at": "b",
+      "dx": -6.05,
+      "dy": 8.15,
+      "text": "팬텀 자리",
+      "align": "center"
+     }
+    },
+    "links": {
+     "kb": {
+      "from": "k",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "S",
+       "tone": "teal"
+      }
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "toPart": "cell-3",
+      "phase": 1,
+      "cut": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-1",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 술어 잠금 칸이 비고, 오른쪽에 새로 생긴 인덱스 칸에 S 3–4가 적힙니다. 초록 칸 셋은 그대로이고 T2는 여전히 기다립니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 학년",
+   "role": "정리",
+   "title": "6학년은 기다리지 않습니다",
+   "body": "T2가 6학년을 넣으면 잠긴 범위 밖이라 바로 들어갑니다. T1이 다시 세어도 2입니다. 예약 가능한 자리 수를 두 번 확인하는 앱도 같은 까닭으로 조건을 잠글 수 있습니다.",
+   "takeaway": "새로 들어간 6이 초록 칸 밖에 있는지 보세요.",
+   "chips": [
+    [
+     "T1",
+     "3~4학년에 S"
+    ],
+    [
+     "T2",
+     "6학년 들어감"
+    ],
+    [
+     "다시 센 수",
+     "2명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "다중 단위 잠금",
+      "head": [
+       "단위",
+       "T1",
+       "T2"
+      ],
+      "rows": [
+       [
+        "테이블",
+        "IS",
+        "IX"
+       ],
+       [
+        "술어 잠금",
+        "–",
+        "–"
+       ],
+       [
+        "인덱스",
+        "S 3–4",
+        "–"
+       ]
+      ],
+      "tabTone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생의 학년",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "",
+       "5",
+       "6"
+      ],
+      "marked": [
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "reveal": [
+       5
+      ]
+     },
+     "n": {
+      "type": "slots-row",
+      "icon": "plus",
+      "name": "T2가 넣을 행",
+      "nameSide": "right",
+      "cells": [
+       "6"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "센 수: 처음, 다시",
+      "cells": [
+       "2",
+       "2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "reveal": [
+       1
+      ]
+     },
+     "ph": {
+      "type": "label",
+      "at": "b",
+      "dx": -6.05,
+      "dy": 8.15,
+      "text": "팬텀 자리",
+      "align": "center"
+     }
+    },
+    "links": {
+     "kb": {
+      "from": "k",
+      "to": "b",
+      "phase": 0,
+      "reference": true
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "toPart": "cell-5",
+      "phase": 0,
+      "carry": {
+       "value": "6",
+       "tone": "amber"
+      },
+      "bend": "y"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-1",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "행이 아니라 조건을 잠근다"
+   },
+   "description": "T2의 새 행이 6으로 바뀌어 끝의 빈칸에 들어갑니다. 초록 칸과 다시 센 수 2는 그대로입니다. 메모에는 \"행이 아니라 조건을 잠근다\"라고 적힙니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"k": [0, 19.75], "b": [0, 0], "n": [12.1, 1.8], "c": [12.1, -8.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

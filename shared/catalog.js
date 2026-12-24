@@ -2917,6 +2917,14 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "database/two-phase-locking"
+            },
+            {
+              "id": "53",
+              "ref": "database/phantoms"
+            },
+            {
+              "id": "54",
+              "ref": "database/timestamp-optimistic"
             }
           ]
         },
@@ -2928,23 +2936,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "55",
               "ref": "database/failures-storage"
             },
             {
-              "id": "54",
+              "id": "56",
               "ref": "database/security-privacy"
             },
             {
-              "id": "55",
+              "id": "57",
               "ref": "database/data-states"
             },
             {
-              "id": "56",
+              "id": "58",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "57",
+              "id": "59",
               "ref": "database/audit-lineage"
             }
           ]
@@ -10088,6 +10096,32 @@ const courseCatalog = {
             "math/paths-cycles"
           ],
           "page": "database/two-phase-locking.html"
+        },
+        {
+          "id": "phantoms",
+          "title": "팬텀과 잠금의 범위",
+          "titleEn": "Phantoms and what a lock covers",
+          "question": "3학년 학생 수를 두 번 세는 사이에 새 3학년이 들어오지 못하게 하려면 무엇을 잠가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/two-phase-locking",
+            "database/isolation-levels",
+            "database/page-layout",
+            "database/b-plus-tree",
+            "math/predicates"
+          ],
+          "page": "database/phantoms.html"
+        },
+        {
+          "id": "timestamp-optimistic",
+          "title": "타임스탬프 순서와 낙관적 제어",
+          "titleEn": "Timestamp ordering and optimistic control",
+          "question": "잠금 없이, 시작한 차례나 끝날 때의 검사만으로 겹친 일을 가려낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/two-phase-locking"
+          ],
+          "page": "database/timestamp-optimistic.html"
         }
       ]
     },
@@ -12072,6 +12106,8 @@ const courseCatalog = {
     "database/serializability": "databases",
     "database/locks": "databases",
     "database/two-phase-locking": "databases",
+    "database/phantoms": "databases",
+    "database/timestamp-optimistic": "databases",
     "database/failures-storage": "databases",
     "database/security-privacy": "databases",
     "database/data-states": "databases",
