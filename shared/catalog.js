@@ -2288,6 +2288,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "os/deadlock"
+            },
+            {
+              "id": "51",
+              "ref": "os/deadlock-handling"
             }
           ]
         },
@@ -2299,19 +2303,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "os/device-drivers"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "os/devices"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "os/file-operations"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "os/links"
             }
           ]
@@ -2324,7 +2328,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "os/filesystem"
             }
           ]
@@ -2337,11 +2341,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "os/least-privilege"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "os/hypervisor"
             }
           ]
@@ -8530,6 +8534,18 @@ const courseCatalog = {
           "page": "os/links.html"
         },
         {
+          "id": "deadlock-handling",
+          "title": "교착 처리",
+          "titleEn": "Deadlock fixes",
+          "question": "다섯 철학자가 멈추지 않게 하려면, 젓가락을 집기 전·집을 때·멈춘 뒤 가운데 언제 손을 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/deadlock",
+            "algorithms/dfs"
+          ],
+          "page": "os/deadlock-handling.html"
+        },
+        {
           "id": "filesystem",
           "title": "빈 디스크를 네 구역으로 나누기",
           "titleEn": "Dividing an empty disk into four regions",
@@ -11551,6 +11567,7 @@ const courseCatalog = {
     "os/readers-writers": "operating-systems",
     "os/concbugs": "operating-systems",
     "os/deadlock": "operating-systems",
+    "os/deadlock-handling": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",

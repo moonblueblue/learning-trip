@@ -3661,7 +3661,9 @@ Stage.objects = (() => {
             const top = make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? got(i) : g);
             // A value wider than about two and a half digits (a byte such as 234) is set smaller so it keeps clear of its cell's edges.
             // cellSize (os/threads): the largest size of a cell's words, for a short word with a tall letter (힙) in a marked frame.
-            const size = value === '' ? 18 : Math.min(e.cellSize ?? (cw >= SLOT.wide ? 16 : 18), 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
+            // cellSnug (os/deadlock-handling): one long word (Prevent) in a wide cell as large as the cell's top lets it be with 5 px clear on
+            // each side; the rule below, made for numbers, set it at 9.7 px. Left out, as before.
+            const size = value === '' ? 18 : e.cellSnug ? Math.min(e.cellSize ?? 16, 18 * ((cw - SLOT.cell.inset) * 14 - 11) / Stage.textWidth(String(value), 18, 850)) : Math.min(e.cellSize ?? (cw >= SLOT.wide ? 16 : 18), 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
             if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
             if (on) make('rect', {x: -14 - (room - 1) * 15, y: -13, width: 28 + (room - 1) * 30, height: 26, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           }
