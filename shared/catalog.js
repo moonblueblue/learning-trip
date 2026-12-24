@@ -3196,6 +3196,10 @@ const courseCatalog = {
             {
               "id": "77",
               "ref": "database/replication"
+            },
+            {
+              "id": "78",
+              "ref": "database/two-phase-commit"
             }
           ]
         }
@@ -11288,6 +11292,19 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "database/replication.html"
+        },
+        {
+          "id": "two-phase-commit",
+          "title": "두 기계가 함께 커밋하기",
+          "titleEn": "Committing on two machines together",
+          "question": "두 기계에 걸친 이체를 둘 다 커밋하거나 둘 다 롤백하려면 어떤 차례로 물어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/replication",
+            "database/transactions",
+            "database/write-ahead-log"
+          ],
+          "page": "database/two-phase-commit.html"
         }
       ]
     },
@@ -13809,6 +13826,7 @@ const courseCatalog = {
     "database/parallel-architectures": "databases",
     "database/partitioning": "databases",
     "database/replication": "databases",
+    "database/two-phase-commit": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
