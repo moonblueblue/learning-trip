@@ -2505,18 +2505,22 @@ const courseCatalog = {
             },
             {
               "id": "27",
-              "ref": "network/ack-retransmit"
+              "ref": "network/udp"
             },
             {
               "id": "28",
-              "ref": "network/sequence-numbers"
+              "ref": "network/ack-retransmit"
             },
             {
               "id": "29",
-              "ref": "network/sliding-window"
+              "ref": "network/sequence-numbers"
             },
             {
               "id": "30",
+              "ref": "network/sliding-window"
+            },
+            {
+              "id": "31",
               "ref": "network/go-back-n"
             }
           ]
@@ -2529,35 +2533,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "network/tcp-handshake"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "network/tcp"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "network/tcp-states"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "network/flow"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "network/congestion"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "network/aimd"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "network/slow-start"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "network/congestion-signals"
             }
           ]
@@ -2570,7 +2574,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "network/signals"
             }
           ]
@@ -2583,11 +2587,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "network/wireless-links"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "network/cellular"
             }
           ]
@@ -9145,6 +9149,19 @@ const courseCatalog = {
           "page": "network/congestion-signals.html"
         },
         {
+          "id": "udp",
+          "title": "UDP가 하지 않는 일",
+          "titleEn": "What UDP does not do",
+          "question": "연결이 없는 UDP에서 조각을 잃거나 받을 프로그램이 없으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/transport-layer",
+            "network/transport-services",
+            "computer-architecture/error-codes"
+          ],
+          "page": "network/udp.html"
+        },
+        {
           "id": "cellular",
           "title": "달리면서 이어지는 통화",
           "titleEn": "A call that holds while you move",
@@ -11787,6 +11804,7 @@ const courseCatalog = {
     "network/email": "networking",
     "network/video-cdn": "networking",
     "network/transport-layer": "networking",
+    "network/udp": "networking",
     "network/ack-retransmit": "networking",
     "network/sequence-numbers": "networking",
     "network/sliding-window": "networking",
