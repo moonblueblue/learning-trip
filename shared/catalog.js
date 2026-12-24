@@ -2709,6 +2709,10 @@ const courseCatalog = {
             },
             {
               "id": "56",
+              "ref": "network/wifi"
+            },
+            {
+              "id": "57",
               "ref": "network/cellular"
             }
           ]
@@ -9788,6 +9792,20 @@ const courseCatalog = {
             "network/encapsulation"
           ],
           "page": "network/ipv6.html"
+        },
+        {
+          "id": "wifi",
+          "title": "보내면서는 못 듣는 전파",
+          "titleEn": "Radio you cannot hear while sending",
+          "question": "노트북은 무선 접속점에 어떻게 붙고, 여러 대가 한 전파를 나눠 쓸 때 어떻게 차례를 지킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/wireless-links",
+            "network/random-access",
+            "network/ack-retransmit",
+            "network/network-devices"
+          ],
+          "page": "network/wifi.html"
         }
       ]
     },
@@ -12861,6 +12879,7 @@ const courseCatalog = {
     "network/multiple-access": "networking",
     "network/random-access": "networking",
     "network/wireless-links": "networking",
+    "network/wifi": "networking",
     "network/cellular": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
