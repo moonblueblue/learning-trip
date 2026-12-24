@@ -2264,6 +2264,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "os/locks"
+            },
+            {
+              "id": "45",
+              "ref": "os/peterson"
             }
           ]
         },
@@ -2275,15 +2279,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "os/device-drivers"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "os/devices"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "os/file-operations"
             }
           ]
@@ -2296,11 +2300,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "os/least-privilege"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "os/hypervisor"
             }
           ]
@@ -8118,6 +8122,20 @@ const courseCatalog = {
             "computer-architecture/cache-coherence"
           ],
           "page": "os/locks.html"
+        },
+        {
+          "id": "peterson",
+          "title": "상호 배제",
+          "titleEn": "Mutual exclusion",
+          "question": "원자 명령어 없이 변수 두 개만으로 두 스레드를 번갈아 들여보낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/locks",
+            "os/race",
+            "computer-architecture/atomic-instructions",
+            "computer-architecture/out-of-order"
+          ],
+          "page": "os/peterson.html"
         }
       ]
     },
@@ -10536,6 +10554,7 @@ const courseCatalog = {
     "os/race": "operating-systems",
     "os/lock-granularity": "operating-systems",
     "os/locks": "operating-systems",
+    "os/peterson": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
