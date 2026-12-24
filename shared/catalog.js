@@ -2769,6 +2769,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "database/security-privacy"
+            },
+            {
+              "id": "51",
+              "ref": "database/inference-attacks"
             }
           ]
         }
@@ -9394,6 +9398,19 @@ const courseCatalog = {
             "os/readers-writers"
           ],
           "page": "database/locks.html"
+        },
+        {
+          "id": "inference-attacks",
+          "title": "추론 공격과 준식별자",
+          "titleEn": "Inference attacks and quasi-identifiers",
+          "question": "이름을 지운 회원 표로도 한 사람을 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/security-privacy",
+            "database/nulls-aggregates",
+            "computing-basics/personal-data"
+          ],
+          "page": "database/inference-attacks.html"
         }
       ]
     },
@@ -11194,6 +11211,7 @@ const courseCatalog = {
     "database/locks": "databases",
     "database/failures-storage": "databases",
     "database/security-privacy": "databases",
+    "database/inference-attacks": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
