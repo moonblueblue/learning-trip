@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'지금 칸에 먼지가 있으면 빨아들이고, 없으면 오른쪽으로 간다'는 규칙 한 줄만 가진 로봇청소기는 두 칸 방을 다 청소할 수 있을까요?">
+<title>단순 반사</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=94ebaece60693458"></script>
+<script defer blocking="render" src="./simple-reflex.en.js?v=c59dc7108b079e7d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 에이전트의 구조</p>
+    <h1>단순 반사</h1>
+    <p>'지금 칸에 먼지가 있으면 빨아들이고, 없으면 오른쪽으로 간다'는 규칙 한 줄만 가진 로봇청소기는 두 칸 방을 다 청소할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">지금 본 것 하나로 고르는 행동</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">지금 본 것 하나로 고르는 행동</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-intro/simple-reflex.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 로봇청소기 → 방의 지금 칸 → 프로그램 → 행동 기록. 규칙은 프로그램 옆의 종이에 있고, 기록에 같은 일이 되풀이되는지 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "'지금 칸에 먼지가 있으면 빨아들이고, 없으면 오른쪽으로 간다'는 규칙 한 줄만 가진 로봇청소기는 두 칸 방을 다 청소할 수 있을까요?",
+ "terms": [
+  {
+   "term": "단순 반사 에이전트",
+   "meaning": "지난 것은 보지 않고 지금의 지각 하나만으로, 만약 무엇이면 무엇을 한다는 규칙에 따라 행동을 고르는 에이전트.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 한 줄",
+   "role": "문제",
+   "title": "규칙 한 줄로 두 칸을 다 치울까요",
+   "body": "방에는 칸이 둘 있고 두 칸 모두 먼지가 있습니다. 청소기는 왼쪽 A칸에 있습니다. 프로그램은 지금 칸에 먼지가 있으면 빨고, 없으면 오른쪽으로 갑니다.",
+   "takeaway": "프로그램 옆에 적힌 규칙을 읽어 보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "A"
+    ],
+    [
+     "아는 것",
+     "?"
+    ],
+    [
+     "깨끗한 칸",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "먼지",
+       "먼지"
+      ],
+      "marked": [],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "?",
+      "tagTone": "gray"
+     },
+     "rule": {
+      "level": "bot",
+      "type": "sheet",
+      "w": 132,
+      "topPad": true,
+      "tab": "규칙",
+      "tabTone": "paper",
+      "rows": [
+       "먼지면 빨기",
+       "아니면 오른쪽"
+      ]
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "행동 기록",
+      "tabTone": "paper",
+      "rows": [
+       "?",
+       "?",
+       "?"
+      ],
+      "rowTone": {}
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": -1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "A칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "waiting": true
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "waiting": true
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "reference": true
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-0",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "로봇청소기에 A칸이라고 적혀 있고 선이 칸 두 개 방의 A칸을 가리킨다. 두 칸 모두 먼지다. 가운데 청소기 프로그램 옆에 먼지면 빨기, 아니면 오른쪽이라는 규칙이 있다. 방에서 프로그램으로, 프로그램에서 빈 행동 기록으로 점선이 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 보기",
+   "role": "해 보기",
+   "title": "지금 본 것 하나로 행동을 고릅니다",
+   "body": "청소기가 지금 칸에서 먼지를 봅니다. 규칙에서 먼지면 빨기를 찾아 빨아들입니다. 어느 칸에 있는지도, 옆 칸이 어떤지도 보지 않습니다.",
+   "takeaway": "기록의 첫 줄에서 본 것과 한 일을 짝지어 보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "A"
+    ],
+    [
+     "아는 것",
+     "먼지만"
+    ],
+    [
+     "깨끗한 칸",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "먼지"
+      },
+      "after": {
+       "0": "act"
+      },
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "깨끗",
+       "먼지"
+      ],
+      "marked": [
+       0
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "빨기",
+      "tagTone": "amber",
+      "reveal": "tag"
+     },
+     "rule": {
+      "level": "bot",
+      "type": "sheet",
+      "w": 132,
+      "topPad": true,
+      "tab": "규칙",
+      "tabTone": "paper",
+      "rows": [
+       "먼지면 빨기",
+       "아니면 오른쪽"
+      ]
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "행동 기록",
+      "tabTone": "paper",
+      "rows": [
+       "먼지 → 빨기",
+       "?",
+       "?"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": -1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "A칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "지금 지각",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "먼지만 앎"
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "carry": {
+       "value": "고른 행동",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "reference": true
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "청소기가 봄",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "방에서 프로그램으로 먼지만 앎이라고 적힌 화살표가 가고, 프로그램에서 행동 기록으로 화살표가 간다. 기록 첫 줄에 먼지 → 빨기가 적히고 A칸이 초록 깨끗이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되풀이하기",
+   "role": "해 보기",
+   "title": "왼쪽에서 시작하면 두 칸을 다 치웁니다",
+   "body": "같은 일을 되풀이합니다. A칸이 깨끗하니 오른쪽으로 가고, B칸의 먼지를 보고 빱니다. 이렇게 지금의 지각 하나만으로 규칙에 따라 행동을 고르는 에이전트를 단순 반사 에이전트라고 합니다.",
+   "takeaway": "기록 세 줄이 모두 규칙대로인지 보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "A"
+    ],
+    [
+     "아는 것",
+     "먼지만"
+    ],
+    [
+     "깨끗한 칸",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "먼지"
+      },
+      "after": {
+       "1": "act"
+      },
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "깨끗",
+       "깨끗"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "다 치움",
+      "tagTone": "green",
+      "sub": "단순 반사 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "rule": {
+      "level": "bot",
+      "type": "sheet",
+      "w": 132,
+      "topPad": true,
+      "tab": "규칙",
+      "tabTone": "paper",
+      "rows": [
+       "먼지면 빨기",
+       "아니면 오른쪽"
+      ]
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "행동 기록",
+      "tabTone": "paper",
+      "rows": [
+       "먼지 → 빨기",
+       "깨끗 → 오른쪽",
+       "먼지 → 빨기"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": 1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "B칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "지금 지각",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "먼지만 앎"
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "carry": {
+       "value": "고른 행동",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "reference": true
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-1",
+      "carry": {
+       "value": "청소기가 봄",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "방의 두 칸이 모두 초록 깨끗이고 청소기는 B에 있다. 기록에 먼지 → 빨기, 깨끗 → 오른쪽, 먼지 → 빨기 세 줄이 있다. 프로그램이 초록이 되고 이름 아래에 단순 반사 에이전트라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B에서 시작",
+   "role": "답",
+   "title": "끝 칸에서 시작하면 오른쪽만 되풀이합니다",
+   "body": "이번에는 깨끗한 B칸에서 시작합니다. 깨끗하니 오른쪽으로 가려 하지만 벽이라 제자리입니다. 또 깨끗함을 보고 또 오른쪽을 고릅니다. 끝 칸인 줄 모르니 A칸의 먼지는 끝내 못 치웁니다.",
+   "takeaway": "기록의 줄들이 서로 다른지 견주어 보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "B"
+    ],
+    [
+     "아는 것",
+     "먼지만"
+    ],
+    [
+     "깨끗한 칸",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "먼지",
+       "깨끗"
+      ],
+      "marked": [
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "끝나지 않음",
+      "tagTone": "red",
+      "sub": "단순 반사 에이전트",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "rule": {
+      "level": "bot",
+      "type": "sheet",
+      "w": 132,
+      "topPad": true,
+      "tab": "규칙",
+      "tabTone": "paper",
+      "rows": [
+       "먼지면 빨기",
+       "아니면 오른쪽"
+      ]
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "행동 기록",
+      "tabTone": "paper",
+      "rows": [
+       "깨끗 → ✕ 오른쪽",
+       "깨끗 → ✕ 오른쪽",
+       "깨끗 → ✕ 오른쪽",
+       "…"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": 1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "B칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "지금 지각",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "먼지만 앎"
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "carry": {
+       "value": "고른 행동",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "reference": true
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A칸은 먼지, B칸은 초록 깨끗이고 청소기는 B에 있다. 기록에는 깨끗 → ✕ 오른쪽이 세 줄 되풀이되고 점 셋이 이어진다. 프로그램이 빨강이 되고 끝나지 않음이 뜬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸도 보기",
+   "role": "사례",
+   "title": "어느 칸인지도 보이면 잘 일합니다",
+   "body": "같은 B칸에서 시작하되, 어느 칸인지도 보이는 완전 관측 환경입니다. 규칙에 칸을 적을 수 있으니 B면 왼쪽으로 갑니다. 왼쪽 A칸의 먼지까지 치웁니다.",
+   "takeaway": "규칙의 셋째 줄이 기록을 어떻게 바꾸었는지 보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "B"
+    ],
+    [
+     "아는 것",
+     "먼지, 칸"
+    ],
+    [
+     "깨끗한 칸",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "먼지"
+      },
+      "after": {
+       "0": "act"
+      },
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "깨끗",
+       "깨끗"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "다 치움",
+      "tagTone": "green",
+      "sub": "단순 반사 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "rule": {
+      "level": "bot",
+      "type": "sheet",
+      "w": 132,
+      "topPad": true,
+      "tab": "규칙",
+      "tabTone": "paper",
+      "rows": [
+       "먼지면 빨기",
+       "A면 오른쪽",
+       "B면 왼쪽"
+      ]
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "행동 기록",
+      "tabTone": "paper",
+      "rows": [
+       "B 깨끗 → 왼쪽",
+       "A 먼지 → 빨기"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": -1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "A칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "지금 지각",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "칸도 앎"
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "carry": {
+       "value": "고른 행동",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "carry": {
+       "value": "칸 규칙",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-0",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "방에서 프로그램으로 가는 화살표에 칸도 앎이라고 적힌다. 규칙은 먼지면 빨기, A면 오른쪽, B면 왼쪽 세 줄이다. 기록에 B 깨끗 → 왼쪽, A 먼지 → 빨기가 적히고 두 칸이 모두 초록 깨끗이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "동전 던지기",
+   "role": "사례",
+   "title": "칸을 몰라도 동전으로 빠져나옵니다",
+   "body": "다시 먼지만 알고 B칸에서 시작합니다. 깨끗하면 동전을 던져 앞이면 오른쪽, 뒤면 왼쪽으로 갑니다. 첫 번에는 벽에 막혔지만 두 번째에 왼쪽이 나와 A칸을 치웁니다.",
+   "takeaway": "기록에서 되풀이가 끊긴 줄을 찾아보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "B"
+    ],
+    [
+     "아는 것",
+     "먼지만"
+    ],
+    [
+     "깨끗한 칸",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "먼지"
+      },
+      "after": {
+       "0": "act"
+      },
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "깨끗",
+       "깨끗"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "빠져나옴",
+      "tagTone": "amber",
+      "sub": "단순 반사 에이전트",
+      "reveal": "tag"
+     },
+     "rule": {
+      "type": "coin",
+      "level": "bot",
+      "name": "동전",
+      "nameSide": "left"
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "행동 기록",
+      "tabTone": "paper",
+      "rows": [
+       "앞 → ✕ 오른쪽",
+       "뒤 → 왼쪽",
+       "먼지 → 빨기"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": -1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "A칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "지금 지각",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "먼지만 앎"
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "carry": {
+       "value": "고른 행동",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "carry": {
+       "value": "앞이나 뒤",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-0",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 종이 자리에 동전이 서고 동전에서 프로그램으로 화살표가 간다. 기록에 앞 → ✕ 오른쪽, 뒤 → 왼쪽, 먼지 → 빨기가 적히고 두 칸이 초록 깨끗이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 세기",
+   "role": "사례",
+   "title": "평균 두 번 만에 빠져나옵니다",
+   "body": "왼쪽이 나올 확률은 던질 때마다 1/2입니다. 첫 번에 나올 확률이 1/2, 두 번째가 1/4, 세 번째가 1/8로 줄어듭니다. 확률이 1/2인 일은 평균 1 ÷ 1/2, 곧 두 번 만에 일어납니다.",
+   "takeaway": "표의 확률이 줄마다 얼마씩 줄어드는지 보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "B"
+    ],
+    [
+     "아는 것",
+     "먼지만"
+    ],
+    [
+     "깨끗한 칸",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "먼지"
+      },
+      "after": {
+       "0": "act"
+      },
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "깨끗",
+       "깨끗"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "빠져나옴",
+      "tagTone": "amber",
+      "sub": "단순 반사 에이전트",
+      "reveal": "tag"
+     },
+     "rule": {
+      "type": "coin",
+      "level": "bot",
+      "name": "동전",
+      "nameSide": "left"
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "몇 번째에 나왔나",
+      "tabTone": "paper",
+      "rows": [
+       "1번째 1/2",
+       "2번째 1/4",
+       "3번째 1/8",
+       "평균 2번째"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": -1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "A칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "지금 지각",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "먼지만 앎"
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "carry": {
+       "value": "고른 행동",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "carry": {
+       "value": "앞이나 뒤",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-0",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "평균 몇 번",
+     "lines": [
+      "왼쪽 확률 1/2",
+      "1 ÷ 1/2 = 2"
+     ]
+    }
+   },
+   "description": "행동 기록 자리에 몇 번째에 나왔나라는 종이가 온다. 1번째 1/2, 2번째 1/4, 3번째 1/8, 평균 2번째가 적힌다. 오른쪽 아래 카드에 1 ÷ 1/2 = 2가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 보기",
+   "role": "정리",
+   "title": "단순하지만 안 보이는 것에 약합니다",
+   "body": "단순 반사 에이전트는 규칙 몇 줄이면 되고 바로 행동합니다. 필요한 것이 다 보이면 잘 일하지만, 안 보이면 같은 행동을 끝없이 되풀이할 수 있습니다. 동전을 넣으면 빠져나올 길이 생깁니다.",
+   "takeaway": "장단점의 두 줄을 4단계와 5단계에 짝지어 보세요.",
+   "chips": [
+    [
+     "시작한 칸",
+     "A나 B"
+    ],
+    [
+     "아는 것",
+     "지금 것만"
+    ],
+    [
+     "깨끗한 칸",
+     "보이면 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "room": {
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "먼지"
+      },
+      "after": {
+       "0": "act"
+      },
+      "column": "bot",
+      "type": "slots-row",
+      "cells": [
+       "깨끗",
+       "깨끗"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "icon": "simple-reflex",
+      "name": "청소기 프로그램",
+      "nameSide": "below",
+      "nameShift": 62,
+      "tag": "바로 행동",
+      "tagTone": "green",
+      "sub": "단순 반사 에이전트",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "rule": {
+      "level": "bot",
+      "type": "sheet",
+      "w": 132,
+      "topPad": true,
+      "tab": "규칙",
+      "tabTone": "paper",
+      "rows": [
+       "먼지면 빨기",
+       "아니면 오른쪽"
+      ]
+     },
+     "log": {
+      "column": "bot",
+      "type": "sheet",
+      "w": 146,
+      "topPad": true,
+      "tab": "장단점",
+      "tabTone": "paper",
+      "rows": [
+       "다 보이면 잘함",
+       "안 보이면 맴돎"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "vac": {
+      "type": "robot-vacuum",
+      "level": "room",
+      "dy": -1.45,
+      "name": "로봇청소기",
+      "nameSide": "below",
+      "tag": "A칸",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "지금 지각",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "먼지만 앎"
+     },
+     "act": {
+      "from": "bot",
+      "to": "log",
+      "carry": {
+       "value": "고른 행동",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "r": {
+      "from": "rule",
+      "to": "bot",
+      "reference": true
+     },
+     "on": {
+      "from": "vac",
+      "to": "room",
+      "toPart": "cell-0",
+      "relation": true
+     }
+    },
+    "memo": "지금 하나만 본다 = 단순 반사"
+   },
+   "description": "행동 기록 자리에 장단점이라는 종이가 온다. 초록으로 다 보이면 잘함, 빨강으로 안 보이면 맴돎이 적힌다. 방에서 프로그램으로, 프로그램에서 종이로 화살표가 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["coin", "device", "robot-vacuum", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"bot": [-2.8, -0.1], "room": [-17.2], "vac": [-18.4], "rule": [-16.9], "log": [10.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

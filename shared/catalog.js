@@ -4333,6 +4333,19 @@ const courseCatalog = {
               "ref": "ai-intro/method-fit"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "에이전트의 구조",
+          "titleEn": "Agent designs",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "22",
+              "ref": "ai-intro/simple-reflex"
+            }
+          ]
         }
       ]
     }
@@ -13928,6 +13941,22 @@ const courseCatalog = {
             "math/inference"
           ],
           "page": "ai-intro/method-fit.html"
+        },
+        {
+          "id": "simple-reflex",
+          "title": "단순 반사",
+          "titleEn": "Simple reflex",
+          "question": "'지금 칸에 먼지가 있으면 빨아들이고, 없으면 오른쪽으로 간다'는 규칙 한 줄만 가진 로봇청소기는 두 칸 방을 다 청소할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agent-function",
+            "ai-intro/observability",
+            "programming/conditionals",
+            "programming/loop-termination",
+            "programming/random",
+            "math/geometric"
+          ],
+          "page": "ai-intro/simple-reflex.html"
         }
       ]
     },
@@ -14752,6 +14781,7 @@ const courseCatalog = {
     "ai-intro/dynamic": "ai-intro",
     "ai-intro/continuous": "ai-intro",
     "ai-intro/classify-environments": "ai-intro",
-    "ai-intro/method-fit": "ai-intro"
+    "ai-intro/method-fit": "ai-intro",
+    "ai-intro/simple-reflex": "ai-intro"
   }
 };
