@@ -2760,6 +2760,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "software-engineering/why-software-engineering"
+            },
+            {
+              "id": "2",
+              "ref": "software-engineering/software-lifecycle"
             }
           ]
         }
@@ -3225,6 +3229,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "ai-intro/photo-search"
+            },
+            {
+              "id": "2",
+              "ref": "ai-intro/what-counts"
             }
           ]
         }
@@ -9078,6 +9086,17 @@ const courseCatalog = {
             "programming/libraries"
           ],
           "page": "software-engineering/why-software-engineering.html"
+        },
+        {
+          "id": "software-lifecycle",
+          "title": "앱이 태어나서 끝날 때까지",
+          "titleEn": "An app from its start to its end",
+          "question": "앱은 처음 내놓은 뒤에 어떤 일을 겪을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/why-software-engineering"
+          ],
+          "page": "software-engineering/software-lifecycle.html"
         }
       ]
     },
@@ -9933,6 +9952,20 @@ const courseCatalog = {
             "computing-basics/repeatable-instructions"
           ],
           "page": "ai-intro/photo-search.html"
+        },
+        {
+          "id": "what-counts",
+          "title": "무엇이 AI인가",
+          "titleEn": "What counts as AI?",
+          "question": "계산기의 덧셈, 지도 앱의 길 안내, 쇼핑 앱의 상품 추천, 대화형 AI 에게 긴 글 요약 맡기기 가운데, AI 라고 부를 만한 것은 어디까지일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/photo-search",
+            "computing-basics/computer-tasks",
+            "algorithms/heuristic-search",
+            "algorithms/tractable"
+          ],
+          "page": "ai-intro/what-counts.html"
         }
       ]
     },
@@ -10465,6 +10498,7 @@ const courseCatalog = {
     "security/block-ciphers": "security",
     "security/kerckhoffs": "security",
     "software-engineering/why-software-engineering": "software-engineering",
+    "software-engineering/software-lifecycle": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
@@ -10539,6 +10573,7 @@ const courseCatalog = {
     "linux/name-lookup": "linux",
     "linux/listening": "linux",
     "linux/packet-capture": "linux",
-    "ai-intro/photo-search": "ai-intro"
+    "ai-intro/photo-search": "ai-intro",
+    "ai-intro/what-counts": "ai-intro"
   }
 };
