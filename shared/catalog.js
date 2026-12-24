@@ -3014,6 +3014,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "security/injection"
+            },
+            {
+              "id": "19",
+              "ref": "security/memorybug"
             }
           ]
         },
@@ -3025,7 +3029,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/side-channels"
             }
           ]
@@ -3038,15 +3042,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/social-engineering"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/anonymization"
             }
           ]
@@ -3059,7 +3063,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/quantum"
             }
           ]
@@ -10119,6 +10123,23 @@ const courseCatalog = {
             "database/prepared-statements"
           ],
           "page": "security/injection.html"
+        },
+        {
+          "id": "memorybug",
+          "title": "여덟 칸에 아홉 글자를 넣으면",
+          "titleEn": "When nine letters go into eight cells",
+          "question": "8칸짜리 버퍼에 9바이트를 쓰면 옆 칸은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/injection",
+            "computer-architecture/io-basics",
+            "computer-architecture/memory-regions",
+            "computer-architecture/pointers",
+            "computing-basics/overflow",
+            "algorithms/arrays",
+            "programming/values-types"
+          ],
+          "page": "security/memorybug.html"
         }
       ]
     },
@@ -11750,6 +11771,7 @@ const courseCatalog = {
     "security/key-exchange": "security",
     "security/auth": "security",
     "security/injection": "security",
+    "security/memorybug": "security",
     "security/side-channels": "security",
     "security/social-engineering": "security",
     "security/privacy-principles": "security",
