@@ -2481,6 +2481,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "network/sliding-window"
+            },
+            {
+              "id": "30",
+              "ref": "network/go-back-n"
             }
           ]
         }
@@ -8742,6 +8746,17 @@ const courseCatalog = {
             "computer-architecture/pipelining"
           ],
           "page": "network/sliding-window.html"
+        },
+        {
+          "id": "go-back-n",
+          "title": "하나를 잃었을 때 다시 보내는 법",
+          "titleEn": "What to send again after one loss",
+          "question": "다섯 조각 가운데 둘째만 사라지면 보내는 쪽은 무엇을 다시 보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/sliding-window"
+          ],
+          "page": "network/go-back-n.html"
         }
       ]
     },
@@ -11178,6 +11193,7 @@ const courseCatalog = {
     "network/ack-retransmit": "networking",
     "network/sequence-numbers": "networking",
     "network/sliding-window": "networking",
+    "network/go-back-n": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
