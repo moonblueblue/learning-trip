@@ -3520,6 +3520,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "44",
+              "ref": "security/zero-knowledge"
+            },
+            {
+              "id": "45",
               "ref": "security/quantum"
             }
           ]
@@ -12198,6 +12202,19 @@ const courseCatalog = {
             "algorithms/accountability"
           ],
           "page": "security/privacy-control.html"
+        },
+        {
+          "id": "zero-knowledge",
+          "title": "비밀은 봉해 둔 채 안다는 것만 보이기",
+          "titleEn": "Showing that I know a secret while it stays sealed",
+          "question": "비밀을 한 조각도 알려 주지 않고 그 비밀을 안다는 것을 보일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/one-time-passwords",
+            "security/hash-resistance",
+            "math/sample-space"
+          ],
+          "page": "security/zero-knowledge.html"
         }
       ]
     },
@@ -14378,6 +14395,7 @@ const courseCatalog = {
     "security/privacy-principles": "security",
     "security/privacy-control": "security",
     "security/anonymization": "security",
+    "security/zero-knowledge": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",

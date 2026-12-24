@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="비밀을 한 조각도 알려 주지 않고 그 비밀을 안다는 것을 보일 수 있을까요?">
+<title>비밀은 봉해 둔 채 안다는 것만 보이기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9daab55435115b2c"></script>
+<script defer blocking="render" src="./zero-knowledge.en.js?v=651411ae005c98b3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">20장 고급 암호 프로토콜과 새 영역</p>
+    <h1>비밀은 봉해 둔 채 안다는 것만 보이기</h1>
+    <p>비밀을 한 조각도 알려 주지 않고 그 비밀을 안다는 것을 보일 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이웃 마을을 다른 색으로 칠하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이웃 마을을 다른 색으로 칠하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/security/zero-knowledge.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 왼쪽 아래에 확인하는 친구, 가운데에 나, 오른쪽 위에 세 마을의 카드가 선다. 친구가 묻고, 내가 카드를 봉하거나 연다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(3);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "비밀을 한 조각도 알려 주지 않고 그 비밀을 안다는 것을 보일 수 있을까요?",
+ "terms": [
+  {
+   "term": "약속 기법",
+   "meaning": "값을 봉한 상자처럼 먼저 보내 두어 나중에 바꿀 수 없게 하면서, 열어 보이기 전에는 상대가 그 값을 알 수 없게 하는 암호 방법.",
+   "step": 2
+  },
+  {
+   "term": "영지식 증명",
+   "meaning": "비밀을 조금도 알려 주지 않고, 그 비밀을 안다는 것만 상대에게 확인시키는 방법.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안다는 말뿐",
+   "role": "문제",
+   "title": "안다는 말만으로는 친구가 믿지 않습니다",
+   "body": "산마을, 강마을, 들마을은 서로 이웃이고, 세 색으로 칠하되 이웃끼리는 색이 달라야 합니다. 나는 칠하는 법을 압니다. 그런데 색을 다 보여 주면 친구도 알게 되고, 보여 주지 않으면 친구가 믿지 않습니다.",
+   "takeaway": "세 마을 카드에 색 대신 무엇이 적혀 있는지 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "아직 없음"
+    ],
+    [
+     "열린 색",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "아직 못 믿음",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "칠하는 법을 아는 나",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "?",
+      "head": "산마을",
+      "w": 104
+     },
+     "b": {
+      "type": "card",
+      "value": "?",
+      "head": "강마을",
+      "w": 104
+     },
+     "c": {
+      "type": "card",
+      "value": "?",
+      "head": "들마을",
+      "w": 104
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "waiting": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "waiting": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "waiting": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 아직 못 믿는 친구, 가운데에 칠하는 법을 아는 내가 있습니다. 오른쪽 위에 산마을, 강마을, 들마을 카드가 나란히 서 있고 모두 물음표입니다. 친구와 나, 나와 세 카드는 회색 점선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "봉해 보내기",
+   "role": "해 보기",
+   "title": "세 마을의 색을 봉해서 친구에게 먼저 보냅니다",
+   "body": "나는 마을마다 색에 아무 수나 하나 붙여 해시값을 만들고, 그 셋을 친구에게 보냅니다. 해시값만 보고는 색을 알 수 없고, 나중에 색을 바꾸면 해시값이 달라져 들킵니다. 이렇게 값을 봉해 먼저 보내 두는 방법이 약속 기법입니다.",
+   "takeaway": "자물쇠가 붙은 카드에서 색을 읽을 수 있는지 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "아직 없음"
+    ],
+    [
+     "열린 색",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "나에게서 온 봉한 값",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "칠하는 법을 아는 나",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "f53",
+      "head": "산마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법",
+      "reveal": true
+     },
+     "b": {
+      "type": "card",
+      "value": "6ed",
+      "head": "강마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법",
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "value": "424",
+      "head": "들마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "f53",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "6ed",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "424",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "carry": {
+       "value": "봉한 값 3개",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "나에게서 세 카드로 해시값이 하나씩 가고, 나에게서 친구에게로 봉한 값 3개가 갑니다. 카드에는 자물쇠와 f53, 6ed, 424가 나타나고 위에 청록 약속 기법이 붙습니다. 친구 이름 아래에는 나에게서 온 봉한 값이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 곳만 열기",
+   "role": "해 보기",
+   "title": "친구가 고른 두 곳만 엽니다",
+   "body": "친구가 산마을과 강마을을 고릅니다. 나는 그 두 곳의 색과 붙인 수를 알려 주고, 친구는 해시값을 다시 만들어 먼저 받은 값과 같은지 봅니다. 두 색은 규칙대로 다르고, 들마을은 봉한 채입니다.",
+   "takeaway": "열린 두 카드의 색이 다른지, 나머지 한 카드는 어떤지 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "산 · 강"
+    ],
+    [
+     "열린 색",
+     "빨강 · 파랑"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "첫 번째 질문",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "칠하는 법을 아는 나",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "빨강",
+      "head": "산마을",
+      "w": 104,
+      "reveal": true
+     },
+     "b": {
+      "type": "card",
+      "value": "파랑",
+      "head": "강마을",
+      "w": 104,
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "value": "424",
+      "head": "들마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "carry": {
+       "value": "산 · 강",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "빨강 58",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "파랑 13",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "친구에게서 나에게로 산·강이라는 질문이 가고, 이어서 나에게서 산마을과 강마을 카드로 색과 수가 갑니다. 산마을은 빨강, 강마을은 파랑이 되고 자물쇠가 사라집니다. 들마을은 자물쇠와 424 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞어 다시 봉함",
+   "role": "해 보기",
+   "title": "색을 새로 섞어 다시 봉합니다",
+   "body": "한 번 맞은 것은 우연일 수 있어서 친구가 한 번 더 하자고 합니다. 나는 세 색을 서로 맞바꿉니다. 이웃끼리 다르다는 것은 그대로인 채 마을마다 색만 바뀌고, 새 해시값으로 다시 봉해 보냅니다.",
+   "takeaway": "세 카드의 해시값을 2단계와 견주어 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "아직 없음"
+    ],
+    [
+     "열린 색",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "나에게서 온 봉한 값",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "색을 새로 섞은 나",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "fbb",
+      "head": "산마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법",
+      "reveal": true
+     },
+     "b": {
+      "type": "card",
+      "value": "9b2",
+      "head": "강마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법",
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "value": "b5d",
+      "head": "들마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "fbb",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "9b2",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "b5d",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "carry": {
+       "value": "봉한 값 3개",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "나에게서 세 카드로 새 해시값이 가고, 나에게서 친구에게로 봉한 값 3개가 갑니다. 세 카드가 다시 자물쇠로 잠기고 fbb, 9b2, b5d가 나타납니다. 내 이름표는 색을 새로 섞은 나로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "또 묻기",
+   "role": "해 보기",
+   "title": "같은 두 곳을 열어도 색이 아까와 다릅니다",
+   "body": "친구가 이번에도 산마을과 강마을을 고릅니다. 아까는 빨강과 파랑이었는데 이번에는 노랑과 빨강입니다. 두 색은 또 다르지만, 매번 색이 섞이니 모아 보아도 마을마다 무슨 색인지는 알 수 없습니다.",
+   "takeaway": "산마을과 강마을의 색을 3단계와 견주어 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "산 · 강"
+    ],
+    [
+     "열린 색",
+     "노랑 · 빨강"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "두 번째 질문",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "칠하는 법을 아는 나",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "노랑",
+      "head": "산마을",
+      "w": 104,
+      "reveal": true
+     },
+     "b": {
+      "type": "card",
+      "value": "빨강",
+      "head": "강마을",
+      "w": 104,
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "value": "b5d",
+      "head": "들마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "carry": {
+       "value": "산 · 강",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "노랑 26",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "빨강 90",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "친구에게서 나에게로 산·강이라는 질문이 다시 가고, 나에게서 두 카드로 색과 수가 갑니다. 산마을은 노랑, 강마을은 빨강이 됩니다. 들마을은 봉한 채입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "믿는 친구",
+   "role": "답",
+   "title": "칠하는 법은 모른 채, 내가 안다는 것만 믿습니다",
+   "body": "봉하고, 묻고, 두 곳만 여는 일을 열 번 되풀이했고 열린 두 색은 번번이 달랐습니다. 친구는 내가 안다는 것을 믿지만 칠하는 법은 여전히 모릅니다. 비밀을 조금도 알려 주지 않고 안다는 것만 확인시키는 이런 방법이 영지식 증명입니다.",
+   "takeaway": "1단계의 친구와 견주고, 끝까지 봉해 있는 카드를 찾아보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "열 번"
+    ],
+    [
+     "열린 색",
+     "번번이 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0],
+      "mark": "ok"
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "열 번 모두 다름",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "칠하는 법을 아는 나",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "노랑",
+      "head": "산마을",
+      "w": 104
+     },
+     "b": {
+      "type": "card",
+      "value": "빨강",
+      "head": "강마을",
+      "w": 104
+     },
+     "c": {
+      "type": "card",
+      "value": "b5d",
+      "head": "들마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p"
+      ],
+      "name": "영지식 증명",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "reference": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "친구 가슴에 초록 체크가 붙고 이름 아래 글이 열 번 모두 다름이 됩니다. 친구와 나를 점선 구역이 두르고 구역 이름은 청록 영지식 증명입니다. 산마을은 노랑, 강마을은 빨강, 들마을은 봉한 채입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흉내 내기",
+   "role": "사례",
+   "title": "모르는 사람은 되풀이해 물으면 들킵니다",
+   "body": "칠하는 법을 모르는 사람은 어딘가 같은 색 두 곳을 두게 됩니다. 이미 봉해 보냈으니 질문을 듣고 색을 바꿀 수도 없습니다. 질문은 셋 가운데 하나라 한 번은 2/3로 넘어가지만, 열 번을 모두 넘길 가능성은 약 1.7%입니다.",
+   "takeaway": "열린 두 카드의 색을 규칙과 견주어 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "산 · 들"
+    ],
+    [
+     "열린 색",
+     "빨강 · 빨강"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0],
+      "mark": "no"
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "네 번째 질문",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[2]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "모르면서 아는 척",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "빨강",
+      "head": "산마을",
+      "w": 104,
+      "reveal": true
+     },
+     "b": {
+      "type": "card",
+      "value": "10f",
+      "head": "강마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법"
+     },
+     "c": {
+      "type": "card",
+      "value": "빨강",
+      "head": "들마을",
+      "w": 104,
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p"
+      ],
+      "name": "영지식 증명",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "carry": {
+       "value": "산 · 들",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "빨강 82",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "carry": {
+       "value": "빨강 19",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "안 들킬 가능성",
+     "lines": [
+      "한 번: 2/3",
+      "열 번: 2/3을 열 번 곱함",
+      "약 1.7%"
+     ]
+    }
+   },
+   "description": "가운데에 다른 사람이 서고 이름표가 모르면서 아는 척으로 바뀝니다. 친구에게서 산·들이라는 네 번째 질문이 가고, 산마을과 들마을 카드가 열려 둘 다 빨강이 됩니다. 강마을은 봉한 채이고 친구 가슴에는 빨간 가위표가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "먼저 봉하고, 되풀이해 묻고, 고른 곳만 엽니다",
+   "body": "먼저 봉해 두니 나중에 색을 바꿀 수 없고, 되풀이해 물으니 모르는 사람은 들킵니다. 매번 섞고 두 곳만 여니 비밀은 새지 않습니다. 비밀번호를 보내지 않고 안다는 것만 보이는 로그인도 이 방법으로 만들 수 있습니다.",
+   "takeaway": "봉한 카드, 열린 두 카드, 친구의 체크를 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "규칙",
+     "모두 다른 색"
+    ],
+    [
+     "질문",
+     "열 번"
+    ],
+    [
+     "열린 색",
+     "번번이 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0],
+      "mark": "ok"
+     },
+     "vN": {
+      "type": "label",
+      "at": "vN",
+      "text": "친구",
+      "sub": "열 번 모두 다름",
+      "align": "right"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "칠하는 법을 아는 나",
+      "align": "center"
+     },
+     "a": {
+      "type": "card",
+      "value": "노랑",
+      "head": "산마을",
+      "w": 104
+     },
+     "b": {
+      "type": "card",
+      "value": "빨강",
+      "head": "강마을",
+      "w": 104
+     },
+     "c": {
+      "type": "card",
+      "value": "b5d",
+      "head": "들마을",
+      "w": 104,
+      "locked": true,
+      "tab": "약속 기법"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p"
+      ],
+      "name": "영지식 증명",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "via": [
+       [
+        -11,
+        -1.5
+       ]
+      ],
+      "reference": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        11,
+        -1.5
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "봉하기 + 되풀이 질문 = 비밀 없이 확인"
+   },
+   "description": "6단계 그림으로 돌아가고 메모가 붙습니다. 메모는 봉하기 + 되풀이 질문 = 비밀 없이 확인입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "label", "person", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"v": [0, -11], "vN": [-6.92, -6.28], "p": [0, -1.5], "pN": [-6.26, 4.81], "a": [-11, 12.2], "b": [0, 12.2], "c": [11, 12.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
