@@ -3711,6 +3711,15 @@ Stage.objects = (() => {
         const rows = e.cells.length, cols = e.cells[0].length, cap = e.icon ? GRID.board.cap : 0, {pitch} = gridCells(e);
         return [boxOutline(e.x, e.y - cap / 2, cols * pitch + GRID.board.pad * 2, rows * pitch + GRID.board.pad * 2 + cap, GRID.board.h)];
       },
+      // toPart, fromPart: 'col-2' meets the board straight across from that column's middle, 'row-1' from that row's, so
+      // two objects standing before one long side each keep a line on a floor axis (os/priority-inversion).
+      parts: e => {
+        const {pitch} = gridCells(e), rows = e.cells.length, cols = e.cells[0].length;
+        return Object.fromEntries([
+          ...e.cells[0].map((_, c) => [`col-${c}`, [e.x + (c - (cols - 1) / 2) * pitch, e.y]]),
+          ...e.cells.map((_, r) => [`row-${r}`, [e.x, e.y - (r - (rows - 1) / 2) * pitch]]),
+        ]);
+      },
       draw(g, e) {
         const rows = e.cells.length, cols = e.cells[0].length;
         if (rows > 8 || cols > 8 || e.cells.some(r => r.length !== cols)) throw new Error('Stage.objects.slots-grid: give up to 8 rows of the same number of cells, up to 8.');

@@ -2292,6 +2292,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "os/deadlock-handling"
+            },
+            {
+              "id": "52",
+              "ref": "os/priority-inversion"
             }
           ]
         },
@@ -2303,19 +2307,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "os/device-drivers"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "os/devices"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "os/file-operations"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "os/links"
             }
           ]
@@ -2328,7 +2332,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "os/filesystem"
             }
           ]
@@ -2341,11 +2345,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "os/least-privilege"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "os/hypervisor"
             }
           ]
@@ -8594,6 +8598,19 @@ const courseCatalog = {
             "os/file-operations"
           ],
           "page": "os/filesystem.html"
+        },
+        {
+          "id": "priority-inversion",
+          "title": "우선순위 역전",
+          "titleEn": "Priority inversion",
+          "question": "교착 상태가 아닌데도 급한 일이 끝나지 못하고 오래 기다리는 일은 어떻게 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/deadlock",
+            "os/locks",
+            "os/mlfq"
+          ],
+          "page": "os/priority-inversion.html"
         }
       ]
     },
@@ -11700,6 +11717,7 @@ const courseCatalog = {
     "os/concbugs": "operating-systems",
     "os/deadlock": "operating-systems",
     "os/deadlock-handling": "operating-systems",
+    "os/priority-inversion": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
