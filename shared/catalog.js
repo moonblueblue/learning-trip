@@ -2406,6 +2406,10 @@ const courseCatalog = {
             },
             {
               "id": "73",
+              "ref": "os/sandbox"
+            },
+            {
+              "id": "74",
               "ref": "os/hypervisor"
             }
           ]
@@ -9127,6 +9131,20 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "os/access-matrix.html"
+        },
+        {
+          "id": "sandbox",
+          "title": "샌드박스",
+          "titleEn": "Sandbox",
+          "question": "브라우저 탭 하나가 악성 코드에 걸려도 내 파일을 건드리지 못하게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/users",
+            "os/syscall",
+            "os/dual-mode",
+            "computing-basics/malware"
+          ],
+          "page": "os/sandbox.html"
         }
       ]
     },
@@ -12935,6 +12953,7 @@ const courseCatalog = {
     "os/least-privilege": "operating-systems",
     "os/users": "operating-systems",
     "os/access-matrix": "operating-systems",
+    "os/sandbox": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",

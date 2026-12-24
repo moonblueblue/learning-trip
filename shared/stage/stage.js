@@ -612,7 +612,8 @@ const Stage = (() => {
           if (zone.type !== 'zone' || !zone.around) continue;
           // The name goes below (the default). A fitted zone with its name inside by the front corner stood 5.7 px off its
           // own border in math/hypothesis-tests (2026-12-21), under the 6 px check-stage asks.
-          if (zone.nameSide && zone.nameSide !== 'below') throw new Error(`Stage.objects.zone "${key}": around takes nameSide 'below' (leave it out), not '${zone.nameSide}'`);
+          // 'above' (os/sandbox): over the back corner, for a zone whose front corner has a line leaving beside it.
+          if (zone.nameSide && !['below', 'above'].includes(zone.nameSide)) throw new Error(`Stage.objects.zone "${key}": around takes nameSide 'below' (leave it out) or 'above', not '${zone.nameSide}'`);
           const f = found[key] ??= {zone, drawn: []};
           for (const member of zone.around) {
             if (!scene.ents[member]) throw new Error(`Stage.objects.zone "${key}": around names "${member}", which is not in the scene`);

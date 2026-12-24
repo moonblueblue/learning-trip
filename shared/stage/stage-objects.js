@@ -3076,7 +3076,7 @@ Stage.objects = (() => {
     // their words (blind gate of 2026-12-02: a network and the Internet read the same; the pairing table gives each its
     // icon, and the Internet, a network of networks, is drawn larger). Lines pass over it; clear: 'all' leaves its border
     // out round them (v2.63). around: ['key', …] (v2.71) leaves the size and place to the stage (stage.js fitZones): w, d, x
-    // and y are not written, and the name goes below. closed: true (2026-12-23, os/signals round 1 B: a window that was
+    // and y are not written, and the name goes below, or over the back corner with nameSide: 'above'. closed: true (2026-12-23, os/signals round 1 B: a window that was
     // closed looked the same as an open one) turns its floor and edge grey: what it stood for has ended. Left out, as before.
     zone: {
       layer: -1e5,
@@ -3104,7 +3104,7 @@ Stage.objects = (() => {
         // both front edges: 'inside' stands 2.4 units in whatever its width, so a long name on a narrow zone covered the
         // dashed edges by the corner (math request 144, 10.1 sum-product-rules F in three rounds). Use 'corner'; 'inside'
         // stays as it was for the lessons published with it.
-        if (e.nameSide != null && !['inside', 'corner', 'below'].includes(e.nameSide)) throw new Error(`Stage.objects.zone: no nameSide "${e.nameSide}". Use 'corner', 'inside' or 'below', or leave it out.`);
+        if (e.nameSide != null && !['inside', 'corner', 'below', 'above'].includes(e.nameSide)) throw new Error(`Stage.objects.zone: no nameSide "${e.nameSide}". Use 'corner', 'inside', 'below' or 'above', or leave it out.`);
         // clear: true leaves the border out round the objects standing in it and their plates; 'all' (v2.63) also round
         // every line and plate over it (stage.js clearZones). New lessons use 'all'; true stays as it was for the lessons
         // published with it.
@@ -3114,6 +3114,8 @@ Stage.objects = (() => {
         // that much higher; 13.5 is half its height and its shadow, 6.7 the 6 px gap measured upright on those edges.
         const [at, align] = e.nameSide === 'corner' ? [plus(P(w / 2, -d / 2), 0, -(plateWidth / 4 + 13.5 + 6.7)), 'center']
           : e.nameSide === 'inside' ? [plus(P(w / 2 - 2.4, -d / 2 + 2.4), 0, -4), 'center']
+          // 'above' (os/sandbox): over the back corner, when a line leaves beside the front one and would cross the name.
+          : e.nameSide === 'above' ? [plus(P(-w / 2, d / 2), 0, -22), 'center']
           : e.nameSide === 'below' ? [plus(P(w / 2, -d / 2), 0, 22), 'center'] : [plus(P(w / 2, 0), 14, 6), 'left'];
         if (e.nameSide === 'corner' && e.name) {
           // The plate (its shadow included) must stand 6 px inside every edge; a zone too narrow for the name stops with
