@@ -2668,6 +2668,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "network/ipv6"
+            },
+            {
+              "id": "51",
+              "ref": "network/forwarding"
             }
           ]
         },
@@ -2679,19 +2683,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "network/signals"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "network/framing"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "network/multiple-access"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "network/random-access"
             }
           ]
@@ -2704,15 +2708,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "network/wireless-links"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "network/wifi"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "network/cellular"
             }
           ]
@@ -9798,6 +9802,18 @@ const courseCatalog = {
           "page": "network/ipv6.html"
         },
         {
+          "id": "forwarding",
+          "title": "더 길게 맞는 줄을 고른다",
+          "titleEn": "Pick the row that matches longer",
+          "question": "목적지에 맞는 줄이 라우터의 표에 여럿이면 어느 줄을 고를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/cidr",
+            "network/forwarding-routing"
+          ],
+          "page": "network/forwarding.html"
+        },
+        {
           "id": "wifi",
           "title": "보내면서는 못 듣는 전파",
           "titleEn": "Radio you cannot hear while sending",
@@ -12892,6 +12908,7 @@ const courseCatalog = {
     "network/dhcp": "networking",
     "network/nat": "networking",
     "network/ipv6": "networking",
+    "network/forwarding": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",

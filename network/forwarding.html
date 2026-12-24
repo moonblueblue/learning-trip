@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="목적지에 맞는 줄이 라우터의 표에 여럿이면 어느 줄을 고를까요?">
+<title>더 길게 맞는 줄을 고른다</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=944b7ad0bc4ffe23"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=27f1affbe82a3f8c"></script>
+<script defer blocking="render" src="./forwarding.en.js?v=e5345a88b3ce5df9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 IP 주소 체계</p>
+    <h1>더 길게 맞는 줄을 고른다</h1>
+    <p>목적지에 맞는 줄이 라우터의 표에 여럿이면 어느 줄을 고를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">표에서 줄 하나 고르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">표에서 줄 하나 고르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/forwarding.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림의 11.1/16은 11.1.0.0/16을, 11.1.2/24는 11.1.2.0/24를, 10/8은 10.0.0.0/8을 줄여 적은 것이다. 나머지를 받는 줄은 0.0.0.0/0이라고 적는다. 고정한 비트가 하나도 없어 어느 주소와도 맞는다. 여러 칸을 맞춰 할 일을 정하는 표를 다루는 규약 가운데 하나가 OpenFlow다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "목적지에 맞는 줄이 라우터의 표에 여럿이면 어느 줄을 고를까요?",
+ "terms": [
+  {
+   "term": "포워딩 테이블",
+   "meaning": "목적지의 앞부분마다 어느 출구로 보낼지 적은 라우터의 표",
+   "step": 1
+  },
+  {
+   "term": "최장 접두사 일치",
+   "meaning": "맞는 줄이 여럿이면 접두사가 가장 긴 줄을 고르는 규칙",
+   "step": 3
+  },
+  {
+   "term": "일치 후 동작",
+   "meaning": "패킷의 여러 칸을 표와 맞춰 보고, 맞은 줄에 적힌 일을 하는 방식",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맞는 줄 둘",
+   "role": "문제",
+   "title": "한 목적지에 두 줄이 맞습니다",
+   "body": "라우터가 11.1.2.5로 가는 패킷을 받았습니다. 라우터는 목적지의 앞부분마다 나갈 출구를 적은 포워딩 테이블을 봅니다. 그런데 이 목적지는 첫 줄에도 둘째 줄에도 맞습니다.",
+   "takeaway": "목적지의 앞 두 칸과 표의 첫 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "11.1.2.5"
+    ],
+    [
+     "맞는 줄",
+     "?"
+    ],
+    [
+     "하는 일",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "패킷",
+      "value": "11.1.2.5",
+      "caption": "포트 443"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블",
+      "tabTone": "teal",
+      "head": [
+       "목적지",
+       "출구"
+      ],
+      "rows": [
+       [
+        "11.1/16",
+        "출구 1"
+       ],
+       [
+        "11.1.2/24",
+        "출구 2"
+       ],
+       [
+        "나머지",
+        "출구 3"
+       ]
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "나갈 출구"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "reference": true
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "목적지 11.1.2.5와 포트 443이 적힌 패킷이 라우터로 이어지고, 라우터는 포워딩 테이블과 이어집니다. 표에는 11.1/16 출구 1, 11.1.2/24 출구 2, 나머지 출구 3이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앞부분 맞추기",
+   "role": "해 보기",
+   "title": "적힌 비트만큼만 견줍니다",
+   "body": "/16은 앞의 16비트, 곧 두 칸만 봅니다. 11.1이 같으니 맞습니다. /24는 세 칸을 보는데 11.1.2도 같습니다. 나머지라는 줄은 아무 칸도 보지 않으니 늘 맞습니다.",
+   "takeaway": "색이 든 줄이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "11.1.2.5"
+    ],
+    [
+     "맞는 줄",
+     "3줄"
+    ],
+    [
+     "하는 일",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "패킷",
+      "value": "11.1.2.5",
+      "caption": "포트 443"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블",
+      "tabTone": "teal",
+      "head": [
+       "목적지",
+       "출구"
+      ],
+      "rows": [
+       [
+        "11.1/16",
+        "출구 1"
+       ],
+       [
+        "11.1.2/24",
+        "출구 2"
+       ],
+       [
+        "나머지",
+        "출구 3"
+       ]
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "나갈 출구"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "11.1.2.5"
+      },
+      "phase": 0
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "carry": {
+       "value": "11.1.2.5"
+      },
+      "phase": 1
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "목적지가 패킷에서 라우터를 거쳐 표로 가고, 표의 세 줄이 모두 초록색이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "긴 것 고르기",
+   "role": "해 보기",
+   "title": "가장 길게 맞는 줄이 이깁니다",
+   "body": "/24는 256개, /16은 65,536개의 주소를 가리킵니다. 길게 맞을수록 목적지에 더 가까운 안내입니다. 그래서 가장 긴 줄을 고르며, 이 규칙을 최장 접두사 일치라고 합니다.",
+   "takeaway": "남은 한 줄의 빗금 뒤 수를 다른 줄과 견주어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "11.1.2.5"
+    ],
+    [
+     "맞는 줄",
+     "/24"
+    ],
+    [
+     "하는 일",
+     "출구 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "패킷",
+      "value": "11.1.2.5",
+      "caption": "포트 443"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right",
+      "sub": "최장 접두사 일치: 24 > 16"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블",
+      "tabTone": "teal",
+      "head": [
+       "목적지",
+       "출구"
+      ],
+      "rows": [
+       [
+        "11.1/16",
+        "출구 1"
+       ],
+       [
+        "11.1.2/24",
+        "출구 2"
+       ],
+       [
+        "나머지",
+        "출구 3"
+       ]
+      ],
+      "marked": [
+       1
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "출구 2"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     },
+     "rt": {
+      "from": "t",
+      "to": "r",
+      "carry": {
+       "value": "출구 2"
+      },
+      "phase": 0
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 11.1.2/24 줄만 초록으로 남고, 패킷이 출구로 나갑니다. 라우터의 둘째 줄에 최장 접두사 일치: 24 > 16이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맞는 줄 없음",
+   "role": "해 보기",
+   "title": "아무 데도 안 맞으면 마지막 줄로 갑니다",
+   "body": "이번 목적지는 99.8.7.6입니다. /16에도 /24에도 맞지 않습니다. 이때 나머지를 받는 줄이 남아 출구 3으로 보냅니다. 집의 기본 게이트웨이가 하는 일과 같습니다.",
+   "takeaway": "고른 줄이 어디로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "99.8.7.6"
+    ],
+    [
+     "맞는 줄",
+     "나머지"
+    ],
+    [
+     "하는 일",
+     "출구 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "패킷",
+      "value": "99.8.7.6",
+      "caption": "포트 443"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right",
+      "sub": "최장 접두사 일치: 나머지뿐"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블",
+      "tabTone": "teal",
+      "head": [
+       "목적지",
+       "출구"
+      ],
+      "rows": [
+       [
+        "11.1/16",
+        "출구 1"
+       ],
+       [
+        "11.1.2/24",
+        "출구 2"
+       ],
+       [
+        "나머지",
+        "출구 3"
+       ]
+      ],
+      "marked": [
+       2
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "출구 3"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "99.8.7.6"
+      },
+      "phase": 0
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "carry": {
+       "value": "99.8.7.6"
+      },
+      "phase": 1
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "carry": {
+       "value": "출구 3"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷의 목적지가 99.8.7.6이 되고 표의 나머지 줄이 초록이 됩니다. 패킷은 출구 3이라고 적힌 화살표로 나갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 칸까지",
+   "role": "해 보기",
+   "title": "포트까지 맞추면 할 일도 늘어납니다",
+   "body": "표가 목적지만 보라는 법은 없습니다. 포트 번호 같은 칸을 더하고, 출구 대신 버리라는 일을 적을 수도 있습니다. 여러 칸을 맞춰 보고 적힌 일을 하는 이 방식을 일치 후 동작이라고 합니다.",
+   "takeaway": "표에 새로 생긴 줄을 찾아보세요.",
+   "chips": [
+    [
+     "목적지",
+     "11.1.2.5"
+    ],
+    [
+     "맞는 줄",
+     "23번 포트"
+    ],
+    [
+     "하는 일",
+     "버림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "버려진 패킷",
+      "value": "11.1.2.5",
+      "caption": "포트 23",
+      "tabTone": "red"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right",
+      "sub": "최장 접두사 일치보다 포트 먼저"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블: 일치 후 동작",
+      "tabTone": "teal",
+      "head": [
+       "조건",
+       "할 일"
+      ],
+      "rows": [
+       [
+        "포트 23",
+        "버림"
+       ],
+       [
+        "11.1.2/24",
+        "출구 2"
+       ],
+       [
+        "나머지",
+        "출구 3"
+       ]
+      ],
+      "wrong": [
+       0
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "출구 2"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "포트 23"
+      },
+      "phase": 0
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "carry": {
+       "value": "23"
+      },
+      "phase": 1
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷의 목적지는 11.1.2.5, 둘째 줄은 포트 23, 이름표는 빨간 버려진 패킷이 되고, 표의 머리글이 조건과 할 일로 바뀌며 포트 23은 버림이라는 줄이 빨간색으로 생깁니다. 표의 이름이 포워딩 테이블: 일치 후 동작이 되고 출구로 가는 선이 끊깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길게 맞는 줄",
+   "role": "답",
+   "title": "가장 길게 맞는 줄 하나만 따릅니다",
+   "body": "맞는 줄이 여럿이면 접두사가 가장 긴 줄을 고릅니다. 그래서 큰 덩어리는 한 줄로 적어 두고, 예외만 더 긴 줄로 덧붙일 수 있습니다.",
+   "takeaway": "첫 줄 안에 드는 예외가 어느 줄인지 찾아보세요.",
+   "chips": [
+    [
+     "목적지",
+     "11.1.2.5"
+    ],
+    [
+     "맞는 줄",
+     "/24"
+    ],
+    [
+     "하는 일",
+     "출구 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "패킷",
+      "value": "11.1.2.5",
+      "caption": "포트 443"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right",
+      "sub": "최장 접두사 일치: 24 > 16"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블: 일치 후 동작",
+      "tabTone": "teal",
+      "head": [
+       "조건",
+       "할 일"
+      ],
+      "rows": [
+       [
+        "포트 23",
+        "버림"
+       ],
+       [
+        "11.1/16",
+        "출구 1"
+       ],
+       [
+        "11.1.2/24",
+        "출구 2"
+       ]
+      ],
+      "marked": [
+       2
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "출구 2"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "11.1.2.5"
+      },
+      "phase": 0
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "carry": {
+       "value": "11.1.2.5"
+      },
+      "phase": 1
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "carry": {
+       "value": "출구 2"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "표가 포트 23 버림, 11.1/16 출구 1, 11.1.2/24 출구 2의 세 줄이 되고 11.1.2/24 줄이 초록입니다. 출구로 가는 화살표에 출구 2라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "회사 접속 앱",
+   "role": "사례",
+   "title": "회사 주소만 다른 길로 보낼 수 있습니다",
+   "body": "집에서 회사 접속 앱을 켜면 노트북의 표에 회사 주소를 적은 줄이 하나 더 생깁니다. 회사로 가는 것은 그 줄에 더 길게 맞아 회사 쪽으로 갑니다. 영화 사이트는 나머지에 맞아 집 인터넷으로 나갑니다.",
+   "takeaway": "회사로 가는 줄과 나머지 줄의 출구를 견주어 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "10.7.0.9"
+    ],
+    [
+     "맞는 줄",
+     "/8"
+    ],
+    [
+     "하는 일",
+     "회사"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "패킷",
+      "value": "10.7.0.9",
+      "caption": "포트 443"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right",
+      "sub": "최장 접두사 일치: 10/8"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블: 일치 후 동작",
+      "tabTone": "teal",
+      "head": [
+       "조건",
+       "할 일"
+      ],
+      "rows": [
+       [
+        "포트 23",
+        "버림"
+       ],
+       [
+        "10/8",
+        "회사"
+       ],
+       [
+        "나머지",
+        "집 인터넷"
+       ]
+      ],
+      "marked": [
+       1
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "회사로"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "10.7.0.9"
+      },
+      "phase": 0
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "carry": {
+       "value": "10.7.0.9"
+      },
+      "phase": 1
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "carry": {
+       "value": "회사"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷이 10.7.0.9가 되고 표는 포트 23 버림, 10/8 회사, 나머지 집 인터넷의 세 줄입니다. 회사 줄이 초록이고 출구로 가는 화살표에 회사라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "맞춰 보고, 가장 긴 줄의 일을 합니다",
+   "body": "라우터는 포워딩 테이블에서 목적지에 맞는 줄을 찾고 가장 길게 맞는 것을 따릅니다. 같은 방식으로 다른 칸까지 맞추면 보내는 일뿐 아니라 버리는 일도 표로 정할 수 있습니다.",
+   "takeaway": "11.1.9.9는 어느 출구로 갈지 말해 보세요.",
+   "chips": [
+    [
+     "목적지",
+     "11.1.2.5"
+    ],
+    [
+     "맞는 줄",
+     "/24"
+    ],
+    [
+     "하는 일",
+     "출구 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "icon": "package",
+      "tab": "패킷",
+      "value": "11.1.2.5",
+      "caption": "포트 443"
+     },
+     "r": {
+      "type": "router",
+      "name": false
+     },
+     "rn": {
+      "type": "label",
+      "at": "r",
+      "dx": 2,
+      "dy": -4.6,
+      "text": "라우터",
+      "align": "right",
+      "sub": "최장 접두사 일치: 24 > 16"
+     },
+     "t": {
+      "type": "sheet",
+      "w": 112,
+      "tab": "포워딩 테이블: 일치 후 동작",
+      "tabTone": "teal",
+      "head": [
+       "조건",
+       "할 일"
+      ],
+      "rows": [
+       [
+        "포트 23",
+        "버림"
+       ],
+       [
+        "11.1/16",
+        "출구 1"
+       ],
+       [
+        "11.1.2/24",
+        "출구 2"
+       ]
+      ],
+      "marked": [
+       2
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "출구 2"
+     }
+    },
+    "links": {
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "reference": true
+     },
+     "rx": {
+      "from": "r",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": "맞는 줄 가운데 가장 긴 것"
+   },
+   "description": "패킷이 11.1.2.5로, 표가 답의 세 줄로 돌아오고 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "label", "router", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"k": [0, 0], "r": [15, 0], "t": [15, 19.5], "x": [37, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
