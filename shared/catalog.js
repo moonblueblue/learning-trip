@@ -2402,6 +2402,10 @@ const courseCatalog = {
             },
             {
               "id": "72",
+              "ref": "os/access-matrix"
+            },
+            {
+              "id": "73",
               "ref": "os/hypervisor"
             }
           ]
@@ -9035,6 +9039,19 @@ const courseCatalog = {
             "os/exec"
           ],
           "page": "os/users.html"
+        },
+        {
+          "id": "access-matrix",
+          "title": "접근 제어 행렬",
+          "titleEn": "Access matrix",
+          "question": "누가 어떤 파일에 무엇을 할 수 있는지 표 하나로 적으면 어떻게 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/least-privilege",
+            "os/users",
+            "math/matrices"
+          ],
+          "page": "os/access-matrix.html"
         }
       ]
     },
@@ -12682,6 +12699,7 @@ const courseCatalog = {
     "os/data-protection": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/users": "operating-systems",
+    "os/access-matrix": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",

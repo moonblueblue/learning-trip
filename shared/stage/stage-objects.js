@@ -3733,6 +3733,9 @@ Stage.objects = (() => {
           ...e.cells.map((_, r) => [`row-${r}`, [e.x, e.y - (r - (rows - 1) / 2) * pitch]]),
           // col-gap-1: between columns 1 and 2, so a line from the back passes between two column labels (os/users round 1 J).
           ...e.cells[0].slice(1).map((_, c) => [`col-gap-${c}`, [e.x + (c + .5 - (cols - 1) / 2) * pitch, e.y]]),
+          // col-rim-0, col-rim-1: the outer edge of the first and the last column, so two lines from the back pass outside the
+          // column labels (os/access-matrix: a list per column stands behind the board).
+          ['col-rim-0', [e.x - cols / 2 * pitch, e.y]], ['col-rim-1', [e.x + cols / 2 * pitch, e.y]],
         ]);
       },
       draw(g, e) {
@@ -3762,7 +3765,10 @@ Stage.objects = (() => {
           const {colour, value} = typeof cell === 'object' && cell && !('gray' in cell) ? cell : {colour: cell};
           const fill = colour ? colourOf(colour, 'slots-grid') : null;
           const paint = waiting(r, c) ? result : face;
-          tile(waiting(r, c) ? blank : face, u(c), v(r), side * 14, {fill: '#ffffff', stroke: INK, 'stroke-width': 1.1});
+          // windowSnug: the tiles inside the frame are tinted as a sheet's marked cells, as its thinner frame shows less.
+          const [from, to] = e.windowSnug && e.window ? e.window : [[1, 1], [0, 0]];
+          const seen = r >= from[0] && r <= to[0] && c >= from[1] && c <= to[1];
+          tile(waiting(r, c) ? blank : face, u(c), v(r), side * 14, {fill: seen ? Stage.tones.green[0] : '#ffffff', stroke: INK, 'stroke-width': 1.1});
           if (colour) tile(paint, u(c), v(r), side * 14, {fill, stroke: INK, 'stroke-width': 1.1, 'data-answer': 'pixel'});
           if (value != null) {
             // A named colour keeps the words it always had; a colour given as '#rrggbb' or a grey level by its lightness.
@@ -3796,10 +3802,13 @@ Stage.objects = (() => {
           // A single tile has only 3.5–4.2 px of space to its neighbours. Keep the
           // selection inside that tile rather than drawing across the next tile's edge.
           const single = top === bottom && left === right;
-          const pad = side * 7 + (single ? -1.45 : 3.5);
+          // windowSnug (os/access-matrix round 2 F): a thinner frame that stays in the gap between the tiles, off the
+          // edges of the ones it leaves out. Left out, as before.
+          const snug = e.windowSnug && !single;
+          const pad = side * 7 + (single ? -1.45 : snug ? 2.1 : 3.5);
           make('rect', {x: u(left) - pad, y: v(top) - pad,
             width: u(right) - u(left) + 2 * pad, height: v(bottom) - v(top) + 2 * pad, rx: 5,
-            fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 3.2, class: 'cg-mark'}, face);
+            fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': snug ? 2.4 : 3.2, class: 'cg-mark'}, face);
         }
         boardIcon(g, e, 'slots-grid', -W / 2 + 1.5, -D / 2 - cap / 2 + cap / 2 + .1, GRID.board.h);
         // nameSide: 'below' puts the plate under the board's lowest corner, 'right' past its right corner, when a line
