@@ -2374,6 +2374,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "os/lfs"
+            },
+            {
+              "id": "68",
+              "ref": "os/data-protection"
             }
           ]
         },
@@ -2385,11 +2389,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "68",
+              "id": "69",
               "ref": "os/least-privilege"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "os/hypervisor"
             }
           ]
@@ -8859,6 +8863,19 @@ const courseCatalog = {
           "page": "os/fd.html"
         },
         {
+          "id": "data-protection",
+          "title": "몰래 망가진 블록과 실수로 지운 파일 되찾기",
+          "titleEn": "Getting back a silently damaged block and a deleted file",
+          "question": "디스크 블록이 몰래 망가지거나 사람이 파일을 실수로 지우면 무엇으로 되찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/lfs",
+            "computer-architecture/error-codes",
+            "computer-architecture/raid"
+          ],
+          "page": "os/data-protection.html"
+        },
+        {
           "id": "mount",
           "title": "하나로 이어진 폴더 나무",
           "titleEn": "One joined folder tree",
@@ -12229,6 +12246,7 @@ const courseCatalog = {
     "os/read-path": "operating-systems",
     "os/journaling": "operating-systems",
     "os/lfs": "operating-systems",
+    "os/data-protection": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
