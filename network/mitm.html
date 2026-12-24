@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 네트워크의 누군가가 기본 게이트웨이인 척하면 내 패킷은 어디로 갈까요?">
+<title>사이에 끼어든 사람</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=2b1ddf04ef54cb66"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=73030923a4368959"></script>
+<script defer blocking="render" src="./mitm.en.js?v=b5a7b86aa64367c9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 네트워크 공격과 방어</p>
+    <h1>사이에 끼어든 사람</h1>
+    <p>같은 네트워크의 누군가가 기본 게이트웨이인 척하면 내 패킷은 어디로 갈까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가운데에 선 공격자</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가운데에 선 공격자</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/mitm.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 암호로 바꾸고 상대를 확인하면 끼어들어도 고치지 못한다. 그 방법은 따로 다룬다. 남의 네트워크에서 이런 일을 하는 것은 범죄다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "laptop",
+ "question": "같은 네트워크의 누군가가 기본 게이트웨이인 척하면 내 패킷은 어디로 갈까요?",
+ "terms": [
+  {
+   "term": "위조",
+   "meaning": "보낸 사람이나 주소를 거짓으로 적는 일",
+   "step": 2
+  },
+  {
+   "term": "중간자 공격",
+   "meaning": "두 상대 사이에 몰래 끼어들어 읽고 고치는 공격",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보통 길",
+   "role": "문제",
+   "title": "밖으로 가는 패킷은 게이트웨이로 갑니다",
+   "body": "13.1에서 배운 대로 밖으로 가는 패킷은 모두 기본 게이트웨이로 갑니다. 16.3의 ARP로 그 MAC 주소를 물어 알아냅니다. 그런데 같은 네트워크에 있는 공격자가 끼어들면 어떻게 될까요?",
+   "takeaway": "패킷이 지금 누구에게 가는지 보세요.",
+   "chips": [
+    [
+     "믿는 주소",
+     "진짜"
+    ],
+    [
+     "보낸 것",
+     "100원 → 친구"
+    ],
+    [
+     "받은 것",
+     "100원 → 친구"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "laptop",
+      "name": "내 노트북"
+     },
+     "g": {
+      "type": "router",
+      "name": false
+     },
+     "gn": {
+      "type": "label",
+      "at": "g",
+      "dx": 3.6,
+      "dy": -3.6,
+      "text": "기본 게이트웨이",
+      "align": "center"
+     }
+    },
+    "links": {
+     "hg": {
+      "from": "h",
+      "to": "g",
+      "via": [
+       [
+        21.2,
+        21.2
+       ]
+      ],
+      "carry": {
+       "value": "100원 → 친구"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "내 노트북에서 기본 게이트웨이로 100원을 친구에게 보내라는 패킷이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거짓 답",
+   "role": "해 보기",
+   "title": "공격자가 게이트웨이인 척 답합니다",
+   "body": "공격자가 보낸 이를 게이트웨이라고 적어 자기 MAC 주소를 알립니다. ARP는 답한 쪽이 진짜인지 확인하지 않습니다. 이렇게 보낸 사람이나 주소를 거짓으로 적는 일을 위조라고 합니다.",
+   "takeaway": "노트북이 받은 말이 누구에게서 왔는지 보세요.",
+   "chips": [
+    [
+     "믿는 주소",
+     "거짓"
+    ],
+    [
+     "보낸 것",
+     "?"
+    ],
+    [
+     "받은 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "laptop",
+      "name": "내 노트북"
+     },
+     "g": {
+      "type": "router",
+      "name": false
+     },
+     "gn": {
+      "type": "label",
+      "at": "g",
+      "dx": 3.6,
+      "dy": -3.6,
+      "text": "기본 게이트웨이",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "n": {
+      "type": "label",
+      "at": "x",
+      "dx": -5,
+      "dy": -3.6,
+      "text": "위조",
+      "sub": "보낸 이 주소를 거짓으로",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "hg": {
+      "from": "h",
+      "to": "g",
+      "reference": true,
+      "via": [
+       [
+        21.2,
+        21.2
+       ]
+      ]
+     },
+     "xh": {
+      "from": "x",
+      "to": "h",
+      "label": "보낸 이: 게이트웨이",
+      "carry": {
+       "value": "거짓"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자가 나타나 내 노트북으로 보낸 이: 게이트웨이라고 적힌 답이 가고 위조라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바뀐 길",
+   "role": "해 보기",
+   "title": "내 패킷이 공격자에게 갑니다",
+   "body": "노트북은 그 말을 표에 적어 두었습니다. 이제 게이트웨이로 보낸다고 여기며 공격자에게 보냅니다. 화면에는 아무 이상도 없습니다.",
+   "takeaway": "노트북에서 게이트웨이로 바로 가던 선이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "믿는 주소",
+     "거짓"
+    ],
+    [
+     "보낸 것",
+     "100원 → 친구"
+    ],
+    [
+     "받은 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "laptop",
+      "name": "내 노트북"
+     },
+     "g": {
+      "type": "router",
+      "name": false
+     },
+     "gn": {
+      "type": "label",
+      "at": "g",
+      "dx": 3.6,
+      "dy": -3.6,
+      "text": "기본 게이트웨이",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "n": {
+      "type": "label",
+      "at": "x",
+      "dx": -5,
+      "dy": -3.6,
+      "text": "위조",
+      "sub": "보낸 이 주소를 거짓으로",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "hg": {
+      "from": "h",
+      "to": "g",
+      "via": [
+       [
+        21.2,
+        21.2
+       ]
+      ],
+      "waiting": true
+     },
+     "hx": {
+      "from": "h",
+      "to": "x",
+      "label": "100원 → 친구",
+      "carry": {
+       "value": "100원 → 친구"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "내 노트북에서 공격자로 100원 패킷이 가고, 게이트웨이로 바로 가던 선은 점선이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고쳐서 넘기기",
+   "role": "해 보기",
+   "title": "읽고 고친 다음 진짜에게 넘깁니다",
+   "body": "공격자가 받는 사람과 금액을 바꿔 진짜 게이트웨이로 보냅니다. 게이트웨이는 고친 글을 노트북이 보낸 것으로 압니다. 앞 레슨의 도청은 듣기만 했지만 이번에는 내용이 바뀝니다.",
+   "takeaway": "공격자에게 들어간 글과 나온 글을 견주어 보세요.",
+   "chips": [
+    [
+     "믿는 주소",
+     "거짓"
+    ],
+    [
+     "보낸 것",
+     "100원 → 친구"
+    ],
+    [
+     "받은 것",
+     "900원 → 공격자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "laptop",
+      "name": "내 노트북"
+     },
+     "g": {
+      "type": "router",
+      "name": false
+     },
+     "gn": {
+      "type": "label",
+      "at": "g",
+      "dx": 3.6,
+      "dy": -3.6,
+      "text": "기본 게이트웨이",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "n": {
+      "type": "label",
+      "at": "x",
+      "dx": -5,
+      "dy": -3.6,
+      "text": "위조",
+      "sub": "보낸 이 주소를 거짓으로",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "hg": {
+      "from": "h",
+      "to": "g",
+      "via": [
+       [
+        21.2,
+        21.2
+       ]
+      ],
+      "waiting": true
+     },
+     "hx": {
+      "from": "h",
+      "to": "x",
+      "label": "100원 → 친구",
+      "carry": {
+       "value": "100원 → 친구"
+      },
+      "phase": 0
+     },
+     "xg": {
+      "from": "x",
+      "to": "g",
+      "label": "900원 → 공격자",
+      "labelTone": "red",
+      "carry": {
+       "value": "900원 → 공격자"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "노트북에서 공격자로 100원 패킷이 가고, 공격자에서 게이트웨이로 900원 패킷이 나갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "눈치 못 챈 까닭",
+   "role": "답",
+   "title": "양쪽 다 상대와 바로 말한다고 믿습니다",
+   "body": "이렇게 두 상대 사이에 몰래 끼어들어 읽고 고치는 공격을 중간자 공격이라고 합니다. 노트북은 100원을 보냈다고 믿고, 게이트웨이는 노트북이 900원을 보냈다고 믿습니다.",
+   "takeaway": "노트북이 보낸 금액과 게이트웨이가 받은 금액을 견주어 보세요.",
+   "chips": [
+    [
+     "믿는 주소",
+     "거짓"
+    ],
+    [
+     "보낸 것",
+     "100원 → 친구"
+    ],
+    [
+     "받은 것",
+     "900원 → 공격자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "laptop",
+      "name": "내 노트북"
+     },
+     "g": {
+      "type": "router",
+      "name": false
+     },
+     "gn": {
+      "type": "label",
+      "at": "g",
+      "dx": 3.6,
+      "dy": -3.6,
+      "text": "기본 게이트웨이",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "n": {
+      "type": "label",
+      "at": "x",
+      "dx": -5,
+      "dy": -3.6,
+      "text": "위조",
+      "sub": "보낸 이 주소를 거짓으로",
+      "tone": "teal",
+      "align": "center"
+     },
+     "m": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.4,
+      "dy": -3.8,
+      "text": "중간자 공격",
+      "sub": "사이에 끼어 읽고 고침",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "hg": {
+      "from": "h",
+      "to": "g",
+      "via": [
+       [
+        21.2,
+        21.2
+       ]
+      ],
+      "waiting": true
+     },
+     "hx": {
+      "from": "h",
+      "to": "x",
+      "label": "100원 → 친구",
+      "carry": {
+       "value": "100원 → 친구"
+      },
+      "phase": 0
+     },
+     "xg": {
+      "from": "x",
+      "to": "g",
+      "label": "900원 → 공격자",
+      "labelTone": "red",
+      "carry": {
+       "value": "900원 → 공격자"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자 아래에 중간자 공격이라는 이름과 사이에 끼어 읽고 고침이라는 말이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가짜 와이파이",
+   "role": "사례",
+   "title": "이름이 같은 가짜 와이파이도 있습니다",
+   "body": "공격자가 카페와 같은 이름의 와이파이를 켭니다. 거기에 붙으면 처음부터 공격자를 거칩니다. 그래서 주소의 자물쇠를 확인하고, 경고가 뜨면 멈춥니다. 경고는 상대가 진짜가 아닐 수 있다는 뜻입니다.",
+   "takeaway": "게이트웨이로 바로 가던 점선이 남아 있는지 보세요.",
+   "chips": [
+    [
+     "믿는 주소",
+     "가짜 와이파이"
+    ],
+    [
+     "보낸 것",
+     "100원 → 친구"
+    ],
+    [
+     "받은 것",
+     "900원 → 공격자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "laptop",
+      "name": "내 노트북"
+     },
+     "g": {
+      "type": "router",
+      "name": false
+     },
+     "gn": {
+      "type": "label",
+      "at": "g",
+      "dx": 3.6,
+      "dy": -3.6,
+      "text": "기본 게이트웨이",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "n": {
+      "type": "label",
+      "at": "x",
+      "dx": -5,
+      "dy": -3.6,
+      "text": "위조",
+      "sub": "보낸 이 주소를 거짓으로",
+      "tone": "teal",
+      "align": "center"
+     },
+     "m": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.4,
+      "dy": -3.8,
+      "text": "중간자 공격",
+      "sub": "사이에 끼어 읽고 고침",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "hx": {
+      "from": "h",
+      "to": "x",
+      "label": "100원 → 친구",
+      "carry": {
+       "value": "100원 → 친구"
+      },
+      "phase": 0
+     },
+     "xg": {
+      "from": "x",
+      "to": "g",
+      "label": "900원 → 공격자",
+      "labelTone": "red",
+      "carry": {
+       "value": "900원 → 공격자"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "믿는 주소가 가짜 와이파이로 바뀌고, 게이트웨이로 바로 가던 점선이 사라집니다. 100원 패킷이 공격자에게 가서 900원 패킷이 되어 나갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "주소를 믿기 전에 상대를 확인합니다",
+   "body": "위조가 문을 열고 중간자가 들어옵니다. 듣기만 하는 도청과 달리 내용이 바뀝니다. 다음 레슨에서는 들어오고 나가는 패킷을 규칙으로 걸러 막습니다.",
+   "takeaway": "은행이 보낸 사람을 어떻게 확인할 수 있을지 생각해 보세요.",
+   "chips": [
+    [
+     "믿는 주소",
+     "거짓"
+    ],
+    [
+     "보낸 것",
+     "100원 → 친구"
+    ],
+    [
+     "받은 것",
+     "900원 → 공격자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "laptop",
+      "name": "내 노트북"
+     },
+     "g": {
+      "type": "router",
+      "name": false
+     },
+     "gn": {
+      "type": "label",
+      "at": "g",
+      "dx": 3.6,
+      "dy": -3.6,
+      "text": "기본 게이트웨이",
+      "align": "center"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "n": {
+      "type": "label",
+      "at": "x",
+      "dx": -5,
+      "dy": -3.6,
+      "text": "위조",
+      "sub": "보낸 이 주소를 거짓으로",
+      "tone": "teal",
+      "align": "center"
+     },
+     "m": {
+      "type": "label",
+      "at": "x",
+      "dx": 4.4,
+      "dy": -3.8,
+      "text": "중간자 공격",
+      "sub": "사이에 끼어 읽고 고침",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "hx": {
+      "from": "h",
+      "to": "x",
+      "reference": true,
+      "label": "100원 → 친구"
+     },
+     "xg": {
+      "from": "x",
+      "to": "g",
+      "reference": true,
+      "label": "900원 → 공격자",
+      "labelTone": "red"
+     },
+     "hg": {
+      "from": "h",
+      "to": "g",
+      "via": [
+       [
+        21.2,
+        21.2
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": "위조로 끼어들어 읽고 고친다"
+   },
+   "description": "점선이 돌아오고 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "laptop", "person", "router"].map(name => [name, Stage.objects[name]]));
+const CFG = {"h": [0, 21.2], "g": [21.2, 0], "x": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

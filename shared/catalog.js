@@ -2823,14 +2823,18 @@ const courseCatalog = {
             },
             {
               "id": "74",
-              "ref": "network/netfilter"
+              "ref": "network/mitm"
             },
             {
               "id": "75",
-              "ref": "network/dmz"
+              "ref": "network/netfilter"
             },
             {
               "id": "76",
+              "ref": "network/dmz"
+            },
+            {
+              "id": "77",
               "ref": "network/spine-leaf"
             }
           ]
@@ -10434,6 +10438,19 @@ const courseCatalog = {
             "computing-basics/encryption"
           ],
           "page": "network/sniffing.html"
+        },
+        {
+          "id": "mitm",
+          "title": "사이에 끼어든 사람",
+          "titleEn": "Someone who steps in between",
+          "question": "같은 네트워크의 누군가가 기본 게이트웨이인 척하면 내 패킷은 어디로 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/sniffing",
+            "network/arp",
+            "network/subnets"
+          ],
+          "page": "network/mitm.html"
         }
       ]
     },
@@ -14029,6 +14046,7 @@ const courseCatalog = {
     "network/short-range": "networking",
     "network/dos": "networking",
     "network/sniffing": "networking",
+    "network/mitm": "networking",
     "network/netfilter": "networking",
     "network/dmz": "networking",
     "network/spine-leaf": "networking",
