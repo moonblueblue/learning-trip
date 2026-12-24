@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 연결로 파일 여러 개를 받다가 패킷 하나를 잃으면, 나머지 파일은 모두 기다려야 할까요?">
+<title>한 연결에 여러 파일을 싣기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=7936fddf67efdcd5"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=01acc3c828de7174"></script>
+<script defer blocking="render" src="./http23.en.js?v=138d8beef222878d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 혼잡 제어와 HTTP 버전</p>
+    <h1>한 연결에 여러 파일을 싣기</h1>
+    <p>한 연결로 파일 여러 개를 받다가 패킷 하나를 잃으면, 나머지 파일은 모두 기다려야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">그림 셋이 뜨는 때</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">그림 셋이 뜨는 때</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/http23.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왕복 시간은 50 ms, 그림 하나는 왕복 한 번에 다 온다고 보았고 암호 협상에 드는 시간은 뺐다. 파일마다 새로 연결하는 것이 옛 HTTP/1.0의 방식이고, HTTP/1.1부터 연결을 다시 쓴다. HTTP/2는 TCP 위에서, HTTP/3은 QUIC 위에서 여러 파일을 섞어 싣는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "한 연결로 파일 여러 개를 받다가 패킷 하나를 잃으면, 나머지 파일은 모두 기다려야 할까요?",
+ "terms": [
+  {
+   "term": "지속 연결",
+   "meaning": "한 번 맺은 TCP 연결을 끊지 않고 여러 요청에 다시 쓰는 것",
+   "step": 3
+  },
+  {
+   "term": "선두 차단",
+   "meaning": "앞의 하나를 잃어서, 이미 닿은 뒤의 것들까지 멈춰 기다리는 일",
+   "step": 5
+  },
+  {
+   "term": "QUIC",
+   "meaning": "한 연결 안에서 흐름마다 따로 순서를 지키는 전송 방식",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그림 셋",
+   "role": "문제",
+   "title": "페이지 하나에 그림이 셋 들어 있습니다",
+   "body": "브라우저가 페이지를 열다가 그림 A, B, C가 필요해졌습니다. 서버까지 한 번 왕복하는 데 50 ms가 걸립니다. 셋을 어떻게 받아야 빨리 뜰까요?",
+   "takeaway": "화면에서 줄마다 무엇이 비어 있는지 보세요.",
+   "chips": [
+    [
+     "연결",
+     "?"
+    ],
+    [
+     "마지막 그림",
+     "?"
+    ],
+    [
+     "막힌 그림",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "그림이 뜨기까지",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "그림 A",
+         "2": "그림 B",
+         "1": "그림 C"
+        },
+        "zero": false
+       },
+       "series": []
+      }
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "waiting": null,
+      "reference": true
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "waiting": null,
+      "reference": true,
+      "bend": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "서버와 웹 브라우저, 시간 화면이 선으로 이어져 있습니다. 화면에는 그림 A, B, C의 세 줄이 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "매번 새로",
+   "role": "해 보기",
+   "title": "그림마다 새로 연결하면 300 ms가 걸립니다",
+   "body": "연결을 맺는 데 왕복 한 번, 받는 데 왕복 한 번이 듭니다. 그림 하나에 100 ms입니다. 셋을 차례로 받으면 100, 200, 300 ms에 하나씩 뜹니다.",
+   "takeaway": "줄마다 막대가 몇 ms에 끝나는지 읽어 보세요.",
+   "chips": [
+    [
+     "연결",
+     "3개"
+    ],
+    [
+     "마지막 그림",
+     "300 ms"
+    ],
+    [
+     "막힌 그림",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "그림이 뜨기까지",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "그림 A",
+         "2": "그림 B",
+         "1": "그림 C"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           3
+          ],
+          [
+           100,
+           150,
+           2
+          ],
+          [
+           200,
+           250,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           50,
+           100,
+           3
+          ],
+          [
+           150,
+           200,
+           2
+          ],
+          [
+           250,
+           300,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 0
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "그림이 서버에서 웹 브라우저를 거쳐 화면으로 가고, 줄마다 연결 맺기와 받기 막대가 차례로 놓여 100, 200, 300 ms에 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 쓰기",
+   "role": "해 보기",
+   "title": "연결을 다시 쓰면 200 ms로 줍니다",
+   "body": "처음 맺은 연결을 끊지 않고 B와 C에도 씁니다. 연결은 한 번만 맺으니 왕복이 여섯 번에서 네 번으로 줄었습니다. 이렇게 다시 쓰는 연결을 지속 연결이라고 합니다.",
+   "takeaway": "연결 맺기 막대가 몇 개로 줄었는지 세어 보세요.",
+   "chips": [
+    [
+     "연결",
+     "1개"
+    ],
+    [
+     "마지막 그림",
+     "200 ms"
+    ],
+    [
+     "막힌 그림",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "그림이 뜨기까지",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "그림 A",
+         "2": "그림 B",
+         "1": "그림 C"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           50,
+           100,
+           3
+          ],
+          [
+           100,
+           150,
+           2
+          ],
+          [
+           150,
+           200,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "label": "지속 연결",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 0
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "서버와 웹 브라우저 사이의 선에 지속 연결이라고 적히고, 막대가 100, 150, 200 ms에 끝납니다. 연결 맺기는 그림 A에만 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞어 싣기",
+   "role": "해 보기",
+   "title": "셋을 섞어 실으면 100 ms에 함께 뜹니다",
+   "body": "HTTP/2는 셋을 한꺼번에 부탁합니다. 서버는 세 그림의 조각을 한 연결에 번갈아 싣습니다. 왕복 두 번, 100 ms에 셋이 함께 뜹니다.",
+   "takeaway": "세 줄의 막대가 같은 때에 끝나는지 보세요.",
+   "chips": [
+    [
+     "연결",
+     "1개"
+    ],
+    [
+     "마지막 그림",
+     "100 ms"
+    ],
+    [
+     "막힌 그림",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "HTTP/2: 셋을 섞어 실음",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "그림 A",
+         "2": "그림 B",
+         "1": "그림 C"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           50,
+           100,
+           3
+          ],
+          [
+           50,
+           100,
+           2
+          ],
+          [
+           50,
+           100,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "label": "지속 연결",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 0
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "세 줄의 받기 막대가 모두 50에서 100 ms 사이에 나란히 놓입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나를 잃으면",
+   "role": "해 보기",
+   "title": "A 하나를 잃자 B와 C도 멈춥니다",
+   "body": "A의 조각 하나가 사라졌습니다. TCP는 연결 전체의 순서를 지키므로, 이미 닿은 B와 C도 A를 다시 받을 때까지 넘기지 않습니다. 앞의 하나가 뒤를 다 막는 이 일을 선두 차단이라고 합니다.",
+   "takeaway": "닿고도 기다린 그림이 어느 것인지 찾아보세요.",
+   "chips": [
+    [
+     "연결",
+     "1개"
+    ],
+    [
+     "마지막 그림",
+     "150 ms"
+    ],
+    [
+     "막힌 그림",
+     "2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "HTTP/2(TCP): B, C도 기다림",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "그림 A",
+         "2": "그림 B",
+         "1": "그림 C"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           100,
+           150,
+           3
+          ],
+          [
+           50,
+           100,
+           2
+          ],
+          [
+           50,
+           100,
+           1
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "잃음",
+         "tone": "red",
+         "intervals": [
+          [
+           50,
+           100,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "기다림",
+         "tone": "gray",
+         "intervals": [
+          [
+           100,
+           150,
+           2
+          ],
+          [
+           100,
+           150,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "label",
+      "at": "v",
+      "dx": -18.25,
+      "dy": 3.35,
+      "text": "선두 차단",
+      "sub": "TCP에서 앞이 뒤를 막음",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "label": "지속 연결",
+      "carry": {
+       "value": "A"
+      },
+      "phase": 0
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "화면 곁에 선두 차단이라는 이름표가 붙습니다. A의 첫 막대는 붉은 잃음이고, 100에서 150 ms까지 A는 받기, B와 C는 기다림 막대입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "따로 지키기",
+   "role": "해 보기",
+   "title": "그림마다 순서를 따로 지키면 A만 늦습니다",
+   "body": "이번에는 그림마다 순서를 따로 지키는 QUIC으로 나릅니다. A의 조각을 똑같이 잃었지만 B와 C는 닿자마자 넘깁니다. HTTP/3이 이 방식을 씁니다.",
+   "takeaway": "앞 단계와 견주어 빨라진 그림을 찾아보세요.",
+   "chips": [
+    [
+     "연결",
+     "1개"
+    ],
+    [
+     "마지막 그림",
+     "150 ms"
+    ],
+    [
+     "막힌 그림",
+     "TCP 2, QUIC 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "A를 잃었을 때: HTTP/2(TCP)와 HTTP/3(QUIC)",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 7.6,
+        "ticks": [
+         1,
+         2,
+         3,
+         5,
+         6,
+         7
+        ],
+        "labels": {
+         "7": "TCP A",
+         "6": "TCP B",
+         "5": "TCP C",
+         "3": "QUIC A",
+         "2": "QUIC B",
+         "1": "QUIC C"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           7
+          ],
+          [
+           0,
+           50,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           50,
+           100,
+           6
+          ],
+          [
+           50,
+           100,
+           5
+          ],
+          [
+           50,
+           100,
+           2
+          ],
+          [
+           50,
+           100,
+           1
+          ],
+          [
+           100,
+           150,
+           7
+          ],
+          [
+           100,
+           150,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "잃음",
+         "tone": "red",
+         "intervals": [
+          [
+           50,
+           100,
+           7
+          ],
+          [
+           50,
+           100,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "name": "기다림",
+         "tone": "gray",
+         "intervals": [
+          [
+           100,
+           150,
+           6
+          ],
+          [
+           100,
+           150,
+           5
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "label",
+      "at": "v",
+      "dx": -18.25,
+      "dy": 3.35,
+      "text": "선두 차단",
+      "sub": "TCP에서 앞이 뒤를 막음",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "label": "지속 연결",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 0
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "A, B, C"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "화면이 여섯 줄이 되어 TCP 아래에 QUIC의 세 줄이 놓입니다. QUIC은 B와 C가 100 ms에 끝나고 A만 150 ms까지 다시 받습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘을 견주기",
+   "role": "답",
+   "title": "TCP는 모두 기다리고 QUIC은 하나만 기다립니다",
+   "body": "TCP는 셋에 순서 하나를 매깁니다. 1번 A가 빠지면 2번 B와 3번 C는 닿아도 기다립니다. QUIC은 그림마다 순서를 따로 매겨 B와 C도 1번이라, 셋이 저마다 닿는 대로 뜹니다.",
+   "takeaway": "TCP B와 QUIC B가 끝나는 때를 견주어 보세요.",
+   "chips": [
+    [
+     "연결",
+     "1개"
+    ],
+    [
+     "마지막 그림",
+     "150 ms"
+    ],
+    [
+     "막힌 그림",
+     "TCP 2, QUIC 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순서: TCP는 셋이 하나, QUIC은 저마다",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 7.6,
+        "ticks": [
+         1,
+         2,
+         3,
+         5,
+         6,
+         7
+        ],
+        "labels": {
+         "7": "TCP A: 순서 1",
+         "6": "TCP B: 순서 2",
+         "5": "TCP C: 순서 3",
+         "3": "QUIC A: 순서 1",
+         "2": "QUIC B: 순서 1",
+         "1": "QUIC C: 순서 1"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           7
+          ],
+          [
+           0,
+           50,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           50,
+           100,
+           6
+          ],
+          [
+           50,
+           100,
+           5
+          ],
+          [
+           50,
+           100,
+           2
+          ],
+          [
+           50,
+           100,
+           1
+          ],
+          [
+           100,
+           150,
+           7
+          ],
+          [
+           100,
+           150,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "잃음",
+         "tone": "red",
+         "intervals": [
+          [
+           50,
+           100,
+           7
+          ],
+          [
+           50,
+           100,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "기다림",
+         "tone": "gray",
+         "intervals": [
+          [
+           100,
+           150,
+           6
+          ],
+          [
+           100,
+           150,
+           5
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "label",
+      "at": "v",
+      "dx": -18.25,
+      "dy": 3.35,
+      "text": "선두 차단",
+      "sub": "TCP에서 앞이 뒤를 막음",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "reference": true,
+      "label": "지속 연결"
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "waiting": null,
+      "reference": true,
+      "bend": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "줄마다 순서 번호가 붙습니다. TCP의 A, B, C는 순서 1, 2, 3이고 QUIC의 셋은 저마다 순서 1입니다. TCP는 셋 다 150 ms에, QUIC은 A만 150 ms에 끝납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지하철에서",
+   "role": "사례",
+   "title": "잘 끊기는 곳일수록 차이가 큽니다",
+   "body": "지하철에서 사진 앱을 열면 조각을 자주 잃습니다. A를 두 번 이어 잃으면 TCP 위에서는 사진 셋이 다 200 ms까지 멈춥니다. QUIC 위에서는 B와 C가 그대로 100 ms에 떠서 볼 것이 먼저 생깁니다.",
+   "takeaway": "A가 더 늦어졌을 때 그대로인 줄을 찾아보세요.",
+   "chips": [
+    [
+     "연결",
+     "1개"
+    ],
+    [
+     "마지막 그림",
+     "200 ms"
+    ],
+    [
+     "막힌 그림",
+     "TCP 2, QUIC 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "A를 두 번 잃었을 때: TCP와 QUIC",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 7.6,
+        "ticks": [
+         1,
+         2,
+         3,
+         5,
+         6,
+         7
+        ],
+        "labels": {
+         "7": "TCP A: 순서 1",
+         "6": "TCP B: 순서 2",
+         "5": "TCP C: 순서 3",
+         "3": "QUIC A: 순서 1",
+         "2": "QUIC B: 순서 1",
+         "1": "QUIC C: 순서 1"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           7
+          ],
+          [
+           0,
+           50,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           50,
+           100,
+           6
+          ],
+          [
+           50,
+           100,
+           5
+          ],
+          [
+           50,
+           100,
+           2
+          ],
+          [
+           50,
+           100,
+           1
+          ],
+          [
+           150,
+           200,
+           7
+          ],
+          [
+           150,
+           200,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "잃음",
+         "tone": "red",
+         "intervals": [
+          [
+           50,
+           150,
+           7
+          ],
+          [
+           50,
+           150,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "기다림",
+         "tone": "gray",
+         "intervals": [
+          [
+           100,
+           200,
+           6
+          ],
+          [
+           100,
+           200,
+           5
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "label",
+      "at": "v",
+      "dx": -18.25,
+      "dy": 3.35,
+      "text": "선두 차단",
+      "sub": "TCP에서 앞이 뒤를 막음",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "reference": true,
+      "label": "지속 연결"
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "waiting": null,
+      "reference": true,
+      "bend": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "TCP의 세 줄이 모두 200 ms까지, QUIC은 A만 200 ms까지 길어집니다. QUIC의 B와 C는 100 ms 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "다시 쓰고, 섞어 싣고, 따로 지킵니다",
+   "body": "지속 연결은 맺는 시간을, HTTP/2는 차례를 기다리는 시간을 줄였습니다. 그러자 TCP의 선두 차단이 남았고, QUIC이 흐름마다 순서를 따로 지켜 풀었습니다. 줄인 것은 모두 기다리는 왕복입니다.",
+   "takeaway": "세 걸음이 저마다 무엇을 줄였는지 말해 보세요.",
+   "chips": [
+    [
+     "연결",
+     "1개"
+    ],
+    [
+     "마지막 그림",
+     "150 ms"
+    ],
+    [
+     "막힌 그림",
+     "TCP 2, QUIC 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "name": "웹 브라우저",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순서: TCP는 셋이 하나, QUIC은 저마다",
+      "w": 380,
+      "h": 200,
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (ms)",
+        "min": 0,
+        "max": 300,
+        "ticks": [
+         0,
+         100,
+         200,
+         300
+        ]
+       },
+       "y": {
+        "min": 0.4,
+        "max": 7.6,
+        "ticks": [
+         1,
+         2,
+         3,
+         5,
+         6,
+         7
+        ],
+        "labels": {
+         "7": "TCP A: 순서 1",
+         "6": "TCP B: 순서 2",
+         "5": "TCP C: 순서 3",
+         "3": "QUIC A: 순서 1",
+         "2": "QUIC B: 순서 1",
+         "1": "QUIC C: 순서 1"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "연결 맺기",
+         "tone": "sky",
+         "intervals": [
+          [
+           0,
+           50,
+           7
+          ],
+          [
+           0,
+           50,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "받기",
+         "tone": "amber",
+         "intervals": [
+          [
+           50,
+           100,
+           6
+          ],
+          [
+           50,
+           100,
+           5
+          ],
+          [
+           50,
+           100,
+           2
+          ],
+          [
+           50,
+           100,
+           1
+          ],
+          [
+           100,
+           150,
+           7
+          ],
+          [
+           100,
+           150,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "잃음",
+         "tone": "red",
+         "intervals": [
+          [
+           50,
+           100,
+           7
+          ],
+          [
+           50,
+           100,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "기다림",
+         "tone": "gray",
+         "intervals": [
+          [
+           100,
+           150,
+           6
+          ],
+          [
+           100,
+           150,
+           5
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "label",
+      "at": "v",
+      "dx": -18.25,
+      "dy": 3.35,
+      "text": "선두 차단",
+      "sub": "TCP에서 앞이 뒤를 막음",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "sw": {
+      "from": "s",
+      "to": "w",
+      "reference": true,
+      "label": "지속 연결"
+     },
+     "wv": {
+      "from": "w",
+      "to": "v",
+      "waiting": null,
+      "reference": true,
+      "bend": "y"
+     }
+    },
+    "memo": "묶은 만큼 함께 기다린다"
+   },
+   "description": "화면이 A를 한 번 잃었을 때로 돌아가고 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "w": [23.1, 0], "v": [13.7, 8.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

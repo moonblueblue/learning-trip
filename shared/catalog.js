@@ -2567,6 +2567,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "network/congestion-signals"
+            },
+            {
+              "id": "40",
+              "ref": "network/http23"
             }
           ]
         },
@@ -2578,7 +2582,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "network/signals"
             }
           ]
@@ -2591,11 +2595,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "network/wireless-links"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "network/cellular"
             }
           ]
@@ -9190,6 +9194,20 @@ const courseCatalog = {
             "network/hosts-links"
           ],
           "page": "network/cellular.html"
+        },
+        {
+          "id": "http23",
+          "title": "한 연결에 여러 파일을 싣기",
+          "titleEn": "Many files on one connection",
+          "question": "한 연결로 파일 여러 개를 받다가 패킷 하나를 잃으면, 나머지 파일은 모두 기다려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/tcp-handshake",
+            "network/tcp",
+            "network/http",
+            "network/transport-layer"
+          ],
+          "page": "network/http23.html"
         }
       ]
     },
@@ -11836,6 +11854,7 @@ const courseCatalog = {
     "network/aimd": "networking",
     "network/slow-start": "networking",
     "network/congestion-signals": "networking",
+    "network/http23": "networking",
     "network/signals": "networking",
     "network/wireless-links": "networking",
     "network/cellular": "networking",
