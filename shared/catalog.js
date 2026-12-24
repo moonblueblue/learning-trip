@@ -3815,6 +3815,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "ai-intro/performance-measure"
+            },
+            {
+              "id": "12",
+              "ref": "ai-intro/rationality"
             }
           ]
         }
@@ -11927,6 +11931,20 @@ const courseCatalog = {
             "ai-intro/agents"
           ],
           "page": "ai-intro/performance-measure.html"
+        },
+        {
+          "id": "rationality",
+          "title": "합리성",
+          "titleEn": "Rationality",
+          "question": "길을 건너기 전에 양쪽을 살피고 건넌 사람이 갑자기 떨어진 간판에 맞았다면, 그 사람은 잘못 행동한 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/performance-measure",
+            "ai-intro/agent-function",
+            "math/expectation",
+            "math/sample-space"
+          ],
+          "page": "ai-intro/rationality.html"
         }
       ]
     },
@@ -12640,6 +12658,7 @@ const courseCatalog = {
     "ai-intro/narrow-general": "ai-intro",
     "ai-intro/agents": "ai-intro",
     "ai-intro/agent-function": "ai-intro",
-    "ai-intro/performance-measure": "ai-intro"
+    "ai-intro/performance-measure": "ai-intro",
+    "ai-intro/rationality": "ai-intro"
   }
 };
