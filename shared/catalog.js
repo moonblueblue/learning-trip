@@ -2341,6 +2341,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "os/mount"
+            },
+            {
+              "id": "62",
+              "ref": "os/file-sharing"
             }
           ]
         },
@@ -2352,23 +2356,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "os/filesystem"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "os/allocation"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "os/read-path"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "os/journaling"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "os/lfs"
             }
           ]
@@ -2381,11 +2385,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "os/least-privilege"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "os/hypervisor"
             }
           ]
@@ -8863,6 +8867,18 @@ const courseCatalog = {
             "computing-basics/files-folders"
           ],
           "page": "os/mount.html"
+        },
+        {
+          "id": "file-sharing",
+          "title": "함께 쓰는 파일",
+          "titleEn": "Sharing a file",
+          "question": "두 프로세스가 같은 파일을 열고 한쪽이 쓰면, 다른 쪽은 언제 그 내용을 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/fd",
+            "os/race"
+          ],
+          "page": "os/file-sharing.html"
         }
       ]
     },
@@ -12189,6 +12205,7 @@ const courseCatalog = {
     "os/fd": "operating-systems",
     "os/links": "operating-systems",
     "os/mount": "operating-systems",
+    "os/file-sharing": "operating-systems",
     "os/filesystem": "operating-systems",
     "os/allocation": "operating-systems",
     "os/read-path": "operating-systems",

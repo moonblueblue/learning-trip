@@ -1724,7 +1724,10 @@ Stage.objects = (() => {
   // (a five-letter number such as 0.866) makes every cell of the grid wider still.
   const GRID = {pitch: 2.1, tile: 1.85, wide: {pitch: 2.9, tile: 2.6}, wider: {pitch: 3.9, tile: 3.6}, board: {h: 7, pad: .45, cap: 2.4}};
   const gridValues = e => e.cells.flat().filter(cell => cell && typeof cell === 'object' && cell.value != null).map(cell => String(cell.value));
+  // wider: true keeps the widest cells whatever is written in them, so words over the columns (Write, Close) have room
+  // and the board is one size in every step and language (os/file-sharing). Left out, as before.
   const gridCells = e => {
+    if (e.wider) return GRID.wider;
     const values = gridValues(e);
     if (!values.length) return GRID;
     const widest = Math.max(...values.map(v => Stage.textWidth(v, v.length > 2 ? 13 : 13.5, 850)));
