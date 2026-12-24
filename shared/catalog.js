@@ -2320,10 +2320,14 @@ const courseCatalog = {
             },
             {
               "id": "56",
-              "ref": "os/file-operations"
+              "ref": "os/disk-scheduling"
             },
             {
               "id": "57",
+              "ref": "os/file-operations"
+            },
+            {
+              "id": "58",
               "ref": "os/links"
             }
           ]
@@ -2336,15 +2340,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "os/filesystem"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "os/allocation"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "os/read-path"
             }
           ]
@@ -2357,11 +2361,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "os/least-privilege"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "os/hypervisor"
             }
           ]
@@ -8681,6 +8685,21 @@ const courseCatalog = {
             "computer-architecture/io-basics"
           ],
           "page": "os/blocking-io.html"
+        },
+        {
+          "id": "disk-scheduling",
+          "title": "디스크 머리가 덜 움직이는 차례",
+          "titleEn": "An order that moves the disk head less",
+          "question": "디스크 머리가 50번 트랙에 있을 때 요청 다섯 개를 어떤 차례로 처리해야 덜 움직일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/devices",
+            "os/scheduling",
+            "computer-architecture/storage-devices",
+            "computer-architecture/hierarchy",
+            "computer-architecture/locality"
+          ],
+          "page": "os/disk-scheduling.html"
         }
       ]
     },
@@ -11846,6 +11865,7 @@ const courseCatalog = {
     "os/blocking-io": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
+    "os/disk-scheduling": "operating-systems",
     "os/file-operations": "operating-systems",
     "os/links": "operating-systems",
     "os/filesystem": "operating-systems",
