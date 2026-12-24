@@ -3400,6 +3400,10 @@ const courseCatalog = {
             },
             {
               "id": "29",
+              "ref": "security/rbac-abac"
+            },
+            {
+              "id": "30",
               "ref": "security/audit-trail"
             }
           ]
@@ -3412,11 +3416,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/injection"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/memorybug"
             }
           ]
@@ -3429,11 +3433,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/secure-boot"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/side-channels"
             }
           ]
@@ -3446,15 +3450,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/social-engineering"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "security/anonymization"
             }
           ]
@@ -3467,7 +3471,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/quantum"
             }
           ]
@@ -11939,6 +11943,20 @@ const courseCatalog = {
             "os/kernel"
           ],
           "page": "security/secure-boot.html"
+        },
+        {
+          "id": "rbac-abac",
+          "title": "권한을 사람이 아니라 맡은 일에 묶기",
+          "titleEn": "Tying rights to the job, not to the person",
+          "question": "직원 300명에게 권한을 사람마다 따로 주지 않고, 근무 시간 같은 조건도 걸려면 어떻게 묶을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/dac-mac",
+            "security/oauth",
+            "database/views-access",
+            "programming/objects"
+          ],
+          "page": "security/rbac-abac.html"
         }
       ]
     },
@@ -14030,6 +14048,7 @@ const courseCatalog = {
     "security/oauth": "security",
     "security/credential-attacks": "security",
     "security/dac-mac": "security",
+    "security/rbac-abac": "security",
     "security/audit-trail": "security",
     "security/injection": "security",
     "security/memorybug": "security",
