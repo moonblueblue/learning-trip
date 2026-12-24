@@ -4303,6 +4303,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "ai-intro/classify-environments"
+            },
+            {
+              "id": "21",
+              "ref": "ai-intro/method-fit"
             }
           ]
         }
@@ -13799,6 +13803,22 @@ const courseCatalog = {
             "ai-intro/continuous"
           ],
           "page": "ai-intro/classify-environments.html"
+        },
+        {
+          "id": "method-fit",
+          "title": "방법 고르기",
+          "titleEn": "Method fit",
+          "question": "같은 길 찾기라도, 길이 늘 그대로인 지도 위에서와 공사·사고로 길이 자주 막히는 도시에서는 길을 정하는 방법이 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/classify-environments",
+            "ai-intro/stochastic",
+            "ai-intro/dynamic",
+            "ai-intro/what-counts",
+            "algorithms/heuristic-search",
+            "math/inference"
+          ],
+          "page": "ai-intro/method-fit.html"
         }
       ]
     },
@@ -14616,6 +14636,7 @@ const courseCatalog = {
     "ai-intro/episodic": "ai-intro",
     "ai-intro/dynamic": "ai-intro",
     "ai-intro/continuous": "ai-intro",
-    "ai-intro/classify-environments": "ai-intro"
+    "ai-intro/classify-environments": "ai-intro",
+    "ai-intro/method-fit": "ai-intro"
   }
 };
