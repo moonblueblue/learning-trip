@@ -3443,6 +3443,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "software-engineering/models"
+            },
+            {
+              "id": "21",
+              "ref": "software-engineering/sequence-diagrams"
             }
           ]
         }
@@ -11518,6 +11522,19 @@ const courseCatalog = {
             "programming/syntax-errors"
           ],
           "page": "software-engineering/models.html"
+        },
+        {
+          "id": "sequence-diagrams",
+          "title": "책 한 권을 빌릴 때 오가는 메시지",
+          "titleEn": "The messages that go back and forth to borrow one book",
+          "question": "책을 빌릴 때 화면, 대출, 회원 객체는 어떤 차례로 메시지를 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/models",
+            "programming/methods-encapsulation",
+            "computing-basics/client-server"
+          ],
+          "page": "software-engineering/sequence-diagrams.html"
         }
       ]
     },
@@ -13204,6 +13221,7 @@ const courseCatalog = {
     "software-engineering/requirements-analysis": "software-engineering",
     "software-engineering/requirements-change": "software-engineering",
     "software-engineering/models": "software-engineering",
+    "software-engineering/sequence-diagrams": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
