@@ -3296,6 +3296,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "security/auth"
+            },
+            {
+              "id": "24",
+              "ref": "security/one-time-passwords"
             }
           ]
         },
@@ -3307,11 +3311,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/injection"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/memorybug"
             }
           ]
@@ -3324,7 +3328,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/side-channels"
             }
           ]
@@ -3337,15 +3341,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/social-engineering"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/anonymization"
             }
           ]
@@ -3358,7 +3362,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/quantum"
             }
           ]
@@ -11467,6 +11471,19 @@ const courseCatalog = {
             "security/key-exchange"
           ],
           "page": "security/certificates.html"
+        },
+        {
+          "id": "one-time-passwords",
+          "title": "엿본 값으로는 다시 못 들어가는 로그인",
+          "titleEn": "A login that a value seen cannot open again",
+          "question": "누가 엿본 비밀번호로 다음에 들어오지 못하게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/auth",
+            "security/mac",
+            "computing-basics/authentication"
+          ],
+          "page": "security/one-time-passwords.html"
         }
       ]
     },
@@ -13457,6 +13474,7 @@ const courseCatalog = {
     "security/signatures": "security",
     "security/certificates": "security",
     "security/auth": "security",
+    "security/one-time-passwords": "security",
     "security/injection": "security",
     "security/memorybug": "security",
     "security/side-channels": "security",
