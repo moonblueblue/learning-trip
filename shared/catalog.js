@@ -3568,10 +3568,14 @@ const courseCatalog = {
             },
             {
               "id": "56",
-              "ref": "security/zero-knowledge"
+              "ref": "security/secure-sdlc"
             },
             {
               "id": "57",
+              "ref": "security/zero-knowledge"
+            },
+            {
+              "id": "58",
               "ref": "security/quantum"
             }
           ]
@@ -12517,6 +12521,18 @@ const courseCatalog = {
             "security/tls"
           ],
           "page": "security/secure-hardware.html"
+        },
+        {
+          "id": "secure-sdlc",
+          "title": "만드는 단계마다 넣는 보안",
+          "titleEn": "Security built into every stage",
+          "question": "보안 검사를 출시 직전에 한 번만 하면 무엇을 놓칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/security-requirements",
+            "security/privacy-principles"
+          ],
+          "page": "security/secure-sdlc.html"
         }
       ]
     },
@@ -14986,6 +15002,7 @@ const courseCatalog = {
     "security/privacy-control": "security",
     "security/anonymization": "security",
     "security/security-requirements": "security",
+    "security/secure-sdlc": "security",
     "security/zero-knowledge": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
