@@ -2949,6 +2949,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "database/timestamp-optimistic"
+            },
+            {
+              "id": "55",
+              "ref": "database/mvcc"
             }
           ]
         },
@@ -2960,24 +2964,37 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/failures-storage"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/security-privacy"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/data-states"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/audit-lineage"
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "title": "분석과 분산",
+          "titleEn": "Analytics & scale",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "61",
+              "ref": "database/oltp-olap"
             }
           ]
         }
@@ -10232,6 +10249,31 @@ const courseCatalog = {
             "database/two-phase-locking"
           ],
           "page": "database/timestamp-optimistic.html"
+        },
+        {
+          "id": "mvcc",
+          "title": "다중 버전 동시성 제어",
+          "titleEn": "Multiversion concurrency control",
+          "question": "누가 행을 고치는 동안에도 읽는 쪽이 기다리지 않으려면 데이터베이스가 무엇을 남겨 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/timestamp-optimistic",
+            "database/isolation-levels"
+          ],
+          "page": "database/mvcc.html"
+        },
+        {
+          "id": "oltp-olap",
+          "title": "거래용과 분석용",
+          "titleEn": "Transactions and analysis",
+          "question": "주문을 하나씩 받는 데이터베이스에서 지난 3년 지역별 매출을 구해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/row-column-storage",
+            "database/transactions",
+            "computing-basics/data-cleaning"
+          ],
+          "page": "database/oltp-olap.html"
         }
       ]
     },
@@ -12236,11 +12278,13 @@ const courseCatalog = {
     "database/two-phase-locking": "databases",
     "database/phantoms": "databases",
     "database/timestamp-optimistic": "databases",
+    "database/mvcc": "databases",
     "database/failures-storage": "databases",
     "database/security-privacy": "databases",
     "database/data-states": "databases",
     "database/inference-attacks": "databases",
     "database/audit-lineage": "databases",
+    "database/oltp-olap": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
