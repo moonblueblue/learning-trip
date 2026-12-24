@@ -2835,6 +2835,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "database/system-structure"
+            },
+            {
+              "id": "8",
+              "ref": "database/tinydb"
             }
           ]
         },
@@ -2846,35 +2850,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "database/relations"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "database/keys"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "database/integrity-rules"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "database/relational-algebra"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "database/tables"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "database/sql"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "database/nulls-aggregates"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "database/subqueries"
             }
           ]
@@ -2887,35 +2891,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "database/joins"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "database/views-access"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "database/commit-rollback"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "database/constraints"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "database/prepared-statements"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "database/procedures-triggers"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "database/recursive-queries"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "database/window-functions"
             }
           ]
@@ -2928,39 +2932,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "database/er-basics"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "database/attribute-kinds"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "database/cardinality"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "database/weak-entities"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "database/er-to-relations"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "database/anomalies-fd"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "database/decomposition"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "database/normal-forms"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "database/multivalued-dependencies"
             }
           ]
@@ -2973,19 +2977,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "database/semi-structured"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "database/spatial-data"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "database/nosql-models"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "database/graph-databases"
             }
           ]
@@ -2998,39 +3002,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "database/file-organization"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "database/page-layout"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "database/buffer-pool"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "database/row-column-storage"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "database/indexing"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "database/clustered-index"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "database/b-plus-tree"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "database/hash-bitmap-index"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "database/storage"
             }
           ]
@@ -3043,35 +3047,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "database/query-processing"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "database/external-sort"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "database/join-algorithms"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "database/execution-models"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "database/selectivity"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/covering-index"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/tuning"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/plan-search"
             }
           ]
@@ -3084,39 +3088,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/transactions"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/serializability"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/locks"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/two-phase-locking"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "database/phantoms"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "database/timestamp-optimistic"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "database/mvcc"
             }
           ]
@@ -3129,35 +3133,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "database/failures-storage"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "database/write-ahead-log"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "database/undo-redo"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "database/aries"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "database/security-privacy"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "database/data-states"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3170,35 +3174,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "71",
+              "id": "72",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "database/star-schema"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "database/data-mining"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "database/data-governance"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "database/parallel-architectures"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "database/partitioning"
             },
             {
-              "id": "77",
+              "id": "78",
               "ref": "database/replication"
             },
             {
-              "id": "78",
+              "id": "79",
               "ref": "database/two-phase-commit"
             }
           ]
@@ -11309,6 +11313,22 @@ const courseCatalog = {
             "database/write-ahead-log"
           ],
           "page": "database/two-phase-commit.html"
+        },
+        {
+          "id": "tinydb",
+          "title": "작은 데이터베이스 완성하기",
+          "titleEn": "Finishing a small database",
+          "question": "페이지, 인덱스, 로그, 잠금을 이어 붙인 작은 데이터베이스가 전원이 꺼져도 커밋한 값을 지킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/page-layout",
+            "database/b-plus-tree",
+            "database/buffer-pool",
+            "database/two-phase-locking",
+            "database/write-ahead-log",
+            "database/undo-redo"
+          ],
+          "page": "database/tinydb.html"
         }
       ]
     },
@@ -13773,6 +13793,7 @@ const courseCatalog = {
     "database/data-independence": "databases",
     "database/declarative-query": "databases",
     "database/system-structure": "databases",
+    "database/tinydb": "databases",
     "database/relations": "databases",
     "database/keys": "databases",
     "database/integrity-rules": "databases",
