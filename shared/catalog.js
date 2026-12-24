@@ -3734,6 +3734,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "software-engineering/monolith-microservices"
+            },
+            {
+              "id": "34",
+              "ref": "software-engineering/architecture-evaluation"
             }
           ]
         }
@@ -12728,6 +12732,20 @@ const courseCatalog = {
             "computer-architecture/latency-numbers"
           ],
           "page": "software-engineering/monolith-microservices.html"
+        },
+        {
+          "id": "architecture-evaluation",
+          "title": "만들기 전에 아키텍처 따져 보기",
+          "titleEn": "Checking an architecture before building",
+          "question": "이 아키텍처가 성능과 보안 요구사항을 맞출지 만들기 전에 어떻게 따져 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/monolith-microservices",
+            "software-engineering/quality-attributes",
+            "software-engineering/functional-nonfunctional",
+            "software-engineering/code-review"
+          ],
+          "page": "software-engineering/architecture-evaluation.html"
         }
       ]
     },
@@ -14580,6 +14598,7 @@ const courseCatalog = {
     "software-engineering/architecture-styles": "software-engineering",
     "software-engineering/event-driven": "software-engineering",
     "software-engineering/monolith-microservices": "software-engineering",
+    "software-engineering/architecture-evaluation": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

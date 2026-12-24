@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="이 아키텍처가 성능과 보안 요구사항을 맞출지 만들기 전에 어떻게 따져 볼까요?">
+<title>만들기 전에 아키텍처 따져 보기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=265f1b2a7d065fd9"></script>
+<script defer blocking="render" src="./architecture-evaluation.en.js?v=a5c8022fe2fd28ab"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 소프트웨어 아키텍처</p>
+    <h1>만들기 전에 아키텍처 따져 보기</h1>
+    <p>이 아키텍처가 성능과 보안 요구사항을 맞출지 만들기 전에 어떻게 따져 볼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">안 셋을 두 요구사항에 대 보기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">안 셋을 두 요구사항에 대 보기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 사람 색은 만든 뒤 무작위로 바꿨다(가이드 8절).
+// 만든 곳: docs/lesson-data/software-engineering/architecture-evaluation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 점 하나가 안 하나다. 아래 괄호는 응답이 들어야 할 시간, 왼쪽 괄호는 있어야 할 검사 수다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "이 아키텍처가 성능과 보안 요구사항을 맞출지 만들기 전에 어떻게 따져 볼까요?",
+ "terms": [
+  {
+   "term": "품질 속성 시나리오",
+   "meaning": "품질 요구사항을 어떤 상황에서 시스템이 얼마 안에 어떻게 반응해야 하는지 잴 수 있게 적은 문장",
+   "step": 2
+  },
+  {
+   "term": "아키텍처 평가",
+   "meaning": "만들기 전에 아키텍처가 품질 요구사항을 맞추는지, 어디서 품질끼리 부딪히는지를 시나리오에 대 보며 따지는 일",
+   "step": 3
+  },
+  {
+   "term": "설계 근거",
+   "meaning": "큰 결정마다 견준 다른 안과 따진 기준, 고른 까닭을 적어 둔 것",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안 셋",
+   "role": "문제",
+   "title": "빨라야 하고 안전해야 하는데 어느 안일까요?",
+   "body": "가게 앱을 서비스 셋으로 나누고, 어디에서 누구인지 검사할지 안을 셋 냈습니다. 입구 한 곳, 입구와 결제 두 곳, 서비스 셋 다입니다. 아직 만들지 않았고 요구사항은 빨라야 한다, 안전해야 한다뿐이라 설계자는 고를 수 없습니다.",
+   "takeaway": "요구사항에 견줄 수 있는 수가 있는지 찾아보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "?"
+    ],
+    [
+     "안전한 안",
+     "?"
+    ],
+    [
+     "고른 안",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "sub": "어느 안?",
+      "tone": null,
+      "color": PERSON_COLORS[0]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "가게 앱의 안",
+      "tabTone": "paper",
+      "rows": [
+       "안 1 · 입구",
+       "안 2 · 입구, 결제",
+       "안 3 · 셋 다"
+      ],
+      "rowTone": null,
+      "w": 143,
+      "topPad": true
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "요구사항",
+      "tabTone": "paper",
+      "rows": [
+       "빨라야 한다",
+       "안전해야 한다"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "topPad": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "앞에 설계자가 서 있고 이름표에 어느 안?이라고 적혀 있습니다. 왼쪽 종이에는 안 1 입구, 안 2 입구와 결제, 안 3 셋 다가, 오른쪽 종이에는 빨라야 한다, 안전해야 한다가 적혀 있습니다. 설계자에게서 두 종이로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상황 적기",
+   "role": "해 보기",
+   "title": "상황과 수를 적으면 잴 수 있습니다",
+   "body": "설계자가 두 요구사항을 상황 문장으로 다시 적었습니다. 주문 1000건이 한꺼번에 몰려도 2초 안에 답한다, 암호 하나가 새도 검사 한 곳은 더 막는다. 이렇게 잴 수 있게 적은 문장이 품질 속성 시나리오입니다.",
+   "takeaway": "바뀐 문장에서 상황과 한도를 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "?"
+    ],
+    [
+     "안전한 안",
+     "?"
+    ],
+    [
+     "고른 안",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "color": PERSON_COLORS[0]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "가게 앱의 안",
+      "tabTone": "paper",
+      "rows": [
+       "안 1 · 입구",
+       "안 2 · 입구, 결제",
+       "안 3 · 셋 다"
+      ],
+      "rowTone": null,
+      "w": 143,
+      "topPad": true
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "품질 속성 시나리오",
+      "tabTone": "teal",
+      "rows": [
+       "주문 1000건이 몰려도",
+       "2초 안에 답한다",
+       "암호 하나가 새도",
+       "한 곳은 더 막는다"
+      ],
+      "w": 158,
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "상황과 한도",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "설계자에게서 상황과 한도가 오른쪽 종이로 갑니다. 종이의 이름이 품질 속성 시나리오로 바뀌고, 주문 1000건이 몰려도 2초 안에 답한다, 암호 하나가 새도 한 곳은 더 막는다가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "몰릴 때 대 보기",
+   "role": "해 보기",
+   "title": "안 3은 2초를 넘깁니다",
+   "body": "첫 문장에 안 셋을 대 봅니다. 작은 시험으로 재니 몰릴 때 검사 한 곳에 0.6초, 나머지 일에 0.6초가 들어, 안 3은 셋을 다 거쳐 2.4초가 됩니다. 만들기 전에 이렇게 대 보며 따지는 일을 아키텍처 평가라고 합니다.",
+   "takeaway": "아래쪽 2초 안 괄호를 벗어난 점을 찾아보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "안 1, 2"
+    ],
+    [
+     "안전한 안",
+     "?"
+    ],
+    [
+     "고른 안",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "color": PERSON_COLORS[0]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "가게 앱의 안",
+      "tabTone": "paper",
+      "rows": [
+       "안 1 · 입구",
+       "안 2 · 입구, 결제",
+       "안 3 · 셋 다"
+      ],
+      "rowTone": null,
+      "w": 143,
+      "topPad": true
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "품질 속성 시나리오",
+      "tabTone": "teal",
+      "rows": [
+       "주문 1000건이 몰려도",
+       "2초 안에 답한다",
+       "암호 하나가 새도",
+       "한 곳은 더 막는다"
+      ],
+      "rowTone": {
+       "0": "amber",
+       "1": "amber"
+      },
+      "w": 158,
+      "topPad": true
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 280,
+      "h": 176,
+      "name": false,
+      "plot": {
+       "title": "아키텍처 평가",
+       "titleTone": "teal",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "1초",
+         "2": "2초",
+         "3": "3초"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.45,
+        "max": 3.5,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "검사 1곳",
+         "2": "검사 2곳",
+         "3": "검사 3곳"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.2,
+           1
+          ]
+         ],
+         "tag": "안 1",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.8,
+           2
+          ]
+         ],
+         "tag": "안 2",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           2.4,
+           3
+          ]
+         ],
+         "tag": "안 3",
+         "reveal": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 0,
+         "to": 2,
+         "text": "답 2초 안",
+         "tone": "sky",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "relation": true
+     },
+     "tg": {
+      "from": "t",
+      "to": "g",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "안마다 검사 수",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "2초 안",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤쪽에 아키텍처 평가라는 그래프가 든 화면이 생깁니다. 왼쪽 종이에서 안마다 검사 수가, 오른쪽 종이에서 2초 안이 갑니다. 안 1은 1.2초, 안 2는 1.8초, 안 3은 2.4초에 점이 찍히고, 아래 괄호는 0에서 2초까지입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "암호 샐 때",
+   "role": "해 보기",
+   "title": "안 1은 암호 하나에 뚫립니다",
+   "body": "둘째 문장에 대 봅니다. 훔친 암호로 검사 한 곳을 지나도 다음 검사가 막아야 하니 검사가 두 곳 이상이어야 합니다. 입구에서만 검사하는 안 1은 암호 하나로 결제까지 들어갑니다.",
+   "takeaway": "왼쪽 2곳 이상 괄호보다 아래에 있는 점을 찾아보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "안 1, 2"
+    ],
+    [
+     "안전한 안",
+     "안 2, 3"
+    ],
+    [
+     "고른 안",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "color": PERSON_COLORS[0]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "가게 앱의 안",
+      "tabTone": "paper",
+      "rows": [
+       "안 1 · 입구",
+       "안 2 · 입구, 결제",
+       "안 3 · 셋 다"
+      ],
+      "rowTone": null,
+      "w": 143,
+      "topPad": true
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "품질 속성 시나리오",
+      "tabTone": "teal",
+      "rows": [
+       "주문 1000건이 몰려도",
+       "2초 안에 답한다",
+       "암호 하나가 새도",
+       "한 곳은 더 막는다"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "amber"
+      },
+      "w": 158,
+      "topPad": true
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 280,
+      "h": 176,
+      "name": false,
+      "plot": {
+       "title": "아키텍처 평가",
+       "titleTone": "teal",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "1초",
+         "2": "2초",
+         "3": "3초"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.45,
+        "max": 3.5,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "검사 1곳",
+         "2": "검사 2곳",
+         "3": "검사 3곳"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.2,
+           1
+          ]
+         ],
+         "tag": "안 1"
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.8,
+           2
+          ]
+         ],
+         "tag": "안 2"
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           2.4,
+           3
+          ]
+         ],
+         "tag": "안 3"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 0,
+         "to": 2,
+         "text": "답 2초 안",
+         "tone": "sky"
+        },
+        {
+         "axis": "y",
+         "at": 0.2,
+         "from": 2,
+         "to": 3.5,
+         "text": "2곳 이상",
+         "tone": "violet",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "relation": true
+     },
+     "tg": {
+      "from": "t",
+      "to": "g",
+      "relation": true
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "carry": {
+       "value": "2곳 이상",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 종이에서 2곳 이상이 화면으로 가고, 그래프 왼쪽에 2곳부터 위로 괄호가 생깁니다. 점 안 1은 1곳에 있어 괄호 아래에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "부딪히는 곳",
+   "role": "해 보기",
+   "title": "검사를 늘리면 응답이 느려집니다",
+   "body": "세 점을 이어 보면 오른쪽 위로 올라갑니다. 검사를 한 곳 늘릴 때마다 더 안전해지지만 응답은 0.6초씩 늦어집니다. 검사 수를 정하는 이 결정이 두 품질이 부딪히는 곳입니다.",
+   "takeaway": "선을 따라 위로 갈 때 응답이 어느 쪽으로 가는지 보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "안 1, 2"
+    ],
+    [
+     "안전한 안",
+     "안 2, 3"
+    ],
+    [
+     "고른 안",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "color": PERSON_COLORS[0],
+      "sub": "안전할수록 느려"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "가게 앱의 안",
+      "tabTone": "paper",
+      "rows": [
+       "안 1 · 입구",
+       "안 2 · 입구, 결제",
+       "안 3 · 셋 다"
+      ],
+      "rowTone": null,
+      "w": 143,
+      "topPad": true
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "품질 속성 시나리오",
+      "tabTone": "teal",
+      "rows": [
+       "주문 1000건이 몰려도",
+       "2초 안에 답한다",
+       "암호 하나가 새도",
+       "한 곳은 더 막는다"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "topPad": true
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 280,
+      "h": 176,
+      "name": false,
+      "plot": {
+       "title": "아키텍처 평가",
+       "titleTone": "teal",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "1초",
+         "2": "2초",
+         "3": "3초"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.45,
+        "max": 3.5,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "검사 1곳",
+         "2": "검사 2곳",
+         "3": "검사 3곳"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "points": [
+          [
+           1.2,
+           1
+          ],
+          [
+           1.8,
+           2
+          ],
+          [
+           2.4,
+           3
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.2,
+           1
+          ]
+         ],
+         "tag": "안 1"
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.8,
+           2
+          ]
+         ],
+         "tag": "안 2"
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           2.4,
+           3
+          ]
+         ],
+         "tag": "안 3"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 0,
+         "to": 2,
+         "text": "답 2초 안",
+         "tone": "sky"
+        },
+        {
+         "axis": "y",
+         "at": 0.2,
+         "from": 2,
+         "to": 3.5,
+         "text": "2곳 이상",
+         "tone": "violet"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "검사 하나 더",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "relation": true
+     },
+     "tg": {
+      "from": "t",
+      "to": "g",
+      "carry": {
+       "value": "0.6초 더",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "설계자에게서 검사 하나 더가 왼쪽 종이로, 종이에서 0.6초 더가 화면으로 가고, 안 1, 안 2, 안 3의 점을 잇는 선이 오른쪽 위로 그려집니다. 설계자의 이름표에 안전할수록 느려라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "골라서 적기",
+   "role": "답",
+   "title": "둘 다 맞는 안 2를 고르고 까닭을 적습니다",
+   "body": "두 괄호 안에 모두 드는 안은 안 2뿐이라 설계자는 안 2를 고릅니다. 그리고 고른 안과 버린 안, 그 기준을 종이에 적어 둡니다. 이 기록이 설계 근거이고, 나중에 사람이 바뀌어도 왜 두 곳인지 다시 따지지 않아도 됩니다.",
+   "takeaway": "기록에 버린 안이 왜 버려졌는지까지 적혔는지 보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "안 1, 2"
+    ],
+    [
+     "안전한 안",
+     "안 2, 3"
+    ],
+    [
+     "고른 안",
+     "안 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "color": PERSON_COLORS[0],
+      "sub": "안 2로!",
+      "tone": "green"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "품질 속성 시나리오",
+      "tabTone": "teal",
+      "rows": [
+       "주문 1000건이 몰려도",
+       "2초 안에 답한다",
+       "암호 하나가 새도",
+       "한 곳은 더 막는다"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "topPad": true
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 280,
+      "h": 176,
+      "name": false,
+      "plot": {
+       "title": "아키텍처 평가",
+       "titleTone": "teal",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "1초",
+         "2": "2초",
+         "3": "3초"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.45,
+        "max": 3.5,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "검사 1곳",
+         "2": "검사 2곳",
+         "3": "검사 3곳"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "points": [
+          [
+           1.2,
+           1
+          ],
+          [
+           1.8,
+           2
+          ],
+          [
+           2.4,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.2,
+           1
+          ]
+         ],
+         "tag": "안 1"
+        },
+        {
+         "kind": "dots",
+         "tone": "green",
+         "mark": "round",
+         "points": [
+          [
+           1.8,
+           2
+          ]
+         ],
+         "tag": "안 2",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           2.4,
+           3
+          ]
+         ],
+         "tag": "안 3"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 0,
+         "to": 2,
+         "text": "답 2초 안",
+         "tone": "sky"
+        },
+        {
+         "axis": "y",
+         "at": 0.2,
+         "from": 2,
+         "to": 3.5,
+         "text": "2곳 이상",
+         "tone": "violet"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "설계 근거",
+      "tabTone": "teal",
+      "rows": [
+       "고름 안 2: 입구, 결제",
+       "버림 안 1: 1곳뿐",
+       "버림 안 3: 2.4초",
+       "기준: 2초, 2곳"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 145,
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "relation": true
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "relation": true
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "까닭",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rg": {
+      "from": "r",
+      "to": "g",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "안 2",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "안 종이가 있던 왼쪽에 설계 근거라는 새 종이가 서고 설계자에게서 까닭이 갑니다. 고름 안 2 입구, 결제, 버림 안 1 1곳뿐, 버림 안 3 2.4초, 기준 2초와 2곳이 적히고, 종이에서 안 2가 화면으로 가 점 안 2가 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "송금 앱",
+   "role": "사례",
+   "title": "송금 앱에서는 안 3이 맞습니다",
+   "body": "같은 안 셋을 송금 앱에도 대 봅니다. 돈을 보내는 앱이라 3초까지는 기다려도 되지만, 암호가 새도 두 곳은 더 막아야 합니다. 시나리오의 수가 바뀌니 맞는 안도 안 3으로 바뀌고, 까닭도 새로 적습니다.",
+   "takeaway": "두 괄호가 어디로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "셋 다"
+    ],
+    [
+     "안전한 안",
+     "안 3"
+    ],
+    [
+     "고른 안",
+     "안 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "color": PERSON_COLORS[0],
+      "sub": "안 3으로!",
+      "tone": "green"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "품질 속성 시나리오",
+      "tabTone": "teal",
+      "rows": [
+       "송금 1000건이 몰려도",
+       "3초 안에 답한다",
+       "암호 하나가 새도",
+       "두 곳은 더 막는다"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 280,
+      "h": 176,
+      "name": false,
+      "plot": {
+       "title": "아키텍처 평가",
+       "titleTone": "teal",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "1초",
+         "2": "2초",
+         "3": "3초"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.45,
+        "max": 3.5,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "검사 1곳",
+         "2": "검사 2곳",
+         "3": "검사 3곳"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "points": [
+          [
+           1.2,
+           1
+          ],
+          [
+           1.8,
+           2
+          ],
+          [
+           2.4,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.2,
+           1
+          ]
+         ],
+         "tag": "안 1"
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.8,
+           2
+          ]
+         ],
+         "tag": "안 2"
+        },
+        {
+         "kind": "dots",
+         "tone": "green",
+         "mark": "round",
+         "points": [
+          [
+           2.4,
+           3
+          ]
+         ],
+         "tag": "안 3",
+         "reveal": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 0,
+         "to": 3,
+         "text": "답 3초 안",
+         "tone": "sky",
+         "reveal": true
+        },
+        {
+         "axis": "y",
+         "at": 0.2,
+         "from": 3,
+         "to": 3.5,
+         "text": "셋 다",
+         "tone": "violet",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "설계 근거",
+      "tabTone": "teal",
+      "rows": [
+       "고름 안 3: 셋 다",
+       "버림 안 1: 1곳뿐",
+       "버림 안 2: 2곳뿐",
+       "기준: 3초, 3곳"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 145,
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "송금 앱 요구",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "carry": {
+       "value": "3초, 3곳",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "carry": {
+       "value": "까닭",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "rg": {
+      "from": "r",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 종이가 송금 1000건이 몰려도 3초 안에 답한다, 암호 하나가 새도 두 곳은 더 막는다로 바뀝니다. 화면의 아래 괄호는 3초까지, 왼쪽 괄호는 3곳으로 옮겨 가고 점 안 3이 초록이 됩니다. 설계 근거에는 고름 안 3이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "상황과 수로 적고, 대 보고, 까닭을 남깁니다",
+   "body": "품질 요구사항은 상황과 한도가 있는 문장으로 적습니다. 안마다 그 문장에 대 보고 품질끼리 부딪히는 곳을 찾습니다. 고른 안만이 아니라 버린 안과 기준까지 적어 둡니다.",
+   "takeaway": "문장, 그래프, 기록이 어떤 차례로 이어지는지 짚어 보세요.",
+   "chips": [
+    [
+     "빠른 안",
+     "안 1, 2"
+    ],
+    [
+     "안전한 안",
+     "안 2, 3"
+    ],
+    [
+     "고른 안",
+     "안 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "설계자",
+      "color": PERSON_COLORS[0],
+      "sub": "안 2로!",
+      "tone": "green"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "품질 속성 시나리오",
+      "tabTone": "teal",
+      "rows": [
+       "주문 1000건이 몰려도",
+       "2초 안에 답한다",
+       "암호 하나가 새도",
+       "한 곳은 더 막는다"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "topPad": true
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 280,
+      "h": 176,
+      "name": false,
+      "plot": {
+       "title": "아키텍처 평가",
+       "titleTone": "teal",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "1초",
+         "2": "2초",
+         "3": "3초"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.45,
+        "max": 3.5,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "검사 1곳",
+         "2": "검사 2곳",
+         "3": "검사 3곳"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "points": [
+          [
+           1.2,
+           1
+          ],
+          [
+           1.8,
+           2
+          ],
+          [
+           2.4,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1.2,
+           1
+          ]
+         ],
+         "tag": "안 1"
+        },
+        {
+         "kind": "dots",
+         "tone": "green",
+         "mark": "round",
+         "points": [
+          [
+           1.8,
+           2
+          ]
+         ],
+         "tag": "안 2",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           2.4,
+           3
+          ]
+         ],
+         "tag": "안 3"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 0,
+         "to": 2,
+         "text": "답 2초 안",
+         "tone": "sky",
+         "reveal": true
+        },
+        {
+         "axis": "y",
+         "at": 0.2,
+         "from": 2,
+         "to": 3.5,
+         "text": "2곳 이상",
+         "tone": "violet",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "설계 근거",
+      "tabTone": "teal",
+      "rows": [
+       "고름 안 2: 입구, 결제",
+       "버림 안 1: 1곳뿐",
+       "버림 안 3: 2.4초",
+       "기준: 2초, 2곳"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 145,
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "relation": true
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "carry": {
+       "value": "2초, 2곳",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "carry": {
+       "value": "까닭",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "rg": {
+      "from": "r",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": "재고, 대 보고, 까닭 남기기"
+   },
+   "description": "다시 가게 앱입니다. 오른쪽 시나리오에서 2초와 2곳이 화면으로 가고 점 안 2가 초록입니다. 설계자에게서 왼쪽의 설계 근거로 까닭이 갑니다. 메모에 재고, 대 보고, 까닭 남기기라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, 0], "t": [0, -18.9], "s": [20.5, 0], "p": [20.5, -18.9], "r": [0, -18.9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
