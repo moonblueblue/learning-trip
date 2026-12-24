@@ -3109,6 +3109,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "security/kerckhoffs"
+            },
+            {
+              "id": "15",
+              "ref": "security/crypto-hash"
             }
           ]
         },
@@ -3120,11 +3124,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "security/rsa"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "security/key-exchange"
             }
           ]
@@ -3137,7 +3141,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "security/auth"
             }
           ]
@@ -3150,11 +3154,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "security/injection"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/memorybug"
             }
           ]
@@ -3167,7 +3171,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/side-channels"
             }
           ]
@@ -3180,15 +3184,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/social-engineering"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/anonymization"
             }
           ]
@@ -3201,7 +3205,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/quantum"
             }
           ]
@@ -10715,6 +10719,21 @@ const courseCatalog = {
             "programming/values-types"
           ],
           "page": "security/memorybug.html"
+        },
+        {
+          "id": "crypto-hash",
+          "title": "한 글자만 달라도 통째로 바뀌는 파일의 지문",
+          "titleEn": "A file fingerprint that changes completely with one letter",
+          "question": "내려받은 파일이 한 비트라도 바뀌었는지 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/cia",
+            "security/block-ciphers",
+            "algorithms/hash",
+            "computing-basics/text",
+            "os/data-protection"
+          ],
+          "page": "security/crypto-hash.html"
         }
       ]
     },
@@ -12458,6 +12477,7 @@ const courseCatalog = {
     "security/classical-ciphers": "security",
     "security/block-ciphers": "security",
     "security/kerckhoffs": "security",
+    "security/crypto-hash": "security",
     "security/rsa": "security",
     "security/key-exchange": "security",
     "security/auth": "security",

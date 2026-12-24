@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="내려받은 파일이 한 비트라도 바뀌었는지 어떻게 알아낼까요?">
+<title>한 글자만 달라도 통째로 바뀌는 파일의 지문</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=fa8dfbd2a882f3aa"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fc8ea92c919606d7"></script>
+<script defer blocking="render" src="./crypto-hash.en.js?v=876d07f868ff4849"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 해시와 메시지 인증</p>
+    <h1>한 글자만 달라도 통째로 바뀌는 파일의 지문</h1>
+    <p>내려받은 파일이 한 비트라도 바뀌었는지 어떻게 알아낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">파일에서 나온 값 견주기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">파일에서 나온 값 견주기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/crypto-hash.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 파일을 함수에 넣어 나온 값을 사이트에 적힌 값과 견준다. 값은 64글자인데 앞 세 글자와 끝 세 글자만 적었다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "내려받은 파일이 한 비트라도 바뀌었는지 어떻게 알아낼까요?",
+ "terms": [
+  {
+   "term": "암호 해시 함수",
+   "meaning": "길이에 상관없이 어떤 데이터든 정해진 길이의 값으로 바꾸는 함수로, 그 값에서 원래 데이터를 찾거나 같은 값이 나오는 다른 데이터를 찾기가 사실상 불가능하다.",
+   "step": 2
+  },
+  {
+   "term": "해시값",
+   "meaning": "해시 함수가 데이터에서 계산해 낸 정해진 길이의 값으로, 데이터의 지문처럼 쓴다.",
+   "step": 3
+  },
+  {
+   "term": "부호화",
+   "meaning": "데이터를 정해진 규칙에 따라 다른 꼴의 기호로 바꿔 적는 일로, 규칙만 알면 누구나 되돌릴 수 있어 비밀을 지켜 주지 않는다.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "받은 파일",
+   "role": "문제",
+   "title": "받은 파일이 올린 그대로인지 알 수 없습니다",
+   "body": "사이트에서 가격표 파일을 내려받았더니 101이라고 적혀 있습니다. 오는 길에 한 글자라도 바뀌었는지는 파일만 봐서 알 수 없습니다. 사이트에는 파일마다 짧은 값이 하나씩 적혀 있습니다.",
+   "takeaway": "왼쪽 파일의 글자와 오른쪽 목록의 가격표 줄을 보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "3글자"
+    ],
+    [
+     "나온 값 길이",
+     "?"
+    ],
+    [
+     "사이트의 값과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "101",
+       "(3글자)"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "f",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 101과 (3글자)가 적힌 파일이 있고, 오른쪽 위에 사이트에 적힌 값이라는 종이가 있습니다. 종이에는 가격표 ad5…306과 긴 기록 03f…600이 적혀 있습니다. 파일에서 종이로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함수에 넣기",
+   "role": "해 보기",
+   "title": "파일을 넣어 나온 값이 적힌 값과 다릅니다",
+   "body": "파일을 넣으면 정해진 길이의 값이 나오는 암호 해시 함수에 101을 넣습니다. 널리 쓰는 SHA-256이라는 함수이고, 나온 64글자는 앞뒤 세 글자씩만 적었습니다. 16d로 시작해 사이트의 ad5와 다르니, 올린 파일이 아닙니다.",
+   "takeaway": "나온 값과 목록의 가격표 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "3글자"
+    ],
+    [
+     "나온 값 길이",
+     "64글자"
+    ],
+    [
+     "사이트의 값과",
+     "다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "101",
+       "(3글자)"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ]
+     },
+     "h": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "SHA-256",
+      "sub": "암호 해시 함수",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "card",
+      "icon": "fingerprint",
+      "value": "16d…e44",
+      "caption": "64글자",
+      "name": "나온 값",
+      "nameSide": "left",
+      "w": 132,
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "101",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "h",
+      "to": "v",
+      "via": [
+       [
+        15.4,
+        8
+       ]
+      ],
+      "carry": {
+       "value": "16d…e44",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "c": {
+      "from": "v",
+      "to": "s",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "파일에서 101이 암호 해시 함수 상자로 가고, 상자에서 16d…e44가 나온 값 카드로 갑니다. 카드 아래쪽에 64글자라고 적혀 있습니다. 카드와 사이트에 적힌 값 사이의 선은 빨간 점선이고 가운데에 ✕가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 받기",
+   "role": "답",
+   "title": "올린 그대로인 파일은 값이 꼭 같습니다",
+   "body": "다시 받은 파일에는 100이라고 적혀 있고, 나온 값이 사이트의 값과 꼭 같습니다. 해시 함수에서 나온 이런 값이 해시값입니다. 글자 0과 1은 컴퓨터 안에서 비트 하나만 다른데도 해시값은 통째로 달라집니다.",
+   "takeaway": "나온 값과 초록 가격표 줄의 글자를 하나씩 맞춰 보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "3글자"
+    ],
+    [
+     "나온 값 길이",
+     "64글자"
+    ],
+    [
+     "사이트의 값과",
+     "같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "100",
+       "(3글자)"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "h": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "SHA-256",
+      "sub": "암호 해시 함수",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "card",
+      "icon": "fingerprint",
+      "value": "ad5…306",
+      "caption": "64글자",
+      "name": "나온 값",
+      "nameSide": "left",
+      "w": 132,
+      "sub": "해시값",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "h",
+      "to": "v",
+      "via": [
+       [
+        15.4,
+        8
+       ]
+      ],
+      "carry": {
+       "value": "ad5…306",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "c": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "ad5…306",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "파일의 글자가 100이 되고 함수에서 ad5…306이 나옵니다. 나온 값 카드의 이름 아래에 청록으로 해시값이라고 적힙니다. 카드에서 사이트에 적힌 값으로 진한 선이 가고 가격표 줄이 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "긴 파일",
+   "role": "사례",
+   "title": "300만 글자를 넣어도 64글자가 나옵니다",
+   "body": "이번에는 100을 백만 번 이어 적은 300만 글자 파일을 넣습니다. 나온 해시값은 여전히 64글자이고 사이트의 긴 기록 줄과 같습니다. 파일이 아무리 길어도 짧은 값 하나만 견주면 됩니다.",
+   "takeaway": "파일의 글자 수와 카드의 글자 수를 앞 단계와 견주어 보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "300만 글자"
+    ],
+    [
+     "나온 값 길이",
+     "64글자"
+    ],
+    [
+     "사이트의 값과",
+     "같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "100…100",
+       "(300만 글자)"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ],
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "h": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "SHA-256",
+      "sub": "암호 해시 함수",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "card",
+      "icon": "fingerprint",
+      "value": "03f…600",
+      "caption": "64글자",
+      "name": "나온 값",
+      "nameSide": "left",
+      "w": 132,
+      "sub": "해시값",
+      "reveal": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "300만 글자",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "h",
+      "to": "v",
+      "via": [
+       [
+        15.4,
+        8
+       ]
+      ],
+      "carry": {
+       "value": "03f…600",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "c": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "03f…600",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "파일에 100…100과 (300만 글자)가 적힙니다. 카드에는 03f…600과 64글자가 있습니다. 사이트에 적힌 값에서 긴 기록 줄이 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바꿔 적기",
+   "role": "사례",
+   "title": "부호화는 같은 내용을 다른 글자로 적습니다",
+   "body": "가격표로 돌아와, 이번에는 100을 누구나 보는 표대로 다른 글자로 바꿔 적습니다. 이렇게 규칙대로 바꿔 적는 일이 부호화이고, 여기서는 64가지 글자로 적는 Base64라는 규칙을 썼습니다. 나온 MTAw도 해시값처럼 알아볼 수 없어 보입니다.",
+   "takeaway": "한 파일에서 갈라진 두 길의 끝에 무엇이 적혔는지 보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "3글자"
+    ],
+    [
+     "나온 값 길이",
+     "64글자"
+    ],
+    [
+     "사이트의 값과",
+     "같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "100",
+       "(3글자)"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "h": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "SHA-256",
+      "sub": "암호 해시 함수",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "card",
+      "icon": "fingerprint",
+      "value": "ad5…306",
+      "caption": "64글자",
+      "name": "나온 값",
+      "nameSide": "left",
+      "w": 132,
+      "sub": "해시값"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "누구나 보는 표",
+      "sub": "키 없음",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 106,
+      "rows": [
+       "100↔MTAw",
+       "101↔MTAx"
+      ]
+     },
+     "e": {
+      "type": "sheet",
+      "name": "바꿔 적은 글",
+      "sub": "부호화 · Base64",
+      "nameSide": "left",
+      "topPad": true,
+      "w": 96,
+      "rows": [
+       "MTAw"
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "f",
+      "to": "h",
+      "reference": true
+     },
+     "b": {
+      "from": "h",
+      "to": "v",
+      "via": [
+       [
+        15.4,
+        8
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "v",
+      "to": "s",
+      "reference": true
+     },
+     "d": {
+      "from": "f",
+      "to": "p",
+      "carry": {
+       "value": "100",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "g": {
+      "from": "p",
+      "to": "e",
+      "carry": {
+       "value": "MTAw",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "파일은 다시 100이고 카드는 ad5…306입니다. 파일에서 왼쪽의 누구나 보는 표로 진한 화살표가 가고, 표에는 키 없음이라는 이름이 달려 있으며 100↔MTAw와 101↔MTAx가 적혀 있습니다. 표에서 MTAw가 나와 바꿔 적은 글에 닿습니다. 그 이름 아래에 청록으로 부호화 · Base64라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되돌리기",
+   "role": "사례",
+   "title": "부호화한 글은 누구나 되돌립니다",
+   "body": "바꿔 적은 글만 받은 사람도 같은 표를 거꾸로 읽으면 100이 나옵니다. 표는 누구나 볼 수 있고 키도 없습니다. 그래서 부호화는 비밀을 지켜 주지 않습니다.",
+   "takeaway": "화살표가 같은 표를 거꾸로 지나 파일로 돌아오는 것을 보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "3글자"
+    ],
+    [
+     "나온 값 길이",
+     "64글자"
+    ],
+    [
+     "사이트의 값과",
+     "같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "100",
+       "(3글자)"
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "h": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "SHA-256",
+      "sub": "암호 해시 함수",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "card",
+      "icon": "fingerprint",
+      "value": "ad5…306",
+      "caption": "64글자",
+      "name": "나온 값",
+      "nameSide": "left",
+      "w": 132,
+      "sub": "해시값"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "누구나 보는 표",
+      "sub": "키 없음",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 106,
+      "rows": [
+       "100↔MTAw",
+       "101↔MTAx"
+      ]
+     },
+     "e": {
+      "type": "sheet",
+      "name": "바꿔 적은 글",
+      "sub": "부호화 · Base64",
+      "nameSide": "left",
+      "topPad": true,
+      "w": 96,
+      "rows": [
+       "MTAw"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "f",
+      "to": "h",
+      "reference": true
+     },
+     "b": {
+      "from": "h",
+      "to": "v",
+      "via": [
+       [
+        15.4,
+        8
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "v",
+      "to": "s",
+      "reference": true
+     },
+     "d": {
+      "from": "p",
+      "to": "f",
+      "carry": {
+       "value": "100",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "g": {
+      "from": "e",
+      "to": "p",
+      "carry": {
+       "value": "MTAw",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "바꿔 적은 글에서 누구나 보는 표로 MTAw가 가고, 표에서 파일로 100이 갑니다. 닿으면 파일에 100이 나타납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거꾸로 가기",
+   "role": "사례",
+   "title": "해시값을 파일로 되돌리는 규칙은 없습니다",
+   "body": "해시값에서 파일로 가는 길은 막혀 있습니다. 300만 글자도 64글자로 줄었으니 원래 글자가 그 안에 다 들어 있지 않습니다. 그래서 해시값은 내용을 옮겨 적는 데가 아니라 바뀌었는지 확인하는 데 씁니다.",
+   "takeaway": "파일로 들어오려는 두 길 가운데 ✕가 있는 쪽을 찾아보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "3글자"
+    ],
+    [
+     "나온 값 길이",
+     "64글자"
+    ],
+    [
+     "사이트의 값과",
+     "같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "100",
+       "(3글자)"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "h": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "SHA-256",
+      "sub": "암호 해시 함수",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "card",
+      "icon": "fingerprint",
+      "value": "ad5…306",
+      "caption": "64글자",
+      "name": "나온 값",
+      "nameSide": "left",
+      "w": 132,
+      "sub": "해시값"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "누구나 보는 표",
+      "sub": "키 없음",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 106,
+      "rows": [
+       "100↔MTAw",
+       "101↔MTAx"
+      ]
+     },
+     "e": {
+      "type": "sheet",
+      "name": "바꿔 적은 글",
+      "sub": "부호화 · Base64",
+      "nameSide": "left",
+      "topPad": true,
+      "w": 96,
+      "rows": [
+       "MTAw"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "f",
+      "to": "h",
+      "reference": true
+     },
+     "b": {
+      "from": "h",
+      "to": "v",
+      "via": [
+       [
+        15.4,
+        8
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "v",
+      "to": "s",
+      "reference": true
+     },
+     "d": {
+      "from": "p",
+      "to": "f",
+      "reference": true
+     },
+     "g": {
+      "from": "e",
+      "to": "p",
+      "reference": true
+     },
+     "z": {
+      "from": "v",
+      "to": "f",
+      "cut": true,
+      "label": "막힘"
+     }
+    },
+    "memo": null
+   },
+   "description": "나온 값 카드에서 파일로 가운데 ✕가 있는 빨간 점선이 있고 막힘이라고 적혀 있습니다. 바꿔 적은 글과 표와 파일 사이의 선은 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "해시값은 확인하고 부호화는 옮겨 적습니다",
+   "body": "암호 해시 함수는 길이와 상관없이 파일마다 같은 길이의 지문을 만들고, 한 비트만 바뀌어도 지문이 달라집니다. 부호화는 누구나 되돌리는 바꿔 적기라서 확인에도 비밀에도 쓰지 않습니다.",
+   "takeaway": "파일에서 나간 두 길의 끝과 되돌아오는 길을 견주어 보세요.",
+   "chips": [
+    [
+     "파일 길이",
+     "3글자"
+    ],
+    [
+     "나온 값 길이",
+     "64글자"
+    ],
+    [
+     "사이트의 값과",
+     "같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "icon": "file",
+      "name": "파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 118,
+      "rows": [
+       "100",
+       "(3글자)"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "사이트에 적힌 값",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 132,
+      "rows": [
+       "가격표 ad5…306",
+       "긴 기록 03f…600"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "h": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "SHA-256",
+      "sub": "암호 해시 함수",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "card",
+      "icon": "fingerprint",
+      "value": "ad5…306",
+      "caption": "64글자",
+      "name": "나온 값",
+      "nameSide": "left",
+      "w": 132,
+      "sub": "해시값"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "누구나 보는 표",
+      "sub": "키 없음",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 106,
+      "rows": [
+       "100↔MTAw",
+       "101↔MTAx"
+      ]
+     },
+     "e": {
+      "type": "sheet",
+      "name": "바꿔 적은 글",
+      "sub": "부호화 · Base64",
+      "nameSide": "left",
+      "topPad": true,
+      "w": 96,
+      "rows": [
+       "MTAw"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "f",
+      "to": "h",
+      "reference": true
+     },
+     "b": {
+      "from": "h",
+      "to": "v",
+      "via": [
+       [
+        15.4,
+        8
+       ]
+      ],
+      "reference": true
+     },
+     "c": {
+      "from": "v",
+      "to": "s",
+      "reference": true
+     },
+     "d": {
+      "from": "p",
+      "to": "f",
+      "reference": true
+     },
+     "g": {
+      "from": "e",
+      "to": "p",
+      "reference": true
+     },
+     "z": {
+      "from": "v",
+      "to": "f",
+      "cut": true,
+      "label": "막힘"
+     }
+    },
+    "memo": "해시값은 지문, 부호화는 바꿔 적기"
+   },
+   "description": "한 파일에서 한쪽은 암호 해시 함수를 지나 해시값과 사이트에 적힌 값으로, 다른 쪽은 누구나 보는 표를 지나 바꿔 적은 글로 이어집니다. 해시값에서 파일로 가는 길에는 ✕가 있고 한 줄 메모가 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"f": [0, -8], "h": [15.4, -8], "v": [0, 8], "s": [0, 20.4], "p": [-14.4, -8], "e": [-14.4, 8.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
