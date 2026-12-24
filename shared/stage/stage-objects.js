@@ -2933,6 +2933,8 @@ Stage.objects = (() => {
     // marked green with a frame, the one found or read, as a slot row's marked cells (guide 5.3). [row, cell] marks one
     // cell alone, and its frame waits with it when reveal names the same cell (os/device-drivers round 1 B: a slot that
     // was written differed from the step before by its words only).
+    // before: ['old line', …]: on a sheet of lines, the words a revealed line replaces, shown until the new ones arrive
+    // (a table's was does the same per cell).
     // lineTag: {row, text, tone} (or a list of them): a tag on one plain row, a plate just past the board's right end at
     // that row's height, the row's words in the tag's ink (tone: a pill tone, teal by default as a term's). A term that
     // names one line of code (a breakpoint, a base case, an elif, a function's definition) goes there, not under the
@@ -2992,6 +2994,9 @@ Stage.objects = (() => {
           if (e.topPad) y += SHEET_TOP_PAD;
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
+          // before: the line that stands there until the new one arrives, by row (database/tuning: '찾기 100번: 90초' stays
+          // readable until '1초' lands on it). A row without one waits empty, as before.
+          (e.before ?? []).forEach((line, i) => { if (line != null && hidden(i, 0)) faceText(board, Stage.until(words), 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750, INK); });
           // A line's tag: a plate level with the screen just past the board's right end, at that line's height, and the
           // line's words in the tag's ink, so a term names one line and not the whole sheet (v2.29: '중단점', '기저 조건',
           // 'elif' and '함수 정의' beside or under a code sheet read as the sheet's name in seven lessons' reviews).

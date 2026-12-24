@@ -3471,6 +3471,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "software-engineering/state-diagrams"
+            },
+            {
+              "id": "23",
+              "ref": "software-engineering/pre-postconditions"
             }
           ]
         }
@@ -11636,6 +11640,19 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "software-engineering/state-diagrams.html"
+        },
+        {
+          "id": "pre-postconditions",
+          "title": "출금 함수를 부르기 전과 부른 뒤",
+          "titleEn": "Before and after calling withdraw",
+          "question": "함수를 부르기 전에 무엇이 참이어야 하고, 부른 뒤에는 무엇이 참이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/models",
+            "programming/specification",
+            "math/invariants"
+          ],
+          "page": "software-engineering/pre-postconditions.html"
         }
       ]
     },
@@ -13329,6 +13346,7 @@ const courseCatalog = {
     "software-engineering/models": "software-engineering",
     "software-engineering/sequence-diagrams": "software-engineering",
     "software-engineering/state-diagrams": "software-engineering",
+    "software-engineering/pre-postconditions": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
