@@ -2461,6 +2461,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "network/transport-layer"
+            },
+            {
+              "id": "27",
+              "ref": "network/ack-retransmit"
             }
           ]
         }
@@ -8625,6 +8629,18 @@ const courseCatalog = {
             "os/pipes"
           ],
           "page": "network/transport-layer.html"
+        },
+        {
+          "id": "ack-retransmit",
+          "title": "확인 응답과 재전송",
+          "titleEn": "Acknowledgment and retransmission",
+          "question": "보낸 조각이 닿았는지 보내는 쪽은 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/transport-services",
+            "network/queueing-delay"
+          ],
+          "page": "network/ack-retransmit.html"
         }
       ]
     },
@@ -10964,6 +10980,7 @@ const courseCatalog = {
     "network/email": "networking",
     "network/video-cdn": "networking",
     "network/transport-layer": "networking",
+    "network/ack-retransmit": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
