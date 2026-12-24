@@ -3645,6 +3645,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "software-engineering/design-methods"
+            },
+            {
+              "id": "28",
+              "ref": "software-engineering/design-patterns"
             }
           ]
         }
@@ -12356,6 +12360,19 @@ const courseCatalog = {
             "software-engineering/models"
           ],
           "page": "software-engineering/design-methods.html"
+        },
+        {
+          "id": "design-patterns",
+          "title": "할인이 늘어도 고치지 않는 코드",
+          "titleEn": "Code that stays the same as discounts grow",
+          "question": "할인 규칙을 세 곳에 복사해 두거나 할인 방식이 늘 때마다 조건문을 더하면 무엇이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/coupling-cohesion",
+            "programming/higher-order",
+            "programming/conditionals"
+          ],
+          "page": "software-engineering/design-patterns.html"
         }
       ]
     },
@@ -14142,6 +14159,7 @@ const courseCatalog = {
     "software-engineering/modules": "software-engineering",
     "software-engineering/coupling-cohesion": "software-engineering",
     "software-engineering/design-methods": "software-engineering",
+    "software-engineering/design-patterns": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
