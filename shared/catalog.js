@@ -2726,6 +2726,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "network/ethernet"
+            },
+            {
+              "id": "60",
+              "ref": "network/switch"
             }
           ]
         },
@@ -2737,15 +2741,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "network/wireless-links"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "network/wifi"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "network/cellular"
             }
           ]
@@ -9959,6 +9963,18 @@ const courseCatalog = {
             "computer-architecture/hexadecimal"
           ],
           "page": "network/ethernet.html"
+        },
+        {
+          "id": "switch",
+          "title": "스스로 표를 채우는 스위치",
+          "titleEn": "A switch that fills its own table",
+          "question": "스위치는 프레임을 어느 포트로 보낼지 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/ethernet",
+            "network/network-devices"
+          ],
+          "page": "network/switch.html"
         }
       ]
     },
@@ -13117,6 +13133,7 @@ const courseCatalog = {
     "network/multiple-access": "networking",
     "network/random-access": "networking",
     "network/ethernet": "networking",
+    "network/switch": "networking",
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",
