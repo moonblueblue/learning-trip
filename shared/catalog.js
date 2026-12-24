@@ -3498,14 +3498,18 @@ const courseCatalog = {
             },
             {
               "id": "43",
-              "ref": "security/secure-boot"
+              "ref": "security/same-origin"
             },
             {
               "id": "44",
-              "ref": "security/side-channels"
+              "ref": "security/secure-boot"
             },
             {
               "id": "45",
+              "ref": "security/side-channels"
+            },
+            {
+              "id": "46",
               "ref": "security/forged-routes"
             }
           ]
@@ -3518,19 +3522,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "security/social-engineering"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "security/privacy-control"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "security/anonymization"
             }
           ]
@@ -3543,11 +3547,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "security/quantum"
             }
           ]
@@ -12358,6 +12362,20 @@ const courseCatalog = {
             "network/cookies"
           ],
           "page": "security/sessions.html"
+        },
+        {
+          "id": "same-origin",
+          "title": "읽기는 막고 보내기는 막지 않는 브라우저",
+          "titleEn": "A browser that blocks reading but not sending",
+          "question": "다른 사이트는 은행 화면을 읽을 수 없는데, 은행으로 요청을 보내는 것도 막혀 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/sessions",
+            "security/auth",
+            "computing-basics/web-http",
+            "network/cookies"
+          ],
+          "page": "security/same-origin.html"
         }
       ]
     },
@@ -14643,6 +14661,7 @@ const courseCatalog = {
     "security/stack-smashing": "security",
     "security/supply-chain": "security",
     "security/sessions": "security",
+    "security/same-origin": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
     "security/forged-routes": "security",
