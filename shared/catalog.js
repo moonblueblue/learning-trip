@@ -2543,6 +2543,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "network/aimd"
+            },
+            {
+              "id": "37",
+              "ref": "network/slow-start"
             }
           ]
         },
@@ -2554,7 +2558,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "network/signals"
             }
           ]
@@ -2567,7 +2571,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "network/wireless-links"
             }
           ]
@@ -9056,6 +9060,18 @@ const courseCatalog = {
           "page": "network/aimd.html"
         },
         {
+          "id": "slow-start",
+          "title": "두 배로 늘리다 하나씩",
+          "titleEn": "Doubling, then one at a time",
+          "question": "막 맺은 연결은 보내는 양을 얼마나 빨리 늘릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/aimd",
+            "network/tcp"
+          ],
+          "page": "network/slow-start.html"
+        },
+        {
           "id": "wireless-links",
           "title": "벽 뒤에서 느려지는 까닭",
           "titleEn": "Why it slows behind a wall",
@@ -11695,6 +11711,7 @@ const courseCatalog = {
     "network/flow": "networking",
     "network/congestion": "networking",
     "network/aimd": "networking",
+    "network/slow-start": "networking",
     "network/signals": "networking",
     "network/wireless-links": "networking",
     "database/file-problems": "databases",
