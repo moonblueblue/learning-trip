@@ -2612,6 +2612,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "network/ip-datagram"
+            },
+            {
+              "id": "43",
+              "ref": "network/ping"
             }
           ]
         },
@@ -2623,11 +2627,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "network/signals"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "network/framing"
             }
           ]
@@ -2640,11 +2644,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "network/wireless-links"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "network/cellular"
             }
           ]
@@ -9396,6 +9400,18 @@ const courseCatalog = {
           "page": "network/ip-datagram.html"
         },
         {
+          "id": "ping",
+          "title": "길에 선 라우터 알아내기",
+          "titleEn": "Finding the routers on the way",
+          "question": "상대 기계까지 가는 길에 어느 라우터들을 거치는지 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/ip-datagram",
+            "network/sliding-window"
+          ],
+          "page": "network/ping.html"
+        },
+        {
           "id": "framing",
           "title": "어디서 끊어 읽을까",
           "titleEn": "Where to cut",
@@ -12142,6 +12158,7 @@ const courseCatalog = {
     "network/http23": "networking",
     "network/forwarding-routing": "networking",
     "network/ip-datagram": "networking",
+    "network/ping": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/wireless-links": "networking",
