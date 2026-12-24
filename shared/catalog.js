@@ -3762,6 +3762,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "software-engineering/contracts"
+            },
+            {
+              "id": "36",
+              "ref": "software-engineering/rest"
             }
           ]
         }
@@ -12877,6 +12881,20 @@ const courseCatalog = {
             "programming/higher-order"
           ],
           "page": "software-engineering/contracts.html"
+        },
+        {
+          "id": "rest",
+          "title": "주소와 메서드로 데이터 다루기",
+          "titleEn": "Handling data with addresses and methods",
+          "question": "주소 하나와 GET, POST 같은 말만으로 서버의 데이터를 어떻게 다룰 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/contracts",
+            "network/http",
+            "computing-basics/web-http",
+            "network/uri"
+          ],
+          "page": "software-engineering/rest.html"
         }
       ]
     },
@@ -14766,6 +14784,7 @@ const courseCatalog = {
     "software-engineering/monolith-microservices": "software-engineering",
     "software-engineering/architecture-evaluation": "software-engineering",
     "software-engineering/contracts": "software-engineering",
+    "software-engineering/rest": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

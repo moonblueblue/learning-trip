@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="주소 하나와 GET, POST 같은 말만으로 서버의 데이터를 어떻게 다룰 수 있을까요?">
+<title>주소와 메서드로 데이터 다루기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=8c9f63ec28ec658a"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=46a7e3a3d8608e11"></script>
+<script defer blocking="render" src="./rest.en.js?v=953b669816ebfcdd"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 API와 인터페이스 설계</p>
+    <h1>주소와 메서드로 데이터 다루기</h1>
+    <p>주소 하나와 GET, POST 같은 말만으로 서버의 데이터를 어떻게 다룰 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">책 앱이 서버에 부탁하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">책 앱이 서버에 부탁하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/rest.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// /books/7은 서버가 가진 책 7의 주소이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "주소 하나와 GET, POST 같은 말만으로 서버의 데이터를 어떻게 다룰 수 있을까요?",
+ "terms": [
+  {
+   "term": "엔드포인트",
+   "meaning": "서버가 요청을 받는 자리 하나. 메서드와 주소의 짝 하나로 정해진다",
+   "step": 3
+  },
+  {
+   "term": "REST",
+   "meaning": "데이터를 주소로 가리키고 할 일은 HTTP 메서드로 정하는 API 설계 방식",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 짐작하기",
+   "role": "문제",
+   "title": "지우려는데 기능 이름이 달라 실패했습니다",
+   "body": "책 앱이 책 7을 지우려고 기능 이름을 /delBook7이라고 짐작해 보냈습니다. 서버가 지은 이름은 /book_rm7이라 404가 나왔습니다. 기능마다 다른 이름을 외우지 않고 부탁할 수는 없을까요?",
+   "takeaway": "요청의 이름과 API 문서의 세 이름을 견주어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "지우기"
+    ],
+    [
+     "주소",
+     "?"
+    ],
+    [
+     "결과",
+     "404"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트",
+      "done": null,
+      "reveal": null
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "404",
+      "tagTone": "red",
+      "harmed": true,
+      "done": null,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "API 문서",
+      "tabTone": "paper",
+      "rows": [
+       "/getBook7",
+       "/newBook",
+       "/book_rm7"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": null,
+      "lineTag": null
+     },
+     "r7": {
+      "type": "card",
+      "value": "책 7",
+      "caption": null,
+      "w": 96,
+      "tab": null,
+      "tabTone": "gray",
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r7"
+      ],
+      "name": "서버의 책",
+      "nameSide": "above",
+      "room": 8
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "label": "/delBook7",
+      "labelTone": "amber",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "sr": {
+      "from": "s",
+      "to": "r7",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 클라이언트에서 /delBook7이라고 적힌 선이 가운데 서버로 가고, 서버가 붉어지며 404가 뜹니다. 서버 앞의 API 문서에는 /getBook7, /newBook, /book_rm7이 적혀 있고, 오른쪽 위 서버의 책 구역으로 가는 선은 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 붙이기",
+   "role": "해 보기",
+   "title": "기능 대신 책마다 주소를 붙입니다",
+   "body": "이번에는 기능이 아니라 데이터에 이름을 붙입니다. 책 7은 /books/7이고, 책 전체는 /books입니다. 요청이 /books/7이라고만 해도 서버는 어느 책인지 알지만, 무엇을 할지는 아직 모릅니다.",
+   "takeaway": "요청의 주소와 같은 주소가 적힌 책을 찾아보세요.",
+   "chips": [
+    [
+     "할 일",
+     "?"
+    ],
+    [
+     "주소",
+     "/books/7"
+    ],
+    [
+     "결과",
+     "책 7 찾음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "API 문서",
+      "tabTone": "paper",
+      "rows": [
+       "책 보기: /books/7",
+       "책 더하기: /books",
+       "책 지우기: /books/7"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": null,
+      "lineTag": null
+     },
+     "r7": {
+      "type": "card",
+      "value": "책 7",
+      "caption": "/books/7",
+      "w": 96,
+      "tab": "할 일 ?",
+      "tabTone": "gray",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r7"
+      ],
+      "name": "서버의 책",
+      "nameSide": "above",
+      "room": 8
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "label": "/books/7",
+      "labelTone": "amber",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "주소",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r7",
+      "carry": {
+       "value": "/books/7",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "책 7 카드 아래쪽에 /books/7이라는 주소가 생깁니다. 선 위에 /books/7이라고 적힌 요청이 서버를 지나 책 7로 가고, 책 7에 할 일은 물음표라고 붙습니다. 문서에는 하는 일마다 주소가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "할 일 말하기",
+   "role": "해 보기",
+   "title": "할 일은 GET 같은 메서드로 말합니다",
+   "body": "주소 앞에 HTTP 메서드를 붙입니다. GET /books/7은 책 7을 보여 달라는 말입니다. 이렇게 메서드와 주소의 짝 하나로 정해지는, 서버가 요청을 받는 자리가 엔드포인트입니다.",
+   "takeaway": "API 문서의 한 줄을 메서드와 주소로 나눠 읽어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "GET"
+    ],
+    [
+     "주소",
+     "/books/7"
+    ],
+    [
+     "결과",
+     "책 7 읽기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "API 문서",
+      "tabTone": "paper",
+      "rows": [
+       "GET /books/7",
+       "POST /books",
+       "DELETE /books/7"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": {
+       "0": "teal"
+      },
+      "lineTag": [
+       {
+        "row": 0,
+        "text": "엔드포인트",
+        "tone": "teal",
+        "gap": 4
+       }
+      ]
+     },
+     "r7": {
+      "type": "card",
+      "value": "책 7",
+      "caption": "/books/7",
+      "w": 96,
+      "tab": "읽기",
+      "tabTone": "green",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r7"
+      ],
+      "name": "서버의 책",
+      "nameSide": "above",
+      "room": 8
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "label": "GET /books/7",
+      "labelTone": "amber",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "메서드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r7",
+      "carry": {
+       "value": "GET",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "선 위의 글자가 GET /books/7이 되어 서버를 지나 책 7로 가고, 책 7에 읽기가 붙습니다. 문서의 세 줄은 GET /books/7, POST /books, DELETE /books/7이 되고, 첫 줄에 엔드포인트라는 꼬리표가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "응답 받기",
+   "role": "해 보기",
+   "title": "서버가 책 7을 응답으로 돌려줍니다",
+   "body": "서버는 가리킨 책을 찾아 응답에 담아 보냅니다. 상태 코드 200은 잘 됐다는 뜻입니다. 앱은 서버가 책을 어디에 어떻게 두었는지 몰라도 주소로 부탁한 것을 받습니다.",
+   "takeaway": "책 7에서 클라이언트까지 돌아오는 길을 따라가 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "GET"
+    ],
+    [
+     "주소",
+     "/books/7"
+    ],
+    [
+     "결과",
+     "책 7 받음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트: 책 7 받음",
+      "done": true,
+      "reveal": [
+       "done",
+       "role"
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "API 문서",
+      "tabTone": "paper",
+      "rows": [
+       "GET /books/7",
+       "POST /books",
+       "DELETE /books/7"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": {
+       "0": "teal"
+      },
+      "lineTag": [
+       {
+        "row": 0,
+        "text": "엔드포인트",
+        "tone": "teal",
+        "gap": 4
+       }
+      ]
+     },
+     "r7": {
+      "type": "card",
+      "value": "책 7",
+      "caption": "/books/7",
+      "w": 96,
+      "tabTone": "gray"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r7"
+      ],
+      "name": "서버의 책",
+      "nameSide": "above",
+      "room": 8
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "s",
+      "to": "c",
+      "label": "200 책 7",
+      "labelTone": "green",
+      "carry": {
+       "value": "응답",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "relation": true
+     },
+     "sr": {
+      "from": "r7",
+      "to": "s",
+      "carry": {
+       "value": "책 7",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "선이 거꾸로 바뀌어 책 7에서 서버로, 서버에서 클라이언트로 갑니다. 돌아오는 선에는 200 책 7이라고 적혀 있고, 클라이언트가 초록이 되며 책 7 받음이 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "책 더하기",
+   "role": "해 보기",
+   "title": "POST로 책 전체에 새 책을 더합니다",
+   "body": "아직 없는 책에는 번호가 없습니다. 그래서 책 전체의 주소 /books에 POST를 보냅니다. 서버는 새 책을 만들고 /books/8이라는 주소를 붙입니다.",
+   "takeaway": "요청의 주소와 새 책의 주소를 견주어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "POST"
+    ],
+    [
+     "주소",
+     "/books"
+    ],
+    [
+     "결과",
+     "책 8 생김"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "API 문서",
+      "tabTone": "paper",
+      "rows": [
+       "GET /books/7",
+       "POST /books",
+       "DELETE /books/7"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "teal"
+      },
+      "lineTag": [
+       {
+        "row": 1,
+        "text": "엔드포인트",
+        "tone": "teal",
+        "gap": 4
+       }
+      ]
+     },
+     "r7": {
+      "type": "card",
+      "value": "책 7",
+      "caption": "/books/7",
+      "w": 96,
+      "tabTone": "gray"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r7",
+       "r8"
+      ],
+      "name": "서버의 책",
+      "nameSide": "above",
+      "room": 8
+     },
+     "r8": {
+      "type": "card",
+      "value": "책 8",
+      "caption": "/books/8",
+      "w": 96,
+      "tab": "새 책",
+      "tabTone": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "label": "POST /books",
+      "labelTone": "amber",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "POST",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r8",
+      "carry": {
+       "value": "책 8",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        -9.5,
+        21.2
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "선이 다시 앞으로 향합니다. POST /books라고 적힌 요청이 서버로 가고, 서버의 책 구역 왼쪽에 /books/8이라는 주소를 단 책 8이 새 책이라는 표시와 함께 생깁니다. 문서의 엔드포인트 꼬리표는 POST /books 줄로 옮겨 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 지우기",
+   "role": "답",
+   "title": "같은 주소에 DELETE를 보내면 지워집니다",
+   "body": "처음에 못 지운 책 7을 이제 지웁니다. 볼 때와 같은 주소 /books/7에 메서드만 DELETE로 바꿨습니다. 이렇게 데이터는 주소로, 할 일은 메서드로 정하는 API 설계 방식이 REST입니다.",
+   "takeaway": "보기 요청과 지우기 요청에서 같은 것과 다른 것을 찾아보세요.",
+   "chips": [
+    [
+     "할 일",
+     "DELETE"
+    ],
+    [
+     "주소",
+     "/books/7"
+    ],
+    [
+     "결과",
+     "책 7 지움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "REST API 문서",
+      "tabTone": "teal",
+      "rows": [
+       "GET /books/7",
+       "POST /books",
+       "DELETE /books/7"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": {
+       "2": "teal"
+      },
+      "lineTag": [
+       {
+        "row": 2,
+        "text": "엔드포인트",
+        "tone": "teal",
+        "gap": 4
+       }
+      ]
+     },
+     "r7": {
+      "type": "card",
+      "value": "✕",
+      "caption": "/books/7",
+      "w": 96,
+      "tabTone": "gray",
+      "tab": "지움",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r7",
+       "r8"
+      ],
+      "name": "서버의 책",
+      "nameSide": "above",
+      "room": 8
+     },
+     "r8": {
+      "type": "card",
+      "value": "책 8",
+      "caption": "/books/8",
+      "w": 96,
+      "tab": "새 책",
+      "tabTone": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "label": "DELETE /books/7",
+      "labelTone": "amber",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "REST",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r7",
+      "carry": {
+       "value": "DELETE",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "선 위의 글자가 DELETE /books/7로 바뀐 요청이 서버를 지나 책 7로 가고, 책 7 자리는 ✕ 가 되며 지움이 붙습니다. 책 8은 그대로입니다. 문서의 엔드포인트 꼬리표는 DELETE 줄로 옮겨 가고, 이름은 REST API 문서로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주문 다루기",
+   "role": "사례",
+   "title": "주문도 주소만 바꿔 똑같이 다룹니다",
+   "body": "카페 앱의 주문을 취소하는 일도 같습니다. 주문 3의 주소는 /orders/3이고, 취소는 DELETE입니다. 데이터의 종류가 달라도 새 기능 이름을 외우지 않습니다.",
+   "takeaway": "책 요청에서 바뀐 부분이 어디인지 짚어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "DELETE"
+    ],
+    [
+     "주소",
+     "/orders/3"
+    ],
+    [
+     "결과",
+     "주문 3 지움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "REST API 문서",
+      "tabTone": "teal",
+      "rows": [
+       "GET /orders/3",
+       "POST /orders",
+       "DELETE /orders/3"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": {
+       "2": "teal"
+      },
+      "lineTag": [
+       {
+        "row": 2,
+        "text": "엔드포인트",
+        "tone": "teal",
+        "gap": 4
+       }
+      ]
+     },
+     "o3": {
+      "type": "card",
+      "value": "✕",
+      "caption": "/orders/3",
+      "w": 96,
+      "tab": "지움",
+      "tabTone": "gray",
+      "reveal": true
+     },
+     "o4": {
+      "type": "card",
+      "value": "주문 4",
+      "caption": "/orders/4",
+      "w": 96,
+      "tab": null,
+      "tabTone": "gray",
+      "reveal": null
+     },
+     "zo": {
+      "type": "zone",
+      "around": [
+       "o3",
+       "o4"
+      ],
+      "name": "서버의 주문",
+      "nameSide": "above",
+      "room": 8
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "label": "DELETE /orders/3",
+      "labelTone": "amber",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "주소",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "o3",
+      "carry": {
+       "value": "DELETE",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "책이 있던 구역이 서버의 주문이 되어 주문 3과 주문 4의 자리가 섭니다. DELETE /orders/3이라고 적힌 요청이 서버를 지나 주문 3으로 가고, 그 자리는 ✕ 가 되며 지움이 붙습니다. 문서의 세 줄도 /orders로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "주소가 대상을, 메서드가 할 일을 정합니다",
+   "body": "REST로 설계한 API에서는 요청을 둘로 나눠 읽습니다. 주소는 어느 데이터인지, 메서드는 무엇을 할지입니다. 그래서 처음 보는 엔드포인트도 무엇을 하는지 짐작할 수 있습니다.",
+   "takeaway": "DELETE /books/8이라면 어느 카드가 어떻게 될지 짚어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "GET"
+    ],
+    [
+     "주소",
+     "/books/8"
+    ],
+    [
+     "결과",
+     "책 8 읽기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "role": "클라이언트"
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "REST API 문서",
+      "tabTone": "teal",
+      "rows": [
+       "GET /books/8",
+       "POST /books",
+       "DELETE /books/8"
+      ],
+      "w": 138,
+      "topPad": true,
+      "rowGap": 0,
+      "rowTone": {
+       "0": "teal"
+      },
+      "lineTag": [
+       {
+        "row": 0,
+        "text": "엔드포인트",
+        "tone": "teal",
+        "gap": 4
+       }
+      ]
+     },
+     "r7": {
+      "type": "card",
+      "value": "✕",
+      "caption": "/books/7",
+      "w": 96,
+      "tab": "지움",
+      "tabTone": "gray",
+      "reveal": null
+     },
+     "r8": {
+      "type": "card",
+      "value": "책 8",
+      "caption": "/books/8",
+      "w": 96,
+      "tab": "읽기",
+      "tabTone": "green",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r7",
+       "r8"
+      ],
+      "name": "서버의 책",
+      "nameSide": "above",
+      "room": 8
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "label": "GET /books/8",
+      "labelTone": "amber",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "GET",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r8",
+      "carry": {
+       "value": "GET",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "via": [
+       [
+        -9.5,
+        21.2
+       ]
+      ]
+     }
+    },
+    "memo": "주소는 대상, 메서드는 할 일"
+   },
+   "description": "구역이 다시 서버의 책이 되고 지운 책 7의 자리와 책 8이 섭니다. GET /books/8이라고 적힌 요청이 서버를 지나 책 8로 가고, 문서의 청록색 엔드포인트 줄도 GET /books/8입니다. 메모에 주소는 대상, 메서드는 할 일이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "computer", "device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "s": [0, 21.2], "r7": [0, 33.1], "r8": [-9.5, 33.1], "o3": [0, 33.1], "o4": [-9.5, 33.1], "g": [16.85, 21.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
