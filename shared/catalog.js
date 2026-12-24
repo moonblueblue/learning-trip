@@ -3730,6 +3730,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "software-engineering/event-driven"
+            },
+            {
+              "id": "33",
+              "ref": "software-engineering/monolith-microservices"
             }
           ]
         }
@@ -12710,6 +12714,20 @@ const courseCatalog = {
             "programming/queues"
           ],
           "page": "software-engineering/event-driven.html"
+        },
+        {
+          "id": "monolith-microservices",
+          "title": "프로그램 하나와 작은 서비스 여럿",
+          "titleEn": "One program or many small services",
+          "question": "가게 앱을 큰 프로그램 하나로 둘 때와 작은 서비스 여럿으로 나눌 때 무엇을 얻고 무엇을 잃을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/event-driven",
+            "software-engineering/software-lifecycle",
+            "computing-basics/networks",
+            "computer-architecture/latency-numbers"
+          ],
+          "page": "software-engineering/monolith-microservices.html"
         }
       ]
     },
@@ -14561,6 +14579,7 @@ const courseCatalog = {
     "software-engineering/architecture-views": "software-engineering",
     "software-engineering/architecture-styles": "software-engineering",
     "software-engineering/event-driven": "software-engineering",
+    "software-engineering/monolith-microservices": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

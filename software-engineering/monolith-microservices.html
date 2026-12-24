@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가게 앱을 큰 프로그램 하나로 둘 때와 작은 서비스 여럿으로 나눌 때 무엇을 얻고 무엇을 잃을까요?">
+<title>프로그램 하나와 작은 서비스 여럿</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6866d934f9b746f8"></script>
+<script defer blocking="render" src="./monolith-microservices.en.js?v=30ef4b1fff195801"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 소프트웨어 아키텍처</p>
+    <h1>프로그램 하나와 작은 서비스 여럿</h1>
+    <p>가게 앱을 큰 프로그램 하나로 둘 때와 작은 서비스 여럿으로 나눌 때 무엇을 얻고 무엇을 잃을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 가게 앱을 짜는 두 구조</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 가게 앱을 짜는 두 구조</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 사람 색은 만든 뒤 무작위로 바꿨다(가이드 8절).
+// 만든 곳: docs/lesson-data/software-engineering/monolith-microservices.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽은 한 덩어리, 오른쪽은 같은 기능 셋을 따로 도는 서비스로 나눈 것이다. 붉은색은 멈춘 곳이다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(2);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "가게 앱을 큰 프로그램 하나로 둘 때와 작은 서비스 여럿으로 나눌 때 무엇을 얻고 무엇을 잃을까요?",
+ "terms": [
+  {
+   "term": "모놀리식 아키텍처",
+   "meaning": "앱의 모든 기능을 프로그램 하나로 묶어 한꺼번에 릴리스하는 구조",
+   "step": 1
+  },
+  {
+   "term": "마이크로서비스",
+   "meaning": "앱을 기능마다 작은 프로그램으로 나눠 저마다 따로 돌고 따로 릴리스하게 한 구조",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결제 고치기",
+   "role": "문제",
+   "title": "결제만 고쳤는데 세 팀이 함께 릴리스합니다",
+   "body": "가게 앱은 상품, 장바구니, 결제를 프로그램 하나로 묶었고, 이런 구조를 모놀리식 아키텍처라고 합니다. 결제 팀이 결제만 고쳐도 프로그램 전체를 다시 릴리스해야 해서 세 팀이 날짜를 맞춥니다. 기능마다 프로그램을 나누면 더 나을까요?",
+   "takeaway": "고친 것은 하나인데 몇 팀이 움직이는지 보세요.",
+   "chips": [
+    [
+     "릴리스",
+     "3팀"
+    ],
+    [
+     "한 번 부름",
+     "?"
+    ],
+    [
+     "멈춘 기능",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "결제 팀",
+      "color": PERSON_COLORS[0]
+     },
+     "m": {
+      "type": "device",
+      "icon": "square",
+      "name": "가게 프로그램",
+      "sub": "모놀리식 아키텍처",
+      "nameTone": "teal",
+      "nameSide": "left",
+      "tag": "세 팀 함께",
+      "tagTone": "amber",
+      "reveal": "tag"
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "고친 결제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽의 결제 팀에서 뒤쪽의 큰 상자 가게 프로그램으로 고친 결제가 갑니다. 상자 위에 세 팀 함께라는 노란 글이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셋으로 나누기",
+   "role": "해 보기",
+   "title": "나누면 결제 팀만 릴리스합니다",
+   "body": "같은 기능을 작은 프로그램 셋으로 나눠 봅니다. 이제 결제 팀은 결제 프로그램만 고쳐 혼자 릴리스합니다. 이렇게 작은 프로그램으로 나눠 저마다 따로 돌리고 따로 릴리스하는 구조가 마이크로서비스입니다.",
+   "takeaway": "같은 고침이 왼쪽과 오른쪽에서 몇 팀을 움직이는지 견줘 보세요.",
+   "chips": [
+    [
+     "릴리스",
+     "3팀 · 1팀"
+    ],
+    [
+     "한 번 부름",
+     "?"
+    ],
+    [
+     "멈춘 기능",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "결제 팀",
+      "color": PERSON_COLORS[0]
+     },
+     "m": {
+      "type": "device",
+      "icon": "square",
+      "name": "가게 프로그램",
+      "sub": "모놀리식 아키텍처",
+      "nameTone": "teal",
+      "nameSide": "left",
+      "tag": "세 팀 함께",
+      "tagTone": "amber",
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "한 팀만",
+      "tagTone": "green",
+      "reveal": "tag"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "장바구니",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "상품",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "마이크로서비스",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "s",
+       "c",
+       "g"
+      ]
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "고친 결제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        9.4,
+        -8.8
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "고친 결제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽에 장바구니, 결제, 상품이라는 작은 상자 셋이 마이크로서비스라는 구역에 섰습니다. 고친 결제가 왼쪽의 큰 상자와 오른쪽의 결제 상자에 갑니다. 큰 상자에는 세 팀 함께, 결제 상자에는 한 팀만이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결제 멈추기",
+   "role": "해 보기",
+   "title": "한 덩어리는 전부, 나누면 결제만 멈춥니다",
+   "body": "이번에는 결제 팀이 메모리를 끝없이 쓰는 코드를 잘못 내보냈습니다. 한 프로그램이면 상품 보기와 장바구니까지 함께 멈춥니다. 나눠 두면 결제는 안 되어도 상품을 보고 장바구니에 담는 일은 이어집니다.",
+   "takeaway": "붉게 멈춘 곳의 넓이를 양쪽에서 견줘 보세요.",
+   "chips": [
+    [
+     "릴리스",
+     "3팀 · 1팀"
+    ],
+    [
+     "한 번 부름",
+     "?"
+    ],
+    [
+     "멈춘 기능",
+     "3개 · 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "결제 팀",
+      "color": PERSON_COLORS[0],
+      "sub": "✕ 코드 실수",
+      "tone": "red",
+      "mark": "no"
+     },
+     "m": {
+      "type": "device",
+      "icon": "square",
+      "name": "가게 프로그램",
+      "sub": "모놀리식 아키텍처",
+      "nameTone": "teal",
+      "nameSide": "left",
+      "tag": "✕ 3개 멈춤",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "✕ 1개 멈춤",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "장바구니",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "상품",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "마이크로서비스",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "s",
+       "c",
+       "g"
+      ]
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "잘못된 결제",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        9.4,
+        -8.8
+       ]
+      ],
+      "carry": {
+       "value": "잘못된 결제",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "결제 팀에 틀림 표시와 코드 실수라는 글이 붙었습니다. 잘못된 결제가 두 곳에 닿자 큰 상자는 전체가 붉어지고 3개 멈춤이라고 적힙니다. 오른쪽에서는 결제 상자만 붉어지고 1개 멈춤이라고 적힙니다. 상품과 장바구니는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서로 부르기",
+   "role": "해 보기",
+   "title": "나누면 부를 때마다 네트워크를 건넙니다",
+   "body": "코드를 되돌리고 손님이 결제하기를 누르면 장바구니가 결제를 부릅니다. 한 프로그램 안에서는 0.0001 ms쯤이면 됩니다. 따로 도는 프로그램끼리는 네트워크를 건너 0.5 ms쯤 걸립니다.",
+   "takeaway": "같은 부름에 걸린 시간을 왼쪽과 오른쪽에서 견줘 보세요.",
+   "chips": [
+    [
+     "릴리스",
+     "3팀 · 1팀"
+    ],
+    [
+     "한 번 부름",
+     "5000배"
+    ],
+    [
+     "멈춘 기능",
+     "3개 · 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "손님",
+      "color": PERSON_COLORS[1]
+     },
+     "m": {
+      "type": "device",
+      "icon": "square",
+      "name": "가게 프로그램",
+      "sub": "모놀리식 아키텍처",
+      "nameTone": "teal",
+      "nameSide": "left",
+      "tag": "안에서 0.0001 ms",
+      "tagTone": "green",
+      "reveal": "tag"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "네트워크 0.5 ms",
+      "tagTone": "red",
+      "reveal": "tag"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "장바구니",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "상품",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "마이크로서비스",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "s",
+       "c",
+       "g"
+      ]
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "결제하기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        0,
+        -8.8
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "결제하기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "부름",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "앞에 손님이 섰습니다. 결제하기가 큰 상자로 가서 안에서 0.0001 ms 만에 끝납니다. 오른쪽에서는 장바구니 상자로 가고, 거기서 결제 상자로 부름이 한 번 더 건너가 네트워크 0.5 ms라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "득실 적기",
+   "role": "답",
+   "title": "얻는 것과 잃는 것이 서로 엇갈립니다",
+   "body": "같은 세 가지를 한 표에 적었습니다. 하나로 두면 부름이 빠르지만 릴리스와 고장이 한데 묶입니다. 나누면 릴리스와 고장이 갈라지는 대신 부를 때마다 네트워크를 건너는 값을 치릅니다.",
+   "takeaway": "표의 두 열에서 초록 칸과 붉은 칸의 자리가 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "릴리스",
+     "3팀 · 1팀"
+    ],
+    [
+     "한 번 부름",
+     "5000배"
+    ],
+    [
+     "멈춘 기능",
+     "3개 · 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "손님",
+      "color": PERSON_COLORS[1]
+     },
+     "m": {
+      "type": "device",
+      "icon": "square",
+      "name": "가게 프로그램",
+      "sub": "모놀리식 아키텍처",
+      "nameTone": "teal",
+      "nameSide": "left",
+      "tag": "안에서 0.0001 ms",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "네트워크 0.5 ms",
+      "tagTone": "red"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "장바구니",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "상품",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "마이크로서비스",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "s",
+       "c",
+       "g"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "가게 앱 견주기",
+      "tabTone": "paper",
+      "head": [
+       "개수",
+       "팀",
+       "네트워크",
+       "멈춤"
+      ],
+      "rows": [
+       [
+        "하나",
+        "3",
+        "0 ms",
+        "3"
+       ],
+       [
+        "셋",
+        "1",
+        "0.5 ms",
+        "1"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "w": 176,
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        0,
+        -8.8
+       ]
+      ],
+      "relation": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     },
+     "mt": {
+      "from": "m",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "하나",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "큰 상자와 결제 상자에서 값이 나와 뒤쪽의 가게 앱 견주기 표에 적힙니다. 프로그램이 하나인 열은 팀 3, 네트워크 0 ms, 멈춤 3이고 네트워크 칸만 초록입니다. 프로그램이 셋인 열은 팀 1, 네트워크 0.5 ms, 멈춤 1이고 네트워크 칸만 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빵집 앱 고르기",
+   "role": "사례",
+   "title": "한 팀이 만드는 빵집 앱은 하나로 둡니다",
+   "body": "동네 빵집 앱은 한 팀이 모두 만듭니다. 나눠도 릴리스하는 팀은 하나로 같으니 얻는 것이 적고, 부름만 느려집니다. 그래서 하나로 두고, 팀이 늘어 서로 기다리기 시작하면 그때 나눕니다.",
+   "takeaway": "표의 팀 줄이 이번에는 어떻게 같아졌는지 보세요.",
+   "chips": [
+    [
+     "릴리스",
+     "1팀 · 1팀"
+    ],
+    [
+     "한 번 부름",
+     "5000배"
+    ],
+    [
+     "멈춘 기능",
+     "3개 · 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "손님",
+      "color": PERSON_COLORS[1]
+     },
+     "m": {
+      "type": "device",
+      "icon": "square",
+      "name": "빵집 프로그램",
+      "sub": "모놀리식 아키텍처",
+      "nameTone": "teal",
+      "nameSide": "left",
+      "tag": "✓ 고름",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "장바구니",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "상품",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "마이크로서비스",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "s",
+       "c",
+       "g"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "빵집 앱 견주기",
+      "tabTone": "paper",
+      "head": [
+       "개수",
+       "팀",
+       "네트워크",
+       "멈춤"
+      ],
+      "rows": [
+       [
+        "하나",
+        "1",
+        "0 ms",
+        "3"
+       ],
+       [
+        "셋",
+        "1",
+        "0.5 ms",
+        "1"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "w": 176,
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        0,
+        -8.8
+       ]
+      ],
+      "relation": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     },
+     "mt": {
+      "from": "t",
+      "to": "m",
+      "carry": {
+       "value": "고름",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "한 팀",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 이름이 빵집 앱 견주기로 바뀌고, 결제 상자에서 온 한 팀이 적혀 팀 칸이 두 열 모두 1이 되었습니다. 왼쪽 큰 상자가 초록색이 되고 고름이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "팀과 고장을 나누고 싶을 때 나눕니다",
+   "body": "하나로 두면 부름이 빠르고 단순하지만 릴리스와 고장이 묶입니다. 나누면 그 둘이 풀리는 대신 네트워크를 건너는 값이 듭니다. 팀의 수와 견딜 수 있는 고장의 넓이를 보고 고릅니다.",
+   "takeaway": "세 줄 가운데 우리 앱에 가장 중요한 줄을 골라 보세요.",
+   "chips": [
+    [
+     "릴리스",
+     "3팀 · 1팀"
+    ],
+    [
+     "한 번 부름",
+     "5000배"
+    ],
+    [
+     "멈춘 기능",
+     "3개 · 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "손님",
+      "color": PERSON_COLORS[1]
+     },
+     "m": {
+      "type": "device",
+      "icon": "square",
+      "name": "가게 프로그램",
+      "sub": "모놀리식 아키텍처",
+      "nameTone": "teal",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "장바구니",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "shopping-bag",
+      "name": "상품",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "마이크로서비스",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "s",
+       "c",
+       "g"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "가게 앱 견주기",
+      "tabTone": "paper",
+      "head": [
+       "개수",
+       "팀",
+       "네트워크",
+       "멈춤"
+      ],
+      "rows": [
+       [
+        "하나",
+        "3",
+        "0 ms",
+        "3"
+       ],
+       [
+        "셋",
+        "1",
+        "0.5 ms",
+        "1"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "w": 176,
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "via": [
+       [
+        0,
+        -8.8
+       ]
+      ],
+      "relation": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     },
+     "mt": {
+      "from": "m",
+      "to": "t",
+      "carry": {
+       "value": "하나",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "따로 가지만 느린 부름"
+   },
+   "description": "처음의 가게 앱으로 돌아왔습니다. 왼쪽은 모놀리식 아키텍처, 오른쪽은 마이크로서비스이고, 둘의 값이 다시 표로 갑니다. 메모에 따로 가지만 느린 부름이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [-11, -8.8], "m": [-11, 10], "c": [0, 0], "s": [9.4, 0], "g": [16.8, 0], "t": [9.4, 10]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
