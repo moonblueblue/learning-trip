@@ -3617,6 +3617,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "software-engineering/coupling-cohesion"
+            },
+            {
+              "id": "27",
+              "ref": "software-engineering/design-methods"
             }
           ]
         }
@@ -12221,6 +12225,18 @@ const courseCatalog = {
             "math/paths-cycles"
           ],
           "page": "software-engineering/coupling-cohesion.html"
+        },
+        {
+          "id": "design-methods",
+          "title": "같은 도서관 앱을 세 가지로 나누기",
+          "titleEn": "Splitting the same library app three ways",
+          "question": "같은 도서관 앱을 할 일부터, 데이터부터, 객체부터 나누면 결과가 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/modules",
+            "software-engineering/models"
+          ],
+          "page": "software-engineering/design-methods.html"
         }
       ]
     },
@@ -13988,6 +14004,7 @@ const courseCatalog = {
     "software-engineering/design-levels": "software-engineering",
     "software-engineering/modules": "software-engineering",
     "software-engineering/coupling-cohesion": "software-engineering",
+    "software-engineering/design-methods": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
