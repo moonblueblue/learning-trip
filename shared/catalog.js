@@ -2272,6 +2272,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "os/condvar"
+            },
+            {
+              "id": "47",
+              "ref": "os/semaphores"
             }
           ]
         },
@@ -2283,15 +2287,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "os/device-drivers"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "os/devices"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "os/file-operations"
             }
           ]
@@ -2304,11 +2308,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "os/least-privilege"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "os/hypervisor"
             }
           ]
@@ -8206,6 +8210,18 @@ const courseCatalog = {
             "os/pipes"
           ],
           "page": "os/condvar.html"
+        },
+        {
+          "id": "semaphores",
+          "title": "세마포어",
+          "titleEn": "Semaphore",
+          "question": "남은 칸 수를 세는 값 하나로 기다림과 깨움을 함께 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/condvar",
+            "programming/methods-encapsulation"
+          ],
+          "page": "os/semaphores.html"
         }
       ]
     },
@@ -10768,6 +10784,7 @@ const courseCatalog = {
     "os/locks": "operating-systems",
     "os/peterson": "operating-systems",
     "os/condvar": "operating-systems",
+    "os/semaphores": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",

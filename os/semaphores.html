@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="남은 칸 수를 세는 값 하나로 기다림과 깨움을 함께 할 수 있을까요?">
+<title>세마포어</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=5d07257065fa0cf8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2dd7fdcecb4292bc"></script>
+<script defer blocking="render" src="./semaphores.en.js?v=795934a1825fc0b0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 조건 기다리기</p>
+    <h1>세마포어</h1>
+    <p>남은 칸 수를 세는 값 하나로 기다림과 깨움을 함께 할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">값 하나로 기다리고 깨우기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">값 하나로 기다리고 깨우기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/semaphores.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데에 버퍼, 왼쪽 아래에 넣는 스레드 C, 오른쪽 위에 꺼내는 스레드 A. 왼쪽 위에 세는 값, 8단계부터 오른쪽 아래에 버퍼 객체.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "buf",
+ "question": "남은 칸 수를 세는 값 하나로 기다림과 깨움을 함께 할 수 있을까요?",
+ "terms": [
+  {
+   "term": "세마포어",
+   "meaning": "0 이면 줄이려는 스레드가 잠들고, 늘리면 깨어나는 정수 값.",
+   "step": 3
+  },
+  {
+   "term": "모니터",
+   "meaning": "잠금과 조건 변수를 데이터와 함께 묶어, 메서드를 부르면 자동으로 잠그는 객체.",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남은 칸 하나",
+   "role": "문제",
+   "title": "빈 칸이 하나 남았습니다",
+   "body": "버퍼의 두 칸 가운데 하나에 작업 1 이 들어 있습니다. 이번에는 잠금과 조건 변수 대신, 빈 칸 수를 세는 값 하나만 둡니다. 작업을 넣으려는 C 는 이 값만 보고 기다리거나 깨어날 수 있을까요?",
+   "takeaway": "버퍼의 빈 칸 하나와, 세는 값의 1 을 짝지어 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 1"
+    ],
+    [
+     "세는 값",
+     "1 (처음 2)"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       "작업 1",
+       null
+      ],
+      "wide": 2
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "1"
+      ],
+      "marked": [
+       0
+      ],
+      "labels": [
+       "남은 빈 칸 수"
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "cs": {
+      "from": "thc",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 작업 1 과 빈 칸 하나가 있는 버퍼가 있습니다. 왼쪽 위의 세는 값에는 남은 빈 칸 수 라 적힌 초록 1 이 있습니다. 왼쪽 아래의 초록 넣는 C 와 오른쪽 위의 초록 꺼내는 A 에서 세는 값과 버퍼로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "줄이고 넣기",
+   "role": "해 보기",
+   "title": "먼저 값을 줄이고 넣습니다",
+   "body": "C 는 넣기 전에 값을 1 줄입니다. 이 줄이기 연산을 P 라고 적고, 값을 보고 줄이는 일은 끊김 없이 한 번에 됩니다. 1 이 0 이 되면서 지나가고, 작업 2 를 남은 칸에 넣습니다.",
+   "takeaway": "0 이 된 세는 값과, 다 찬 버퍼를 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 2"
+    ],
+    [
+     "세는 값",
+     "0 (처음 2)"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "작업 2 넣음"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       "작업 1",
+       "작업 2"
+      ],
+      "wide": 2,
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "0"
+      ],
+      "labels": [
+       "남은 빈 칸 수"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      }
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "waiting": true
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "waiting": true
+     },
+     "cs": {
+      "from": "thc",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "carry": {
+       "value": "−1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "줄이기 P"
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "carry": {
+       "value": "작업 2",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "1번으로 C 에서 세는 값으로 줄이기 P 라 적힌 선이 가서 1 이 흰 0 이 됩니다. 2번으로 C 에서 버퍼로 작업 2 가 가서 둘째 칸에 들어가고, C 의 이름표에 작업 2 넣음 이라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0 에서 멈추기",
+   "role": "해 보기",
+   "title": "0 이면 줄이지 못하고 잠듭니다",
+   "body": "C 가 작업 3 도 넣으려고 다시 줄이려 하지만 값이 0 입니다. 이렇게 0 에서 줄이려는 스레드를 재우는 정수 값이 세마포어입니다. C 는 CPU 를 쓰지 않고 잠들어, 꽉 찬 버퍼에는 손대지 않습니다.",
+   "takeaway": "0 앞에서 막힌 선과, 회색으로 잠든 C 를 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 2"
+    ],
+    [
+     "세는 값",
+     "0 (처음 2)"
+    ],
+    [
+     "잠든 스레드",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "잠듦, 작업 3"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       "작업 1",
+       "작업 2"
+      ],
+      "wide": 2,
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "0"
+      ],
+      "labels": [
+       "남은 빈 칸 수"
+      ],
+      "sub": "세마포어",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "waiting": true
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "waiting": true
+     },
+     "cs": {
+      "from": "thc",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "carry": {
+       "value": "−1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "P 못 줄임",
+      "labelTone": "red"
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "C 에서 세는 값으로 가는 선에 붉게 P 못 줄임 이라 적히고, 세는 값은 0 그대로입니다. C 는 회색이 되고 이름표에 잠듦, 작업 3 이라 적힙니다. 세는 값의 이름표 둘째 줄에 세마포어 라 적힙니다. C 에서 버퍼로는 점선만 있고 두 칸은 다 찬 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늘리고 깨우기",
+   "role": "답",
+   "title": "값을 늘리면 잠든 C 가 깨어납니다",
+   "body": "A 는 작업 1 을 꺼낸 뒤 값을 1 늘립니다. 이 늘리기 연산이 V 이고, 0 앞에서 자던 C 를 함께 깨웁니다. C 는 이제 값을 줄이고 작업 3 을 넣을 수 있으니, 값 하나로 기다림과 깨움이 다 됩니다.",
+   "takeaway": "A 에서 세는 값을 지나 C 로 이어지는 번호를 따라가 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 1"
+    ],
+    [
+     "세는 값",
+     "1 (처음 2)"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running",
+      "sub": "작업 1 하는 중"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "작업 3 넣기 전"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       null,
+       "작업 2"
+      ],
+      "wide": 2,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "작업 1"
+      }
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "남은 빈 칸 수"
+      ],
+      "sub": "세마포어",
+      "tone": "teal",
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "0"
+      },
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "carry": {
+       "value": "+1",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "늘리기 V"
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "꺼내기"
+     },
+     "cs": {
+      "from": "sem",
+      "to": "thc",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "carry": {
+       "value": "깨움",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "깨우기"
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1번으로 A 에서 버퍼로 꺼내기 라 적힌 선이 가서 작업 1 이 든 첫 칸이 빕니다. 2번으로 A 에서 세는 값으로 늘리기 V 라 적힌 선이 가서 0 이 초록 1 이 됩니다. 3번으로 세는 값에서 C 로 깨우기 라 적힌 선이 가고, C 가 다시 초록이 되며 이름표에 작업 3 넣기 전 이라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잠금으로 쓰기",
+   "role": "사례",
+   "title": "1 에서 시작하면 잠금이 됩니다",
+   "body": "이번에는 들어갈 수 있는 스레드 수를 1 로 시작합니다. 먼저 온 A 가 줄이고 버퍼를 쓰는 동안 값은 0 이라, C 는 밖에서 잠듭니다. 버퍼에 빈 칸이 있어도 못 들어가니, 뮤텍스를 쥔 것과 같습니다.",
+   "takeaway": "처음 1 이던 세는 값이 0 이 된 것과, 초록 A 와 회색 C 를 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 1"
+    ],
+    [
+     "세는 값",
+     "0 (처음 1)"
+    ],
+    [
+     "잠든 스레드",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running",
+      "sub": "잠그고 씀"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "밖에서 잠듦"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       null,
+       "작업 2"
+      ],
+      "wide": 2
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "0"
+      ],
+      "labels": [
+       "들어갈 스레드"
+      ],
+      "sub": "세마포어",
+      "tone": "teal",
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      },
+      "after": {
+       "0": "as"
+      }
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "carry": {
+       "value": "−1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "줄이기 P"
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "reference": true
+     },
+     "cs": {
+      "from": "thc",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "carry": {
+       "value": "−1",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "P 못 줄임",
+      "labelTone": "red"
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세는 값의 칸 이름이 들어갈 스레드 로 바뀝니다. 1번으로 A 에서 줄이기 P 라 적힌 선이 가서 1 이 0 이 되고, A 는 초록으로 잠그고 씀 이라 적힙니다. 2번으로 C 에서 가는 선에는 붉게 P 못 줄임 이라 적히고, C 는 회색으로 밖에서 잠듦 이라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "풀고 들이기",
+   "role": "사례",
+   "title": "다 쓰고 늘리면 잠금이 풀립니다",
+   "body": "A 가 버퍼를 다 쓰고 늘리기 V 를 하면 값이 처음처럼 1 이 됩니다. 이 늘리기가 잠금을 푸는 일이고, 밖에서 자던 C 를 깨웁니다. C 가 줄이고 들어가면 값이 다시 0 이 되니, 한 번에 하나만 들어갑니다.",
+   "takeaway": "A 의 늘리기 V 로 다시 1 이 된 값과, 깨어나 초록이 된 C 를 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 1"
+    ],
+    [
+     "세는 값",
+     "1 (처음 1)"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running",
+      "sub": "풀고 나옴"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "들어갈 차례"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       null,
+       "작업 2"
+      ],
+      "wide": 2
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "들어갈 스레드"
+      ],
+      "sub": "세마포어",
+      "tone": "teal",
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "0"
+      },
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "carry": {
+       "value": "+1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "늘리기 V"
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "reference": true
+     },
+     "cs": {
+      "from": "sem",
+      "to": "thc",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "carry": {
+       "value": "깨움",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "깨우기"
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "먼저 A 에서 세는 값으로 늘리기 V 라 적힌 선이 가서 0 이 초록 1 이 되고, A 의 이름표에 풀고 나옴 이라 적힙니다. 이어서 세는 값에서 C 로 깨우기 라 적힌 선이 가고, 회색이던 C 가 초록이 되며 들어갈 차례 라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순서 맞추기",
+   "role": "사례",
+   "title": "0 에서 시작하면 순서가 맞춰집니다",
+   "body": "빈 버퍼에서, 이번에는 든 작업 수를 0 으로 시작합니다. 먼저 온 A 는 0 앞에서 잠들고, C 가 작업 4 를 넣고 늘려야 깨어나 꺼낼 수 있습니다. 누가 먼저 오든 넣기가 꺼내기보다 앞섭니다.",
+   "takeaway": "C 의 1, 2번 다음에야 A 로 가는 3번을 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 1"
+    ],
+    [
+     "세는 값",
+     "1 (처음 0)"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running",
+      "sub": "0 에서 자다 깸"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "작업 4 넣음"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       "작업 4",
+       null
+      ],
+      "wide": 2,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": null
+      }
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "든 작업 수"
+      ],
+      "sub": "세마포어",
+      "tone": "teal",
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "0"
+      },
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "sem",
+      "to": "tha",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "carry": {
+       "value": "깨움",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "깨우기"
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "waiting": true
+     },
+     "cs": {
+      "from": "thc",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "carry": {
+       "value": "+1",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "늘리기 V"
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "carry": {
+       "value": "작업 4",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세는 값의 칸 이름이 든 작업 수 로 바뀝니다. 1번으로 C 에서 버퍼로 작업 4 가 가서 첫 칸에 들어갑니다. 2번으로 C 에서 늘리기 V 라 적힌 선이 가서 0 이 초록 1 이 됩니다. 3번으로 세는 값에서 A 로 깨우기 라 적힌 선이 가고, A 는 초록으로 0 에서 자다 깸 이라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "객체에 묶기",
+   "role": "사례",
+   "title": "객체에 묶으면 자동으로 잠깁니다",
+   "body": "버퍼가 꽉 차 C 가 잠든 때를 다시 봅니다. 모니터는 잠금과 조건 변수를 버퍼와 함께 한 객체에 묶은 구조라, A 가 메서드 꺼내기() 만 불러도 잠금이 자동으로 쥐어지고 끝나면 자동으로 풀립니다. 세마포어는 줄이기와 늘리기를 스레드마다 직접 적어야 해서 빠뜨리기 쉽습니다.",
+   "takeaway": "C 가 직접 줄이려던 P 선과, A 가 꺼내기() 만 불러 쥐어진 1: A 를 견줘 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 2"
+    ],
+    [
+     "세는 값",
+     "0 (처음 2)"
+    ],
+    [
+     "잠든 스레드",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "잠듦, 작업 3"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       "작업 1",
+       "작업 2"
+      ],
+      "wide": 2,
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": null
+      }
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "0"
+      ],
+      "labels": [
+       "남은 빈 칸 수"
+      ],
+      "sub": "세마포어",
+      "tone": "teal"
+     },
+     "obj": {
+      "type": "slots-row",
+      "icon": "box",
+      "name": "버퍼 객체",
+      "nameSide": "below",
+      "sub": "모니터",
+      "tone": "teal",
+      "wide": 2,
+      "cells": [
+       "1: A",
+       "C",
+       "2칸 참"
+      ],
+      "labels": [
+       "자동 잠금",
+       "조건 변수",
+       "버퍼"
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "0"
+      },
+      "after": {
+       "0": "ao"
+      }
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "waiting": true
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "waiting": true
+     },
+     "cs": {
+      "from": "thc",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "label": "P 못 줄임",
+      "reference": true,
+      "labelTone": "red"
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "waiting": true
+     },
+     "ao": {
+      "from": "tha",
+      "to": "obj",
+      "via": [
+       [
+        10.9,
+        16.9
+       ]
+      ],
+      "reference": null,
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": "꺼내기()",
+      "labelTone": null
+     },
+     "co": {
+      "from": "thc",
+      "to": "obj",
+      "via": [
+       [
+        10.9,
+        -17.4
+       ]
+      ],
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "cut": null,
+      "label": "넣기()",
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 버퍼 객체가 나타나고 이름표 둘째 줄에 모니터 라 적힙니다. A 에서 꺼내기() 라 적힌 선이 가서 객체의 자동 잠금 칸이 초록 1: A 가 됩니다. 조건 변수 칸에는 잠든 C 가, 버퍼 칸에는 2칸 참 이 적혀 있고, C 에서 넣기() 라 적힌 회색 선이 이어집니다. 왼쪽 위에는 같은 상황의 세마포어가 0 으로 남아 있고, C 의 회색 선에 P 못 줄임 이라 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "값 하나로 기다리고 깨웁니다",
+   "body": "세마포어는 0 에서 줄이려는 스레드를 재우고, 늘리면 깨웁니다. 칸 수에서 시작하면 남은 칸을 세고, 1 에서 시작하면 잠금, 0 에서 시작하면 순서를 맞춥니다. 모니터는 잠금과 조건 변수를 객체에 묶어 자동으로 잠급니다.",
+   "takeaway": "세는 값을 지나 C 를 깨우는 번호와, 옆의 버퍼 객체를 견줘 보세요.",
+   "chips": [
+    [
+     "버퍼의 작업",
+     "2칸 중 1"
+    ],
+    [
+     "세는 값",
+     "1 (처음 2)"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "꺼내는 A",
+      "size": "small",
+      "nameSide": "right",
+      "run": "running",
+      "sub": "작업 1 하는 중"
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "넣는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "작업 3 넣기 전"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "below",
+      "cells": [
+       null,
+       "작업 2"
+      ],
+      "wide": 2,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "작업 1"
+      }
+     },
+     "sem": {
+      "type": "slots-row",
+      "icon": "hash",
+      "name": "세는 값",
+      "cells": [
+       "1"
+      ],
+      "labels": [
+       "남은 빈 칸 수"
+      ],
+      "sub": "세마포어",
+      "tone": "teal",
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "0"
+      },
+      "marked": [
+       0
+      ]
+     },
+     "obj": {
+      "type": "slots-row",
+      "icon": "box",
+      "name": "버퍼 객체",
+      "nameSide": "below",
+      "sub": "모니터",
+      "tone": "teal",
+      "wide": 2,
+      "cells": [
+       "0",
+       "비었음",
+       "1칸 참"
+      ],
+      "labels": [
+       "자동 잠금",
+       "조건 변수",
+       "버퍼"
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "tha",
+      "to": "sem",
+      "via": [
+       [
+        -10.3,
+        16.9
+       ]
+      ],
+      "carry": {
+       "value": "+1",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "늘리기 V"
+     },
+     "ab": {
+      "from": "tha",
+      "to": "buf",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "꺼내기"
+     },
+     "cs": {
+      "from": "sem",
+      "to": "thc",
+      "via": [
+       [
+        -10.3,
+        -17.4
+       ]
+      ],
+      "label": "깨우기",
+      "carry": {
+       "value": "깨움",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "cb": {
+      "from": "thc",
+      "to": "buf",
+      "waiting": true
+     },
+     "ao": {
+      "from": "tha",
+      "to": "obj",
+      "via": [
+       [
+        10.9,
+        16.9
+       ]
+      ],
+      "reference": true,
+      "label": "꺼내기()"
+     },
+     "co": {
+      "from": "thc",
+      "to": "obj",
+      "via": [
+       [
+        10.9,
+        -17.4
+       ]
+      ],
+      "reference": true,
+      "label": "넣기()"
+     }
+    },
+    "memo": null
+   },
+   "description": "1번으로 A 에서 버퍼로 꺼내기, 2번으로 A 에서 세는 값으로 늘리기 V 가 가서 값이 초록 1 이 되고, 3번으로 세는 값에서 C 로 선이 가서 C 가 초록이 됩니다. 오른쪽 아래에는 모니터 라 적힌 버퍼 객체가 있고, A 와 C 에서 꺼내기(), 넣기() 라 적힌 회색 선이 이어집니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"tha": [-0.1, 16.9], "thc": [-0.1, -17.4], "sem": [-10.3, 1.9], "buf": [0, -1.2], "obj": [10.9, 5.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
