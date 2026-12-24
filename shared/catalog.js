@@ -2332,6 +2332,10 @@ const courseCatalog = {
             },
             {
               "id": "59",
+              "ref": "os/fd"
+            },
+            {
+              "id": "60",
               "ref": "os/links"
             }
           ]
@@ -2344,19 +2348,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "os/filesystem"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "os/allocation"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "os/read-path"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "os/journaling"
             }
           ]
@@ -2369,11 +2373,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "os/least-privilege"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "os/hypervisor"
             }
           ]
@@ -8776,6 +8780,21 @@ const courseCatalog = {
             "computer-architecture/locality"
           ],
           "page": "os/disk-scheduling.html"
+        },
+        {
+          "id": "fd",
+          "title": "파일 디스크립터",
+          "titleEn": "File descriptor",
+          "question": "print 로 찍은 글자는 왜 화면에 나오고, 명령 뒤에 > a.txt 를 붙이면 왜 파일로 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/file-operations",
+            "os/exec",
+            "os/pipes",
+            "os/shell",
+            "programming/input-output"
+          ],
+          "page": "os/fd.html"
         }
       ]
     },
@@ -12019,6 +12038,7 @@ const courseCatalog = {
     "os/devices": "operating-systems",
     "os/disk-scheduling": "operating-systems",
     "os/file-operations": "operating-systems",
+    "os/fd": "operating-systems",
     "os/links": "operating-systems",
     "os/filesystem": "operating-systems",
     "os/allocation": "operating-systems",
