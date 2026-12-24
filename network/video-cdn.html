@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 영상을 서울과 런던에서 열면 각자 어느 서버에서 받을까요?">
+<title>가까운 곳에서 받는 영상</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=5d07257065fa0cf8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=306beb5e3c67e4dc"></script>
+<script defer blocking="render" src="./video-cdn.en.js?v=9743fe2a09e3cc9b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 메일과 영상</p>
+    <h1>가까운 곳에서 받는 영상</h1>
+    <p>같은 영상을 서울과 런던에서 열면 각자 어느 서버에서 받을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">사본 서버와 화질</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사본 서버와 화질</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/video-cdn.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 사본 서버를 둘만 그렸다. 큰 전송망은 세계 곳곳에 서버를 두고, 대개 이름을 찾을 때(6.3) 가까운 서버의 주소를 알려 준다. 웹에서 조각 목록과 화질을 정하는 표준의 하나가 DASH이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "computer",
+ "question": "같은 영상을 서울과 런던에서 열면 각자 어느 서버에서 받을까요?",
+ "terms": [
+  {
+   "term": "콘텐츠 전송망(CDN)",
+   "meaning": "여러 곳에 사본 서버를 두고, 시청자가 가까운 곳에서 받게 하는 서버들의 모임",
+   "step": 4
+  },
+  {
+   "term": "적응 스트리밍",
+   "meaning": "영상을 짧은 조각으로 나누고, 길의 빠르기에 맞춰 조각마다 화질을 고르는 방식",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 영상",
+   "role": "문제",
+   "title": "서울과 런던에서 같은 영상을 엽니다",
+   "body": "영상의 원본은 미국의 서버에 있습니다. 서울과 런던의 시청자가 같은 순간에 재생을 누릅니다. 두 사람 모두 태평양이나 대서양을 건너 받아야 할까요?",
+   "takeaway": "두 시청자의 선이 어디로 모이는지 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "?"
+    ],
+    [
+     "런던이 받는 곳",
+     "?"
+    ],
+    [
+     "서울의 화질",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     }
+    },
+    "links": {
+     "op": {
+      "from": "o",
+      "to": "p",
+      "waiting": true,
+      "bend": "y"
+     },
+     "oq": {
+      "from": "o",
+      "to": "q",
+      "waiting": true,
+      "bend": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "원본 서버에서 서울 시청자와 런던 시청자에게 점선이 하나씩 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본 두기",
+   "role": "해 보기",
+   "title": "사본을 미리 가까운 곳에 둡니다",
+   "body": "영상 회사는 서울과 런던에 사본 서버를 두고 원본을 복사해 둡니다. 바다를 건너는 일은 시청자마다가 아니라 사본을 만들 때 한 번이면 됩니다.",
+   "takeaway": "원본 서버에서 나온 것이 어디에 닿는지 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "?"
+    ],
+    [
+     "런던이 받는 곳",
+     "?"
+    ],
+    [
+     "서울의 화질",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "carry": {
+       "value": "영상 사본"
+      },
+      "phase": 0
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "carry": {
+       "value": "영상 사본"
+      },
+      "phase": 0
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "waiting": null,
+      "reference": true
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원본 서버 양옆에 서울 사본 서버와 런던 사본 서버가 서고, 영상 사본이 원본에서 둘로 갑니다. 시청자는 저마다 가까운 사본 서버에 선으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가까운 곳에서",
+   "role": "답",
+   "title": "각자 가까운 사본 서버에서 받습니다",
+   "body": "서울 시청자는 서울에서, 런던 시청자는 런던에서 받습니다. 가까우니 전파 지연이 짧고, 원본 서버도 붐비지 않습니다.",
+   "takeaway": "원본 서버의 선이 움직이는지 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "서울 사본"
+    ],
+    [
+     "런던이 받는 곳",
+     "런던 사본"
+    ],
+    [
+     "서울의 화질",
+     "1080p"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "waiting": null,
+      "reference": true
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "waiting": null,
+      "reference": true
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "영상이 서울 사본 서버에서 서울 시청자로, 런던 사본 서버에서 런던 시청자로 가고 원본의 선은 조용합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본의 모임",
+   "role": "답",
+   "title": "사본 서버의 모임이 콘텐츠 전송망입니다",
+   "body": "시청자가 어디에 있든 가까운 곳에서 받게 하려면 사본 서버가 곳곳에 있어야 합니다. 이렇게 곳곳에 사본을 둔 서버들의 모임을 콘텐츠 전송망, 줄여서 CDN이라고 합니다.",
+   "takeaway": "한 모임이라고 적힌 사본 서버 둘을 짚어 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "서울 사본"
+    ],
+    [
+     "런던이 받는 곳",
+     "런던 사본"
+    ],
+    [
+     "서울의 화질",
+     "1080p"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     },
+     "z": {
+      "type": "label",
+      "at": "o",
+      "dx": 4.0,
+      "dy": 1.0,
+      "text": "콘텐츠 전송망(CDN)",
+      "sub": "서울·런던 사본 서버의 모임",
+      "tone": "teal",
+      "align": "left"
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "waiting": null,
+      "reference": true
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "waiting": null,
+      "reference": true
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버들 곁에 콘텐츠 전송망(CDN), 서울·런던 사본 서버의 모임이라고 적힙니다. 영상은 앞과 같이 사본 서버에서 시청자로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "느려진 길",
+   "role": "답",
+   "title": "길이 느려지면 받아 둔 조각이 줄어듭니다",
+   "body": "영상은 몇 초짜리 조각으로 옵니다. 시청자는 몇 조각을 버퍼에 미리 받아 두는데, 서울의 길이 느려져 1080p 조각이 늦게 오자 받아 둔 것이 하나만 남았습니다. 그것까지 보면 영상이 끊깁니다.",
+   "takeaway": "버퍼의 마지막 줄에서 재생이 어떻게 될지 읽어 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "서울 사본"
+    ],
+    [
+     "런던이 받는 곳",
+     "런던 사본"
+    ],
+    [
+     "서울의 화질",
+     "1080p 늦음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     },
+     "z": {
+      "type": "label",
+      "at": "o",
+      "dx": 4.0,
+      "dy": 1.0,
+      "text": "콘텐츠 전송망(CDN)",
+      "sub": "서울·런던 사본 서버의 모임",
+      "tone": "teal",
+      "align": "left"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서울 시청자의 버퍼",
+      "tabTone": "paper",
+      "w": 184,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "조각 1: 1080p",
+       "조각 2: 느린 길, 늦음",
+       "재생: 곧 끊김"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "waiting": null,
+      "reference": true
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "waiting": null,
+      "reference": true
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "carry": {
+       "value": "늦음"
+      },
+      "phase": 0
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "bend": "x",
+      "carry": {
+       "value": "늦음"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "서울 시청자 옆에 줄 셋짜리 버퍼가 생기며 첫 줄에만 1080p가 적혀 있습니다. 둘째 줄은 느린 길, 늦음, 셋째 줄은 재생: 곧 끊김이고 둘 다 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "화질 낮추기",
+   "role": "답",
+   "title": "다음 조각은 낮은 화질로 받습니다",
+   "body": "재생 프로그램이 다음 조각을 크기가 작은 480p로 부탁합니다. 작으니 느린 길로도 제때 와서, 버퍼가 비지 않고 재생이 끊기지 않습니다.",
+   "takeaway": "새로 들어온 조각의 화질과 재생 줄을 함께 읽어 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "서울 사본"
+    ],
+    [
+     "런던이 받는 곳",
+     "런던 사본"
+    ],
+    [
+     "서울의 화질",
+     "480p"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     },
+     "z": {
+      "type": "label",
+      "at": "o",
+      "dx": 4.0,
+      "dy": 1.0,
+      "text": "콘텐츠 전송망(CDN)",
+      "sub": "서울·런던 사본 서버의 모임",
+      "tone": "teal",
+      "align": "left"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서울 시청자의 버퍼",
+      "tabTone": "paper",
+      "w": 184,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "조각 2: 1080p",
+       "조각 3: 480p",
+       "재생: 안 끊김"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "waiting": null,
+      "reference": true
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "waiting": null,
+      "reference": true
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "label": "느림",
+      "labelTone": "amber",
+      "carry": {
+       "value": "480p"
+      },
+      "phase": 0
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "bend": "x",
+      "carry": {
+       "value": "480p"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "서울 사본 서버에서 시청자로 가는 선에 느림이라고 적힙니다. 480p 조각이 그 선과 시청자를 지나 버퍼에 들어가고, 줄은 조각 2: 1080p, 조각 3: 480p, 재생: 안 끊김이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방식의 이름",
+   "role": "답",
+   "title": "화질을 맞추는 방식이 적응 스트리밍입니다",
+   "body": "조각마다 길의 빠르기를 재고 그에 맞는 화질을 고릅니다. 이렇게 조각마다 화질을 바꿔 끊김을 줄이는 방식을 적응 스트리밍이라고 합니다.",
+   "takeaway": "버퍼에서 조각 2와 조각 3의 화질을 견주어 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "서울 사본"
+    ],
+    [
+     "런던이 받는 곳",
+     "런던 사본"
+    ],
+    [
+     "서울의 화질",
+     "480p"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center",
+      "sub": "적응 스트리밍: 화질 고름",
+      "tone": "teal"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     },
+     "z": {
+      "type": "label",
+      "at": "o",
+      "dx": 4.0,
+      "dy": 1.0,
+      "text": "콘텐츠 전송망(CDN)",
+      "sub": "서울·런던 사본 서버의 모임",
+      "tone": "teal",
+      "align": "left"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서울 시청자의 버퍼",
+      "tabTone": "paper",
+      "w": 184,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "조각 2: 1080p",
+       "조각 3: 480p",
+       "재생: 안 끊김"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "waiting": null,
+      "reference": true
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "waiting": null,
+      "reference": true
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "label": "느림",
+      "labelTone": "amber",
+      "carry": {
+       "value": "480p"
+      },
+      "phase": 0
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "bend": "x",
+      "carry": {
+       "value": "480p"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "서울 시청자의 이름 아래에 적응 스트리밍: 화질 고름이라고 적힙니다. 480p 조각은 앞과 같이 버퍼로 들어갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 빨라지면",
+   "role": "사례",
+   "title": "영상이 잠깐 흐려졌다 또렷해지는 까닭입니다",
+   "body": "지하철에서 영상이 잠깐 흐려졌다가 다시 또렷해진 적이 있을 것입니다. 길이 빨라지면 재생 프로그램이 다음 조각부터 1080p로 되돌리기 때문입니다.",
+   "takeaway": "이번에 들어온 조각이 앞 단계와 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "서울 사본"
+    ],
+    [
+     "런던이 받는 곳",
+     "런던 사본"
+    ],
+    [
+     "서울의 화질",
+     "1080p"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center",
+      "sub": "적응 스트리밍: 화질 고름",
+      "tone": "teal"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     },
+     "z": {
+      "type": "label",
+      "at": "o",
+      "dx": 4.0,
+      "dy": 1.0,
+      "text": "콘텐츠 전송망(CDN)",
+      "sub": "서울·런던 사본 서버의 모임",
+      "tone": "teal",
+      "align": "left"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서울 시청자의 버퍼",
+      "tabTone": "paper",
+      "w": 184,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "조각 5: 480p",
+       "조각 6: 1080p",
+       "재생: 안 끊김"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "waiting": null,
+      "reference": true
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "waiting": null,
+      "reference": true
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "label": "빨라짐",
+      "labelTone": "green",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 0
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "bend": "x",
+      "carry": {
+       "value": "1080p"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "느림이라는 글이 빨라짐으로 바뀝니다. 1080p 조각이 서울 사본 서버에서 시청자를 지나 버퍼에 들어가고, 버퍼의 줄은 조각 5: 480p, 조각 6: 1080p, 재생: 안 끊김이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "가까운 사본에서, 길에 맞는 화질로",
+   "body": "콘텐츠 전송망은 받는 거리를 줄이고, 적응 스트리밍은 받는 양을 길에 맞춥니다. 둘이 함께 있어 먼 나라의 영상도 끊기지 않고 볼 수 있습니다.",
+   "takeaway": "거리를 줄이는 것과 양을 맞추는 것의 이름을 짚어 보세요.",
+   "chips": [
+    [
+     "서울이 받는 곳",
+     "서울 사본"
+    ],
+    [
+     "런던이 받는 곳",
+     "런던 사본"
+    ],
+    [
+     "서울의 화질",
+     "1080p"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "원본 서버",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "computer"
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": 3.0,
+      "dy": -6.4,
+      "text": "서울 시청자",
+      "align": "center",
+      "sub": "적응 스트리밍: 화질 고름",
+      "tone": "teal"
+     },
+     "q": {
+      "type": "computer",
+      "role": "런던 시청자"
+     },
+     "s": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서울 사본 서버",
+      "nameSide": "left"
+     },
+     "l": {
+      "tint": "tripBase",
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "런던 사본 서버",
+      "nameSide": "left"
+     },
+     "z": {
+      "type": "label",
+      "at": "o",
+      "dx": 4.0,
+      "dy": 1.0,
+      "text": "콘텐츠 전송망(CDN)",
+      "sub": "서울·런던 사본 서버의 모임",
+      "tone": "teal",
+      "align": "left"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서울 시청자의 버퍼",
+      "tabTone": "paper",
+      "w": 184,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "조각 5: 480p",
+       "조각 6: 1080p",
+       "재생: 안 끊김"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "os": {
+      "from": "o",
+      "to": "s",
+      "waiting": null,
+      "reference": true
+     },
+     "ol": {
+      "from": "o",
+      "to": "l",
+      "waiting": null,
+      "reference": true
+     },
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true,
+      "label": "빨라짐",
+      "labelTone": "green"
+     },
+     "lq": {
+      "from": "l",
+      "to": "q",
+      "waiting": null,
+      "reference": true
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "waiting": null,
+      "reference": true,
+      "bend": "x"
+     }
+    },
+    "memo": "거리는 사본으로, 끊김은 화질로"
+   },
+   "description": "선이 모두 조용하고 메모 거리는 사본으로, 끊김은 화질로가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "device", "label", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"o": [0, 0], "s": [0, -12], "l": [0, 12], "p": [15.8, -12], "q": [16.4, 12], "f": [34.2, -6.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -2440,6 +2440,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "network/email"
+            },
+            {
+              "id": "25",
+              "ref": "network/video-cdn"
             }
           ]
         }
@@ -8509,6 +8513,20 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "network/email.html"
+        },
+        {
+          "id": "video-cdn",
+          "title": "가까운 곳에서 받는 영상",
+          "titleEn": "Video from a server nearby",
+          "question": "같은 영상을 서울과 런던에서 열면 각자 어느 서버에서 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/dns",
+            "network/bandwidth",
+            "network/lan-wan",
+            "computer-architecture/io-basics"
+          ],
+          "page": "network/video-cdn.html"
         }
       ]
     },
@@ -10779,6 +10797,7 @@ const courseCatalog = {
     "network/name-servers": "networking",
     "network/dns": "networking",
     "network/email": "networking",
+    "network/video-cdn": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
