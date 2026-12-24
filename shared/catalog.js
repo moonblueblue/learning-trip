@@ -4250,6 +4250,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "ai-intro/dynamic"
+            },
+            {
+              "id": "19",
+              "ref": "ai-intro/continuous"
             }
           ]
         }
@@ -13592,6 +13596,20 @@ const courseCatalog = {
             "ai-intro/performance-measure"
           ],
           "page": "ai-intro/dynamic.html"
+        },
+        {
+          "id": "continuous",
+          "title": "이산·연속",
+          "titleEn": "Discrete or continuous",
+          "question": "체스의 말 위치와 택시의 위치·속도는 각각 몇 가지 값으로 적을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/dynamic",
+            "computing-basics/analog-digital",
+            "computing-basics/media",
+            "math/continuous-normal"
+          ],
+          "page": "ai-intro/continuous.html"
         }
       ]
     },
@@ -14398,6 +14416,7 @@ const courseCatalog = {
     "ai-intro/stochastic": "ai-intro",
     "ai-intro/multiagent": "ai-intro",
     "ai-intro/episodic": "ai-intro",
-    "ai-intro/dynamic": "ai-intro"
+    "ai-intro/dynamic": "ai-intro",
+    "ai-intro/continuous": "ai-intro"
   }
 };
