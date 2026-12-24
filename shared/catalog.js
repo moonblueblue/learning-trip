@@ -2312,22 +2312,26 @@ const courseCatalog = {
             },
             {
               "id": "54",
-              "ref": "os/device-drivers"
+              "ref": "os/epoll"
             },
             {
               "id": "55",
-              "ref": "os/devices"
+              "ref": "os/device-drivers"
             },
             {
               "id": "56",
-              "ref": "os/disk-scheduling"
+              "ref": "os/devices"
             },
             {
               "id": "57",
-              "ref": "os/file-operations"
+              "ref": "os/disk-scheduling"
             },
             {
               "id": "58",
+              "ref": "os/file-operations"
+            },
+            {
+              "id": "59",
               "ref": "os/links"
             }
           ]
@@ -2340,15 +2344,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "os/filesystem"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "os/allocation"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "os/read-path"
             }
           ]
@@ -2361,11 +2365,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "os/least-privilege"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "os/hypervisor"
             }
           ]
@@ -8691,6 +8695,19 @@ const courseCatalog = {
           "page": "os/blocking-io.html"
         },
         {
+          "id": "epoll",
+          "title": "이벤트 루프",
+          "titleEn": "Event loop",
+          "question": "연결 수만 개를 받는 서버는 스레드 하나로 어떻게 모든 연결을 돌볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/blocking-io",
+            "os/pipes",
+            "os/thread-pools"
+          ],
+          "page": "os/epoll.html"
+        },
+        {
           "id": "disk-scheduling",
           "title": "디스크 머리가 덜 움직이는 차례",
           "titleEn": "An order that moves the disk head less",
@@ -11880,6 +11897,7 @@ const courseCatalog = {
     "os/deadlock-handling": "operating-systems",
     "os/priority-inversion": "operating-systems",
     "os/blocking-io": "operating-systems",
+    "os/epoll": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/disk-scheduling": "operating-systems",
