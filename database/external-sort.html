@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="메모리에 10분의 1만 들어가는 두 표를 정렬해 짝을 찾으려면 페이지마다 몇 번씩 읽을까요?">
+<title>메모리보다 큰 표 정렬하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=944b7ad0bc4ffe23"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5bcd7265be773c02"></script>
+<script defer blocking="render" src="./external-sort.en.js?v=f4d2c520d8c613c3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 질의 처리</p>
+    <h1>메모리보다 큰 표 정렬하기</h1>
+    <p>메모리에 10분의 1만 들어가는 두 표를 정렬해 짝을 찾으려면 페이지마다 몇 번씩 읽을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 칸으로 여섯 페이지를 정렬합니다</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 칸으로 여섯 페이지를 정렬합니다</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/external-sort.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 칸 하나가 한 페이지이고, 페이지마다 학번 하나만 담은 것으로 줄여 보인다. 그림의 메모리는 표의 절반이라 조각이 둘이다. 표가 1000페이지이고 메모리가 100페이지면 조각이 열 개이고, 조각마다 한 페이지씩 메모리에 올려 합칠 수 있어 읽고 쓰는 횟수는 같다. 정렬한 결과는 따로 쓰지만 그림에서는 학생 표 자리에 보인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "메모리에 10분의 1만 들어가는 두 표를 정렬해 짝을 찾으려면 페이지마다 몇 번씩 읽을까요?",
+ "terms": [
+  {
+   "term": "외부 정렬",
+   "meaning": "메모리에 들어가는 만큼씩 정렬해 디스크에 조각으로 쓰고, 조각들을 한꺼번에 합치는 정렬",
+   "step": 4
+  },
+  {
+   "term": "정렬 병합 조인",
+   "meaning": "이을 열로 정렬한 두 표를 앞에서부터 나란히 훑으며 값이 같은 행을 잇는 조인",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여섯 페이지",
+   "role": "문제",
+   "title": "표가 메모리에 다 들어가지 않습니다",
+   "body": "디스크의 학생 표는 여섯 페이지이고 학번이 섞여 있습니다. 메모리에는 세 페이지만 들어갑니다. 한꺼번에 올릴 수 없는 표를 어떻게 학번 순서로 놓을까요?",
+   "takeaway": "메모리의 칸과 학생 표의 칸을 세어 견주어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "정렬하기"
+    ],
+    [
+     "읽은 페이지",
+     "0번"
+    ],
+    [
+     "쓴 페이지",
+     "0번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "디스크, 섞임",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "2",
+       "6",
+       "3",
+       "1",
+       "4"
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "sub": null,
+      "nameSide": "right-low",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "dropped": [],
+      "labels": [
+       "첫 칸",
+       "둘째 칸",
+       "셋째 칸"
+      ],
+      "wide": true
+     },
+     "a": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 1",
+      "sub": null,
+      "nameSide": "right",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 2",
+      "sub": null,
+      "nameSide": "right",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "fromPart": "cell-2",
+      "via": [
+       [
+        22.3,
+        2.9
+       ],
+       [
+        22.3,
+        7.8
+       ]
+      ]
+     },
+     "mb": {
+      "from": "m",
+      "to": "b",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "fromPart": "cell-0",
+      "via": [
+       [
+        22.3,
+        -2.9
+       ],
+       [
+        22.3,
+        -7.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 표의 여섯 칸에 5, 2, 6, 3, 1, 4가 있습니다. 회색 선으로 이어진 메모리의 세 칸과 조각 1, 조각 2의 칸은 모두 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조각 둘",
+   "role": "해 보기",
+   "title": "들어가는 만큼씩 정렬해 디스크에 씁니다",
+   "body": "앞의 세 페이지를 메모리에 올려 정렬하고 2, 5, 6을 디스크에 씁니다. 나머지 세 페이지도 똑같이 1, 3, 4로 씁니다. 이렇게 정렬해 써 둔 묶음을 조각이라고 부릅니다. 둘을 통틀어 보면 아직 차례대로가 아닙니다.",
+   "takeaway": "조각마다 가장 작은 학번을 찾아보세요.",
+   "chips": [
+    [
+     "할 일",
+     "조각 만들기"
+    ],
+    [
+     "읽은 페이지",
+     "6번"
+    ],
+    [
+     "쓴 페이지",
+     "6번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "디스크, 섞임",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "2",
+       "6",
+       "3",
+       "1",
+       "4"
+      ],
+      "marked": [],
+      "reveal": [],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "1",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "labels": [
+       "첫 칸",
+       "둘째 칸",
+       "셋째 칸"
+      ],
+      "wide": true
+     },
+     "a": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 1",
+      "nameSide": "right",
+      "cells": [
+       "2",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": []
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 2",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": []
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "세 페이지씩",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "2, 5, 6",
+       "tone": "teal"
+      },
+      "fromPart": "cell-2",
+      "via": [
+       [
+        22.3,
+        2.9
+       ],
+       [
+        22.3,
+        7.8
+       ]
+      ],
+      "phase": 1
+     },
+     "mb": {
+      "from": "m",
+      "to": "b",
+      "carry": {
+       "value": "1, 3, 4",
+       "tone": "teal"
+      },
+      "fromPart": "cell-0",
+      "via": [
+       [
+        22.3,
+        -2.9
+       ],
+       [
+        22.3,
+        -7.8
+       ]
+      ],
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 페이지가 세 페이지씩 학생 표에서 메모리로 갑니다. 이어서 2, 5, 6이 조각 1에, 1, 3, 4가 조각 2에 적힙니다. 메모리에는 나중에 정렬한 1, 3, 4가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앞끼리 견주기",
+   "role": "해 보기",
+   "title": "조각의 맨 앞만 메모리에 올립니다",
+   "body": "조각마다 맨 앞 페이지만 메모리에 올립니다. 조각 안은 이미 정렬돼 있으니, 앞에 나온 2와 1 가운데 작은 1이 전체에서 가장 작습니다. 1을 정렬한 표의 첫 칸에 씁니다. 남은 메모리 한 칸이 내보낼 자리입니다.",
+   "takeaway": "메모리의 2와 1 가운데 어느 것이 나갔는지 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "조각 합치기"
+    ],
+    [
+     "읽은 페이지",
+     "8번"
+    ],
+    [
+     "쓴 페이지",
+     "7번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "디스크, 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "was": [
+       "5",
+       "2",
+       "6",
+       "3",
+       "1",
+       "4"
+      ],
+      "dropped": []
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "1",
+       "2",
+       "1"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "labels": [
+       "조각 2",
+       "조각 1",
+       "나갈 값"
+      ],
+      "wide": true,
+      "was": [
+       "1",
+       "3",
+       "4"
+      ]
+     },
+     "a": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 1",
+      "nameSide": "right",
+      "cells": [
+       "2",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": []
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 2",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": []
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "toPart": "cell-2",
+      "via": [
+       [
+        22.3,
+        7.8
+       ],
+       [
+        22.3,
+        2.9
+       ]
+      ],
+      "phase": 0
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "toPart": "cell-0",
+      "via": [
+       [
+        22.3,
+        -7.8
+       ],
+       [
+        22.3,
+        -2.9
+       ]
+      ],
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "1",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "2가 조각 1에서, 1이 조각 2에서 메모리로 갑니다. 이어서 1이 메모리에서 학생 표로 가고, 학생 표는 첫 칸만 1인 정렬한 표로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 합치기",
+   "role": "해 보기",
+   "title": "같은 일을 되풀이하면 표가 정렬됩니다",
+   "body": "나간 자리에는 같은 조각의 다음 페이지를 올리고, 다시 작은 쪽을 내보냅니다. 여섯 페이지를 한 번 더 읽고 한 번 더 썼습니다. 이렇게 조각을 만들어 합치는 정렬이 외부 정렬입니다. 표가 1000페이지이고 메모리가 100페이지면 조각이 열 개입니다. 조각마다 한 페이지씩 함께 올릴 수 있어 횟수는 같습니다.",
+   "takeaway": "학생 표의 학번이 차례대로 놓였는지 확인해 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "조각 합치기"
+    ],
+    [
+     "읽은 페이지",
+     "12번"
+    ],
+    [
+     "쓴 페이지",
+     "12번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dropped": []
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "",
+       "6",
+       "6"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "labels": [
+       "조각 2",
+       "조각 1",
+       "나갈 값"
+      ],
+      "wide": true,
+      "was": [
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "a": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 1",
+      "nameSide": "right",
+      "cells": [
+       "2",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": []
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "조각 2",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": []
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "5, 6",
+       "tone": "amber"
+      },
+      "toPart": "cell-2",
+      "via": [
+       [
+        22.3,
+        7.8
+       ],
+       [
+        22.3,
+        2.9
+       ]
+      ],
+      "phase": 0
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "carry": {
+       "value": "3, 4",
+       "tone": "amber"
+      },
+      "toPart": "cell-0",
+      "via": [
+       [
+        22.3,
+        -7.8
+       ],
+       [
+        22.3,
+        -2.9
+       ]
+      ],
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "2 ~ 6",
+       "tone": "teal"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "조각 1의 5, 6과 조각 2의 3, 4가 메모리로 가고, 이어서 2부터 6까지 학생 표로 가서 1, 2, 3, 4, 5, 6이 됩니다. 메모리에는 조각 1의 6과 나갈 값 6이 남고, 조각 2의 칸은 비었습니다. 학생 표 이름 아래에 외부 정렬이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 표도",
+   "role": "해 보기",
+   "title": "수강 표도 같은 방법으로 정렬합니다",
+   "body": "짝을 찾을 수강 표도 여섯 페이지입니다. 똑같이 조각을 만들어 합치니 읽기와 쓰기가 12번씩 더 듭니다. 한 학생이 두 과목을 들으면 같은 학번이 두 번 나옵니다.",
+   "takeaway": "수강 표에서 두 번 나오는 학번을 찾아보세요.",
+   "chips": [
+    [
+     "할 일",
+     "수강 표 정렬"
+    ],
+    [
+     "읽은 페이지",
+     "24번"
+    ],
+    [
+     "쓴 페이지",
+     "24번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dropped": []
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [],
+      "dropped": [],
+      "labels": [
+       "조각 2",
+       "조각 1",
+       "나갈 값"
+      ],
+      "wide": true
+     },
+     "e": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "수강 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "4",
+       "4",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "여섯 건 모두",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 건이 차례대로 메모리에서 수강 표로 갑니다. 조각 둘이 있던 자리 사이에 나타난 수강 표에는 1, 3, 3, 4, 4, 6이 있고, 이름 아래에 외부 정렬이라고 적힙니다. 메모리는 비었습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작은 쪽 넘기기",
+   "role": "해 보기",
+   "title": "다르면 작은 쪽을 넘깁니다",
+   "body": "두 표를 앞에서부터 나란히 읽습니다. 학번이 같은 1은 이었습니다. 다음은 학생 2와 수강 3입니다. 수강 표에서 3이 나왔으니 2는 더 나올 수 없어, 작은 2를 버립니다. 다음 학생을 읽을 차례입니다. 이렇게 잇는 방법이 정렬 병합 조인입니다.",
+   "takeaway": "메모리의 수강 3과 학생 2 가운데 버려진 것을 찾아보세요.",
+   "chips": [
+    [
+     "할 일",
+     "짝 찾기"
+    ],
+    [
+     "읽은 페이지",
+     "28번"
+    ],
+    [
+     "쓴 페이지",
+     "24번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dropped": []
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "3",
+       "2",
+       "1"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "수강",
+       "학생",
+       "이은 학번"
+      ],
+      "wide": true
+     },
+     "e": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "수강 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "4",
+       "4",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     },
+     "j": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.7,
+      "dy": 10.7,
+      "text": "정렬 병합 조인",
+      "align": "center",
+      "tone": "teal",
+      "sub": "나란히 훑어 잇기"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "1, 2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "em": {
+      "from": "e",
+      "to": "m",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "1, 3",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 표의 1, 2와 수강 표의 1, 3이 메모리로 갑니다. 메모리에는 수강 3과 회색으로 낮아진 학생 2가 나란히 있고, 이은 학번은 1입니다. 메모리 오른쪽 위에 정렬 병합 조인이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 잇기",
+   "role": "답",
+   "title": "두 표를 한 번만 훑으면 됩니다",
+   "body": "끝까지 가면 여섯 건이 모두 짝을 찾습니다. 학생 표에는 학번이 하나씩만 있어 뒤로 돌아갈 일이 없으니, 12페이지를 한 번씩만 더 읽습니다. 정렬에 두 번, 잇기에 한 번, 페이지마다 모두 세 번 읽은 셈입니다.",
+   "takeaway": "읽은 36번을 두 표의 12페이지로 나누어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "짝 찾기"
+    ],
+    [
+     "읽은 페이지",
+     "36번"
+    ],
+    [
+     "쓴 페이지",
+     "24번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dropped": []
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "6",
+       "6",
+       "6"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "labels": [
+       "수강",
+       "학생",
+       "이은 학번"
+      ],
+      "wide": true,
+      "was": {
+       "0": "3",
+       "1": "2"
+      }
+     },
+     "e": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "수강 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "4",
+       "4",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     },
+     "j": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.7,
+      "dy": 10.7,
+      "text": "정렬 병합 조인",
+      "align": "center",
+      "tone": "teal",
+      "sub": "나란히 훑어 잇기"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "3 ~ 6",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "em": {
+      "from": "e",
+      "to": "m",
+      "carry": {
+       "value": "3, 4, 4, 6",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 표의 3부터 6까지와 수강 표의 3, 4, 4, 6이 메모리로 갑니다. 메모리에는 수강 6과 학생 6이 나란히 있고, 마지막으로 이은 학번도 6입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹침 없애기",
+   "role": "사례",
+   "title": "같은 값은 이웃하니 건너뛰면 됩니다",
+   "body": "과목을 하나라도 듣는 학생을 한 번씩만 뽑아 봅시다. 정렬을 마친 24번에서 다시 훑기 시작해 지금까지 여섯 페이지를 읽었습니다. 수강 3이 또 나왔지만 바로 앞과 같으니 건너뜁니다. 정렬된 표에서는 같은 값이 늘 붙어 있어 앞의 하나만 기억하면 됩니다. SQL의 DISTINCT를 이렇게 처리할 수 있습니다.",
+   "takeaway": "수강 표의 두 번째 3이 메모리에서 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "한 번씩만"
+    ],
+    [
+     "읽은 페이지",
+     "30번"
+    ],
+    [
+     "쓴 페이지",
+     "24번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dropped": []
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "3",
+       "3",
+       "1,3"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [
+       0
+      ],
+      "labels": [
+       "수강",
+       "학생",
+       "뽑은 학번"
+      ],
+      "wide": true
+     },
+     "e": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "수강 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "4",
+       "4",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     },
+     "j": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.7,
+      "dy": 10.7,
+      "text": "정렬 병합 조인",
+      "align": "center",
+      "tone": "teal",
+      "sub": "나란히 훑어 잇기"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "1 ~ 3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "em": {
+      "from": "e",
+      "to": "m",
+      "carry": {
+       "value": "1, 3, 3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학생 표의 1부터 3까지와 수강 표의 1, 3, 3이 메모리로 갑니다. 메모리에는 회색으로 낮아진 수강 3과 학생 3이 나란히 있고, 뽑은 학번은 1과 3입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이미 정렬됨",
+   "role": "정리",
+   "title": "정렬된 표가 있으면 그만큼 덜 읽습니다",
+   "body": "학생 표가 처음부터 학번 순서로 저장돼 있었다면 수강 표만 정렬하면 됩니다. 읽기는 36번에서 24번으로, 쓰기는 24번에서 12번으로 줄어듭니다. 그래서 데이터베이스는 이미 정렬된 표나 인덱스가 있으면 정렬 비용을 빼고 다른 방법과 견줍니다.",
+   "takeaway": "줄어든 읽기 12번이 어느 표의 것인지 찾아보세요.",
+   "chips": [
+    [
+     "할 일",
+     "수강만 정렬"
+    ],
+    [
+     "읽은 페이지",
+     "24번"
+    ],
+    [
+     "쓴 페이지",
+     "12번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "학생 표",
+      "sub": "원래 정렬됨",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [],
+      "dropped": []
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "right-low",
+      "cells": [
+       "6",
+       "6",
+       "6"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "dropped": [],
+      "labels": [
+       "수강",
+       "학생",
+       "이은 학번"
+      ],
+      "wide": true
+     },
+     "e": {
+      "type": "slots-row",
+      "icon": "table",
+      "name": "수강 표",
+      "sub": "외부 정렬",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "3",
+       "3",
+       "4",
+       "4",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "was": null,
+      "dropped": [],
+      "labels": null
+     },
+     "j": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.7,
+      "dy": 10.7,
+      "text": "정렬 병합 조인",
+      "align": "center",
+      "tone": "teal",
+      "sub": "나란히 훑어 잇기"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "1 ~ 6",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "em": {
+      "from": "e",
+      "to": "m",
+      "carry": {
+       "value": "여섯 건 모두",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "조각내고, 합치고, 나란히 훑는다"
+   },
+   "description": "학생 표 이름 아래의 말이 원래 정렬됨으로 바뀝니다. 두 표의 학번이 차례대로 메모리로 가서 여섯 쌍이 됩니다. 메모에는 조각내고, 합치고, 나란히 훑는다고 적힙니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "m": [14.2, 0], "a": [28.4, 7.8], "b": [28.4, -7.8], "e": [28.4, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
