@@ -2863,6 +2863,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "software-engineering/quality-attributes"
+            },
+            {
+              "id": "4",
+              "ref": "software-engineering/teamwork"
             }
           ]
         }
@@ -9435,6 +9439,18 @@ const courseCatalog = {
             "programming/efficiency"
           ],
           "page": "software-engineering/quality-attributes.html"
+        },
+        {
+          "id": "teamwork",
+          "title": "다섯 명이 일과 결정을 나누는 법",
+          "titleEn": "How five people share work and decisions",
+          "question": "다섯 명이 한 앱을 만들 때 일과 결정을 어떻게 나누고 남겨야 빠지거나 엇갈리지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/why-software-engineering",
+            "programming/specification"
+          ],
+          "page": "software-engineering/teamwork.html"
         }
       ]
     },
@@ -10882,6 +10898,7 @@ const courseCatalog = {
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
     "software-engineering/quality-attributes": "software-engineering",
+    "software-engineering/teamwork": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
