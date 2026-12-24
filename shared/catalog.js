@@ -3180,6 +3180,10 @@ const courseCatalog = {
             {
               "id": "75",
               "ref": "database/parallel-architectures"
+            },
+            {
+              "id": "76",
+              "ref": "database/partitioning"
             }
           ]
         }
@@ -11204,6 +11208,20 @@ const courseCatalog = {
             "database/write-ahead-log"
           ],
           "page": "database/aries.html"
+        },
+        {
+          "id": "partitioning",
+          "title": "주문을 네 기계에 나누기",
+          "titleEn": "Splitting orders over four machines",
+          "question": "주문을 기계 네 대에 나눠 담으면 고객 표와 잇는 질의는 어떻게 나눠 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/parallel-architectures",
+            "database/file-organization",
+            "database/join-algorithms",
+            "algorithms/hash"
+          ],
+          "page": "database/partitioning.html"
         }
       ]
     },
@@ -13680,6 +13698,7 @@ const courseCatalog = {
     "database/data-mining": "databases",
     "database/data-governance": "databases",
     "database/parallel-architectures": "databases",
+    "database/partitioning": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
