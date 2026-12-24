@@ -4139,6 +4139,14 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "linux/mode-numbers"
+            },
+            {
+              "id": "18",
+              "ref": "linux/access-denied"
+            },
+            {
+              "id": "19",
+              "ref": "linux/special-bits"
             }
           ]
         },
@@ -4150,35 +4158,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "20",
               "ref": "linux/filters"
             },
             {
-              "id": "19",
+              "id": "21",
               "ref": "linux/fields"
             },
             {
-              "id": "20",
+              "id": "22",
               "ref": "linux/grep-sed"
             },
             {
-              "id": "21",
+              "id": "23",
               "ref": "linux/editors"
             },
             {
-              "id": "22",
+              "id": "24",
               "ref": "linux/shell-variables"
             },
             {
-              "id": "23",
+              "id": "25",
               "ref": "linux/expansions"
             },
             {
-              "id": "24",
+              "id": "26",
               "ref": "linux/quoting"
             },
             {
-              "id": "25",
+              "id": "27",
               "ref": "linux/locale"
             }
           ]
@@ -4191,15 +4199,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "28",
               "ref": "linux/process-hunt"
             },
             {
-              "id": "27",
+              "id": "29",
               "ref": "linux/job-control"
             },
             {
-              "id": "28",
+              "id": "30",
               "ref": "linux/io-priority"
             }
           ]
@@ -4212,11 +4220,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "31",
               "ref": "linux/block-devices"
             },
             {
-              "id": "30",
+              "id": "32",
               "ref": "linux/partitions"
             }
           ]
@@ -4229,19 +4237,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "33",
               "ref": "linux/interfaces"
             },
             {
-              "id": "32",
+              "id": "34",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "33",
+              "id": "35",
               "ref": "linux/listening"
             },
             {
-              "id": "34",
+              "id": "36",
               "ref": "linux/packet-capture"
             }
           ]
@@ -13878,6 +13886,34 @@ const courseCatalog = {
             "os/exec"
           ],
           "page": "linux/mode-numbers.html"
+        },
+        {
+          "id": "special-bits",
+          "title": "특수 비트와 사람별 허락",
+          "titleEn": "Special bits and permission per person",
+          "question": "누구나 쓸 수 있는 `/tmp` 에서, 왜 남의 파일은 지울 수 없을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/access-denied",
+            "linux/mode-numbers",
+            "os/users",
+            "os/access-matrix"
+          ],
+          "page": "linux/special-bits.html"
+        },
+        {
+          "id": "access-denied",
+          "title": "권한이 맞는데 막힐 때",
+          "titleEn": "Denied though the file allows it",
+          "question": "파일 권한은 `rw-r--r--` 인데, 다른 사용자가 읽으려 하면 왜 `Permission denied` 가 날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/mode-numbers",
+            "linux/paths",
+            "os/users",
+            "os/read-path"
+          ],
+          "page": "linux/access-denied.html"
         }
       ]
     },
@@ -15012,6 +15048,8 @@ const courseCatalog = {
     "linux/accounts": "linux",
     "linux/superuser": "linux",
     "linux/mode-numbers": "linux",
+    "linux/access-denied": "linux",
+    "linux/special-bits": "linux",
     "linux/filters": "linux",
     "linux/fields": "linux",
     "linux/grep-sed": "linux",
