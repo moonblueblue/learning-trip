@@ -2781,6 +2781,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "database/b-plus-tree"
+            },
+            {
+              "id": "43",
+              "ref": "database/hash-bitmap-index"
             }
           ]
         },
@@ -2792,15 +2796,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "database/query-processing"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "database/selectivity"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "database/covering-index"
             }
           ]
@@ -2813,23 +2817,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "database/transactions"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "database/serializability"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "database/locks"
             }
           ]
@@ -2842,23 +2846,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/failures-storage"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/security-privacy"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/data-states"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/audit-lineage"
             }
           ]
@@ -9747,6 +9751,23 @@ const courseCatalog = {
             "database/data-lifecycle"
           ],
           "page": "database/audit-lineage.html"
+        },
+        {
+          "id": "hash-bitmap-index",
+          "title": "해시 인덱스와 비트맵 인덱스",
+          "titleEn": "Hash and bitmap indexes",
+          "question": "이메일처럼 값이 모두 다른 열과 학년처럼 값이 몇 개뿐인 열에서 같은 값만 찾을 때 어떤 인덱스가 맞을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/indexing",
+            "algorithms/hash",
+            "algorithms/hash-collisions",
+            "algorithms/rehashing",
+            "computing-basics/bits",
+            "computer-architecture/gates",
+            "os/filesystem"
+          ],
+          "page": "database/hash-bitmap-index.html"
         }
       ]
     },
@@ -11653,6 +11674,7 @@ const courseCatalog = {
     "database/indexing": "databases",
     "database/clustered-index": "databases",
     "database/b-plus-tree": "databases",
+    "database/hash-bitmap-index": "databases",
     "database/query-processing": "databases",
     "database/selectivity": "databases",
     "database/covering-index": "databases",
