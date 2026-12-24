@@ -1,0 +1,1750 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="여러 곳에서 모은 회원 기록으로 팀마다 '활성 회원 수'를 다르게 세면 누가 무엇을 정하고 고쳐야 할까요?">
+<title>누가 데이터를 책임지나</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=fa8dfbd2a882f3aa"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=22a134fa55158b40"></script>
+<script defer blocking="render" src="./data-governance.en.js?v=2ddbe9ec267b8629"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 데이터 분석과 웨어하우스</p>
+    <h1>누가 데이터를 책임지나</h1>
+    <p>여러 곳에서 모은 회원 기록으로 팀마다 '활성 회원 수'를 다르게 세면 누가 무엇을 정하고 고쳐야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">활성 회원은 몇 명일까</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">활성 회원은 몇 명일까</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/data-governance.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 회원 기록은 네 건으로, 전화번호는 두 자리로 줄여 보인다. 지난 날은 마지막 방문 뒤로 지난 날수다. 정보를 지키는 관리와 공정함을 재는 방법은 다루지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "여러 곳에서 모은 회원 기록으로 팀마다 '활성 회원 수'를 다르게 세면 누가 무엇을 정하고 고쳐야 할까요?",
+ "terms": [
+  {
+   "term": "데이터 거버넌스",
+   "meaning": "데이터의 뜻, 품질, 쓰임을 누가 정하고 지키게 할지 조직이 정해 둔 체계",
+   "step": 2
+  },
+  {
+   "term": "데이터 품질",
+   "meaning": "데이터가 정확하고 빠짐없고 겹치지 않아 쓰려는 일에 맞는 정도",
+   "step": 4
+  },
+  {
+   "term": "개체 해소",
+   "meaning": "서로 다른 기록이 같은 사람이나 물건을 가리키는지 찾아 하나로 잇는 일",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서로 다른 수",
+   "role": "문제",
+   "title": "같은 기록인데 두 팀의 수가 다릅니다",
+   "body": "앱과 매장에서 모은 회원 기록이 네 건 있습니다. 활성 회원이 몇 명인지 묻자 마케팅팀은 4명, 영업팀은 3명이라고 보고합니다. '활성'이 무슨 뜻인지 정해 둔 곳이 없습니다.",
+   "takeaway": "기록에서 이름이 같은 사람을 찾아보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "팀마다 다름"
+    ],
+    [
+     "읽는 기록",
+     "4건"
+    ],
+    [
+     "두 팀의 수",
+     "4, 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "marked": null,
+      "reveal": null,
+      "was": null,
+      "wrongCells": null,
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "4",
+        "3"
+       ]
+      ],
+      "marked": null,
+      "reveal": null,
+      "was": null,
+      "wrongCells": null,
+      "w": 122
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "모은 회원 기록 표가 데이터 관리 책임자, 활성 회원 수 표와 회색 선으로 이어져 있습니다. 활성 회원 수는 마케팅팀 4, 영업팀 3입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뜻 정하기",
+   "role": "해 보기",
+   "title": "책임자가 기준을 한곳에 적습니다",
+   "body": "회사는 회원 데이터를 맡을 책임자를 정했습니다. 책임자는 팀들과 의논해 활성의 뜻과 지킬 품질, 쓰임을 적습니다. 누가 무엇을 정하고 지키게 할지 조직이 정해 둔 이런 체계가 데이터 거버넌스입니다.",
+   "takeaway": "기준 세 줄이 저마다 무엇을 정하는지 읽어 보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "30일 안 방문"
+    ],
+    [
+     "읽는 기록",
+     "4건"
+    ],
+    [
+     "두 팀의 수",
+     "4, 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "marked": null,
+      "reveal": null,
+      "was": null,
+      "wrongCells": null,
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "4",
+        "3"
+       ]
+      ],
+      "marked": null,
+      "reveal": null,
+      "was": null,
+      "wrongCells": null,
+      "w": 122
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "데이터 기준",
+      "tabTone": "paper",
+      "head": [
+       "뜻",
+       "품질",
+       "쓰임"
+      ],
+      "rows": [
+       [
+        "30일 안",
+        "겹침 없음",
+        "집계만"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 183
+     },
+     "dg": {
+      "type": "label",
+      "at": "g",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 거버넌스",
+      "align": "center",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "의논한 기준",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "책임자에게서 의논한 기준이 새로 나타난 데이터 기준 표로 갑니다. 뜻은 30일 안, 품질은 겹침 없음, 쓰임은 집계만입니다. 표 아래에 데이터 거버넌스라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 기준",
+   "role": "해 보기",
+   "title": "두 팀이 같은 뜻으로 셉니다",
+   "body": "마케팅팀은 90일 전에 온 세찬까지 세고 있었습니다. 이제 30일 안에 온 기록만 세자 두 팀 모두 3이 됩니다. 수는 같아졌지만 맞는지는 아직 모릅니다.",
+   "takeaway": "3명으로 센 기록 세 건을 기록 표에서 찾아보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "30일 안 방문"
+    ],
+    [
+     "읽는 기록",
+     "3건"
+    ],
+    [
+     "두 팀의 수",
+     "3, 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "marked": null,
+      "reveal": null,
+      "was": null,
+      "wrongCells": null,
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "3",
+        "3"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        0
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ],
+      "was": [
+       [
+        "4",
+        "3"
+       ]
+      ],
+      "w": 122
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "데이터 기준",
+      "tabTone": "paper",
+      "head": [
+       "뜻",
+       "품질",
+       "쓰임"
+      ],
+      "rows": [
+       [
+        "30일 안",
+        "겹침 없음",
+        "집계만"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 183
+     },
+     "dg": {
+      "type": "label",
+      "at": "g",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 거버넌스",
+      "align": "center",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "reference": true,
+      "phase": 0
+     },
+     "gp": {
+      "from": "g",
+      "to": "p",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "30일 안",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "30일 안이 데이터 기준에서 활성 회원 수로 가서 마케팅팀 4가 3으로 바뀌고 영업팀은 3 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "품질 살피기",
+   "role": "해 보기",
+   "title": "한 사람이 두 줄로 들어 있습니다",
+   "body": "책임자가 품질 기준으로 기록을 살핍니다. 하나는 앱과 매장에서 따로 가입해 두 줄입니다. 정확하고, 빠짐없고, 겹치지 않아 쓰려는 일에 맞는 정도가 데이터 품질입니다.",
+   "takeaway": "두 줄이 같은 사람이라는 단서를 찾아보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "30일 안 방문"
+    ],
+    [
+     "읽는 기록",
+     "2건이 겹침"
+    ],
+    [
+     "두 팀의 수",
+     "3, 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "was": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "3",
+        "3"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        0
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ],
+      "was": [
+       [
+        "4",
+        "3"
+       ]
+      ],
+      "w": 122
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "데이터 기준",
+      "tabTone": "paper",
+      "head": [
+       "뜻",
+       "품질",
+       "쓰임"
+      ],
+      "rows": [
+       [
+        "30일 안",
+        "겹침 없음",
+        "집계만"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 183
+     },
+     "dg": {
+      "type": "label",
+      "at": "g",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 거버넌스",
+      "align": "center",
+      "tone": "teal"
+     },
+     "dq": {
+      "type": "label",
+      "at": "m",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 품질",
+      "align": "center",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "겹침 없음",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "reference": true,
+      "phase": 0
+     },
+     "gp": {
+      "from": "g",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "겹침 없음이 책임자에게서 회원 기록으로 가서, 전화가 11로 같은 하나의 두 칸이 붉게 바뀝니다. 기록 표 아래에 데이터 품질이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나로 합치기",
+   "role": "해 보기",
+   "title": "같은 사람의 기록을 하나로 잇습니다",
+   "body": "이름과 전화가 같은 두 줄을 한 사람으로 보고 합쳐 최근 방문만 남깁니다. 다른 기록이 같은 사람을 가리키는지 찾아 잇는 일이 개체 해소입니다. 전화가 없는 은지는 견줄 수 없어 일단 뺐습니다.",
+   "takeaway": "네 줄이 몇 줄이 되었는지 세어 보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "30일 안 방문"
+    ],
+    [
+     "읽는 기록",
+     "4건이 2명"
+    ],
+    [
+     "두 팀의 수",
+     "3, 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "was": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "3",
+        "3"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        0
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ],
+      "was": [
+       [
+        "4",
+        "3"
+       ]
+      ],
+      "w": 122
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "데이터 기준",
+      "tabTone": "paper",
+      "head": [
+       "뜻",
+       "품질",
+       "쓰임"
+      ],
+      "rows": [
+       [
+        "30일 안",
+        "겹침 없음",
+        "집계만"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 183
+     },
+     "dg": {
+      "type": "label",
+      "at": "g",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 거버넌스",
+      "align": "center",
+      "tone": "teal"
+     },
+     "dq": {
+      "type": "label",
+      "at": "m",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 품질",
+      "align": "center",
+      "tone": "teal"
+     },
+     "u": {
+      "type": "sheet",
+      "head": [
+       "이름",
+       "하나",
+       "세찬"
+      ],
+      "rows": [
+       [
+        "지난 날",
+        "5",
+        "90"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 132,
+      "name": "합친 회원",
+      "sub": "개체 해소",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "phase": 0,
+      "reference": true
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "reference": true,
+      "phase": 0
+     },
+     "gp": {
+      "from": "g",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "전화가 같으면 한 명",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "전화가 같으면 한 명이 회원 기록에서 새로 나타난 합친 회원 표로 갑니다. 하나, 세찬 두 줄입니다. 이름 아래에 개체 해소라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 세기",
+   "role": "답",
+   "title": "합친 회원으로 세면 1명입니다",
+   "body": "이제 두 팀은 합친 회원에서 30일 안에 온 사람을 셉니다. 하나 1명뿐입니다. 뜻은 기준으로 정하고, 기록은 품질에 맞게 고쳐서 얻은 수입니다.",
+   "takeaway": "1명이 누구인지 합친 회원 표에서 찾아보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "30일 안 방문"
+    ],
+    [
+     "읽는 기록",
+     "2명"
+    ],
+    [
+     "두 팀의 수",
+     "1, 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "was": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "1",
+        "1"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       [
+        "3",
+        "3"
+       ]
+      ],
+      "w": 122
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "데이터 기준",
+      "tabTone": "paper",
+      "head": [
+       "뜻",
+       "품질",
+       "쓰임"
+      ],
+      "rows": [
+       [
+        "30일 안",
+        "겹침 없음",
+        "집계만"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 183
+     },
+     "dg": {
+      "type": "label",
+      "at": "g",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 거버넌스",
+      "align": "center",
+      "tone": "teal"
+     },
+     "dq": {
+      "type": "label",
+      "at": "m",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 품질",
+      "align": "center",
+      "tone": "teal"
+     },
+     "u": {
+      "type": "sheet",
+      "head": [
+       "이름",
+       "하나",
+       "세찬"
+      ],
+      "rows": [
+       [
+        "지난 날",
+        "5",
+        "90"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 132,
+      "name": "합친 회원",
+      "sub": "개체 해소",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "phase": 0,
+      "reference": true
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "reference": true,
+      "phase": 0
+     },
+     "gp": {
+      "from": "g",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "reference": true,
+      "phase": 0
+     },
+     "up": {
+      "from": "u",
+      "to": "p",
+      "bend": "x",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "하나",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "하나가 합친 회원에서 활성 회원 수로 가서 두 팀의 수가 3에서 1로 바뀝니다. 회원 기록에서 바로 가던 선은 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고르다 빠짐",
+   "role": "사례",
+   "title": "전화가 없다고 뺀 사람을 되살립니다",
+   "body": "은지는 4일 전에 왔지만 전화가 없어 빠졌습니다. 정리하며 세운 기준이 전화 없는 회원만 뺀 셈입니다. 매장에 물어 다른 사람임을 확인하고 넣으니 활성 회원은 2명입니다.",
+   "takeaway": "은지가 어디에서 빠졌다가 어디로 들어가는지 보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "30일 안 방문"
+    ],
+    [
+     "읽는 기록",
+     "3명"
+    ],
+    [
+     "두 팀의 수",
+     "2, 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "was": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "2",
+        "2"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       [
+        "1",
+        "1"
+       ]
+      ],
+      "w": 122
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "데이터 기준",
+      "tabTone": "paper",
+      "head": [
+       "뜻",
+       "품질",
+       "쓰임"
+      ],
+      "rows": [
+       [
+        "30일 안",
+        "겹침 없음",
+        "집계만"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 183
+     },
+     "dg": {
+      "type": "label",
+      "at": "g",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 거버넌스",
+      "align": "center",
+      "tone": "teal"
+     },
+     "dq": {
+      "type": "label",
+      "at": "m",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 품질",
+      "align": "center",
+      "tone": "teal"
+     },
+     "u": {
+      "type": "sheet",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "은지"
+      ],
+      "rows": [
+       [
+        "지난 날",
+        "5",
+        "90",
+        "4"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        3
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        3
+       ]
+      ],
+      "w": 132,
+      "name": "합친 회원",
+      "sub": "개체 해소",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "phase": 0,
+      "reference": true
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "reference": true,
+      "phase": 0
+     },
+     "gp": {
+      "from": "g",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "phase": 0,
+      "carry": {
+       "value": "은지",
+       "tone": "amber"
+      }
+     },
+     "up": {
+      "from": "u",
+      "to": "p",
+      "bend": "x",
+      "carry": {
+       "value": "은지",
+       "tone": "teal"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "은지가 회원 기록에서 합친 회원으로 가서 세 번째 줄이 되고, 이어서 활성 회원 수로 가서 두 팀의 수가 2가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모으다 빠짐",
+   "role": "정리",
+   "title": "처음부터 모으지 않은 사람도 있습니다",
+   "body": "전화로만 주문하는 회원은 앱에도 매장에도 기록이 없습니다. 그래서 2명은 앱과 매장 회원 가운데 활성 회원의 수일 뿐, 회원 전체를 말하지 못합니다. 무엇을 모으고 무엇을 뺐는지 적어 두고 살피는 것도 책임자의 일입니다.",
+   "takeaway": "끊긴 선이 어느 단계에서 사람을 빠뜨리는지 보세요.",
+   "chips": [
+    [
+     "활성의 뜻",
+     "30일 안 방문"
+    ],
+    [
+     "읽는 기록",
+     "앱, 매장만"
+    ],
+    [
+     "두 팀의 수",
+     "2, 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "person",
+      "label": "데이터 관리 책임자"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "모은 회원 기록",
+      "tabTone": "paper",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "하나",
+       "은지"
+      ],
+      "rows": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "was": [
+       [
+        "전화",
+        "11",
+        "22",
+        "11",
+        "없음"
+       ],
+       [
+        "지난 날",
+        "5",
+        "90",
+        "9",
+        "4"
+       ]
+      ],
+      "wrongCells": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "w": 195
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "활성 회원 수",
+      "tabTone": "paper",
+      "head": [
+       "마케팅팀",
+       "영업팀"
+      ],
+      "rows": [
+       [
+        "2",
+        "2"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": [
+       [
+        "1",
+        "1"
+       ]
+      ],
+      "w": 122
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "데이터 기준",
+      "tabTone": "paper",
+      "head": [
+       "뜻",
+       "품질",
+       "쓰임"
+      ],
+      "rows": [
+       [
+        "30일 안",
+        "겹침 없음",
+        "집계만"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": null,
+      "wrongCells": null,
+      "w": 183
+     },
+     "dg": {
+      "type": "label",
+      "at": "g",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 거버넌스",
+      "align": "center",
+      "tone": "teal"
+     },
+     "dq": {
+      "type": "label",
+      "at": "m",
+      "dx": 4.6,
+      "dy": -4.6,
+      "text": "데이터 품질",
+      "align": "center",
+      "tone": "teal"
+     },
+     "u": {
+      "type": "sheet",
+      "head": [
+       "이름",
+       "하나",
+       "세찬",
+       "은지"
+      ],
+      "rows": [
+       [
+        "지난 날",
+        "5",
+        "90",
+        "4"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        3
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        3
+       ]
+      ],
+      "w": 132,
+      "name": "합친 회원",
+      "sub": "개체 해소",
+      "nameSide": "below"
+     },
+     "h": {
+      "type": "person",
+      "label": "전화 주문 회원"
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "phase": 0,
+      "reference": true
+     },
+     "sg": {
+      "from": "s",
+      "to": "g",
+      "reference": true,
+      "phase": 0
+     },
+     "gp": {
+      "from": "g",
+      "to": "p",
+      "reference": true,
+      "phase": 0
+     },
+     "mu": {
+      "from": "m",
+      "to": "u",
+      "phase": 0,
+      "reference": true
+     },
+     "up": {
+      "from": "u",
+      "to": "p",
+      "bend": "x",
+      "phase": 1,
+      "reference": true
+     },
+     "hm": {
+      "from": "h",
+      "to": "m",
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     }
+    },
+    "memo": "정하고, 고치고, 빠진 사람을 찾는다"
+   },
+   "description": "전화 주문 회원이 나타나고, 회원 기록으로 가는 선이 붉게 끊겨 있습니다. 활성 회원 수는 2 그대로입니다. 메모에는 정하고, 고치고, 빠진 사람을 찾는다고 적힙니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "p": [18.1, 0], "s": [0, 13.6], "g": [18.1, 13.6], "u": [0, -14.1], "h": [-13.95, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
