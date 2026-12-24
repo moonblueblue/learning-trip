@@ -3126,18 +3126,22 @@ const courseCatalog = {
             },
             {
               "id": "65",
-              "ref": "database/security-privacy"
+              "ref": "database/undo-redo"
             },
             {
               "id": "66",
-              "ref": "database/data-states"
+              "ref": "database/security-privacy"
             },
             {
               "id": "67",
-              "ref": "database/inference-attacks"
+              "ref": "database/data-states"
             },
             {
               "id": "68",
+              "ref": "database/inference-attacks"
+            },
+            {
+              "id": "69",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3150,23 +3154,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "69",
+              "id": "70",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "database/star-schema"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "database/data-mining"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "database/data-governance"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -11147,6 +11151,19 @@ const courseCatalog = {
             "database/transactions"
           ],
           "page": "database/write-ahead-log.html"
+        },
+        {
+          "id": "undo-redo",
+          "title": "정전 뒤에 다시 하고 되돌리기",
+          "titleEn": "Redo and undo after an outage",
+          "question": "다시 켰을 때 로그의 어디부터 읽어 무엇을 다시 하고 무엇을 되돌릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/write-ahead-log",
+            "database/transactions",
+            "database/buffer-pool"
+          ],
+          "page": "database/undo-redo.html"
         }
       ]
     },
@@ -13583,6 +13600,7 @@ const courseCatalog = {
     "database/mvcc": "databases",
     "database/failures-storage": "databases",
     "database/write-ahead-log": "databases",
+    "database/undo-redo": "databases",
     "database/security-privacy": "databases",
     "database/data-states": "databases",
     "database/inference-attacks": "databases",

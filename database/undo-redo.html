@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다시 켰을 때 로그의 어디부터 읽어 무엇을 다시 하고 무엇을 되돌릴까요?">
+<title>정전 뒤에 다시 하고 되돌리기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=7d98c77118485b93"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2e1ca65e8d7babfc"></script>
+<script defer blocking="render" src="./undo-redo.en.js?v=92c81005dc52214a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 회복</p>
+    <h1>정전 뒤에 다시 하고 되돌리기</h1>
+    <p>다시 켰을 때 로그의 어디부터 읽어 무엇을 다시 하고 무엇을 되돌릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">섞여 버린 디스크를 로그로 바로잡기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">섞여 버린 디스크를 로그로 바로잡기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/undo-redo.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 체크포인트를 적는 동안에는 돌고 있는 트랜잭션이 없다고 보았다. 실제 데이터베이스는 멈추지 않고 체크포인트를 적으므로, 그때 돌던 트랜잭션과 아직 디스크에 못 간 페이지 때문에 그 앞의 줄도 조금 읽는다. 되돌린 일도 로그에 적어 두 번 되돌리지 않는다. 실제로는 페이지를 버퍼 풀로 읽어 고친 뒤 디스크에 적는데, 그림에서는 그 과정을 줄였다. 여러 트랜잭션이 얽힌 회복의 세 단계는 다음 레슨에서 다룬다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "다시 켰을 때 로그의 어디부터 읽어 무엇을 다시 하고 무엇을 되돌릴까요?",
+ "terms": [
+  {
+   "term": "재실행",
+   "meaning": "커밋된 변경을 로그의 뒤의 값으로 다시 적는 일. REDO라고도 적는다",
+   "step": 3
+  },
+  {
+   "term": "실행 취소",
+   "meaning": "커밋 안 된 변경을 로그의 앞의 값으로 되돌리는 일. UNDO라고도 적는다",
+   "step": 4
+  },
+  {
+   "term": "체크포인트",
+   "meaning": "메모리의 변경을 모두 디스크에 적고, 여기까지 했다고 로그에 남기는 표시",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞인 디스크",
+   "role": "문제",
+   "title": "정전 뒤 디스크에는 옛 값과 새 값이 섞여 있습니다",
+   "body": "T1이 A를, T2가 B를 바꾼 뒤에 정전이 났습니다. 메모리에 있던 버퍼 풀은 비었고, 디스크의 A는 옛 값 1000인데 B는 새 값 600입니다. 이 두 값을 그대로 믿어도 될까요?",
+   "takeaway": "디스크의 두 값을 로그의 1번, 2번 줄과 견주어 보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "다시 켜기"
+    ],
+    [
+     "로그",
+     "3줄"
+    ],
+    [
+     "디스크의 A, B",
+     "1000, 600"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 T1 A: 1000 → 900",
+       "2 T2 B: 500 → 600",
+       "3 T1 커밋"
+      ],
+      "reveal": null,
+      "lineTag": null,
+      "before": null
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "sub": null,
+      "cells": [
+       "1000",
+       "600"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [],
+      "was": null
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "sub": null,
+      "cells": [
+       "",
+       ""
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [],
+      "was": null
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "로그에서 알아낸 것",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "읽은 줄 ?",
+       "커밋 있음 ?",
+       "커밋 없음 ?"
+      ],
+      "reveal": null,
+      "before": null
+     }
+    },
+    "links": {
+     "lt": {
+      "from": "l",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ld": {
+      "from": "l",
+      "to": "d",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "트랜잭션 로그에 1 T1 A: 1000 → 900, 2 T2 B: 500 → 600, 3 T1 커밋이 적혀 있습니다. 디스크의 페이지는 A 1000, B 600이고 버퍼 풀의 페이지는 비어 있습니다. 로그에서 알아낸 것에는 물음표만 셋 있습니다. 회색 선이 로그를 나머지 셋에, 메모리를 디스크에 잇습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "로그 읽기",
+   "role": "해 보기",
+   "title": "먼저 커밋한 트랜잭션을 가려냅니다",
+   "body": "로그를 처음부터 끝까지 읽습니다. 3번 줄에 T1의 커밋이 있고 T2의 커밋은 어디에도 없습니다. T1의 변경은 남아야 하고 T2의 변경은 없던 일이 되어야 합니다.",
+   "takeaway": "로그에 커밋 줄이 있는 트랜잭션을 찾아보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "로그 읽기"
+    ],
+    [
+     "로그",
+     "3줄"
+    ],
+    [
+     "디스크의 A, B",
+     "1000, 600"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 T1 A: 1000 → 900",
+       "2 T2 B: 500 → 600",
+       "3 T1 커밋"
+      ],
+      "reveal": null,
+      "lineTag": null,
+      "before": null
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "sub": null,
+      "cells": [
+       "1000",
+       "600"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [],
+      "was": null
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "sub": null,
+      "cells": [
+       "",
+       ""
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [],
+      "was": null
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "로그에서 알아낸 것",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1",
+       "커밋 없음 T2"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "읽은 줄 ?",
+       "커밋 있음 ?",
+       "커밋 없음 ?"
+      ]
+     }
+    },
+    "links": {
+     "lt": {
+      "from": "l",
+      "to": "t",
+      "carry": {
+       "value": "1 ~ 3",
+       "tone": "teal"
+      },
+      "phase": 0
+     },
+     "ld": {
+      "from": "l",
+      "to": "d",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "1 ~ 3번 줄이 트랜잭션 로그에서 나와 로그에서 알아낸 것 종이로 갑니다. 읽은 줄 1 ~ 3, 커밋 있음 T1, 커밋 없음 T2가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 하기",
+   "role": "해 보기",
+   "title": "커밋한 T1은 뒤의 값으로 다시 적습니다",
+   "body": "T1은 커밋했는데 T1이 바꾼 A는 디스크에 못 갔습니다. 1번 줄의 뒤의 값 900을 디스크에 적습니다. 이렇게 커밋된 변경을 다시 적용하는 일이 재실행(REDO)입니다.",
+   "takeaway": "1번 줄의 두 값 가운데 어느 쪽이 가는지 보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "재실행"
+    ],
+    [
+     "로그",
+     "T1 커밋"
+    ],
+    [
+     "디스크의 A, B",
+     "900, 600"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 T1 A: 1000 → 900",
+       "2 T2 B: 500 → 600",
+       "3 T1 커밋"
+      ],
+      "reveal": null,
+      "lineTag": null,
+      "before": null
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "900",
+       "600"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       "marked"
+      ],
+      "was": [
+       "1000",
+       "600"
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "sub": null,
+      "cells": [
+       "",
+       ""
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [],
+      "was": null
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "로그에서 알아낸 것",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2"
+      ],
+      "reveal": [
+       1
+      ],
+      "before": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1",
+       "커밋 없음 T2"
+      ]
+     }
+    },
+    "links": {
+     "ld": {
+      "from": "l",
+      "to": "d",
+      "carry": {
+       "value": "재실행 900",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "bend": "x"
+     },
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "적음",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "bend": "y",
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "재실행 900이 트랜잭션 로그에서 디스크의 페이지로 갑니다. A가 900이 되고 B는 600 그대로입니다. 이어서 적음이 로그에서 알아낸 것으로 가고 둘째 줄이 커밋 있음 T1: 재실행이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되돌리기",
+   "role": "해 보기",
+   "title": "커밋 안 된 T2는 앞의 값으로 되돌립니다",
+   "body": "T2는 커밋하지 않았는데 T2가 바꾼 B는 디스크에 가 있습니다. 2번 줄의 앞의 값 500을 디스크에 적습니다. 이렇게 커밋 안 된 변경을 지우는 일이 실행 취소(UNDO)입니다.",
+   "takeaway": "이번에는 2번 줄의 어느 값이 가는지 보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "실행 취소"
+    ],
+    [
+     "로그",
+     "T2 커밋 없음"
+    ],
+    [
+     "디스크의 A, B",
+     "900, 500"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 T1 A: 1000 → 900",
+       "2 T2 B: 500 → 600",
+       "3 T1 커밋"
+      ],
+      "reveal": null,
+      "lineTag": null,
+      "before": null
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "900",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1,
+       "marked"
+      ],
+      "was": [
+       "900",
+       "600"
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "sub": null,
+      "cells": [
+       "",
+       ""
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [],
+      "was": null
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "로그에서 알아낸 것",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2: 실행 취소"
+      ],
+      "reveal": [
+       2
+      ],
+      "before": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2"
+      ]
+     }
+    },
+    "links": {
+     "ld": {
+      "from": "l",
+      "to": "d",
+      "carry": {
+       "value": "실행 취소 500",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null,
+      "bend": "x"
+     },
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "carry": {
+       "value": "적음",
+       "tone": "teal"
+      },
+      "bend": "y",
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "실행 취소 500이 트랜잭션 로그에서 디스크의 페이지로 갑니다. B가 500이 되고 A는 900 그대로입니다. 이어서 적음이 로그에서 알아낸 것으로 가고 셋째 줄이 커밋 없음 T2: 실행 취소가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길어진 로그",
+   "role": "해 보기",
+   "title": "계속 일하면 로그가 9000줄로 길어집니다",
+   "body": "디스크의 페이지를 메모리로 읽어 다시 일합니다. 바꿀 때마다 한 줄씩 붙어 로그가 9000줄이 되었고, 맨 끝에서 T7이 A를 850으로 바꾸고 커밋했습니다. 지금 정전이 나면 1번 줄부터 모두 읽어야 해서 다시 켜는 데 오래 걸립니다.",
+   "takeaway": "로그의 마지막 줄 번호를 확인해 보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "다시 일하기"
+    ],
+    [
+     "로그",
+     "9000줄"
+    ],
+    [
+     "디스크의 A, B",
+     "900, 500"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 ~ 8998 …",
+       "8999 T7 A: 900 → 850",
+       "9000 T7 커밋"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "1 T1 A: 1000 → 900",
+       "2 T2 B: 500 → 600",
+       "3 T1 커밋"
+      ]
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "900",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1,
+       "marked"
+      ],
+      "was": [
+       "900",
+       "600"
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "850",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ],
+      "was": [
+       "",
+       ""
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "로그에서 알아낸 것",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2: 실행 취소"
+      ],
+      "reveal": [
+       2
+      ],
+      "before": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2"
+      ]
+     }
+    },
+    "links": {
+     "ld": {
+      "from": "l",
+      "to": "d",
+      "phase": 0,
+      "reference": true
+     },
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "carry": {
+       "value": "바꾼 내용",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "lt": {
+      "from": "l",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "900, 500",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "bend": "y",
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "900과 500이 디스크의 페이지에서 버퍼 풀의 페이지로 가고, 바꾼 내용이 메모리에서 트랜잭션 로그로 갑니다. 메모리는 A 850, B 500이 되고 로그는 1 ~ 8998 …, 8999 T7 A: 900 → 850, 9000 T7 커밋이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여기까지 저장",
+   "role": "해 보기",
+   "title": "메모리를 디스크에 적고 표시를 남깁니다",
+   "body": "메모리의 바뀐 페이지를 모두 디스크에 적습니다. 그다음 로그에 여기까지는 디스크에 있다는 줄을 붙입니다. 이 표시가 체크포인트입니다. 게임의 저장 지점과 비슷합니다.",
+   "takeaway": "디스크에 적는 일과 로그에 표시하는 일의 순서를 보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "체크포인트"
+    ],
+    [
+     "로그",
+     "9001줄"
+    ],
+    [
+     "디스크의 A, B",
+     "850, 500"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 ~ 8998 …",
+       "8999 T7 A: 900 → 850",
+       "9000 T7 커밋",
+       "9001 체크포인트"
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "850",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       "marked"
+      ],
+      "was": [
+       "900",
+       "500"
+      ],
+      "sub": "9000번 줄까지 반영"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "850",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ],
+      "was": [
+       "",
+       ""
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "로그에서 알아낸 것",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2: 실행 취소"
+      ],
+      "reveal": [
+       2
+      ],
+      "before": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2"
+      ]
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "phase": 1,
+      "reference": true
+     },
+     "lt": {
+      "from": "l",
+      "to": "t",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "850, 500",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "bend": "x",
+      "phase": 0
+     },
+     "dl": {
+      "from": "d",
+      "to": "l",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "다 적음",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "850과 500이 버퍼 풀의 페이지에서 디스크의 페이지로 가고, 다 적음이 디스크에서 트랜잭션 로그로 갑니다. 디스크가 A 850, B 500이 되고 이름 아래에 9000번 줄까지 반영이라고 적히며, 로그 끝에 9001 체크포인트가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뒤만 읽기",
+   "role": "답",
+   "title": "다시 켜면 체크포인트부터만 읽습니다",
+   "body": "또 정전이 나서 버퍼 풀이 비었습니다. 이번에는 9001번 줄부터 읽으면 됩니다. 뒤에 붙은 줄이 없으니 다시 하거나 되돌릴 일도 없습니다. 줄이 더 있었다면 그 줄만 보고 커밋한 것은 재실행, 아닌 것은 실행 취소를 합니다.",
+   "takeaway": "읽지 않아도 되는 줄이 몇 줄인지 줄 번호로 알아보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "로그 읽기"
+    ],
+    [
+     "로그",
+     "9001번부터"
+    ],
+    [
+     "디스크의 A, B",
+     "850, 500"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 ~ 8998 …",
+       "8999 T7 A: 900 → 850",
+       "9000 T7 커밋",
+       "9001 체크포인트"
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "850",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       "marked"
+      ],
+      "was": [
+       "900",
+       "500"
+      ],
+      "sub": "9000번 줄까지 반영"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "",
+       ""
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": []
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "로그에서 알아낸 것",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "읽은 줄 9001부터",
+       "재실행 0건",
+       "실행 취소 0건"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "읽은 줄 1 ~ 3",
+       "커밋 있음 T1: 재실행",
+       "커밋 없음 T2: 실행 취소"
+      ]
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "phase": 1,
+      "reference": true
+     },
+     "lt": {
+      "from": "l",
+      "to": "t",
+      "carry": {
+       "value": "9001번부터",
+       "tone": "teal"
+      },
+      "phase": 0
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": true,
+      "bend": "x",
+      "phase": 0
+     },
+     "dl": {
+      "from": "d",
+      "to": "l",
+      "reference": true,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "버퍼 풀의 페이지는 비어 있습니다. 9001번부터라는 글이 트랜잭션 로그에서 나와 로그에서 알아낸 것 종이로 가고, 읽은 줄 9001부터, 재실행 0건, 실행 취소 0건이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "내보내는 규칙",
+   "role": "사례",
+   "title": "페이지를 언제 내보내느냐가 할 일을 정합니다",
+   "body": "커밋 전에도 페이지를 내보내는 방식(STEAL)은 실행 취소가 필요합니다. 커밋할 때 페이지까지 꼭 내보내는 방식(FORCE)이라면 재실행이 필요 없습니다. 딱 커밋하는 때에만 내보내면 둘 다 필요 없지만 커밋이 느려집니다. 그래서 대개 커밋 앞이든 뒤든 편한 때에 내보내고 두 일을 모두 준비합니다.",
+   "takeaway": "재실행이 필요한 줄을 찾아 까닭을 말해 보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "규칙 견주기"
+    ],
+    [
+     "로그",
+     "9001줄"
+    ],
+    [
+     "디스크의 A, B",
+     "850, 500"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 ~ 8998 …",
+       "8999 T7 A: 900 → 850",
+       "9000 T7 커밋",
+       "9001 체크포인트"
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "850",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       "marked"
+      ],
+      "was": [
+       "900",
+       "500"
+      ],
+      "sub": "9000번 줄까지 반영"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "",
+       ""
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": []
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "페이지를 내보내는 때",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "커밋 전 내보냄: 실행 취소",
+       "커밋 뒤 내보냄: 재실행",
+       "커밋 때 내보냄: 없음"
+      ]
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "phase": 1,
+      "reference": true
+     },
+     "lt": {
+      "from": "l",
+      "to": "t",
+      "phase": 0,
+      "reference": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": true,
+      "bend": "x",
+      "phase": 0
+     },
+     "dl": {
+      "from": "d",
+      "to": "l",
+      "reference": true,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "표의 이름이 페이지를 내보내는 때로 바뀝니다. 커밋 전 내보냄: 실행 취소, 커밋 뒤 내보냄: 재실행, 커밋 때 내보냄: 없음이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 정리",
+   "role": "정리",
+   "title": "읽고, 다시 하고, 되돌립니다",
+   "body": "다시 켜면 체크포인트부터 읽어 커밋한 트랜잭션을 가려냅니다. 커밋한 것은 다시 적고 커밋 안 된 것은 되돌립니다. 도중에 또 정전이 나도 같은 일을 처음부터 하면 같은 값이 됩니다.",
+   "takeaway": "세 줄의 차례를 앞 단계들과 이어 보세요.",
+   "chips": [
+    [
+     "지금 하는 일",
+     "차례 정리"
+    ],
+    [
+     "로그",
+     "9001번부터"
+    ],
+    [
+     "디스크의 A, B",
+     "850, 500"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "트랜잭션 로그",
+      "tabTone": "teal",
+      "w": 186,
+      "topPad": true,
+      "rows": [
+       "1 ~ 8998 …",
+       "8999 T7 A: 900 → 850",
+       "9000 T7 커밋",
+       "9001 체크포인트"
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "d": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "디스크의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "850",
+       "500"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       "marked"
+      ],
+      "was": [
+       "900",
+       "500"
+      ],
+      "sub": "9000번 줄까지 반영"
+     },
+     "m": {
+      "type": "slots-row",
+      "icon": "file",
+      "name": "버퍼 풀의 페이지",
+      "nameSide": "below",
+      "cells": [
+       "",
+       ""
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "wide": 2,
+      "marked": [],
+      "reveal": []
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "다시 켜면 하는 일",
+      "tabTone": "paper",
+      "w": 164,
+      "topPad": true,
+      "rows": [
+       "1 체크포인트부터",
+       "2 커밋 있음: 재실행",
+       "3 커밋 없음: 실행 취소"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "커밋 전 내보냄: 실행 취소",
+       "커밋 뒤 내보냄: 재실행",
+       "커밋 때 내보냄: 없음"
+      ]
+     }
+    },
+    "links": {
+     "ml": {
+      "from": "m",
+      "to": "l",
+      "phase": 1,
+      "reference": true
+     },
+     "lt": {
+      "from": "l",
+      "to": "t",
+      "phase": 0,
+      "carry": {
+       "value": "9001번부터",
+       "tone": "teal"
+      }
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "reference": true,
+      "bend": "x",
+      "phase": 0
+     },
+     "dl": {
+      "from": "d",
+      "to": "l",
+      "reference": true,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "9001번부터라는 글이 트랜잭션 로그에서 표로 가고, 표가 다시 켜면 하는 일로 바뀝니다. 1 체크포인트부터, 2 커밋 있음: 재실행, 3 커밋 없음: 실행 취소가 적힙니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"l": [0, 0], "d": [18.2, 0], "m": [0, 17.4], "t": [0, -16.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
