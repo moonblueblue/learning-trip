@@ -3783,6 +3783,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "ai-intro/agent-function"
+            },
+            {
+              "id": "11",
+              "ref": "ai-intro/performance-measure"
             }
           ]
         }
@@ -11787,6 +11791,18 @@ const courseCatalog = {
             "programming/conditionals"
           ],
           "page": "ai-intro/agent-function.html"
+        },
+        {
+          "id": "performance-measure",
+          "title": "성능 척도",
+          "titleEn": "Performance measure",
+          "question": "청소 로봇에게 '빨아들인 먼지의 양'으로 점수를 주면, 점수를 가장 많이 받는 로봇은 무엇을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agent-function",
+            "ai-intro/agents"
+          ],
+          "page": "ai-intro/performance-measure.html"
         }
       ]
     },
@@ -12492,6 +12508,7 @@ const courseCatalog = {
     "ai-intro/chinese-room": "ai-intro",
     "ai-intro/narrow-general": "ai-intro",
     "ai-intro/agents": "ai-intro",
-    "ai-intro/agent-function": "ai-intro"
+    "ai-intro/agent-function": "ai-intro",
+    "ai-intro/performance-measure": "ai-intro"
   }
 };
