@@ -3338,7 +3338,8 @@ Stage.objects = (() => {
       outlines: e => [boxOutline(e.x, e.y, e.w ?? LAYER.w, e.d ?? LAYER.d, LAYER.h)],
       draw(g, e) {
         const w = e.w ?? LAYER.w, d = e.d ?? LAYER.d, h = LAYER.h;
-        rimBlock(g, 0, 0, {w, d, h, color: 'layer', r: 9});
+        // harmed (os/virtualization): the plate turns red once it has stopped or broken, as a device does. Left out, as before.
+        rimBlock(g, 0, 0, {w, d, h, color: e.harmed ? 'red' : 'layer', r: 9});
         // The top is a slanted band along x: with an icon, the icon stands toward its upper-left end and the name below
         // it, toward the lower-right end, both level; without one, the name is in the middle.
         // Does the name fit on the top with 6 round it? Its box: the name's width, from 10 over to 4 under its baseline.

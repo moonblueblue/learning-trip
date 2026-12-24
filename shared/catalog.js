@@ -2411,6 +2411,10 @@ const courseCatalog = {
             {
               "id": "74",
               "ref": "os/hypervisor"
+            },
+            {
+              "id": "75",
+              "ref": "os/virtualization"
             }
           ]
         }
@@ -9185,6 +9189,21 @@ const courseCatalog = {
             "computing-basics/malware"
           ],
           "page": "os/sandbox.html"
+        },
+        {
+          "id": "virtualization",
+          "title": "컨테이너",
+          "titleEn": "Container",
+          "question": "가상 머신과 컨테이너는 컴퓨터 한 대를 어떻게 나누고, 한쪽이 멈추면 어디까지 영향을 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/hypervisor",
+            "os/process",
+            "os/exec",
+            "os/mount",
+            "os/pagecache"
+          ],
+          "page": "os/virtualization.html"
         }
       ]
     },
@@ -13124,6 +13143,7 @@ const courseCatalog = {
     "os/access-matrix": "operating-systems",
     "os/sandbox": "operating-systems",
     "os/hypervisor": "operating-systems",
+    "os/virtualization": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
