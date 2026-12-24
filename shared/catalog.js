@@ -2905,6 +2905,19 @@ const courseCatalog = {
               "ref": "security/social-engineering"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "보증·법·심화",
+          "titleEn": "Assurance & law",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "security/quantum"
+            }
+          ]
         }
       ]
     },
@@ -9579,6 +9592,19 @@ const courseCatalog = {
             "computing-basics/phishing"
           ],
           "page": "security/social-engineering.html"
+        },
+        {
+          "id": "quantum",
+          "title": "양자 컴퓨터에 깨지는 암호와 버티는 암호",
+          "titleEn": "Ciphers a quantum computer breaks and ciphers that hold",
+          "question": "큰 수를 아주 빨리 인수분해하는 컴퓨터가 생기면 지금 쓰는 암호는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/rsa",
+            "security/key-exchange",
+            "security/crypto"
+          ],
+          "page": "security/quantum.html"
         }
       ]
     },
@@ -11101,6 +11127,7 @@ const courseCatalog = {
     "security/auth": "security",
     "security/side-channels": "security",
     "security/social-engineering": "security",
+    "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
     "software-engineering/quality-attributes": "software-engineering",
