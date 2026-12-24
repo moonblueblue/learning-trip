@@ -3203,6 +3203,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "software-engineering/collaboration"
+            },
+            {
+              "id": "11",
+              "ref": "software-engineering/branching-strategies"
             }
           ]
         }
@@ -10579,6 +10583,18 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "software-engineering/collaboration.html"
+        },
+        {
+          "id": "branching-strategies",
+          "title": "3주 만에 합칠까, 날마다 합칠까",
+          "titleEn": "Join after three weeks, or every day",
+          "question": "브랜치를 몇 주씩 두는 팀과 날마다 합치는 팀은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/collaboration",
+            "software-engineering/software-lifecycle"
+          ],
+          "page": "software-engineering/branching-strategies.html"
         }
       ]
     },
@@ -12147,6 +12163,7 @@ const courseCatalog = {
     "software-engineering/version-control": "software-engineering",
     "software-engineering/branches": "software-engineering",
     "software-engineering/collaboration": "software-engineering",
+    "software-engineering/branching-strategies": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

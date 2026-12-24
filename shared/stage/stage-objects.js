@@ -2943,6 +2943,8 @@ Stage.objects = (() => {
     // wrong: a table's row indexes marked red with a frame, the one that came out false or failed (a counterexample, guide
     // 5.3; math/why-proof 2026-12-08: an unmarked false column read as one not checked yet).
     // wrongCells: [[record, cell], ...] frames single cells in red, as marked does in green (wrong takes whole columns only).
+    // was: the cells before the value arrives, one list per record as rows (null: nothing); a cell that waits (reveal)
+    // shows its old words until then instead of standing empty (database/timestamp-optimistic, 2026-12-24).
     sheet: {
       footprint: 5,
       outlines: e => { const {w, h} = sheetSize(e); return sheetOutline(e, w, h, e.dx ?? 0); },
@@ -3012,6 +3014,8 @@ Stage.objects = (() => {
             if (one(c, k)) make('rect', {x: c.left + 1.5, y: y + 4 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 5, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, hidden(c.record, k) ? Stage.result(face) : face);
             else if (bad(c, k)) make('rect', {x: c.left + 1.5, y: y + 4 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 5, rx: 4, fill: Stage.tones.red[0], stroke: Stage.tones.red[1], 'stroke-width': 2, class: 'cg-mark cg-wrong'}, hidden(c.record, k) ? Stage.result(face) : face);
             const holder = !c.head && hidden(c.record, k) ? Stage.result(words) : words;
+            const old = !c.head && hidden(c.record, k) ? e.was?.[c.record]?.[k] : null;
+            if (old != null) faceText(board, Stage.until(words), c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, old, 14.5, 750, INK);
             faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#21584d' : marked.includes(c.record) || one(c, k) ? Stage.tones.green[1] : wrong.includes(c.record) || bad(c, k) ? Stage.tones.red[1] : INK);
           });
         }
