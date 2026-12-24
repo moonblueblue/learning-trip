@@ -2337,6 +2337,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "os/links"
+            },
+            {
+              "id": "61",
+              "ref": "os/mount"
             }
           ]
         },
@@ -2348,23 +2352,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "os/filesystem"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "os/allocation"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "os/read-path"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "os/journaling"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "os/lfs"
             }
           ]
@@ -2377,11 +2381,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "os/least-privilege"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "os/hypervisor"
             }
           ]
@@ -8824,6 +8828,20 @@ const courseCatalog = {
             "programming/input-output"
           ],
           "page": "os/fd.html"
+        },
+        {
+          "id": "mount",
+          "title": "하나로 이어진 폴더 나무",
+          "titleEn": "One joined folder tree",
+          "question": "USB 를 꽂으면 그 안의 파일은 폴더 나무의 어디에 나타날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/file-operations",
+            "os/devices",
+            "os/process",
+            "computing-basics/files-folders"
+          ],
+          "page": "os/mount.html"
         }
       ]
     },
@@ -12109,6 +12127,7 @@ const courseCatalog = {
     "os/file-operations": "operating-systems",
     "os/fd": "operating-systems",
     "os/links": "operating-systems",
+    "os/mount": "operating-systems",
     "os/filesystem": "operating-systems",
     "os/allocation": "operating-systems",
     "os/read-path": "operating-systems",
