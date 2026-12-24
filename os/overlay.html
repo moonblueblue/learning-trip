@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="컨테이너 열 개가 같은 바탕 파일을 함께 쓰면서 저마다 고친 것만 따로 두려면 어떻게 할까요?">
+<title>겹친 파일 시스템</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=67ab51c21b6e9745"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7f2d02c7e72a2382"></script>
+<script defer blocking="render" src="./overlay.en.js?v=7e05607d32c80d90"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 가상화와 컨테이너</p>
+    <h1>겹친 파일 시스템</h1>
+    <p>컨테이너 열 개가 같은 바탕 파일을 함께 쓰면서 저마다 고친 것만 따로 두려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">함께 쓰는 층 위에 저마다의 층</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">함께 쓰는 층 위에 저마다의 층</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/overlay.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 맨 아래에 바탕 파일, 그 위로 컨테이너마다 쓰기 층, 맨 위에 컨테이너 A 와 B 가 보는 파일 시스템.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "base",
+ "question": "컨테이너 열 개가 같은 바탕 파일을 함께 쓰면서 저마다 고친 것만 따로 두려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "겹친 파일 시스템",
+   "meaning": "읽기만 하는 아래층 위에 쓰기 층을 겹쳐 하나로 보이게 하는 파일 시스템.",
+   "step": 3
+  },
+  {
+   "term": "위로 복사",
+   "meaning": "아래층의 파일을 처음 고칠 때, 그 파일을 먼저 쓰기 층으로 복사하는 일.",
+   "step": 4
+  },
+  {
+   "term": "지운 표시",
+   "meaning": "아래층의 파일을 지울 때 쓰기 층에 남기는, 이 이름은 지워졌다는 표시.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본 열 개",
+   "role": "문제",
+   "title": "컨테이너마다 바탕 파일을 통째로 베낍니다",
+   "body": "컨테이너 열 개를 켭니다. 모두 같은 바탕 파일, 곧 라이브러리와 설정이 든 1GB 가 있어야 돕니다. 하나씩 통째로 베껴 주면 거의 같은 사본이 열 개, 10GB 입니다. 켤 때마다 1GB 를 베끼느라 기다리기도 합니다. 저마다 고칠 것은 파일 한둘뿐인데, 다 베껴야 할까요?",
+   "takeaway": "두 컨테이너가 받은 사본의 내용이 다른지 견줘 보세요.",
+   "chips": [
+    [
+     "바탕 파일",
+     "사본 10개"
+    ],
+    [
+     "A 의 설정",
+     "80"
+    ],
+    [
+     "B 의 설정",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "base": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "바탕 파일"
+     },
+     "ca": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "A 의 사본",
+      "reveal": [
+       0
+      ]
+     },
+     "cb": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "B 의 사본",
+      "reveal": [
+       0
+      ]
+     },
+     "va": {
+      "type": "layer",
+      "name": "파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "vb": {
+      "type": "layer",
+      "name": "파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "va"
+      ],
+      "name": "컨테이너 A",
+      "tone": "paper",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "vb"
+      ],
+      "name": "컨테이너 B",
+      "tone": "paper",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ca": {
+      "from": "base",
+      "to": "ca",
+      "reference": null,
+      "carry": {
+       "value": "1GB",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -7,
+        -1.7
+       ]
+      ]
+     },
+     "cb": {
+      "from": "base",
+      "to": "cb",
+      "reference": null,
+      "carry": {
+       "value": "1GB",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cva": {
+      "from": "ca",
+      "to": "va",
+      "reference": true,
+      "carry": null,
+      "phase": null
+     },
+     "cvb": {
+      "from": "cb",
+      "to": "vb",
+      "reference": true,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 아래에 바탕 파일 종이가 있고 설정은 80, 안내는 환영 입니다. 그 위에 똑같은 내용의 A 의 사본과 B 의 사본이 있고, 맨 위에 컨테이너 A 와 B 의 파일 시스템 판이 있습니다. 바탕 파일에서 두 사본으로 1GB 가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나를 같이",
+   "role": "해 보기",
+   "title": "그냥 함께 쓰면 남의 것까지 바뀝니다",
+   "body": "사본을 없애고 바탕 파일 하나를 둘이 바로 쓰게 해 봅니다. 디스크는 1GB 면 됩니다. 그런데 A 가 설정을 90 으로 고치자, 아무것도 안 한 B 에서도 설정이 90 이 됩니다. 파일이 하나뿐이기 때문입니다. 함께 쓰면서도 고친 것은 나만 보이게 할 수 없을까요?",
+   "takeaway": "A 가 고친 뒤 B 의 설정이 얼마가 되었는지 보세요.",
+   "chips": [
+    [
+     "바탕 파일",
+     "1벌"
+    ],
+    [
+     "A 의 설정",
+     "90"
+    ],
+    [
+     "B 의 설정",
+     "90"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "base": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "90",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "바탕 파일",
+      "marked": [
+       [
+        0,
+        0
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ],
+      "was": [
+       [
+        "80",
+        null
+       ]
+      ]
+     },
+     "va": {
+      "type": "layer",
+      "name": "파일 시스템",
+      "sub": "설정 90 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "vb": {
+      "type": "layer",
+      "name": "파일 시스템",
+      "sub": "설정 90 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true,
+      "harmed": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "va"
+      ],
+      "name": "컨테이너 A",
+      "tone": "paper",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "vb"
+      ],
+      "name": "컨테이너 B",
+      "tone": "paper",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "x": {
+      "from": "va",
+      "to": "base",
+      "reference": null,
+      "carry": {
+       "value": "90",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -7,
+        -1.7
+       ]
+      ]
+     },
+     "y": {
+      "from": "base",
+      "to": "vb",
+      "reference": null,
+      "carry": {
+       "value": "90",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사본이 없어지고 두 파일 시스템이 바탕 파일과 바로 이어집니다. A 에서 90 이 바탕 파일로 가 설정 칸이 90 이 되고, 이어 90 이 B 로 갑니다. B 의 판이 붉어지고 설정 90 이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰기 층",
+   "role": "답",
+   "title": "바탕은 읽기만, 그 위에 쓰기 층을 겹칩니다",
+   "body": "바탕 파일은 읽기만 하는 아래층으로 두고, 컨테이너마다 빈 쓰기 층을 그 위에 겹칩니다. 컨테이너에는 두 층이 겹쳐 하나로 보입니다. 이것이 겹친 파일 시스템입니다. 쓰기 층에 없는 파일은 아래층의 것이 비쳐 보입니다. 지금은 둘 다 비어 있으니 A 도 B 도 바탕의 80 을 읽습니다.",
+   "takeaway": "쓰기 층이 비어 있는데 A 와 B 가 읽는 80 은 어디서 오는지 보세요.",
+   "chips": [
+    [
+     "바탕 파일",
+     "1벌"
+    ],
+    [
+     "A 의 설정",
+     "80"
+    ],
+    [
+     "B 의 설정",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "base": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "바탕: 읽기만"
+     },
+     "va": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "vb": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "va"
+      ],
+      "name": "컨테이너 A",
+      "tone": "paper",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "vb"
+      ],
+      "name": "컨테이너 B",
+      "tone": "paper",
+      "clear": "all"
+     },
+     "wa": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "없음",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "A 의 쓰기 층"
+     },
+     "wb": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "없음",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "B 의 쓰기 층"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "base",
+      "to": "wa",
+      "reference": null,
+      "carry": {
+       "value": "80",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -7,
+        -1.7
+       ]
+      ]
+     },
+     "av": {
+      "from": "wa",
+      "to": "va",
+      "reference": null,
+      "carry": {
+       "value": "80",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "bb": {
+      "from": "base",
+      "to": "wb",
+      "reference": null,
+      "carry": {
+       "value": "80",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bv": {
+      "from": "wb",
+      "to": "vb",
+      "reference": null,
+      "carry": {
+       "value": "80",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "바탕 종이에 읽기만 이라고 적히고 설정은 다시 80 입니다. 그 위에 A 의 쓰기 층과 B 의 쓰기 층이 생기는데 설정도 안내도 없음 입니다. 80 이 바탕에서 두 쓰기 층을 지나 겹친 파일 시스템 판으로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위로 복사",
+   "role": "답",
+   "title": "고치기 전에 그 파일만 위로 복사합니다",
+   "body": "A 가 설정을 고치려 합니다. 아래층은 읽기만 하니 거기에 쓸 수 없습니다. 그래서 커널이 설정 파일 하나만 A 의 쓰기 층으로 복사합니다. 이것이 위로 복사입니다. 쓰기 시 복사(10.4)처럼, 고치려는 순간에 고칠 것만 베낍니다. 안내는 고치지 않으니 베끼지 않습니다.",
+   "takeaway": "A 의 쓰기 층에 무엇이 생겼고 무엇이 아직 없는지 보세요.",
+   "chips": [
+    [
+     "바탕 파일",
+     "1벌"
+    ],
+    [
+     "A 의 설정",
+     "80"
+    ],
+    [
+     "B 의 설정",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "base": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "바탕: 읽기만"
+     },
+     "va": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "vb": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "va"
+      ],
+      "name": "컨테이너 A",
+      "tone": "paper",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "vb"
+      ],
+      "name": "컨테이너 B",
+      "tone": "paper",
+      "clear": "all"
+     },
+     "wa": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "A 의 쓰기 층",
+      "marked": [
+       [
+        0,
+        0
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ],
+      "was": [
+       [
+        "없음",
+        null
+       ]
+      ]
+     },
+     "wb": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "없음",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "B 의 쓰기 층"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "base",
+      "to": "wa",
+      "carry": {
+       "value": "설정 80",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -7,
+        -1.7
+       ]
+      ],
+      "label": "위로 복사"
+     },
+     "av": {
+      "from": "wa",
+      "to": "va",
+      "reference": true
+     },
+     "bb": {
+      "from": "base",
+      "to": "wb",
+      "reference": true
+     },
+     "bv": {
+      "from": "wb",
+      "to": "vb",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "바탕에서 A 의 쓰기 층으로 가는 선에 위로 복사 라고 적히고 설정 80 이 지나갑니다. A 의 쓰기 층에서 설정 칸이 80 이 되어 짚이고, 안내 칸은 그대로 없음 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본 고치기",
+   "role": "사례",
+   "title": "위의 사본을 고치니 B 는 그대로입니다",
+   "body": "이제 A 의 90 은 제 쓰기 층의 사본에 적힙니다. 같은 이름이 두 층에 다 있으면 위층의 것이 아래층의 것을 가립니다. 그래서 A 에는 90 이 보이고, 아래층의 설정은 80 그대로라 B 에는 여전히 80 이 보입니다. 2단계와 달리 고친 것이 A 에만 남았습니다.",
+   "takeaway": "바탕의 설정과 B 의 설정이 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "바탕 파일",
+     "1벌"
+    ],
+    [
+     "A 의 설정",
+     "90"
+    ],
+    [
+     "B 의 설정",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "base": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "바탕: 읽기만"
+     },
+     "va": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 90 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "vb": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "va"
+      ],
+      "name": "컨테이너 A",
+      "tone": "paper",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "vb"
+      ],
+      "name": "컨테이너 B",
+      "tone": "paper",
+      "clear": "all"
+     },
+     "wa": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "90",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "A 의 쓰기 층",
+      "marked": [
+       [
+        0,
+        0
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ],
+      "was": [
+       [
+        "80",
+        null
+       ]
+      ]
+     },
+     "wb": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "없음",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "B 의 쓰기 층"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "base",
+      "to": "wa",
+      "via": [
+       [
+        -7,
+        -1.7
+       ]
+      ],
+      "label": "위로 복사",
+      "reference": true
+     },
+     "av": {
+      "from": "va",
+      "to": "wa",
+      "carry": {
+       "value": "90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bb": {
+      "from": "base",
+      "to": "wb",
+      "reference": true
+     },
+     "bv": {
+      "from": "wb",
+      "to": "vb",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A 의 겹친 파일 시스템에서 90 이 A 의 쓰기 층으로 가 설정 칸이 90 이 됩니다. A 의 판에는 설정 90, B 의 판에는 설정 80 이라고 적혀 있고, 바탕의 설정은 80 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지운 표시",
+   "role": "사례",
+   "title": "지울 때는 표시만 남깁니다",
+   "body": "A 가 안내를 지웁니다. 아래층의 파일은 읽기만 하니 정말로 지울 수 없습니다. 대신 A 의 쓰기 층에 이 이름은 지워졌다는 지운 표시를 남깁니다. 표시가 아래층의 안내를 가려 A 에서는 안 보이고, B 에는 그대로 보입니다. 그래서 지워도 디스크는 비지 않습니다.",
+   "takeaway": "안내가 A 의 판에서 사라졌는데, 바탕에는 남아 있는지 찾아보세요.",
+   "chips": [
+    [
+     "바탕 파일",
+     "1벌"
+    ],
+    [
+     "A 의 설정",
+     "90"
+    ],
+    [
+     "B 의 설정",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "base": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "바탕: 읽기만"
+     },
+     "va": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 90",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "vb": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "va"
+      ],
+      "name": "컨테이너 A",
+      "tone": "paper",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "vb"
+      ],
+      "name": "컨테이너 B",
+      "tone": "paper",
+      "clear": "all"
+     },
+     "wa": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "90",
+        "지운 표시"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "A 의 쓰기 층",
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ],
+      "was": [
+       [
+        null,
+        "없음"
+       ]
+      ]
+     },
+     "wb": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "없음",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "B 의 쓰기 층"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "base",
+      "to": "wa",
+      "via": [
+       [
+        -7,
+        -1.7
+       ]
+      ],
+      "label": "위로 복사",
+      "reference": true
+     },
+     "av": {
+      "from": "va",
+      "to": "wa",
+      "carry": {
+       "value": "안내 지움",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bb": {
+      "from": "base",
+      "to": "wb",
+      "reference": true
+     },
+     "bv": {
+      "from": "wb",
+      "to": "vb",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A 에서 안내 지움 이 쓰기 층으로 가 안내 칸이 지운 표시 가 되고 짚입니다. A 의 판에는 설정 90 만 남고, B 의 판에는 설정 80 과 안내 가 있습니다. 바탕의 안내는 환영 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "바탕은 한 벌, 고친 것만 따로 둡니다",
+   "body": "둘이 다시 읽어 봅니다. A 는 제 쓰기 층의 90 을, B 는 쓰기 층을 지나 바탕의 80 을 봅니다. 컨테이너가 열 개여도 바탕은 1GB 한 벌이고, 저마다 고친 파일과 지운 표시만 더 듭니다. 리눅스의 OverlayFS 가 이 일을 하고, 컨테이너를 없애면 쓰기 층만 버립니다.",
+   "takeaway": "A 의 90 과 B 의 80 이 저마다 어느 종이에서 나왔는지 짚어 보세요.",
+   "chips": [
+    [
+     "바탕 파일",
+     "1벌"
+    ],
+    [
+     "A 의 설정",
+     "90"
+    ],
+    [
+     "B 의 설정",
+     "80"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "base": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "80",
+        "환영"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "바탕: 읽기만"
+     },
+     "va": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 90",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "vb": {
+      "type": "layer",
+      "name": "겹친 파일 시스템",
+      "sub": "설정 80 · 안내",
+      "w": 9,
+      "d": 8.4,
+      "ground": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "va"
+      ],
+      "name": "컨테이너 A",
+      "tone": "paper",
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "vb"
+      ],
+      "name": "컨테이너 B",
+      "tone": "paper",
+      "clear": "all"
+     },
+     "wa": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "90",
+        "지운 표시"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "A 의 쓰기 층",
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "wb": {
+      "type": "sheet",
+      "head": [
+       "설정",
+       "안내"
+      ],
+      "rows": [
+       [
+        "없음",
+        "없음"
+       ]
+      ],
+      "markTuck": 4,
+      "rules": false,
+      "tab": "B 의 쓰기 층"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "base",
+      "to": "wa",
+      "via": [
+       [
+        -7,
+        -1.7
+       ]
+      ],
+      "label": "위로 복사",
+      "reference": true
+     },
+     "av": {
+      "from": "wa",
+      "to": "va",
+      "carry": {
+       "value": "90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bb": {
+      "from": "base",
+      "to": "wb",
+      "carry": {
+       "value": "80",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bv": {
+      "from": "wb",
+      "to": "vb",
+      "carry": {
+       "value": "80",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "90 이 A 의 쓰기 층에서 A 의 겹친 파일 시스템으로 가고, 80 은 바탕에서 B 의 빈 쓰기 층을 지나 B 의 겹친 파일 시스템으로 갑니다. A 의 쓰기 층에는 설정 90 과 지운 표시 가 짚여 있고, 바탕에는 설정 80 과 안내 환영 이 남아 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["layer", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"va": [-7, 28.3], "ca": [-7, 10.8], "wa": [-7, 10.8], "base": [7.4, -1.7], "cb": [7.4, 10.8], "wb": [7.4, 10.8], "vb": [7.4, 28.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

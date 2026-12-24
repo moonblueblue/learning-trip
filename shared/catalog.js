@@ -2415,6 +2415,10 @@ const courseCatalog = {
             {
               "id": "75",
               "ref": "os/virtualization"
+            },
+            {
+              "id": "76",
+              "ref": "os/overlay"
             }
           ]
         }
@@ -9249,6 +9253,19 @@ const courseCatalog = {
             "os/pagecache"
           ],
           "page": "os/virtualization.html"
+        },
+        {
+          "id": "overlay",
+          "title": "겹친 파일 시스템",
+          "titleEn": "Overlay file system",
+          "question": "컨테이너 열 개가 같은 바탕 파일을 함께 쓰면서 저마다 고친 것만 따로 두려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/virtualization",
+            "os/cow",
+            "os/mount"
+          ],
+          "page": "os/overlay.html"
         }
       ]
     },
@@ -13313,6 +13330,7 @@ const courseCatalog = {
     "os/sandbox": "operating-systems",
     "os/hypervisor": "operating-systems",
     "os/virtualization": "operating-systems",
+    "os/overlay": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
