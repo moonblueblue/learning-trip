@@ -3005,6 +3005,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "software-engineering/team-decisions"
+            },
+            {
+              "id": "6",
+              "ref": "software-engineering/code-review"
             }
           ]
         }
@@ -9884,6 +9888,19 @@ const courseCatalog = {
             "computing-basics/algorithmic-bias"
           ],
           "page": "software-engineering/team-decisions.html"
+        },
+        {
+          "id": "code-review",
+          "title": "다른 사람이 내 코드를 읽으면",
+          "titleEn": "When someone else reads my code",
+          "question": "내가 쓴 코드를 다른 사람이 함께 쓰거나 합치기 전에 읽으면 무엇을 잡아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/teamwork",
+            "programming/readable-code",
+            "computing-basics/bugs"
+          ],
+          "page": "software-engineering/code-review.html"
         }
       ]
     },
@@ -11392,6 +11409,7 @@ const courseCatalog = {
     "software-engineering/quality-attributes": "software-engineering",
     "software-engineering/teamwork": "software-engineering",
     "software-engineering/team-decisions": "software-engineering",
+    "software-engineering/code-review": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

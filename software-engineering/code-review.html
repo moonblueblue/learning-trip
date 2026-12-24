@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="내가 쓴 코드를 다른 사람이 함께 쓰거나 합치기 전에 읽으면 무엇을 잡아낼까요?">
+<title>다른 사람이 내 코드를 읽으면</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=76568a1135412119"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=de8f06d7e36e1454"></script>
+<script defer blocking="render" src="./code-review.en.js?v=64b8f077ebeb426b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 팀으로 일하기</p>
+    <h1>다른 사람이 내 코드를 읽으면</h1>
+    <p>내가 쓴 코드를 다른 사람이 함께 쓰거나 합치기 전에 읽으면 무엇을 잡아낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">별점 평균을 보이는 코드</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">별점 평균을 보이는 코드</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/code-review.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가게 앱에 별점 평균을 보이는 네 줄짜리 코드다. 별점이 0개인 새 가게에서는 0으로 나누게 된다. 팀 규칙은 소수 한 자리(4.3처럼)로 보이기다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "내가 쓴 코드를 다른 사람이 함께 쓰거나 합치기 전에 읽으면 무엇을 잡아낼까요?",
+ "terms": [
+  {
+   "term": "짝 프로그래밍",
+   "meaning": "두 사람이 한 코드를 함께 보며, 한 사람이 쓰는 동안 다른 사람이 바로 살피는 방식.",
+   "step": 2
+  },
+  {
+   "term": "코드 리뷰",
+   "meaning": "다 쓴 코드를 합치기 전에 다른 사람이 읽고 고칠 곳을 의견으로 적어 주는 일.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로 합치기",
+   "role": "문제",
+   "title": "혼자 보고 합쳤더니 새 가게에서 멈춥니다",
+   "body": "민호가 가게 앱에 별점 평균을 보이는 코드를 쓰고, 혼자 훑어본 뒤 앱에 합쳤습니다. 그런데 별점이 하나도 없는 새 가게를 열자 오류가 납니다. 0으로 나눴기 때문입니다.",
+   "takeaway": "코드의 몇 번 줄에서 나누는지 찾아보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "안 읽음"
+    ],
+    [
+     "찾은 것",
+     "아직 없음"
+    ],
+    [
+     "결과",
+     "오류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "민호의 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  합 = 별점 합",
+       "2  x = 별점 수",
+       "3  평균 = 합 ÷ x",
+       "4  평균 보이기"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": null
+     },
+     "shop": {
+      "type": "card",
+      "tab": "별점 0개인 가게",
+      "tabTone": "red",
+      "value": "오류",
+      "w": 112,
+      "reveal": true
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "mi",
+      "to": "r",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ]
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "carry": {
+       "value": "별점 0개"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "민호에게서 네 줄짜리 민호의 코드로, 코드에서 별점 0개인 가게 카드로 화살표가 갑니다. 카드에는 오류라고 적혀 있고 이름표가 붉습니다. 3번 줄은 평균 = 합 ÷ x입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나란히 쓰기",
+   "role": "해 보기",
+   "title": "옆에서 함께 보면 쓰는 동안 고칩니다",
+   "body": "지수와 서준은 같은 일을 다르게 합니다. 지수가 쓰는 동안 서준이 옆에서 이 이름이 무슨 뜻인지, 0개면 어떻게 되는지, 몇 자리로 보일지 묻자 지수가 바로 고쳐 씁니다. 이렇게 둘이 함께 쓰는 방식을 짝 프로그래밍이라고 합니다.",
+   "takeaway": "서준의 말이 닿은 뒤 초록으로 고친 줄이 몇 줄인지 세어 보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "쓰는 동안"
+    ],
+    [
+     "찾은 것",
+     "세 곳"
+    ],
+    [
+     "결과",
+     "오류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "민호의 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  합 = 별점 합",
+       "2  x = 별점 수",
+       "3  평균 = 합 ÷ x",
+       "4  평균 보이기"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": null
+     },
+     "shop": {
+      "type": "card",
+      "tab": "별점 0개인 가게",
+      "tabTone": "red",
+      "value": "오류",
+      "w": 112
+     },
+     "ji": {
+      "type": "person",
+      "label": "지수 · 쓰기"
+     },
+     "se": {
+      "type": "person",
+      "label": "서준 · 살피기"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "둘이 쓰는 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  수 = 별점 수",
+       "2  수가 0이면 없음",
+       "3  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "zp": {
+      "type": "zone",
+      "room": 7.7,
+      "around": [
+       "ji",
+       "se"
+      ],
+      "name": "짝 프로그래밍",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "mi",
+      "to": "r",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ]
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "relation": true
+     },
+     "sj": {
+      "from": "se",
+      "to": "ji",
+      "carry": {
+       "value": "질문 셋"
+      },
+      "phase": 0
+     },
+     "jp": {
+      "from": "ji",
+      "to": "p",
+      "carry": {
+       "value": "고친 세 줄"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "아래에 짝 프로그래밍이라는 구역이 생기고, 그 안의 지수와 서준이 둘이 쓰는 코드 한 장을 함께 씁니다. 서준에게서 지수로, 지수에게서 코드로 화살표가 이어지고 코드의 세 줄이 초록으로 나타납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다 쓴 뒤 읽기",
+   "role": "해 보기",
+   "title": "합치기 전에 읽어 주면 세 곳이 나옵니다",
+   "body": "이번에는 민호가 다 쓴 코드를 합치기 전에 유나가 읽습니다. 유나는 뜻을 모를 이름, 0으로 나누는 결함, 소수 한 자리로 보이는 팀 규칙을 어긴 곳을 줄마다 적습니다. 이 일을 코드 리뷰라고 합니다.",
+   "takeaway": "유나의 의견 셋이 저마다 몇 번 줄에 붙는지 보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "다 쓴 뒤"
+    ],
+    [
+     "찾은 것",
+     "세 곳"
+    ],
+    [
+     "결과",
+     "오류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "민호의 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  합 = 별점 합",
+       "2  x = 별점 수",
+       "3  평균 = 합 ÷ x",
+       "4  평균 보이기"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": [
+       {
+        "row": 1,
+        "text": "읽기: x가 뭐?",
+        "tone": "amber",
+        "reveal": true
+       },
+       {
+        "row": 2,
+        "text": "결함: 0개면?",
+        "tone": "red",
+        "reveal": true
+       },
+       {
+        "row": 3,
+        "text": "규칙: 4.3",
+        "tone": "violet",
+        "reveal": true
+       }
+      ]
+     },
+     "shop": {
+      "type": "card",
+      "tab": "별점 0개인 가게",
+      "tabTone": "red",
+      "value": "오류",
+      "w": 112
+     },
+     "ji": {
+      "type": "person",
+      "label": "지수 · 쓰기"
+     },
+     "se": {
+      "type": "person",
+      "label": "서준 · 살피기"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "둘이 쓰는 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  수 = 별점 수",
+       "2  수가 0이면 없음",
+       "3  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "zp": {
+      "type": "zone",
+      "room": 7.7,
+      "around": [
+       "ji",
+       "se"
+      ],
+      "name": "짝 프로그래밍",
+      "clear": "all"
+     },
+     "yu": {
+      "type": "person",
+      "label": "유나 · 읽기"
+     },
+     "zr": {
+      "type": "zone",
+      "room": 8.9,
+      "around": [
+       "mi",
+       "yu"
+      ],
+      "name": "코드 리뷰",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "mi",
+      "to": "r",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ]
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "waiting": true
+     },
+     "sj": {
+      "from": "se",
+      "to": "ji",
+      "relation": true
+     },
+     "jp": {
+      "from": "ji",
+      "to": "p",
+      "relation": true
+     },
+     "yr": {
+      "from": "yu",
+      "to": "r",
+      "carry": {
+       "value": "의견 셋"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "민호와 유나를 두른 코드 리뷰라는 구역이 생기고, 유나에게서 코드로 화살표가 갑니다. 2번 줄에 읽기: x가 뭐?, 3번 줄에 결함: 0개면?, 4번 줄에 규칙: 4.3, 이라는 꼬리표가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "의견 고르기",
+   "role": "해 보기",
+   "title": "고칠 곳을 알려 주는 의견이 쓸모 있습니다",
+   "body": "유나가 1번 줄에 의견을 하나 더 적습니다. 그런데 별로예요, 만 보고는 민호가 무엇을 고칠지 알 수 없습니다. 나머지 셋은 어느 줄이 왜 문제인지 말하므로 바로 고칠 수 있습니다.",
+   "takeaway": "꼬리표 넷 가운데 민호가 고칠 수 없는 것을 골라 보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "다 쓴 뒤"
+    ],
+    [
+     "찾은 것",
+     "쓸 것 셋"
+    ],
+    [
+     "결과",
+     "오류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호",
+      "mark": {
+       "text": "?",
+       "tone": "amber"
+      },
+      "reveal": "mark"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "민호의 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  합 = 별점 합",
+       "2  x = 별점 수",
+       "3  평균 = 합 ÷ x",
+       "4  평균 보이기"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": [
+       {
+        "row": 0,
+        "text": "별로예요",
+        "tone": "gray",
+        "reveal": true
+       },
+       {
+        "row": 1,
+        "text": "읽기: x가 뭐?",
+        "tone": "amber"
+       },
+       {
+        "row": 2,
+        "text": "결함: 0개면?",
+        "tone": "red"
+       },
+       {
+        "row": 3,
+        "text": "규칙: 4.3",
+        "tone": "violet"
+       }
+      ]
+     },
+     "shop": {
+      "type": "card",
+      "tab": "별점 0개인 가게",
+      "tabTone": "red",
+      "value": "오류",
+      "w": 112
+     },
+     "ji": {
+      "type": "person",
+      "label": "지수 · 쓰기"
+     },
+     "se": {
+      "type": "person",
+      "label": "서준 · 살피기"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "둘이 쓰는 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  수 = 별점 수",
+       "2  수가 0이면 없음",
+       "3  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "zp": {
+      "type": "zone",
+      "room": 7.7,
+      "around": [
+       "ji",
+       "se"
+      ],
+      "name": "짝 프로그래밍",
+      "clear": "all"
+     },
+     "yu": {
+      "type": "person",
+      "label": "유나 · 읽기"
+     },
+     "zr": {
+      "type": "zone",
+      "room": 8.9,
+      "around": [
+       "mi",
+       "yu"
+      ],
+      "name": "코드 리뷰",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "r",
+      "to": "mi",
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ],
+      "carry": {
+       "value": "별로예요"
+      },
+      "phase": 1
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "waiting": true
+     },
+     "sj": {
+      "from": "se",
+      "to": "ji",
+      "relation": true
+     },
+     "jp": {
+      "from": "ji",
+      "to": "p",
+      "relation": true
+     },
+     "yr": {
+      "from": "yu",
+      "to": "r",
+      "carry": {
+       "value": "별로예요"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "1번 줄에 별로예요라는 회색 꼬리표가 붙고, 그 말이 닿은 민호의 가슴에 물음표가 생깁니다. 나머지 세 꼬리표는 읽기, 결함, 규칙으로 시작하고 색이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고치고 합치기",
+   "role": "답",
+   "title": "합치기 전에 잡아 새 가게도 열립니다",
+   "body": "민호가 세 의견대로 고친 뒤 합치자 별점이 없는 가게도 없음이라고 바르게 나옵니다. 다른 사람이 읽으면 쓴 사람이 못 본 결함, 읽기 어려운 곳, 규칙을 어긴 곳이 잡힙니다. 짝 프로그래밍은 쓰는 동안, 코드 리뷰는 다 쓴 뒤 잡습니다.",
+   "takeaway": "두 코드에서 같은 초록 줄을 찾아보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "합치기 전"
+    ],
+    [
+     "찾은 것",
+     "세 곳 고침"
+    ],
+    [
+     "결과",
+     "열림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "민호의 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  합 = 별점 합",
+       "2  수 = 별점 수",
+       "3  수가 0이면 없음",
+       "4  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "reveal": [
+       1,
+       2,
+       3
+      ]
+     },
+     "shop": {
+      "type": "card",
+      "tab": "별점 0개인 가게",
+      "tabTone": "green",
+      "value": "없음",
+      "w": 112,
+      "reveal": true
+     },
+     "ji": {
+      "type": "person",
+      "label": "지수 · 쓰기"
+     },
+     "se": {
+      "type": "person",
+      "label": "서준 · 살피기"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "둘이 쓰는 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  수 = 별점 수",
+       "2  수가 0이면 없음",
+       "3  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "zp": {
+      "type": "zone",
+      "room": 7.7,
+      "around": [
+       "ji",
+       "se"
+      ],
+      "name": "짝 프로그래밍",
+      "clear": "all"
+     },
+     "yu": {
+      "type": "person",
+      "label": "유나 · 읽기"
+     },
+     "zr": {
+      "type": "zone",
+      "room": 8.9,
+      "around": [
+       "mi",
+       "yu"
+      ],
+      "name": "코드 리뷰",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "mi",
+      "to": "r",
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ],
+      "carry": {
+       "value": "고친 세 줄"
+      },
+      "phase": 0
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "carry": {
+       "value": "별점 0개"
+      },
+      "phase": 1
+     },
+     "sj": {
+      "from": "se",
+      "to": "ji",
+      "relation": true
+     },
+     "jp": {
+      "from": "ji",
+      "to": "p",
+      "relation": true
+     },
+     "yr": {
+      "from": "yu",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "민호에게서 코드로, 코드에서 가게 카드로 화살표가 이어집니다. 코드의 2, 3, 4번 줄이 고친 초록 줄로 바뀌고, 카드에는 없음이라고 적혀 있고 이름표가 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "AI가 쓴 코드",
+   "role": "사례",
+   "title": "AI가 쓴 코드도 똑같이 읽고 확인합니다",
+   "body": "민호가 이번에는 같은 일을 AI에게 맡겼습니다. 그럴듯해 보이지만 0개일 때가 빠져 있습니다. 유나가 똑같이 읽고 별점 0개인 가게로 돌려 보는 확인까지 거치니, 합치기 전에 잡힙니다.",
+   "takeaway": "AI가 쓴 코드의 결함을 알려 주는 두 곳을 찾아보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "합치기 전"
+    ],
+    [
+     "찾은 것",
+     "0개일 때"
+    ],
+    [
+     "결과",
+     "오류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "AI가 쓴 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  합 = 별점 합",
+       "2  수 = 별점 수",
+       "3  합 ÷ 수",
+       "4  4.3처럼 보이기"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": [
+       {
+        "row": 2,
+        "text": "결함: 0개면?",
+        "tone": "red",
+        "reveal": true
+       }
+      ]
+     },
+     "shop": {
+      "type": "card",
+      "tab": "확인: 별점 0개",
+      "tabTone": "red",
+      "value": "오류",
+      "w": 112,
+      "reveal": true
+     },
+     "ji": {
+      "type": "person",
+      "label": "지수 · 쓰기"
+     },
+     "se": {
+      "type": "person",
+      "label": "서준 · 살피기"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "둘이 쓰는 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  수 = 별점 수",
+       "2  수가 0이면 없음",
+       "3  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "zp": {
+      "type": "zone",
+      "room": 7.7,
+      "around": [
+       "ji",
+       "se"
+      ],
+      "name": "짝 프로그래밍",
+      "clear": "all"
+     },
+     "yu": {
+      "type": "person",
+      "label": "유나 · 읽기"
+     },
+     "zr": {
+      "type": "zone",
+      "room": 8.9,
+      "around": [
+       "mi",
+       "yu"
+      ],
+      "name": "코드 리뷰",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "mi",
+      "to": "r",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ]
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "carry": {
+       "value": "별점 0개"
+      },
+      "phase": 1
+     },
+     "sj": {
+      "from": "se",
+      "to": "ji",
+      "relation": true
+     },
+     "jp": {
+      "from": "ji",
+      "to": "p",
+      "relation": true
+     },
+     "yr": {
+      "from": "yu",
+      "to": "r",
+      "carry": {
+       "value": "의견 하나"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "코드의 이름표가 AI가 쓴 코드로 바뀝니다. 유나에게서 코드로, 코드에서 합치기 전 확인 카드로 화살표가 이어집니다. 3번 줄에 결함: 0개면?이라는 꼬리표가 붙고 확인 카드에는 오류라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안내 글도",
+   "role": "사례",
+   "title": "모임 안내 글도 남이 읽으면 빈 곳이 보입니다",
+   "body": "코드가 아니어도 같습니다. 민호가 쓴 모임 안내 글을 유나가 보내기 전에 읽고, 늘 가던 곳이 어디냐고 묻습니다. 민호가 역 앞 빵집이라고 고치자 처음 오는 친구도 찾아옵니다.",
+   "takeaway": "고친 초록 줄이 누구에게 도움이 됐는지 따라가 보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "보내기 전"
+    ],
+    [
+     "찾은 것",
+     "장소"
+    ],
+    [
+     "결과",
+     "찾아옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "모임 안내 글",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "1  토요일 3시",
+       "2  역 앞 빵집",
+       "3  만 원씩 내기"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "shop": {
+      "type": "card",
+      "tab": "모임 날",
+      "tabTone": "green",
+      "value": "찾아옴",
+      "w": 112,
+      "reveal": true
+     },
+     "ji": {
+      "type": "person",
+      "label": "지수 · 쓰기"
+     },
+     "se": {
+      "type": "person",
+      "label": "서준 · 살피기"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "둘이 쓰는 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  수 = 별점 수",
+       "2  수가 0이면 없음",
+       "3  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "zp": {
+      "type": "zone",
+      "room": 7.7,
+      "around": [
+       "ji",
+       "se"
+      ],
+      "name": "짝 프로그래밍",
+      "clear": "all"
+     },
+     "yu": {
+      "type": "person",
+      "label": "유나 · 읽기"
+     },
+     "zr": {
+      "type": "zone",
+      "room": 8.9,
+      "around": [
+       "mi",
+       "yu"
+      ],
+      "name": "코드 리뷰",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "mi",
+      "to": "r",
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ],
+      "carry": {
+       "value": "역 앞 빵집"
+      },
+      "phase": 0
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "carry": {
+       "value": "안내 글"
+      },
+      "phase": 1
+     },
+     "sj": {
+      "from": "se",
+      "to": "ji",
+      "relation": true
+     },
+     "jp": {
+      "from": "ji",
+      "to": "p",
+      "relation": true
+     },
+     "yr": {
+      "from": "yu",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "민호의 종이가 모임 안내 글로 바뀌었습니다. 2번 줄, 역 앞 빵집, 이 초록이고 종이에서 모임 날 카드로 화살표가 갑니다. 카드에는 찾아옴이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "합치기 전에 다른 사람의 눈을 한 번 거칩니다",
+   "body": "함께 쓰면 그 자리에서, 다 쓴 뒤 읽으면 합치기 전에 결함과 읽기 어려운 곳, 어긴 규칙이 잡힙니다. 의견에는 어느 줄이 왜 문제인지 적습니다.",
+   "takeaway": "여러분이 최근에 쓴 글을 누구에게 먼저 읽혀 볼지 떠올려 보세요.",
+   "chips": [
+    [
+     "읽은 때",
+     "합치기 전"
+    ],
+    [
+     "찾은 것",
+     "남의 눈"
+    ],
+    [
+     "결과",
+     "찾아옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mi": {
+      "type": "person",
+      "label": "민호"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "모임 안내 글",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "1  토요일 3시",
+       "2  역 앞 빵집",
+       "3  만 원씩 내기"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "shop": {
+      "type": "card",
+      "tab": "모임 날",
+      "tabTone": "green",
+      "value": "찾아옴",
+      "w": 112
+     },
+     "ji": {
+      "type": "person",
+      "label": "지수 · 쓰기"
+     },
+     "se": {
+      "type": "person",
+      "label": "서준 · 살피기"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "둘이 쓰는 코드",
+      "tabTone": "paper",
+      "icon": "code",
+      "rows": [
+       "1  수 = 별점 수",
+       "2  수가 0이면 없음",
+       "3  합 ÷ 수, 4.3처럼"
+      ],
+      "w": 150,
+      "rowGap": 7,
+      "topPad": true,
+      "lineTag": null,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "zp": {
+      "type": "zone",
+      "room": 7.7,
+      "around": [
+       "ji",
+       "se"
+      ],
+      "name": "짝 프로그래밍",
+      "clear": "all"
+     },
+     "yu": {
+      "type": "person",
+      "label": "유나 · 읽기"
+     },
+     "zr": {
+      "type": "zone",
+      "room": 8.9,
+      "around": [
+       "mi",
+       "yu"
+      ],
+      "name": "코드 리뷰",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "mi",
+      "to": "r",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -7.05
+       ]
+      ]
+     },
+     "rs": {
+      "from": "r",
+      "to": "shop",
+      "relation": true
+     },
+     "sj": {
+      "from": "se",
+      "to": "ji",
+      "relation": true
+     },
+     "jp": {
+      "from": "ji",
+      "to": "p",
+      "relation": true
+     },
+     "yr": {
+      "from": "yu",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "다른 눈 + 고칠 까닭"
+   },
+   "description": "7단계의 그림에 메모가 더해집니다. 메모에는 다른 눈 + 고칠 까닭, 이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "yu": [-17.2, 0], "mi": [-17.2, -7.05], "shop": [16.8, 0], "p": [18.5, -18], "ji": [2.4, -18], "se": [2.4, -26.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
