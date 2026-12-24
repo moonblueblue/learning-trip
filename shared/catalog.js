@@ -2811,10 +2811,14 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "72",
-              "ref": "network/netfilter"
+              "ref": "network/dos"
             },
             {
               "id": "73",
+              "ref": "network/netfilter"
+            },
+            {
+              "id": "74",
               "ref": "network/dmz"
             }
           ]
@@ -10328,6 +10332,20 @@ const courseCatalog = {
           "page": "network/netfilter.html"
         },
         {
+          "id": "dos",
+          "title": "자리를 가득 채우는 공격",
+          "titleEn": "Attacks that take every seat",
+          "question": "가짜 요청이 한꺼번에 몰리면 진짜 손님의 요청은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/tcp-handshake",
+            "network/queueing-delay",
+            "computing-basics/malware",
+            "computer-architecture/faults"
+          ],
+          "page": "network/dos.html"
+        },
+        {
           "id": "dmz",
           "title": "밖에 여는 서버의 자리",
           "titleEn": "Where to put a server open to all",
@@ -13877,6 +13895,7 @@ const courseCatalog = {
     "network/wifi": "networking",
     "network/cellular": "networking",
     "network/short-range": "networking",
+    "network/dos": "networking",
     "network/netfilter": "networking",
     "network/dmz": "networking",
     "database/file-problems": "databases",
