@@ -3023,6 +3023,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "database/data-mining"
+            },
+            {
+              "id": "64",
+              "ref": "database/data-governance"
             }
           ]
         }
@@ -10414,6 +10418,23 @@ const courseCatalog = {
             "math/conditional"
           ],
           "page": "database/data-mining.html"
+        },
+        {
+          "id": "data-governance",
+          "title": "누가 데이터를 책임지나",
+          "titleEn": "Who answers for the data",
+          "question": "여러 곳에서 모은 회원 기록으로 팀마다 '활성 회원 수'를 다르게 세면 누가 무엇을 정하고 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/oltp-olap",
+            "database/audit-lineage",
+            "database/integrity-rules",
+            "computing-basics/data-bias",
+            "computing-basics/algorithmic-bias",
+            "algorithms/fair-algorithms",
+            "math/sampling-bias"
+          ],
+          "page": "database/data-governance.html"
         }
       ]
     },
@@ -12496,6 +12517,7 @@ const courseCatalog = {
     "database/oltp-olap": "databases",
     "database/star-schema": "databases",
     "database/data-mining": "databases",
+    "database/data-governance": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
