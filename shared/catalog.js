@@ -2624,6 +2624,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "network/ping"
+            },
+            {
+              "id": "44",
+              "ref": "network/mtu"
             }
           ]
         },
@@ -2635,11 +2639,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "network/signals"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "network/framing"
             }
           ]
@@ -2652,11 +2656,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "network/wireless-links"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "network/cellular"
             }
           ]
@@ -9479,6 +9483,20 @@ const courseCatalog = {
             "computer-architecture/error-codes"
           ],
           "page": "network/framing.html"
+        },
+        {
+          "id": "mtu",
+          "title": "길보다 큰 패킷",
+          "titleEn": "A packet too big for the path",
+          "question": "길 중간 링크가 실어 나를 수 있는 것보다 큰 패킷은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/ip-datagram",
+            "network/ping",
+            "computing-basics/packets",
+            "network/tcp"
+          ],
+          "page": "network/mtu.html"
         }
       ]
     },
@@ -12256,6 +12274,7 @@ const courseCatalog = {
     "network/forwarding-routing": "networking",
     "network/ip-datagram": "networking",
     "network/ping": "networking",
+    "network/mtu": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/wireless-links": "networking",

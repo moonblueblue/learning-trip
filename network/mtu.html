@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="길 중간 링크가 실어 나를 수 있는 것보다 큰 패킷은 어떻게 될까요?">
+<title>길보다 큰 패킷</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=4dd2f465112d0486"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2b140f908dc22e26"></script>
+<script defer blocking="render" src="./mtu.en.js?v=7f888e16929f0bcc"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 네트워크 계층: 데이터 평면</p>
+    <h1>길보다 큰 패킷</h1>
+    <p>길 중간 링크가 실어 나를 수 있는 것보다 큰 패킷은 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가운데가 좁은 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가운데가 좁은 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/mtu.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 조각의 크기에는 저마다 붙은 IP 헤더 20바이트가 들어 있어서 셋을 더하면 4,000보다 40이 크다. IPv6에서는 라우터가 나누지 않고 늘 버리고 알린다. TCP는 세그먼트 하나의 크기인 MSS를 이 길이에 맞춰 정한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "computer",
+ "question": "길 중간 링크가 실어 나를 수 있는 것보다 큰 패킷은 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "최대 전송 단위",
+   "meaning": "링크 하나가 한 번에 실어 나를 수 있는 가장 큰 패킷의 크기",
+   "step": 2
+  },
+  {
+   "term": "IP 단편화",
+   "meaning": "다음 링크가 나를 수 없는 큰 IP 패킷을 여러 조각으로 나눠 보내는 일",
+   "step": 3
+  },
+  {
+   "term": "경로 MTU 탐색",
+   "meaning": "보내는 쪽이 길 전체를 지날 수 있는 가장 큰 크기를 알아내 거기에 맞춰 보내는 방법",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 패킷",
+   "role": "문제",
+   "title": "4,000바이트짜리 패킷을 보내려 합니다",
+   "body": "보내는 컴퓨터가 큰 파일을 4,000바이트씩 담아 보내려고 합니다. 받는 컴퓨터까지는 링크 셋을 지납니다. 이 패킷은 끝까지 그대로 갈 수 있을까요?",
+   "takeaway": "지나야 하는 링크가 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "4,000 B"
+    ],
+    [
+     "라우터가 한 일",
+     "?"
+    ],
+    [
+     "닿은 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "패킷 4,000 B",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "4,000 B"
+       ]
+      ]
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "최대 9,000"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "최대 1,500"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "label": "최대 9,000"
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 컴퓨터, 라우터 가, 라우터 나, 받는 컴퓨터가 선 셋으로 이어져 있고 선에 최대 9,000, 최대 1,500, 최대 9,000이 적혀 있습니다. 보내는 컴퓨터와 라우터 가 옆의 종이에 4,000 B라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "링크의 한도",
+   "role": "해 보기",
+   "title": "링크마다 나를 수 있는 크기가 다릅니다",
+   "body": "링크 하나가 한 번에 나를 수 있는 가장 큰 크기를 최대 전송 단위라고 하고 MTU라고 씁니다. 첫 링크는 9,000바이트, 가운데는 1,500바이트입니다. 4,000바이트짜리는 라우터 가에서 막힙니다.",
+   "takeaway": "4,000보다 작은 한도가 적힌 링크를 찾아보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "4,000 B"
+    ],
+    [
+     "라우터가 한 일",
+     "?"
+    ],
+    [
+     "닿은 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "패킷 4,000 B",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "4,000 B"
+       ]
+      ]
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "최대 9,000"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "최대 1,500"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "label": "최대 전송 단위 9,000"
+     }
+    },
+    "memo": null
+   },
+   "description": "마지막 선에 적힌 최대가 최대 전송 단위로 바뀝니다. 가운데 선은 최대 1,500입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나눠 보내기",
+   "role": "해 보기",
+   "title": "라우터가 조각 셋으로 나눠 보냅니다",
+   "body": "라우터 가가 패킷을 1,500, 1,500, 1,040바이트짜리 조각으로 나눕니다. 조각마다 IP 헤더를 새로 붙이고 몇 번째인지 적습니다. 이렇게 나누는 일을 IP 단편화라고 합니다.",
+   "takeaway": "조각 가운데 1,500보다 큰 것이 있는지 보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "4,000 B"
+    ],
+    [
+     "라우터가 한 일",
+     "나눔"
+    ],
+    [
+     "닿은 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "패킷 4,000 B",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left",
+      "sub": "IP 단편화: 셋으로",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "1,500"
+       ],
+       [
+        "1,500"
+       ],
+       [
+        "1,040"
+       ]
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "나눔"
+      },
+      "phase": 1
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "label": "최대 9,000",
+      "carry": {
+       "value": "4,000 B"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "최대 1,500",
+      "carry": {
+       "value": "셋"
+      },
+      "phase": 1
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "label": "최대 전송 단위 9,000"
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷이 라우터 가에 닿고, 조각 셋이 라우터 나로 갑니다. 라우터 가의 패킷이 1,500, 1,500, 1,040 세 칸으로 나뉘고, 이름 아래에 IP 단편화: 셋으로라고 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 맞추기",
+   "role": "해 보기",
+   "title": "받는 쪽이 조각을 다 모아야 쓸 수 있습니다",
+   "body": "조각은 받는 컴퓨터에 가서야 다시 맞춰집니다. 셋 가운데 하나라도 오지 않으면 나머지도 버립니다. 그러면 4,000바이트를 처음부터 다시 보내야 합니다.",
+   "takeaway": "조각이 어디에서 하나로 합쳐졌는지 찾아보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "4,000 B"
+    ],
+    [
+     "라우터가 한 일",
+     "나눔"
+    ],
+    [
+     "닿은 것",
+     "4,000 B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "패킷 4,000 B",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left",
+      "sub": "IP 단편화: 셋으로",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "1,500"
+       ],
+       [
+        "1,500"
+       ],
+       [
+        "1,040"
+       ]
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer",
+      "tag": "첫 패킷: 셋 다 옴",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "최대 9,000"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "최대 1,500"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "최대 전송 단위 9,000",
+      "carry": {
+       "value": "1,500 + 1,500 + 1,040"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "조각 셋이 라우터 나에서 받는 컴퓨터로 가고, 받는 컴퓨터가 초록이 되며 첫 패킷: 셋 다 옴이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나누지 않기",
+   "role": "해 보기",
+   "title": "나누지 말라고 적으면 버리고 알립니다",
+   "body": "그래서 요즘은 헤더에 나누지 말라는 표시(DF)를 켜서 보냅니다. 라우터 가는 이 패킷을 버리고, 가운데 링크는 1,500까지라고 ICMP 메시지로 알려 줍니다.",
+   "takeaway": "패킷이 버려진 곳과 알림이 가는 쪽을 찾아보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "4,000 B"
+    ],
+    [
+     "라우터가 한 일",
+     "버리고 알림"
+    ],
+    [
+     "닿은 것",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "4,000 B, 나누지 마",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left",
+      "sub": "IP 단편화 안 함: 버림",
+      "tone": "red"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "4,000 B"
+       ]
+      ],
+      "harmed": true
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer",
+      "tag": "첫 패킷: 셋 다 옴",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "버림"
+      },
+      "phase": 0
+     },
+     "sa": {
+      "from": "a",
+      "to": "s",
+      "label": "알림: 1,500까지",
+      "carry": {
+       "value": "1,500까지"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "최대 1,500"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "label": "최대 전송 단위 9,000"
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 컴퓨터에 4,000 B, 나누지 마라고 적히고, 라우터 가의 패킷이 붉어지며 이름표에 IP 단편화 안 함: 버림이라고 적힙니다. 1,500까지라는 알림이 라우터 가에서 보내는 컴퓨터로 돌아갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맞춰 보내기",
+   "role": "답",
+   "title": "알림대로 줄이면 끝까지 그대로 갑니다",
+   "body": "보내는 컴퓨터가 1,500바이트로 줄여 다시 보냅니다. 이번에는 나누는 곳도 버리는 곳도 없습니다. 이렇게 길 전체에 맞는 크기를 알아내는 방법을 경로 MTU 탐색이라고 합니다.",
+   "takeaway": "세 링크의 한도와 새 크기를 견주어 보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "1,500 B"
+    ],
+    [
+     "라우터가 한 일",
+     "그대로 넘김"
+    ],
+    [
+     "닿은 것",
+     "1,500 B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "패킷 1,500 B",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center",
+      "sub": "경로 MTU 탐색",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left",
+      "sub": "IP 단편화 없이 넘김",
+      "tone": "green"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "1,500 B"
+       ]
+      ]
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer",
+      "tag": "1,500 B",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "1,500 B"
+      },
+      "phase": 1
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "label": "최대 9,000",
+      "carry": {
+       "value": "1,500 B"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "최대 1,500",
+      "carry": {
+       "value": "1,500 B"
+      },
+      "phase": 1
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "최대 전송 단위 9,000",
+      "carry": {
+       "value": "1,500 B"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 컴퓨터의 패킷이 1,500 B로 바뀌고 라우터 둘을 지나 받는 컴퓨터에 그대로 닿습니다. 보내는 컴퓨터의 이름 아래에 경로 MTU 탐색이라고 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사내망 접속",
+   "role": "사례",
+   "title": "글은 오는데 사진만 안 뜨는 날이 있습니다",
+   "body": "집에서 회사 망에 접속하면 패킷에 헤더가 더 붙어 가운데 한도가 1,400으로 줄기도 합니다. 알림까지 막혀 있으면 보내는 쪽은 까닭을 모릅니다. 작은 글은 지나가고 큰 사진만 멈춥니다.",
+   "takeaway": "1,500바이트짜리가 어느 링크에서 막히는지 찾아보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "글, 사진"
+    ],
+    [
+     "라우터가 한 일",
+     "사진 버림"
+    ],
+    [
+     "닿은 것",
+     "글만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "글 200, 사진 1,500",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center",
+      "sub": "경로 MTU 탐색 실패",
+      "tone": "red"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left",
+      "sub": "IP 단편화 안 함, 알림 막힘",
+      "tone": "red"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "글 200"
+       ],
+       [
+        "사진 1,500"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "wrong": [
+       1
+      ]
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer",
+      "tag": "글만 옴",
+      "tagTone": "amber"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "사진 버림"
+      },
+      "phase": 1
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "label": "최대 9,000",
+      "carry": {
+       "value": "글, 사진"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "최대 1,400",
+      "carry": {
+       "value": "글"
+      },
+      "phase": 1
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "최대 전송 단위 9,000",
+      "carry": {
+       "value": "글"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 선의 한도가 최대 1,400으로 바뀌고 라우터 가의 패킷 가운데 사진 1,500 칸이 붉어집니다. 글만 받는 컴퓨터에 닿고, 보내는 컴퓨터에는 경로 MTU 탐색 실패라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "길에서 나누기보다 처음부터 맞춥니다",
+   "body": "패킷이 링크의 최대 전송 단위보다 크면 나뉘거나 버려집니다. 나누면 한 조각만 잃어도 전부 다시 보내야 합니다. 그래서 길 전체의 한도를 알아내 처음부터 그 크기로 보냅니다.",
+   "takeaway": "세 링크 가운데 크기를 정한 링크를 짚어 보세요.",
+   "chips": [
+    [
+     "보낸 크기",
+     "1,500 B"
+    ],
+    [
+     "라우터가 한 일",
+     "그대로 넘김"
+    ],
+    [
+     "닿은 것",
+     "1,500 B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "computer",
+      "tag": "패킷 1,500 B",
+      "tagTone": "amber"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 2.8,
+      "dy": -6,
+      "text": "보내는 컴퓨터",
+      "align": "center",
+      "sub": "경로 MTU 탐색",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "router",
+      "name": false
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.9,
+      "dy": -1.7,
+      "text": "라우터 가",
+      "align": "left",
+      "sub": "IP 단편화 없이 넘김",
+      "tone": "green"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "라우터 가의 패킷",
+      "tabTone": "paper",
+      "w": 210,
+      "head": [
+       "크기"
+      ],
+      "rows": [
+       [
+        "1,500 B"
+       ]
+      ]
+     },
+     "b": {
+      "type": "router",
+      "name": false
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 2.1,
+      "dy": 2.1,
+      "text": "라우터 나",
+      "align": "left"
+     },
+     "d": {
+      "type": "computer",
+      "tag": "1,500 B",
+      "tagTone": "green",
+      "done": true
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "받는 컴퓨터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "최대 9,000"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true,
+      "label": "최대 1,500"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "label": "최대 전송 단위 9,000"
+     }
+    },
+    "memo": "보낼 크기 = 가장 좁은 링크의 한도"
+   },
+   "description": "가운데 한도가 최대 1,500으로 돌아오고 받는 컴퓨터에 1,500 B가 적히며 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "label", "router", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "a": [20.3, 0], "p": [20.3, -15], "b": [20.3, 16.7], "d": [0, 16.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
