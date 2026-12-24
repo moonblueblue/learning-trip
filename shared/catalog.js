@@ -2795,6 +2795,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "network/cellular"
+            },
+            {
+              "id": "71",
+              "ref": "network/short-range"
             }
           ]
         },
@@ -2806,7 +2810,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "71",
+              "id": "72",
               "ref": "network/netfilter"
             }
           ]
@@ -10291,6 +10295,18 @@ const courseCatalog = {
           "page": "network/web.html"
         },
         {
+          "id": "short-range",
+          "title": "기기끼리 바로 잇기",
+          "titleEn": "Joining devices directly",
+          "question": "와이파이도 기지국도 없는 곳에서 기기들은 어떻게 서로 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/wifi",
+            "network/circuit-packet"
+          ],
+          "page": "network/short-range.html"
+        },
+        {
           "id": "netfilter",
           "title": "규칙으로 거르는 문",
           "titleEn": "A door that filters by rules",
@@ -13828,6 +13844,7 @@ const courseCatalog = {
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",
+    "network/short-range": "networking",
     "network/netfilter": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
