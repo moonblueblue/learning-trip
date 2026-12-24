@@ -2276,6 +2276,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "os/semaphores"
+            },
+            {
+              "id": "48",
+              "ref": "os/readers-writers"
             }
           ]
         },
@@ -2287,15 +2291,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "os/device-drivers"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "os/devices"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "os/file-operations"
             }
           ]
@@ -2308,11 +2312,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "os/least-privilege"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "os/hypervisor"
             }
           ]
@@ -8295,6 +8299,18 @@ const courseCatalog = {
             "programming/methods-encapsulation"
           ],
           "page": "os/semaphores.html"
+        },
+        {
+          "id": "readers-writers",
+          "title": "읽기·쓰기 잠금",
+          "titleEn": "Reader-writer lock",
+          "question": "값을 읽기만 하는 스레드 여럿은 함께 들어가도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/semaphores",
+            "os/mlfq"
+          ],
+          "page": "os/readers-writers.html"
         }
       ]
     },
@@ -10949,6 +10965,7 @@ const courseCatalog = {
     "os/peterson": "operating-systems",
     "os/condvar": "operating-systems",
     "os/semaphores": "operating-systems",
+    "os/readers-writers": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",

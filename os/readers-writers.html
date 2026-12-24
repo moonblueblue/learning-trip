@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="값을 읽기만 하는 스레드 여럿은 함께 들어가도 될까요?">
+<title>읽기·쓰기 잠금</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=5d07257065fa0cf8"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=214d62ba703a87db"></script>
+<script defer blocking="render" src="./readers-writers.en.js?v=e445122657c9ee4c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 조건 기다리기</p>
+    <h1>읽기·쓰기 잠금</h1>
+    <p>값을 읽기만 하는 스레드 여럿은 함께 들어가도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">읽기는 함께, 쓰기는 혼자</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">읽기는 함께, 쓰기는 혼자</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/readers-writers.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데에 잠금, 오른쪽 위에 회의 시각. 왼쪽 위와 왼쪽 아래에 읽는 스레드 A 와 B, 3단계부터 오른쪽 아래에 쓰는 스레드 C. 6·7단계에는 위쪽에 읽는 수 기록.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "tim",
+ "question": "값을 읽기만 하는 스레드 여럿은 함께 들어가도 될까요?",
+ "terms": [
+  {
+   "term": "읽기·쓰기 잠금",
+   "meaning": "읽는 스레드는 여럿을 함께, 쓰는 스레드는 하나만 들이는 잠금.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밖에 선 B",
+   "role": "문제",
+   "title": "읽기만 하려는 B 도 밖에서 잡니다",
+   "body": "A 와 B 는 회의 시각을 바꾸지 않고 읽기만 합니다. 그런데 뮤텍스는 한 번에 하나만 들이니, A 가 읽는 동안 B 는 밖에서 잠듭니다. 둘이 함께 들어가 읽어도 될까요?",
+   "takeaway": "잠금을 쥐고 읽는 초록 A 와, 밖에 선 회색 B 를 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "A"
+    ],
+    [
+     "안의 쓰기",
+     "없음"
+    ],
+    [
+     "잠든 스레드",
+     "B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중",
+      "harmed": null,
+      "reveal": null
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "밖에서 잠듦",
+      "harmed": null,
+      "reveal": null
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "A"
+      ],
+      "labels": [
+       "쥔 쪽"
+      ],
+      "marked": [
+       0
+      ],
+      "at": "loc",
+      "dy": -1.8
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       "10"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ]
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "reference": null,
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": "막힘",
+      "labelTone": "red"
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 쥔 쪽 칸에 A 라 적힌 잠금이 있고, 오른쪽 위에 시작 9, 끝 10 이 적힌 회의 시각이 있습니다. 왼쪽 위의 읽는 A 는 초록이고 잠금과 이어집니다. 왼쪽 아래의 읽는 B 에서 잠금으로 막힘 이라 적힌 선이 가고, B 는 회색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세면서 들이기",
+   "role": "해 보기",
+   "title": "읽는 수를 세면 함께 들어갑니다",
+   "body": "잠금의 칸을 읽는 스레드의 수로 바꿔 봅니다. B 가 들어오면 막지 않고 1 을 2 로 늘립니다. 둘이 함께 읽어도 시각은 그대로이고, 둘 다 9시~10시를 읽습니다.",
+   "takeaway": "2 가 된 읽는 수와, 그대로인 회의 시각을 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "A, B"
+    ],
+    [
+     "안의 쓰기",
+     "없음"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중",
+      "harmed": null,
+      "reveal": null
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "2"
+      ],
+      "labels": [
+       "읽는 수"
+      ],
+      "marked": [
+       0
+      ],
+      "at": "loc",
+      "dy": -1.8,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      }
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       "10"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ]
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "들어감"
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "B 에서 잠금으로 들어감 이라 적힌 선이 가서 잠금의 읽는 수가 1 에서 2 가 되고, 잠금에서 회의 시각으로 이어집니다. A 와 B 가 모두 초록이고 회의 시각은 9 와 10 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰기 끼어들기",
+   "role": "해 보기",
+   "title": "쓰기가 끼어들면 반만 바뀐 값을 읽습니다",
+   "body": "이번에는 회의를 13시~14시로 바꾸려는 C 가 왔습니다. 이 잠금은 쓰는 스레드를 막지 않아, C 가 시작만 바꾼 순간에 A 가 시각을 읽습니다. A 는 13시~10시라는 있을 수 없는 시각을 읽습니다.",
+   "takeaway": "시작만 바뀐 회의 시각과, A 가 읽은 값을 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "A, B"
+    ],
+    [
+     "안의 쓰기",
+     "C"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "13~10시 읽음",
+      "harmed": true
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "2"
+      ],
+      "labels": [
+       "읽는 수"
+      ],
+      "marked": [
+       0
+      ],
+      "at": "loc",
+      "dy": -1.8,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      }
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "13",
+       "10"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "9"
+      }
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "쓰는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "반만 바꿈"
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "reference": true
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "reference": true
+     },
+     "cd": {
+      "from": "thc",
+      "to": "tim",
+      "via": [
+       [
+        18.5,
+        9
+       ],
+       [
+        9,
+        9
+       ],
+       [
+        9,
+        18
+       ]
+      ],
+      "reference": null,
+      "carry": {
+       "value": "13",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "cut": null,
+      "label": "쓰기",
+      "labelTone": null
+     },
+     "da": {
+      "from": "tim",
+      "to": "tha",
+      "via": [
+       [
+        -19,
+        18
+       ]
+      ],
+      "reference": null,
+      "carry": {
+       "value": "13~10",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null,
+      "cut": null,
+      "label": "읽기",
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 초록 쓰는 C 가 나타납니다. C 에서 잠금을 거치지 않고 회의 시각으로 쓰기 라 적힌 선이 가서 시작이 13 이 되고 끝은 10 그대로입니다. 이어서 회의 시각에서 A 로 읽기 라 적힌 선이 가고, A 의 이름표에 13~10시 읽음 이라 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰기 막기",
+   "role": "답",
+   "title": "읽기는 함께, 쓰기는 밖에서 기다립니다",
+   "body": "그래서 잠금에 쓰는 수 칸을 더합니다. 읽는 B 는 A 가 있어도 함께 들어가고, 쓰는 C 는 읽는 수가 0 이 아니면 밖에서 잠듭니다. 이렇게 읽기는 함께, 쓰기는 혼자 하게 하는 잠금이 읽기·쓰기 잠금입니다.",
+   "takeaway": "초록 A·B 와 읽는 수 2, 그리고 밖에 선 회색 C 를 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "A, B"
+    ],
+    [
+     "안의 쓰기",
+     "없음"
+    ],
+    [
+     "잠든 스레드",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "0"
+      ],
+      "labels": [
+       "읽는 수",
+       "쓰는 수"
+      ],
+      "marked": [
+       0
+      ],
+      "at": "loc",
+      "dy": 0,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      },
+      "sub": "읽기·쓰기 잠금",
+      "tone": "teal"
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       "10"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ]
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "쓰는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "밖에서 잠듦"
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "들어감"
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "reference": true
+     },
+     "cl": {
+      "from": "thc",
+      "to": "loc",
+      "reference": null,
+      "carry": {
+       "value": "C",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null,
+      "cut": null,
+      "label": "막힘",
+      "labelTone": "red"
+     }
+    },
+    "memo": null
+   },
+   "description": "잠금에 읽는 수와 쓰는 수 두 칸이 있고 이름표 둘째 줄에 읽기·쓰기 잠금 이라 적힙니다. 1번으로 B 에서 잠금으로 들어감 선이 가서 읽는 수가 2 가 되고, 2번으로 C 에서 잠금으로 막힘 선이 가며 C 는 회색입니다. 쓰는 수는 0, 회의 시각은 9 와 10 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "혼자 쓰기",
+   "role": "사례",
+   "title": "읽는 수가 0 이면 C 가 혼자 씁니다",
+   "body": "A 와 B 가 다 읽고 나와 읽는 수가 0 이 되자 C 가 들어갑니다. C 가 두 칸을 모두 바꾸는 동안, 다시 읽으러 온 A 와 B 는 밖에서 기다립니다. 그래서 반만 바뀐 시각은 아무도 읽지 않습니다.",
+   "takeaway": "쓰는 수 1 과, 밖에 선 회색 A·B 를 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "없음"
+    ],
+    [
+     "안의 쓰기",
+     "C"
+    ],
+    [
+     "잠든 스레드",
+     "A, B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "밖에서 잠듦"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "밖에서 잠듦"
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "읽는 수",
+       "쓰는 수"
+      ],
+      "marked": [
+       1
+      ],
+      "at": "loc",
+      "dy": 0,
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "0"
+      },
+      "sub": "읽기·쓰기 잠금",
+      "tone": "teal"
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "13",
+       "14"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ],
+      "reveal": [
+       0,
+       1
+      ],
+      "was": {
+       "0": "9",
+       "1": "10"
+      }
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "쓰는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "쓰는 중"
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "막힘",
+      "labelTone": "red"
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "막힘",
+      "labelTone": "red"
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "carry": {
+       "value": "13~14",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "cl": {
+      "from": "thc",
+      "to": "loc",
+      "carry": {
+       "value": "C",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "들어감"
+     }
+    },
+    "memo": null
+   },
+   "description": "1번으로 C 에서 잠금으로 들어감 선이 가서 쓰는 수가 초록 1 이 됩니다. 2번으로 A 와 B 에서 잠금으로 막힘 선이 가고 둘 다 회색입니다. 3번으로 잠금에서 회의 시각으로 선이 가서 13 과 14 로 바뀝니다. 읽는 수는 0 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밀리는 쓰기",
+   "role": "사례",
+   "title": "읽기가 이어지면 쓰기는 끝없이 밀립니다",
+   "body": "C 가 시각을 또 바꾸려고 기다립니다. A 와 B 가 번갈아 나갔다 다시 들어오니, 읽는 수는 2 와 1 을 오갈 뿐 0 이 되지 않습니다. C 는 끝없이 밀려 기아에 빠집니다.",
+   "takeaway": "기록에 0 이 한 번도 없는 것과, 잠든 C 를 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "A, B"
+    ],
+    [
+     "안의 쓰기",
+     "없음"
+    ],
+    [
+     "잠든 스레드",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "0"
+      ],
+      "labels": [
+       "읽는 수",
+       "쓰는 수"
+      ],
+      "marked": [
+       0
+      ],
+      "at": "loc",
+      "dy": 0,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      },
+      "sub": "읽기·쓰기 잠금",
+      "tone": "teal"
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "13",
+       "14"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ]
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "쓰는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "기아, 계속 잠듦"
+     },
+     "rec": {
+      "type": "slots-row",
+      "icon": "history",
+      "name": "읽는 수 기록",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "2",
+       "1",
+       "2"
+      ],
+      "reveal": [
+       3
+      ],
+      "was": {
+       "3": null
+      },
+      "after": null,
+      "labels": [
+       "먼저",
+       null,
+       null,
+       "지금"
+      ]
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "reference": true
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "또 들어감"
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cl": {
+      "from": "thc",
+      "to": "loc",
+      "label": "막힘",
+      "reference": true,
+      "labelTone": "red"
+     },
+     "lr": {
+      "from": "loc",
+      "to": "rec",
+      "fromPart": "cell-1",
+      "via": [
+       [
+        -11,
+        1.8
+       ]
+      ],
+      "reference": null,
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "waiting": null,
+      "cut": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽에 읽는 수 기록이 나타나 1, 2, 1, 2 가 적힙니다. B 에서 잠금으로 또 들어감 선이 가서 읽는 수가 1 에서 2 가 되고, 기록의 끝 칸에도 2 가 적힙니다. C 는 회색이고 이름표에 기아, 계속 잠듦 이라 적혀 있으며, 잠금과 막힘 선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 읽기 세우기",
+   "role": "사례",
+   "title": "기다리는 쓰기가 있으면 새 읽기를 세웁니다",
+   "body": "규칙을 하나 더합니다. 쓰기가 기다리고 있으면, 새로 온 읽기는 그 뒤에 섭니다. B 가 다시 못 들어가니 A 가 나갈 때 읽는 수가 0 이 되고, C 가 깨어나 들어갈 차례가 됩니다.",
+   "takeaway": "C 뒤로 밀린 B 와, 0 이 된 기록의 끝을 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "없음"
+    ],
+    [
+     "안의 쓰기",
+     "없음"
+    ],
+    [
+     "잠든 스레드",
+     "B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "다 읽고 나옴"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "stopped",
+      "nameDrop": 5.8,
+      "sub": "밖에서 잠듦"
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "0"
+      ],
+      "labels": [
+       "읽는 수",
+       "쓰는 수"
+      ],
+      "at": "loc",
+      "dy": 0,
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "1"
+      },
+      "sub": "읽기·쓰기 잠금",
+      "tone": "teal"
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "13",
+       "14"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ]
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "쓰는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "들어갈 차례"
+     },
+     "rec": {
+      "type": "slots-row",
+      "icon": "history",
+      "name": "읽는 수 기록",
+      "nameSide": "left",
+      "cells": [
+       "1",
+       "2",
+       "1",
+       "0"
+      ],
+      "reveal": [
+       3
+      ],
+      "was": {
+       "3": null
+      },
+      "after": {
+       "3": "al"
+      },
+      "labels": [
+       "먼저",
+       null,
+       null,
+       "지금"
+      ]
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "−1",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "나감"
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "C 뒤로",
+      "labelTone": "red"
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "waiting": true
+     },
+     "cl": {
+      "from": "loc",
+      "to": "thc",
+      "label": "깨우기",
+      "carry": {
+       "value": "깨움",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "lr": {
+      "from": "loc",
+      "to": "rec",
+      "fromPart": "cell-1",
+      "via": [
+       [
+        -11,
+        1.8
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1번으로 B 에서 잠금으로 C 뒤로 라 적힌 붉은 글의 선이 가고 B 는 회색입니다. 2번으로 A 에서 잠금으로 나감 선이 가서 읽는 수가 0 이 되고, 3번으로 잠금에서 C 로 깨우기 선이 가서 C 가 초록이 되며, 기록의 끝 칸은 0 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "읽기는 함께, 쓰기는 혼자입니다",
+   "body": "C 가 혼자 시각을 바꾸고 나오자, 기다리던 A 와 B 가 함께 들어가 같은 시각을 읽습니다. 읽기는 값을 바꾸지 않으니 여럿이 함께 해도 됩니다. 쓰기는 혼자 하고, 읽기가 이어져 끝없이 밀리지 않게 새 읽기를 그 뒤에 세웁니다.",
+   "takeaway": "C 가 나간 뒤 함께 들어간 A·B 와, 두 칸이 모두 바뀐 시각을 보세요.",
+   "chips": [
+    [
+     "안의 읽기",
+     "A, B"
+    ],
+    [
+     "안의 쓰기",
+     "없음"
+    ],
+    [
+     "잠든 스레드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 A",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "name": "읽는 B",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "읽는 중"
+     },
+     "loc": {
+      "type": "slots-row",
+      "icon": "lock",
+      "name": "잠금",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "0"
+      ],
+      "labels": [
+       "읽는 수",
+       "쓰는 수"
+      ],
+      "at": "loc",
+      "dy": 0,
+      "reveal": [
+       0,
+       1
+      ],
+      "was": {
+       "0": "0",
+       "1": "1"
+      },
+      "sub": "읽기·쓰기 잠금",
+      "tone": "teal",
+      "after": {
+       "1": "cl"
+      },
+      "marked": [
+       0
+      ]
+     },
+     "tim": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "회의 시각",
+      "nameSide": "below",
+      "cells": [
+       "15",
+       "16"
+      ],
+      "labels": [
+       "시작",
+       "끝"
+      ]
+     },
+     "thc": {
+      "type": "device",
+      "icon": "spline",
+      "name": "쓰는 C",
+      "size": "small",
+      "nameSide": "below",
+      "run": "running",
+      "nameDrop": 5.8,
+      "sub": "다 쓰고 나옴"
+     }
+    },
+    "links": {
+     "al": {
+      "from": "tha",
+      "to": "loc",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "들어감"
+     },
+     "bl": {
+      "from": "thb",
+      "to": "loc",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "들어감"
+     },
+     "ld": {
+      "from": "loc",
+      "to": "tim",
+      "carry": {
+       "value": "A, B",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "cl": {
+      "from": "thc",
+      "to": "loc",
+      "label": "나감",
+      "carry": {
+       "value": "C",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "1번으로 C 에서 잠금으로 나감 선이 가서 쓰는 수가 0 이 되고, 2번으로 A 와 B 에서 잠금으로 들어감 선이 가서 읽는 수가 2 가 되며, 3번으로 잠금에서 회의 시각으로 이어집니다. 회의 시각은 15 와 16 이고 세 스레드가 모두 초록입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"loc": [-0.2, 0], "tha": [-19, -1.8], "thb": [-0.2, -20], "thc": [18.5, 0], "tim": [0.1, 18], "rec": [-11, 18.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
