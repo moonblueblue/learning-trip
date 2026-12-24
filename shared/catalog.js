@@ -3461,14 +3461,18 @@ const courseCatalog = {
             },
             {
               "id": "36",
-              "ref": "security/injection"
+              "ref": "security/vpn"
             },
             {
               "id": "37",
-              "ref": "security/memorybug"
+              "ref": "security/injection"
             },
             {
               "id": "38",
+              "ref": "security/memorybug"
+            },
+            {
+              "id": "39",
               "ref": "security/supply-chain"
             }
           ]
@@ -3481,15 +3485,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "security/secure-boot"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "security/side-channels"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "security/forged-routes"
             }
           ]
@@ -3502,19 +3506,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "security/social-engineering"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "security/privacy-control"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "security/anonymization"
             }
           ]
@@ -3527,11 +3531,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "security/quantum"
             }
           ]
@@ -12259,6 +12263,20 @@ const courseCatalog = {
             "math/sample-space"
           ],
           "page": "security/zero-knowledge.html"
+        },
+        {
+          "id": "vpn",
+          "title": "카페 와이파이에서 회사까지 잠긴 길",
+          "titleEn": "A locked way from the café Wi-Fi to the company",
+          "question": "카페 와이파이에서 회사 서버를 쓸 때 옆 사람과 가짜 와이파이로부터 오가는 패킷을 어떻게 지킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/tls",
+            "network/ipv6",
+            "network/wifi",
+            "network/network-devices"
+          ],
+          "page": "security/vpn.html"
         }
       ]
     },
@@ -14460,6 +14478,7 @@ const courseCatalog = {
     "security/reference-monitor": "security",
     "security/secure-channel": "security",
     "security/tls": "security",
+    "security/vpn": "security",
     "security/injection": "security",
     "security/memorybug": "security",
     "security/supply-chain": "security",
