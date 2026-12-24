@@ -2705,6 +2705,10 @@ const courseCatalog = {
             {
               "id": "55",
               "ref": "network/bgp"
+            },
+            {
+              "id": "56",
+              "ref": "network/sdn"
             }
           ]
         },
@@ -2716,27 +2720,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "network/signals"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "network/framing"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "network/multiple-access"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "network/random-access"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "network/ethernet"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "network/switch"
             }
           ]
@@ -2749,15 +2753,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "network/wireless-links"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "network/wifi"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "network/cellular"
             }
           ]
@@ -10027,6 +10031,19 @@ const courseCatalog = {
             "network/network-devices"
           ],
           "page": "network/switch.html"
+        },
+        {
+          "id": "sdn",
+          "title": "길 계산을 한 곳에 모으기",
+          "titleEn": "Computing all paths in one place",
+          "question": "라우터 수백 대의 표를 한 곳에서 계산해 내려보내면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/link-state",
+            "network/forwarding",
+            "network/forwarding-routing"
+          ],
+          "page": "network/sdn.html"
         }
       ]
     },
@@ -13236,6 +13253,7 @@ const courseCatalog = {
     "network/link-state": "networking",
     "network/distance-vector": "networking",
     "network/bgp": "networking",
+    "network/sdn": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
