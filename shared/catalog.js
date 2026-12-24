@@ -2802,6 +2802,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "software-engineering/software-lifecycle"
+            },
+            {
+              "id": "3",
+              "ref": "software-engineering/quality-attributes"
             }
           ]
         }
@@ -9199,6 +9203,19 @@ const courseCatalog = {
             "software-engineering/why-software-engineering"
           ],
           "page": "software-engineering/software-lifecycle.html"
+        },
+        {
+          "id": "quality-attributes",
+          "title": "둘 다 맞을 때 무엇으로 고를까",
+          "titleEn": "Choosing when both are right",
+          "question": "똑같이 맞는 답을 내는 두 프로그램 가운데 어느 쪽을 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/software-lifecycle",
+            "algorithms/space-time",
+            "programming/efficiency"
+          ],
+          "page": "software-engineering/quality-attributes.html"
         }
       ]
     },
@@ -10606,6 +10623,7 @@ const courseCatalog = {
     "security/rsa": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
+    "software-engineering/quality-attributes": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
