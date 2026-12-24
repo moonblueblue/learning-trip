@@ -2718,6 +2718,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "network/random-access"
+            },
+            {
+              "id": "58",
+              "ref": "network/ethernet"
             }
           ]
         },
@@ -2729,15 +2733,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "network/wireless-links"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "network/wifi"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "network/cellular"
             }
           ]
@@ -9917,6 +9921,20 @@ const courseCatalog = {
             "math/graphs"
           ],
           "page": "network/link-state.html"
+        },
+        {
+          "id": "ethernet",
+          "title": "기기마다 박힌 주소",
+          "titleEn": "An address built into each machine",
+          "question": "같은 LAN에 보낸 프레임은 어떻게 받을 컴퓨터만 가져갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/framing",
+            "network/dhcp",
+            "network/lan-wan",
+            "computer-architecture/hexadecimal"
+          ],
+          "page": "network/ethernet.html"
         }
       ]
     },
@@ -13046,6 +13064,7 @@ const courseCatalog = {
     "network/framing": "networking",
     "network/multiple-access": "networking",
     "network/random-access": "networking",
+    "network/ethernet": "networking",
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",

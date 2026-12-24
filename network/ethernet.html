@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 LAN에 보낸 프레임은 어떻게 받을 컴퓨터만 가져갈까요?">
+<title>기기마다 박힌 주소</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=b32eaae3e9863a13"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0b303e332878f32d"></script>
+<script defer blocking="render" src="./ethernet.en.js?v=f292af6cfcbdc0ee"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 LAN</p>
+    <h1>기기마다 박힌 주소</h1>
+    <p>같은 LAN에 보낸 프레임은 어떻게 받을 컴퓨터만 가져갈까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 프레임이 닿은 두 컴퓨터</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 프레임이 닿은 두 컴퓨터</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/ethernet.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// MAC 주소의 앞 세 쌍은 만든 회사의 번호, 뒤 세 쌍은 그 회사가 붙인 번호이다. 이더넷은 프레임의 형식 말고도 선과 신호의 규칙까지 정한다. 요즘 휴대폰은 따라다니며 알아보지 못하게 Wi-Fi마다 다른 주소를 지어 쓰기도 한다. 요즘 LAN에는 허브 대신 스위치를 쓰고, 스위치가 받을 곳으로만 넘기는 법은 16.2에서 배운다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "같은 LAN에 보낸 프레임은 어떻게 받을 컴퓨터만 가져갈까요?",
+ "terms": [
+  {
+   "term": "MAC 주소",
+   "meaning": "네트워크 장치를 만들 때 하나씩 박아 넣은 주소. 두 자리 십육진수 여섯 쌍으로 적는다",
+   "step": 2
+  },
+  {
+   "term": "이더넷",
+   "meaning": "가장 널리 쓰는 유선 LAN 기술. 프레임의 형식과 MAC 주소, 선과 신호의 규칙을 정한다",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘 다 닿음",
+   "role": "문제",
+   "title": "B에게 보낸 프레임이 C에도 닿습니다",
+   "body": "컴퓨터 A가 B에게 프레임을 보냅니다. 1.2에서 본 허브는 받은 것을 이어진 모두에게 퍼뜨리므로 C에도 똑같이 닿습니다. B만 가져가려면 프레임에 무엇이 적혀 있어야 할까요?",
+   "takeaway": "프레임이 닿은 컴퓨터를 모두 짚어 보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "?"
+    ],
+    [
+     "가져간 기기",
+     "?"
+    ],
+    [
+     "버린 기기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: ?",
+      "value": "사진",
+      "w": 200
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.2,
+      "dy": -4.4
+     },
+     "a": {
+      "type": "computer"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "?",
+      "tagTone": "gray",
+      "reveal": "tag"
+     },
+     "c": {
+      "type": "computer",
+      "tag": "?",
+      "tagTone": "gray",
+      "reveal": "tag"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "받는 곳이 물음표인 프레임이 컴퓨터 A에서 허브로 가고, 허브에서 갈라져 컴퓨터 B와 C에 똑같이 닿습니다. B와 C에는 물음표가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "박힌 주소",
+   "role": "해 보기",
+   "title": "B에는 만들 때 박힌 주소가 있습니다",
+   "body": "컴퓨터에서 선을 꽂는 장치에는 만들 때 박아 넣은 주소가 하나씩 있습니다. 이것을 MAC 주소라고 하고, 두 자리 십육진수 여섯 쌍으로 적습니다. 네트워크를 옮기면 바뀌는 IP 주소와 달리 기기를 따라다닙니다.",
+   "takeaway": "B의 주소가 몇 쌍으로 되어 있고 끝이 무엇인지 읽어 보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "?"
+    ],
+    [
+     "가져간 기기",
+     "?"
+    ],
+    [
+     "버린 기기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: ?",
+      "value": "사진",
+      "w": 200
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.2,
+      "dy": -4.4
+     },
+     "a": {
+      "type": "computer"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "?",
+      "tagTone": "gray",
+      "reveal": "tag"
+     },
+     "c": {
+      "type": "computer",
+      "tag": "?",
+      "tagTone": "gray",
+      "reveal": "tag"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:02",
+      "tone": "teal"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "reference": true
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "컴퓨터 B의 이름표가 B의 MAC 주소로 바뀌고 aa:bb:cc:dd:ee:02가 적힙니다. B와 C에는 아직 물음표가 붙어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 견주기",
+   "role": "해 보기",
+   "title": "적힌 주소와 같은 B만 가져갑니다",
+   "body": "A가 프레임 앞에 B의 MAC 주소를 적어 다시 보냅니다. 이번에도 두 컴퓨터에 닿지만, 저마다 제 주소와 견줍니다. 끝이 02인 B는 같아서 가져가고, 끝이 03인 C는 달라서 버립니다.",
+   "takeaway": "프레임에 적힌 주소를 두 컴퓨터의 주소와 견주어 보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "끝이 02"
+    ],
+    [
+     "가져간 기기",
+     "B"
+    ],
+    [
+     "버린 기기",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: aa:bb:cc:dd:ee:02",
+      "value": "사진",
+      "w": 200
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.2,
+      "dy": -4.4
+     },
+     "a": {
+      "type": "computer"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "같아서 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "c": {
+      "type": "computer",
+      "tag": "✕ 달라서 버림",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:01",
+      "tone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:02",
+      "tone": "teal"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:03",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임의 받는 곳에 끝이 02인 주소가 적히고, A와 C의 이름표에도 끝이 01과 03인 MAC 주소가 나타납니다. 프레임이 A와 허브를 지나 B와 C에 닿고, B는 초록에 같아서 가져감, C는 빨강에 달라서 버림이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정해진 형식",
+   "role": "해 보기",
+   "title": "어디에 무엇을 적을지 정해져 있습니다",
+   "body": "B와 C가 받는 곳을 바로 찾아 읽은 것은 적는 자리가 정해져 있기 때문입니다. A도 정해진 자리에 제 MAC 주소를 적습니다. 이런 형식을 정해 만든 회사가 달라도 서로 읽게 하는 유선 LAN 기술이 이더넷입니다.",
+   "takeaway": "보낸 곳에 적힌 주소가 어느 컴퓨터의 것인지 찾아보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "끝이 02"
+    ],
+    [
+     "가져간 기기",
+     "B"
+    ],
+    [
+     "버린 기기",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: aa:bb:cc:dd:ee:02",
+      "value": "사진",
+      "w": 200,
+      "caption": "보낸 곳: aa:bb:cc:dd:ee:01"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.1,
+      "dy": -4.7,
+      "sub": "이더넷 형식",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "computer"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "같아서 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "c": {
+      "type": "computer",
+      "tag": "✕ 달라서 버림",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:01",
+      "tone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:02",
+      "tone": "teal"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:03",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "reference": true
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임의 사진 아래에 보낸 곳으로 A의 MAC 주소와 같은 끝이 01인 주소가 적힙니다. 프레임의 이름 아래에 이더넷 형식이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "ff로 보내기",
+   "role": "해 보기",
+   "title": "ff만 적으면 둘 다 가져갑니다",
+   "body": "받는 곳에 ff만 여섯 쌍 적어 보냅니다. 이 주소는 LAN의 모두를 뜻하고, 13.3의 브로드캐스트가 이 주소로 갑니다. 그래서 C도 이번에는 버리지 않고 가져갑니다.",
+   "takeaway": "C의 색이 앞 단계와 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "모두 ff"
+    ],
+    [
+     "가져간 기기",
+     "B와 C"
+    ],
+    [
+     "버린 기기",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: ff:ff:ff:ff:ff:ff",
+      "value": "물음",
+      "w": 200,
+      "caption": "보낸 곳: aa:bb:cc:dd:ee:01"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.1,
+      "dy": -4.7,
+      "sub": "이더넷 형식",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "computer"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "모두의 것: 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "c": {
+      "type": "computer",
+      "tag": "모두의 것: 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:01",
+      "tone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:02",
+      "tone": "teal"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:03",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임의 받는 곳이 ff 여섯 쌍으로, 내용이 물음으로 바뀝니다. 프레임이 A와 허브를 지나 B와 C에 닿고, 둘 다 초록이 되며 모두의 것: 가져감이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 바꾸기",
+   "role": "답",
+   "title": "받을 컴퓨터는 적힌 주소가 정합니다",
+   "body": "이번에는 C의 주소를 적습니다. 허브는 여전히 둘 모두에게 퍼뜨리지만, 이제 C가 가져가고 B가 버립니다. 보내는 길이 아니라 받은 쪽의 견주기가 받을 컴퓨터를 가려냅니다.",
+   "takeaway": "3단계와 견주어 초록이 어디로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "끝이 03"
+    ],
+    [
+     "가져간 기기",
+     "C"
+    ],
+    [
+     "버린 기기",
+     "B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: aa:bb:cc:dd:ee:03",
+      "value": "사진",
+      "w": 200,
+      "caption": "보낸 곳: aa:bb:cc:dd:ee:01"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.1,
+      "dy": -4.7,
+      "sub": "이더넷 형식",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "computer"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "✕ 달라서 버림",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "c": {
+      "type": "computer",
+      "tag": "같아서 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:01",
+      "tone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:02",
+      "tone": "teal"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:03",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "프레임의 받는 곳이 끝이 03인 주소로 바뀌고 내용은 다시 사진입니다. 프레임이 B와 C에 닿고, C는 초록에 같아서 가져감, B는 달라서 버림입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "막 켠 컴퓨터",
+   "role": "사례",
+   "title": "IP 주소가 없어도 받을 수 있습니다",
+   "body": "C를 막 켜서 아직 IP 주소가 없다고 해 봅시다. MAC 주소는 만들 때부터 있으므로, DHCP 서버인 A는 C의 MAC 주소를 적어 빌려줄 IP 주소 192.168.1.23을 보냅니다. C는 제 주소와 같으니 가져가고, 13.3처럼 IP 주소를 얻습니다.",
+   "takeaway": "프레임에서 빌려줄 IP와 MAC 주소가 어디에 적혔는지 보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "끝이 03"
+    ],
+    [
+     "가져간 기기",
+     "C"
+    ],
+    [
+     "버린 기기",
+     "B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: aa:bb:cc:dd:ee:03",
+      "value": "빌려줄 IP",
+      "w": 200,
+      "caption": "보낸 곳: aa:bb:cc:dd:ee:01"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.1,
+      "dy": -4.7,
+      "sub": "이더넷 형식",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "computer",
+      "role": "DHCP 서버"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "✕ 달라서 버림",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "c": {
+      "type": "computer",
+      "tag": "IP 없어도 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:01",
+      "tone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:02",
+      "tone": "teal"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:03",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "빌려줄 IP"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "빌려줄 IP"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "빌려줄 IP"
+      },
+      "phase": 2
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "빌려줄 IP"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "컴퓨터 A에 DHCP 서버라고 적히고 프레임의 내용이 빌려줄 IP로 바뀝니다. 프레임이 C에 닿아 IP 없어도 가져감이 붙고, B는 버립니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "저마다 제 주소가 적힌 것만 가져갑니다",
+   "body": "프레임 두 장이 모두 B와 C에 닿았지만, 저마다 제 MAC 주소가 적힌 한 장만 가져갔습니다. 둘 다 가져가는 것은 5단계처럼 ff만 적었을 때입니다. 버릴 프레임까지 모두에게 보내는 낭비를 줄이는 스위치는 16.2에서 봅니다.",
+   "takeaway": "B와 C가 저마다 어느 프레임을 가져갔는지 주소로 맞춰 보세요.",
+   "chips": [
+    [
+     "받을 주소",
+     "끝이 02 · 03"
+    ],
+    [
+     "가져간 기기",
+     "B · C"
+    ],
+    [
+     "버린 기기",
+     "C · B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "card",
+      "head": "받는 곳: aa:bb:cc:dd:ee:02",
+      "value": "사진",
+      "w": 200,
+      "caption": "보낸 곳: aa:bb:cc:dd:ee:01"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.1,
+      "dy": -4.7,
+      "sub": "이더넷 형식",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "computer"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "허브",
+      "sub": "모두에게",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "사진만 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "c": {
+      "type": "computer",
+      "tag": "물음만 가져감",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:01",
+      "tone": "teal"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:02",
+      "tone": "teal"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C의 MAC 주소",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center",
+      "sub": "aa:bb:cc:dd:ee:03",
+      "tone": "teal"
+     },
+     "k2": {
+      "type": "card",
+      "head": "받는 곳: aa:bb:cc:dd:ee:03",
+      "value": "물음",
+      "caption": "보낸 곳: aa:bb:cc:dd:ee:01",
+      "w": 200
+     },
+     "kn2": {
+      "type": "label",
+      "at": "k2",
+      "align": "center",
+      "text": "프레임",
+      "dx": 2.1,
+      "dy": -4.7,
+      "sub": "이더넷 형식",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "프레임 2장"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "프레임 2장"
+      },
+      "phase": 2
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "프레임 2장"
+      },
+      "phase": 2
+     },
+     "k2a": {
+      "from": "k2",
+      "to": "a",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A 옆에 프레임이 둘입니다. 사진은 받는 곳이 끝이 02인 주소이고 물음은 끝이 03인 주소입니다. 두 장이 허브를 지나 B와 C에 모두 닿고, B는 초록에 사진만 가져감, C는 초록에 물음만 가져감이 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "computer", "device", "label"].map(name => [name, Stage.objects[name]]));
+const CFG = {"k": [0, -27.3], "a": [0, -11.5], "s": [0, 0], "b": [0, 15.7], "c": [15.7, 0], "k2": [-18.2, -11.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
