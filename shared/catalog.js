@@ -4291,6 +4291,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "ai-intro/continuous"
+            },
+            {
+              "id": "20",
+              "ref": "ai-intro/classify-environments"
             }
           ]
         }
@@ -13744,6 +13748,22 @@ const courseCatalog = {
             "math/continuous-normal"
           ],
           "page": "ai-intro/continuous.html"
+        },
+        {
+          "id": "classify-environments",
+          "title": "여섯 성질로 판정",
+          "titleEn": "Six properties",
+          "question": "자율 주행 택시가 십자말풀이보다 만들기 훨씬 어려운 까닭을, 지금까지 본 여섯 가지 성질로 하나씩 짚으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/observability",
+            "ai-intro/stochastic",
+            "ai-intro/multiagent",
+            "ai-intro/episodic",
+            "ai-intro/dynamic",
+            "ai-intro/continuous"
+          ],
+          "page": "ai-intro/classify-environments.html"
         }
       ]
     },
@@ -14558,6 +14578,7 @@ const courseCatalog = {
     "ai-intro/multiagent": "ai-intro",
     "ai-intro/episodic": "ai-intro",
     "ai-intro/dynamic": "ai-intro",
-    "ai-intro/continuous": "ai-intro"
+    "ai-intro/continuous": "ai-intro",
+    "ai-intro/classify-environments": "ai-intro"
   }
 };
