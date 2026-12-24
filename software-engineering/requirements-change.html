@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="요구사항 하나가 바뀌면 고칠 설계, 코드, 테스트를 어떻게 빠짐없이 찾을까요?">
+<title>요구사항이 바뀔 때 고칠 곳 찾기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=944b7ad0bc4ffe23"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a7ce1ff05c9c53c0"></script>
+<script defer blocking="render" src="./requirements-change.en.js?v=3f881be12ff47108"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 요구사항</p>
+    <h1>요구사항이 바뀔 때 고칠 곳 찾기</h1>
+    <p>요구사항 하나가 바뀌면 고칠 설계, 코드, 테스트를 어떻게 빠짐없이 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">급식 앱의 신청 마감 바꾸기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">급식 앱의 신청 마감 바꾸기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/requirements-change.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 요구사항 하나에 설계, 코드, 테스트가 하나씩 이어진다고 둔다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "요구사항 하나가 바뀌면 고칠 설계, 코드, 테스트를 어떻게 빠짐없이 찾을까요?",
+ "terms": [
+  {
+   "term": "추적성",
+   "meaning": "요구사항과 그것으로 만든 설계, 코드, 테스트가 이어져 있어 서로 따라가 찾을 수 있는 정도",
+   "step": 3
+  },
+  {
+   "term": "요구사항 관리",
+   "meaning": "요구사항을 기록하고, 바뀔 때마다 검토하고 판을 남기며, 관련된 것과 이어 두는 일",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바뀐 요구사항",
+   "role": "문제",
+   "title": "신청 마감을 8시로 바꿔 달라고 합니다",
+   "body": "급식 앱은 전날 5시에 신청을 닫습니다. 이제 8시로 바꿔 달라고 합니다. 이 요구사항으로 만든 설계, 코드, 테스트가 여럿인데 어디를 고쳐야 할까요?",
+   "takeaway": "요구사항에서 나간 점선 끝에 무엇이 적혔는지 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "?"
+    ],
+    [
+     "찾은 곳",
+     "?"
+    ],
+    [
+     "고친 곳",
+     "0곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "바꿔 달라는 말",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 마감 8시",
+       "검토: ?",
+       "승인: ?"
+      ],
+      "rowTone": {
+       "1": "gray",
+       "2": "gray"
+      },
+      "w": 148
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 2번",
+      "rows": [
+       "마감 8시"
+      ],
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "title": "어느 설계?",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     },
+     "c": {
+      "type": "sheet",
+      "title": "어느 코드?",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     },
+     "t": {
+      "type": "sheet",
+      "title": "어느 테스트?",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "8시로"
+      },
+      "phase": 0
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "waiting": true,
+      "via": [
+       [
+        0,
+        0
+       ]
+      ]
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "waiting": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "waiting": true,
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽에 바꿔 달라는 말 종이가 있고 신청: 마감 8시라고 적혀 있습니다. 값이 요구사항 2번 종이로 가고, 요구사항에서 점선 셋이 어느 설계?, 어느 코드?, 어느 테스트? 종이로 갈라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기억으로 찾기",
+   "role": "해 보기",
+   "title": "기억나는 코드만 고쳤습니다",
+   "body": "개발자가 기억을 더듬어 마감을 정하는 코드를 찾아 8시로 고칩니다. 다른 곳도 있을 것 같지만 떠오르지 않습니다. 어디를 빠뜨렸는지도 모릅니다.",
+   "takeaway": "이름을 찾은 종이와 아직 물음표인 종이를 세어 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "기억"
+    ],
+    [
+     "찾은 곳",
+     "1곳"
+    ],
+    [
+     "고친 곳",
+     "1곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "바꿔 달라는 말",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 마감 8시",
+       "검토: ?",
+       "승인: ?"
+      ],
+      "rowTone": {
+       "1": "gray",
+       "2": "gray"
+      },
+      "w": 148
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 2번",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": null,
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "어느 설계?",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 마감",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "title": "어느 테스트?",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true,
+      "waiting": null,
+      "cut": null
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "waiting": true,
+      "via": [
+       [
+        0,
+        0
+       ]
+      ]
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "8시"
+      },
+      "phase": 0
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "waiting": true,
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 종이가 코드 마감이 되고 마감 8시가 초록으로 적힙니다. 설계와 테스트 종이는 물음표 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이어 두기",
+   "role": "해 보기",
+   "title": "만들 때 이어 두면 이름이 남습니다",
+   "body": "만들 때부터 요구사항 2번으로 만든 것을 적어 두었다고 합시다. 설계 4쪽과 테스트 12번도 2번과 이어집니다. 이렇게 서로 따라가 찾을 수 있는 정도를 추적성이라고 합니다.",
+   "takeaway": "점선이던 두 선이 실선이 되고 종이에 이름이 생긴 것을 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "이어 둔 선"
+    ],
+    [
+     "찾은 곳",
+     "3곳"
+    ],
+    [
+     "고친 곳",
+     "1곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "바꿔 달라는 말",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 마감 8시",
+       "검토: ?",
+       "승인: ?"
+      ],
+      "rowTone": {
+       "1": "gray",
+       "2": "gray"
+      },
+      "w": 148
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 2번",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": null,
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "설계 4쪽",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 마감",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124
+     },
+     "t": {
+      "type": "sheet",
+      "title": "테스트 12번",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "d",
+       "c",
+       "t"
+      ],
+      "name": "추적성",
+      "tone": "teal",
+      "clear": "all",
+      "room": 15
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true,
+      "waiting": null,
+      "cut": null
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "via": [
+       [
+        0,
+        0
+       ]
+      ],
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ],
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "점선 둘이 실선이 되고 종이 이름이 설계 4쪽과 테스트 12번이 됩니다. 요구사항과 종이 셋을 추적성이라는 구역이 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "설계 따라가기",
+   "role": "해 보기",
+   "title": "선을 따라가니 설계가 아직 5시입니다",
+   "body": "바뀐 요구사항에서 선을 하나씩 따라갑니다. 먼저 설계 4쪽을 펴 보니 마감이 아직 5시로 적혀 있습니다. 기억으로는 떠오르지 않던 곳입니다.",
+   "takeaway": "선 끝 종이의 물음표가 무엇으로 바뀌는지 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "이어 둔 선"
+    ],
+    [
+     "찾은 곳",
+     "3곳"
+    ],
+    [
+     "고친 곳",
+     "1곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "바꿔 달라는 말",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 마감 8시",
+       "검토: ?",
+       "승인: ?"
+      ],
+      "rowTone": {
+       "1": "gray",
+       "2": "gray"
+      },
+      "w": 148
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 2번",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": null,
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "설계 4쪽",
+      "rows": [
+       "마감 5시"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 마감",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124
+     },
+     "t": {
+      "type": "sheet",
+      "title": "테스트 12번",
+      "rows": [
+       "?"
+      ],
+      "rowTone": {
+       "0": "gray"
+      },
+      "w": 124
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "d",
+       "c",
+       "t"
+      ],
+      "name": "추적성",
+      "tone": "teal",
+      "clear": "all",
+      "room": 15
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true,
+      "waiting": null,
+      "cut": null
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "via": [
+       [
+        0,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "8시?"
+      },
+      "phase": 0
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ],
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "요구사항에서 설계로 값이 갑니다. 설계 4쪽에 마감 5시가 붉은색으로 나타납니다. 테스트 12번은 아직 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테스트 따라가기",
+   "role": "해 보기",
+   "title": "테스트도 5시로 확인하고 있었습니다",
+   "body": "마지막 선을 따라가면 테스트 12번이 나옵니다. 이 테스트는 5시에 닫히는지 확인합니다. 그대로 두면 바르게 고친 코드를 틀렸다고 합니다.",
+   "takeaway": "붉은 줄이 모두 몇 개가 되었는지 세어 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "이어 둔 선"
+    ],
+    [
+     "찾은 곳",
+     "3곳"
+    ],
+    [
+     "고친 곳",
+     "1곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "바꿔 달라는 말",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 마감 8시",
+       "검토: ?",
+       "승인: ?"
+      ],
+      "rowTone": {
+       "1": "gray",
+       "2": "gray"
+      },
+      "w": 148
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 2번",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": null,
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "설계 4쪽",
+      "rows": [
+       "마감 5시"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "w": 124
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 마감",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124
+     },
+     "t": {
+      "type": "sheet",
+      "title": "테스트 12번",
+      "rows": [
+       "마감 5시"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "d",
+       "c",
+       "t"
+      ],
+      "name": "추적성",
+      "tone": "teal",
+      "clear": "all",
+      "room": 15
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true,
+      "waiting": null,
+      "cut": null
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "via": [
+       [
+        0,
+        0
+       ]
+      ],
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "8시?"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "요구사항에서 테스트로 값이 갑니다. 테스트 12번에 마감 5시가 붉은색으로 나타납니다. 설계도 붉은색이고 코드는 초록 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검토하기",
+   "role": "해 보기",
+   "title": "고치기 전에 세 곳을 놓고 검토합니다",
+   "body": "찾은 세 곳을 적고 바꿀 만한지 검토합니다. 아직 승인은 나지 않았습니다. 바뀌는 요구사항을 이렇게 기록하고 검토하고 이어 두는 일을 요구사항 관리라고 합니다.",
+   "takeaway": "앞 종이에서 채워진 줄과 아직 물음표인 줄을 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "이어 둔 선"
+    ],
+    [
+     "찾은 곳",
+     "3곳"
+    ],
+    [
+     "고친 곳",
+     "1곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "요구사항 관리",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 마감 8시",
+       "검토: 세 곳",
+       "승인: ?"
+      ],
+      "rowTone": {
+       "2": "gray"
+      },
+      "w": 148,
+      "nameTone": "teal",
+      "reveal": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 2번",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": null,
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "설계 4쪽",
+      "rows": [
+       "마감 5시"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "w": 124
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 마감",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124
+     },
+     "t": {
+      "type": "sheet",
+      "title": "테스트 12번",
+      "rows": [
+       "마감 5시"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "w": 124
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "d",
+       "c",
+       "t"
+      ],
+      "name": "추적성",
+      "tone": "teal",
+      "clear": "all",
+      "room": 15
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "r",
+      "to": "m",
+      "carry": {
+       "value": "고칠 세 곳"
+      },
+      "phase": 0
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "via": [
+       [
+        0,
+        0
+       ]
+      ],
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ],
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "요구사항에서 앞 종이로 값이 갑니다. 종이 이름이 요구사항 관리가 되고 검토: 세 곳이 적힙니다. 승인은 회색 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "승인하고 고치기",
+   "role": "답",
+   "title": "승인한 뒤 선이 닿는 곳을 모두 고칩니다",
+   "body": "승인하면 요구사항의 2판으로 남기고, 선을 따라 설계와 테스트도 8시로 고칩니다. 기억으로는 한 곳만 찾았지만 선으로는 세 곳을 모두 찾았습니다.",
+   "takeaway": "요구사항과 이어진 세 종이가 모두 초록 8시인지 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "이어 둔 선"
+    ],
+    [
+     "찾은 곳",
+     "3곳"
+    ],
+    [
+     "고친 곳",
+     "3곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "요구사항 관리",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 마감 8시",
+       "검토: 세 곳",
+       "승인: 2판"
+      ],
+      "w": 148,
+      "nameTone": "teal"
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 2번",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": null,
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "설계 4쪽",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 마감",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124
+     },
+     "t": {
+      "type": "sheet",
+      "title": "테스트 12번",
+      "rows": [
+       "마감 8시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "d",
+       "c",
+       "t"
+      ],
+      "name": "추적성",
+      "tone": "teal",
+      "clear": "all",
+      "room": 15
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "승인"
+      },
+      "phase": 0
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "via": [
+       [
+        0,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "8시"
+      },
+      "phase": 1
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "8시"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "앞 종이에 승인: 2판이 적혀 있습니다. 값이 요구사항을 거쳐 설계와 테스트로 가고 두 종이가 초록색 마감 8시가 됩니다. 코드까지 셋 모두 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 요구사항",
+   "role": "사례",
+   "title": "알림을 바꿀 때는 두 곳만 고칩니다",
+   "body": "이번에는 요구사항 5번, 마감 알림을 7시에 보내 달라고 합니다. 5번은 알림 코드와 테스트 15번에만 이어져 있어 설계 4쪽은 고치지 않아도 됩니다. 선은 고칠 곳과 함께 두어도 될 곳도 알려 줍니다.",
+   "takeaway": "이번에는 어느 종이에 선이 없는지 찾아보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "이어 둔 선"
+    ],
+    [
+     "찾은 곳",
+     "2곳"
+    ],
+    [
+     "고친 곳",
+     "2곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "요구사항 관리",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 알림 7시",
+       "검토: 두 곳",
+       "승인: 3판"
+      ],
+      "w": 148,
+      "nameTone": "teal"
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 5번",
+      "rows": [
+       "알림 7시"
+      ],
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "설계 4쪽",
+      "rows": [
+       "마감 8시"
+      ],
+      "w": 124
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 알림",
+      "rows": [
+       "알림 7시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "title": "테스트 15번",
+      "rows": [
+       "알림 7시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124,
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "d",
+       "c",
+       "t"
+      ],
+      "name": "추적성",
+      "tone": "teal",
+      "clear": "all",
+      "room": 15
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "승인"
+      },
+      "phase": 0
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "7시"
+      },
+      "phase": 1
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "7시"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 요구사항이 5번 알림 7시로 바뀝니다. 값이 요구사항을 거쳐 코드 알림과 테스트 15번으로만 가고 두 종이가 초록이 됩니다. 설계 4쪽으로 가는 선은 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "이어 두고, 따라가고, 승인하고, 고칩니다",
+   "body": "요구사항을 설계, 코드, 테스트와 이어 두면 추적성이 생깁니다. 바뀔 때는 선을 따라 고칠 곳을 찾아 검토하고 승인한 뒤 고칩니다. 이 모든 일이 요구사항 관리입니다.",
+   "takeaway": "여러분이 쓰는 문서에서 하나를 고치면 함께 고칠 것이 무엇인지 떠올려 보세요.",
+   "chips": [
+    [
+     "찾는 방법",
+     "이어 둔 선"
+    ],
+    [
+     "찾은 곳",
+     "2곳"
+    ],
+    [
+     "고친 곳",
+     "2곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "sheet",
+      "name": "요구사항 관리",
+      "nameSide": "below",
+      "topPad": true,
+      "rows": [
+       "신청: 알림 7시",
+       "검토: 두 곳",
+       "승인: 3판"
+      ],
+      "w": 148,
+      "nameTone": "teal"
+     },
+     "r": {
+      "type": "sheet",
+      "title": "요구사항 5번",
+      "rows": [
+       "알림 7시"
+      ],
+      "w": 124
+     },
+     "d": {
+      "type": "sheet",
+      "title": "설계 4쪽",
+      "rows": [
+       "마감 8시"
+      ],
+      "w": 124
+     },
+     "c": {
+      "type": "sheet",
+      "title": "코드 알림",
+      "rows": [
+       "알림 7시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124
+     },
+     "t": {
+      "type": "sheet",
+      "title": "테스트 15번",
+      "rows": [
+       "알림 7시"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "w": 124
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "d",
+       "c",
+       "t"
+      ],
+      "name": "추적성",
+      "tone": "teal",
+      "clear": "all",
+      "room": 15
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "via": [
+       [
+        22.4,
+        0
+       ]
+      ],
+      "relation": true
+     }
+    },
+    "memo": "잇기 → 따라가기 → 승인 → 고치기"
+   },
+   "description": "8단계의 그림이 그대로 있고 오른쪽 아래 메모에 잇기 → 따라가기 → 승인 → 고치기라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [11.2, -13.4], "r": [11.2, 0], "d": [0, 11], "c": [11.2, 11], "t": [22.4, 11]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
