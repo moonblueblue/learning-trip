@@ -2510,6 +2510,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "network/tcp"
+            },
+            {
+              "id": "33",
+              "ref": "network/tcp-states"
             }
           ]
         },
@@ -2521,7 +2525,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "network/signals"
             }
           ]
@@ -8894,6 +8898,18 @@ const courseCatalog = {
             "computing-basics/sound"
           ],
           "page": "network/signals.html"
+        },
+        {
+          "id": "tcp-states",
+          "title": "연결을 끊는 차례",
+          "titleEn": "How a connection is closed",
+          "question": "다 주고받은 TCP 연결은 어떻게 끊고, 맺기부터 끊기까지 어떤 단계를 거칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/tcp-handshake",
+            "math/state-machines"
+          ],
+          "page": "network/tcp-states.html"
         }
       ]
     },
@@ -11444,6 +11460,7 @@ const courseCatalog = {
     "network/go-back-n": "networking",
     "network/tcp-handshake": "networking",
     "network/tcp": "networking",
+    "network/tcp-states": "networking",
     "network/signals": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",

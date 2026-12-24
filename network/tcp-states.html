@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다 주고받은 TCP 연결은 어떻게 끊고, 맺기부터 끊기까지 어떤 단계를 거칠까요?">
+<title>연결을 끊는 차례</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=76568a1135412119"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b31128becf9a56e8"></script>
+<script defer blocking="render" src="./tcp-states.en.js?v=1a48618a84efe81b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 TCP</p>
+    <h1>연결을 끊는 차례</h1>
+    <p>다 주고받은 TCP 연결은 어떻게 끊고, 맺기부터 끊기까지 어떤 단계를 거칠까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">FIN과 ACK를 양쪽이 한 번씩</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">FIN과 ACK를 양쪽이 한 번씩</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/tcp-states.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 여기서는 상태 이름 가운데 여섯만 썼다. FIN-WAIT는 실제로 FIN-WAIT-1과 FIN-WAIT-2 둘로 나뉜다. 기다리는 시간은 운영체제마다 다르고 흔히 1분에서 4분이다. TIME-WAIT는 예전 연결의 늦은 조각이 새 연결에 섞이지 않게도 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "다 주고받은 TCP 연결은 어떻게 끊고, 맺기부터 끊기까지 어떤 단계를 거칠까요?",
+ "terms": [
+  {
+   "term": "연결 상태",
+   "meaning": "연결이 지금 어느 단계에 있는지 나타내는 이름. 양쪽 기계가 저마다 기억한다",
+   "step": 2
+  },
+  {
+   "term": "연결 종료",
+   "meaning": "양쪽이 FIN과 ACK를 한 번씩 주고받아 연결을 끝내는 일",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맺기 전",
+   "role": "문제",
+   "title": "두 기계는 아직 모르는 사이입니다",
+   "body": "브라우저가 페이지를 받으려면 서버와 연결을 맺고, 다 받으면 끊어야 합니다. 한쪽이 그냥 잊어버리면 다른 쪽은 어떻게 될까요? 두 기계에 적힌 단계를 따라가 봅시다.",
+   "takeaway": "두 기계에 적힌 말이 같은지 보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "없음"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "CLOSED"
+    ],
+    [
+     "서버 쪽 상태",
+     "CLOSED"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: CLOSED",
+      "tagTone": "gray",
+      "run": "stopped",
+      "tint": null
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: CLOSED",
+      "tagTone": "gray",
+      "run": "stopped",
+      "tint": null
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "회색인 브라우저의 컴퓨터와 서버가 점선으로 이어져 있고, 둘 다 연결 상태: CLOSED라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맺기",
+   "role": "해 보기",
+   "title": "핸드셰이크로 맺으면 상태가 바뀝니다",
+   "body": "3방향 핸드셰이크를 마치면 두 기계가 CLOSED에서 ESTABLISHED로 바뀝니다. 이렇게 연결이 어느 단계인지 나타내는 이름을 연결 상태라고 합니다. 이제 페이지를 주고받습니다.",
+   "takeaway": "두 기계의 상태가 무엇에서 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "핸드셰이크"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "ESTABLISHED"
+    ],
+    [
+     "서버 쪽 상태",
+     "ESTABLISHED"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: ESTABLISHED",
+      "tagTone": "green",
+      "run": "running"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: ESTABLISHED",
+      "tagTone": "green",
+      "run": "running"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "ACK"
+      },
+      "phase": 0,
+      "label": "맺기: 핸드셰이크"
+     }
+    },
+    "memo": null
+   },
+   "description": "맺기: 핸드셰이크라고 적힌 화살표가 브라우저의 컴퓨터에서 서버로 가고, 두 기계가 초록이 되며 연결 상태: ESTABLISHED라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 FIN",
+   "role": "해 보기",
+   "title": "먼저 끝낸 쪽이 FIN을 보냅니다",
+   "body": "브라우저 쪽이 더 보낼 것이 없다고 FIN을 보냅니다. 서버는 ACK로 답하고 CLOSE-WAIT가 됩니다. 서버는 아직 보낼 것이 있으면 더 보낼 수 있습니다.",
+   "takeaway": "브라우저 쪽의 상태가 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "FIN"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "FIN-WAIT"
+    ],
+    [
+     "서버 쪽 상태",
+     "CLOSE-WAIT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center",
+      "sub": "먼저 끊은 쪽"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: FIN-WAIT",
+      "tagTone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: CLOSE-WAIT",
+      "tagTone": "paper"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "FIN"
+      },
+      "phase": 0,
+      "label": "FIN: 다 보냄"
+     }
+    },
+    "memo": null
+   },
+   "description": "FIN이 브라우저의 컴퓨터에서 서버로 가고 브라우저의 컴퓨터가 FIN-WAIT, 서버가 CLOSE-WAIT가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버도 FIN",
+   "role": "해 보기",
+   "title": "서버도 다 보내면 FIN을 보냅니다",
+   "body": "서버도 보낼 것이 없으면 FIN을 보냅니다. 이제 서버는 마지막 답 하나만 기다리면 됩니다. 이 상태가 LAST-ACK이고, FIN을 받은 브라우저 쪽은 TIME-WAIT가 됩니다.",
+   "takeaway": "이번에는 FIN이 어느 쪽으로 가는지 보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "FIN"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "TIME-WAIT"
+    ],
+    [
+     "서버 쪽 상태",
+     "LAST-ACK"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center",
+      "sub": "먼저 끊은 쪽"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: TIME-WAIT",
+      "tagTone": "violet",
+      "tint": "layer"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: LAST-ACK",
+      "tagTone": "amber",
+      "tint": "crateSeen"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "FIN"
+      },
+      "phase": 0,
+      "label": "FIN: 다 보냄"
+     }
+    },
+    "memo": null
+   },
+   "description": "FIN이 서버에서 브라우저의 컴퓨터로 가고 서버가 LAST-ACK, 브라우저의 컴퓨터가 TIME-WAIT가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "ACK를 잃으면",
+   "role": "답",
+   "title": "마지막 답은 가다가 사라질 수 있습니다",
+   "body": "이제 브라우저 쪽이 마지막 ACK만 보내면 끝입니다. 이렇게 끝내는 일을 연결 종료라고 합니다. 그런데 ACK가 가다가 사라지면 서버는 LAST-ACK에 머물고, 브라우저 쪽은 모른 채 TIME-WAIT에서 기다립니다.",
+   "takeaway": "ACK가 어디서 끊겼고 서버의 상태가 무엇인지 보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "ACK 잃음"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "TIME-WAIT"
+    ],
+    [
+     "서버 쪽 상태",
+     "LAST-ACK"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center",
+      "sub": "먼저 끊은 쪽"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: TIME-WAIT",
+      "tagTone": "violet",
+      "tint": "layer"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: LAST-ACK",
+      "tagTone": "amber",
+      "tint": "crateSeen"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true,
+      "label": "연결 종료: ACK 잃음",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "브라우저의 컴퓨터에서 나간 선이 붉게 끊겨 연결 종료: ACK 잃음이라고 적혀 있고, 서버는 LAST-ACK입니다. 브라우저의 컴퓨터는 TIME-WAIT 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "FIN 다시",
+   "role": "답",
+   "title": "답을 못 받은 서버가 FIN을 다시 보냅니다",
+   "body": "시간이 지나도 답이 없으면 서버는 FIN을 다시 보냅니다. 브라우저 쪽이 벌써 연결을 잊었다면 이 FIN에 제대로 답할 수 없습니다.",
+   "takeaway": "다시 온 FIN을 받는 쪽의 상태를 보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "FIN 다시"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "TIME-WAIT"
+    ],
+    [
+     "서버 쪽 상태",
+     "LAST-ACK"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center",
+      "sub": "먼저 끊은 쪽"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: TIME-WAIT",
+      "tagTone": "violet",
+      "tint": "layer"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: LAST-ACK",
+      "tagTone": "amber",
+      "tint": "crateSeen"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "label": "연결 종료: FIN 다시",
+      "labelTone": "teal",
+      "carry": {
+       "value": "FIN"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "FIN이 다시 서버에서 브라우저의 컴퓨터로 가고, 선에 연결 종료: FIN 다시라고 적힙니다. 서버는 LAST-ACK, 브라우저의 컴퓨터는 TIME-WAIT 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 답함",
+   "role": "답",
+   "title": "기다린 덕에 다시 답할 수 있습니다",
+   "body": "브라우저 쪽은 TIME-WAIT에 남아 있었기에 ACK를 다시 보냅니다. 서버는 이제야 CLOSED가 됩니다. 먼저 끊은 쪽이 잠시 기다리는 까닭입니다.",
+   "takeaway": "이번에는 ACK가 닿았는지 서버의 상태로 확인하세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "ACK 다시"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "TIME-WAIT"
+    ],
+    [
+     "서버 쪽 상태",
+     "CLOSED"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center",
+      "sub": "먼저 끊은 쪽"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: TIME-WAIT",
+      "tagTone": "violet",
+      "tint": "layer"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: CLOSED",
+      "tagTone": "gray",
+      "run": "stopped"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "label": "연결 종료: ACK 다시",
+      "labelTone": "teal",
+      "carry": {
+       "value": "ACK"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "ACK가 다시 브라우저의 컴퓨터에서 서버로 가고 서버가 CLOSED가 됩니다. 선에 연결 종료: ACK 다시라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재시작한 서버",
+   "role": "사례",
+   "title": "서버를 다시 켤 때 주소가 쓰이는 중이라고 나옵니다",
+   "body": "서버 프로그램이 먼저 연결을 끊었다면 TIME-WAIT는 서버 쪽에 남습니다. 이때 프로그램을 바로 다시 켜면 주소가 이미 쓰이고 있다는 오류가 날 수 있습니다. 고장이 아닙니다.",
+   "takeaway": "이번에는 TIME-WAIT가 어느 쪽에 있는지 찾아보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "ACK"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "CLOSED"
+    ],
+    [
+     "서버 쪽 상태",
+     "TIME-WAIT"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: CLOSED",
+      "tagTone": "gray",
+      "run": "stopped"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center",
+      "sub": "먼저 끊음: 주소 쓰는 중"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: TIME-WAIT",
+      "tagTone": "violet",
+      "tint": "layer"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "label": "연결 종료의 마지막 ACK",
+      "labelTone": "teal",
+      "carry": {
+       "value": "ACK"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "브라우저의 컴퓨터가 CLOSED이고, 먼저 끊음: 주소 쓰는 중이라고 적힌 서버가 TIME-WAIT입니다. 이번에는 마지막 ACK가 서버에서 브라우저의 컴퓨터로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "상태는 정해진 차례로 바뀝니다",
+   "body": "CLOSED에서 맺으면 ESTABLISHED, 끊기 시작하면 FIN-WAIT나 LAST-ACK, 먼저 끊은 쪽은 TIME-WAIT를 거쳐 다시 CLOSED입니다. FIN과 ACK는 양쪽이 한 번씩 보냅니다.",
+   "takeaway": "먼저 끊은 쪽이 지나온 상태를 차례로 말해 보세요.",
+   "chips": [
+    [
+     "지나간 것",
+     "없음"
+    ],
+    [
+     "브라우저 쪽 상태",
+     "CLOSED"
+    ],
+    [
+     "서버 쪽 상태",
+     "CLOSED"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4.4,
+      "dy": -4.4,
+      "text": "브라우저의 컴퓨터",
+      "align": "center"
+     },
+     "a": {
+      "type": "device",
+      "icon": "monitor",
+      "name": false,
+      "tag": "연결 상태: CLOSED",
+      "tagTone": "gray",
+      "run": "stopped"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.9,
+      "dy": -4.7,
+      "text": "서버",
+      "align": "center",
+      "sub": "먼저 끊음: 주소 비움"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "tag": "연결 상태: CLOSED",
+      "tagTone": "gray",
+      "run": "stopped"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "reference": true,
+      "label": "연결 종료: 끝남",
+      "labelTone": "teal"
+     }
+    },
+    "memo": "먼저 끊은 쪽: ESTABLISHED → FIN-WAIT → TIME-WAIT → CLOSED"
+   },
+   "description": "두 기계가 모두 CLOSED가 되고 서버에 먼저 끊음: 주소 비움이라고 적힙니다. 메모 먼저 끊은 쪽: ESTABLISHED, FIN-WAIT, TIME-WAIT, CLOSED가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 34.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
