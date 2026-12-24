@@ -2354,6 +2354,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "os/read-path"
+            },
+            {
+              "id": "63",
+              "ref": "os/journaling"
             }
           ]
         },
@@ -2365,11 +2369,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "os/least-privilege"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "os/hypervisor"
             }
           ]
@@ -8721,6 +8725,19 @@ const courseCatalog = {
           "page": "os/blocking-io.html"
         },
         {
+          "id": "journaling",
+          "title": "고치기 전에 먼저 적어 두는 디스크",
+          "titleEn": "A disk that notes changes before making them",
+          "question": "파일에 블록 하나를 덧붙이다가 전원이 꺼지면 디스크를 어떻게 맞출 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/read-path",
+            "os/filesystem",
+            "computing-basics/metadata"
+          ],
+          "page": "os/journaling.html"
+        },
+        {
           "id": "epoll",
           "title": "이벤트 루프",
           "titleEn": "Event loop",
@@ -11956,6 +11973,7 @@ const courseCatalog = {
     "os/filesystem": "operating-systems",
     "os/allocation": "operating-systems",
     "os/read-path": "operating-systems",
+    "os/journaling": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
