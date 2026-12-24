@@ -2342,6 +2342,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "os/allocation"
+            },
+            {
+              "id": "60",
+              "ref": "os/read-path"
             }
           ]
         },
@@ -2353,11 +2357,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "os/least-privilege"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "os/hypervisor"
             }
           ]
@@ -8648,6 +8652,19 @@ const courseCatalog = {
           "page": "os/priority-inversion.html"
         },
         {
+          "id": "read-path",
+          "title": "경로를 따라 여섯 번, 다시 열면 0번",
+          "titleEn": "Six reads along a path, none the next time",
+          "question": "/home/a.txt 의 첫 블록을 읽기까지 디스크를 몇 번 읽고, 고친 내용은 언제 디스크에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/allocation",
+            "os/links",
+            "os/pagecache"
+          ],
+          "page": "os/read-path.html"
+        },
+        {
           "id": "blocking-io",
           "title": "블로킹 입출력",
           "titleEn": "Blocking I/O",
@@ -11813,6 +11830,7 @@ const courseCatalog = {
     "os/links": "operating-systems",
     "os/filesystem": "operating-systems",
     "os/allocation": "operating-systems",
+    "os/read-path": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
