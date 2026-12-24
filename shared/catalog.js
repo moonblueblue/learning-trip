@@ -4187,6 +4187,19 @@ const courseCatalog = {
               "ref": "ai-intro/episodic"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "에이전트 환경의 성질 2",
+          "titleEn": "Environments II",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "18",
+              "ref": "ai-intro/dynamic"
+            }
+          ]
         }
       ]
     }
@@ -13339,6 +13352,18 @@ const courseCatalog = {
             "ai-intro/rationality"
           ],
           "page": "ai-intro/episodic.html"
+        },
+        {
+          "id": "dynamic",
+          "title": "정적·동적",
+          "titleEn": "Static or dynamic",
+          "question": "시간 제한 없이 두는 바둑과, 생각하는 사이에도 차들이 움직이는 도로에서, 오래 생각하는 것은 똑같이 괜찮을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/episodic",
+            "ai-intro/performance-measure"
+          ],
+          "page": "ai-intro/dynamic.html"
         }
       ]
     },
@@ -14131,6 +14156,7 @@ const courseCatalog = {
     "ai-intro/observability": "ai-intro",
     "ai-intro/stochastic": "ai-intro",
     "ai-intro/multiagent": "ai-intro",
-    "ai-intro/episodic": "ai-intro"
+    "ai-intro/episodic": "ai-intro",
+    "ai-intro/dynamic": "ai-intro"
   }
 };
