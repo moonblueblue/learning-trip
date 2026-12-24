@@ -2797,6 +2797,19 @@ const courseCatalog = {
               "ref": "network/cellular"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "위협과 데이터 센터",
+          "titleEn": "Threats & data centers",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "71",
+              "ref": "network/netfilter"
+            }
+          ]
         }
       ]
     },
@@ -10276,6 +10289,19 @@ const courseCatalog = {
             "network/http"
           ],
           "page": "network/web.html"
+        },
+        {
+          "id": "netfilter",
+          "title": "규칙으로 거르는 문",
+          "titleEn": "A door that filters by rules",
+          "question": "집 공유기는 밖에서 먼저 들어오는 패킷을 어떻게 골라 막을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/forwarding",
+            "network/nat",
+            "network/sockets"
+          ],
+          "page": "network/netfilter.html"
         }
       ]
     },
@@ -13802,6 +13828,7 @@ const courseCatalog = {
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",
+    "network/netfilter": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
