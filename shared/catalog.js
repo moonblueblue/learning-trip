@@ -2280,6 +2280,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "os/readers-writers"
+            },
+            {
+              "id": "49",
+              "ref": "os/concbugs"
             }
           ]
         },
@@ -2291,15 +2295,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "os/device-drivers"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "os/devices"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "os/file-operations"
             }
           ]
@@ -2312,11 +2316,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "os/least-privilege"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "os/hypervisor"
             }
           ]
@@ -8336,6 +8340,18 @@ const courseCatalog = {
             "os/mlfq"
           ],
           "page": "os/readers-writers.html"
+        },
+        {
+          "id": "concbugs",
+          "title": "동시성 버그",
+          "titleEn": "Concurrency bugs",
+          "question": "잠금을 썼는데도 값이 틀어지거나, 아직 준비되지 않은 값을 읽는 버그는 어디서 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/race",
+            "os/condvar"
+          ],
+          "page": "os/concbugs.html"
         }
       ]
     },
@@ -11042,6 +11058,7 @@ const courseCatalog = {
     "os/condvar": "operating-systems",
     "os/semaphores": "operating-systems",
     "os/readers-writers": "operating-systems",
+    "os/concbugs": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
