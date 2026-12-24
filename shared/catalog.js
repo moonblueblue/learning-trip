@@ -3326,6 +3326,19 @@ const courseCatalog = {
               "ref": "software-engineering/agile"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "요구사항",
+          "titleEn": "Requirements",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "software-engineering/stakeholders"
+            }
+          ]
         }
       ]
     },
@@ -11079,6 +11092,20 @@ const courseCatalog = {
             "software-engineering/teamwork"
           ],
           "page": "software-engineering/agile.html"
+        },
+        {
+          "id": "stakeholders",
+          "title": "급식 앱을 만들 때 물어볼 사람",
+          "titleEn": "Whom to ask when making a school lunch app",
+          "question": "학교 급식 앱을 만들 때 누구에게서 무엇을 어떻게 알아내야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/why-software-engineering",
+            "computing-basics/impact",
+            "computing-basics/personal-data",
+            "security/risk"
+          ],
+          "page": "software-engineering/stakeholders.html"
         }
       ]
     },
@@ -12716,6 +12743,7 @@ const courseCatalog = {
     "software-engineering/waterfall": "software-engineering",
     "software-engineering/iterative-incremental": "software-engineering",
     "software-engineering/agile": "software-engineering",
+    "software-engineering/stakeholders": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
