@@ -2673,6 +2673,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "network/multiple-access"
+            },
+            {
+              "id": "51",
+              "ref": "network/random-access"
             }
           ]
         },
@@ -2684,11 +2688,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "network/wireless-links"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "network/cellular"
             }
           ]
@@ -9674,6 +9678,17 @@ const courseCatalog = {
             "network/subnets"
           ],
           "page": "network/cidr.html"
+        },
+        {
+          "id": "random-access",
+          "title": "먼저 듣고, 겹치면 멈추기",
+          "titleEn": "Listen first, stop on overlap",
+          "question": "차례를 정하지 않고 두 기기가 동시에 보내면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/multiple-access"
+          ],
+          "page": "network/random-access.html"
         }
       ]
     },
@@ -12635,6 +12650,7 @@ const courseCatalog = {
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
+    "network/random-access": "networking",
     "network/wireless-links": "networking",
     "network/cellular": "networking",
     "database/file-problems": "databases",
