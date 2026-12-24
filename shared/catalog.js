@@ -3477,6 +3477,10 @@ const courseCatalog = {
             },
             {
               "id": "40",
+              "ref": "security/stack-smashing"
+            },
+            {
+              "id": "41",
               "ref": "security/supply-chain"
             }
           ]
@@ -3489,15 +3493,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "security/secure-boot"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "security/side-channels"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "security/forged-routes"
             }
           ]
@@ -3510,19 +3514,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "security/social-engineering"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "security/privacy-control"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "security/anonymization"
             }
           ]
@@ -3535,11 +3539,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "security/quantum"
             }
           ]
@@ -12281,6 +12285,20 @@ const courseCatalog = {
           "page": "security/zero-knowledge.html"
         },
         {
+          "id": "stack-smashing",
+          "title": "복귀 주소를 덮어 엉뚱한 곳으로 보내기",
+          "titleEn": "Sent to the wrong place by an overwritten address",
+          "question": "넘친 바이트가 복귀 주소를 덮으면 함수는 어디로 돌아갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/memorybug",
+            "security/defense-in-depth",
+            "computer-architecture/call-return",
+            "programming/stack"
+          ],
+          "page": "security/stack-smashing.html"
+        },
+        {
           "id": "vpn",
           "title": "카페 와이파이에서 회사까지 잠긴 길",
           "titleEn": "A locked way from the café Wi-Fi to the company",
@@ -14555,6 +14573,7 @@ const courseCatalog = {
     "security/end-to-end": "security",
     "security/injection": "security",
     "security/memorybug": "security",
+    "security/stack-smashing": "security",
     "security/supply-chain": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
