@@ -3280,6 +3280,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "software-engineering/waterfall"
+            },
+            {
+              "id": "13",
+              "ref": "software-engineering/iterative-incremental"
             }
           ]
         }
@@ -10888,6 +10892,17 @@ const courseCatalog = {
             "software-engineering/software-lifecycle"
           ],
           "page": "software-engineering/waterfall.html"
+        },
+        {
+          "id": "iterative-incremental",
+          "title": "조금씩 만들어 보여 주는 개발",
+          "titleEn": "Building a little and showing it",
+          "question": "조금씩 만들어 보여 주고 고치면 늦게 바뀐 요구사항을 어떻게 다룰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/waterfall"
+          ],
+          "page": "software-engineering/iterative-incremental.html"
         }
       ]
     },
@@ -12500,6 +12515,7 @@ const courseCatalog = {
     "software-engineering/collaboration": "software-engineering",
     "software-engineering/branching-strategies": "software-engineering",
     "software-engineering/waterfall": "software-engineering",
+    "software-engineering/iterative-incremental": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
