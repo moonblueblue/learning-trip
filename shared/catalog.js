@@ -3328,6 +3328,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "security/dac-mac"
+            },
+            {
+              "id": "27",
+              "ref": "security/audit-trail"
             }
           ]
         },
@@ -3339,11 +3343,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/injection"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/memorybug"
             }
           ]
@@ -3356,7 +3360,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/side-channels"
             }
           ]
@@ -3369,15 +3373,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/social-engineering"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/anonymization"
             }
           ]
@@ -3390,7 +3394,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/quantum"
             }
           ]
@@ -11610,6 +11614,20 @@ const courseCatalog = {
             "security/signatures"
           ],
           "page": "security/single-sign-on.html"
+        },
+        {
+          "id": "audit-trail",
+          "title": "관리자도 못 고치는 기록",
+          "titleEn": "A record even admins cannot change",
+          "question": "관리자가 감사 기록을 몰래 고치거나 지울 수 있다면, 그 기록으로 누가 무엇을 했는지 밝힐 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/auth",
+            "security/crypto-hash",
+            "database/audit-lineage",
+            "algorithms/accountability"
+          ],
+          "page": "security/audit-trail.html"
         }
       ]
     },
@@ -13636,6 +13654,7 @@ const courseCatalog = {
     "security/one-time-passwords": "security",
     "security/single-sign-on": "security",
     "security/dac-mac": "security",
+    "security/audit-trail": "security",
     "security/injection": "security",
     "security/memorybug": "security",
     "security/side-channels": "security",
