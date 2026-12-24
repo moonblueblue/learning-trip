@@ -2754,6 +2754,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "network/stp"
+            },
+            {
+              "id": "65",
+              "ref": "network/vlan"
             }
           ]
         },
@@ -2765,15 +2769,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "network/wireless-links"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "network/wifi"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "network/cellular"
             }
           ]
@@ -10144,6 +10148,18 @@ const courseCatalog = {
             "network/ipv6"
           ],
           "page": "network/arp.html"
+        },
+        {
+          "id": "vlan",
+          "title": "스위치 한 대를 둘로 나누기",
+          "titleEn": "One switch, two networks",
+          "question": "스위치 한 대를 서로 못 보는 네트워크 여럿으로 어떻게 나눌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/stp",
+            "network/arp"
+          ],
+          "page": "network/vlan.html"
         }
       ]
     },
@@ -13499,6 +13515,7 @@ const courseCatalog = {
     "network/switch": "networking",
     "network/arp": "networking",
     "network/stp": "networking",
+    "network/vlan": "networking",
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",
