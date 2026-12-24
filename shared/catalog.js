@@ -4027,6 +4027,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "ai-intro/observability"
+            },
+            {
+              "id": "15",
+              "ref": "ai-intro/stochastic"
             }
           ]
         }
@@ -12716,6 +12720,21 @@ const courseCatalog = {
             "ai-intro/peas"
           ],
           "page": "ai-intro/observability.html"
+        },
+        {
+          "id": "stochastic",
+          "title": "결정적·확률적",
+          "titleEn": "Deterministic or stochastic",
+          "question": "미끄러운 바닥에서 로봇청소기가 '오른쪽 칸으로'를 해도 열 번에 두 번은 제자리에 남는다면, 다음 순간 어느 칸에 있을지 어떻게 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/observability",
+            "ai-intro/agents",
+            "math/sample-space",
+            "math/state-machines",
+            "algorithms/nondeterminism"
+          ],
+          "page": "ai-intro/stochastic.html"
         }
       ]
     },
@@ -13473,6 +13492,7 @@ const courseCatalog = {
     "ai-intro/performance-measure": "ai-intro",
     "ai-intro/rationality": "ai-intro",
     "ai-intro/peas": "ai-intro",
-    "ai-intro/observability": "ai-intro"
+    "ai-intro/observability": "ai-intro",
+    "ai-intro/stochastic": "ai-intro"
   }
 };
