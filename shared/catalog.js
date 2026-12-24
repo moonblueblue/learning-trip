@@ -2636,6 +2636,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "network/mtu"
+            },
+            {
+              "id": "45",
+              "ref": "network/router-inside"
             }
           ]
         },
@@ -2647,11 +2651,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "network/signals"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "network/framing"
             }
           ]
@@ -2664,11 +2668,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "network/wireless-links"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "network/cellular"
             }
           ]
@@ -9555,6 +9559,19 @@ const courseCatalog = {
             "network/tcp"
           ],
           "page": "network/mtu.html"
+        },
+        {
+          "id": "router-inside",
+          "title": "줄에서 무엇부터 내보낼까",
+          "titleEn": "What leaves the line first",
+          "question": "라우터의 출력 쪽에 영상 통화 패킷과 파일 패킷이 함께 줄 서 있으면 무엇부터 내보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/forwarding-routing",
+            "network/queueing-delay",
+            "algorithms/heaps"
+          ],
+          "page": "network/router-inside.html"
         }
       ]
     },
@@ -12411,6 +12428,7 @@ const courseCatalog = {
     "network/ip-datagram": "networking",
     "network/ping": "networking",
     "network/mtu": "networking",
+    "network/router-inside": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/wireless-links": "networking",
