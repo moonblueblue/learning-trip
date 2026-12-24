@@ -2968,6 +2968,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "software-engineering/teamwork"
+            },
+            {
+              "id": "5",
+              "ref": "software-engineering/team-decisions"
             }
           ]
         }
@@ -9749,6 +9753,19 @@ const courseCatalog = {
             "programming/specification"
           ],
           "page": "software-engineering/teamwork.html"
+        },
+        {
+          "id": "team-decisions",
+          "title": "팀의 의견 모으기",
+          "titleEn": "Bringing a team’s views together",
+          "question": "두 사람이 서로 다른 설계를 고집하거나 모두가 같은 의견만 낼 때 팀은 무엇을 놓칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/teamwork",
+            "software-engineering/quality-attributes",
+            "computing-basics/algorithmic-bias"
+          ],
+          "page": "software-engineering/team-decisions.html"
         }
       ]
     },
@@ -11237,6 +11254,7 @@ const courseCatalog = {
     "software-engineering/software-lifecycle": "software-engineering",
     "software-engineering/quality-attributes": "software-engineering",
     "software-engineering/teamwork": "software-engineering",
+    "software-engineering/team-decisions": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
