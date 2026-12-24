@@ -3527,18 +3527,22 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "48",
-              "ref": "security/social-engineering"
+              "ref": "security/malware-types"
             },
             {
               "id": "49",
-              "ref": "security/privacy-principles"
+              "ref": "security/social-engineering"
             },
             {
               "id": "50",
-              "ref": "security/privacy-control"
+              "ref": "security/privacy-principles"
             },
             {
               "id": "51",
+              "ref": "security/privacy-control"
+            },
+            {
+              "id": "52",
               "ref": "security/anonymization"
             }
           ]
@@ -3551,15 +3555,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "security/security-requirements"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "security/quantum"
             }
           ]
@@ -12413,6 +12417,18 @@ const courseCatalog = {
           "page": "security/same-origin.html"
         },
         {
+          "id": "malware-types",
+          "title": "붙어서, 혼자서, 속여서 들어오는 악성 코드",
+          "titleEn": "Malware that attaches, travels alone, or tricks you",
+          "question": "스스로 퍼지는 것, 다른 파일에 붙어 퍼지는 것, 쓸모 있는 척 숨어든 것은 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/privilege-escalation",
+            "computing-basics/malware"
+          ],
+          "page": "security/malware-types.html"
+        },
+        {
           "id": "security-requirements",
           "title": "확인할 수 있는 문장으로 적는 보안",
           "titleEn": "Security written as sentences you can check",
@@ -14742,6 +14758,7 @@ const courseCatalog = {
     "security/secure-boot": "security",
     "security/side-channels": "security",
     "security/forged-routes": "security",
+    "security/malware-types": "security",
     "security/social-engineering": "security",
     "security/privacy-principles": "security",
     "security/privacy-control": "security",
