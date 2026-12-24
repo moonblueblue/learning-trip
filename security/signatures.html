@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="받은 글을 정말 그 사람이 썼고, 쓴 사람이 나중에 아니라고 할 수 없게 하려면 어떻게 할까요?">
+<title>친구만 만들 수 있는 서명</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=b32eaae3e9863a13"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ecd9f486b47593c2"></script>
+<script defer blocking="render" src="./signatures.en.js?v=e7e78b27858f8a9e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 공개 키 암호와 인증서</p>
+    <h1>친구만 만들 수 있는 서명</h1>
+    <p>받은 글을 정말 그 사람이 썼고, 쓴 사람이 나중에 아니라고 할 수 없게 하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">친구의 글과 붙인 값</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">친구의 글과 붙인 값</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/security/signatures.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 친구가 빌린 돈을 적은 글을 보낸다. 해시값은 셈하기 쉽게 22나 33으로 나눈 나머지만 썼다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(2);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "받은 글을 정말 그 사람이 썼고, 쓴 사람이 나중에 아니라고 할 수 없게 하려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "디지털 서명",
+   "meaning": "보내는 사람이 개인 키로 메시지의 해시값에서 계산해 붙인 값으로, 누구나 공개 키로 확인해 누가 보냈고 내용이 바뀌지 않았는지 알 수 있다.",
+   "step": 3
+  },
+  {
+   "term": "부인 방지",
+   "meaning": "메시지를 보내거나 받은 사람이 나중에 그 사실을 아니라고 할 수 없게 증거를 남기는 보안 성질.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아니라는 친구",
+   "role": "문제",
+   "title": "친구가 그런 글을 보낸 적 없다고 합니다",
+   "body": "친구에게서 10만 원을 빌린다는 글을 받았습니다. 그런데 갚을 날이 되자 친구는 그런 글을 보낸 적이 없다고 합니다. 친구가 쓴 글이라는 것을 어떻게 보일까요?",
+   "takeaway": "받은 글에 누가 썼는지 보여 주는 것이 있는지 찾아보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "?"
+    ],
+    [
+     "글",
+     "?"
+    ],
+    [
+     "아니라고 하면",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "친구",
+      "sub": "안 보냈다고 함",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "10만 원 빌림",
+      "w": 142,
+      "name": "보낸 글"
+     },
+     "b": {
+      "type": "card",
+      "head": "10만 원 빌림",
+      "value": "?",
+      "caption": "누가 썼나?",
+      "w": 160,
+      "tab": "받은 글",
+      "tabTone": "paper"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "waiting": true
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 안 보냈다고 함이라고 적힌 친구가 서 있습니다. 점선 화살표가 친구에게서 10만 원 빌림이라고 적힌 보낸 글로, 다시 똑같이 적힌 받은 글로 갑니다. 받은 글에는 물음표와 누가 썼나?가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같이 가진 키",
+   "role": "해 보기",
+   "title": "둘이 같은 키를 가지면 누가 만들었는지 가리지 못합니다",
+   "body": "친구와 나만 아는 암호 키로 메시지 인증 코드를 만들어 붙여 봅니다. 값이 같으니 글은 그대로입니다. 하지만 나도 같은 키로 같은 값을 만들 수 있어서, 친구는 내가 꾸민 글이라고 할 수 있습니다.",
+   "takeaway": "암호 키를 가진 사람이 몇 명인지 읽어 보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "친구 또는 나"
+    ],
+    [
+     "글",
+     "그대로"
+    ],
+    [
+     "아니라고 하면",
+     "못 가림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "친구",
+      "sub": "안 보냈다고 함",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "10만 원 빌림",
+      "w": 142,
+      "name": "보낸 글"
+     },
+     "b": {
+      "type": "card",
+      "head": "10만 원 빌림",
+      "value": "3962…",
+      "caption": "키로 계산한 값과 같음",
+      "w": 160,
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "icon": "check",
+      "reveal": true
+     },
+     "s": {
+      "type": "card",
+      "value": "3962…",
+      "w": 115,
+      "tab": "메시지 인증 코드",
+      "tabTone": "paper",
+      "reveal": true
+     },
+     "d": {
+      "type": "card",
+      "value": "3268…",
+      "w": 106,
+      "caption": "친구와 나",
+      "name": "암호 키"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "reference": true
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "carry": {
+       "value": "10만 원 빌림",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "h": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "10만 원 빌림",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k": {
+      "from": "d",
+      "to": "s",
+      "carry": {
+       "value": "3268…",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "v": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "3962…",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "보낸 글 오른쪽에 3962…이 적힌 메시지 인증 코드가, 앞쪽에 친구와 나라고 적힌 암호 키가 생깁니다. 보낸 글과 암호 키가 메시지 인증 코드로 가고, 그 값과 글이 받은 글로 갑니다. 받은 글에는 3962…, 키로 계산한 값과 같음이 적히고 이름표가 초록으로 받은 글 · 같음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "개인 키로 계산",
+   "role": "해 보기",
+   "title": "친구만 가진 키로 글의 해시값에 서명합니다",
+   "body": "이번에는 친구가 혼자 가진 개인 키를 씁니다. 글의 해시값(셈하기 쉽게 22로 나눈 나머지 5)을 7번 곱하고 22로 나누면 3이 남습니다. 개인 키로 해시값에서 계산한 이런 값이 디지털 서명입니다.",
+   "takeaway": "서명에 들어간 두 가지가 어디에서 왔는지 따라가 보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "?"
+    ],
+    [
+     "글",
+     "?"
+    ],
+    [
+     "아니라고 하면",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "친구",
+      "sub": "안 보냈다고 함",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "10만 원 빌림",
+      "w": 142,
+      "name": "보낸 글",
+      "caption": "해시값 5"
+     },
+     "b": {
+      "type": "card",
+      "head": "10만 원 빌림",
+      "value": "3",
+      "caption": "온 서명",
+      "w": 160,
+      "tab": "받은 글",
+      "tabTone": "paper",
+      "reveal": true
+     },
+     "s": {
+      "type": "card",
+      "value": "3",
+      "w": 115,
+      "tab": "디지털 서명",
+      "tabTone": "teal",
+      "icon": "signature",
+      "caption": "5×…×5 ÷ 22",
+      "reveal": true
+     },
+     "d": {
+      "type": "card",
+      "value": "7번 · 22",
+      "w": 106,
+      "caption": "친구만 가짐",
+      "name": "개인 키"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "reference": true
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "carry": {
+       "value": "10만 원 빌림",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "h": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "해시값 5",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k": {
+      "from": "d",
+      "to": "s",
+      "carry": {
+       "value": "7번 · 22",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "v": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽의 키가 7번 · 22, 친구만 가짐이라고 적힌 개인 키로 바뀝니다. 보낸 글에서 해시값 5가, 개인 키에서 7번 · 22가 가운데 카드로 가서 3이 적힌 청록 이름표의 디지털 서명이 됩니다. 글과 서명이 받은 글로 가고, 받은 글에는 3, 온 서명이 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공개 키로 풀기",
+   "role": "해 보기",
+   "title": "공개 키로 푼 값이 글의 해시값과 같습니다",
+   "body": "나는 누구나 아는 친구의 공개 키로 서명을 풉니다. 3을 3번 곱하고 22로 나누면 5가 남고, 받은 글의 해시값도 5입니다. 짝이 되는 개인 키로 서명했고 글도 그대로라는 것을 함께 확인했습니다.",
+   "takeaway": "받은 글에 적힌 두 5가 저마다 무엇인지 읽어 보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "친구"
+    ],
+    [
+     "글",
+     "그대로"
+    ],
+    [
+     "아니라고 하면",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "친구",
+      "sub": "안 보냈다고 함",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "10만 원 빌림",
+      "w": 142,
+      "name": "보낸 글",
+      "caption": "해시값 5"
+     },
+     "b": {
+      "type": "card",
+      "head": "10만 원 빌림",
+      "value": "5 = 5",
+      "caption": "푼 서명 = 글의 해시값",
+      "w": 160,
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "icon": "check",
+      "reveal": true
+     },
+     "s": {
+      "type": "card",
+      "value": "3",
+      "w": 115,
+      "tab": "디지털 서명",
+      "tabTone": "teal",
+      "icon": "signature",
+      "caption": "5×…×5 ÷ 22"
+     },
+     "d": {
+      "type": "card",
+      "value": "7번 · 22",
+      "w": 106,
+      "caption": "친구만 가짐",
+      "name": "개인 키"
+     },
+     "e": {
+      "type": "card",
+      "value": "3번 · 22",
+      "w": 106,
+      "caption": "누구나 앎",
+      "name": "공개 키"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "reference": true
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "reference": true
+     },
+     "h": {
+      "from": "m",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "k": {
+      "from": "d",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "v": {
+      "from": "s",
+      "to": "b",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "u": {
+      "from": "e",
+      "to": "b",
+      "via": [
+       [
+        19.9,
+        11.5
+       ]
+      ],
+      "carry": {
+       "value": "3번 · 22",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽에 3번 · 22, 누구나 앎이라고 적힌 공개 키가 생깁니다. 공개 키가 받은 글로 가서 온 서명 3을 풉니다. 받은 글에는 5 = 5, 푼 서명 = 글의 해시값이 적히고 이름표가 초록으로 받은 글 · 같음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 아니라면",
+   "role": "답",
+   "title": "친구만 만들 수 있는 서명이라 아니라고 해도 통하지 않습니다",
+   "body": "공개 키로는 확인만 할 뿐 서명을 만들지 못하고, 개인 키는 친구만 가졌습니다. 그래서 친구가 안 보냈다고 해도 이 서명을 보이면 누구나 확인해 가릴 수 있습니다. 나중에 아니라고 할 수 없게 증거를 남기는 이런 성질이 부인 방지입니다.",
+   "takeaway": "1단계와 똑같이 말하는 친구 옆에 무엇이 붙었는지 보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "친구"
+    ],
+    [
+     "글",
+     "그대로"
+    ],
+    [
+     "아니라고 하면",
+     "안 통함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0],
+      "mark": "no"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "친구",
+      "sub": "안 보냈다고 함",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "10만 원 빌림",
+      "w": 142,
+      "name": "보낸 글",
+      "caption": "해시값 5"
+     },
+     "b": {
+      "type": "card",
+      "head": "10만 원 빌림",
+      "value": "5 = 5",
+      "caption": "푼 서명 = 글의 해시값",
+      "w": 160,
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "icon": "check"
+     },
+     "s": {
+      "type": "card",
+      "value": "3",
+      "w": 115,
+      "tab": "디지털 서명",
+      "tabTone": "teal",
+      "icon": "signature",
+      "caption": "5×…×5 ÷ 22"
+     },
+     "d": {
+      "type": "card",
+      "value": "7번 · 22",
+      "w": 106,
+      "caption": "친구만 가짐",
+      "name": "개인 키"
+     },
+     "e": {
+      "type": "card",
+      "value": "3번 · 22",
+      "w": 106,
+      "caption": "누구나 앎",
+      "name": "공개 키"
+     },
+     "n": {
+      "type": "label",
+      "at": "n",
+      "text": "부인 방지",
+      "sub": "서명 맞으면 증거",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "reference": true
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "reference": true
+     },
+     "h": {
+      "from": "m",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "k": {
+      "from": "d",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "v": {
+      "from": "s",
+      "to": "b",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "u": {
+      "from": "e",
+      "to": "b",
+      "via": [
+       [
+        19.9,
+        11.5
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "안 보냈다고 함이라고 적힌 친구에게 빨간 ✕가 붙고, 그 옆에 청록으로 부인 방지, 서명 맞으면 증거라고 적힙니다. 나머지는 앞 단계와 같고 화살표는 모두 회색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앱 업데이트",
+   "role": "사례",
+   "title": "앱 업데이트도 만든 회사의 서명을 확인하고 설치합니다",
+   "body": "앱 회사는 업데이트 파일의 해시값에 회사의 개인 키로 서명해 내보냅니다. 휴대폰은 회사의 공개 키로 서명을 풀어, 파일의 해시값과 같을 때만 설치합니다. 서명이 있으니 회사도 나중에 우리 파일이 아니라고 하지 못합니다.",
+   "takeaway": "친구와 글이 있던 자리에 이번에는 누구와 무엇이 있는지 보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "앱 회사"
+    ],
+    [
+     "글",
+     "그대로"
+    ],
+    [
+     "아니라고 하면",
+     "안 통함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "앱 회사",
+      "sub": "업데이트를 보냄",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "업데이트 3.2",
+      "w": 142,
+      "name": "보낸 파일",
+      "caption": "해시값 2"
+     },
+     "b": {
+      "type": "card",
+      "head": "업데이트 3.2",
+      "value": "2 = 2",
+      "caption": "푼 서명 = 파일의 해시값",
+      "w": 160,
+      "tab": "받은 파일 · 같음",
+      "tabTone": "green",
+      "icon": "check",
+      "reveal": true
+     },
+     "s": {
+      "type": "card",
+      "value": "29",
+      "w": 115,
+      "tab": "디지털 서명",
+      "tabTone": "teal",
+      "icon": "signature",
+      "caption": "2×…×2 ÷ 33",
+      "reveal": true
+     },
+     "d": {
+      "type": "card",
+      "value": "7번 · 33",
+      "w": 106,
+      "caption": "회사만 가짐",
+      "name": "개인 키"
+     },
+     "e": {
+      "type": "card",
+      "value": "3번 · 33",
+      "w": 106,
+      "caption": "누구나 앎",
+      "name": "공개 키"
+     },
+     "n": {
+      "type": "label",
+      "at": "n",
+      "text": "부인 방지",
+      "sub": "서명 맞으면 증거",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "carry": {
+       "value": "업데이트 3.2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "carry": {
+       "value": "업데이트 3.2",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "h": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "해시값 2",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "d",
+      "to": "s",
+      "carry": {
+       "value": "7번 · 33",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "v": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "29",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "u": {
+      "from": "e",
+      "to": "b",
+      "via": [
+       [
+        19.9,
+        11.5
+       ]
+      ],
+      "carry": {
+       "value": "3번 · 33",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "친구 자리에 앱 회사가, 글 자리에 업데이트 3.2와 해시값 2가 있습니다. 회사만 가진 개인 키 7번 · 33으로 만든 디지털 서명은 29이고, 공개 키 3번 · 33이 받은 파일로 갑니다. 받은 파일에는 2 = 2, 푼 서명 = 파일의 해시값이 적히고 이름표가 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고친 파일",
+   "role": "사례",
+   "title": "누가 파일을 고치면 서명과 어긋나 설치하지 않습니다",
+   "body": "길에서 누가 업데이트 파일을 몰래 고치면 어떻게 될까요? 고친 파일의 해시값은 10인데 서명을 풀면 그대로 2입니다. 회사의 개인 키가 없으면 10에 맞는 서명을 만들지 못하므로, 휴대폰은 이 파일을 설치하지 않습니다.",
+   "takeaway": "받은 파일에 적힌 두 값을 앞 단계와 견주어 보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "확인 안 됨"
+    ],
+    [
+     "글",
+     "바뀜"
+    ],
+    [
+     "아니라고 하면",
+     "고친 파일은 통함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[1]
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "앱 회사",
+      "sub": "업데이트를 보냄",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "업데이트 3.2",
+      "w": 142,
+      "name": "보낸 파일",
+      "caption": "해시값 2"
+     },
+     "b": {
+      "type": "card",
+      "head": "고친 3.2",
+      "value": "2 ≠ 10",
+      "caption": "푼 서명 ≠ 파일의 해시값",
+      "w": 160,
+      "tab": "받은 파일 · 다름",
+      "tabTone": "red",
+      "icon": "circle-x",
+      "reveal": true
+     },
+     "s": {
+      "type": "card",
+      "value": "29",
+      "w": 115,
+      "tab": "디지털 서명",
+      "tabTone": "teal",
+      "icon": "signature",
+      "caption": "2×…×2 ÷ 33"
+     },
+     "d": {
+      "type": "card",
+      "value": "7번 · 33",
+      "w": 106,
+      "caption": "회사만 가짐",
+      "name": "개인 키"
+     },
+     "e": {
+      "type": "card",
+      "value": "3번 · 33",
+      "w": 106,
+      "caption": "누구나 앎",
+      "name": "공개 키"
+     },
+     "n": {
+      "type": "label",
+      "at": "n",
+      "text": "부인 방지",
+      "sub": "서명 맞으면 증거",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "reference": true
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "carry": {
+       "value": "고친 3.2",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "h": {
+      "from": "m",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "k": {
+      "from": "d",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "v": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "29",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "u": {
+      "from": "e",
+      "to": "b",
+      "via": [
+       [
+        19.9,
+        11.5
+       ]
+      ],
+      "carry": {
+       "value": "3번 · 33",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "보낸 파일은 업데이트 3.2 그대로인데 받은 파일에는 고친 3.2가 도착합니다. 받은 파일에는 2 ≠ 10, 푼 서명 ≠ 파일의 해시값이 적히고 이름표가 ✕ 아이콘과 함께 빨갛게 받은 파일 · 다름입니다. 부인 방지 이름표의 서명 맞으면 증거는 그대로이고, 이번에는 서명이 맞지 않습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "혼자 가진 키로 서명하면 누구나 확인하고, 아니라고 할 수 없습니다",
+   "body": "개인 키로 글의 해시값에 서명하고, 공개 키로 풀어 받은 글의 해시값과 견줍니다. 같으면 보낸 사람과 글이 함께 확인됩니다. 같은 키를 나눠 가진 때와 달리 만들 수 있는 사람이 하나뿐이어서 부인 방지까지 됩니다.",
+   "takeaway": "개인 키와 공개 키가 저마다 어느 카드로 이어지는지 짚어 보세요.",
+   "chips": [
+    [
+     "보낸 사람",
+     "친구"
+    ],
+    [
+     "글",
+     "그대로"
+    ],
+    [
+     "아니라고 하면",
+     "안 통함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": PERSON_COLORS[0],
+      "mark": "no"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "친구",
+      "sub": "안 보냈다고 함",
+      "align": "center"
+     },
+     "m": {
+      "type": "card",
+      "value": "10만 원 빌림",
+      "w": 142,
+      "name": "보낸 글",
+      "caption": "해시값 5"
+     },
+     "b": {
+      "type": "card",
+      "head": "10만 원 빌림",
+      "value": "5 = 5",
+      "caption": "푼 서명 = 글의 해시값",
+      "w": 160,
+      "tab": "받은 글 · 같음",
+      "tabTone": "green",
+      "icon": "check"
+     },
+     "s": {
+      "type": "card",
+      "value": "3",
+      "w": 115,
+      "tab": "디지털 서명",
+      "tabTone": "teal",
+      "icon": "signature",
+      "caption": "5×…×5 ÷ 22"
+     },
+     "d": {
+      "type": "card",
+      "value": "7번 · 22",
+      "w": 106,
+      "caption": "친구만 가짐",
+      "name": "개인 키"
+     },
+     "e": {
+      "type": "card",
+      "value": "3번 · 22",
+      "w": 106,
+      "caption": "누구나 앎",
+      "name": "공개 키"
+     },
+     "n": {
+      "type": "label",
+      "at": "n",
+      "text": "부인 방지",
+      "sub": "서명 맞으면 증거",
+      "tone": "teal",
+      "align": "right"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        -17.4,
+        -5
+       ]
+      ],
+      "reference": true
+     },
+     "t": {
+      "from": "m",
+      "to": "b",
+      "via": [
+       [
+        -6.7,
+        11.5
+       ]
+      ],
+      "reference": true
+     },
+     "h": {
+      "from": "m",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "k": {
+      "from": "d",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "v": {
+      "from": "s",
+      "to": "b",
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     },
+     "u": {
+      "from": "e",
+      "to": "b",
+      "via": [
+       [
+        19.9,
+        11.5
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": true
+     }
+    },
+    "memo": "개인 키로 서명, 공개 키로 확인"
+   },
+   "description": "5단계의 그림에 한 줄 메모가 붙습니다. 메모는 개인 키로 서명, 공개 키로 확인입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "label", "person"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [-17.4, 3], "pN": [-23.6, 9.2], "m": [-6.7, -5], "s": [9.6, -5], "d": [9.6, -19], "b": [9.6, 11.5], "e": [19.9, 0.6], "n": [-20.5, 3.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

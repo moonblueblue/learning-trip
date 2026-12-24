@@ -3239,6 +3239,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "security/key-exchange"
+            },
+            {
+              "id": "21",
+              "ref": "security/signatures"
             }
           ]
         },
@@ -3250,7 +3254,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/auth"
             }
           ]
@@ -3263,11 +3267,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/injection"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/memorybug"
             }
           ]
@@ -3280,7 +3284,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/side-channels"
             }
           ]
@@ -3293,15 +3297,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/social-engineering"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/anonymization"
             }
           ]
@@ -3314,7 +3318,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/quantum"
             }
           ]
@@ -11245,6 +11249,20 @@ const courseCatalog = {
             "math/probability-paradoxes"
           ],
           "page": "security/hash-resistance.html"
+        },
+        {
+          "id": "signatures",
+          "title": "친구만 만들 수 있는 서명",
+          "titleEn": "A signature only my friend can make",
+          "question": "받은 글을 정말 그 사람이 썼고, 쓴 사람이 나중에 아니라고 할 수 없게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/rsa",
+            "security/crypto-hash",
+            "security/mac",
+            "security/cia"
+          ],
+          "page": "security/signatures.html"
         }
       ]
     },
@@ -13157,6 +13175,7 @@ const courseCatalog = {
     "security/hash-resistance": "security",
     "security/rsa": "security",
     "security/key-exchange": "security",
+    "security/signatures": "security",
     "security/auth": "security",
     "security/injection": "security",
     "security/memorybug": "security",
