@@ -2558,6 +2558,19 @@ const courseCatalog = {
               "ref": "network/signals"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "무선과 이동",
+          "titleEn": "Wireless",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "38",
+              "ref": "network/wireless-links"
+            }
+          ]
         }
       ]
     },
@@ -9037,6 +9050,18 @@ const courseCatalog = {
             "network/sliding-window"
           ],
           "page": "network/aimd.html"
+        },
+        {
+          "id": "wireless-links",
+          "title": "벽 뒤에서 느려지는 까닭",
+          "titleEn": "Why it slows behind a wall",
+          "question": "같은 와이파이인데 벽 뒤로 가면 왜 느려질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/signals",
+            "network/queueing-delay"
+          ],
+          "page": "network/wireless-links.html"
         }
       ]
     },
@@ -11650,6 +11675,7 @@ const courseCatalog = {
     "network/congestion": "networking",
     "network/aimd": "networking",
     "network/signals": "networking",
+    "network/wireless-links": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
