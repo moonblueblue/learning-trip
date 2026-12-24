@@ -2828,6 +2828,10 @@ const courseCatalog = {
             {
               "id": "75",
               "ref": "network/dmz"
+            },
+            {
+              "id": "76",
+              "ref": "network/spine-leaf"
             }
           ]
         }
@@ -10406,6 +10410,19 @@ const courseCatalog = {
           "page": "network/dmz.html"
         },
         {
+          "id": "spine-leaf",
+          "title": "모두를 모두에게 잇기",
+          "titleEn": "Join every one to every one",
+          "question": "서버 수만 대가 서로 주고받는 데이터 센터는 스위치를 어떻게 이을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/stp",
+            "network/link-state",
+            "computer-architecture/warehouse-scale"
+          ],
+          "page": "network/spine-leaf.html"
+        },
+        {
           "id": "sniffing",
           "title": "같은 전파를 듣는 사람",
           "titleEn": "Someone listening to the same radio",
@@ -14014,6 +14031,7 @@ const courseCatalog = {
     "network/sniffing": "networking",
     "network/netfilter": "networking",
     "network/dmz": "networking",
+    "network/spine-leaf": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
