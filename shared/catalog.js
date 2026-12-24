@@ -3315,6 +3315,10 @@ const courseCatalog = {
             },
             {
               "id": "25",
+              "ref": "security/single-sign-on"
+            },
+            {
+              "id": "26",
               "ref": "security/dac-mac"
             }
           ]
@@ -3327,11 +3331,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/injection"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/memorybug"
             }
           ]
@@ -3344,7 +3348,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/side-channels"
             }
           ]
@@ -3357,15 +3361,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/social-engineering"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/anonymization"
             }
           ]
@@ -3378,7 +3382,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/quantum"
             }
           ]
@@ -11561,6 +11565,18 @@ const courseCatalog = {
             "math/orders"
           ],
           "page": "security/dac-mac.html"
+        },
+        {
+          "id": "single-sign-on",
+          "title": "비밀번호는 한 곳에만, 다른 곳에는 증명을",
+          "titleEn": "A password for one place, proof for the rest",
+          "question": "다른 회사 계정으로 이 사이트에 로그인하면 비밀번호는 누가 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/one-time-passwords",
+            "security/signatures"
+          ],
+          "page": "security/single-sign-on.html"
         }
       ]
     },
@@ -13583,6 +13599,7 @@ const courseCatalog = {
     "security/certificates": "security",
     "security/auth": "security",
     "security/one-time-passwords": "security",
+    "security/single-sign-on": "security",
     "security/dac-mac": "security",
     "security/injection": "security",
     "security/memorybug": "security",
