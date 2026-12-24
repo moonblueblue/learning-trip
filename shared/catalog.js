@@ -3463,6 +3463,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "software-engineering/sequence-diagrams"
+            },
+            {
+              "id": "22",
+              "ref": "software-engineering/state-diagrams"
             }
           ]
         }
@@ -11601,6 +11605,18 @@ const courseCatalog = {
             "computing-basics/client-server"
           ],
           "page": "software-engineering/sequence-diagrams.html"
+        },
+        {
+          "id": "state-diagrams",
+          "title": "빌려 간 책이 서가로 돌아오는 길",
+          "titleEn": "How a borrowed book gets back to the shelf",
+          "question": "빌려 간 책은 어떤 상태를 거쳐 서가로 돌아올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/models",
+            "math/state-machines"
+          ],
+          "page": "software-engineering/state-diagrams.html"
         }
       ]
     },
@@ -13292,6 +13308,7 @@ const courseCatalog = {
     "software-engineering/requirements-change": "software-engineering",
     "software-engineering/models": "software-engineering",
     "software-engineering/sequence-diagrams": "software-engineering",
+    "software-engineering/state-diagrams": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
