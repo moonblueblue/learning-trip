@@ -3353,6 +3353,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "software-engineering/functional-nonfunctional"
+            },
+            {
+              "id": "17",
+              "ref": "software-engineering/writing-requirements"
             }
           ]
         }
@@ -11171,6 +11175,18 @@ const courseCatalog = {
             "computing-basics/authentication"
           ],
           "page": "software-engineering/functional-nonfunctional.html"
+        },
+        {
+          "id": "writing-requirements",
+          "title": "바람 한 줄을 만들 수 있게 적기",
+          "titleEn": "Writing a wish so it can be made",
+          "question": "사용자가 바라는 일을 개발자가 바로 만들고 확인할 수 있게 적으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/functional-nonfunctional",
+            "software-engineering/agile"
+          ],
+          "page": "software-engineering/writing-requirements.html"
         }
       ]
     },
@@ -12813,6 +12829,7 @@ const courseCatalog = {
     "software-engineering/agile": "software-engineering",
     "software-engineering/stakeholders": "software-engineering",
     "software-engineering/functional-nonfunctional": "software-engineering",
+    "software-engineering/writing-requirements": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
