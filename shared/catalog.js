@@ -2432,6 +2432,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "network/name-servers"
+            },
+            {
+              "id": "23",
+              "ref": "network/dns"
             }
           ]
         }
@@ -8456,6 +8460,18 @@ const courseCatalog = {
             "network/dns-names"
           ],
           "page": "network/name-servers.html"
+        },
+        {
+          "id": "dns",
+          "title": "이름의 답을 찾아가는 길",
+          "titleEn": "Finding the answer to a name",
+          "question": "처음 듣는 이름의 답을 얻으려면 내 컴퓨터 대신 묻는 서버는 몇 곳에 물어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/name-servers",
+            "computer-architecture/cache"
+          ],
+          "page": "network/dns.html"
         }
       ]
     },
@@ -10684,6 +10700,7 @@ const courseCatalog = {
     "network/safe-idempotent": "networking",
     "network/dns-names": "networking",
     "network/name-servers": "networking",
+    "network/dns": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
