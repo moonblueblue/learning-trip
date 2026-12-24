@@ -2369,14 +2369,18 @@ const courseCatalog = {
             },
             {
               "id": "66",
-              "ref": "os/journaling"
+              "ref": "os/vfs"
             },
             {
               "id": "67",
-              "ref": "os/lfs"
+              "ref": "os/journaling"
             },
             {
               "id": "68",
+              "ref": "os/lfs"
+            },
+            {
+              "id": "69",
               "ref": "os/data-protection"
             }
           ]
@@ -2389,11 +2393,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "69",
+              "id": "70",
               "ref": "os/least-privilege"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "os/hypervisor"
             }
           ]
@@ -8908,6 +8912,19 @@ const courseCatalog = {
             "os/race"
           ],
           "page": "os/file-sharing.html"
+        },
+        {
+          "id": "vfs",
+          "title": "가상 파일 시스템",
+          "titleEn": "Virtual file system",
+          "question": "디스크 파일, USB, /proc 를 프로그램은 어떻게 모두 같은 read 로 다룰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/read-path",
+            "os/mount",
+            "os/device-drivers"
+          ],
+          "page": "os/vfs.html"
         }
       ]
     },
@@ -12275,6 +12292,7 @@ const courseCatalog = {
     "os/filesystem": "operating-systems",
     "os/allocation": "operating-systems",
     "os/read-path": "operating-systems",
+    "os/vfs": "operating-systems",
     "os/journaling": "operating-systems",
     "os/lfs": "operating-systems",
     "os/data-protection": "operating-systems",

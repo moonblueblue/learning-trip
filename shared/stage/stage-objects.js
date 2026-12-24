@@ -2939,6 +2939,9 @@ Stage.objects = (() => {
     // sheet (guide 5.2, v2.29).
     // rowGap: extra height between plain rows, so tags on neighbouring rows keep 6 px (os/shell). Left out, as before.
     // A tag's reveal: true makes it wait for the flowing value (os/shell: who asked is written when the request arrives).
+    // markTuck: draws the frame of a cell marked alone this much narrower at each side, so it stands clear of the header
+    // beside it; rules: false leaves out the rules between a table's rows, so no rule runs along the frame's edge
+    // (os/vfs round 1 F). Both left out, as before.
     // reveal: ['marked'] makes the green frame wait for the flowing value (os/interrupts: the row is found only when the
     // number reaches the table). Left out, as before.
     // harmed: true paints the board itself the red of a thing harmed or lost (guide 5.3 red), so a sheet whose state
@@ -3004,7 +3007,7 @@ Stage.objects = (() => {
           // The rules between rows go under the marked columns' frames: a rule across a green or red frame read as a line
           // through the cell (math/why-proof review 2 F, 2026-12-08).
           const data = placed.find(c => !c.head)?.left ?? -half;
-          for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#9ecfc0', class: 'cg-band cg-rule'}, face);
+          if (e.rules !== false) for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#9ecfc0', class: 'cg-band cg-rule'}, face);
           for (const c of placed) {
             if (c.head) make('rect', {x: c.left, y: y + 3, width: c.width, height: body - 2, rx: 3, fill: '#d0f2e9'}, face);
             else if (marked.includes(c.record)) make('rect', {x: c.left + 1.5, y: y + 2.5, width: c.width - 3, height: body - 1, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, reveal.includes('marked') ? Stage.result(face) : face);
@@ -3012,9 +3015,9 @@ Stage.objects = (() => {
             else if (c.record > 0) make('rect', {x: c.left - .6, y: y + 1.5, width: 1.2, height: body, fill: '#9ecfc0', class: 'cg-band cg-rule'}, face);
           }
           const at = list => (c, k) => !c.head && list.some(m => Array.isArray(m) && m[0] === c.record && m[1] === k);
-          const one = at(marked), bad = at(e.wrongCells ?? []);
+          const one = at(marked), bad = at(e.wrongCells ?? []), tuck = e.markTuck ?? 0;
           for (const c of placed) c.cells.forEach((cell, k) => {
-            if (one(c, k)) make('rect', {x: c.left + 1.5, y: y + 4 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 5, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, hidden(c.record, k) ? Stage.result(face) : face);
+            if (one(c, k)) make('rect', {x: c.left + 1.5 + tuck, y: y + 4 + k * SHEET.field, width: c.width - 3 - tuck * 2, height: SHEET.field - 5, rx: 4, fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, hidden(c.record, k) ? Stage.result(face) : face);
             else if (bad(c, k)) make('rect', {x: c.left + 1.5, y: y + 4 + k * SHEET.field, width: c.width - 3, height: SHEET.field - 5, rx: 4, fill: Stage.tones.red[0], stroke: Stage.tones.red[1], 'stroke-width': 2, class: 'cg-mark cg-wrong'}, hidden(c.record, k) ? Stage.result(face) : face);
             const holder = !c.head && hidden(c.record, k) ? Stage.result(words) : words;
             const old = !c.head && hidden(c.record, k) ? e.was?.[c.record]?.[k] : null;
