@@ -2508,6 +2508,19 @@ const courseCatalog = {
               "ref": "network/tcp-handshake"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "링크와 LAN",
+          "titleEn": "Links & LANs",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "32",
+              "ref": "network/signals"
+            }
+          ]
         }
       ]
     },
@@ -2623,10 +2636,14 @@ const courseCatalog = {
             },
             {
               "id": "21",
-              "ref": "database/recursive-queries"
+              "ref": "database/procedures-triggers"
             },
             {
               "id": "22",
+              "ref": "database/recursive-queries"
+            },
+            {
+              "id": "23",
               "ref": "database/window-functions"
             }
           ]
@@ -2639,39 +2656,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "database/er-basics"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "database/attribute-kinds"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "database/cardinality"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "database/weak-entities"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "database/er-to-relations"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "database/anomalies-fd"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "database/decomposition"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "database/normal-forms"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "database/multivalued-dependencies"
             }
           ]
@@ -2684,19 +2701,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "database/semi-structured"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "database/spatial-data"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "database/nosql-models"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "database/graph-databases"
             }
           ]
@@ -2709,27 +2726,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "database/file-organization"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "database/page-layout"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "database/row-column-storage"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "database/indexing"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "database/clustered-index"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "database/b-plus-tree"
             }
           ]
@@ -2742,15 +2759,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "database/query-processing"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "database/selectivity"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "database/covering-index"
             }
           ]
@@ -2763,23 +2780,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "database/transactions"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "database/serializability"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "database/locks"
             }
           ]
@@ -2792,15 +2809,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "database/failures-storage"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/security-privacy"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/inference-attacks"
             }
           ]
@@ -8834,6 +8851,19 @@ const courseCatalog = {
             "computer-architecture/io-basics"
           ],
           "page": "network/tcp-handshake.html"
+        },
+        {
+          "id": "signals",
+          "title": "비트를 신호에 싣기",
+          "titleEn": "Putting bits onto a signal",
+          "question": "0 과 1 을 구리선, 광섬유, 전파에 어떻게 실을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/internet-layers",
+            "network/hosts-links",
+            "computing-basics/sound"
+          ],
+          "page": "network/signals.html"
         }
       ]
     },
@@ -9524,6 +9554,20 @@ const courseCatalog = {
             "network/tcp-handshake"
           ],
           "page": "database/prepared-statements.html"
+        },
+        {
+          "id": "procedures-triggers",
+          "title": "저장 프로시저와 트리거",
+          "titleEn": "Stored procedures and triggers",
+          "question": "재고가 0 아래로 내려가면 앱이 아니라 데이터베이스가 저절로 주문 기록을 남기게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/prepared-statements",
+            "database/constraints",
+            "programming/functions",
+            "programming/parameters-return"
+          ],
+          "page": "database/procedures-triggers.html"
         }
       ]
     },
@@ -11330,6 +11374,7 @@ const courseCatalog = {
     "network/sliding-window": "networking",
     "network/go-back-n": "networking",
     "network/tcp-handshake": "networking",
+    "network/signals": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
@@ -11350,6 +11395,7 @@ const courseCatalog = {
     "database/commit-rollback": "databases",
     "database/constraints": "databases",
     "database/prepared-statements": "databases",
+    "database/procedures-triggers": "databases",
     "database/recursive-queries": "databases",
     "database/window-functions": "databases",
     "database/er-basics": "databases",
