@@ -4348,6 +4348,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "ai-intro/simple-reflex"
+            },
+            {
+              "id": "23",
+              "ref": "ai-intro/model-based"
             }
           ]
         }
@@ -13975,6 +13979,20 @@ const courseCatalog = {
             "math/geometric"
           ],
           "page": "ai-intro/simple-reflex.html"
+        },
+        {
+          "id": "model-based",
+          "title": "모델 기반",
+          "titleEn": "Model-based",
+          "question": "옆 칸이 보이지 않는 로봇청소기가 이미 청소한 칸으로 돌아가 헛수고하지 않으려면, 무엇을 적어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/simple-reflex",
+            "ai-intro/observability",
+            "programming/state-trace",
+            "math/state-machines"
+          ],
+          "page": "ai-intro/model-based.html"
         }
       ]
     },
@@ -14801,6 +14819,7 @@ const courseCatalog = {
     "ai-intro/continuous": "ai-intro",
     "ai-intro/classify-environments": "ai-intro",
     "ai-intro/method-fit": "ai-intro",
-    "ai-intro/simple-reflex": "ai-intro"
+    "ai-intro/simple-reflex": "ai-intro",
+    "ai-intro/model-based": "ai-intro"
   }
 };

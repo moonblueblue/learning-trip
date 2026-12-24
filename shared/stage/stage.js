@@ -950,8 +950,15 @@ const Stage = (() => {
       return box;
     }
     let sceneScale = null;
+    // With memoGap the scale depends on the buttons at the top right (keepClear). The lesson frame builds them after the
+    // first drawing, so a scale found before stood 6% larger from run to run (linux/process-hunt, 2026-12-21): a scale
+    // counts only for the size of the buttons it was found with.
+    function toolsSize() {
+      const el = MEMO_GAP >= 0 ? document.querySelector('.stage-tools') : null;
+      return el && !el.hidden ? `${Math.round(el.offsetWidth)}x${Math.round(el.offsetHeight)}` : '';
+    }
     function stepScale() {
-      if (sceneScale && sceneScale.height === viewHeight) return sceneScale.value;
+      if (sceneScale && sceneScale.height === viewHeight && sceneScale.tools === toolsSize()) return sceneScale.value;
       let value = maxScale;
       for (const step of steps) {
         const box = measure(sceneOf(step, {hide: [], changed: []}));
@@ -973,7 +980,7 @@ const Stage = (() => {
         return stepScale();
       }
       stepScale.tries = 0;
-      sceneScale = {height: viewHeight, value};
+      sceneScale = {height: viewHeight, tools: toolsSize(), value};
       return value;
     }
     function cameraFor(box, scale, previous) {
@@ -1790,7 +1797,7 @@ const Stage = (() => {
         // request 145, 13.1 sampling-bias). Place the camera again when either box changes size.
         const sizes = new Map();
         const corners = new ResizeObserver(entries => {
-          let changed = false;
+          let changed = !!sceneScale && sceneScale.tools !== toolsSize();
           for (const entry of entries) {
             const size = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`;
             if (sizes.has(entry.target) && sizes.get(entry.target) !== size) changed = true;
