@@ -2996,10 +2996,14 @@ const courseCatalog = {
             },
             {
               "id": "48",
-              "ref": "database/selectivity"
+              "ref": "database/join-algorithms"
             },
             {
               "id": "49",
+              "ref": "database/selectivity"
+            },
+            {
+              "id": "50",
               "ref": "database/covering-index"
             }
           ]
@@ -3012,39 +3016,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "database/transactions"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/serializability"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/locks"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/two-phase-locking"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/phantoms"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/timestamp-optimistic"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/mvcc"
             }
           ]
@@ -3057,23 +3061,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/failures-storage"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "database/security-privacy"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "database/data-states"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3086,23 +3090,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "database/star-schema"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "database/data-mining"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "database/data-governance"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -10812,6 +10816,19 @@ const courseCatalog = {
             "algorithms/merge-sort"
           ],
           "page": "database/external-sort.html"
+        },
+        {
+          "id": "join-algorithms",
+          "title": "표 두 개를 잇는 방법",
+          "titleEn": "Ways to join two tables",
+          "question": "학생 1000명과 수강 1만 건을 이을 때 하나씩 견주기, 인덱스로 찾기, 해시로 모으기는 페이지를 몇 번씩 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/external-sort",
+            "database/clustered-index",
+            "algorithms/hash"
+          ],
+          "page": "database/join-algorithms.html"
         }
       ]
     },
@@ -13061,6 +13078,7 @@ const courseCatalog = {
     "database/storage": "databases",
     "database/query-processing": "databases",
     "database/external-sort": "databases",
+    "database/join-algorithms": "databases",
     "database/selectivity": "databases",
     "database/covering-index": "databases",
     "database/transactions": "databases",
