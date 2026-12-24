@@ -2931,6 +2931,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "security/privacy-principles"
+            },
+            {
+              "id": "21",
+              "ref": "security/anonymization"
             }
           ]
         },
@@ -2942,7 +2946,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/quantum"
             }
           ]
@@ -3474,6 +3478,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "ai-intro/turing-test"
+            },
+            {
+              "id": "7",
+              "ref": "ai-intro/chinese-room"
             }
           ]
         }
@@ -9731,6 +9739,19 @@ const courseCatalog = {
             "database/security-privacy"
           ],
           "page": "security/privacy-principles.html"
+        },
+        {
+          "id": "anonymization",
+          "title": "한 사람을 셋 속에 숨기는 표",
+          "titleEn": "A table that hides one person among three",
+          "question": "이름을 지운 표를 공개해도 아무도 그 안의 한 사람을 다시 찾아낼 수 없게 하려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/privacy-principles",
+            "database/inference-attacks",
+            "algorithms/differential-privacy"
+          ],
+          "page": "security/anonymization.html"
         }
       ]
     },
@@ -10722,6 +10743,19 @@ const courseCatalog = {
             "algorithms/turing-machines"
           ],
           "page": "ai-intro/turing-test.html"
+        },
+        {
+          "id": "chinese-room",
+          "title": "뜻을 몰라도 답할 수 있을까",
+          "titleEn": "Can you answer without knowing the meaning?",
+          "question": "중국어를 전혀 모르는 사람이 방 안에서 두꺼운 규칙 책만 보고 한자 쪽지에 답을 써 내보내는데 바깥의 중국어 사용자가 그 답에 감탄한다면, 방 안의 사람은 중국어를 이해한 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/turing-test",
+            "computing-basics/programs",
+            "computing-basics/text"
+          ],
+          "page": "ai-intro/chinese-room.html"
         }
       ]
     },
@@ -11285,6 +11319,7 @@ const courseCatalog = {
     "security/side-channels": "security",
     "security/social-engineering": "security",
     "security/privacy-principles": "security",
+    "security/anonymization": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
@@ -11370,6 +11405,7 @@ const courseCatalog = {
     "ai-intro/autonomy-adaptivity": "ai-intro",
     "ai-intro/new-photo-errors": "ai-intro",
     "ai-intro/four-approaches": "ai-intro",
-    "ai-intro/turing-test": "ai-intro"
+    "ai-intro/turing-test": "ai-intro",
+    "ai-intro/chinese-room": "ai-intro"
   }
 };
