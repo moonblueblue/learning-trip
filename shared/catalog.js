@@ -3341,6 +3341,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "software-engineering/stakeholders"
+            },
+            {
+              "id": "16",
+              "ref": "software-engineering/functional-nonfunctional"
             }
           ]
         }
@@ -11121,6 +11125,19 @@ const courseCatalog = {
             "security/risk"
           ],
           "page": "software-engineering/stakeholders.html"
+        },
+        {
+          "id": "functional-nonfunctional",
+          "title": "할 일과 얼마나 잘해야 하는지",
+          "titleEn": "What to do and how well to do it",
+          "question": "'로그인할 수 있다'와 '2초 안에 열린다'는 어떻게 다른 요구사항일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/stakeholders",
+            "software-engineering/quality-attributes",
+            "computing-basics/authentication"
+          ],
+          "page": "software-engineering/functional-nonfunctional.html"
         }
       ]
     },
@@ -12760,6 +12777,7 @@ const courseCatalog = {
     "software-engineering/iterative-incremental": "software-engineering",
     "software-engineering/agile": "software-engineering",
     "software-engineering/stakeholders": "software-engineering",
+    "software-engineering/functional-nonfunctional": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
