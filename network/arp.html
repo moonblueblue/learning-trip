@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="IP 주소만 아는 상대의 MAC 주소는 어떻게 알아낼까요?">
+<title>IP 주소로 MAC 주소 묻기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=67ab51c21b6e9745"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a71aef974e37a487"></script>
+<script defer blocking="render" src="./arp.en.js?v=b5664265ee1bcf7f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 LAN</p>
+    <h1>IP 주소로 MAC 주소 묻기</h1>
+    <p>IP 주소만 아는 상대의 MAC 주소는 어떻게 알아낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">모두에게 묻고 주인이 답하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">모두에게 묻고 주인이 답하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/arp.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림의 .20은 192.168.1.20, ::20은 2001:db8::20을 줄인 것이다. 표의 짝은 몇 분이 지나면 지우고 다시 묻는다. IPv6로 알아낸 짝은 ARP 테이블과 따로 이웃 캐시라는 표에 두는 것이 보통이지만, 그림에서는 견주려고 한 표에 나란히 두었다. 값싼 스위치는 묶음 주소로 온 프레임도 모든 포트로 내보내는데, 그때도 묶음 밖의 컴퓨터는 프레임의 받는 곳만 보고 버린다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "computer",
+ "question": "IP 주소만 아는 상대의 MAC 주소는 어떻게 알아낼까요?",
+ "terms": [
+  {
+   "term": "주소 결정 프로토콜(ARP)",
+   "meaning": "같은 네트워크의 모두에게 IP 주소를 묻고 그 주인만 답하게 해서, IP 주소로 MAC 주소를 알아내는 약속",
+   "step": 3
+  },
+  {
+   "term": "이웃 탐색",
+   "meaning": "IPv6에서 같은 네트워크에 있는 기기의 MAC 주소를 알아내는 방법. 주소 끝자리가 같은 묶음에게만 묻는다",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모르는 MAC",
+   "role": "문제",
+   "title": "A는 B의 IP 주소만 압니다",
+   "body": "A가 IP 주소 192.168.1.20인 B에게 사진을 보내려고 합니다. 그런데 앞에서 보았듯 프레임에는 받는 곳의 MAC 주소를 적어야 합니다. A의 표에서 그 칸은 물음표입니다.",
+   "takeaway": "A의 표에서 아는 칸과 모르는 칸을 가려 보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv4 .20"
+    ],
+    [
+     "물은 상대",
+     "?"
+    ],
+    [
+     "알아낸 MAC",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "done": null,
+      "harmed": null,
+      "tag": "B에게, MAC은?",
+      "tagTone": "amber",
+      "reveal": null
+     },
+     "b": {
+      "type": "computer"
+     },
+     "c": {
+      "type": "computer"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "A의 표",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "?"
+       ],
+       [
+        "",
+        ""
+       ]
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "reference": true
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "컴퓨터 A, B, C가 스위치에 이어져 있고 이름표에 IP 주소의 끝이 적혀 있습니다. A의 표에는 IP 주소 .20이 있고 MAC 주소는 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두에게 묻기",
+   "role": "해 보기",
+   "title": "같은 네트워크의 모두에게 묻습니다",
+   "body": "A는 받는 곳을 모두를 뜻하는 ff로 적고, .20이 누구 것인지 묻습니다. 스위치는 이 물음을 B와 C 모두에게 보냅니다. C는 자기 IP 주소가 아니라 버리고, B는 자기 것이라 답할 차례입니다.",
+   "takeaway": "물음을 받은 컴퓨터와 답할 컴퓨터를 가려 보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv4 .20"
+    ],
+    [
+     "물은 상대",
+     "모두 ff"
+    ],
+    [
+     "알아낸 MAC",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "tag": ".20은 누구?",
+      "tagTone": "amber"
+     },
+     "b": {
+      "type": "computer",
+      "done": true,
+      "tag": "내 IP: 답할 차례",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "computer",
+      "harmed": true,
+      "tag": "✕ 내 IP 아님",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "A의 표",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "?"
+       ],
+       [
+        "",
+        ""
+       ]
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 1,
+      "label": "모두 ff"
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 1,
+      "label": "모두 ff"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 스위치를 지나 B와 C로 .20은 누구?라는 물음이 갑니다. 두 선에 모두 ff라고 적혀 있습니다. B는 초록에 내 IP: 답할 차례, C는 빨강에 내 IP 아님입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주인의 답",
+   "role": "해 보기",
+   "title": "주인만 자기 MAC 주소를 답합니다",
+   "body": "B는 자기 MAC 주소를 적어 A에게만 답합니다. 물음에 A의 주소가 적혀 있어 모두에게 보낼 까닭이 없습니다. 이렇게 묻고 답해 MAC 주소를 알아내는 약속을 주소 결정 프로토콜(ARP)이라고 합니다.",
+   "takeaway": "물음과 견주어 답이 가지 않은 컴퓨터를 찾아보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv4 .20"
+    ],
+    [
+     "물은 상대",
+     "모두 ff"
+    ],
+    [
+     "알아낸 MAC",
+     "끝 02"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "tag": "알아냄: 끝 02",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "computer",
+      "tag": "내 MAC: 끝 02",
+      "tagTone": "amber"
+     },
+     "c": {
+      "type": "computer"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "A의 표",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "?"
+       ],
+       [
+        "",
+        ""
+       ]
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "s",
+      "to": "a",
+      "label": "주소 결정 프로토콜(ARP)",
+      "labelTone": "teal",
+      "carry": {
+       "value": "응답"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "응답"
+      },
+      "phase": 0
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     },
+     "nc": {
+      "from": "s",
+      "to": "c",
+      "waiting": true,
+      "label": "답 안 감"
+     }
+    },
+    "memo": null
+   },
+   "description": "B에서 스위치를 지나 A로 답이 갑니다. A로 가는 선에 주소 결정 프로토콜(ARP)이라고 적혀 있고 A는 초록에 끝 02라고 알아냄입니다. C로 가는 길은 점선에 답 안 감입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표에 적기",
+   "role": "해 보기",
+   "title": "A는 알아낸 짝을 표에 적습니다",
+   "body": "A는 IP 주소 .20과 MAC 주소 끝 02를 짝지어 표에 적습니다. 이 표를 ARP 테이블이라고 합니다. 다음에 B에게 보낼 때는 다시 묻지 않고 이 표를 봅니다.",
+   "takeaway": "물음표가 있던 칸에 무엇이 적혔는지 보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv4 .20"
+    ],
+    [
+     "물은 상대",
+     "모두 ff"
+    ],
+    [
+     "알아낸 MAC",
+     "끝 02"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "tag": "알아냄: 끝 02",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "computer",
+      "tag": "내 MAC: 끝 02",
+      "tagTone": "amber"
+     },
+     "c": {
+      "type": "computer"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "ARP 테이블(주소 결정)",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "끝 02"
+       ],
+       [
+        "",
+        ""
+       ]
+      ],
+      "was": [
+       [
+        ".20",
+        "?"
+       ]
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "s",
+      "to": "a",
+      "reference": true,
+      "label": "주소 결정 프로토콜(ARP)",
+      "labelTone": "teal"
+     },
+     "sb": {
+      "from": "b",
+      "to": "s",
+      "reference": true
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "끝 02"
+      },
+      "phase": 0
+     },
+     "nc": {
+      "from": "s",
+      "to": "c",
+      "waiting": true,
+      "label": "답 안 감"
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 A의 표로 끝 02가 가고, 표의 .20 아래에 끝 02가 적힙니다. 표의 이름은 ARP 테이블(주소 결정)이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 보내기",
+   "role": "답",
+   "title": "이제 B에게만 바로 보냅니다",
+   "body": "A는 표에서 찾은 끝 02를 받는 곳에 적어 사진을 보냅니다. 스위치는 이 프레임을 B에게만 넘깁니다. 이번에는 아무에게도 묻지 않았습니다.",
+   "takeaway": "표에서 초록 칸을 찾아 A가 적은 받는 곳과 맞춰 보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv4 .20"
+    ],
+    [
+     "물은 상대",
+     "안 물음"
+    ],
+    [
+     "알아낸 MAC",
+     "끝 02"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "tag": "받는 곳: 끝 02",
+      "tagTone": "amber"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "같아서 가져감",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "computer"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "ARP 테이블(주소 결정)",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "끝 02"
+       ],
+       [
+        "",
+        ""
+       ]
+      ],
+      "reveal": [
+       "marked"
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "프레임"
+      },
+      "phase": 2
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": ".20?"
+      },
+      "phase": 0
+     },
+     "nc": {
+      "from": "s",
+      "to": "c",
+      "waiting": true,
+      "label": "안 감"
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 표로 .20?가 가고 표에서 .20의 칸이 초록이 됩니다. 받는 곳이 끝 02인 프레임이 A에서 스위치를 지나 B로만 가서 B가 초록에 같아서 가져감이 됩니다. C로 가는 길은 점선에 안 감입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "IPv6로 묻기",
+   "role": "사례",
+   "title": "IPv6는 끝자리 묶음에게만 묻습니다",
+   "body": "IPv6에는 모두에게 보내는 주소가 없습니다. 대신 IP 주소의 끝자리가 같은 기기만 듣는 묶음 주소로 묻습니다. 이렇게 이웃의 MAC 주소를 알아내는 방법을 이웃 탐색이라고 하며, C는 물음을 받지 않습니다.",
+   "takeaway": "2단계와 견주어 물음을 받지 않은 컴퓨터를 찾아보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv6 ::20"
+    ],
+    [
+     "물은 상대",
+     "끝 20 묶음"
+    ],
+    [
+     "알아낸 MAC",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "tag": "IPv6 ::20은 누구?",
+      "tagTone": "amber"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "내 IP: 답할 차례",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "computer"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "ARP 테이블(주소 결정)",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "끝 02"
+       ],
+       [
+        "",
+        ""
+       ]
+      ],
+      "reveal": [
+       "marked"
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "label": "이웃 탐색",
+      "labelTone": "teal",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 1,
+      "label": "묶음"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     },
+     "nc": {
+      "from": "s",
+      "to": "c",
+      "waiting": true,
+      "label": "묶음 밖"
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 스위치로 가는 선에 이웃 탐색이라고 적혀 있고, IPv6 ::20은 누구?라는 물음이 묶음이라고 적힌 선으로 B에게만 갑니다. C로 가는 길은 점선에 묶음 밖입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이웃의 답",
+   "role": "사례",
+   "title": "답하고 적는 일은 똑같습니다",
+   "body": "주인 B가 A에게만 자기 MAC 주소를 답하고, A는 그 짝을 표에 적습니다. ARP와 견주면 달라진 것은 누구에게 묻느냐뿐입니다. B의 MAC 주소는 IPv4로 물어도 IPv6로 물어도 끝 02입니다.",
+   "takeaway": "표의 두 짝을 견주어 같은 것과 다른 것을 찾아보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv6 ::20"
+    ],
+    [
+     "물은 상대",
+     "끝 20 묶음"
+    ],
+    [
+     "알아낸 MAC",
+     "끝 02"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "tag": "알아냄: 끝 02",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "computer",
+      "tag": "내 MAC: 끝 02",
+      "tagTone": "amber"
+     },
+     "c": {
+      "type": "computer"
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "A의 표: 주소 결정, 이웃 탐색",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "끝 02"
+       ],
+       [
+        "::20",
+        "끝 02"
+       ]
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "s",
+      "to": "a",
+      "label": "이웃 탐색",
+      "labelTone": "teal",
+      "carry": {
+       "value": "응답"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "응답"
+      },
+      "phase": 0,
+      "label": "IPv6"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "끝 02"
+      },
+      "phase": 2
+     },
+     "nc": {
+      "from": "s",
+      "to": "c",
+      "waiting": true,
+      "label": "답 안 감"
+     }
+    },
+    "memo": null
+   },
+   "description": "B에서 IPv6라고 적힌 선으로 스위치를 지나 A로 답이 가고, A에서 표로 끝 02가 갑니다. 표에 ::20과 끝 02가 새로 적히고 표의 이름은 A의 표: 주소 결정, 이웃 탐색이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "묻는 IP가 바뀌면 주인도 바뀝니다",
+   "body": "이번에는 A가 .30을 묻습니다. 물음은 다시 모두에게 가지만 이제 C가 주인이라 C만 답합니다. 묻고, 주인이 답하고, 적어 두는 이 차례는 웹 페이지를 열 때 다시 만납니다.",
+   "takeaway": "2단계와 견주어 초록과 빨강이 왜 바뀌었는지 짚어 보세요.",
+   "chips": [
+    [
+     "묻는 IP",
+     "IPv4 .30"
+    ],
+    [
+     "물은 상대",
+     "모두 ff"
+    ],
+    [
+     "알아낸 MAC",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "computer",
+      "tag": ".30은 누구?",
+      "tagTone": "amber"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "✕ 내 IP 아님",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "computer",
+      "done": true,
+      "tag": "내 IP: 답할 차례",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "text": "A",
+      "sub": "IP 끝 10",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "text": "B",
+      "sub": "IP 끝 20",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "text": "C",
+      "sub": "IP 끝 30",
+      "dx": 4.8,
+      "dy": -4.8,
+      "align": "center"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "network",
+      "name": "스위치",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "A의 표: 주소 결정, 이웃 탐색",
+      "tabTone": "paper",
+      "w": 204,
+      "head": [
+       "IP",
+       "MAC"
+      ],
+      "rows": [
+       [
+        ".20",
+        "끝 02"
+       ],
+       [
+        "::20",
+        "끝 02"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "label": "주소 결정 프로토콜(ARP)",
+      "labelTone": "teal",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 1,
+      "label": "모두 ff"
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "물음"
+      },
+      "phase": 1,
+      "label": "모두 ff"
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 스위치로 가는 선에 주소 결정 프로토콜(ARP)이라고 적혀 있고, .30은 누구?라는 물음이 B와 C로 갑니다. 이번에는 C가 초록에 내 IP: 답할 차례, B가 빨강에 내 IP 아님입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "device", "label", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -22], "s": [0, 0], "b": [0, 15.5], "c": [17, 0], "t": [16.8, -22]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.72});
+</script>
+</body>
+</html>

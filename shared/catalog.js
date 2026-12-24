@@ -2742,6 +2742,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "network/switch"
+            },
+            {
+              "id": "63",
+              "ref": "network/arp"
             }
           ]
         },
@@ -2753,15 +2757,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "network/wireless-links"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "network/wifi"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "network/cellular"
             }
           ]
@@ -10052,6 +10056,19 @@ const courseCatalog = {
             "network/forwarding-routing"
           ],
           "page": "network/sdn.html"
+        },
+        {
+          "id": "arp",
+          "title": "IP 주소로 MAC 주소 묻기",
+          "titleEn": "Asking for a MAC address by IP address",
+          "question": "IP 주소만 아는 상대의 MAC 주소는 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/switch",
+            "network/subnets",
+            "network/ipv6"
+          ],
+          "page": "network/arp.html"
         }
       ]
     },
@@ -13295,6 +13312,7 @@ const courseCatalog = {
     "network/random-access": "networking",
     "network/ethernet": "networking",
     "network/switch": "networking",
+    "network/arp": "networking",
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",
