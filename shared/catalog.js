@@ -2837,6 +2837,19 @@ const courseCatalog = {
               "ref": "security/auth"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "웹·시스템·네트워크 보안",
+          "titleEn": "Web, systems & networks",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "18",
+              "ref": "security/side-channels"
+            }
+          ]
         }
       ]
     },
@@ -9395,6 +9408,20 @@ const courseCatalog = {
             "computing-basics/authentication"
           ],
           "page": "security/auth.html"
+        },
+        {
+          "id": "side-channels",
+          "title": "쓴 전기의 모양으로 새는 암호 키",
+          "titleEn": "A key that leaks through the shape of power use",
+          "question": "계산 결과가 아니라 걸린 시간이나 쓴 전기로 키를 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/rsa",
+            "computer-architecture/faults",
+            "computer-architecture/cache",
+            "computer-architecture/out-of-order"
+          ],
+          "page": "security/side-channels.html"
         }
       ]
     },
@@ -10895,6 +10922,7 @@ const courseCatalog = {
     "security/rsa": "security",
     "security/key-exchange": "security",
     "security/auth": "security",
+    "security/side-channels": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
     "software-engineering/quality-attributes": "software-engineering",
