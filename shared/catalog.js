@@ -2581,6 +2581,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "network/wireless-links"
+            },
+            {
+              "id": "41",
+              "ref": "network/cellular"
             }
           ]
         }
@@ -9120,6 +9124,18 @@ const courseCatalog = {
             "network/queueing-delay"
           ],
           "page": "network/congestion-signals.html"
+        },
+        {
+          "id": "cellular",
+          "title": "달리면서 이어지는 통화",
+          "titleEn": "A call that holds while you move",
+          "question": "달리는 버스에서 영상 통화가 기지국을 바꿔도 끊기지 않는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/wireless-links",
+            "network/hosts-links"
+          ],
+          "page": "network/cellular.html"
         }
       ]
     },
@@ -11765,6 +11781,7 @@ const courseCatalog = {
     "network/congestion-signals": "networking",
     "network/signals": "networking",
     "network/wireless-links": "networking",
+    "network/cellular": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
