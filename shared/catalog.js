@@ -2976,6 +2976,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "안전한 통신과 코딩",
+          "titleEn": "Secure channels & code",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "18",
+              "ref": "security/injection"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "웹·시스템·네트워크 보안",
           "titleEn": "Web, systems & networks",
@@ -2983,7 +2996,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "security/side-channels"
             }
           ]
@@ -2996,15 +3009,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/social-engineering"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/anonymization"
             }
           ]
@@ -3017,7 +3030,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/quantum"
             }
           ]
@@ -3063,6 +3076,19 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "software-engineering/professional-ethics"
+            }
+          ]
+        },
+        {
+          "id": "02",
+          "title": "버전 관리와 개발 과정",
+          "titleEn": "Versions & process",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "8",
+              "ref": "software-engineering/version-control"
             }
           ]
         }
@@ -9983,6 +10009,20 @@ const courseCatalog = {
             "algorithms/differential-privacy"
           ],
           "page": "security/anonymization.html"
+        },
+        {
+          "id": "injection",
+          "title": "이름 칸에 적은 글이 명령이 될 때",
+          "titleEn": "When text in a name box becomes a command",
+          "question": "입력 한 줄이 명령의 일부로 읽히면 어떤 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/access-checks",
+            "programming/input-validation",
+            "programming/strings",
+            "database/prepared-statements"
+          ],
+          "page": "security/injection.html"
         }
       ]
     },
@@ -10078,6 +10118,18 @@ const courseCatalog = {
             "computing-basics/intellectual-property"
           ],
           "page": "software-engineering/professional-ethics.html"
+        },
+        {
+          "id": "version-control",
+          "title": "망친 파일을 어제로 되돌리기",
+          "titleEn": "Taking a spoiled file back to yesterday",
+          "question": "어제 잘 되던 보고서를 오늘 망쳤다면 어제 것으로 돌아갈 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/software-lifecycle",
+            "computing-basics/files-folders"
+          ],
+          "page": "software-engineering/version-control.html"
         }
       ]
     },
@@ -11596,6 +11648,7 @@ const courseCatalog = {
     "security/rsa": "security",
     "security/key-exchange": "security",
     "security/auth": "security",
+    "security/injection": "security",
     "security/side-channels": "security",
     "security/social-engineering": "security",
     "security/privacy-principles": "security",
@@ -11608,6 +11661,7 @@ const courseCatalog = {
     "software-engineering/team-decisions": "software-engineering",
     "software-engineering/code-review": "software-engineering",
     "software-engineering/professional-ethics": "software-engineering",
+    "software-engineering/version-control": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
