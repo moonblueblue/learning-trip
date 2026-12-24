@@ -3467,6 +3467,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "security/side-channels"
+            },
+            {
+              "id": "37",
+              "ref": "security/forged-routes"
             }
           ]
         },
@@ -3478,15 +3482,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/social-engineering"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "security/anonymization"
             }
           ]
@@ -3499,7 +3503,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "security/quantum"
             }
           ]
@@ -12073,6 +12077,19 @@ const courseCatalog = {
           "page": "security/rbac-abac.html"
         },
         {
+          "id": "forged-routes",
+          "title": "거짓 주소와 거짓 길을 서명으로 거르기",
+          "titleEn": "Filtering out false addresses and false routes with signatures",
+          "question": "DNS 가 은행 이름에 거짓 주소를 돌려주면, 그 거짓 응답을 무엇으로 걸러 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/certificates",
+            "network/dns-names",
+            "network/bgp"
+          ],
+          "page": "security/forged-routes.html"
+        },
+        {
           "id": "reference-monitor",
           "title": "검사 장치를 믿을 수 있게 하는 세 조건",
           "titleEn": "Three conditions for a checker you can trust",
@@ -14202,6 +14219,7 @@ const courseCatalog = {
     "security/supply-chain": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
+    "security/forged-routes": "security",
     "security/social-engineering": "security",
     "security/privacy-principles": "security",
     "security/anonymization": "security",

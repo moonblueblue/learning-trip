@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DNS 가 은행 이름에 거짓 주소를 돌려주면, 그 거짓 응답을 무엇으로 걸러 낼까요?">
+<title>거짓 주소와 거짓 길을 서명으로 거르기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=393ff844b5c93b88"></script>
+<script defer blocking="render" src="./forged-routes.en.js?v=d8ce75425d26fa4b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 네트워크 보안</p>
+    <h1>거짓 주소와 거짓 길을 서명으로 거르기</h1>
+    <p>DNS 가 은행 이름에 거짓 주소를 돌려주면, 그 거짓 응답을 무엇으로 걸러 낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">은행을 찾는 두 가지 물음</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">은행을 찾는 두 가지 물음</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/forged-routes.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 주소는 끝 숫자만 적었다. 5번은 은행의 192.0.2.5이고 66번은 공격자의 203.0.113.66이며, 모두 연습용 주소이다. 이름 서버는 물어 온 답을 한동안 기억해 두었다가 다시 쓴다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "DNS 가 은행 이름에 거짓 주소를 돌려주면, 그 거짓 응답을 무엇으로 걸러 낼까요?",
+ "terms": [
+  {
+   "term": "DNS 오염",
+   "meaning": "이름 서버에 가짜 응답을 넣어 이름에 틀린 IP 주소를 기억하게 해, 사용자를 공격자의 서버로 보내는 공격.",
+   "step": 2
+  },
+  {
+   "term": "경로 출처 검증",
+   "meaning": "라우터가 받은 경로 알림을 주소의 주인이 서명해 둔 기록과 맞춰 보아, 그 주소를 알려도 되는 네트워크인지 확인하는 일.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번호",
+   "role": "문제",
+   "title": "은행은 5번인데 이름 서버에는 66번이 적혀 있습니다",
+   "body": "은행 사이트를 열려고 이름 서버에 은행 주소를 물었습니다. 은행의 주소는 5번인데 이름 서버에는 66번이라고 적혀 있습니다. 이 거짓 주소는 어디서 왔고, 무엇으로 걸러야 할까요?",
+   "takeaway": "은행에서 오는 번호와 이름 서버에 적힌 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "이름 서버가 적은 답",
+     "66번"
+    ],
+    [
+     "맞춰 본 기록",
+     "없음"
+    ],
+    [
+     "가게 되는 곳",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "device",
+      "icon": "book-user",
+      "name": "이름 서버",
+      "harmed": true,
+      "tag": "은행 = 66번",
+      "tagTone": "red",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "name": "은행",
+      "icon": "landmark",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "br": {
+      "from": "b",
+      "to": "r",
+      "via": [
+       [
+        0,
+        15
+       ]
+      ],
+      "waiting": true,
+      "label": "5번"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 빨간 이름 서버가 있고 위에 은행 = 66번이라고 적혀 있습니다. 위쪽 은행에서 이름 서버로 가는 회색 점선에는 5번이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 온 답",
+   "role": "해 보기",
+   "title": "공격자의 거짓 답이 먼저 와서 적혔습니다",
+   "body": "공격자가 은행보다 먼저 가짜 답을 보냈습니다. 이름 서버는 66번을 은행 주소로 기억해, 은행을 묻는 사람을 모두 공격자의 서버로 보냅니다. 가짜 응답으로 이름 서버의 기록을 더럽히는 이런 공격이 DNS 오염입니다.",
+   "takeaway": "이름 서버에 적힌 답이 누구에게서 왔는지 보세요.",
+   "chips": [
+    [
+     "이름 서버가 적은 답",
+     "66번"
+    ],
+    [
+     "맞춰 본 기록",
+     "없음"
+    ],
+    [
+     "가게 되는 곳",
+     "공격자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "device",
+      "icon": "book-user",
+      "name": "이름 서버",
+      "harmed": true,
+      "tag": "은행 = 66번",
+      "tagTone": "red",
+      "nameSide": "left",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "node",
+      "name": "은행",
+      "icon": "landmark",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "node",
+      "name": "공격자",
+      "icon": "user-round",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "br": {
+      "from": "b",
+      "to": "r",
+      "via": [
+       [
+        0,
+        15
+       ]
+      ],
+      "waiting": true,
+      "label": "5번"
+     },
+     "xr": {
+      "from": "x",
+      "to": "r",
+      "label": "DNS 오염",
+      "labelTone": "teal",
+      "carry": {
+       "value": "은행 = 66번",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 공격자가 나타납니다. 공격자에서 이름 서버로 은행 = 66번이 진한 화살표로 가고, 그 화살표에 청록색으로 DNS 오염이라고 적혀 있습니다. 이름 서버는 빨간색에 은행 = 66번입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서명 붙이기",
+   "role": "해 보기",
+   "title": "은행이 자기 기록에 디지털 서명을 붙입니다",
+   "body": "은행은 은행 = 5번이라는 기록에 개인 키로 서명을 붙여 내놓습니다. DNS 기록에 이렇게 서명을 붙이는 방식이 DNSSEC입니다. 공격자는 은행의 개인 키가 없어 이런 기록을 만들지 못합니다.",
+   "takeaway": "서명된 기록에 적힌 번호를 이름 서버의 번호와 견주어 보세요.",
+   "chips": [
+    [
+     "이름 서버가 적은 답",
+     "66번"
+    ],
+    [
+     "맞춰 본 기록",
+     "없음"
+    ],
+    [
+     "가게 되는 곳",
+     "공격자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "device",
+      "icon": "book-user",
+      "name": "이름 서버",
+      "harmed": true,
+      "tag": "은행 = 66번",
+      "tagTone": "red",
+      "nameSide": "left",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "node",
+      "name": "은행",
+      "icon": "landmark",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "node",
+      "name": "공격자",
+      "icon": "user-round",
+      "nameSide": "right"
+     },
+     "s": {
+      "type": "card",
+      "tab": "디지털 서명",
+      "tabTone": "paper",
+      "icon": "signature",
+      "head": "은행 주소",
+      "value": "5번",
+      "w": 112,
+      "reveal": true
+     }
+    },
+    "links": {
+     "xr": {
+      "from": "x",
+      "to": "r",
+      "reference": true,
+      "label": "DNS 오염",
+      "labelTone": "teal"
+     },
+     "bs": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "은행 = 5번",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "은행에서 진한 화살표가 오른쪽으로 가고, 디지털 서명이라는 탭이 달린 카드에 은행 주소 5번이 적힙니다. 카드와 이름 서버 사이는 점선입니다. 이름 서버는 아직 빨간 은행 = 66번입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맞춰 보기",
+   "role": "답",
+   "title": "서명된 기록과 맞춰 보고 거짓 답을 버립니다",
+   "body": "이름 서버가 은행의 공개 키로 서명을 확인하고 5번으로 고쳐 적습니다. 66번이라는 답에는 은행의 서명이 없으므로 버립니다. 먼저 왔는지가 아니라 서명이 맞는지로 고릅니다.",
+   "takeaway": "어느 쪽 답이 남고 어느 쪽 길이 끊겼는지 보세요.",
+   "chips": [
+    [
+     "이름 서버가 적은 답",
+     "5번"
+    ],
+    [
+     "맞춰 본 기록",
+     "서명된 기록"
+    ],
+    [
+     "가게 되는 곳",
+     "은행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "device",
+      "icon": "book-user",
+      "name": "이름 서버",
+      "tag": "은행 = 5번",
+      "tagTone": "green",
+      "nameSide": "left",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "node",
+      "name": "은행",
+      "icon": "landmark",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "node",
+      "name": "공격자",
+      "icon": "user-round",
+      "nameSide": "right",
+      "sub": "서명 없음"
+     },
+     "s": {
+      "type": "card",
+      "tab": "디지털 서명",
+      "tabTone": "paper",
+      "icon": "signature",
+      "head": "은행 주소",
+      "value": "5번",
+      "w": 112
+     }
+    },
+    "links": {
+     "xr": {
+      "from": "r",
+      "to": "x",
+      "label": "DNS 오염",
+      "labelTone": "teal",
+      "cut": true
+     },
+     "bs": {
+      "from": "b",
+      "to": "s",
+      "reference": true
+     },
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "carry": {
+       "value": "은행 = 5번",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "디지털 서명 카드에서 이름 서버로 은행 = 5번이 가고 이름 서버가 초록이 되며 은행 = 5번이라고 적힙니다. 이름 서버와 공격자 사이의 DNS 오염은 ✕가 있는 빨간 점선이 되고, 공격자에는 서명 없음이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거짓 경로",
+   "role": "사례",
+   "title": "주소가 맞아도 길을 속일 수 있습니다",
+   "body": "이번에는 공격자의 네트워크가 5번으로 가는 길은 이쪽이라고 거짓으로 알립니다. 라우터가 그대로 믿으면 은행에 갈 패킷이 공격자에게 갑니다. 이름 서버의 답은 맞는데 길이 틀린 것입니다.",
+   "takeaway": "공격자 네트워크의 화살표가 누구에게 닿는지 보세요.",
+   "chips": [
+    [
+     "이름 서버가 적은 답",
+     "5번"
+    ],
+    [
+     "맞춰 본 기록",
+     "서명된 기록"
+    ],
+    [
+     "가게 되는 곳",
+     "공격자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "device",
+      "icon": "book-user",
+      "name": "이름 서버",
+      "tag": "은행 = 5번",
+      "tagTone": "green",
+      "nameSide": "left",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "node",
+      "name": "은행",
+      "icon": "landmark",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "node",
+      "name": "공격자",
+      "icon": "user-round",
+      "nameSide": "right",
+      "sub": "서명 없음"
+     },
+     "s": {
+      "type": "card",
+      "tab": "디지털 서명",
+      "tabTone": "paper",
+      "icon": "signature",
+      "head": "은행 주소",
+      "value": "5번",
+      "w": 112
+     },
+     "y": {
+      "type": "node",
+      "name": "공격자 네트워크",
+      "icon": "globe",
+      "nameSide": "below",
+      "sub": "5번은 이쪽"
+     },
+     "t": {
+      "type": "router",
+      "name": false
+     },
+     "tn": {
+      "type": "label",
+      "at": "t",
+      "dx": -7.8,
+      "dy": 7.8,
+      "text": "라우터",
+      "align": "center"
+     }
+    },
+    "links": {
+     "xr": {
+      "from": "r",
+      "to": "x",
+      "label": "DNS 오염",
+      "labelTone": "teal",
+      "cut": true
+     },
+     "bs": {
+      "from": "b",
+      "to": "s",
+      "reference": true
+     },
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "reference": true
+     },
+     "yt": {
+      "from": "y",
+      "to": "t",
+      "carry": {
+       "value": "5번은 이쪽",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽에 라우터와 공격자 네트워크가 생기고, 공격자 네트워크에서 라우터로 5번은 이쪽이라는 빨간 값이 갑니다. 공격자 네트워크 이름표의 둘째 줄도 5번은 이쪽입니다. 이름 서버는 초록 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주인 확인",
+   "role": "사례",
+   "title": "라우터도 서명된 기록으로 주소의 주인을 확인합니다",
+   "body": "은행은 5번의 주인이 자기라는 기록에도 서명해 둡니다. 주소의 주인을 인증서로 증명하는 이 체계가 RPKI입니다. 라우터가 알림을 이 기록과 맞춰 보는 일이 경로 출처 검증이고, 주인이 아닌 공격자의 알림은 버려집니다.",
+   "takeaway": "이름 서버 쪽과 라우터 쪽에서 똑같은 것을 찾아보세요.",
+   "chips": [
+    [
+     "이름 서버가 적은 답",
+     "5번"
+    ],
+    [
+     "맞춰 본 기록",
+     "서명된 기록"
+    ],
+    [
+     "가게 되는 곳",
+     "은행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "device",
+      "icon": "book-user",
+      "name": "이름 서버",
+      "tag": "은행 = 5번",
+      "tagTone": "green",
+      "nameSide": "left",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "node",
+      "name": "은행",
+      "icon": "landmark",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "node",
+      "name": "공격자",
+      "icon": "user-round",
+      "nameSide": "right",
+      "sub": "서명 없음"
+     },
+     "s": {
+      "type": "card",
+      "tab": "디지털 서명",
+      "tabTone": "paper",
+      "icon": "signature",
+      "head": "5번 주인",
+      "value": "은행",
+      "w": 112,
+      "reveal": true
+     },
+     "y": {
+      "type": "node",
+      "name": "공격자 네트워크",
+      "icon": "globe",
+      "nameSide": "below",
+      "sub": "주인 아님"
+     },
+     "t": {
+      "type": "router",
+      "name": false
+     },
+     "tn": {
+      "type": "label",
+      "at": "t",
+      "dx": -7.8,
+      "dy": 7.8,
+      "text": "라우터",
+      "align": "center",
+      "sub": "경로 출처 검증",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "xr": {
+      "from": "r",
+      "to": "x",
+      "label": "DNS 오염",
+      "labelTone": "teal",
+      "cut": true
+     },
+     "bs": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "5번 주인",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "reference": true
+     },
+     "yt": {
+      "from": "t",
+      "to": "y",
+      "cut": true
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "주인 = 은행",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "디지털 서명 카드가 5번 주인 은행으로 바뀌고 카드에서 라우터로 진한 화살표가 갑니다. 라우터 이름표에 청록색으로 경로 출처 검증이 붙습니다. 라우터와 공격자 네트워크 사이는 ✕가 있는 빨간 점선이고, 공격자 네트워크에는 주인 아님이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "거짓 답도 거짓 길도 서명된 기록이 거릅니다",
+   "body": "이름 서버와 라우터는 들은 말을 서명된 기록과 맞춰 보고, 맞지 않으면 버립니다. 경로 출처 검증은 길의 끝인 주인만 확인합니다. 지나온 네트워크마다 서명을 붙여 길 전체를 확인하는 방식은 BGPsec이라고 합니다.",
+   "takeaway": "✕ 두 곳과 서명된 기록을 짚어 보세요.",
+   "chips": [
+    [
+     "이름 서버가 적은 답",
+     "5번"
+    ],
+    [
+     "맞춰 본 기록",
+     "서명된 기록"
+    ],
+    [
+     "가게 되는 곳",
+     "은행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "device",
+      "icon": "book-user",
+      "name": "이름 서버",
+      "tag": "은행 = 5번",
+      "tagTone": "green",
+      "nameSide": "left",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "node",
+      "name": "은행",
+      "icon": "landmark",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "node",
+      "name": "공격자",
+      "icon": "user-round",
+      "nameSide": "right",
+      "sub": "서명 없음"
+     },
+     "s": {
+      "type": "card",
+      "tab": "디지털 서명",
+      "tabTone": "paper",
+      "icon": "signature",
+      "head": "5번 주인",
+      "value": "은행",
+      "w": 112
+     },
+     "y": {
+      "type": "node",
+      "name": "공격자 네트워크",
+      "icon": "globe",
+      "nameSide": "below",
+      "sub": "주인 아님"
+     },
+     "t": {
+      "type": "router",
+      "name": false
+     },
+     "tn": {
+      "type": "label",
+      "at": "t",
+      "dx": -7.8,
+      "dy": 7.8,
+      "text": "라우터",
+      "align": "center",
+      "sub": "경로 출처 검증",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "xr": {
+      "from": "r",
+      "to": "x",
+      "label": "DNS 오염",
+      "labelTone": "teal",
+      "cut": true
+     },
+     "bs": {
+      "from": "b",
+      "to": "s",
+      "reference": true
+     },
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "reference": true
+     },
+     "yt": {
+      "from": "t",
+      "to": "y",
+      "cut": true
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": "서명된 기록과 다르면 버리기"
+   },
+   "description": "6단계의 그림에 한 줄 메모가 붙습니다. 메모는 서명된 기록과 다르면 버리기입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "label", "node", "router"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "b": [-12, 15], "s": [0, 15], "t": [15, 15], "x": [19.4, 0], "y": [25, 15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
