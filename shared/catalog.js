@@ -2469,6 +2469,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "network/ack-retransmit"
+            },
+            {
+              "id": "28",
+              "ref": "network/sequence-numbers"
             }
           ]
         }
@@ -8661,6 +8665,17 @@ const courseCatalog = {
             "network/queueing-delay"
           ],
           "page": "network/ack-retransmit.html"
+        },
+        {
+          "id": "sequence-numbers",
+          "title": "순서 번호",
+          "titleEn": "Sequence number",
+          "question": "확인 응답이 사라져 같은 조각을 다시 보내면, 받는 쪽은 그것이 겹친 것을 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/ack-retransmit"
+          ],
+          "page": "network/sequence-numbers.html"
         }
       ]
     },
@@ -11017,6 +11032,7 @@ const courseCatalog = {
     "network/video-cdn": "networking",
     "network/transport-layer": "networking",
     "network/ack-retransmit": "networking",
+    "network/sequence-numbers": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
