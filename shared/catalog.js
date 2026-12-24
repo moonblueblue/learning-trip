@@ -3718,6 +3718,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "software-engineering/architecture-styles"
+            },
+            {
+              "id": "32",
+              "ref": "software-engineering/event-driven"
             }
           ]
         }
@@ -12654,6 +12658,19 @@ const courseCatalog = {
             "os/pipes"
           ],
           "page": "software-engineering/architecture-styles.html"
+        },
+        {
+          "id": "event-driven",
+          "title": "주문이 들어왔다고 알리기만 하기",
+          "titleEn": "Just announcing that an order came in",
+          "question": "주문 들어옴 소식을 받을 곳이 늘 때마다 주문 모듈을 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/architecture-styles",
+            "software-engineering/coupling-cohesion",
+            "programming/queues"
+          ],
+          "page": "software-engineering/event-driven.html"
         }
       ]
     },
@@ -14486,6 +14503,7 @@ const courseCatalog = {
     "software-engineering/code-smells": "software-engineering",
     "software-engineering/architecture-views": "software-engineering",
     "software-engineering/architecture-styles": "software-engineering",
+    "software-engineering/event-driven": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
