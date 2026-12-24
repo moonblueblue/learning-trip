@@ -2744,6 +2744,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "database/serializability"
+            },
+            {
+              "id": "48",
+              "ref": "database/locks"
             }
           ]
         },
@@ -2755,11 +2759,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "database/failures-storage"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "database/security-privacy"
             }
           ]
@@ -9356,6 +9360,19 @@ const courseCatalog = {
             "programming/code-responsibility"
           ],
           "page": "database/security-privacy.html"
+        },
+        {
+          "id": "locks",
+          "title": "잠금 관리자와 호환 표",
+          "titleEn": "Lock manager and compatibility table",
+          "question": "트랜잭션 수백 개가 같은 행들에 잠금을 청하면, 데이터베이스는 누가 어떤 잠금을 쥐었고 누가 기다리는지를 어디에 적어 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/serializability",
+            "os/race",
+            "os/readers-writers"
+          ],
+          "page": "database/locks.html"
         }
       ]
     },
@@ -11139,6 +11156,7 @@ const courseCatalog = {
     "database/consistency-isolation": "databases",
     "database/isolation-levels": "databases",
     "database/serializability": "databases",
+    "database/locks": "databases",
     "database/failures-storage": "databases",
     "database/security-privacy": "databases",
     "security/assets-threats": "security",
