@@ -3552,10 +3552,14 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "52",
-              "ref": "security/zero-knowledge"
+              "ref": "security/security-requirements"
             },
             {
               "id": "53",
+              "ref": "security/zero-knowledge"
+            },
+            {
+              "id": "54",
               "ref": "security/quantum"
             }
           ]
@@ -12403,6 +12407,19 @@ const courseCatalog = {
             "network/cookies"
           ],
           "page": "security/same-origin.html"
+        },
+        {
+          "id": "security-requirements",
+          "title": "확인할 수 있는 문장으로 적는 보안",
+          "titleEn": "Security written as sentences you can check",
+          "question": "\"안전하게 만들어 주세요\"라는 말을 확인할 수 있는 요구로 바꾸려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/threatmodel",
+            "security/security-controls",
+            "programming/specification"
+          ],
+          "page": "security/security-requirements.html"
         }
       ]
     },
@@ -14711,6 +14728,7 @@ const courseCatalog = {
     "security/privacy-principles": "security",
     "security/privacy-control": "security",
     "security/anonymization": "security",
+    "security/security-requirements": "security",
     "security/zero-knowledge": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",

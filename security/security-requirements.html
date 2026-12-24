@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="“안전하게 만들어 주세요”라는 말을 확인할 수 있는 요구로 바꾸려면 어떻게 할까요?">
+<title>확인할 수 있는 문장으로 적는 보안</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=8c9f63ec28ec658a"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e98468e2a34eecb0"></script>
+<script defer blocking="render" src="./security-requirements.en.js?v=410eecf00f5737de"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 안전한 개발과 확인</p>
+    <h1>확인할 수 있는 문장으로 적는 보안</h1>
+    <p>“안전하게 만들어 주세요”라는 말을 확인할 수 있는 요구로 바꾸려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">모임 앱에 바라는 것</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">모임 앱에 바라는 것</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/security-requirements.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 1~7단계는 모임 앱 하나다. 로그인을 여섯 번 틀려 보는 같은 확인을 되풀이하고, 초대 문자 기능은 회원과 공격자가 차례로 쓴다. 8단계만 공연 표를 파는 앱이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "“안전하게 만들어 주세요”라는 말을 확인할 수 있는 요구로 바꾸려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "보안 요구사항",
+   "meaning": "시스템이 지켜야 할 보안 성질을 확인할 수 있는 문장으로 적은 요구. 비밀번호를 다섯 번 틀리면 잠근다가 그 예다.",
+   "step": 2
+  },
+  {
+   "term": "오용 사례",
+   "meaning": "나쁜 뜻을 가진 사람이 기능을 어떻게 악용할 수 있는지를 이야기로 적어, 빠진 보안 요구사항을 찾는 방법.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흐릿한 부탁",
+   "role": "문제",
+   "title": "안전하게 만들었는지 가를 수가 없습니다",
+   "body": "모임 앱을 맡기면서 안전하게 만들어 달라고 했습니다. 완성된 앱에 틀린 비밀번호를 여섯 번 넣어 보니 앱은 계속 받아 줍니다. 부탁한 말을 지킨 걸까요, 어긴 걸까요?",
+   "takeaway": "앱 위의 물음표가 왜 답이 되지 못했는지, 화살표가 떠난 종이에서 찾아보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "부탁"
+    ],
+    [
+     "요구",
+     "안전하게"
+    ],
+    [
+     "지켰나?",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": null,
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "안전하게 만들기",
+       "—"
+      ],
+      "reveal": [],
+      "before": null
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": false,
+      "harmed": false,
+      "tag": "6번째 받음: ?",
+      "reveal": [
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "안전하게",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 요구 종이에 안전하게 만들기라고 적혀 있고, 거기서 화살표가 오른쪽의 모임 앱에 닿습니다. 앱 위에 6번째 받음: ?라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위협에서 적기",
+   "role": "해 보기",
+   "title": "찾은 위협 하나를 막는 문장으로 바꿔 적습니다",
+   "body": "막고 싶은 위협을 먼저 찾습니다. 누군가 비밀번호를 찍어 맞힐 수 있으니, 다섯 번 틀리면 잠그라고 적습니다. 이렇게 시스템이 지킬 보안을 확인할 수 있는 문장으로 적은 요구를 보안 요구사항이라고 합니다.",
+   "takeaway": "위협이 닿은 뒤 요구의 첫 줄이 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "위협"
+    ],
+    [
+     "요구",
+     "5번 뒤 잠금"
+    ],
+    [
+     "지켰나?",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "5번 틀리면 잠그기",
+       "—"
+      ],
+      "reveal": [
+       0
+      ],
+      "before": [
+       "안전하게 만들기"
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": false,
+      "harmed": false,
+      "tag": "6번째 받음: ?",
+      "tagTone": null,
+      "reveal": []
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "비밀번호 맞히기"
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "reference": true
+     },
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "carry": {
+       "value": "위협",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 찾은 위협 종이가 생기고 비밀번호 맞히기라고 적혀 있습니다. 거기서 화살표가 요구 종이에 닿자 안전하게 만들기가 5번 틀리면 잠그기로 바뀌고, 이름 아래에 보안 요구사항이라고 적힙니다. 앱 위는 아직 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앱에 대보기",
+   "role": "해 보기",
+   "title": "같은 앱인데 이번에는 어겼다고 말할 수 있습니다",
+   "body": "앱도, 해 본 일도 그대로입니다. 다섯 번 뒤에 잠가야 하는데 여섯 번째도 받아 주었으니 요구를 어겼습니다. 바뀐 것은 적어 둔 문장뿐입니다.",
+   "takeaway": "1단계에서 앱 위에 있던 물음표가 무엇으로 바뀌는지 보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "위협"
+    ],
+    [
+     "요구",
+     "5번 뒤 잠금"
+    ],
+    [
+     "지켰나?",
+     "어김"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "5번 틀리면 잠그기",
+       "—"
+      ],
+      "reveal": []
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": false,
+      "harmed": true,
+      "tag": "6번째 받음: 어김",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "비밀번호 맞히기"
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "5번",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "요구 종이에서 화살표가 모임 앱에 닿자 앱이 빨강이 되고, 앱 위의 글이 6번째 받음: 어김으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "회원이 쓰면",
+   "role": "해 보기",
+   "title": "초대 문자는 회원에게 편한 기능입니다",
+   "body": "만드는 사람이 잠금은 고쳤습니다. 이번에는 친구에게 초대 문자를 보내는 기능을 봅니다. 회원이 친구 한 명에게 한 통을 보내고, 찾은 위협에도 요구에도 이 기능 이야기는 없습니다.",
+   "takeaway": "앱 위의 문자 수와, 요구의 빈 둘째 줄을 보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "기능"
+    ],
+    [
+     "요구",
+     "아직 없음"
+    ],
+    [
+     "지켰나?",
+     "—"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "5번 틀리면 잠그기",
+       "—"
+      ],
+      "reveal": []
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": false,
+      "harmed": false,
+      "tag": "문자 1통",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "비밀번호 맞히기"
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": "teal"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "회원",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "reference": true
+     },
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "친구 1명",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 회원이 생기고, 회원의 화살표가 파란 모임 앱에 닿자 앱 위에 초록 문자 1통이 뜹니다. 요구의 둘째 줄은 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공격자가 쓰면",
+   "role": "해 보기",
+   "title": "같은 기능을 나쁜 뜻으로 쓰면 스팸이 됩니다",
+   "body": "이번에는 공격자가 같은 기능을 쓴다고 이야기해 봅니다. 모르는 사람 천 명에게 광고를 보내면 앱은 그대로 다 보냅니다. 이렇게 기능을 악용하는 이야기를 적어 빠진 요구를 찾는 방법을 오용 사례라고 합니다.",
+   "takeaway": "4단계와 견주어 쓰는 사람과 앱 위의 문자 수가 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "오용 사례"
+    ],
+    [
+     "요구",
+     "아직 없음"
+    ],
+    [
+     "지켰나?",
+     "—"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "5번 틀리면 잠그기",
+       "—"
+      ],
+      "reveal": []
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": false,
+      "harmed": true,
+      "tag": "문자 1,000통",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "비밀번호 맞히기"
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": "charcoal"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "공격자",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "pN",
+       "a"
+      ],
+      "name": "오용 사례",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "reference": true
+     },
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "모르는 1,000명",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "회원이 있던 자리에 공격자가 있고, 화살표가 모임 앱에 닿자 앱이 빨강이 되며 위에 문자 1,000통이 뜹니다. 공격자와 앱을 두른 점선 구역에 오용 사례라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빠진 요구",
+   "role": "해 보기",
+   "title": "이야기에서 빠진 요구 한 줄이 나옵니다",
+   "body": "천 통이 나가지 않게 하려면 하루에 보낼 수를 정해야 합니다. 친구를 초대하기에는 열 통이면 넉넉하니 하루 10통까지라고 적습니다. 위협 목록만 보았다면 적지 못했을 문장입니다.",
+   "takeaway": "요구의 두 줄이 저마다 어디에서 왔는지 화살표와 선을 거슬러 가 보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "오용 사례"
+    ],
+    [
+     "요구",
+     "하루 10통"
+    ],
+    [
+     "지켰나?",
+     "—"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "5번 틀리면 잠그기",
+       "하루 10통까지"
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": false,
+      "harmed": true,
+      "tag": "문자 1,000통",
+      "tagTone": "red",
+      "reveal": []
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "비밀번호 맞히기"
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": "charcoal"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "공격자",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "pN",
+       "a"
+      ],
+      "name": "오용 사례",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "reference": true
+     },
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "carry": {
+       "value": "1,000통",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오용 사례 구역 안의 빨간 앱에서 화살표가 요구 종이에 닿고, 비어 있던 둘째 줄에 하루 10통까지가 적힙니다. 첫 줄 5번 틀리면 잠그기는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 줄로 확인",
+   "role": "답",
+   "title": "요구대로 고쳤는지 이제 가를 수 있습니다",
+   "body": "만드는 사람은 두 문장대로 앱을 고칩니다. 여섯 번 틀려 보고 천 통을 보내 보면 둘 다 지켰다고 말할 수 있습니다. 위협에서 한 줄, 오용 사례에서 한 줄이 나와 안전하게라는 말을 대신했습니다.",
+   "takeaway": "앱 위의 글을 1단계의 물음표와 견주어 보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "위협과 오용"
+    ],
+    [
+     "요구",
+     "두 문장"
+    ],
+    [
+     "지켰나?",
+     "모두 지킴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "5번 틀리면 잠그기",
+       "하루 10통까지"
+      ],
+      "reveal": []
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": true,
+      "harmed": false,
+      "tag": "둘 다 지킴",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "비밀번호 맞히기"
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": "charcoal"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "공격자",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "pN",
+       "a"
+      ],
+      "name": "오용 사례",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "reference": true
+     },
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "두 문장",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 줄이 적힌 요구 종이에서 화살표가 모임 앱에 닿자 앱이 초록이 되고, 앱 위에 둘 다 지킴이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공연 표 앱",
+   "role": "사례",
+   "title": "표를 파는 앱에서도 나쁘게 써 보면 빠진 줄이 보입니다",
+   "body": "공연 표를 파는 앱입니다. 카드 번호 엿보기라는 위협에서 번호를 가리라는 요구는 이미 나왔습니다. 암표상이 표 사기를 나쁘게 쓰는 이야기를 해 보니 한 사람 4장까지라는 줄이 빠져 있었고, 지금 앱은 그 줄을 어깁니다.",
+   "takeaway": "새로 적힌 둘째 줄이 어디에서 왔는지 보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "오용 사례"
+    ],
+    [
+     "요구",
+     "4장까지"
+    ],
+    [
+     "지켰나?",
+     "어김"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "카드 번호 가리기",
+       "한 사람 4장까지"
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "표 앱",
+      "nameSide": "below",
+      "done": false,
+      "harmed": true,
+      "tag": "200장 팔림",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "카드 번호 엿보기"
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": "charcoal"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "암표상",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "pN",
+       "a"
+      ],
+      "name": "오용 사례",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "200장",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "carry": {
+       "value": "200장",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "찾은 위협은 카드 번호 엿보기이고 요구의 첫 줄은 카드 번호 가리기입니다. 오용 사례 구역의 암표상에게서 화살표가 표 앱에 닿아 앱이 빨강이 되며 200장 팔림이 뜨고, 이어 앱에서 간 화살표가 요구의 둘째 줄에 한 사람 4장까지를 적습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "위협에서 적고, 나쁘게 써 보며 빈 줄을 채웁니다",
+   "body": "안전하게라는 말은 해 볼 일이 있는 문장으로 바꿔야 확인할 수 있습니다. 위협마다 한 줄씩 적고, 기능마다 나쁘게 쓰는 이야기를 해 봅니다. 지켰는지 가를 수 없는 줄이 남으면 다시 적습니다.",
+   "takeaway": "메모의 두 가지를 요구로 이어진 두 곳에서 찾아보세요.",
+   "chips": [
+    [
+     "나온 곳",
+     "위협과 오용"
+    ],
+    [
+     "요구",
+     "두 문장"
+    ],
+    [
+     "지켰나?",
+     "모두 지킴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "요구",
+      "sub": "보안 요구사항",
+      "nameSide": "left",
+      "w": 150,
+      "topPad": true,
+      "rows": [
+       "5번 틀리면 잠그기",
+       "하루 10통까지"
+      ],
+      "reveal": []
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "모임 앱",
+      "nameSide": "below",
+      "done": true,
+      "harmed": false,
+      "tag": "둘 다 지킴",
+      "tagTone": "green",
+      "reveal": []
+     },
+     "h": {
+      "type": "sheet",
+      "title": "찾은 위협",
+      "w": 142,
+      "rows": [
+       "비밀번호 맞히기"
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "color": "charcoal"
+     },
+     "pN": {
+      "type": "label",
+      "at": "pN",
+      "text": "공격자",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "pN",
+       "a"
+      ],
+      "name": "오용 사례",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "hr": {
+      "from": "h",
+      "to": "r",
+      "reference": true
+     },
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "reference": true
+     },
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": "위협 + 오용 사례 = 확인할 문장"
+   },
+   "description": "7단계 그림으로 돌아옵니다. 찾은 위협과 오용 사례 구역이 두 줄이 적힌 요구 종이와 이어지고, 초록 앱 위에 둘 다 지킴이 있습니다. 메모에 위협 + 오용 사례 = 확인할 문장이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "h": [0, -14], "a": [17, 0], "p": [17, -12], "pN": [19.6, -14.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
