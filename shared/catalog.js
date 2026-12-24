@@ -3524,6 +3524,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "software-engineering/design-levels"
+            },
+            {
+              "id": "25",
+              "ref": "software-engineering/modules"
             }
           ]
         }
@@ -11846,6 +11850,20 @@ const courseCatalog = {
             "computer-architecture/layers"
           ],
           "page": "software-engineering/design-levels.html"
+        },
+        {
+          "id": "modules",
+          "title": "결제 회사가 바뀌어도 모듈 하나만 고치기",
+          "titleEn": "Changing the pay company by fixing one module",
+          "question": "결제 회사를 바꿀 때 고칠 곳을 한 모듈 안에만 가두려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/design-levels",
+            "programming/libraries",
+            "programming/methods-encapsulation",
+            "algorithms/abstract-data-types"
+          ],
+          "page": "software-engineering/modules.html"
         }
       ]
     },
@@ -13579,6 +13597,7 @@ const courseCatalog = {
     "software-engineering/state-diagrams": "software-engineering",
     "software-engineering/pre-postconditions": "software-engineering",
     "software-engineering/design-levels": "software-engineering",
+    "software-engineering/modules": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
