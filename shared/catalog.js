@@ -3449,14 +3449,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "33",
-              "ref": "security/injection"
+              "ref": "security/secure-channel"
             },
             {
               "id": "34",
-              "ref": "security/memorybug"
+              "ref": "security/injection"
             },
             {
               "id": "35",
+              "ref": "security/memorybug"
+            },
+            {
+              "id": "36",
               "ref": "security/supply-chain"
             }
           ]
@@ -3469,15 +3473,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "security/secure-boot"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/side-channels"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "security/forged-routes"
             }
           ]
@@ -3490,19 +3494,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "security/social-engineering"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "security/privacy-control"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "security/anonymization"
             }
           ]
@@ -3515,7 +3519,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "security/quantum"
             }
           ]
@@ -12151,6 +12155,21 @@ const courseCatalog = {
           "page": "security/reference-monitor.html"
         },
         {
+          "id": "secure-channel",
+          "title": "안전한 채널이 갖추는 네 가지 확인",
+          "titleEn": "The four checks of a secure channel",
+          "question": "주소창에 자물쇠가 뜬 사이트와 주고받는 글은 엿듣기, 끼어들기, 다시 보내기를 견디려고 무엇을 갖추었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/certificates",
+            "security/mac",
+            "security/one-time-passwords",
+            "network/sniffing",
+            "network/mitm"
+          ],
+          "page": "security/secure-channel.html"
+        },
+        {
           "id": "defense-in-depth",
           "title": "울타리 하나에 기대지 않고 겹겹이 막기",
           "titleEn": "Many defenses, not one fence",
@@ -14329,6 +14348,7 @@ const courseCatalog = {
     "security/rbac-abac": "security",
     "security/audit-trail": "security",
     "security/reference-monitor": "security",
+    "security/secure-channel": "security",
     "security/injection": "security",
     "security/memorybug": "security",
     "security/supply-chain": "security",
