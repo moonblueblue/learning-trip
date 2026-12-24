@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="앱 코드에서 학생 목록을 데이터베이스에 묻고 결과를 받으려면 어떤 차례를 거칠까요?">
+<title>준비된 문장</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=76568a1135412119"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6857a9b242c52bad"></script>
+<script defer blocking="render" src="./prepared-statements.en.js?v=6ec78b422896383f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 SQL 고급과 프로그램에서 쓰기</p>
+    <h1>준비된 문장</h1>
+    <p>앱 코드에서 학생 목록을 데이터베이스에 묻고 결과를 받으려면 어떤 차례를 거칠까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이름 하나로 학생 찾기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이름 하나로 학생 찾기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/prepared-statements.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 앱과 DBMS 사이의 연결에서 요청과 응답의 방향을 바꾼다. 작은따옴표가 들어간 이름으로 직접 붙이기와 자리 표시자를 대조하고 같은 틀로 두 행을 받아 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "앱 코드에서 학생 목록을 데이터베이스에 묻고 결과를 받으려면 어떤 차례를 거칠까요?",
+ "terms": [
+  {
+   "term": "데이터베이스 연결",
+   "meaning": "앱이 데이터베이스 관리 시스템에 질의를 보내고 결과를 받을 통로입니다.",
+   "step": 1
+  },
+  {
+   "term": "준비된 문장",
+   "meaning": "입력값 자리를 비워 두고 미리 준비한 질의 틀입니다.",
+   "step": 4
+  },
+  {
+   "term": "자리 표시자",
+   "meaning": "질의 틀에서 값을 따로 전달할 자리를 나타내는 기호입니다.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "통로 열기",
+   "role": "문제",
+   "title": "학생 번호를 어디로 물을까요?",
+   "body": "앱은 데이터베이스 관리 시스템인 DBMS와 데이터베이스 연결을 엽니다. Java에서 JDBC는 프로그램이 연결을 열고 SQL을 실행할 때 쓰는 인터페이스입니다. 학생 표 S에는 번호 id와 이름 name이 있습니다.",
+   "takeaway": "앱에서 DBMS로 연결이 이어집니다.",
+   "chips": [
+    [
+     "이름",
+     "–"
+    ],
+    [
+     "동작",
+     "연결"
+    ],
+    [
+     "결과 행",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "–"
+      ],
+      "harmed": false,
+      "done": false,
+      "reveal": [],
+      "tag": "name = '…'"
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "✓"
+      ],
+      "harmed": false,
+      "done": true,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ]
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "a",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "연결",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     }
+    },
+    "memo": null
+   },
+   "description": "앱에서 DBMS로 연결이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "붙이기",
+   "role": "해 보기",
+   "title": "이름 한가운데에 작은따옴표가 있습니다",
+   "body": "학생 이름 O'Neil을 작은따옴표 사이에 그대로 붙이면 WHERE name = 'O'Neil'이 됩니다. 이름 속 작은따옴표가 O 다음에서 문자열을 끝내 버립니다.",
+   "takeaway": "DBMS 위에서 'O' 뒤에 남은 Neil'을 봅니다.",
+   "chips": [
+    [
+     "이름",
+     "O'Neil"
+    ],
+    [
+     "동작",
+     "붙이기"
+    ],
+    [
+     "결과 행",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "–"
+      ],
+      "harmed": false,
+      "done": false,
+      "reveal": [],
+      "tag": "name = '…'"
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "!"
+      ],
+      "harmed": true,
+      "done": false,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ],
+      "tag": "name = 'O' · Neil' 오류"
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "a",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "'O'Neil'",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     }
+    },
+    "memo": null
+   },
+   "description": "DBMS 위에서 'O' 뒤에 남은 Neil'을 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오류 받기",
+   "role": "해 보기",
+   "title": "번호 대신 오류가 돌아옵니다",
+   "body": "DBMS는 남은 Neil을 이 문장에 맞게 해석할 수 없습니다. 앱은 오류를 받아 처리합니다. 이 예에서는 문장마다 실행을 마치므로 같은 연결로 다시 시도합니다.",
+   "takeaway": "화살표가 앱을 향하고 앱에도 느낌표가 생깁니다.",
+   "chips": [
+    [
+     "이름",
+     "O'Neil"
+    ],
+    [
+     "동작",
+     "오류"
+    ],
+    [
+     "결과 행",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "!"
+      ],
+      "harmed": true,
+      "done": false,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ],
+      "tag": "name = '…'"
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "!"
+      ],
+      "harmed": true,
+      "done": false,
+      "reveal": [],
+      "tag": "name = 'O' · Neil' 오류"
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "b",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "오류",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     }
+    },
+    "memo": null
+   },
+   "description": "화살표가 앱을 향하고 앱에도 느낌표가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "틀 준비",
+   "role": "해 보기",
+   "title": "이름 자리를 비워 둡니다",
+   "body": "앱은 SELECT id FROM S WHERE name = ? ORDER BY id를 준비된 문장으로 만듭니다. 물음표는 값이 들어갈 자리 표시자입니다. JDBC에서는 연결의 prepareStatement에 이 틀을 넘깁니다.",
+   "takeaway": "카드의 name = ?에서 이름 자리에 물음표만 있습니다.",
+   "chips": [
+    [
+     "이름",
+     "O'Neil"
+    ],
+    [
+     "동작",
+     "준비"
+    ],
+    [
+     "결과 행",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "?"
+      ],
+      "harmed": false,
+      "done": false,
+      "reveal": []
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "?"
+      ],
+      "harmed": false,
+      "done": false,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ]
+     },
+     "q": {
+      "type": "card",
+      "column": "a",
+      "tab": "준비된 문장",
+      "icon": "search",
+      "head": "자리 표시자",
+      "value": "name = ?",
+      "w": 130
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "a",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "name = ?",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     },
+     "template": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "카드의 name = ?에서 이름 자리에 물음표만 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값 전달",
+   "role": "해 보기",
+   "title": "이름을 값 하나로 넘깁니다",
+   "body": "JDBC에서 setString(1, \"O'Neil\")로 첫 번째 자리에 이름을 연결하고 executeQuery()로 실행합니다. 그림은 프로그램이 틀과 값을 구별하는 순서입니다. 실제 통신 횟수는 드라이버에 따라 달라집니다.",
+   "takeaway": "카드에는 물음표가 그대로이고 DBMS에는 O'Neil이 있습니다.",
+   "chips": [
+    [
+     "이름",
+     "O'Neil"
+    ],
+    [
+     "동작",
+     "값 전달"
+    ],
+    [
+     "결과 행",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "–"
+      ],
+      "harmed": false,
+      "done": false,
+      "reveal": []
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "✓"
+      ],
+      "harmed": false,
+      "done": true,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ],
+      "tag": "O'Neil"
+     },
+     "q": {
+      "type": "card",
+      "column": "a",
+      "tab": "준비된 문장",
+      "icon": "search",
+      "head": "자리 표시자",
+      "value": "name = ?",
+      "w": 130
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "a",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "O'Neil",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     },
+     "template": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "카드에는 물음표가 그대로이고 DBMS에는 O'Neil이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 행",
+   "role": "답",
+   "title": "앱에서 결과를 읽습니다",
+   "body": "학생 표에는 1번 Kim, 2번 O'Neil, 3번 Kim이 있습니다. 앱이 연결을 열고 틀과 값을 정해 실행하면 결과를 한 행씩 읽을 수 있습니다. JDBC에서는 next()로 다음 행으로 옮긴 뒤 id를 읽습니다.",
+   "takeaway": "앱을 향한 선 끝에 번호 2가 보입니다.",
+   "chips": [
+    [
+     "이름",
+     "O'Neil"
+    ],
+    [
+     "동작",
+     "응답"
+    ],
+    [
+     "결과 행",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "2"
+      ],
+      "harmed": false,
+      "done": true,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ],
+      "tag": "학생 id 2"
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "✓"
+      ],
+      "harmed": false,
+      "done": true,
+      "reveal": [],
+      "tag": "O'Neil"
+     },
+     "q": {
+      "type": "card",
+      "column": "a",
+      "tab": "준비된 문장",
+      "icon": "search",
+      "head": "자리 표시자",
+      "value": "name = ?",
+      "w": 130
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "b",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "2",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     },
+     "template": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앱을 향한 선 끝에 번호 2가 보입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "틀 재사용",
+   "role": "사례",
+   "title": "같은 틀에 다른 이름을 넣습니다",
+   "body": "앞의 결과를 닫고 setString(1, \"Kim\")으로 값을 바꿔 다시 실행합니다. ORM은 프로그램의 객체와 표의 행을 짝지어 질의를 만들어 주는 도구입니다. 이때도 입력을 값으로 구분해야 합니다.",
+   "takeaway": "물음표는 그대로이고 이름이 Kim으로 바뀝니다.",
+   "chips": [
+    [
+     "이름",
+     "Kim"
+    ],
+    [
+     "동작",
+     "재사용"
+    ],
+    [
+     "결과 행",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "–"
+      ],
+      "harmed": false,
+      "done": false,
+      "reveal": []
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "✓"
+      ],
+      "harmed": false,
+      "done": true,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ],
+      "tag": "Kim"
+     },
+     "q": {
+      "type": "card",
+      "column": "a",
+      "tab": "준비된 문장",
+      "icon": "search",
+      "head": "자리 표시자",
+      "value": "name = ?",
+      "w": 130
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "a",
+      "to": "b",
+      "phase": 0,
+      "carry": {
+       "value": "Kim",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     },
+     "template": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "물음표는 그대로이고 이름이 Kim으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 행",
+   "role": "정리",
+   "title": "끝까지 읽은 뒤 닫습니다",
+   "body": "이번에는 next()가 두 번 참이 됩니다. 그때마다 id를 읽고 다음 행이 없으면 결과와 준비된 문장과 연결을 차례로 닫습니다.",
+   "takeaway": "앱 위에 학생 번호 1과 3이 보입니다.",
+   "chips": [
+    [
+     "이름",
+     "Kim"
+    ],
+    [
+     "동작",
+     "응답"
+    ],
+    [
+     "결과 행",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "name": "앱",
+      "icon": "app-window",
+      "nameSide": "below",
+      "cells": [
+       "✓"
+      ],
+      "harmed": false,
+      "done": true,
+      "reveal": [
+       "cells",
+       "done",
+       "harmed"
+      ],
+      "tag": "학생 id 1 · 3"
+     },
+     "b": {
+      "type": "device",
+      "level": "a",
+      "name": "DBMS",
+      "icon": "database",
+      "nameSide": "below",
+      "cells": [
+       "✓"
+      ],
+      "harmed": false,
+      "done": true,
+      "reveal": [],
+      "tag": "Kim"
+     },
+     "q": {
+      "type": "card",
+      "column": "a",
+      "tab": "준비된 문장",
+      "icon": "search",
+      "head": "자리 표시자",
+      "value": "name = ?",
+      "w": 130
+     }
+    },
+    "links": {
+     "wire": {
+      "from": "b",
+      "to": "a",
+      "phase": 0,
+      "carry": {
+       "value": "1 3",
+       "tone": "teal"
+      },
+      "label": "데이터베이스 연결"
+     },
+     "template": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앱 위에 학생 번호 1과 3이 보입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [24], "q": [-15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

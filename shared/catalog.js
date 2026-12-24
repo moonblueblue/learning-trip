@@ -2619,10 +2619,14 @@ const courseCatalog = {
             },
             {
               "id": "20",
-              "ref": "database/recursive-queries"
+              "ref": "database/prepared-statements"
             },
             {
               "id": "21",
+              "ref": "database/recursive-queries"
+            },
+            {
+              "id": "22",
               "ref": "database/window-functions"
             }
           ]
@@ -2635,39 +2639,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "database/er-basics"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "database/attribute-kinds"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "database/cardinality"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "database/weak-entities"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "database/er-to-relations"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "database/anomalies-fd"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "database/decomposition"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "database/normal-forms"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "database/multivalued-dependencies"
             }
           ]
@@ -2680,19 +2684,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "database/semi-structured"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "database/spatial-data"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "database/nosql-models"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "database/graph-databases"
             }
           ]
@@ -2705,27 +2709,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "database/file-organization"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "database/page-layout"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "database/row-column-storage"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "database/indexing"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "database/clustered-index"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "database/b-plus-tree"
             }
           ]
@@ -2738,15 +2742,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "database/query-processing"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "database/selectivity"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "database/covering-index"
             }
           ]
@@ -2759,23 +2763,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "database/transactions"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "database/serializability"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "database/locks"
             }
           ]
@@ -2788,15 +2792,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "database/failures-storage"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "database/security-privacy"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/inference-attacks"
             }
           ]
@@ -9499,6 +9503,23 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "database/inference-attacks.html"
+        },
+        {
+          "id": "prepared-statements",
+          "title": "준비된 문장",
+          "titleEn": "Prepared statement",
+          "question": "앱 코드에서 학생 목록을 데이터베이스에 묻고 결과를 받으려면 어떤 차례를 거칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql",
+            "database/system-structure",
+            "programming/api",
+            "programming/libraries",
+            "programming/strings",
+            "programming/input-validation",
+            "network/tcp-handshake"
+          ],
+          "page": "database/prepared-statements.html"
         }
       ]
     },
@@ -11311,6 +11332,7 @@ const courseCatalog = {
     "database/views-access": "databases",
     "database/commit-rollback": "databases",
     "database/constraints": "databases",
+    "database/prepared-statements": "databases",
     "database/recursive-queries": "databases",
     "database/window-functions": "databases",
     "database/er-basics": "databases",
