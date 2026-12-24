@@ -2902,22 +2902,26 @@ const courseCatalog = {
             },
             {
               "id": "39",
-              "ref": "database/row-column-storage"
+              "ref": "database/buffer-pool"
             },
             {
               "id": "40",
-              "ref": "database/indexing"
+              "ref": "database/row-column-storage"
             },
             {
               "id": "41",
-              "ref": "database/clustered-index"
+              "ref": "database/indexing"
             },
             {
               "id": "42",
-              "ref": "database/b-plus-tree"
+              "ref": "database/clustered-index"
             },
             {
               "id": "43",
+              "ref": "database/b-plus-tree"
+            },
+            {
+              "id": "44",
               "ref": "database/hash-bitmap-index"
             }
           ]
@@ -2930,15 +2934,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "database/query-processing"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "database/selectivity"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "database/covering-index"
             }
           ]
@@ -2951,39 +2955,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "database/transactions"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "database/serializability"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "database/locks"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/two-phase-locking"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/phantoms"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/timestamp-optimistic"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/mvcc"
             }
           ]
@@ -2996,23 +3000,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/failures-storage"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/security-privacy"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/data-states"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3025,20 +3029,24 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "database/star-schema"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "database/data-mining"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "database/data-governance"
+            },
+            {
+              "id": "66",
+              "ref": "database/parallel-architectures"
             }
           ]
         }
@@ -10497,6 +10505,34 @@ const courseCatalog = {
             "math/sampling-bias"
           ],
           "page": "database/data-governance.html"
+        },
+        {
+          "id": "parallel-architectures",
+          "title": "무엇을 함께 쓸까",
+          "titleEn": "What to share",
+          "question": "기계 여러 대로 데이터베이스 하나를 돌릴 때 메모리와 디스크를 함께 쓸까요, 따로 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/system-structure",
+            "computer-architecture/cache-coherence",
+            "computer-architecture/warehouse-scale"
+          ],
+          "page": "database/parallel-architectures.html"
+        },
+        {
+          "id": "buffer-pool",
+          "title": "페이지를 메모리에 두기",
+          "titleEn": "Keeping pages in memory",
+          "question": "같은 페이지를 다시 읽을 때 디스크까지 가지 않으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/page-layout",
+            "computer-architecture/cache",
+            "computer-architecture/cache-policies",
+            "computer-architecture/io-basics",
+            "os/pagecache"
+          ],
+          "page": "database/buffer-pool.html"
         }
       ]
     },
@@ -12596,6 +12632,7 @@ const courseCatalog = {
     "database/graph-databases": "databases",
     "database/file-organization": "databases",
     "database/page-layout": "databases",
+    "database/buffer-pool": "databases",
     "database/row-column-storage": "databases",
     "database/indexing": "databases",
     "database/clustered-index": "databases",
@@ -12622,6 +12659,7 @@ const courseCatalog = {
     "database/star-schema": "databases",
     "database/data-mining": "databases",
     "database/data-governance": "databases",
+    "database/parallel-architectures": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
