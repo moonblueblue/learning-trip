@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="세 번째 조각만 사라지면 TCP는 그것을 어떻게 알아채고 되찾을까요?">
+<title>TCP가 빠진 조각을 되찾는 법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=76568a1135412119"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=55dd8b2543065977"></script>
+<script defer blocking="render" src="./tcp.en.js?v=c7f898f15eeba059"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 TCP</p>
+    <h1>TCP가 빠진 조각을 되찾는 법</h1>
+    <p>세 번째 조각만 사라지면 TCP는 그것을 어떻게 알아채고 되찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 답 세 번, 또는 시간 초과</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 답 세 번, 또는 시간 초과</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/tcp.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// TCP 헤더에는 두 포트 번호와 순서 번호, 확인 번호, 윈도 크기, SYN 같은 표시가 들어간다. 시간 초과를 정하는 셈은 RFC 6298을 따랐다. 새로 잰 값을 평균에 1/8, 흔들림에 1/4만큼 반영하고, 평균에 흔들림의 네 배를 더한다. 1초보다 작으면 1초로 올린다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "세 번째 조각만 사라지면 TCP는 그것을 어떻게 알아채고 되찾을까요?",
+ "terms": [
+  {
+   "term": "중복 확인 응답",
+   "meaning": "빠진 곳이 메워지지 않아 앞에서 보낸 것과 같은 번호로 다시 보내는 확인 응답",
+   "step": 3
+  },
+  {
+   "term": "빠른 재전송",
+   "meaning": "중복 확인 응답이 세 번 오면 시간을 기다리지 않고 바로 다시 보내는 일",
+   "step": 4
+  },
+  {
+   "term": "재전송 시간 초과",
+   "meaning": "이 시간 안에 답이 없으면 다시 보내는 한도. 줄여서 RTO",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셋째가 빔",
+   "role": "문제",
+   "title": "여섯을 보냈는데 3번만 닿지 않았습니다",
+   "body": "조각 하나에 1,000바이트씩 여섯을 이어 보냈습니다. 받는 쪽에는 3번 자리만 비어 있습니다. 보내는 쪽은 받는 쪽을 볼 수 없습니다. 무엇으로 알아챌까요?",
+   "takeaway": "받은 조각에서 비어 있는 번호를 찾아보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "3번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "?"
+    ],
+    [
+     "시간 초과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center"
+     },
+     "a": {
+      "type": "computer"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       null,
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "waiting": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽과 받는 쪽이 점선으로 이어져 있고, 받는 쪽 옆 받은 조각에서 3번 자리만 비어 있고, 칸마다 첫 바이트의 번호 1, 1001, 2001, 3001, 4001, 5001이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 번호",
+   "role": "해 보기",
+   "title": "확인 번호는 다음에 받을 바이트입니다",
+   "body": "TCP는 조각이 아니라 바이트에 번호를 매깁니다. 1번 조각은 1, 2번은 1001, 3번은 2001부터입니다. 2번까지 받은 쪽은 다음에 2001을 달라고 답합니다.",
+   "takeaway": "답에 적힌 번호가 몇 번 조각의 시작인지 말해 보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "3번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "?"
+    ],
+    [
+     "시간 초과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "온 답: 다음은 2001번째 바이트",
+      "tagTone": "paper",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       null,
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "ACK 2001"
+      },
+      "phase": 0
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "waiting": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "ACK 2001이 받는 쪽에서 보내는 쪽으로 가고, 보내는 쪽에 온 답: 다음은 2001번째 바이트라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 답 세 번",
+   "role": "해 보기",
+   "title": "뒤 조각이 올 때마다 같은 답이 옵니다",
+   "body": "4, 5, 6번이 닿을 때마다 받는 쪽은 또 2001이라고 답합니다. 3번이 아직 없기 때문입니다. 이렇게 되풀이되는 답을 중복 확인 응답이라고 합니다.",
+   "takeaway": "같은 번호의 답이 몇 번 갔는지 읽어 보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "3번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "같은 답 셋"
+    ],
+    [
+     "시간 초과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "온 답: 다음은 2001번째 바이트",
+      "tagTone": "paper",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "중복 확인 응답: 2001, 2001, 2001",
+      "tagTone": "teal"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       null,
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "ACK 2001 × 3"
+      },
+      "phase": 0
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "waiting": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "받는 쪽에 중복 확인 응답: 2001, 2001, 2001이라고 적히고, ACK 2001이 세 번이라는 글이 보내는 쪽으로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 다시",
+   "role": "해 보기",
+   "title": "세 번째 되풀이에 3번을 바로 보냅니다",
+   "body": "같은 답이 한두 번이면 순서가 조금 뒤바뀐 것일 수 있습니다. 세 번이면 사라졌다고 보고 3번을 바로 다시 보냅니다. 이것을 빠른 재전송이라고 합니다.",
+   "takeaway": "비어 있던 자리가 어떻게 됐는지 보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "3번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "같은 답 셋"
+    ],
+    [
+     "시간 초과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "빠른 재전송: 같은 답 셋이면",
+      "tone": "teal"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "온 답: 다음은 2001번째 바이트",
+      "tagTone": "paper",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "중복 확인 응답: 2001, 2001, 2001",
+      "tagTone": "teal"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false,
+      "marked": [
+       2
+      ],
+      "reveal": [
+       2
+      ]
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 0,
+      "label": "3번 다시"
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "carry": {
+       "value": "3"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽 이름 아래에 빠른 재전송: 같은 답 셋이면이라고 적히고, 3이 받는 쪽을 지나 빈자리에 들어가 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답이 없으면",
+   "role": "답",
+   "title": "같은 답이 모자라면 시간으로 알아챕니다",
+   "body": "맨 뒤의 6번이 사라지면 뒤따르는 조각이 없어 같은 답도 오지 않습니다. 그래서 정해 둔 시간 안에 답이 없으면 다시 보냅니다. 이 한도를 재전송 시간 초과라고 합니다.",
+   "takeaway": "보내는 쪽 위와 아래에서 다시 보내는 두 가지 때를 찾아보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "6번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "시간"
+    ],
+    [
+     "시간 초과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "빠른 재전송: 같은 답이 없어 못 함",
+      "tone": "gray"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "재전송 시간 초과: 답이 없으면",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "중복 확인 응답: 안 옴",
+      "tagTone": "gray"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false,
+      "marked": [
+       2,
+       5
+      ],
+      "reveal": [
+       5
+      ]
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "6"
+      },
+      "phase": 0,
+      "label": "6번 다시"
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "carry": {
+       "value": "6"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "보내는 쪽 위의 글이 재전송 시간 초과: 답이 없으면으로, 아래의 글이 빠른 재전송: 같은 답이 없어 못 함으로, 받는 쪽의 글이 중복 확인 응답: 안 옴으로 바뀌고, 6이 받는 쪽을 지나 마지막 자리에 들어가 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시간 정하기",
+   "role": "답",
+   "title": "잰 왕복 시간으로 한도를 정합니다",
+   "body": "한도가 너무 짧으면 멀쩡한 조각을 또 보내고, 너무 길면 늦게 알아챕니다. 그래서 왕복 시간을 잽니다. 처음 잰 값이 400 ms면 평균은 400, 흔들림은 그 절반인 200으로 보아 1,200 ms로 정합니다.",
+   "takeaway": "표의 평균에 흔들림의 네 배를 더해 1,200이 되는지 세어 보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "6번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "시간"
+    ],
+    [
+     "시간 초과",
+     "1,200 ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "빠른 재전송: 같은 답이 없어 못 함",
+      "tone": "gray"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "재전송 시간 초과: 답이 없으면",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "중복 확인 응답: 안 옴",
+      "tagTone": "gray"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false,
+      "marked": [
+       2,
+       5
+      ],
+      "reveal": [
+       5
+      ]
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     },
+     "v": {
+      "type": "sheet",
+      "w": 166,
+      "rowGap": 2,
+      "sub": "최소 1,000. 고정 500은 이르고 5,000은 늦음",
+      "nameTone": "paper",
+      "nameSide": "below",
+      "name": "시간 초과 = 평균 + 4 × 흔들림 (ms)",
+      "head": [
+       "왕복 − 평균",
+       "평균: 왕복 1/8",
+       "흔들림: 차이 1/4",
+       "시간 초과"
+      ],
+      "rows": [
+       [
+        "400 (처음)",
+        "400",
+        "200 (반)",
+        "1,200"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "waiting": null,
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "carry": {
+       "value": "400 ms"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "값을 고정하면: 짧으면 너무 일찍, 길면 너무 늦게 다시 보낸다"
+   },
+   "description": "보내는 쪽 옆에 시간 초과의 표가 서고, 왕복 400, 평균 400, 흔들림 200, 시간 초과 1,200이 적힙니다. 표 아래에 시간 초과 = 평균 + 4 × 흔들림, 최소 1,000, 고정 500은 이르고 5,000은 늦음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 재기",
+   "role": "답",
+   "title": "잴 때마다 평균과 흔들림을 고칩니다",
+   "body": "이번에는 600 ms입니다. 평균은 새 값 쪽으로 1/8만큼 옮겨 425가 됩니다. 흔들림은 평균과의 차이 200 쪽으로 1/4만큼 옮기는데, 이미 200이라 그대로여서 1,225 ms입니다.",
+   "takeaway": "표 아래의 셈을 따라 1,225가 나오는지 확인해 보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "6번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "시간"
+    ],
+    [
+     "시간 초과",
+     "1,225 ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "빠른 재전송: 같은 답이 없어 못 함",
+      "tone": "gray"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "재전송 시간 초과: 답이 없으면",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "중복 확인 응답: 안 옴",
+      "tagTone": "gray"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false,
+      "marked": [
+       2,
+       5
+      ],
+      "reveal": [
+       5
+      ]
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     },
+     "v": {
+      "type": "sheet",
+      "w": 166,
+      "rowGap": 2,
+      "sub": "최소 1,000. 고정 500은 이르고 5,000은 늦음",
+      "nameTone": "paper",
+      "nameSide": "below",
+      "name": "시간 초과 = 평균 + 4 × 흔들림 (ms)",
+      "head": [
+       "왕복 − 평균",
+       "평균: 왕복 1/8",
+       "흔들림: 차이 1/4",
+       "시간 초과"
+      ],
+      "rows": [
+       [
+        "600 − 400",
+        "400 → 425",
+        "200 → 200",
+        "1,225"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "waiting": null,
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "carry": {
+       "value": "600 ms"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표가 왕복 − 평균 600 − 400, 평균 400에서 425, 흔들림 200 그대로, 시간 초과 1,225로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "승강기 안",
+   "role": "사례",
+   "title": "전파가 나빠지면 한도가 크게 늘어납니다",
+   "body": "휴대폰을 들고 승강기에 타면 왕복 시간이 1,385 ms까지 튈 수 있습니다. 평균은 545, 흔들림은 390으로 커져 한도는 2,105 ms로 늘어납니다. 늦게 오는 답을 잃은 것으로 잘못 보지 않으려는 것입니다.",
+   "takeaway": "평균과 흔들림 가운데 어느 쪽이 시간 초과를 더 늘렸는지 세어 보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "6번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "시간"
+    ],
+    [
+     "시간 초과",
+     "2,105 ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "빠른 재전송: 같은 답이 없어 못 함",
+      "tone": "gray"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "재전송 시간 초과: 답이 없으면",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "중복 확인 응답: 안 옴",
+      "tagTone": "gray"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false,
+      "marked": [
+       2,
+       5
+      ],
+      "reveal": [
+       5
+      ]
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     },
+     "v": {
+      "type": "sheet",
+      "w": 166,
+      "rowGap": 2,
+      "sub": "최소 1,000. 고정 500은 이르고 5,000은 늦음",
+      "nameTone": "paper",
+      "nameSide": "below",
+      "name": "시간 초과 = 평균 + 4 × 흔들림 (ms)",
+      "head": [
+       "왕복 − 평균",
+       "평균: 왕복 1/8",
+       "흔들림: 차이 1/4",
+       "시간 초과"
+      ],
+      "rows": [
+       [
+        "1,385 − 425",
+        "425 → 545",
+        "200 → 390",
+        "2,105"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "waiting": null,
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "carry": {
+       "value": "1,385 ms"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "표가 왕복 − 평균 1,385 − 425, 평균 425에서 545, 흔들림 200에서 390, 시간 초과 2,105로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "같은 답과 시간, 둘로 빠진 것을 압니다",
+   "body": "같은 확인 번호가 세 번 되풀이되면 바로 다시 보내고, 그렇지 못하면 시간이 지나 다시 보냅니다. 그 시간은 잰 왕복 시간의 평균과 흔들림으로 정합니다.",
+   "takeaway": "둘 가운데 어느 쪽이 더 빨리 알아채는지 말해 보세요.",
+   "chips": [
+    [
+     "빠진 조각",
+     "6번 조각"
+    ],
+    [
+     "알아챈 방법",
+     "시간"
+    ],
+    [
+     "시간 초과",
+     "2,105 ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 3.2,
+      "dy": -6.6,
+      "text": "보내는 쪽",
+      "align": "center",
+      "sub": "빠른 재전송: 같은 답이 없어 못 함",
+      "tone": "gray"
+     },
+     "a": {
+      "type": "computer",
+      "tag": "재전송 시간 초과: 답이 없으면",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": -2.8,
+      "dy": -2.8,
+      "text": "받는 쪽",
+      "align": "right"
+     },
+     "b": {
+      "type": "computer",
+      "tag": "중복 확인 응답: 안 옴",
+      "tagTone": "gray"
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "1001",
+       "2001",
+       "3001",
+       "4001",
+       "5001"
+      ],
+      "name": false,
+      "marked": [
+       2,
+       5
+      ]
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": 5.6,
+      "dy": -9.95,
+      "text": "받은 조각",
+      "align": "center"
+     },
+     "v": {
+      "type": "sheet",
+      "w": 166,
+      "rowGap": 2,
+      "sub": "최소 1,000. 고정 500은 이르고 5,000은 늦음",
+      "nameTone": "paper",
+      "nameSide": "below",
+      "name": "시간 초과 = 평균 + 4 × 흔들림 (ms)",
+      "head": [
+       "왕복 − 평균",
+       "평균: 왕복 1/8",
+       "흔들림: 차이 1/4",
+       "시간 초과"
+      ],
+      "rows": [
+       [
+        "1,385 − 425",
+        "425 → 545",
+        "200 → 390",
+        "2,105"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "bh": {
+      "from": "b",
+      "to": "h",
+      "waiting": null,
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "waiting": null,
+      "reference": true
+     }
+    },
+    "memo": "같은 답 3번, 또는 시간 초과면 다시 보낸다"
+   },
+   "description": "칸과 표가 그대로이고 선이 모두 조용합니다. 메모 같은 답 3번, 또는 시간 초과면 다시 보낸다가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "label", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -5.6], "b": [0, 16.2], "h": [12.8, 16.6], "v": [18.7, -6.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

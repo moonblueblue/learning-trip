@@ -2506,6 +2506,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "network/tcp-handshake"
+            },
+            {
+              "id": "32",
+              "ref": "network/tcp"
             }
           ]
         },
@@ -2517,7 +2521,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "network/signals"
             }
           ]
@@ -8853,6 +8857,20 @@ const courseCatalog = {
           "page": "network/tcp-handshake.html"
         },
         {
+          "id": "tcp",
+          "title": "TCP가 빠진 조각을 되찾는 법",
+          "titleEn": "How TCP recovers a missing piece",
+          "question": "세 번째 조각만 사라지면 TCP는 그것을 어떻게 알아채고 되찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/tcp-handshake",
+            "network/go-back-n",
+            "network/sliding-window",
+            "network/encapsulation"
+          ],
+          "page": "network/tcp.html"
+        },
+        {
           "id": "signals",
           "title": "비트를 신호에 싣기",
           "titleEn": "Putting bits onto a signal",
@@ -11374,6 +11392,7 @@ const courseCatalog = {
     "network/sliding-window": "networking",
     "network/go-back-n": "networking",
     "network/tcp-handshake": "networking",
+    "network/tcp": "networking",
     "network/signals": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
