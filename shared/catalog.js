@@ -2758,6 +2758,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "network/vlan"
+            },
+            {
+              "id": "66",
+              "ref": "network/mpls"
             }
           ]
         },
@@ -2769,15 +2773,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "network/wireless-links"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "network/wifi"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "network/cellular"
             }
           ]
@@ -10176,6 +10180,18 @@ const courseCatalog = {
             "network/arp"
           ],
           "page": "network/vlan.html"
+        },
+        {
+          "id": "mpls",
+          "title": "번호표만 보고 넘기기",
+          "titleEn": "Forwarding by label alone",
+          "question": "라우터마다 긴 주소를 표에서 찾는 대신 짧은 번호표만 보고 넘길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/forwarding",
+            "network/circuit-packet"
+          ],
+          "page": "network/mpls.html"
         }
       ]
     },
@@ -13585,6 +13601,7 @@ const courseCatalog = {
     "network/arp": "networking",
     "network/stp": "networking",
     "network/vlan": "networking",
+    "network/mpls": "networking",
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",
