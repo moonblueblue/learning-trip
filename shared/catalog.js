@@ -3326,6 +3326,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "security/defense-in-depth"
+            },
+            {
+              "id": "12",
+              "ref": "security/security-controls"
             }
           ]
         },
@@ -3337,35 +3341,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "security/crypto"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "security/classical-ciphers"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "security/block-ciphers"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "security/kerckhoffs"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "security/crypto-hash"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "security/mac"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "security/password-storage"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/hash-resistance"
             }
           ]
@@ -3378,19 +3382,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/rsa"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/key-exchange"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/signatures"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/certificates"
             }
           ]
@@ -3403,39 +3407,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/auth"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/one-time-passwords"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/single-sign-on"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/oauth"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "security/credential-attacks"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/dac-mac"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/rbac-abac"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/audit-trail"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/reference-monitor"
             }
           ]
@@ -3448,23 +3452,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/secure-channel"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/tls"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "security/injection"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "security/memorybug"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/supply-chain"
             }
           ]
@@ -3477,15 +3481,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "security/secure-boot"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "security/side-channels"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "security/forged-routes"
             }
           ]
@@ -3498,19 +3502,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "security/social-engineering"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "security/privacy-control"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "security/anonymization"
             }
           ]
@@ -3523,11 +3527,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "security/quantum"
             }
           ]
@@ -12208,6 +12212,18 @@ const courseCatalog = {
           "page": "security/privacy-control.html"
         },
         {
+          "id": "security-controls",
+          "title": "막기, 알아채기, 되살리기로 고르는 대책",
+          "titleEn": "Choosing measures that stop, notice or restore",
+          "question": "위험 하나를 줄이려고 고를 수 있는 대책에는 어떤 것들이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/defense-in-depth",
+            "security/risk"
+          ],
+          "page": "security/security-controls.html"
+        },
+        {
           "id": "tls",
           "title": "첫 연결에서 안전한 채널이 생기는 차례",
           "titleEn": "How the first connection becomes a secure channel",
@@ -14383,6 +14399,7 @@ const courseCatalog = {
     "security/privilege-separation": "security",
     "security/trusted-base": "security",
     "security/defense-in-depth": "security",
+    "security/security-controls": "security",
     "security/crypto": "security",
     "security/classical-ciphers": "security",
     "security/block-ciphers": "security",
