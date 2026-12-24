@@ -2650,6 +2650,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "database/selectivity"
+            },
+            {
+              "id": "43",
+              "ref": "database/covering-index"
             }
           ]
         }
@@ -8878,6 +8882,18 @@ const courseCatalog = {
             "math/uniform-binomial"
           ],
           "page": "database/selectivity.html"
+        },
+        {
+          "id": "covering-index",
+          "title": "복합 인덱스와 커버링 인덱스",
+          "titleEn": "Composite and covering indexes",
+          "question": "질의에 필요한 열이 모두 인덱스 안에 있으면 테이블을 열어 볼 필요가 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/selectivity",
+            "database/b-plus-tree"
+          ],
+          "page": "database/covering-index.html"
         }
       ]
     },
@@ -10483,6 +10499,7 @@ const courseCatalog = {
     "database/b-plus-tree": "databases",
     "database/query-processing": "databases",
     "database/selectivity": "databases",
+    "database/covering-index": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",

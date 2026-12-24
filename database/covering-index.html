@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="질의에 필요한 열이 모두 인덱스 안에 있으면 테이블을 열어 볼 필요가 있을까요?">
+<title>복합 인덱스와 커버링 인덱스</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=db7c12ad6f1cf768"></script>
+<script defer blocking="render" src="./covering-index.en.js?v=66ae66863b2c8e5c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 질의 최적화와 튜닝</p>
+    <h1>복합 인덱스와 커버링 인덱스</h1>
+    <p>질의에 필요한 열이 모두 인덱스 안에 있으면 테이블을 열어 볼 필요가 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">1반의 이름 찾기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">1반의 이름 찾기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/covering-index.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 표를 열지 않아도 되는 조건과 탐색 범위가 좁아지는 조건을 가른다. 열 이름만 쓰면 떨어진 A를 놓치므로 두 인덱스의 같은 세 행과 이름이 있는 자리를 보여 준다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "질의에 필요한 열이 모두 인덱스 안에 있으면 테이블을 열어 볼 필요가 있을까요?",
+ "terms": [
+  {
+   "term": "복합 인덱스",
+   "meaning": "여러 열을 정한 순서로 이어 탐색 키로 삼는 인덱스입니다.",
+   "step": 4
+  },
+  {
+   "term": "커버링 인덱스",
+   "meaning": "해당 질의에 필요한 열을 모두 담아 표에서 값을 더 가져올 필요가 없는 인덱스입니다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "질의",
+   "role": "문제",
+   "title": "1반의 이름이 필요합니다",
+   "body": "학생은 세 명입니다. 반으로 찾는 인덱스에는 반과 표의 위치가 들어 있습니다. 이 두 값으로 이름까지 알 수 있을까요?",
+   "takeaway": "질의의 이름과 인덱스의 두 열을 봅니다.",
+   "chips": [
+    [
+     "조건",
+     "?"
+    ],
+    [
+     "이름",
+     "?"
+    ],
+    [
+     "표 조회",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "반=1",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "i": {
+      "type": "sheet",
+      "column": "q",
+      "tab": "인덱스",
+      "head": [
+       "반",
+       "위치"
+      ],
+      "rows": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "2",
+        "3"
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "one": {
+      "from": "q",
+      "to": "i",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "질의의 이름과 인덱스의 두 열을 봅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위치",
+   "role": "해 보기",
+   "title": "두 위치를 얻습니다",
+   "body": "반이 1인 항목을 고르면 위치 1과 2가 남습니다. 위치는 표에서 행을 찾을 때 씁니다.",
+   "takeaway": "표시한 두 항목에서 위치를 읽습니다.",
+   "chips": [
+    [
+     "조건",
+     "반=1"
+    ],
+    [
+     "이름",
+     "?"
+    ],
+    [
+     "표 조회",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "반=1",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "i": {
+      "type": "sheet",
+      "column": "q",
+      "tab": "인덱스 · 1반",
+      "head": [
+       "반",
+       "위치"
+      ],
+      "rows": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "2",
+        "3"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "one": {
+      "from": "q",
+      "to": "i",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표시한 두 항목에서 위치를 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표 열기",
+   "role": "해 보기",
+   "title": "표에서 이름을 읽습니다",
+   "body": "테이블에서 필요한 열만 봅니다. 위치 1은 A이고 위치 2는 B입니다. 두 행의 이름을 가져옵니다.",
+   "takeaway": "위치 1과 2에서 이름을 짚습니다.",
+   "chips": [
+    [
+     "조건",
+     "반=1"
+    ],
+    [
+     "이름",
+     "A, B"
+    ],
+    [
+     "표 조회",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "반=1",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "i": {
+      "type": "sheet",
+      "column": "q",
+      "tab": "인덱스 · 1반",
+      "head": [
+       "반",
+       "위치"
+      ],
+      "rows": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "2",
+        "3"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "level": "i",
+      "tab": "테이블",
+      "head": [
+       "위치",
+       "이름"
+      ],
+      "rows": [
+       [
+        "1",
+        "A"
+       ],
+       [
+        "2",
+        "B"
+       ],
+       [
+        "3",
+        "A"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "one": {
+      "from": "q",
+      "to": "i",
+      "relation": true
+     },
+     "get": {
+      "from": "i",
+      "to": "t",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위치 1과 2에서 이름을 짚습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "열 더하기",
+   "role": "해 보기",
+   "title": "반 다음에 이름을 둡니다",
+   "body": "복합 인덱스는 여러 열을 순서대로 이은 키를 씁니다. 반으로 먼저 정렬하고 같은 반에서는 이름으로 정렬합니다. 읽은 항목에는 체크를 붙입니다.",
+   "takeaway": "1반 A와 B 뒤에 2반 A가 있습니다.",
+   "chips": [
+    [
+     "조건",
+     "반=1"
+    ],
+    [
+     "이름",
+     "A, B"
+    ],
+    [
+     "표 조회",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "반=1",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "i": {
+      "type": "sheet",
+      "column": "q",
+      "tab": "인덱스 · 1반",
+      "head": [
+       "반",
+       "위치"
+      ],
+      "rows": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "2",
+        "3"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "level": "i",
+      "tab": "테이블",
+      "head": [
+       "위치",
+       "이름"
+      ],
+      "rows": [
+       [
+        "1",
+        "A"
+       ],
+       [
+        "2",
+        "B"
+       ],
+       [
+        "3",
+        "A"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "j": {
+      "type": "sheet",
+      "level": "q",
+      "tab": "복합 인덱스",
+      "icon": "list-ordered",
+      "head": [
+       "반",
+       "이름",
+       "읽음"
+      ],
+      "rows": [
+       [
+        "1",
+        "A",
+        "–"
+       ],
+       [
+        "1",
+        "B",
+        "–"
+       ],
+       [
+        "2",
+        "A",
+        "–"
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "one": {
+      "from": "q",
+      "to": "i",
+      "relation": true
+     },
+     "get": {
+      "from": "i",
+      "to": "t",
+      "relation": true
+     },
+     "both": {
+      "from": "q",
+      "to": "j",
+      "phase": 0,
+      "carry": {
+       "value": "반=1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "1반 A와 B 뒤에 2반 A가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 이름",
+   "role": "해 보기",
+   "title": "표로 갈 일이 줄어듭니다",
+   "body": "같은 조건으로 복합 인덱스의 첫 두 항목을 읽습니다. 이름 A와 B가 바로 옆에 있습니다.",
+   "takeaway": "표에서 가져온 두 이름과 대조합니다.",
+   "chips": [
+    [
+     "조건",
+     "반=1"
+    ],
+    [
+     "이름",
+     "A, B"
+    ],
+    [
+     "표 조회",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "반=1",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "j": {
+      "type": "sheet",
+      "level": "q",
+      "tab": "복합 인덱스",
+      "icon": "list-ordered",
+      "head": [
+       "반",
+       "이름",
+       "읽음"
+      ],
+      "rows": [
+       [
+        "1",
+        "A",
+        "✓"
+       ],
+       [
+        "1",
+        "B",
+        "✓"
+       ],
+       [
+        "2",
+        "A",
+        "–"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       "marked"
+      ]
+     }
+    },
+    "links": {
+     "both": {
+      "from": "q",
+      "to": "j",
+      "phase": 0,
+      "carry": {
+       "value": "반=1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "표에서 가져온 두 이름과 대조합니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "필요한 열",
+   "role": "답",
+   "title": "두 열이 질의를 덮습니다",
+   "body": "조건에는 반, 출력에는 이름이 필요합니다. 둘을 담은 복합 인덱스는 이 질의의 커버링 인덱스입니다. 여기서는 행의 값을 얻는 일만 셉니다.",
+   "takeaway": "구역 안에서 조건과 출력 열을 모두 짚습니다.",
+   "chips": [
+    [
+     "조건",
+     "반=1"
+    ],
+    [
+     "이름",
+     "A, B"
+    ],
+    [
+     "표 조회",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "반=1",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "j": {
+      "type": "sheet",
+      "level": "q",
+      "tab": "복합 인덱스",
+      "icon": "list-ordered",
+      "head": [
+       "반",
+       "이름",
+       "읽음"
+      ],
+      "rows": [
+       [
+        "1",
+        "A",
+        "✓"
+       ],
+       [
+        "1",
+        "B",
+        "✓"
+       ],
+       [
+        "2",
+        "A",
+        "–"
+       ]
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       "marked"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "j"
+      ],
+      "name": "커버링 인덱스",
+      "room": 17,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "both": {
+      "from": "q",
+      "to": "j",
+      "phase": 0,
+      "carry": {
+       "value": "반=1",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "구역 안에서 조건과 출력 열을 모두 짚습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름만",
+   "role": "사례",
+   "title": "A가 두 곳에 있습니다",
+   "body": "이번에는 구역 안에서 이름이 A인 행의 이름만 구합니다. 앞 열인 반을 정하지 않아 A가 한 범위에 모이지 않습니다. 이 예에서는 인덱스를 훑습니다.",
+   "takeaway": "체크는 세 개입니다. 가운데 B도 읽고 뺍니다.",
+   "chips": [
+    [
+     "조건",
+     "이름=A"
+    ],
+    [
+     "이름",
+     "A, A"
+    ],
+    [
+     "표 조회",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "이름=A",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "j": {
+      "type": "sheet",
+      "level": "q",
+      "tab": "복합 인덱스",
+      "icon": "list-ordered",
+      "head": [
+       "반",
+       "이름",
+       "읽음"
+      ],
+      "rows": [
+       [
+        "1",
+        "A",
+        "✓"
+       ],
+       [
+        "1",
+        "B",
+        "✓"
+       ],
+       [
+        "2",
+        "A",
+        "✓"
+       ]
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "reveal": [
+       "marked"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "j"
+      ],
+      "name": "커버링 인덱스",
+      "room": 17,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "both": {
+      "from": "q",
+      "to": "j",
+      "phase": 0,
+      "carry": {
+       "value": "이름=A",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "체크는 세 개입니다. 가운데 B도 읽고 뺍니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 조건",
+   "role": "정리",
+   "title": "1반의 A로 좁힙니다",
+   "body": "반과 이름을 모두 정하면 첫 열로 1반에 들어가 다음 열로 A를 찾습니다. 자주 쓰는 조건의 순서와 답에 필요한 열을 함께 고려합니다.",
+   "takeaway": "첫 항목에만 체크가 있습니다.",
+   "chips": [
+    [
+     "조건",
+     "1반 · A"
+    ],
+    [
+     "이름",
+     "A"
+    ],
+    [
+     "표 조회",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "질의",
+      "rows": [
+       "1반 · A",
+       "이름 출력"
+      ],
+      "topPad": true,
+      "w": 100
+     },
+     "j": {
+      "type": "sheet",
+      "level": "q",
+      "tab": "복합 인덱스",
+      "icon": "list-ordered",
+      "head": [
+       "반",
+       "이름",
+       "읽음"
+      ],
+      "rows": [
+       [
+        "1",
+        "A",
+        "✓"
+       ],
+       [
+        "1",
+        "B",
+        "–"
+       ],
+       [
+        "2",
+        "A",
+        "–"
+       ]
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       "marked"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "j"
+      ],
+      "name": "커버링 인덱스",
+      "room": 17,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "both": {
+      "from": "q",
+      "to": "j",
+      "phase": 0,
+      "carry": {
+       "value": "1반 · A",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 항목에만 체크가 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [0, 0], "i": [18], "t": [21], "j": [17]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
