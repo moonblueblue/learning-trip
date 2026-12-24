@@ -3153,6 +3153,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "security/mac"
+            },
+            {
+              "id": "17",
+              "ref": "security/password-storage"
             }
           ]
         },
@@ -3164,11 +3168,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "security/rsa"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "security/key-exchange"
             }
           ]
@@ -3181,7 +3185,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/auth"
             }
           ]
@@ -3194,11 +3198,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/injection"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/memorybug"
             }
           ]
@@ -3211,7 +3215,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/side-channels"
             }
           ]
@@ -3224,15 +3228,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/social-engineering"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/anonymization"
             }
           ]
@@ -3245,7 +3249,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/quantum"
             }
           ]
@@ -10934,6 +10938,19 @@ const courseCatalog = {
             "security/cia"
           ],
           "page": "security/mac.html"
+        },
+        {
+          "id": "password-storage",
+          "title": "표가 새어도 바로 풀리지 않는 비밀번호",
+          "titleEn": "Passwords that hold when the table leaks",
+          "question": "비밀번호를 저장한 표가 통째로 새어 나가도 비밀번호를 지킬 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto-hash",
+            "security/crypto",
+            "computing-basics/authentication"
+          ],
+          "page": "security/password-storage.html"
         }
       ]
     },
@@ -12752,6 +12769,7 @@ const courseCatalog = {
     "security/kerckhoffs": "security",
     "security/crypto-hash": "security",
     "security/mac": "security",
+    "security/password-storage": "security",
     "security/rsa": "security",
     "security/key-exchange": "security",
     "security/auth": "security",
