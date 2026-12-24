@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="파일 하나의 블록들을 디스크에 어떻게 늘어놓아야 할까요?">
+<title>한 파일의 블록을 늘어놓는 세 방법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=7936fddf67efdcd5"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=adedfbed7e034784"></script>
+<script defer blocking="render" src="./allocation.en.js?v=fad353fc60736c2a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 파일 시스템 구현</p>
+    <h1>한 파일의 블록을 늘어놓는 세 방법</h1>
+    <p>파일 하나의 블록들을 디스크에 어떻게 늘어놓아야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 파일을 놓는 세 방법</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 파일을 놓는 세 방법</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/allocation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 5단계까지 가운데 파일 하나에서 길이 갈라져 두 디스크로 간다. 두 디스크는 같은 디스크에 방법만 달리해 놓아 본 것이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "파일 하나의 블록들을 디스크에 어떻게 늘어놓아야 할까요?",
+ "terms": [
+  {
+   "term": "연결 할당",
+   "meaning": "파일의 블록마다 다음 블록의 번호를 적어, 연결 리스트처럼 이어 놓는 방식.",
+   "step": 4
+  },
+  {
+   "term": "색인 할당",
+   "meaning": "파일이 쓰는 블록들의 번호를 한 블록에 모아 적어 두고, 그것을 보고 원하는 블록으로 바로 가는 방식.",
+   "step": 5
+  },
+  {
+   "term": "간접 블록",
+   "meaning": "데이터 대신 다른 블록들의 번호만 담은 블록. 큰 파일은 이 블록을 거쳐 내용을 찾는다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "놓을 자리",
+   "role": "문제",
+   "title": "세 조각을 빈 블록에 놓아야 합니다",
+   "body": "사진 파일은 지금 A와 B 두 조각이고, 곧 C가 더해집니다. 조각마다 블록 하나가 필요한데, 디스크의 다섯 블록 가운데 3번은 다른 파일인 일기가 쓰고 있습니다. 어디에 놓아야 원하는 조각만 빨리 읽고, 파일이 커져도 늘릴 수 있을까요?",
+   "takeaway": "비어 있는 블록이 몇 번인지 짚어 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "?"
+    ],
+    [
+     "조각 더하기",
+     "?"
+    ],
+    [
+     "닿는 크기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "사진 파일",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       null,
+       null,
+       "일기",
+       null
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ]
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "디스크",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "a",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 A, B, C 세 칸짜리 사진 파일이 있고, 점선이 오른쪽 아래의 디스크로 갑니다. 디스크의 다섯 자리 가운데 3번에만 일기 칸이 있고 나머지는 빈 점선 자리입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나란히 놓기",
+   "role": "해 보기",
+   "title": "이어 붙이면 B를 한 번에 읽습니다",
+   "body": "A와 B를 1번과 2번에 나란히 놓아 봅니다. 시작이 1번이라는 것만 적어 두면 B는 1 + 1 = 2번이니 바로 읽습니다. 차례로 읽을 때도 바로 옆 블록이라 딴 자리로 건너뛰지 않아 빠릅니다.",
+   "takeaway": "B를 읽으려고 읽은 초록 칸이 하나뿐인 것을 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "1번"
+    ],
+    [
+     "조각 더하기",
+     "?"
+    ],
+    [
+     "닿는 크기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "사진 파일",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "A",
+       "B",
+       "일기",
+       null
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       1,
+       2
+      ]
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "디스크",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "a",
+      "carry": {
+       "value": "A, B",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "차례로 읽기",
+     "lines": [
+      "1 → 2",
+      "건너뜀 0번"
+     ]
+    }
+   },
+   "description": "사진 파일에서 A, B 가 디스크로 가서 1, 2번 칸에 들어갑니다. B 가 든 2번 칸만 초록입니다. 메모에 차례로 읽기 1 → 2, 건너뜀 0번이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조각 C 더하기",
+   "role": "해 보기",
+   "title": "빈칸이 둘인데 C를 놓지 못합니다",
+   "body": "이제 조각 C를 더할 차례입니다. C는 B 바로 뒤에 붙어야 하는데 3번은 일기의 자리입니다. 0번과 4번이 비어 있어도 쓰지 못하니, 이것이 외부 단편화입니다.",
+   "takeaway": "C에서 나간 선이 어느 칸 앞에서 막히는지, 빈 점선 자리가 몇 번인지 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "1번"
+    ],
+    [
+     "조각 더하기",
+     "못 함"
+    ],
+    [
+     "닿는 크기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "사진 파일",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "A",
+       "B",
+       "일기",
+       null
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       1,
+       2
+      ]
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "디스크",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "a",
+      "reference": true
+     },
+     "n": {
+      "from": "f",
+      "fromPart": "cell-2",
+      "to": "a",
+      "toPart": "cell-3",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 파일의 C 에서 일기가 있는 3번 칸 쪽으로 붉은 점선이 나가다 ✕로 끊깁니다. 디스크의 칸은 그대로이고 0번과 4번이 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 번호 적기",
+   "role": "해 보기",
+   "title": "다음 번호를 적으면 앞에서부터 따라갑니다",
+   "body": "같은 디스크에, 이번에는 4, 1, 2번에 흩어 놓고 블록마다 다음 블록의 번호를 적습니다. 이것이 연결 할당이고, C를 읽으려면 A와 B부터 읽고, 차례로 읽으면 4번에서 1번으로 한 번 건너뜁니다. USB 메모리에 흔한 FAT은 이 번호들을 디스크 앞쪽의 표 하나에 모아 둔 방식입니다.",
+   "takeaway": "A가 있는 4번에서 시작해 화살표 뒤의 번호를 따라가 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "3번"
+    ],
+    [
+     "조각 더하기",
+     "됨"
+    ],
+    [
+     "닿는 크기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "사진 파일",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "A",
+       "B",
+       "일기",
+       null
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       2
+      ],
+      "reveal": [
+       1,
+       2
+      ]
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "디스크",
+      "clear": "all"
+     },
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "B→2",
+       "C",
+       "일기",
+       "A→1"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       1,
+       2,
+       4
+      ],
+      "reveal": [
+       1,
+       2,
+       4
+      ]
+     },
+     "zc": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "디스크 · 연결 할당",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "w": {
+      "from": "f",
+      "to": "a",
+      "reference": true
+     },
+     "n": {
+      "from": "f",
+      "fromPart": "cell-2",
+      "to": "a",
+      "toPart": "cell-3",
+      "cut": true
+     },
+     "l": {
+      "from": "f",
+      "to": "c",
+      "carry": {
+       "value": "A, B, C",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "차례로 읽기",
+     "lines": [
+      "4 → 1 → 2",
+      "건너뜀 1번"
+     ]
+    }
+   },
+   "description": "왼쪽 위에 같은 디스크가 하나 더 생기고, 테두리 아래에 청록으로 디스크 · 연결 할당이라고 적힙니다. 사진 파일에서 A, B, C 가 그리로 가서 4번에 A→1, 1번에 B→2, 2번에 C 가 들어가고 세 칸이 모두 초록입니다. 메모에 4 → 1 → 2, 건너뜀 1번이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호 모으기",
+   "role": "답",
+   "title": "번호를 한 블록에 모으면 두 번 만에 갑니다",
+   "body": "이어 붙이던 디스크를 치우고, 똑같이 흩어 놓되 번호 4, 1, 2를 0번 블록에 모아 적는 것이 색인 할당입니다. 0번에서 셋째 번호 2를 보고 2번으로 바로 가니, 몇째 조각이든 두 번이면 읽습니다. 차례로 읽을 때는 0번에서 시작해 두 번 건너뜁니다.",
+   "takeaway": "0번에 적힌 셋째 번호와 C가 있는 칸의 번호를 맞춰 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "3번 ↔ 2번"
+    ],
+    [
+     "조각 더하기",
+     "됨"
+    ],
+    [
+     "닿는 크기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "C"
+      ],
+      "name": "사진 파일",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "B→2",
+       "C",
+       "일기",
+       "A→1"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       1,
+       2,
+       4
+      ],
+      "reveal": [
+       1,
+       2,
+       4
+      ]
+     },
+     "zc": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "디스크 · 연결 할당",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4, 1, 2",
+       "B",
+       "C",
+       "일기",
+       "A"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       4
+      ]
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "디스크 · 색인 할당",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "f",
+      "to": "c",
+      "reference": true
+     },
+     "x": {
+      "from": "f",
+      "to": "b",
+      "carry": {
+       "value": "A, B, C",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "차례로 읽기",
+     "lines": [
+      "0 → 4 → 1 → 2",
+      "건너뜀 2번"
+     ]
+    }
+   },
+   "description": "막혔던 디스크와 붉은 선이 사라지고 그 자리에 같은 디스크가 새로 놓입니다. 사진 파일에서 A, B, C 가 그리로 가서 4번에 A, 1번에 B, 2번에 C 가 들어가고 0번 칸에 4, 1, 2 가 적힙니다. 0번과 2번만 초록입니다. 테두리 아래에 청록으로 디스크 · 색인 할당이라고 적힙니다. 왼쪽 위 디스크는 그대로이고, 메모에 0 → 4 → 1 → 2, 건너뜀 2번이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 파일 한 단",
+   "role": "사례",
+   "title": "번호 블록 하나로 4MB까지 닿습니다",
+   "body": "0번처럼 데이터 대신 번호만 담은 블록을 간접 블록이라고 합니다. 작은 파일은 아이노드에 번호를 바로 적고, 큰 파일은 아이노드에 간접 블록의 번호를 적습니다. 실제 블록은 4KB이고 번호는 4바이트라, 간접 블록 하나에 번호가 1,024개 들어갑니다.",
+   "takeaway": "번호 하나가 블록 하나를 가리키는 것을 보고 메모의 곱셈을 따라가 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "3번 ↔ 2번"
+    ],
+    [
+     "조각 더하기",
+     "됨"
+    ],
+    [
+     "닿는 크기",
+     "4MB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "B→2",
+       "C",
+       "일기",
+       "A→1"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       1,
+       2,
+       4
+      ],
+      "reveal": [
+       1,
+       2,
+       4
+      ]
+     },
+     "zc": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "디스크 · 연결 할당",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4, 1, 2",
+       "B",
+       "C",
+       "일기",
+       "A"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       4
+      ]
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "디스크 · 색인 할당",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "1",
+       "2",
+       "···"
+      ],
+      "marked": [
+       2
+      ],
+      "name": "0번 블록",
+      "sub": "간접 블록",
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "z0": {
+      "from": "b",
+      "fromPart": "cell-0",
+      "to": "d",
+      "reference": true,
+      "via": [
+       [
+        2.7,
+        -5.8
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "한 단이면",
+     "lines": [
+      "번호 1,024개 × 4KB",
+      "= 4MB"
+     ]
+    }
+   },
+   "description": "사진 파일과 그 선은 치웠습니다. 오른쪽 아래 디스크의 0번 칸에서 이어진 선 끝에 그 블록을 크게 본 칸 판이 생깁니다. 4, 1, 2 와 점 셋이 한 칸씩 적혀 있는데 C 로 가는 번호 2만 초록이고, 청록으로 간접 블록이라는 이름이 붙습니다. 메모에 1,024 × 4KB = 4MB 가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 파일 두 단",
+   "role": "사례",
+   "title": "한 단을 더 두면 4GB까지 닿습니다",
+   "body": "4MB보다 큰 파일이면 간접 블록들의 번호를 담은 블록을 앞에 하나 더 둡니다. 번호 1,024개가 저마다 간접 블록을 가리키고, 그 간접 블록이 다시 블록 1,024개를 가리킵니다. 대신 C를 읽으려면 한 번 더 거쳐야 합니다.",
+   "takeaway": "앞 블록의 번호 하나가 간접 블록 하나로 이어지는 것을 따라가 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "3번 ↔ 3번"
+    ],
+    [
+     "조각 더하기",
+     "됨"
+    ],
+    [
+     "닿는 크기",
+     "4GB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "B→2",
+       "C",
+       "일기",
+       "A→1"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       1,
+       2,
+       4
+      ],
+      "reveal": [
+       1,
+       2,
+       4
+      ]
+     },
+     "zc": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "디스크 · 연결 할당",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4, 1, 2",
+       "B",
+       "C",
+       "일기",
+       "A"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       4
+      ]
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "디스크 · 색인 할당",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "1",
+       "2",
+       "···"
+      ],
+      "marked": [
+       2
+      ],
+      "name": "0번 블록",
+      "sub": "간접 블록",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "e": {
+      "type": "slots-row",
+      "cells": [
+       "0",
+       "···"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "앞 블록",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "z0": {
+      "from": "b",
+      "fromPart": "cell-0",
+      "to": "d",
+      "reference": true,
+      "via": [
+       [
+        2.7,
+        -5.8
+       ]
+      ]
+     },
+     "e": {
+      "from": "e",
+      "to": "d",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "0번",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "두 단이면",
+     "lines": [
+      "번호 1,024개 × 4MB",
+      "= 4GB"
+     ]
+    }
+   },
+   "description": "간접 블록의 오른쪽 아래에 칸이 둘인 판 앞 블록이 생깁니다. 한 칸에는 초록으로 0, 다른 칸에는 점 셋이 있고, 0번이 선을 따라 간접 블록으로 갑니다. 메모에 1,024 × 4MB = 4GB 가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "번호를 모아 두면 읽기도 늘리기도 됩니다",
+   "body": "이어 붙이면 가장 빨리 읽지만 늘릴 자리가 막히기 쉽습니다. 연결 할당은 늘리기 쉽지만 앞에서부터 따라가야 합니다. 색인 할당은 번호를 읽는 한 번을 더 들여 둘 다 얻고, 간접 블록을 한 단씩 더해 큰 파일까지 담습니다.",
+   "takeaway": "두 디스크에서 C를 읽으려고 거친 초록 칸을 견주어 보세요.",
+   "chips": [
+    [
+     "끝 조각 읽기",
+     "3번 ↔ 2번"
+    ],
+    [
+     "조각 더하기",
+     "됨"
+    ],
+    [
+     "닿는 크기",
+     "4MB, 4GB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       "B→2",
+       "C",
+       "일기",
+       "A→1"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       1,
+       2,
+       4
+      ],
+      "reveal": [
+       1,
+       2,
+       4
+      ]
+     },
+     "zc": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "디스크 · 연결 할당",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "4, 1, 2",
+       "B",
+       "C",
+       "일기",
+       "A"
+      ],
+      "wide": 2,
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       4
+      ]
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "디스크 · 색인 할당",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "d": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "1",
+       "2",
+       "···"
+      ],
+      "marked": [
+       2
+      ],
+      "name": "0번 블록",
+      "sub": "간접 블록",
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "z0": {
+      "from": "b",
+      "fromPart": "cell-0",
+      "to": "d",
+      "reference": true,
+      "via": [
+       [
+        2.7,
+        -5.8
+       ]
+      ]
+     }
+    },
+    "memo": "번호를 모으면 바로 가고, 흩어 놓아도 된다"
+   },
+   "description": "앞 블록을 치워 한 단짜리 그림으로 돌아왔습니다. 선은 모두 회색으로 쉬고, 계산 메모 대신 한 줄 메모가 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"f": [0, 0], "c": [-11.95, 0], "a": [11.95, 0], "b": [11.95, 0], "d": [2.7, -16.7], "e": [13.4, -21.05]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

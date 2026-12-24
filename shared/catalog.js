@@ -2334,6 +2334,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "os/filesystem"
+            },
+            {
+              "id": "58",
+              "ref": "os/allocation"
             }
           ]
         },
@@ -2345,11 +2349,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "os/least-privilege"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "os/hypervisor"
             }
           ]
@@ -8604,6 +8608,21 @@ const courseCatalog = {
           "page": "os/filesystem.html"
         },
         {
+          "id": "allocation",
+          "title": "한 파일의 블록을 늘어놓는 세 방법",
+          "titleEn": "Three ways to lay out the blocks of a file",
+          "question": "파일 하나의 블록들을 디스크에 어떻게 늘어놓아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/filesystem",
+            "os/file-operations",
+            "os/segmentation",
+            "algorithms/linked",
+            "computer-architecture/pointers"
+          ],
+          "page": "os/allocation.html"
+        },
+        {
           "id": "priority-inversion",
           "title": "우선순위 역전",
           "titleEn": "Priority inversion",
@@ -11739,6 +11758,7 @@ const courseCatalog = {
     "os/file-operations": "operating-systems",
     "os/links": "operating-systems",
     "os/filesystem": "operating-systems",
+    "os/allocation": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
