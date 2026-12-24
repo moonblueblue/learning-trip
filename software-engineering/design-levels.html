@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="앱을 큰 덩어리로 나누는 일과 함수 하나의 속을 정하는 일은 어떻게 다를까요?">
+<title>쇼핑 앱에서 전체와 속을 따로 정하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=67ab51c21b6e9745"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d1c2ded92e7845dc"></script>
+<script defer blocking="render" src="./design-levels.en.js?v=68dd4c498aed27b3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 소프트웨어 설계</p>
+    <h1>쇼핑 앱에서 전체와 속을 따로 정하기</h1>
+    <p>앱을 큰 덩어리로 나누는 일과 함수 하나의 속을 정하는 일은 어떻게 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">쇼핑 앱에서 정할 일</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">쇼핑 앱에서 정할 일</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/design-levels.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 정할 일을 적은 종이에서 층 판 둘로 갈라진다. 점선은 아직 정하지 않은 길이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "앱을 큰 덩어리로 나누는 일과 함수 하나의 속을 정하는 일은 어떻게 다를까요?",
+ "terms": [
+  {
+   "term": "소프트웨어 아키텍처",
+   "meaning": "소프트웨어를 이루는 큰 덩어리들과 그 사이의 관계, 그리고 그렇게 나눈 까닭이 된 중요한 결정",
+   "step": 2
+  },
+  {
+   "term": "상세 설계",
+   "meaning": "덩어리 하나하나의 속을 만들 수 있을 만큼 자세히 정하는 설계",
+   "step": 3
+  },
+  {
+   "term": "소프트웨어 설계",
+   "meaning": "요구사항을 만족하도록 어떤 부분으로 나누고 각 부분을 어떻게 만들지 정하는 일, 또는 그 결과",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정할 일 셋",
+   "role": "문제",
+   "title": "쇼핑 앱에서 정할 일이 셋 있습니다",
+   "body": "쇼핑 앱을 만들기 전에 정할 일을 종이에 적었습니다. 결제를 주문에서 떼어 둘지, 쿠폰을 먼저 뺄지, 배송비는 어디서 더할지입니다. 세 가지는 같은 종류의 일일까요?",
+   "takeaway": "종이에서 갈라지는 두 점선이 저마다 어디로 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "정한 일",
+     "?"
+    ],
+    [
+     "정한 곳",
+     "?"
+    ],
+    [
+     "상품값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "rows": [
+       "결제를 따로?",
+       "쿠폰을 먼저?",
+       "배송비는 어디서?"
+      ],
+      "rowTone": null,
+      "name": "정할 일",
+      "nameSide": "below",
+      "sub": null,
+      "nameTone": null
+     },
+     "A": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "앱 전체",
+      "nameSide": "left",
+      "sub": "?",
+      "nameTone": "paper"
+     },
+     "B": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "덩어리의 속",
+      "nameSide": "right",
+      "sub": "?",
+      "nameTone": "paper"
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "주문",
+      "nameSide": "below",
+      "tag": null,
+      "gone": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": null,
+      "gone": true,
+      "reveal": null
+     },
+     "f": {
+      "type": "sheet",
+      "w": 140,
+      "topPad": true,
+      "rows": [
+       "정가 10,000원",
+       "1. ?",
+       "2. ?",
+       "= ?"
+      ],
+      "rowTone": null,
+      "name": "결제 안의 함수",
+      "nameSide": "below",
+      "reveal": null,
+      "before": null
+     }
+    },
+    "links": {
+     "qa": {
+      "from": "q",
+      "to": "A",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -6.5,
+        -16.3
+       ]
+      ]
+     },
+     "qb": {
+      "from": "q",
+      "to": "B",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     },
+     "ao": {
+      "from": "A",
+      "to": "o",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     },
+     "op": {
+      "from": "o",
+      "to": "p",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     },
+     "bf": {
+      "from": "B",
+      "to": "f",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 정할 일 세 줄을 적은 종이가 있고, 점선 둘이 갈라져 층 판 앱 전체와 층 판 덩어리의 속으로 갑니다. 앱 전체에서 주문 상자로, 주문에서 빈자리인 결제로 점선이 갑니다. 덩어리의 속에서 물음표가 적힌 결제 안의 함수 종이로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "덩어리 나누기",
+   "role": "해 보기",
+   "title": "결제를 떼면 덩어리가 둘이 됩니다",
+   "body": "결제를 따로 두기로 정했습니다. 그러자 앱에 주문과 결제라는 덩어리 둘이 생기고, 주문이 결제에 일을 맡기는 관계가 생겼습니다. 이렇게 덩어리와 관계를 정한 것을 소프트웨어 아키텍처라고 합니다.",
+   "takeaway": "빈자리였던 결제가 상자가 되고 주문과 이어진 것을 보세요.",
+   "chips": [
+    [
+     "정한 일",
+     "결제 따로"
+    ],
+    [
+     "정한 곳",
+     "앱 전체"
+    ],
+    [
+     "상품값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "rows": [
+       "✓ 결제 따로",
+       "쿠폰을 먼저?",
+       "배송비는 어디서?"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "name": "정할 일",
+      "nameSide": "below"
+     },
+     "A": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "앱 전체",
+      "nameSide": "left",
+      "sub": "소프트웨어 아키텍처",
+      "nameTone": "teal"
+     },
+     "B": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "덩어리의 속",
+      "nameSide": "right",
+      "sub": "?",
+      "nameTone": "paper"
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "주문",
+      "nameSide": "below",
+      "tag": null,
+      "gone": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "돈 받기",
+      "reveal": "tag"
+     },
+     "f": {
+      "type": "sheet",
+      "w": 140,
+      "topPad": true,
+      "rows": [
+       "정가 10,000원",
+       "1. ?",
+       "2. ?",
+       "= ?"
+      ],
+      "rowTone": null,
+      "name": "결제 안의 함수",
+      "nameSide": "below",
+      "reveal": null,
+      "before": null
+     }
+    },
+    "links": {
+     "qa": {
+      "from": "q",
+      "to": "A",
+      "via": [
+       [
+        -6.5,
+        -16.3
+       ]
+      ],
+      "carry": {
+       "value": "결제 따로",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qb": {
+      "from": "q",
+      "to": "B",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     },
+     "ao": {
+      "from": "A",
+      "to": "o",
+      "carry": {
+       "value": "결제 따로",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "op": {
+      "from": "o",
+      "to": "p",
+      "carry": {
+       "value": "결제 따로",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "bf": {
+      "from": "B",
+      "to": "f",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "정할 일 종이의 첫 줄이 초록 체크가 되고, 결제 따로가 앱 전체 판을 지나 주문으로 갑니다. 주문에서 결제 상자로 화살표가 이어지고, 결제 위에 돈 받기가 나타납니다. 앱 전체 판의 둘째 줄에 소프트웨어 아키텍처가 붙습니다. 아래 판과 결제 안의 함수로 가는 선은 점선 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "속 정하기",
+   "role": "해 보기",
+   "title": "쿠폰을 먼저 빼면 8,100원입니다",
+   "body": "이번에는 결제 안에서 값을 계산하는 함수의 속을 정합니다. 쿠폰 1,000원을 먼저 빼고 10%를 깎으면 10,000원이 8,100원이 됩니다. 덩어리 하나의 속을 이렇게 자세히 정하는 일을 상세 설계라고 합니다.",
+   "takeaway": "아래 판에서 간 결정이 함수 종이의 1번과 2번 줄을 채우는 것을 보세요.",
+   "chips": [
+    [
+     "정한 일",
+     "쿠폰 먼저"
+    ],
+    [
+     "정한 곳",
+     "덩어리의 속"
+    ],
+    [
+     "상품값",
+     "8,100원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "rows": [
+       "✓ 결제 따로",
+       "✓ 쿠폰 먼저",
+       "배송비는 어디서?"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "name": "정할 일",
+      "nameSide": "below"
+     },
+     "A": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "앱 전체",
+      "nameSide": "left",
+      "sub": "소프트웨어 아키텍처",
+      "nameTone": "teal"
+     },
+     "B": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "덩어리의 속",
+      "nameSide": "right",
+      "sub": "상세 설계",
+      "nameTone": "teal"
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "주문",
+      "nameSide": "below",
+      "tag": null,
+      "gone": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "돈 받기"
+     },
+     "f": {
+      "type": "sheet",
+      "w": 140,
+      "topPad": true,
+      "rows": [
+       "정가 10,000원",
+       "1. 쿠폰 −1,000",
+       "2. 할인 −10%",
+       "= 8,100원"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "name": "결제 안의 함수",
+      "nameSide": "below",
+      "reveal": [
+       1,
+       2,
+       3
+      ],
+      "before": [
+       null,
+       "1. ?",
+       "2. ?",
+       "= ?"
+      ]
+     }
+    },
+    "links": {
+     "qa": {
+      "from": "q",
+      "to": "A",
+      "relation": true,
+      "via": [
+       [
+        -6.5,
+        -16.3
+       ]
+      ]
+     },
+     "qb": {
+      "from": "q",
+      "to": "B",
+      "carry": {
+       "value": "쿠폰 먼저",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ao": {
+      "from": "A",
+      "to": "o",
+      "relation": true
+     },
+     "op": {
+      "from": "o",
+      "to": "p",
+      "relation": true
+     },
+     "bf": {
+      "from": "B",
+      "to": "f",
+      "carry": {
+       "value": "쿠폰 먼저",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "정할 일 종이의 둘째 줄이 초록 체크가 되고, 쿠폰 먼저가 덩어리의 속 판을 지나 결제 안의 함수 종이로 갑니다. 종이에 1번 쿠폰, 2번 할인, 8,100원이 적힙니다. 결제 상자와 이 종이가 화살촉 없는 회색 선으로 이어집니다. 아래 판의 둘째 줄에 상세 설계가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 바꾸기",
+   "role": "해 보기",
+   "title": "차례를 바꿔도 두 덩어리는 그대로입니다",
+   "body": "10%를 먼저 깎기로 바꾸면 9,000원에서 쿠폰을 빼 8,000원이 됩니다. 값은 달라졌지만 바뀐 곳은 함수의 속뿐입니다. 주문과 결제라는 덩어리도, 둘의 관계도 그대로입니다.",
+   "takeaway": "함수 종이의 줄이 바뀌는 동안 위쪽 상자 둘과 화살표가 그대로인지 보세요.",
+   "chips": [
+    [
+     "정한 일",
+     "10% 먼저"
+    ],
+    [
+     "정한 곳",
+     "덩어리의 속"
+    ],
+    [
+     "상품값",
+     "8,000원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "rows": [
+       "✓ 결제 따로",
+       "✓ 10% 먼저",
+       "배송비는 어디서?"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "name": "정할 일",
+      "nameSide": "below"
+     },
+     "A": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "앱 전체",
+      "nameSide": "left",
+      "sub": "소프트웨어 아키텍처",
+      "nameTone": "teal"
+     },
+     "B": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "덩어리의 속",
+      "nameSide": "right",
+      "sub": "상세 설계",
+      "nameTone": "teal"
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "주문",
+      "nameSide": "below",
+      "tag": null,
+      "gone": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "돈 받기"
+     },
+     "f": {
+      "type": "sheet",
+      "w": 140,
+      "topPad": true,
+      "rows": [
+       "정가 10,000원",
+       "1. 할인 −10%",
+       "2. 쿠폰 −1,000",
+       "= 8,000원"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "name": "결제 안의 함수",
+      "nameSide": "below",
+      "reveal": [
+       1,
+       2,
+       3
+      ],
+      "before": [
+       null,
+       "1. 쿠폰 −1,000",
+       "2. 할인 −10%",
+       "= 8,100원"
+      ]
+     }
+    },
+    "links": {
+     "qa": {
+      "from": "q",
+      "to": "A",
+      "relation": true,
+      "via": [
+       [
+        -6.5,
+        -16.3
+       ]
+      ]
+     },
+     "qb": {
+      "from": "q",
+      "to": "B",
+      "carry": {
+       "value": "10% 먼저",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ao": {
+      "from": "A",
+      "to": "o",
+      "relation": true
+     },
+     "op": {
+      "from": "o",
+      "to": "p",
+      "relation": true
+     },
+     "bf": {
+      "from": "B",
+      "to": "f",
+      "carry": {
+       "value": "10% 먼저",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "정할 일 종이의 둘째 줄이 10% 먼저로 바뀌고, 그 결정이 덩어리의 속 판을 지나 결제 안의 함수 종이로 갑니다. 종이의 1번이 할인, 2번이 쿠폰이 되고 8,000원이 됩니다. 앱 전체 판, 주문, 결제는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 수준 견주기",
+   "role": "답",
+   "title": "전체는 덩어리와 관계를, 속은 차례를 정합니다",
+   "body": "앱을 나누는 일은 어떤 덩어리를 두고 어떻게 이을지를 정합니다. 함수의 속을 정하는 일은 덩어리 하나 안에서 무엇을 어떤 차례로 할지를 정합니다. 두 수준을 정하는 일을 모두 소프트웨어 설계라고 합니다.",
+   "takeaway": "위쪽 끝에는 상자와 화살표가, 아래쪽 끝에는 번호 붙은 줄이 있는 것을 견주어 보세요.",
+   "chips": [
+    [
+     "정한 일",
+     "두 일"
+    ],
+    [
+     "정한 곳",
+     "두 곳"
+    ],
+    [
+     "상품값",
+     "8,000원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "rows": [
+       "✓ 결제 따로",
+       "✓ 10% 먼저",
+       "배송비는 어디서?"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "name": "정할 일",
+      "nameSide": "below",
+      "sub": "소프트웨어 설계",
+      "nameTone": "teal"
+     },
+     "A": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "앱 전체",
+      "nameSide": "left",
+      "sub": "소프트웨어 아키텍처",
+      "nameTone": "teal"
+     },
+     "B": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "덩어리의 속",
+      "nameSide": "right",
+      "sub": "상세 설계",
+      "nameTone": "teal"
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "주문",
+      "nameSide": "below",
+      "tag": null,
+      "gone": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "돈 받기"
+     },
+     "f": {
+      "type": "sheet",
+      "w": 140,
+      "topPad": true,
+      "rows": [
+       "정가 10,000원",
+       "1. 할인 −10%",
+       "2. 쿠폰 −1,000",
+       "= 8,000원"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "name": "결제 안의 함수",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "qa": {
+      "from": "q",
+      "to": "A",
+      "relation": true,
+      "via": [
+       [
+        -6.5,
+        -16.3
+       ]
+      ]
+     },
+     "qb": {
+      "from": "q",
+      "to": "B",
+      "relation": true
+     },
+     "ao": {
+      "from": "A",
+      "to": "o",
+      "relation": true
+     },
+     "op": {
+      "from": "o",
+      "to": "p",
+      "relation": true
+     },
+     "bf": {
+      "from": "B",
+      "to": "f",
+      "relation": true
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞 단계와 같은 배치입니다. 정할 일 종이의 이름표 둘째 줄에 소프트웨어 설계가 붙습니다. 종이에서 두 선이 갈라져 위쪽은 앱 전체 판을 지나 주문과 결제로, 아래쪽은 덩어리의 속 판을 지나 결제 안의 함수로 갑니다. 셋째 줄 배송비는 아직 정하지 않았습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "배송비 맡기기",
+   "role": "사례",
+   "title": "배송비를 맡길 덩어리는 앱 전체에서 정합니다",
+   "body": "남은 일은 배송비를 어디서 더할지입니다. 어느 덩어리가 맡을지를 정하는 일이니 앱 전체의 수준입니다. 주문이 맡기로 했고, 결제 안의 함수는 바뀌지 않습니다.",
+   "takeaway": "셋째 줄의 결정이 두 갈래 가운데 어느 쪽으로 가는지 보세요.",
+   "chips": [
+    [
+     "정한 일",
+     "배송비"
+    ],
+    [
+     "정한 곳",
+     "앱 전체"
+    ],
+    [
+     "상품값",
+     "8,000원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "rows": [
+       "✓ 결제 따로",
+       "✓ 10% 먼저",
+       "✓ 배송비는 주문"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "name": "정할 일",
+      "nameSide": "below",
+      "sub": "소프트웨어 설계",
+      "nameTone": "teal"
+     },
+     "A": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "앱 전체",
+      "nameSide": "left",
+      "sub": "소프트웨어 아키텍처",
+      "nameTone": "teal"
+     },
+     "B": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "덩어리의 속",
+      "nameSide": "right",
+      "sub": "상세 설계",
+      "nameTone": "teal"
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "주문",
+      "nameSide": "below",
+      "tag": "배송비 더하기",
+      "reveal": "tag"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "돈 받기"
+     },
+     "f": {
+      "type": "sheet",
+      "w": 140,
+      "topPad": true,
+      "rows": [
+       "정가 10,000원",
+       "1. 할인 −10%",
+       "2. 쿠폰 −1,000",
+       "= 8,000원"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "name": "결제 안의 함수",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "qa": {
+      "from": "q",
+      "to": "A",
+      "via": [
+       [
+        -6.5,
+        -16.3
+       ]
+      ],
+      "carry": {
+       "value": "배송비",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qb": {
+      "from": "q",
+      "to": "B",
+      "relation": true
+     },
+     "ao": {
+      "from": "A",
+      "to": "o",
+      "carry": {
+       "value": "배송비",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "op": {
+      "from": "o",
+      "to": "p",
+      "relation": true
+     },
+     "bf": {
+      "from": "B",
+      "to": "f",
+      "relation": true
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "정할 일 종이의 셋째 줄이 초록 체크가 되고, 배송비가 위쪽 앱 전체 판을 지나 주문으로 갑니다. 주문 상자 위에 배송비 더하기가 나타납니다. 아래쪽 판과 결제 안의 함수는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "소프트웨어 설계에는 두 수준이 있습니다",
+   "body": "소프트웨어 아키텍처는 큰 덩어리와 그 관계를 정합니다. 상세 설계는 덩어리 하나하나의 속을 정합니다. 정할 일이 생기면 덩어리와 관계를 바꾸는지, 한 덩어리의 속만 바꾸는지 먼저 물어보면 됩니다.",
+   "takeaway": "종이의 세 줄이 저마다 어느 판에서 정해졌는지 짚어 보세요.",
+   "chips": [
+    [
+     "정한 일",
+     "세 일"
+    ],
+    [
+     "정한 곳",
+     "두 곳"
+    ],
+    [
+     "상품값",
+     "8,000원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "rows": [
+       "✓ 결제 따로",
+       "✓ 10% 먼저",
+       "✓ 배송비는 주문"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "name": "정할 일",
+      "nameSide": "below",
+      "sub": "소프트웨어 설계",
+      "nameTone": "teal"
+     },
+     "A": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "앱 전체",
+      "nameSide": "left",
+      "sub": "소프트웨어 아키텍처",
+      "nameTone": "teal"
+     },
+     "B": {
+      "type": "layer",
+      "ground": true,
+      "w": 7.6,
+      "d": 5.6,
+      "icon": "layers",
+      "name": "덩어리의 속",
+      "nameSide": "right",
+      "sub": "상세 설계",
+      "nameTone": "teal"
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "list",
+      "name": "주문",
+      "nameSide": "below",
+      "tag": "배송비 더하기"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "돈 받기"
+     },
+     "f": {
+      "type": "sheet",
+      "w": 140,
+      "topPad": true,
+      "rows": [
+       "정가 10,000원",
+       "1. 할인 −10%",
+       "2. 쿠폰 −1,000",
+       "= 8,000원"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "name": "결제 안의 함수",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "qa": {
+      "from": "q",
+      "to": "A",
+      "relation": true,
+      "via": [
+       [
+        -6.5,
+        -16.3
+       ]
+      ]
+     },
+     "qb": {
+      "from": "q",
+      "to": "B",
+      "relation": true
+     },
+     "ao": {
+      "from": "A",
+      "to": "o",
+      "relation": true
+     },
+     "op": {
+      "from": "o",
+      "to": "p",
+      "relation": true
+     },
+     "bf": {
+      "from": "B",
+      "to": "f",
+      "relation": true
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": "전체는 덩어리와 관계, 속은 차례"
+   },
+   "description": "앞 단계와 같은 배치이고 모든 선이 회색입니다. 오른쪽 아래 메모에 전체는 덩어리와 관계, 속은 차례라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [6.5, -16.3], "A": [-6.5, 0], "B": [6.5, 0], "o": [-6.5, 11.25], "p": [-6.5, 20.95], "f": [6.5, 20.95]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

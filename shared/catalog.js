@@ -3493,6 +3493,19 @@ const courseCatalog = {
               "ref": "software-engineering/pre-postconditions"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "설계 원칙",
+          "titleEn": "Design",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "24",
+              "ref": "software-engineering/design-levels"
+            }
+          ]
         }
       ]
     },
@@ -11727,6 +11740,19 @@ const courseCatalog = {
             "math/invariants"
           ],
           "page": "software-engineering/pre-postconditions.html"
+        },
+        {
+          "id": "design-levels",
+          "title": "쇼핑 앱에서 전체와 속을 따로 정하기",
+          "titleEn": "Deciding the whole and the inside of a shopping app",
+          "question": "앱을 큰 덩어리로 나누는 일과 함수 하나의 속을 정하는 일은 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/models",
+            "programming/design-recipe",
+            "computer-architecture/layers"
+          ],
+          "page": "software-engineering/design-levels.html"
         }
       ]
     },
@@ -13440,6 +13466,7 @@ const courseCatalog = {
     "software-engineering/sequence-diagrams": "software-engineering",
     "software-engineering/state-diagrams": "software-engineering",
     "software-engineering/pre-postconditions": "software-engineering",
+    "software-engineering/design-levels": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
