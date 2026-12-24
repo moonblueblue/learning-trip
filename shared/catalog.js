@@ -3742,6 +3742,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "software-engineering/architecture-evaluation"
+            },
+            {
+              "id": "35",
+              "ref": "software-engineering/contracts"
             }
           ]
         }
@@ -12764,6 +12768,23 @@ const courseCatalog = {
             "software-engineering/code-review"
           ],
           "page": "software-engineering/architecture-evaluation.html"
+        },
+        {
+          "id": "contracts",
+          "title": "남이 쓸 함수의 설명서 쓰기",
+          "titleEn": "Writing the guide to a function others will use",
+          "question": "남이 쓸 함수의 설명서에는 무엇을 적고 무엇을 숨겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/modules",
+            "software-engineering/pre-postconditions",
+            "programming/api",
+            "programming/exceptions",
+            "programming/specification",
+            "math/function-composition",
+            "programming/higher-order"
+          ],
+          "page": "software-engineering/contracts.html"
         }
       ]
     },
@@ -14618,6 +14639,7 @@ const courseCatalog = {
     "software-engineering/event-driven": "software-engineering",
     "software-engineering/monolith-microservices": "software-engineering",
     "software-engineering/architecture-evaluation": "software-engineering",
+    "software-engineering/contracts": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
