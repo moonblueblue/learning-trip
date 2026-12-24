@@ -2822,6 +2822,10 @@ const courseCatalog = {
             },
             {
               "id": "53",
+              "ref": "database/data-states"
+            },
+            {
+              "id": "54",
               "ref": "database/inference-attacks"
             }
           ]
@@ -9590,6 +9594,20 @@ const courseCatalog = {
             "programming/parameters-return"
           ],
           "page": "database/procedures-triggers.html"
+        },
+        {
+          "id": "data-states",
+          "title": "데이터의 세 상태",
+          "titleEn": "Three data states",
+          "question": "디스크를 통째로 도둑맞거나 오가는 길을 엿봐도 기록을 지키려면 어디를 잠가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/security-privacy",
+            "database/prepared-statements",
+            "computing-basics/encryption",
+            "network/tcp-handshake"
+          ],
+          "page": "database/data-states.html"
         }
       ]
     },
@@ -11463,6 +11481,7 @@ const courseCatalog = {
     "database/locks": "databases",
     "database/failures-storage": "databases",
     "database/security-privacy": "databases",
+    "database/data-states": "databases",
     "database/inference-attacks": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
