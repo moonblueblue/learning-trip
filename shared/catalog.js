@@ -2819,10 +2819,14 @@ const courseCatalog = {
             },
             {
               "id": "73",
-              "ref": "network/netfilter"
+              "ref": "network/sniffing"
             },
             {
               "id": "74",
+              "ref": "network/netfilter"
+            },
+            {
+              "id": "75",
               "ref": "network/dmz"
             }
           ]
@@ -10392,6 +10396,19 @@ const courseCatalog = {
             "network/vlan"
           ],
           "page": "network/dmz.html"
+        },
+        {
+          "id": "sniffing",
+          "title": "같은 전파를 듣는 사람",
+          "titleEn": "Someone listening to the same radio",
+          "question": "같은 카페 와이파이의 다른 손님은 내 패킷에서 무엇을 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/wifi",
+            "network/layers",
+            "computing-basics/encryption"
+          ],
+          "page": "network/sniffing.html"
         }
       ]
     },
@@ -13959,6 +13976,7 @@ const courseCatalog = {
     "network/cellular": "networking",
     "network/short-range": "networking",
     "network/dos": "networking",
+    "network/sniffing": "networking",
     "network/netfilter": "networking",
     "network/dmz": "networking",
     "database/file-problems": "databases",
