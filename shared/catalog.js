@@ -2491,6 +2491,19 @@ const courseCatalog = {
               "ref": "network/go-back-n"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "TCP와 혼잡 제어",
+          "titleEn": "TCP & congestion",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "31",
+              "ref": "network/tcp-handshake"
+            }
+          ]
         }
       ]
     },
@@ -8784,6 +8797,19 @@ const courseCatalog = {
             "network/sliding-window"
           ],
           "page": "network/go-back-n.html"
+        },
+        {
+          "id": "tcp-handshake",
+          "title": "세 번 주고받아 여는 연결",
+          "titleEn": "A connection opened in three messages",
+          "question": "TCP로 데이터를 보내기 전에 두 기계는 무엇을 몇 번 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/sequence-numbers",
+            "network/sliding-window",
+            "computer-architecture/io-basics"
+          ],
+          "page": "network/tcp-handshake.html"
         }
       ]
     },
@@ -11248,6 +11274,7 @@ const courseCatalog = {
     "network/sequence-numbers": "networking",
     "network/sliding-window": "networking",
     "network/go-back-n": "networking",
+    "network/tcp-handshake": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
