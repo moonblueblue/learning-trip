@@ -3580,6 +3580,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "software-engineering/modules"
+            },
+            {
+              "id": "26",
+              "ref": "software-engineering/coupling-cohesion"
             }
           ]
         }
@@ -12093,6 +12097,19 @@ const courseCatalog = {
             "algorithms/abstract-data-types"
           ],
           "page": "software-engineering/modules.html"
+        },
+        {
+          "id": "coupling-cohesion",
+          "title": "결제 하나를 고치자 다섯 모듈이 깨진 까닭",
+          "titleEn": "Why one fix to Payment broke five modules",
+          "question": "모듈 하나를 고쳤는데 다른 모듈 다섯 개가 함께 깨지는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/modules",
+            "math/dags",
+            "math/paths-cycles"
+          ],
+          "page": "software-engineering/coupling-cohesion.html"
         }
       ]
     },
@@ -13853,6 +13870,7 @@ const courseCatalog = {
     "software-engineering/pre-postconditions": "software-engineering",
     "software-engineering/design-levels": "software-engineering",
     "software-engineering/modules": "software-engineering",
+    "software-engineering/coupling-cohesion": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
