@@ -3430,6 +3430,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "security/memorybug"
+            },
+            {
+              "id": "33",
+              "ref": "security/supply-chain"
             }
           ]
         },
@@ -3441,11 +3445,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/secure-boot"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/side-channels"
             }
           ]
@@ -3458,15 +3462,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "security/social-engineering"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "security/anonymization"
             }
           ]
@@ -3479,7 +3483,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "security/quantum"
             }
           ]
@@ -11981,6 +11985,20 @@ const courseCatalog = {
           "page": "security/secure-boot.html"
         },
         {
+          "id": "supply-chain",
+          "title": "가져다 쓴 코드를 목록과 서명으로 지키기",
+          "titleEn": "Guarding borrowed code with a list and a signature",
+          "question": "가져다 쓴 라이브러리나 받은 업데이트가 중간에 바뀌지 않았는지 어떻게 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/injection",
+            "security/certificates",
+            "security/attack-surface",
+            "programming/libraries"
+          ],
+          "page": "security/supply-chain.html"
+        },
+        {
           "id": "rbac-abac",
           "title": "권한을 사람이 아니라 맡은 일에 묶기",
           "titleEn": "Tying rights to the job, not to the person",
@@ -14090,6 +14108,7 @@ const courseCatalog = {
     "security/audit-trail": "security",
     "security/injection": "security",
     "security/memorybug": "security",
+    "security/supply-chain": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
     "security/social-engineering": "security",
