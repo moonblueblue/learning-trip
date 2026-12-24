@@ -2412,6 +2412,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "network/web-caching"
+            },
+            {
+              "id": "20",
+              "ref": "network/safe-idempotent"
             }
           ]
         }
@@ -8328,6 +8332,17 @@ const courseCatalog = {
             "computer-architecture/cache"
           ],
           "page": "network/web-caching.html"
+        },
+        {
+          "id": "safe-idempotent",
+          "title": "다시 보내도 되는 요청",
+          "titleEn": "Requests that are safe to repeat",
+          "question": "응답이 오기 전에 연결이 끊겨 같은 요청을 다시 보내면 주문이 두 번 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/http"
+          ],
+          "page": "network/safe-idempotent.html"
         }
       ]
     },
@@ -10457,6 +10472,7 @@ const courseCatalog = {
     "network/http": "networking",
     "network/cookies": "networking",
     "network/web-caching": "networking",
+    "network/safe-idempotent": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",
