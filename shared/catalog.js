@@ -2424,6 +2424,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "network/dns-names"
+            },
+            {
+              "id": "22",
+              "ref": "network/name-servers"
             }
           ]
         }
@@ -8412,6 +8416,17 @@ const courseCatalog = {
             "computing-basics/internet"
           ],
           "page": "network/dns-names.html"
+        },
+        {
+          "id": "name-servers",
+          "title": "이름을 나눠 맡는 서버",
+          "titleEn": "Servers that share the names",
+          "question": "shop.example.com 의 답은 어느 서버가 책임질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/dns-names"
+          ],
+          "page": "network/name-servers.html"
         }
       ]
     },
@@ -10598,6 +10613,7 @@ const courseCatalog = {
     "network/web-caching": "networking",
     "network/safe-idempotent": "networking",
     "network/dns-names": "networking",
+    "network/name-servers": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",

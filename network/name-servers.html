@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="shop.example.com 의 답은 어느 서버가 책임질까요?">
+<title>이름을 나눠 맡는 서버</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=a177b66910297ce1"></script>
+<script src="../shared/stage/stage-objects.js?v=55df83c47fc31ecc"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e0857ed4fa8cdce6"></script>
+<script defer blocking="render" src="./name-servers.en.js?v=50c572c9bdc687f6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 DNS</p>
+    <h1>이름을 나눠 맡는 서버</h1>
+    <p>shop.example.com 의 답은 어느 서버가 책임질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이름 나무를 나눠 맡기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이름 나무를 나눠 맡기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/name-servers.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 서버는 한 대씩만 그렸다. 실제로는 영역마다 서버가 여러 대 있어 하나가 멈춰도 답한다. 한 서버가 영역 여러 개를 맡기도 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "shop.example.com 의 답은 어느 서버가 책임질까요?",
+ "terms": [
+  {
+   "term": "이름 서버",
+   "meaning": "이름 나무의 한 부분을 맡아 그 기록을 답하는 서버",
+   "step": 2
+  },
+  {
+   "term": "위임",
+   "meaning": "아랫부분의 책임을 다른 이름 서버에 넘기고 그 서버를 적어 두는 일",
+   "step": 3
+  },
+  {
+   "term": "DNS 영역",
+   "meaning": "이름 서버 하나가 책임지는 이름 나무의 부분",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수많은 이름",
+   "role": "문제",
+   "title": "모든 이름을 한 서버가 맡을 수 없습니다",
+   "body": "세상에는 이름이 수억 개 있고 날마다 바뀝니다. 한 서버가 다 맡으면 너무 붐비고, 그 서버가 멈추면 모두 멈춥니다. shop.example.com의 답은 누가 맡을까요?",
+   "takeaway": "이름 나무에서 shop.example.com이 어느 원 아래에 있을지 짚어 보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "?"
+    ],
+    [
+     "맡은 서버",
+     "?"
+    ],
+    [
+     "넘겨준 서버",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "루트, com, example.com, shop.example.com이 원 넷으로 점선에 이어져 있습니다. 서버는 아직 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "루트 서버",
+   "role": "해 보기",
+   "title": "맨 위는 루트 서버가 맡습니다",
+   "body": "이름 나무의 한 부분을 맡아 답하는 서버를 이름 서버라고 합니다. 맨 위를 맡은 것이 루트 서버입니다. 루트 서버는 shop.example.com의 주소를 모릅니다.",
+   "takeaway": "루트 원에서 나온 선이 어느 서버로 가는지 보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "루트"
+    ],
+    [
+     "맡은 서버",
+     "루트 서버"
+    ],
+    [
+     "넘겨준 서버",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     },
+     "s0": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s0n": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.6,
+      "dy": -4.0,
+      "text": "루트 서버",
+      "sub": "이름 서버",
+      "align": "center"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     },
+     "d0": {
+      "from": "d",
+      "to": "s0",
+      "carry": {
+       "value": "맡음"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "루트 원 옆에 루트 서버라는 이름 서버가 서고 둘이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아래를 넘기기",
+   "role": "해 보기",
+   "title": "com은 com 서버에 넘깁니다",
+   "body": "루트 서버는 com으로 끝나는 이름을 직접 답하지 않습니다. 대신 com은 이 서버가 맡는다고 NS 기록에 적어 둡니다. 이렇게 아랫부분의 책임을 넘기는 것을 위임이라고 합니다.",
+   "takeaway": "루트 서버에서 옆으로 나가는 선 곁의 글을 읽어 보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "com"
+    ],
+    [
+     "맡은 서버",
+     "com 서버"
+    ],
+    [
+     "넘겨준 서버",
+     "루트 서버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     },
+     "s0": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s0n": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.6,
+      "dy": -4.0,
+      "text": "루트 서버",
+      "sub": "이름 서버",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": "com 서버"
+     },
+     "dl": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.7,
+      "dy": 4.4,
+      "text": "위임: com",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     },
+     "d0": {
+      "from": "d",
+      "to": "s0",
+      "reference": true
+     },
+     "01": {
+      "from": "s0",
+      "to": "s1",
+      "carry": {
+       "value": "NS com"
+      },
+      "phase": 0
+     },
+     "m1": {
+      "from": "m",
+      "to": "s1",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "com 서버가 생기고, 루트 서버에서 com 서버로 가는 선 곁에 위임: com이라고 적혀 있습니다. NS com이 그 선을 지나갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 더",
+   "role": "해 보기",
+   "title": "com 서버도 아래를 다시 넘깁니다",
+   "body": "com 아래에는 이름이 너무 많아 com 서버도 example.com을 그 주인의 서버에 넘깁니다. 그래서 shop.example.com 같은 이름은 com 서버도 모릅니다.",
+   "takeaway": "com 서버에서 나온 선이 어디로 가는지 보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "example.com"
+    ],
+    [
+     "맡은 서버",
+     "example 서버"
+    ],
+    [
+     "넘겨준 서버",
+     "com 서버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     },
+     "s0": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s0n": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.6,
+      "dy": -4.0,
+      "text": "루트 서버",
+      "sub": "이름 서버",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": "com 서버"
+     },
+     "dl": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.7,
+      "dy": 4.4,
+      "text": "위임: com",
+      "tone": "teal",
+      "align": "center"
+     },
+     "s2": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s2n": {
+      "type": "label",
+      "at": "s2",
+      "dx": 5.2,
+      "dy": -2.4,
+      "text": "example 서버",
+      "align": "center"
+     },
+     "d2": {
+      "type": "label",
+      "at": "s1",
+      "dx": 5.3,
+      "dy": 5.0,
+      "text": "위임: example",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     },
+     "d0": {
+      "from": "d",
+      "to": "s0",
+      "reference": true
+     },
+     "01": {
+      "from": "s0",
+      "to": "s1",
+      "reference": true
+     },
+     "m1": {
+      "from": "m",
+      "to": "s1",
+      "reference": true
+     },
+     "12": {
+      "from": "s1",
+      "to": "s2",
+      "carry": {
+       "value": "NS example.com"
+      },
+      "phase": 0
+     },
+     "e2": {
+      "from": "e",
+      "to": "s2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "example 서버가 생기고 com 서버에서 NS example.com이 넘어옵니다. 그 선 곁에 위임: example이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "영역",
+   "role": "해 보기",
+   "title": "서버 하나가 맡은 부분이 DNS 영역입니다",
+   "body": "example 서버는 example.com과 그 아래의 이름을 모두 책임집니다. 이렇게 이름 서버 하나가 책임지는 부분을 DNS 영역이라고 합니다. 루트 서버와 com 서버도 저마다 제 영역이 있습니다.",
+   "takeaway": "DNS 영역이라고 두른 원들과 이어진 서버를 짚어 보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "example.com"
+    ],
+    [
+     "맡은 서버",
+     "example 서버"
+    ],
+    [
+     "넘겨준 서버",
+     "com 서버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     },
+     "s0": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s0n": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.6,
+      "dy": -4.0,
+      "text": "루트 서버",
+      "sub": "이름 서버",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": "com 서버"
+     },
+     "dl": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.7,
+      "dy": 4.4,
+      "text": "위임: com",
+      "tone": "teal",
+      "align": "center"
+     },
+     "s2": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s2n": {
+      "type": "label",
+      "at": "s2",
+      "dx": 5.2,
+      "dy": -2.4,
+      "text": "example 서버",
+      "align": "center"
+     },
+     "d2": {
+      "type": "label",
+      "at": "s1",
+      "dx": 5.3,
+      "dy": 5.0,
+      "text": "위임: example",
+      "tone": "teal",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "e",
+       "h",
+       "en",
+       "hn"
+      ],
+      "room": 11,
+      "name": "DNS 영역"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     },
+     "d0": {
+      "from": "d",
+      "to": "s0",
+      "reference": true
+     },
+     "01": {
+      "from": "s0",
+      "to": "s1",
+      "reference": true
+     },
+     "m1": {
+      "from": "m",
+      "to": "s1",
+      "reference": true
+     },
+     "12": {
+      "from": "s1",
+      "to": "s2",
+      "reference": true
+     },
+     "e2": {
+      "from": "e",
+      "to": "s2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "example.com과 shop을 두르는 테두리에 DNS 영역이라고 적힙니다. example.com 원은 example 서버와 선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "책임지는 서버",
+   "role": "답",
+   "title": "shop.example.com은 example 서버가 답합니다",
+   "body": "루트에서 두 번 넘겨받은 example 서버가 shop.example.com의 기록을 가지고 있습니다. 윗 서버들은 답을 모르고, 다음에 누구에게 물을지만 압니다.",
+   "takeaway": "루트 서버에서 책임지는 서버까지 몇 번 넘어가는지 세어 보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "example.com"
+    ],
+    [
+     "맡은 서버",
+     "example 서버"
+    ],
+    [
+     "넘겨준 서버",
+     "com 서버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     },
+     "s0": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s0n": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.6,
+      "dy": -4.0,
+      "text": "루트 서버",
+      "sub": "이름 서버",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": "com 서버"
+     },
+     "dl": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.7,
+      "dy": 4.4,
+      "text": "위임: com",
+      "tone": "teal",
+      "align": "center"
+     },
+     "s2": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "s2n": {
+      "type": "label",
+      "at": "s2",
+      "dx": 5.2,
+      "dy": -2.4,
+      "text": "example 서버",
+      "align": "center",
+      "sub": "책임지는 서버"
+     },
+     "d2": {
+      "type": "label",
+      "at": "s1",
+      "dx": 5.3,
+      "dy": 5.0,
+      "text": "위임: example",
+      "tone": "teal",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "e",
+       "h",
+       "en",
+       "hn"
+      ],
+      "room": 11,
+      "name": "DNS 영역"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     },
+     "d0": {
+      "from": "d",
+      "to": "s0",
+      "reference": true
+     },
+     "01": {
+      "from": "s0",
+      "to": "s1",
+      "carry": {
+       "value": "com은 저기"
+      },
+      "phase": 0
+     },
+     "m1": {
+      "from": "m",
+      "to": "s1",
+      "reference": true
+     },
+     "12": {
+      "from": "s1",
+      "to": "s2",
+      "carry": {
+       "value": "example.com은 저기"
+      },
+      "phase": 1
+     },
+     "e2": {
+      "from": "e",
+      "to": "s2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "루트 서버에서 com 서버를 지나 example 서버까지 이어지고, example 서버가 초록이 되며 이름 아래 책임지는 서버라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 없는 서버",
+   "role": "사례",
+   "title": "책임지는 서버가 멈추면 사이트가 안 열립니다",
+   "body": "2021년 한 큰 회사의 이름 서버에 몇 시간 동안 닿을 수 없었습니다. 사이트의 컴퓨터가 있어도 주소를 알 길이 없어 아무도 열지 못했습니다. 윗 서버는 누가 맡았는지만 알고 대신 답하지 못합니다.",
+   "takeaway": "붉은 서버가 맡은 이름이 어느 것인지 구역 안에서 찾아보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "example.com"
+    ],
+    [
+     "맡은 서버",
+     "example 서버"
+    ],
+    [
+     "넘겨준 서버",
+     "com 서버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     },
+     "s0": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s0n": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.6,
+      "dy": -4.0,
+      "text": "루트 서버",
+      "sub": "이름 서버",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": "com 서버"
+     },
+     "dl": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.7,
+      "dy": 4.4,
+      "text": "위임: com",
+      "tone": "teal",
+      "align": "center"
+     },
+     "s2": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false,
+      "harmed": true
+     },
+     "s2n": {
+      "type": "label",
+      "at": "s2",
+      "dx": 5.2,
+      "dy": -2.4,
+      "text": "example 서버",
+      "align": "center",
+      "sub": "책임지는 서버: 답 없음"
+     },
+     "d2": {
+      "type": "label",
+      "at": "s1",
+      "dx": 5.3,
+      "dy": 5.0,
+      "text": "위임: example",
+      "tone": "teal",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "e",
+       "h",
+       "en",
+       "hn"
+      ],
+      "room": 11,
+      "name": "DNS 영역"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     },
+     "d0": {
+      "from": "d",
+      "to": "s0",
+      "reference": true
+     },
+     "01": {
+      "from": "s0",
+      "to": "s1",
+      "reference": true
+     },
+     "m1": {
+      "from": "m",
+      "to": "s1",
+      "reference": true
+     },
+     "12": {
+      "from": "s1",
+      "to": "s2",
+      "reference": true
+     },
+     "e2": {
+      "from": "e",
+      "to": "s2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "example 서버가 붉어지고 이름 아래에 책임지는 서버: 답 없음이라고 적힙니다. 루트 서버와 com 서버는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "위에서 아래로 책임을 넘깁니다",
+   "body": "이름 서버는 제 영역의 기록만 답하고, 그 아래는 위임한 서버를 알려 줍니다. 그래서 어떤 이름이든 루트에서 시작해 내려가면 책임지는 서버에 닿습니다.",
+   "takeaway": "www.example.com은 어느 서버가 책임지는지 짚어 보세요.",
+   "chips": [
+    [
+     "맡은 부분",
+     "example.com"
+    ],
+    [
+     "맡은 서버",
+     "example 서버"
+    ],
+    [
+     "넘겨준 서버",
+     "com 서버"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "node",
+      "group": "tree",
+      "name": "루트 .",
+      "nameSide": "left",
+      "nameGap": 35
+     },
+     "m": {
+      "type": "node",
+      "group": "tree"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "com",
+      "align": "right"
+     },
+     "e": {
+      "type": "node",
+      "group": "tree"
+     },
+     "en": {
+      "type": "label",
+      "at": "e",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "example.com",
+      "align": "right"
+     },
+     "h": {
+      "type": "node",
+      "group": "tree"
+     },
+     "hn": {
+      "type": "label",
+      "at": "h",
+      "dx": -0.85,
+      "dy": -1.75,
+      "text": "shop.example.com",
+      "align": "right"
+     },
+     "s0": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false
+     },
+     "s0n": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.6,
+      "dy": -4.0,
+      "text": "루트 서버",
+      "sub": "이름 서버",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": "com 서버"
+     },
+     "dl": {
+      "type": "label",
+      "at": "s0",
+      "dx": 4.7,
+      "dy": 4.4,
+      "text": "위임: com",
+      "tone": "teal",
+      "align": "center"
+     },
+     "s2": {
+      "type": "device",
+      "size": "part",
+      "nameSide": "below",
+      "icon": "book-user",
+      "name": false,
+      "done": true
+     },
+     "s2n": {
+      "type": "label",
+      "at": "s2",
+      "dx": 5.2,
+      "dy": -2.4,
+      "text": "example 서버",
+      "align": "center",
+      "sub": "책임지는 서버"
+     },
+     "d2": {
+      "type": "label",
+      "at": "s1",
+      "dx": 5.3,
+      "dy": 5.0,
+      "text": "위임: example",
+      "tone": "teal",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "e",
+       "h",
+       "en",
+       "hn"
+      ],
+      "room": 11,
+      "name": "DNS 영역"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "waiting": true
+     },
+     "me": {
+      "from": "m",
+      "to": "e",
+      "waiting": true
+     },
+     "eh": {
+      "from": "e",
+      "to": "h",
+      "waiting": true
+     },
+     "d0": {
+      "from": "d",
+      "to": "s0",
+      "reference": true
+     },
+     "01": {
+      "from": "s0",
+      "to": "s1",
+      "reference": true
+     },
+     "m1": {
+      "from": "m",
+      "to": "s1",
+      "reference": true
+     },
+     "12": {
+      "from": "s1",
+      "to": "s2",
+      "reference": true
+     },
+     "e2": {
+      "from": "e",
+      "to": "s2",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "example 서버가 다시 초록이 되고 선이 조용합니다. 위임 둘과 DNS 영역은 그대로입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"tree": [0, 0], "d": [-10.9, 0], "m": [0, 0], "e": [10.8, 0], "h": [16.8, 0], "s0": [-10.9, 10.5], "s1": [0, 10.5], "s2": [10.8, 10.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
