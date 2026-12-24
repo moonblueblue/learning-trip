@@ -3130,18 +3130,22 @@ const courseCatalog = {
             },
             {
               "id": "66",
-              "ref": "database/security-privacy"
+              "ref": "database/aries"
             },
             {
               "id": "67",
-              "ref": "database/data-states"
+              "ref": "database/security-privacy"
             },
             {
               "id": "68",
-              "ref": "database/inference-attacks"
+              "ref": "database/data-states"
             },
             {
               "id": "69",
+              "ref": "database/inference-attacks"
+            },
+            {
+              "id": "70",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3154,23 +3158,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "70",
+              "id": "71",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "database/star-schema"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "database/data-mining"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "database/data-governance"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -11168,6 +11172,18 @@ const courseCatalog = {
             "database/buffer-pool"
           ],
           "page": "database/undo-redo.html"
+        },
+        {
+          "id": "aries",
+          "title": "로그를 세 번 훑어 회복하기",
+          "titleEn": "Recovering in three passes over the log",
+          "question": "다시 켠 뒤 로그를 앞으로 두 번, 뒤로 한 번 훑는다면 각 번에 무엇을 알아내고 무엇을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/undo-redo",
+            "database/write-ahead-log"
+          ],
+          "page": "database/aries.html"
         }
       ]
     },
@@ -13619,6 +13635,7 @@ const courseCatalog = {
     "database/failures-storage": "databases",
     "database/write-ahead-log": "databases",
     "database/undo-redo": "databases",
+    "database/aries": "databases",
     "database/security-privacy": "databases",
     "database/data-states": "databases",
     "database/inference-attacks": "databases",
