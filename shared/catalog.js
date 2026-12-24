@@ -2812,6 +2812,10 @@ const courseCatalog = {
             {
               "id": "72",
               "ref": "network/netfilter"
+            },
+            {
+              "id": "73",
+              "ref": "network/dmz"
             }
           ]
         }
@@ -10322,6 +10326,18 @@ const courseCatalog = {
             "network/sockets"
           ],
           "page": "network/netfilter.html"
+        },
+        {
+          "id": "dmz",
+          "title": "밖에 여는 서버의 자리",
+          "titleEn": "Where to put a server open to all",
+          "question": "밖에 열어야 하는 웹 서버와 안에 숨겨야 하는 사내 서버는 어디에 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/netfilter",
+            "network/vlan"
+          ],
+          "page": "network/dmz.html"
         }
       ]
     },
@@ -13862,6 +13878,7 @@ const courseCatalog = {
     "network/cellular": "networking",
     "network/short-range": "networking",
     "network/netfilter": "networking",
+    "network/dmz": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",

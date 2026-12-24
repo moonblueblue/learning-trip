@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="밖에 열어야 하는 웹 서버와 안에 숨겨야 하는 사내 서버는 어디에 두어야 할까요?">
+<title>밖에 여는 서버의 자리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=2b1ddf04ef54cb66"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=87ffd166f68ba82c"></script>
+<script defer blocking="render" src="./dmz.en.js?v=31b43b40f3066c7c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 네트워크 공격과 방어</p>
+    <h1>밖에 여는 서버의 자리</h1>
+    <p>밖에 열어야 하는 웹 서버와 안에 숨겨야 하는 사내 서버는 어디에 두어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">방화벽과 두 서버</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">방화벽과 두 서버</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/dmz.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 안의 사용자도 믿지 않고 늘 확인하는 방식은 따로 다룬다. 방화벽을 두 대 두고 그 사이에 여는 서버를 놓기도 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "밖에 열어야 하는 웹 서버와 안에 숨겨야 하는 사내 서버는 어디에 두어야 할까요?",
+ "terms": [
+  {
+   "term": "망 분리",
+   "meaning": "네트워크를 구역으로 나누고 사이를 방화벽이 지키게 하는 일",
+   "step": 3
+  },
+  {
+   "term": "DMZ",
+   "meaning": "밖에 여는 서버만 따로 모아 둔 구역",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 네트워크",
+   "role": "문제",
+   "title": "두 서버가 한 네트워크에 있습니다",
+   "body": "회사에 서버가 둘입니다. 웹 서버는 누구나 들어와야 하고, 사내 서버에는 월급 자료가 있어 숨겨야 합니다. 둘은 서로 바로 이어져 있습니다. 이대로 두어도 될까요?",
+   "takeaway": "웹 서버와 사내 서버 사이에 무엇이 있는지 보세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "웹 서버"
+    ],
+    [
+     "사내 서버",
+     "숨김"
+    ],
+    [
+     "막는 곳",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "globe",
+      "size": "part",
+      "name": "웹 서버",
+      "nameSide": "below"
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "reference": true
+     },
+     "fw": {
+      "from": "f",
+      "to": "w",
+      "reference": true
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "reference": true,
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "밖의 사람과 방화벽, 웹 서버, 사내 서버가 있습니다. 웹 서버와 사내 서버는 바로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뚫린 웹 서버",
+   "role": "해 보기",
+   "title": "웹 서버가 뚫리면 공격이 사내까지 갑니다",
+   "body": "밖의 사람이 웹 서버의 약점을 찾아 들어왔습니다. 웹 서버는 열려 있어야 하니 방화벽도 막지 못합니다. 거기서 사내 서버까지는 막는 것이 없습니다.",
+   "takeaway": "공격이 어디까지 갔는지 따라가 보세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "뚫림"
+    ],
+    [
+     "사내 서버",
+     "뚫림"
+    ],
+    [
+     "막는 곳",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "globe",
+      "size": "part",
+      "name": "웹 서버",
+      "nameSide": "below",
+      "tag": "뚫림",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below",
+      "tag": "뚫림",
+      "tagTone": "red",
+      "harmed": true
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "carry": {
+       "value": "공격"
+      },
+      "phase": 0
+     },
+     "fw": {
+      "from": "f",
+      "to": "w",
+      "carry": {
+       "value": "공격"
+      },
+      "phase": 1
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ],
+      "carry": {
+       "value": "공격"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "공격이 밖의 사람에서 방화벽을 지나 웹 서버로, 다시 사내 서버로 갑니다. 두 서버에 빨간 뚫림이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구역 나누기",
+   "role": "해 보기",
+   "title": "사이를 끊고 방화벽을 지나게 합니다",
+   "body": "사내 서버를 되돌려 놓고, 두 서버를 잇던 길을 끊습니다. 이제 서로에게 가려면 방화벽을 지나야 합니다. 이렇게 네트워크를 구역으로 나누고 사이를 지키게 하는 일을 망 분리라고 합니다. 16.5의 VLAN으로도 나눌 수 있습니다.",
+   "takeaway": "방화벽에 이어진 길이 몇 갈래인지 세어 보세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "뚫림"
+    ],
+    [
+     "사내 서버",
+     "숨김"
+    ],
+    [
+     "막는 곳",
+     "방화벽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "globe",
+      "size": "part",
+      "name": "웹 서버",
+      "nameSide": "below",
+      "tag": "뚫림",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below"
+     },
+     "n": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "망 분리: 사내 구역",
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "reference": true
+     },
+     "fw": {
+      "from": "f",
+      "to": "w",
+      "reference": true
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ],
+      "cut": true
+     },
+     "fo": {
+      "from": "f",
+      "to": "o",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 서버와 사내 서버를 잇던 선이 끊기고 사내 서버가 방화벽에 이어집니다. 사내 서버를 점선 구역이 두르고 망 분리: 사내 구역이라고 적힙니다. 웹 서버는 아직 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여는 구역",
+   "role": "해 보기",
+   "title": "밖에 여는 서버만 따로 모읍니다",
+   "body": "웹 서버처럼 밖에 여는 것만 한 구역에 둡니다. 이 구역을 DMZ라고 합니다. 규칙은 둘입니다. 밖에서는 DMZ까지만 들어올 수 있고, DMZ에서 사내로는 먼저 들어갈 수 없습니다.",
+   "takeaway": "DMZ 안에 있는 것과 밖에 있는 것을 가려 보세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "DMZ"
+    ],
+    [
+     "사내 서버",
+     "사내"
+    ],
+    [
+     "막는 곳",
+     "방화벽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "globe",
+      "size": "part",
+      "name": "웹 서버",
+      "nameSide": "below",
+      "tag": "뚫림",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below"
+     },
+     "n": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "망 분리: 사내 구역",
+      "clear": "all",
+      "room": 9
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w"
+      ],
+      "name": "DMZ",
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "reference": true
+     },
+     "fw": {
+      "from": "f",
+      "to": "w",
+      "reference": true
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ],
+      "cut": true
+     },
+     "fo": {
+      "from": "f",
+      "to": "o",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 서버도 점선 구역이 두르고 DMZ라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 공격",
+   "role": "해 보기",
+   "title": "이번에는 방화벽에서 멈춥니다",
+   "body": "웹 서버는 아직 뚫린 채입니다. 공격이 거기서 사내 서버로 가려고 방화벽에 닿지만, DMZ에서 사내로 먼저 들어갈 수 없다는 규칙에 걸립니다. 사내 서버는 그대로입니다.",
+   "takeaway": "2단계와 견주어 공격이 어디에서 멈췄는지 보세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "뚫림"
+    ],
+    [
+     "사내 서버",
+     "안전"
+    ],
+    [
+     "막는 곳",
+     "방화벽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "globe",
+      "size": "part",
+      "name": "웹 서버",
+      "nameSide": "below",
+      "tag": "뚫림",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below",
+      "done": true
+     },
+     "n": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "망 분리: 사내 구역",
+      "clear": "all",
+      "room": 9
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w"
+      ],
+      "name": "DMZ",
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "reference": true
+     },
+     "fw": {
+      "from": "w",
+      "to": "f",
+      "carry": {
+       "value": "공격"
+      },
+      "phase": 0
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ],
+      "cut": true
+     },
+     "fo": {
+      "from": "f",
+      "to": "o",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 서버에서 방화벽으로 공격이 가고, 방화벽에서 사내 서버로 가는 선은 가위표가 있는 빨간 점선으로 끊겨 있습니다. 웹 서버에만 빨간 뚫림이 붙고 사내 서버는 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 서버의 자리",
+   "role": "답",
+   "title": "여는 것은 DMZ에, 숨길 것은 안에 둡니다",
+   "body": "웹 서버를 되돌려 놓았습니다. 밖에 여는 서버는 언젠가 뚫릴 수 있다고 보고 따로 둡니다. 숨길 서버는 방화벽 뒤 안쪽에 둡니다. 안에서 웹 서버를 고치러 나가는 길은 열어 둡니다.",
+   "takeaway": "사내에서 DMZ로 가는 길이 이어져 있는지 확인하세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "DMZ"
+    ],
+    [
+     "사내 서버",
+     "사내"
+    ],
+    [
+     "막는 곳",
+     "방화벽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "globe",
+      "size": "part",
+      "name": "웹 서버",
+      "nameSide": "below"
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below",
+      "done": true
+     },
+     "n": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "망 분리: 사내 구역",
+      "clear": "all",
+      "room": 9
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w"
+      ],
+      "name": "DMZ",
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "reference": true
+     },
+     "fw": {
+      "from": "f",
+      "to": "w",
+      "carry": {
+       "value": "고치기"
+      },
+      "phase": 1
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ],
+      "cut": true
+     },
+     "fo": {
+      "from": "o",
+      "to": "f",
+      "carry": {
+       "value": "고치기"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 서버가 파란색으로 돌아오고 뚫림이 사라집니다. 사내 서버에서 방화벽을 거쳐 웹 서버로 고치기라는 값이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "건물의 카메라",
+   "role": "사례",
+   "title": "건물의 카메라도 DMZ에 둡니다",
+   "body": "건물의 감시 카메라는 약점이 자주 나오는데, 밖에서도 보려고 열어 두기도 합니다. DMZ에 두면 카메라가 뚫려도 사내 서버까지는 못 갑니다. 집에서도 카메라를 손님용 와이파이에 두면 비슷한 효과가 납니다.",
+   "takeaway": "붉어진 것이 어느 구역 안에 있는지 보세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "뚫림"
+    ],
+    [
+     "사내 서버",
+     "안전"
+    ],
+    [
+     "막는 곳",
+     "방화벽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "camera",
+      "size": "part",
+      "name": "카메라",
+      "nameSide": "below",
+      "tag": "뚫림",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below",
+      "done": true
+     },
+     "n": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "망 분리: 사내 구역",
+      "clear": "all",
+      "room": 9
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w"
+      ],
+      "name": "DMZ",
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "carry": {
+       "value": "공격"
+      },
+      "phase": 0
+     },
+     "fw": {
+      "from": "f",
+      "to": "w",
+      "carry": {
+       "value": "공격"
+      },
+      "phase": 1
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ],
+      "cut": true
+     },
+     "fo": {
+      "from": "f",
+      "to": "o",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 서버가 카메라로 바뀌고, 밖에서 온 공격에 붉어지며 뚫림이 붙습니다. 방화벽에서 사내 서버로 가는 선은 가위표가 있는 빨간 점선으로 끊겨 있고 사내 서버는 초록 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "뚫려도 번지지 않게 나눕니다",
+   "body": "방화벽은 문을 지키고, 망 분리는 문이 뚫려도 번지지 않게 합니다. 밖에 여는 것은 DMZ에 둡니다. 다음 장에서는 서버가 수만 대인 데이터 센터의 네트워크를 봅니다.",
+   "takeaway": "메일 서버는 어느 구역에 둘지 생각해 보세요.",
+   "chips": [
+    [
+     "밖에 여는 것",
+     "DMZ"
+    ],
+    [
+     "사내 서버",
+     "사내"
+    ],
+    [
+     "막는 곳",
+     "방화벽"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "person",
+      "label": "밖의 사람"
+     },
+     "f": {
+      "type": "device",
+      "icon": "shield",
+      "name": "방화벽",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "icon": "globe",
+      "size": "part",
+      "name": "웹 서버",
+      "nameSide": "below"
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "name": "사내 서버",
+      "nameSide": "below",
+      "done": true
+     },
+     "n": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "망 분리: 사내 구역",
+      "clear": "all",
+      "room": 9
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w"
+      ],
+      "name": "DMZ",
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "xf": {
+      "from": "x",
+      "to": "f",
+      "reference": true
+     },
+     "fw": {
+      "from": "f",
+      "to": "w",
+      "reference": true
+     },
+     "wo": {
+      "from": "w",
+      "to": "o",
+      "via": [
+       [
+        29.5,
+        13.5
+       ]
+      ],
+      "cut": true
+     },
+     "fo": {
+      "from": "f",
+      "to": "o",
+      "reference": true
+     }
+    },
+    "memo": "여는 것은 DMZ, 숨길 것은 안쪽"
+   },
+   "description": "웹 서버가 돌아오고 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "person", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"x": [0, 0], "f": [12, 0], "w": [12, 13.5], "o": [29.5, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
