@@ -3359,10 +3359,14 @@ const courseCatalog = {
             },
             {
               "id": "27",
-              "ref": "security/dac-mac"
+              "ref": "security/credential-attacks"
             },
             {
               "id": "28",
+              "ref": "security/dac-mac"
+            },
+            {
+              "id": "29",
               "ref": "security/audit-trail"
             }
           ]
@@ -3375,11 +3379,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "security/injection"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "security/memorybug"
             }
           ]
@@ -3392,11 +3396,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "security/secure-boot"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/side-channels"
             }
           ]
@@ -3409,15 +3413,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/social-engineering"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "security/anonymization"
             }
           ]
@@ -3430,7 +3434,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "security/quantum"
             }
           ]
@@ -11781,6 +11785,19 @@ const courseCatalog = {
           "page": "security/audit-trail.html"
         },
         {
+          "id": "credential-attacks",
+          "title": "계정마다 한 번만 넣어 잠금을 피하는 공격",
+          "titleEn": "Attacks that dodge the lock with one try per account",
+          "question": "흔한 비밀번호나 다른 사이트에서 샌 비밀번호를 수많은 계정에 넣어 보는 공격은 계정 잠금으로 막힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto",
+            "security/one-time-passwords",
+            "security/password-storage"
+          ],
+          "page": "security/credential-attacks.html"
+        },
+        {
           "id": "secure-boot",
           "title": "켤 때마다 다음 프로그램을 확인하기",
           "titleEn": "Checking the next program at every start",
@@ -13853,6 +13870,7 @@ const courseCatalog = {
     "security/one-time-passwords": "security",
     "security/single-sign-on": "security",
     "security/oauth": "security",
+    "security/credential-attacks": "security",
     "security/dac-mac": "security",
     "security/audit-trail": "security",
     "security/injection": "security",
