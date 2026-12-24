@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="아직 오지 않은 데이터를 read 하면 프로그램은 어떻게 될까요?">
+<title>블로킹 입출력</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=7936fddf67efdcd5"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8c0acb4109c1628a"></script>
+<script defer blocking="render" src="./blocking-io.en.js?v=4fc3b0f2bc68e6a7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 입출력 장치</p>
+    <h1>블로킹 입출력</h1>
+    <p>아직 오지 않은 데이터를 read 하면 프로그램은 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">기다리는 세 가지 방식</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">기다리는 세 가지 방식</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/os/blocking-io.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데 앱이 한 일을 적는 칸 판(줄은 방식, 칸은 1초), 오른쪽 앞에 앱, 앞에 버퍼, 왼쪽 앞에 키보드.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "g",
+ "question": "아직 오지 않은 데이터를 read 하면 프로그램은 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "블로킹 입출력",
+   "meaning": "데이터가 올 때까지 부른 쪽이 잠들어 기다리는 입출력.",
+   "step": 2
+  },
+  {
+   "term": "논블로킹 입출력",
+   "meaning": "데이터가 없으면 기다리지 않고 ‘아직’을 바로 돌려받는 입출력.",
+   "step": 3
+  },
+  {
+   "term": "비동기 입출력",
+   "meaning": "부탁만 하고 제 일을 하다가, 끝나면 알림을 받는 입출력.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈 버퍼",
+   "role": "문제",
+   "title": "아직 누르지 않은 키를 읽으려 합니다",
+   "body": "게임이 read 로 커널에게 눌린 키를 달라고 합니다. 그런데 키가 들어올 버퍼는 비어 있습니다. 사람이 4초 뒤에 3을 누른다면, 그때까지 게임은 무엇을 할까요?",
+   "takeaway": "비어 있는 버퍼와, 게임으로 이어진 점선을 보세요.",
+   "chips": [
+    [
+     "앱이 하는 일",
+     "?"
+    ],
+    [
+     "받는 때",
+     "?"
+    ],
+    [
+     "치르는 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "앱이 한 일",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "?"
+        },
+        {
+         "value": "?"
+        },
+        {
+         "value": "?"
+        },
+        {
+         "value": "?"
+        },
+        {
+         "value": "?"
+        }
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "rowLabels": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "colLabels": [
+       "1초",
+       "2초",
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "hideEmpty": true
+     },
+     "app": {
+      "type": "device",
+      "size": "small",
+      "nameSide": "right",
+      "name": "게임",
+      "icon": "gamepad"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "right",
+      "cells": [
+       "",
+       ""
+      ]
+     },
+     "dev": {
+      "type": "keyboard",
+      "typed": [],
+      "name": "키보드",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "k": {
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "label": null,
+      "from": "dev",
+      "to": "buf"
+     },
+     "b": {
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "label": null,
+      "from": "buf",
+      "to": "app"
+     },
+     "a": {
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "label": null,
+      "from": "app",
+      "to": "g",
+      "toPart": "row-2"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 앱이 한 일 칸 판이 있고 첫 줄 다섯 칸이 물음표입니다. 앞쪽 왼쪽에 키보드, 앞쪽에 빈칸 둘인 버퍼, 오른쪽에 게임이 있습니다. 버퍼에서 게임으로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "올 때까지 잠",
+   "role": "해 보기",
+   "title": "보통은 올 때까지 잠듭니다",
+   "body": "커널은 게임을 대기 상태로 재우고 CPU 를 다른 프로세스에게 줍니다. 4초에 3이 눌리면 버퍼를 거쳐 게임에 닿고, 그제야 게임이 깨어납니다. 이 블로킹 입출력은 코드가 쉽지만, 그동안 게임 화면이 멈춥니다.",
+   "takeaway": "첫 줄에서 초록 일 칸이 몇 개인지 보세요.",
+   "chips": [
+    [
+     "앱이 하는 일",
+     "잠들기"
+    ],
+    [
+     "받는 때",
+     "4초"
+    ],
+    [
+     "치르는 값",
+     "멈춘 화면"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "앱이 한 일",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "rowLabels": [
+       "블로킹 입출력",
+       "",
+       "",
+       ""
+      ],
+      "colLabels": [
+       "1초",
+       "2초",
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "hideEmpty": true,
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        0,
+        4
+       ]
+      ]
+     },
+     "app": {
+      "type": "device",
+      "size": "small",
+      "nameSide": "right",
+      "name": "게임",
+      "icon": "gamepad",
+      "run": "running",
+      "tag": "4초에 깸",
+      "reveal": [
+       "run",
+       "tag"
+      ]
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "right",
+      "cells": [
+       "3",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "dev": {
+      "type": "keyboard",
+      "typed": [
+       3
+      ],
+      "name": "키보드",
+      "nameSide": "right",
+      "sub": "4초에 누름"
+     }
+    },
+    "links": {
+     "k": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "dev",
+      "to": "buf"
+     },
+     "b": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "buf",
+      "to": "app"
+     },
+     "a": {
+      "carry": {
+       "value": "잠",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "app",
+      "to": "g",
+      "toPart": "row-2"
+     }
+    },
+    "memo": null
+   },
+   "description": "키보드의 3 이 초록이고 이름 아래에 4초에 누름 이 적혔습니다. 키보드에서 버퍼로, 버퍼에서 게임으로 3 이 갑니다. 이어 게임에서 칸 판으로 가서 첫 줄 블로킹 입출력 이 잠, 잠, 잠, 키, 초록 일 이 됩니다. 게임은 초록이고 4초에 깸 이 붙었습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 돌려받기",
+   "role": "해 보기",
+   "title": "‘아직’을 바로 돌려받을 수도 있습니다",
+   "body": "read 를 부르기 전에 기다리지 않겠다고 정해 두면, 커널은 빈 버퍼를 보고 바로 ‘아직’이라고 답합니다. 게임은 화면을 그리다가 다시 묻습니다. 이 논블로킹 입출력은 멈추지 않지만, 자꾸 물어야 하고 다음에 물을 때에야 키를 압니다.",
+   "takeaway": "둘째 줄에서 키를 받은 때가 첫 줄보다 늦은 것을 보세요.",
+   "chips": [
+    [
+     "앱이 하는 일",
+     "일하며 물음"
+    ],
+    [
+     "받는 때",
+     "5초"
+    ],
+    [
+     "치르는 값",
+     "자꾸 묻기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "앱이 한 일",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        }
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "rowLabels": [
+       "블로킹 입출력",
+       "논블로킹 입출력",
+       "",
+       ""
+      ],
+      "colLabels": [
+       "1초",
+       "2초",
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "hideEmpty": true,
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     },
+     "app": {
+      "type": "device",
+      "size": "small",
+      "nameSide": "right",
+      "name": "게임",
+      "icon": "gamepad",
+      "run": "running",
+      "tag": "세 번 물음",
+      "reveal": "tag"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "right",
+      "cells": [
+       "3",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "dev": {
+      "type": "keyboard",
+      "typed": [
+       3
+      ],
+      "name": "키보드",
+      "nameSide": "right",
+      "sub": "4초에 누름"
+     }
+    },
+    "links": {
+     "k": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "dev",
+      "to": "buf"
+     },
+     "b": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "buf",
+      "to": "app",
+      "label": "아직 → 3"
+     },
+     "a": {
+      "carry": {
+       "value": "일",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "app",
+      "to": "g",
+      "toPart": "row-2"
+     }
+    },
+    "memo": null
+   },
+   "description": "키보드와 버퍼는 앞 단계와 같습니다. 버퍼에서 게임으로 가는 선에 아직 → 3 이 적혔습니다. 게임에서 칸 판으로 가서 둘째 줄 논블로킹 입출력 이 아직, 초록 일, 아직, 초록 일, 키 가 됩니다. 게임은 초록이고 세 번 물음 이 붙었습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "알림 받기",
+   "role": "답",
+   "title": "부탁만 하고 알림을 받을 수도 있습니다",
+   "body": "오지 않은 데이터를 read 하면 잠들거나, ‘아직’을 받거나, 부탁만 해 둘 수 있습니다. 부탁만 하면 게임은 계속 그리고, 3이 오면 커널이 다 되었다고 알려 줍니다. 이 비동기 입출력은 놓치는 시간이 가장 적지만, 부탁한 곳과 받는 곳이 갈려 코드가 복잡합니다.",
+   "takeaway": "세 줄의 초록 일 칸 수와, 키를 받은 칸의 자리를 견줘 보세요.",
+   "chips": [
+    [
+     "앱이 하는 일",
+     "일만 함"
+    ],
+    [
+     "받는 때",
+     "4초"
+    ],
+    [
+     "치르는 값",
+     "복잡한 코드"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "앱이 한 일",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        }
+       ],
+       [
+        {
+         "value": "부탁"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "rowLabels": [
+       "블로킹 입출력",
+       "논블로킹 입출력",
+       "비동기 입출력",
+       ""
+      ],
+      "colLabels": [
+       "1초",
+       "2초",
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "hideEmpty": true,
+      "reveal": [
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ]
+      ]
+     },
+     "app": {
+      "type": "device",
+      "size": "small",
+      "nameSide": "right",
+      "name": "게임",
+      "icon": "gamepad",
+      "run": "running",
+      "tag": "한 번 부탁",
+      "reveal": "tag"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "right",
+      "cells": [
+       "3",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "dev": {
+      "type": "keyboard",
+      "typed": [
+       3
+      ],
+      "name": "키보드",
+      "nameSide": "right",
+      "sub": "4초에 누름"
+     }
+    },
+    "links": {
+     "k": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "dev",
+      "to": "buf"
+     },
+     "b": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "buf",
+      "to": "app",
+      "label": "알림"
+     },
+     "a": {
+      "carry": {
+       "value": "일",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "app",
+      "to": "g",
+      "toPart": "row-2"
+     }
+    },
+    "memo": null
+   },
+   "description": "3 이 키보드에서 버퍼로, 이어 알림 이라 적힌 선을 따라 게임으로 갑니다. 게임에서 칸 판으로 가서 셋째 줄 비동기 입출력 이 부탁, 초록 일, 초록 일, 키, 초록 일 이 됩니다. 게임은 초록이고 한 번 부탁 이 붙었습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "할 일 없는 셸",
+   "role": "사례",
+   "title": "셸은 그냥 잠들어 기다립니다",
+   "body": "셸은 명령이 들어오기 전에는 할 일이 없습니다. 그래서 가장 쉬운 블로킹 입출력으로 키를 기다립니다. 잠든 동안 CPU 는 다른 프로세스가 쓰니, 켜 둔 셸이 열 개여도 컴퓨터는 느려지지 않습니다.",
+   "takeaway": "게임이 있던 자리의 셸과, 다시 찬 첫 줄을 보세요.",
+   "chips": [
+    [
+     "앱이 하는 일",
+     "잠들기"
+    ],
+    [
+     "받는 때",
+     "4초"
+    ],
+    [
+     "치르는 값",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "앱이 한 일",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        }
+       ],
+       [
+        {
+         "value": "부탁"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "rowLabels": [
+       "블로킹 입출력",
+       "논블로킹 입출력",
+       "비동기 입출력",
+       ""
+      ],
+      "colLabels": [
+       "1초",
+       "2초",
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "hideEmpty": true,
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        0,
+        4
+       ]
+      ]
+     },
+     "app": {
+      "type": "device",
+      "size": "small",
+      "nameSide": "right",
+      "name": "셸",
+      "icon": "square-terminal",
+      "run": "running",
+      "tag": "4초에 깸",
+      "reveal": [
+       "run",
+       "tag"
+      ]
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "right",
+      "cells": [
+       "3",
+       ""
+      ],
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "dev": {
+      "type": "keyboard",
+      "typed": [
+       3
+      ],
+      "name": "키보드",
+      "nameSide": "right",
+      "sub": "4초에 누름"
+     }
+    },
+    "links": {
+     "k": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "dev",
+      "to": "buf"
+     },
+     "b": {
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "buf",
+      "to": "app"
+     },
+     "a": {
+      "carry": {
+       "value": "잠",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "app",
+      "to": "g",
+      "toPart": "row-2"
+     }
+    },
+    "memo": null
+   },
+   "description": "게임 자리에 초록 셸이 있고 4초에 깸 이 붙었습니다. 2단계처럼 3 이 키보드에서 버퍼로, 버퍼에서 셸로, 이어 칸 판의 첫 줄 블로킹 입출력 으로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "프린터 앞 줄",
+   "role": "사례",
+   "title": "프린터 앞에서는 스풀에 줄을 섭니다",
+   "body": "프린터는 한 번에 한 문서만 찍습니다. A 를 찍는 동안 앱은 문서 C 를 들고 기다리는 대신, 운영체제가 둔 줄인 스풀에 넣고 바로 제 일을 합니다. 프린터가 비면 스풀이 B, C 를 하나씩 보내니 문서가 섞이지 않습니다.",
+   "takeaway": "A 를 찍는 프린터와, 스풀에서 기다리는 B, C 를 보세요.",
+   "chips": [
+    [
+     "앱이 하는 일",
+     "일만 함"
+    ],
+    [
+     "받는 때",
+     "차례가 오면"
+    ],
+    [
+     "치르는 값",
+     "기다리는 줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "앱이 한 일",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        }
+       ],
+       [
+        {
+         "value": "부탁"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "넣음"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "블로킹 입출력",
+       "논블로킹 입출력",
+       "비동기 입출력",
+       "스풀"
+      ],
+      "colLabels": [
+       "1초",
+       "2초",
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "hideEmpty": true,
+      "reveal": [
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     },
+     "app": {
+      "type": "device",
+      "size": "small",
+      "nameSide": "right",
+      "name": "문서 앱",
+      "icon": "file-text",
+      "run": "running",
+      "reveal": [
+       "run",
+       "tag"
+      ]
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "layers",
+      "name": "스풀",
+      "nameSide": "right",
+      "cells": [
+       "B",
+       "C"
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "dev": {
+      "type": "printer",
+      "name": "A 찍는 프린터",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "a": {
+      "carry": {
+       "value": "일",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "app",
+      "to": "g",
+      "toPart": "row-2"
+     },
+     "s": {
+      "reference": null,
+      "carry": {
+       "value": "C",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "waiting": null,
+      "label": null,
+      "from": "app",
+      "to": "buf"
+     },
+     "p": {
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "label": null,
+      "from": "buf",
+      "to": "dev"
+     }
+    },
+    "memo": null
+   },
+   "description": "키보드 자리에 프린터, 버퍼 자리에 스풀, 게임 자리에 문서 앱이 있습니다. 프린터의 이름은 A 찍는 프린터 입니다. 문서 앱에서 스풀로 문서 C 가 가서 B 뒤에 섭니다. 스풀에서 프린터로는 아직 가지 못한 점선이 있습니다. 문서 앱에서 칸 판으로 가서 넷째 줄 스풀 이 넣음 과 초록 일 넷이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "기다리는 동안 할 일이 있는지로 고릅니다",
+   "body": "기다리는 동안 할 일이 없으면 블로킹이 가장 쉽습니다. 할 일이 있으면 틈틈이 묻는 논블로킹이나 알림을 받는 비동기를 씁니다. 한 번에 하나만 쓰는 장치 앞에는 스풀로 줄을 세웁니다.",
+   "takeaway": "네 줄에서 초록 일 칸이 어떻게 늘어나는지 견줘 보세요.",
+   "chips": [
+    [
+     "앱이 하는 일",
+     "셋 가운데"
+    ],
+    [
+     "받는 때",
+     "4초 ↔ 5초"
+    ],
+    [
+     "치르는 값",
+     "저마다 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "앱이 한 일",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "잠"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "아직"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        }
+       ],
+       [
+        {
+         "value": "부탁"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "키"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "넣음"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        },
+        {
+         "value": "일",
+         "colour": "green"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "블로킹 입출력",
+       "논블로킹 입출력",
+       "비동기 입출력",
+       "스풀"
+      ],
+      "colLabels": [
+       "1초",
+       "2초",
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "hideEmpty": true
+     },
+     "app": {
+      "type": "device",
+      "size": "small",
+      "nameSide": "right",
+      "name": "게임",
+      "icon": "gamepad",
+      "run": "running",
+      "tag": "한 번 부탁"
+     },
+     "buf": {
+      "type": "slots-row",
+      "icon": "inbox",
+      "name": "버퍼",
+      "nameSide": "right",
+      "cells": [
+       "3",
+       ""
+      ],
+      "reveal": [
+       0
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "dev": {
+      "type": "keyboard",
+      "name": "키보드",
+      "nameSide": "right",
+      "typed": [
+       3
+      ],
+      "sub": "4초에 누름"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "app",
+      "to": "g",
+      "toPart": "row-2",
+      "reference": true
+     },
+     "k": {
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "label": null,
+      "from": "dev",
+      "to": "buf"
+     },
+     "b": {
+      "reference": true,
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "label": "알림",
+      "from": "buf",
+      "to": "app"
+     }
+    },
+    "memo": null
+   },
+   "description": "4단계의 게임과 버퍼, 키보드로 돌아왔고 선은 모두 쉽니다. 칸 판에는 블로킹 입출력, 논블로킹 입출력, 비동기 입출력, 스풀 네 줄이 있고 초록 일 칸이 하나, 둘, 셋, 넷입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "keyboard", "printer", "slots-grid", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, 0], "dev": [0.5, -18.5], "buf": [17.5, -18.5], "app": [17.5, -1.45]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

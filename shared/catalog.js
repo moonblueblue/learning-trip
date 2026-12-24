@@ -2308,18 +2308,22 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "53",
-              "ref": "os/device-drivers"
+              "ref": "os/blocking-io"
             },
             {
               "id": "54",
-              "ref": "os/devices"
+              "ref": "os/device-drivers"
             },
             {
               "id": "55",
-              "ref": "os/file-operations"
+              "ref": "os/devices"
             },
             {
               "id": "56",
+              "ref": "os/file-operations"
+            },
+            {
+              "id": "57",
               "ref": "os/links"
             }
           ]
@@ -2332,11 +2336,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "os/filesystem"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "os/allocation"
             }
           ]
@@ -2349,11 +2353,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "os/least-privilege"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "os/hypervisor"
             }
           ]
@@ -8638,6 +8642,20 @@ const courseCatalog = {
             "os/mlfq"
           ],
           "page": "os/priority-inversion.html"
+        },
+        {
+          "id": "blocking-io",
+          "title": "블로킹 입출력",
+          "titleEn": "Blocking I/O",
+          "question": "아직 오지 않은 데이터를 read 하면 프로그램은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process-states",
+            "os/syscall",
+            "os/pagecache",
+            "computer-architecture/io-basics"
+          ],
+          "page": "os/blocking-io.html"
         }
       ]
     },
@@ -11770,6 +11788,7 @@ const courseCatalog = {
     "os/deadlock": "operating-systems",
     "os/deadlock-handling": "operating-systems",
     "os/priority-inversion": "operating-systems",
+    "os/blocking-io": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
