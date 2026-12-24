@@ -2876,6 +2876,19 @@ const courseCatalog = {
               "ref": "security/side-channels"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "공격 기법과 프라이버시",
+          "titleEn": "Attacks & privacy",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "19",
+              "ref": "security/social-engineering"
+            }
+          ]
         }
       ]
     },
@@ -9488,6 +9501,18 @@ const courseCatalog = {
             "computer-architecture/out-of-order"
           ],
           "page": "security/side-channels.html"
+        },
+        {
+          "id": "social-engineering",
+          "title": "전화 한 통에 넘어간 비밀번호와 되묻기",
+          "titleEn": "A password lost to one call, and checking back",
+          "question": "기술 없이 전화 한 통으로 비밀번호를 얻어 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/security-mindset",
+            "computing-basics/phishing"
+          ],
+          "page": "security/social-engineering.html"
         }
       ]
     },
@@ -11005,6 +11030,7 @@ const courseCatalog = {
     "security/key-exchange": "security",
     "security/auth": "security",
     "security/side-channels": "security",
+    "security/social-engineering": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
     "software-engineering/quality-attributes": "software-engineering",
