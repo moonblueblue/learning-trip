@@ -2766,6 +2766,10 @@ const courseCatalog = {
             {
               "id": "66",
               "ref": "network/mpls"
+            },
+            {
+              "id": "67",
+              "ref": "network/web"
             }
           ]
         },
@@ -2777,15 +2781,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "network/wireless-links"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "network/wifi"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "network/cellular"
             }
           ]
@@ -10218,6 +10222,21 @@ const courseCatalog = {
             "network/circuit-packet"
           ],
           "page": "network/mpls.html"
+        },
+        {
+          "id": "web",
+          "title": "주소창에서 화면까지",
+          "titleEn": "From the address bar to the page",
+          "question": "노트북을 켜고 웹 페이지 하나가 뜨기까지 어떤 프로토콜이 차례로 일할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/dhcp",
+            "network/arp",
+            "network/dns",
+            "network/tcp-handshake",
+            "network/http"
+          ],
+          "page": "network/web.html"
         }
       ]
     },
@@ -13656,6 +13675,7 @@ const courseCatalog = {
     "network/stp": "networking",
     "network/vlan": "networking",
     "network/mpls": "networking",
+    "network/web": "networking",
     "network/wireless-links": "networking",
     "network/wifi": "networking",
     "network/cellular": "networking",
