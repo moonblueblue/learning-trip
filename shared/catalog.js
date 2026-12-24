@@ -3177,6 +3177,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "security/password-storage"
+            },
+            {
+              "id": "18",
+              "ref": "security/hash-resistance"
             }
           ]
         },
@@ -3188,11 +3192,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "security/rsa"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "security/key-exchange"
             }
           ]
@@ -3205,7 +3209,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "security/auth"
             }
           ]
@@ -3218,11 +3222,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "security/injection"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "security/memorybug"
             }
           ]
@@ -3235,7 +3239,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "security/side-channels"
             }
           ]
@@ -3248,15 +3252,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "security/social-engineering"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "security/anonymization"
             }
           ]
@@ -3269,7 +3273,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "security/quantum"
             }
           ]
@@ -11053,6 +11057,20 @@ const courseCatalog = {
             "computing-basics/authentication"
           ],
           "page": "security/password-storage.html"
+        },
+        {
+          "id": "hash-resistance",
+          "title": "하나를 맞히기와 아무 둘을 맞추기",
+          "titleEn": "Matching one value, or matching any two",
+          "question": "해시값만 보고 원래 파일을 찾는 것과 해시값이 같은 두 파일을 만드는 것 가운데 어느 쪽이 더 쉬울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto-hash",
+            "algorithms/hash-collisions",
+            "math/pigeonhole",
+            "math/probability-paradoxes"
+          ],
+          "page": "security/hash-resistance.html"
         }
       ]
     },
@@ -12928,6 +12946,7 @@ const courseCatalog = {
     "security/crypto-hash": "security",
     "security/mac": "security",
     "security/password-storage": "security",
+    "security/hash-resistance": "security",
     "security/rsa": "security",
     "security/key-exchange": "security",
     "security/auth": "security",
