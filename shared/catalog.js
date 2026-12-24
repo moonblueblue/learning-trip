@@ -4193,6 +4193,14 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "linux/process-hunt"
+            },
+            {
+              "id": "27",
+              "ref": "linux/job-control"
+            },
+            {
+              "id": "28",
+              "ref": "linux/io-priority"
             }
           ]
         },
@@ -4204,11 +4212,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "29",
               "ref": "linux/block-devices"
             },
             {
-              "id": "28",
+              "id": "30",
               "ref": "linux/partitions"
             }
           ]
@@ -4221,19 +4229,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "31",
               "ref": "linux/interfaces"
             },
             {
-              "id": "30",
+              "id": "32",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "31",
+              "id": "33",
               "ref": "linux/listening"
             },
             {
-              "id": "32",
+              "id": "34",
               "ref": "linux/packet-capture"
             }
           ]
@@ -13720,17 +13728,6 @@ const courseCatalog = {
           "page": "linux/locale.html"
         },
         {
-          "id": "process-hunt",
-          "title": "프로세스 찾기",
-          "titleEn": "Processes",
-          "question": "갑자기 느려진 서버에서 지금 무엇이 돌고 있고, 어느 것이 CPU 를 가장 많이 쓰는지 어떻게 볼까요?",
-          "format": "단계 그림",
-          "requires": [
-            "linux/fields"
-          ],
-          "page": "linux/process-hunt.html"
-        },
-        {
           "id": "block-devices",
           "title": "장치 이름",
           "titleEn": "Block devices",
@@ -13795,6 +13792,50 @@ const courseCatalog = {
             "linux/listening"
           ],
           "page": "linux/packet-capture.html"
+        },
+        {
+          "id": "process-hunt",
+          "title": "프로세스 찾기",
+          "titleEn": "Processes",
+          "question": "갑자기 느려진 서버에서 지금 무엇이 돌고 있고, 어느 것이 CPU를 가장 많이 쓰는지 어떻게 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/fields",
+            "os/process",
+            "os/process-states",
+            "os/signals",
+            "os/lifecycle",
+            "os/observe"
+          ],
+          "page": "linux/process-hunt.html"
+        },
+        {
+          "id": "job-control",
+          "title": "작업 제어",
+          "titleEn": "Job control",
+          "question": "SSH로 들어가 두 시간 걸리는 복사를 시작했는데 연결이 끊기면, 그 복사는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/process-hunt",
+            "linux/terminal",
+            "linux/sysadmin",
+            "os/signals"
+          ],
+          "page": "linux/job-control.html"
+        },
+        {
+          "id": "io-priority",
+          "title": "입출력 우선순위",
+          "titleEn": "I/O priority",
+          "question": "밤새 도는 백업 때문에 웹 서버가 느려진다면, 백업에 CPU와 디스크를 덜 주려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/process-hunt",
+            "os/fair",
+            "os/mlfq",
+            "os/disk-scheduling"
+          ],
+          "page": "linux/io-priority.html"
         },
         {
           "id": "accounts",
@@ -14980,6 +15021,8 @@ const courseCatalog = {
     "linux/quoting": "linux",
     "linux/locale": "linux",
     "linux/process-hunt": "linux",
+    "linux/job-control": "linux",
+    "linux/io-priority": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/interfaces": "linux",

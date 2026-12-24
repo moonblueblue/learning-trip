@@ -1813,7 +1813,11 @@ const Stage = (() => {
         event.preventDefault();
         replay();
       });
-      if (window.courseI18n?.lang === 'en') redrawWords();
+      // The figure is first drawn before the translator is there. A lesson that measures its words in both languages
+      // (bothLanguages) must be drawn again once it is, in Korean too: opened a second time, with the font already
+      // cached, the font's own redraw below came before the translator, and plates kept their Korean-only width and a
+      // name moved from its plate onto its box (linux/process-hunt, 2026-12-25).
+      if (bothLanguages || window.courseI18n?.lang === 'en') redrawWords();
       syncFlow();
     });
     addEventListener('course:lang', redrawWords);
