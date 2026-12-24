@@ -3930,6 +3930,19 @@ const courseCatalog = {
               "ref": "ai-intro/peas"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "에이전트 환경의 성질 1",
+          "titleEn": "Environments I",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "ai-intro/observability"
+            }
+          ]
         }
       ]
     }
@@ -12378,6 +12391,19 @@ const courseCatalog = {
             "ai-intro/rationality"
           ],
           "page": "ai-intro/peas.html"
+        },
+        {
+          "id": "observability",
+          "title": "완전·부분 관측",
+          "titleEn": "Fully or partially observable",
+          "question": "바둑판을 다 보는 바둑 프로그램과 자기 발밑의 먼지만 아는 로봇청소기 가운데, 지금 바깥이 어떤지 알려고 지난 기억이 필요한 쪽은 어디일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agents",
+            "ai-intro/agent-function",
+            "ai-intro/peas"
+          ],
+          "page": "ai-intro/observability.html"
         }
       ]
     },
@@ -13117,6 +13143,7 @@ const courseCatalog = {
     "ai-intro/agent-function": "ai-intro",
     "ai-intro/performance-measure": "ai-intro",
     "ai-intro/rationality": "ai-intro",
-    "ai-intro/peas": "ai-intro"
+    "ai-intro/peas": "ai-intro",
+    "ai-intro/observability": "ai-intro"
   }
 };

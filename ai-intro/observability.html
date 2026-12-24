@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="바둑판을 다 보는 바둑 프로그램과 자기 발밑의 먼지만 아는 로봇청소기 가운데, 지금 바깥이 어떤지 알려고 지난 기억이 필요한 쪽은 어디일까요?">
+<title>완전·부분 관측</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=c3c31ee83edd2a55"></script>
+<script src="../shared/stage/stage-objects.js?v=944b7ad0bc4ffe23"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a4d52a6b771c212d"></script>
+<script defer blocking="render" src="./observability.en.js?v=2f6c3325c06c4b94"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 에이전트 환경의 성질 1</p>
+    <h1>완전·부분 관측</h1>
+    <p>바둑판을 다 보는 바둑 프로그램과 자기 발밑의 먼지만 아는 로봇청소기 가운데, 지금 바깥이 어떤지 알려고 지난 기억이 필요한 쪽은 어디일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">지금 보이는 것만으로 다 알 수 있나</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">지금 보이는 것만으로 다 알 수 있나</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-intro/observability.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 위 줄은 바둑판 → 바둑 프로그램, 아래 줄은 방 → 로봇청소기. 가려진 쪽에만 기억이 붙는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "바둑판을 다 보는 바둑 프로그램과 자기 발밑의 먼지만 아는 로봇청소기 가운데, 지금 바깥이 어떤지 알려고 지난 기억이 필요한 쪽은 어디일까요?",
+ "terms": [
+  {
+   "term": "완전 관측 환경",
+   "meaning": "에이전트가 지각만으로 행동을 고르는 데 필요한 바깥의 모든 것을 언제나 알 수 있는 에이전트 환경.",
+   "step": 2
+  },
+  {
+   "term": "부분 관측 환경",
+   "meaning": "바깥의 일부가 가려지거나 지각에 잡음이 섞여, 같은 지각을 받아도 바깥이 다를 수 있는 에이전트 환경.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘이 보는 것",
+   "role": "문제",
+   "title": "지난 기억이 필요한 쪽은 어디일까요",
+   "body": "바둑 프로그램은 바둑판을 다 봅니다. 로봇청소기를 움직이는 프로그램은 자기 발밑의 먼지만 압니다. 지금 바깥이 어떤지 알려면 어느 쪽에 지난 기억이 필요할까요?",
+   "takeaway": "로봇청소기 프로그램이 볼 수 없는 칸이 어디인지 찾아보세요.",
+   "chips": [
+    [
+     "본 것",
+     "?"
+    ],
+    [
+     "모르는 것",
+     "?"
+    ],
+    [
+     "기억",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "?",
+      "tagTone": "gray"
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "먼지",
+       "깨끗"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "로봇청소기 프로그램",
+      "nameSide": "right",
+      "tag": "?",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "waiting": true
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위에 검은 돌과 흰 돌이 놓인 바둑판과 바둑 프로그램이 점선으로 이어진다. 아래에는 A 칸은 먼지, B 칸은 초록 깨끗인 방과 로봇청소기 프로그램이 점선으로 이어진다. 두 에이전트 위에는 물음표가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판 보기",
+   "role": "해 보기",
+   "title": "바둑 프로그램은 지금 판만 보면 됩니다",
+   "body": "돌이 놓인 자리가 모두 보입니다. 앞에 어떤 수를 두었는지 몰라도 지금 판만으로 다음 수를 고를 수 있습니다. 이렇게 지각만으로 필요한 바깥을 다 아는 에이전트 환경을 완전 관측 환경이라고 합니다.",
+   "takeaway": "바둑 프로그램 위의 글이 무엇으로 바뀌는지 보세요.",
+   "chips": [
+    [
+     "본 것",
+     "판 전체"
+    ],
+    [
+     "모르는 것",
+     "없음"
+    ],
+    [
+     "기억",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below",
+      "sub": "완전 관측 환경"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "다 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "먼지",
+       "깨끗"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "로봇청소기 프로그램",
+      "nameSide": "right",
+      "tag": "?",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "carry": {
+       "value": "판 전체",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "바둑판에서 판 전체가 바둑 프로그램으로 가고, 상자가 초록이 되며 그 위에 다 앎이 뜬다. 바둑판 이름 아래에 완전 관측 환경이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "발밑 보기",
+   "role": "해 보기",
+   "title": "로봇청소기는 옆 칸을 모릅니다",
+   "body": "로봇청소기는 A 칸에 있고, 여기에 먼지가 있다는 것만 받아들입니다. B 칸이 깨끗한지 더러운지는 지각에 없습니다.",
+   "takeaway": "로봇청소기 프로그램으로 가는 것에 B 칸이 들어 있는지 보세요.",
+   "chips": [
+    [
+     "본 것",
+     "A 먼지"
+    ],
+    [
+     "모르는 것",
+     "B 칸"
+    ],
+    [
+     "기억",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below",
+      "sub": "완전 관측 환경"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "다 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "먼지",
+       "깨끗"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "칸 두 개 방",
+      "nameSide": "below"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "로봇청소기 프로그램",
+      "nameSide": "right",
+      "tag": "B 모름",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "reference": true
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "A 먼지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "방에서 A 먼지가 로봇청소기 프로그램으로 가고, 상자가 빨강이 되며 그 위에 B 모름이 뜬다. B 칸에서는 아무것도 가지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 지각",
+   "role": "해 보기",
+   "title": "바깥이 달라도 받는 것이 같을 수 있습니다",
+   "body": "이번에는 B 칸도 더럽습니다. 방은 앞 단계와 다른데 로봇청소기가 받는 것은 똑같이 A 먼지입니다. 이렇게 일부가 가려져 같은 지각에도 바깥이 다를 수 있으면 부분 관측 환경입니다.",
+   "takeaway": "B 칸이 바뀌었는데 로봇청소기 프로그램 위의 글도 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "본 것",
+     "A 먼지"
+    ],
+    [
+     "모르는 것",
+     "B 칸"
+    ],
+    [
+     "기억",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below",
+      "sub": "완전 관측 환경"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "다 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "먼지",
+       "먼지"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "marked": [],
+      "name": "칸 두 개 방",
+      "nameSide": "below",
+      "sub": "부분 관측 환경"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "로봇청소기 프로그램",
+      "nameSide": "right",
+      "tag": "B 모름",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "reference": true
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "A 먼지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "방의 B 칸이 초록 깨끗에서 흰 먼지로 바뀐다. 방에서 로봇청소기 프로그램으로 가는 것은 앞 단계와 똑같이 A 먼지이고, B 모름도 그대로다. 방 이름 아래에 부분 관측 환경이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기억 더하기",
+   "role": "답",
+   "title": "가려진 쪽은 지난 기억이 있어야 바깥을 압니다",
+   "body": "로봇청소기가 조금 전에 B 칸을 지나며 먼지를 보았다고 합시다. 지난 지각 순서열을 기억하면 지금 보이지 않는 B 칸도 압니다. 기억이 없으면 짐작해야 합니다. 바둑 프로그램에는 이 기억이 필요 없습니다.",
+   "takeaway": "기억이 어느 에이전트에게만 이어져 있는지 보세요.",
+   "chips": [
+    [
+     "본 것",
+     "A 먼지"
+    ],
+    [
+     "모르는 것",
+     "없음"
+    ],
+    [
+     "기억",
+     "B 먼지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below",
+      "sub": "완전 관측 환경"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "다 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "먼지",
+       "먼지"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "marked": [],
+      "name": "칸 두 개 방",
+      "nameSide": "below",
+      "sub": "부분 관측 환경"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "로봇청소기 프로그램",
+      "nameSide": "right",
+      "tag": "B도 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "mem": {
+      "level": "bot",
+      "type": "slots-row",
+      "cells": [
+       "먼지"
+      ],
+      "labels": [
+       "B"
+      ],
+      "name": "기억",
+      "sub": "지난 지각",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "reference": true
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "A 먼지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "other": {
+      "from": "mem",
+      "to": "bot",
+      "carry": {
+       "value": "B 먼지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "로봇청소기 프로그램 옆에 기억이 생기고 B 칸의 먼지가 담겨 있다. 기억에서 B 먼지가 로봇청소기 프로그램으로 가고 상자가 빨강에서 초록이 되며 그 위에 B도 앎이 뜬다. 바둑 프로그램에는 기억이 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "카드 놀이",
+   "role": "사례",
+   "title": "카드 놀이에서는 상대의 패가 가려집니다",
+   "body": "내 카드는 보이지만 상대의 카드는 보이지 않습니다. 이미 나온 카드를 기억하면 상대가 무엇을 들었는지 좁힐 수 있습니다. 바둑과 달리 카드 놀이는 부분 관측 환경입니다.",
+   "takeaway": "물음표가 있는 칸과 기억에 담긴 카드를 보세요.",
+   "chips": [
+    [
+     "본 것",
+     "내 카드"
+    ],
+    [
+     "모르는 것",
+     "상대 카드"
+    ],
+    [
+     "기억",
+     "나온 카드"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below",
+      "sub": "완전 관측 환경"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "다 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "7",
+       "?"
+      ],
+      "labels": [
+       "나",
+       "상대"
+      ],
+      "marked": [],
+      "name": "카드 패",
+      "nameSide": "below",
+      "sub": "부분 관측 환경"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "카드 앱",
+      "nameSide": "below",
+      "tag": "후보 줄어듦",
+      "tagTone": "green",
+      "reveal": "tag"
+     },
+     "mem": {
+      "level": "bot",
+      "type": "slots-row",
+      "cells": [
+       "K"
+      ],
+      "labels": [
+       ""
+      ],
+      "name": "기억",
+      "sub": "나온 카드",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "reference": true
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "내 카드 7",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "other": {
+      "from": "mem",
+      "to": "bot",
+      "carry": {
+       "value": "나온 카드",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "방 자리에 카드 패가 있고 내 카드는 7, 상대 카드는 물음표다. 로봇청소기 프로그램 자리에 카드 앱이 있다. 기억에는 이미 나온 K가 담겨 있고, 기억에서 나온 카드가 카드 앱으로 가서 후보 줄어듦이 뜬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흔들리는 거리",
+   "role": "사례",
+   "title": "잰 값이 흔들려도 부분 관측입니다",
+   "body": "로봇청소기가 벽까지 거리를 잴 때마다 값이 조금씩 다릅니다. 지금 값 2.3 하나로는 진짜 거리를 모릅니다. 앞서 잰 1.9를 기억해 함께 보면 2.1쯤이라고 짐작할 수 있습니다.",
+   "takeaway": "지금 잰 값과 로봇청소기 프로그램 위의 값을 견주어 보세요.",
+   "chips": [
+    [
+     "본 것",
+     "2.3 m"
+    ],
+    [
+     "모르는 것",
+     "진짜 거리"
+    ],
+    [
+     "기억",
+     "1.9 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below",
+      "sub": "완전 관측 환경"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "다 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "2.3",
+       "?"
+      ],
+      "labels": [
+       "지금",
+       "진짜"
+      ],
+      "marked": [],
+      "name": "벽까지 거리",
+      "nameSide": "below",
+      "sub": "부분 관측 환경"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "로봇청소기 프로그램",
+      "nameSide": "right",
+      "tag": "약 2.1",
+      "tagTone": "green",
+      "reveal": "tag"
+     },
+     "mem": {
+      "level": "bot",
+      "type": "slots-row",
+      "cells": [
+       "1.9"
+      ],
+      "labels": [
+       ""
+      ],
+      "name": "기억",
+      "sub": "앞서 잰 값",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "reference": true
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "2.3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "other": {
+      "from": "mem",
+      "to": "bot",
+      "carry": {
+       "value": "1.9 m",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "방 자리에 벽까지 거리가 있고 지금 값은 2.3, 진짜 값은 물음표다. 기억에는 1.9 m 가 있다. 두 곳에서 값이 로봇청소기 프로그램으로 가고 그 위에 약 2.1이 뜬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 보기",
+   "role": "정리",
+   "title": "가려진 것이 있으면 기억하거나 짐작해야 합니다",
+   "body": "바둑판처럼 다 보이면 지금 지각으로 충분합니다. 방처럼 일부가 가려지면 지난 지각을 기억하거나 바깥을 짐작해야 합니다. 새 기계를 볼 때 지금 받는 것만으로 충분한지 먼저 따져 보세요.",
+   "takeaway": "두 에이전트 가운데 기억이 붙은 쪽을 다시 확인하세요.",
+   "chips": [
+    [
+     "본 것",
+     "A 먼지"
+    ],
+    [
+     "모르는 것",
+     "없음"
+    ],
+    [
+     "기억",
+     "B 먼지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-grid",
+      "column": "app",
+      "board": "wood",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "●"
+        },
+        "skin"
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "○"
+        },
+        {
+         "colour": "skin",
+         "value": "●"
+        }
+       ],
+       [
+        "skin",
+        {
+         "colour": "skin",
+         "value": "○"
+        }
+       ]
+      ],
+      "name": "바둑판",
+      "nameSide": "below",
+      "sub": "완전 관측 환경"
+     },
+     "app": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "바둑 프로그램",
+      "nameSide": "right",
+      "tag": "다 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "room": {
+      "type": "slots-row",
+      "column": "bot",
+      "cells": [
+       "먼지",
+       "먼지"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "marked": [],
+      "name": "칸 두 개 방",
+      "nameSide": "below",
+      "sub": "부분 관측 환경"
+     },
+     "bot": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "로봇청소기 프로그램",
+      "nameSide": "right",
+      "tag": "B도 앎",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "mem": {
+      "level": "bot",
+      "type": "slots-row",
+      "cells": [
+       "먼지"
+      ],
+      "labels": [
+       "B"
+      ],
+      "name": "기억",
+      "sub": "지난 지각",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "see": {
+      "from": "board",
+      "to": "app",
+      "reference": true
+     },
+     "feel": {
+      "from": "room",
+      "to": "bot",
+      "carry": {
+       "value": "A 먼지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "other": {
+      "from": "mem",
+      "to": "bot",
+      "carry": {
+       "value": "B 먼지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "가려진 바깥 = 기억하거나 짐작한다"
+   },
+   "description": "5단계와 같은 그림이다. 바둑판은 완전 관측 환경이고 기억이 없다. 방은 부분 관측 환경이고 기억에서 B 먼지가 로봇청소기 프로그램으로 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-grid", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"board": [-3.4], "app": [-5, 11], "room": [-17.8], "bot": [6.9, 0.3], "mem": [21.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
