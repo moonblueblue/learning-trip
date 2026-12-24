@@ -2309,6 +2309,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "os/file-operations"
+            },
+            {
+              "id": "54",
+              "ref": "os/links"
             }
           ]
         },
@@ -2320,11 +2324,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "os/least-privilege"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "os/hypervisor"
             }
           ]
@@ -8416,6 +8420,18 @@ const courseCatalog = {
             "math/paths-cycles"
           ],
           "page": "os/deadlock.html"
+        },
+        {
+          "id": "links",
+          "title": "이름 둘이 가리키는 파일 하나",
+          "titleEn": "One file under two names",
+          "question": "한 파일에 이름이 두 개일 때, 하나를 지우면 파일은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/file-operations",
+            "computing-basics/metadata"
+          ],
+          "page": "os/links.html"
         }
       ]
     },
@@ -11242,6 +11258,7 @@ const courseCatalog = {
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",
+    "os/links": "operating-systems",
     "os/least-privilege": "operating-systems",
     "os/hypervisor": "operating-systems",
     "network/hosts-links": "networking",
