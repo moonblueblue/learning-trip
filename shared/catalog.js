@@ -2697,6 +2697,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "network/distance-vector"
+            },
+            {
+              "id": "55",
+              "ref": "network/bgp"
             }
           ]
         },
@@ -2708,27 +2712,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "network/signals"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "network/framing"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "network/multiple-access"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "network/random-access"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "network/ethernet"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "network/switch"
             }
           ]
@@ -2741,15 +2745,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "network/wireless-links"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "network/wifi"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "network/cellular"
             }
           ]
@@ -9969,6 +9973,19 @@ const courseCatalog = {
           "page": "network/ethernet.html"
         },
         {
+          "id": "bgp",
+          "title": "회사와 회사 사이의 길",
+          "titleEn": "Paths between companies",
+          "question": "서로 다른 회사의 네트워크 사이 길은 누가 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/distance-vector",
+            "network/lan-wan",
+            "network/cidr"
+          ],
+          "page": "network/bgp.html"
+        },
+        {
           "id": "switch",
           "title": "스스로 표를 채우는 스위치",
           "titleEn": "A switch that fills its own table",
@@ -13145,6 +13162,7 @@ const courseCatalog = {
     "network/routing": "networking",
     "network/link-state": "networking",
     "network/distance-vector": "networking",
+    "network/bgp": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
