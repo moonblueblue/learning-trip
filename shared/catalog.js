@@ -3033,6 +3033,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "database/covering-index"
+            },
+            {
+              "id": "52",
+              "ref": "database/tuning"
             }
           ]
         },
@@ -3044,39 +3048,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "database/transactions"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "database/consistency-isolation"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "database/isolation-levels"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "database/serializability"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "database/locks"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "database/two-phase-locking"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "database/phantoms"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "database/timestamp-optimistic"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "database/mvcc"
             }
           ]
@@ -3089,23 +3093,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "database/failures-storage"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "database/security-privacy"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "database/data-states"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "database/inference-attacks"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "database/audit-lineage"
             }
           ]
@@ -3118,23 +3122,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "database/oltp-olap"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "database/star-schema"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "database/data-mining"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "database/data-governance"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "database/parallel-architectures"
             }
           ]
@@ -10965,6 +10969,22 @@ const courseCatalog = {
             "computer-architecture/flynn"
           ],
           "page": "database/execution-models.html"
+        },
+        {
+          "id": "tuning",
+          "title": "느린 데이터베이스를 빠르게 하기",
+          "titleEn": "Making a slow database fast",
+          "question": "느린 서비스를 빠르게 하려면 인덱스를 더할지, 표를 합칠지, 결과를 저장해 둘지 무엇부터 정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/covering-index",
+            "database/normal-forms",
+            "database/views-access",
+            "database/execution-models",
+            "computer-architecture/benchmarks",
+            "computer-architecture/profiling"
+          ],
+          "page": "database/tuning.html"
         }
       ]
     },
@@ -13276,6 +13296,7 @@ const courseCatalog = {
     "database/execution-models": "databases",
     "database/selectivity": "databases",
     "database/covering-index": "databases",
+    "database/tuning": "databases",
     "database/transactions": "databases",
     "database/consistency-isolation": "databases",
     "database/isolation-levels": "databases",

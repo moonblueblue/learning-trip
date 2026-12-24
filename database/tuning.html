@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="느린 서비스를 빠르게 하려면 인덱스를 더할지, 이름을 겹쳐 둘지, 결과를 저장해 둘지 무엇부터 정해야 할까요?">
+<title>느린 데이터베이스를 빠르게 하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=67ab51c21b6e9745"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7655fdf30f2b9d43"></script>
+<script defer blocking="render" src="./tuning.en.js?v=95a7fddae3d50bb0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 질의 최적화와 튜닝</p>
+    <h1>느린 데이터베이스를 빠르게 하기</h1>
+    <p>느린 서비스를 빠르게 하려면 인덱스를 더할지, 이름을 겹쳐 둘지, 결과를 저장해 둘지 무엇부터 정해야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">한 시간 127초를 19초로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">한 시간 127초를 19초로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/database/tuning.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 초는 한 시간 동안 데이터베이스가 그 일에 쓴 시간을 모두 더한 것이고, 수는 견주기 쉽게 지은 것이다. 구체화된 뷰는 7단계까지 쓸 때마다 함께 고친다고 보았고, 언제 고치는지는 제품마다 다르다. 밤에 뷰를 고치는 시간은 이 한 시간에 넣지 않았다. 운영하면서 계속 지켜보는 도구는 다루지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "느린 서비스를 빠르게 하려면 인덱스를 더할지, 이름을 겹쳐 둘지, 결과를 저장해 둘지 무엇부터 정해야 할까요?",
+ "terms": [
+  {
+   "term": "반정규화",
+   "meaning": "조인을 줄이려고 다른 표에 있는 값을 일부러 겹쳐 두는 일",
+   "step": 4
+  },
+  {
+   "term": "구체화된 뷰",
+   "meaning": "질의의 결과를 미리 구해 저장해 두고 읽는 뷰",
+   "step": 5
+  },
+  {
+   "term": "데이터베이스 튜닝",
+   "meaning": "작업 부하를 재고 가장 막히는 곳부터 고친 뒤 다시 재어 데이터베이스를 빠르게 하는 일",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "느린 서비스",
+   "role": "문제",
+   "title": "어디가 느린지 아직 모릅니다",
+   "body": "수강 서비스가 느리다는 말이 들어왔습니다. 데이터베이스는 학번으로 수강 찾기, 이름과 잇기, 과목마다 세기, 새 수강 쓰기를 합니다. 관리자는 인덱스 더하기도, 이름 겹쳐 두기도, 결과 저장도 할 수 있습니다. 무엇부터 해야 할까요?",
+   "takeaway": "작업 부하 표에서 아직 모르는 값을 찾아보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "모름"
+    ],
+    [
+     "쓰기 시간",
+     "?"
+    ],
+    [
+     "모두",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 · DB",
+       "7 · DB",
+       "7 · OS"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: ?초",
+       "잇기 40번: ?초",
+       "세기 10번: ?초",
+       "쓰기 50번: ?초"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     }
+    },
+    "memo": null
+   },
+   "description": "데이터베이스 관리자가 수강 표와, 수강 표는 학생 표와 작업 부하 표와 회색 선으로 이어져 있습니다. 작업 부하 표에는 찾기 100번, 잇기 40번, 세기 10번, 쓰기 50번이 있고 초는 모두 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재기",
+   "role": "해 보기",
+   "title": "일마다 쓴 시간을 잽니다",
+   "body": "한 시간 동안 일마다 쓴 시간을 모두 더해 봅니다. 찾기는 한 번에 0.9초씩 100번이라 90초입니다. 한 번에 가장 오래 걸리는 것은 1.2초인 세기지만, 10번뿐이라 12초입니다.",
+   "takeaway": "초가 가장 큰 일을 찾아보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "찾기"
+    ],
+    [
+     "쓰기 시간",
+     "5초"
+    ],
+    [
+     "모두",
+     "127초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 · DB",
+       "7 · DB",
+       "7 · OS"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: 90초",
+       "잇기 40번: 20초",
+       "세기 10번: 12초",
+       "쓰기 50번: 5초"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "가장 큼",
+       "tone": "red",
+       "reveal": true
+      },
+      "before": [
+       "찾기 100번: ?초",
+       "잇기 40번: ?초",
+       "세기 10번: ?초",
+       "쓰기 50번: ?초"
+      ]
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "carry": {
+       "value": "잰 시간",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "잰 시간이 수강 표에서 작업 부하 표로 가서 찾기 90, 잇기 20, 세기 12, 쓰기 5초가 적힙니다. 찾기 줄 옆에 가장 큼이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "인덱스 먼저",
+   "role": "해 보기",
+   "title": "가장 막힌 찾기부터 고칩니다",
+   "body": "찾기는 표를 다 훑어서 느립니다. 학번 인덱스를 두면 필요한 줄로 바로 가서 90초가 1초로 줄어듭니다. 대신 쓸 때마다 인덱스도 고쳐야 해서 쓰기가 5초에서 8초로 늘어납니다. 이제 잇기가 가장 큽니다.",
+   "takeaway": "줄어든 초와 늘어난 초를 함께 찾아보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "잇기"
+    ],
+    [
+     "쓰기 시간",
+     "8초"
+    ],
+    [
+     "모두",
+     "41초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 · DB",
+       "7 · DB",
+       "7 · OS"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: 1초",
+       "잇기 40번: 20초",
+       "세기 10번: 12초",
+       "쓰기 50번: 8초"
+      ],
+      "reveal": [
+       0,
+       1,
+       3
+      ],
+      "lineTag": {
+       "row": 1,
+       "text": "가장 큼",
+       "tone": "red",
+       "reveal": true
+      },
+      "before": [
+       "찾기 100번: 90초",
+       "잇기 40번: 20초",
+       "세기 10번: 12초",
+       "쓰기 50번: 5초"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "학번 인덱스",
+      "tabTone": "paper",
+      "w": 94,
+      "topPad": true,
+      "rows": [
+       "5: 줄 1",
+       "7: 줄 2, 3"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "carry": {
+       "value": "인덱스 더하기",
+       "tone": "teal"
+      },
+      "phase": 0
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "relation": null,
+      "waiting": null
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "phase": 0,
+      "reference": true
+     },
+     "ei": {
+      "from": "e",
+      "to": "i",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "학번과 줄",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 1
+     },
+     "iw": {
+      "from": "i",
+      "to": "w",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "다시 잰 시간",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "bend": "x",
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "관리자에게서 인덱스 더하기가 수강 표로, 학번과 줄이 수강 표에서 새로 나타난 학번 인덱스로 가고, 다시 잰 시간이 거기서 작업 부하 표로 갑니다. 찾기가 초록 1초, 쓰기가 8초가 되고 가장 큼은 잇기 줄로 옮겨 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 겹치기",
+   "role": "해 보기",
+   "title": "이름을 수강 표에도 적어 둡니다",
+   "body": "잇기는 볼 때마다 학생 표에서 이름을 가져옵니다. 수강 표에 이름을 함께 적어 두면 잇지 않고 바로 읽으니 20초가 2초로 줄어듭니다. 조인을 줄이려고 값을 일부러 겹쳐 두는 이 일이 반정규화입니다. 새 수강을 쓸 때 이름도 찾아 적으니 쓰기는 10초가 됩니다.",
+   "takeaway": "수강 표에서 두 번 적힌 이름을 찾아보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "세기"
+    ],
+    [
+     "쓰기 시간",
+     "10초"
+    ],
+    [
+     "모두",
+     "25초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 하나 · DB",
+       "7 세찬 · DB",
+       "7 세찬 · OS"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "before": [
+       "5 · DB",
+       "7 · DB",
+       "7 · OS"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 12초",
+       "쓰기 50번: 10초"
+      ],
+      "reveal": [
+       1,
+       2,
+       3
+      ],
+      "lineTag": {
+       "row": 2,
+       "text": "가장 큼",
+       "tone": "red",
+       "reveal": true
+      },
+      "before": [
+       "찾기 100번: 1초",
+       "잇기 40번: 20초",
+       "세기 10번: 12초",
+       "쓰기 50번: 8초"
+      ],
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "학번 인덱스",
+      "tabTone": "paper",
+      "w": 94,
+      "topPad": true,
+      "rows": [
+       "5: 줄 1",
+       "7: 줄 2, 3"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "e",
+      "dx": 5.2,
+      "dy": -4.6,
+      "text": "반정규화",
+      "align": "center",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "carry": {
+       "value": "이름 겹치기",
+       "tone": "teal"
+      },
+      "phase": 0
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "carry": {
+       "value": "하나, 세찬",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "phase": 2,
+      "carry": {
+       "value": "다시 잰 시간",
+       "tone": "amber"
+      }
+     },
+     "ei": {
+      "from": "e",
+      "to": "i",
+      "reference": true,
+      "phase": 1
+     },
+     "iw": {
+      "from": "i",
+      "to": "w",
+      "reference": true,
+      "bend": "x",
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "관리자에게서 이름 겹치기가 수강 표로 가고, 하나, 세찬이 학생 표에서 수강 표로 가서 하나, 세찬, 세찬이 적힌 이름이 줄마다 더해지고, 표 옆에 반정규화라고 적힙니다. 다시 잰 시간이 작업 부하 표로 가서 잇기가 초록 2초, 쓰기가 10초가 되고 가장 큼은 세기 줄로 옮겨 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과 저장",
+   "role": "해 보기",
+   "title": "세어 둔 결과를 저장해 읽습니다",
+   "body": "세기는 볼 때마다 수강 표를 처음부터 셉니다. 과목별 인원을 미리 세어 저장해 두면 읽기만 하면 되니 12초가 1초로 줄어듭니다. 결과를 저장해 둔 이런 뷰가 구체화된 뷰입니다. 수강이 바뀔 때마다 이 수도 고치니 쓰기는 15초가 됩니다.",
+   "takeaway": "저장해 둔 수가 수강 표와 맞는지 세어 보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "쓰기"
+    ],
+    [
+     "쓰기 시간",
+     "15초"
+    ],
+    [
+     "모두",
+     "19초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 하나 · DB",
+       "7 세찬 · DB",
+       "7 세찬 · OS"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 1초",
+       "쓰기 50번: 15초"
+      ],
+      "reveal": [
+       2,
+       3
+      ],
+      "lineTag": {
+       "row": 3,
+       "text": "가장 큼",
+       "tone": "red",
+       "reveal": true
+      },
+      "before": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 12초",
+       "쓰기 50번: 10초"
+      ],
+      "rowTone": {
+       "2": "green"
+      }
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "학번 인덱스",
+      "tabTone": "paper",
+      "w": 94,
+      "topPad": true,
+      "rows": [
+       "5: 줄 1",
+       "7: 줄 2, 3"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "e",
+      "dx": 5.2,
+      "dy": -4.6,
+      "text": "반정규화",
+      "align": "center",
+      "tone": "teal"
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "구체화된 뷰",
+      "tabTone": "teal",
+      "w": 148,
+      "topPad": true,
+      "rows": [
+       "DB 2명",
+       "OS 1명",
+       "쓸 때마다 고침"
+      ],
+      "marked": null,
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "phase": 0,
+      "reference": true
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "phase": 1,
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "phase": 2,
+      "reference": true
+     },
+     "ei": {
+      "from": "e",
+      "to": "i",
+      "reference": true,
+      "phase": 1
+     },
+     "iw": {
+      "from": "i",
+      "to": "w",
+      "reference": true,
+      "bend": "x",
+      "phase": 2
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "결과 저장",
+       "tone": "teal"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 0
+     },
+     "vw": {
+      "from": "v",
+      "to": "w",
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "다시 잰 시간",
+       "tone": "amber"
+      },
+      "relation": null,
+      "waiting": null,
+      "phase": 1
+     }
+    },
+    "memo": "CREATE MATERIALIZED VIEW"
+   },
+   "description": "관리자 옆에 구체화된 뷰가 나타납니다. 결과 저장이 관리자에게서 그 뷰로 가서 DB 2명, OS 1명, 쓸 때마다 고침이 적히고, 다시 잰 시간이 작업 부하 표로 가서 세기가 초록 1초, 쓰기가 15초가 되고 가장 큼은 쓰기 줄로 옮겨 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재고 고치기",
+   "role": "답",
+   "title": "가장 큰 일부터 고치고 다시 잽니다",
+   "body": "무엇을 고를지는 잰 수가 정했습니다. 세기부터 고쳤다면 11초가 줄고 쓰기가 5초 늘어, 127초가 121초가 될 뿐입니다. 작업 부하를 재고, 가장 막힌 곳을 고치고, 다시 재는 이 일이 데이터베이스 튜닝입니다.",
+   "takeaway": "고칠 때마다 줄어든 초를 앞 단계와 견주어 보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "쓰기"
+    ],
+    [
+     "쓰기 시간",
+     "15초"
+    ],
+    [
+     "모두",
+     "19초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자",
+      "sub": "데이터베이스 튜닝: 재고 고치기",
+      "tone": "teal"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 하나 · DB",
+       "7 세찬 · DB",
+       "7 세찬 · OS"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 1초",
+       "쓰기 50번: 15초"
+      ],
+      "lineTag": {
+       "row": 3,
+       "text": "가장 큼",
+       "tone": "red",
+       "reveal": false
+      },
+      "rowTone": {
+       "2": "green"
+      }
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "학번 인덱스",
+      "tabTone": "paper",
+      "w": 94,
+      "topPad": true,
+      "rows": [
+       "5: 줄 1",
+       "7: 줄 2, 3"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "e",
+      "dx": 5.2,
+      "dy": -4.6,
+      "text": "반정규화",
+      "align": "center",
+      "tone": "teal"
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "구체화된 뷰",
+      "tabTone": "teal",
+      "w": 148,
+      "topPad": true,
+      "rows": [
+       "DB 2명",
+       "OS 1명",
+       "쓸 때마다 고침"
+      ]
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "phase": 0,
+      "reference": true
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "phase": 1,
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "phase": 2,
+      "reference": true
+     },
+     "ei": {
+      "from": "e",
+      "to": "i",
+      "reference": true,
+      "phase": 1
+     },
+     "iw": {
+      "from": "i",
+      "to": "w",
+      "reference": true,
+      "bend": "x",
+      "phase": 2
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "reference": true,
+      "phase": 0
+     },
+     "vw": {
+      "from": "v",
+      "to": "w",
+      "reference": true,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "관리자의 이름 아래에 하는 일이 데이터베이스 튜닝: 재고 고치기라고 적힙니다. 인덱스, 이름을 겹쳐 둔 수강 표, 구체화된 뷰가 모두 작업 부하 표와 선으로 이어져 있고, 작업 부하 표는 찾기 1, 잇기 2, 세기 1, 쓰기 15초입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰기 열 배",
+   "role": "사례",
+   "title": "수강 신청 날에는 쓰기가 몰립니다",
+   "body": "수강 신청 날에는 쓰기가 50번에서 500번으로 늘어납니다. 한 번 쓸 때마다 표, 인덱스, 구체화된 뷰를 다 고치니 0.3초씩 150초입니다. 같은 데이터베이스인데 거의 모든 시간을 쓰기가 차지합니다.",
+   "takeaway": "쓰기 줄에서 바뀐 수 두 개를 찾아보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "쓰기"
+    ],
+    [
+     "쓰기 시간",
+     "150초"
+    ],
+    [
+     "모두",
+     "154초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자",
+      "sub": "데이터베이스 튜닝: 재고 고치기",
+      "tone": "teal"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 하나 · DB",
+       "7 세찬 · DB",
+       "7 세찬 · OS"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 1초",
+       "쓰기 500번: 150초"
+      ],
+      "lineTag": {
+       "row": 3,
+       "text": "가장 큼",
+       "tone": "red",
+       "reveal": false
+      },
+      "reveal": [
+       3
+      ],
+      "before": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 1초",
+       "쓰기 50번: 15초"
+      ]
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "학번 인덱스",
+      "tabTone": "paper",
+      "w": 94,
+      "topPad": true,
+      "rows": [
+       "5: 줄 1",
+       "7: 줄 2, 3"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "e",
+      "dx": 5.2,
+      "dy": -4.6,
+      "text": "반정규화",
+      "align": "center",
+      "tone": "teal"
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "구체화된 뷰",
+      "tabTone": "teal",
+      "w": 148,
+      "topPad": true,
+      "rows": [
+       "DB 2명",
+       "OS 1명",
+       "쓸 때마다 고침"
+      ]
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "phase": 0,
+      "reference": true
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "phase": 1,
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "phase": 0,
+      "carry": {
+       "value": "쓰기 500번",
+       "tone": "amber"
+      }
+     },
+     "ei": {
+      "from": "e",
+      "to": "i",
+      "reference": true,
+      "phase": 1
+     },
+     "iw": {
+      "from": "i",
+      "to": "w",
+      "reference": true,
+      "bend": "x",
+      "phase": 2
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "reference": true,
+      "phase": 0
+     },
+     "vw": {
+      "from": "v",
+      "to": "w",
+      "reference": true,
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "쓰기 500번이 수강 표에서 작업 부하 표로 가서 쓰기 줄이 500번, 150초가 됩니다. 나머지는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고치는 때",
+   "role": "정리",
+   "title": "뷰는 밤에 한 번만 고치기로 합니다",
+   "body": "이번에는 가장 막힌 쓰기를 고칩니다. 뷰를 쓸 때마다 고치지 않고 밤에 한 번만 고치면 쓰기가 150초에서 100초로 줄어듭니다. 대신 낮 동안 과목별 인원은 지난밤에 센 수 그대로입니다. 읽기를 돕는 것은 모두 값을 치르니, 얻은 것과 함께 재어 정합니다.",
+   "takeaway": "줄어든 초가 무엇을 미룬 덕분인지 짚어 보세요.",
+   "chips": [
+    [
+     "가장 막힌 일",
+     "쓰기"
+    ],
+    [
+     "쓰기 시간",
+     "100초"
+    ],
+    [
+     "모두",
+     "104초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "데이터베이스 관리자",
+      "sub": "데이터베이스 튜닝: 재고 고치기",
+      "tone": "teal"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "수강 표",
+      "tabTone": "paper",
+      "w": 116,
+      "topPad": true,
+      "rows": [
+       "5 하나 · DB",
+       "7 세찬 · DB",
+       "7 세찬 · OS"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "학생 표",
+      "tabTone": "paper",
+      "w": 88,
+      "topPad": true,
+      "rows": [
+       "5 하나",
+       "7 세찬"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "작업 부하 표",
+      "tabTone": "paper",
+      "w": 142,
+      "topPad": true,
+      "rows": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 1초",
+       "쓰기 500번: 100초"
+      ],
+      "lineTag": {
+       "row": 3,
+       "text": "가장 큼",
+       "tone": "red",
+       "reveal": false
+      },
+      "reveal": [
+       3
+      ],
+      "before": [
+       "찾기 100번: 1초",
+       "잇기 40번: 2초",
+       "세기 10번: 1초",
+       "쓰기 500번: 150초"
+      ]
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "학번 인덱스",
+      "tabTone": "paper",
+      "w": 94,
+      "topPad": true,
+      "rows": [
+       "5: 줄 1",
+       "7: 줄 2, 3"
+      ],
+      "marked": null,
+      "reveal": null,
+      "lineTag": null,
+      "rowTone": null,
+      "before": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "e",
+      "dx": 5.2,
+      "dy": -4.6,
+      "text": "반정규화",
+      "align": "center",
+      "tone": "teal"
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "구체화된 뷰",
+      "tabTone": "teal",
+      "w": 148,
+      "topPad": true,
+      "rows": [
+       "DB 2명",
+       "OS 1명",
+       "밤에 한 번 고침"
+      ],
+      "reveal": [
+       2
+      ],
+      "before": [
+       "DB 2명",
+       "OS 1명",
+       "쓸 때마다 고침"
+      ]
+     }
+    },
+    "links": {
+     "ae": {
+      "from": "a",
+      "to": "e",
+      "phase": 0,
+      "reference": true
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "phase": 1,
+      "reference": true
+     },
+     "ew": {
+      "from": "e",
+      "to": "w",
+      "phase": 0,
+      "reference": true
+     },
+     "ei": {
+      "from": "e",
+      "to": "i",
+      "reference": true,
+      "phase": 1
+     },
+     "iw": {
+      "from": "i",
+      "to": "w",
+      "reference": true,
+      "bend": "x",
+      "phase": 2
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "phase": 0,
+      "carry": {
+       "value": "밤에 고치기",
+       "tone": "teal"
+      }
+     },
+     "vw": {
+      "from": "v",
+      "to": "w",
+      "phase": 1,
+      "carry": {
+       "value": "다시 잰 시간",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": "재고, 고치고, 다시 재기"
+   },
+   "description": "밤에 고치기가 관리자에게서 구체화된 뷰로 가서 쓸 때마다 고침이 밤에 한 번 고침으로 바뀌고, 다시 잰 시간이 작업 부하 표로 가서 쓰기의 초가 150에서 100으로 줄어듭니다. 쓰기 줄에는 그대로 가장 큼이 붙어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 15.8], "e": [0, 0], "i": [0, -14], "s": [-14.4, 0], "v": [16.6, 15.8], "w": [16.6, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
