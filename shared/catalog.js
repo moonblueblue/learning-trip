@@ -3518,6 +3518,10 @@ const courseCatalog = {
             },
             {
               "id": "48",
+              "ref": "security/secure-hardware"
+            },
+            {
+              "id": "49",
               "ref": "security/forged-routes"
             }
           ]
@@ -3530,23 +3534,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "security/malware-types"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "security/social-engineering"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "security/privacy-control"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "security/anonymization"
             }
           ]
@@ -3559,15 +3563,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "security/security-requirements"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "security/quantum"
             }
           ]
@@ -12493,6 +12497,22 @@ const courseCatalog = {
             "programming/specification"
           ],
           "page": "security/security-requirements.html"
+        },
+        {
+          "id": "secure-hardware",
+          "title": "키가 태어나서 사라질 때까지",
+          "titleEn": "From the birth of a key to its end",
+          "question": "서버가 뚫려도 암호 키가 새지 않으려면, 키는 만들 때부터 없앨 때까지 어디에서 어떻게 다뤄야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/secure-boot",
+            "security/side-channels",
+            "security/rsa",
+            "security/certificates",
+            "security/secure-channel",
+            "security/tls"
+          ],
+          "page": "security/secure-hardware.html"
         }
       ]
     },
@@ -14940,6 +14960,7 @@ const courseCatalog = {
     "security/privilege-escalation": "security",
     "security/secure-boot": "security",
     "security/side-channels": "security",
+    "security/secure-hardware": "security",
     "security/forged-routes": "security",
     "security/malware-types": "security",
     "security/social-engineering": "security",
