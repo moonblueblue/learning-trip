@@ -3763,6 +3763,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "ai-intro/agents"
+            },
+            {
+              "id": "10",
+              "ref": "ai-intro/agent-function"
             }
           ]
         }
@@ -11702,6 +11706,21 @@ const courseCatalog = {
             "computing-basics/cpu-io"
           ],
           "page": "ai-intro/agents.html"
+        },
+        {
+          "id": "agent-function",
+          "title": "에이전트 함수",
+          "titleEn": "Agent function",
+          "question": "칸이 두 개인 방의 로봇청소기가 지금까지 받아들인 것마다 할 행동을 표로 다 적어 두면, 열 번만 받아들여도 표는 몇 칸이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agents",
+            "math/functions-math",
+            "math/sequences",
+            "math/sum-product-rules",
+            "programming/conditionals"
+          ],
+          "page": "ai-intro/agent-function.html"
         }
       ]
     },
@@ -12402,6 +12421,7 @@ const courseCatalog = {
     "ai-intro/turing-test": "ai-intro",
     "ai-intro/chinese-room": "ai-intro",
     "ai-intro/narrow-general": "ai-intro",
-    "ai-intro/agents": "ai-intro"
+    "ai-intro/agents": "ai-intro",
+    "ai-intro/agent-function": "ai-intro"
   }
 };
