@@ -2427,6 +2427,10 @@ const courseCatalog = {
             {
               "id": "78",
               "ref": "os/observe"
+            },
+            {
+              "id": "79",
+              "ref": "os/os-fault-tolerance"
             }
           ]
         }
@@ -9429,6 +9433,21 @@ const courseCatalog = {
             "os/scheduler"
           ],
           "page": "os/observe.html"
+        },
+        {
+          "id": "os-fault-tolerance",
+          "title": "결함 허용",
+          "titleEn": "Fault tolerance",
+          "question": "드라이버가 죽지 않고 멈춰만 있으면, 운영체제는 그것을 어떻게 알아채고 무엇으로 되살릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/observe",
+            "os/kernel-structures",
+            "os/signals",
+            "computing-basics/fault-tolerance",
+            "computer-architecture/faults"
+          ],
+          "page": "os/os-fault-tolerance.html"
         }
       ]
     },
@@ -13797,6 +13816,7 @@ const courseCatalog = {
     "os/syscall": "operating-systems",
     "os/interrupts": "operating-systems",
     "os/context-switch": "operating-systems",
+    "os/os-fault-tolerance": "operating-systems",
     "os/shell": "operating-systems",
     "os/kernel-structures": "operating-systems",
     "os/kernel": "operating-systems",
