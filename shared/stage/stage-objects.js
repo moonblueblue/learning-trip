@@ -3611,7 +3611,7 @@ Stage.objects = (() => {
             // was with reveal (os/heap): the cell stands there with what it held until the flowing value arrives, then only
             // its empty place is left (a cell given back). Left out, as before.
             if (e.was?.[i] != null && waits.includes(i)) {
-              const C = slotCard(cx, y, cw), held = Stage.until(g), said = String(e.was[i]);
+              const C = slotCard(cx, y, cw), held = Stage.until(g, e.after?.[i] ? [].concat(e.after[i]) : undefined), said = String(e.was[i]);
               block(held, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripKey', shadow: false});
               const size = Math.min(e.cellSize ?? 18, 18 * (/^[\x20-\x7e]+$/.test(said) ? .85 : .88) * (cw - SLOT.cell.inset) / (SLOT.w - SLOT.cell.inset) * Stage.textWidth('88', 18, 850) / Stage.textWidth(said, 18, 850));
               make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: INK},

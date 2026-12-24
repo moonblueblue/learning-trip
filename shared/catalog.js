@@ -2268,6 +2268,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "os/peterson"
+            },
+            {
+              "id": "46",
+              "ref": "os/condvar"
             }
           ]
         },
@@ -2279,15 +2283,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "os/device-drivers"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "os/devices"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "os/file-operations"
             }
           ]
@@ -2300,11 +2304,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "os/least-privilege"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "os/hypervisor"
             }
           ]
@@ -8152,6 +8156,19 @@ const courseCatalog = {
             "computer-architecture/out-of-order"
           ],
           "page": "os/peterson.html"
+        },
+        {
+          "id": "condvar",
+          "title": "조건 변수",
+          "titleEn": "Condition variable",
+          "question": "꺼낼 일이 없을 때, 꺼내는 스레드는 CPU 를 쓰지 않고 어떻게 기다렸다가 일이 들어오면 깨어날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/locks",
+            "os/process-states",
+            "os/pipes"
+          ],
+          "page": "os/condvar.html"
         }
       ]
     },
@@ -10623,6 +10640,7 @@ const courseCatalog = {
     "os/lock-granularity": "operating-systems",
     "os/locks": "operating-systems",
     "os/peterson": "operating-systems",
+    "os/condvar": "operating-systems",
     "os/device-drivers": "operating-systems",
     "os/devices": "operating-systems",
     "os/file-operations": "operating-systems",

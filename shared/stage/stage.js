@@ -451,7 +451,8 @@ const Stage = (() => {
   // A group for what an object shows as the outcome of the flow (a screen's number, a lamp turning on).
   const result = (parent, after) => make('g', {class: 'cg-result', 'data-after': after?.join(' '), style: resultsShown ? null : 'opacity: 0'}, parent);
   // The other way round (os/heap): what an object still shows until the value lands and it is gone (a cell given back).
-  const until = parent => make('g', {class: 'cg-until', style: resultsShown ? 'opacity: 0' : null}, parent);
+  // after (os/condvar): the link keys it goes with, as result's, when more values reach the object later. Left out, the last one.
+  const until = (parent, after) => make('g', {class: 'cg-until', 'data-after': after?.join(' '), style: resultsShown ? 'opacity: 0' : null}, parent);
 
   // The lesson's term names (lesson.terms). A name plate or a tab given no tone is teal when its text is one of them
   // and paper otherwise: teal means the name of a term, from the step it is first given on (guide 5.3, 2026-12-04).
@@ -508,7 +509,10 @@ const Stage = (() => {
       }
       for (const part of drawing.querySelectorAll('.cg-until')) {
         const owner = part.closest('.cg-ent')?.dataset.key;
-        part.style.opacity = show || only && owner && !only.has(owner) ? 0 : 1;
+        const gone = part.dataset.after && received
+          ? part.dataset.after.split(' ').every(key => received.has(key))
+          : only && owner && !only.has(owner);
+        part.style.opacity = show || gone ? 0 : 1;
       }
     };
 
