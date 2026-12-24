@@ -2419,6 +2419,10 @@ const courseCatalog = {
             {
               "id": "76",
               "ref": "os/overlay"
+            },
+            {
+              "id": "77",
+              "ref": "os/trap-emulate"
             }
           ]
         }
@@ -4116,6 +4120,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "ai-intro/multiagent"
+            },
+            {
+              "id": "17",
+              "ref": "ai-intro/episodic"
             }
           ]
         }
@@ -9318,6 +9326,20 @@ const courseCatalog = {
             "os/mount"
           ],
           "page": "os/overlay.html"
+        },
+        {
+          "id": "trap-emulate",
+          "title": "트랩 후 에뮬레이션",
+          "titleEn": "Trap-and-emulate",
+          "question": "게스트 운영체제가 특권 명령을 실행하면 무엇이 일어날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/hypervisor",
+            "os/dual-mode",
+            "os/syscall",
+            "os/device-drivers"
+          ],
+          "page": "os/trap-emulate.html"
         }
       ]
     },
@@ -13071,6 +13093,19 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "ai-intro/multiagent.html"
+        },
+        {
+          "id": "episodic",
+          "title": "일회성·순차적",
+          "titleEn": "Episodic or sequential",
+          "question": "공장 라인에서 불량 부품을 하나씩 골라내는 검사기와 체스를 두는 프로그램 가운데, 지금의 결정이 다음 결정에 영향을 주는 쪽은 어디일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/multiagent",
+            "ai-intro/agents",
+            "ai-intro/rationality"
+          ],
+          "page": "ai-intro/episodic.html"
         }
       ]
     },
@@ -13554,6 +13589,7 @@ const courseCatalog = {
     "os/hypervisor": "operating-systems",
     "os/virtualization": "operating-systems",
     "os/overlay": "operating-systems",
+    "os/trap-emulate": "operating-systems",
     "network/hosts-links": "networking",
     "network/network-devices": "networking",
     "network/lan-wan": "networking",
@@ -13848,6 +13884,7 @@ const courseCatalog = {
     "ai-intro/peas": "ai-intro",
     "ai-intro/observability": "ai-intro",
     "ai-intro/stochastic": "ai-intro",
-    "ai-intro/multiagent": "ai-intro"
+    "ai-intro/multiagent": "ai-intro",
+    "ai-intro/episodic": "ai-intro"
   }
 };

@@ -3571,7 +3571,9 @@ Stage.objects = (() => {
         // under the front corner. Left out, as before.
         else if (e.name && e.nameSide === 'left') pill(g, ...plus(P(-half, -half, D.h * .5), -10, e.nameDrop ?? 0), e.name, {align: 'right', ...look});
         // nameDrop (os/context-switch; 'left' too, os/virtual): px the plate stands lower, where two lines open wide enough for it.
-        else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(half, -half), 0, (e.sub ? 29.5 : 22) + (e.nameDrop ?? 0)), e.name, look);
+        // nameShift (os/trap-emulate, as a node's): how far a name below moves right (minus: left), away from a line leaving
+        // the box in the +x direction. Left out, as before.
+        else if (e.name && e.nameSide === 'below') pill(g, ...plus(P(half, -half), e.nameShift ?? 0, (e.sub ? 29.5 : 22) + (e.nameDrop ?? 0)), e.name, look);
         // 'right-low' (v2.67): past the right corner as the default, NAME_DROP px lower, so it keeps the 6 px of a new
         // lesson from the +y line at the scale a full scene takes (linux/filters: the default stood 3.0 px off at 0.66).
         else if (e.name && e.nameSide === 'right-low') pill(g, ...plus(P(half, half, D.h * .5), 10, NAME_DROP), e.name, {align: 'left', ...look});
