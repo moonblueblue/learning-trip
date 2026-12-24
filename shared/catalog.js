@@ -2730,6 +2730,19 @@ const courseCatalog = {
               "ref": "database/serializability"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "회복과 보안",
+          "titleEn": "Recovery & security",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "48",
+              "ref": "database/failures-storage"
+            }
+          ]
         }
       ]
     },
@@ -9217,6 +9230,20 @@ const courseCatalog = {
             "algorithms/topological-sort"
           ],
           "page": "database/serializability.html"
+        },
+        {
+          "id": "failures-storage",
+          "title": "고장의 범위와 안정 저장",
+          "titleEn": "Failure scope and stable storage",
+          "question": "전원이 꺼지거나 디스크가 망가져도 커밋한 것을 잃지 않으려면 어디에 적어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/transactions",
+            "computer-architecture/faults",
+            "computer-architecture/raid",
+            "computing-basics/computer"
+          ],
+          "page": "database/failures-storage.html"
         }
       ]
     },
@@ -10959,6 +10986,7 @@ const courseCatalog = {
     "database/consistency-isolation": "databases",
     "database/isolation-levels": "databases",
     "database/serializability": "databases",
+    "database/failures-storage": "databases",
     "security/assets-threats": "security",
     "security/cia": "security",
     "security/security-mindset": "security",
