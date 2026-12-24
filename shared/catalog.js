@@ -2839,6 +2839,10 @@ const courseCatalog = {
             },
             {
               "id": "78",
+              "ref": "network/overlay"
+            },
+            {
+              "id": "79",
               "ref": "network/middleboxes"
             }
           ]
@@ -10481,6 +10485,20 @@ const courseCatalog = {
             "network/hourglass"
           ],
           "page": "network/middleboxes.html"
+        },
+        {
+          "id": "overlay",
+          "title": "네트워크 위의 네트워크",
+          "titleEn": "A network on top of a network",
+          "question": "한 데이터 센터에서 두 회사가 같은 주소 범위를 써도 섞이지 않는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/spine-leaf",
+            "network/ipv6",
+            "network/vlan",
+            "network/sdn"
+          ],
+          "page": "network/overlay.html"
         }
       ]
     },
@@ -14121,6 +14139,7 @@ const courseCatalog = {
     "network/netfilter": "networking",
     "network/dmz": "networking",
     "network/spine-leaf": "networking",
+    "network/overlay": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
     "database/data-lifecycle": "databases",

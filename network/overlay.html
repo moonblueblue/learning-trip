@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 데이터 센터에서 두 회사가 같은 주소 범위를 써도 섞이지 않는 까닭은 무엇일까요?">
+<title>네트워크 위의 네트워크</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=6159ad6d6997d27e"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5a8719b55cccc583"></script>
+<script defer blocking="render" src="./overlay.en.js?v=709a0e053d95254c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 데이터 센터와 네트워크 가상화</p>
+    <h1>네트워크 위의 네트워크</h1>
+    <p>한 데이터 센터에서 두 회사가 같은 주소 범위를 써도 섞이지 않는 까닭은 무엇일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">실제 네트워크 위의 두 회사</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">실제 네트워크 위의 두 회사</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/network/overlay.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 이렇게 감싸는 방식의 하나가 VXLAN이고, 링크 계층 프레임을 통째로 UDP 패킷에 담는다. 네트워크마다 붙이는 번호는 VNI라고 쓴다. 16.5의 VLAN 번호는 약 4천 개까지지만 VNI는 약 1,600만 개까지 쓸 수 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "한 데이터 센터에서 두 회사가 같은 주소 범위를 써도 섞이지 않는 까닭은 무엇일까요?",
+ "terms": [
+  {
+   "term": "오버레이 네트워크",
+   "meaning": "실제 네트워크 위에 패킷을 감싸 보내며 만든 네트워크",
+   "step": 4
+  },
+  {
+   "term": "네트워크 가상화",
+   "meaning": "실제 장치는 그대로 두고 소프트웨어로 서로 떨어진 네트워크를 여럿 만드는 일",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 주소 둘",
+   "role": "문제",
+   "title": "두 회사가 같은 주소를 씁니다",
+   "body": "한 데이터 센터를 회사 A와 B가 함께 빌려 씁니다. 위의 판 하나가 한 회사의 네트워크이고, 판 위의 그림이 그 서버입니다. 두 회사 모두 서버에 10.0.0.5라는 사설 IP 주소를 붙였고, 데이터 센터가 회사마다 매긴 번호만 다릅니다. 아래의 실제 네트워크, 곧 선과 스위치는 함께 쓰는데 두 회사의 패킷은 왜 섞이지 않을까요?",
+   "takeaway": "두 서버의 주소를 견주어 보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "?"
+    ],
+    [
+     "받는 회사",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크",
+      "nameSide": "below",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5001",
+      "nameSide": "left"
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5002",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래에 실제 네트워크라고 적힌 넓은 구역이 있고, 그 위에 회사 A의 판과 회사 B의 판이 떠 있습니다. 두 회사의 서버 주소가 모두 10.0.0.5이고, 이름 아래의 번호는 5001과 5002로 다릅니다. 실제 네트워크에는 10.0.0.5라고 적힌 패킷이 있고, 두 판으로 점선이 하나씩 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그냥 보내면",
+   "role": "해 보기",
+   "title": "주소만 적으면 누구 것인지 모릅니다",
+   "body": "10.0.0.5로 가는 패킷이 실제 네트워크를 지나왔습니다. 적힌 것이 주소뿐이면 회사 A의 서버인지 B의 서버인지 알 수 없습니다. 무언가 더 적어야 합니다.",
+   "takeaway": "패킷에 회사를 알 수 있는 글이 있는지 찾아보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "없음"
+    ],
+    [
+     "받는 회사",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크",
+      "nameSide": "below",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5001",
+      "nameSide": "left"
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5002",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "어느 회사?"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷의 주소 아래에 어느 회사?라는 물음이 붙습니다. 두 판으로 가는 점선은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호로 감싸기",
+   "role": "해 보기",
+   "title": "회사 번호가 적힌 겉봉으로 감쌉니다",
+   "body": "이번에는 보내는 쪽에서 패킷을 통째로 감쌉니다. 겉에는 배달할 곳의 실제 주소와 회사 A의 번호 5001을 적습니다. 13.5의 터널처럼 안쪽은 건드리지 않습니다. 실제 네트워크는 겉의 실제 주소만 보고 나릅니다. 그림에는 번호만 그렸습니다.",
+   "takeaway": "패킷에서 겉에 적힌 것과 안에 적힌 것을 가려 보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "5001"
+    ],
+    [
+     "받는 회사",
+     "아직"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크",
+      "nameSide": "below",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5001",
+      "nameSide": "left"
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5002",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "안: 원래 패킷",
+      "head": "겉: 번호 5001"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷 카드의 머리에 겉: 번호 5001이라고 적히고, 그 안에 10.0.0.5가 그대로 있으며 안: 원래 패킷이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "얹은 네트워크",
+   "role": "해 보기",
+   "title": "회사마다 번호가 다른 네트워크입니다",
+   "body": "회사 A의 서버들은 번호 5001로만, B의 서버들은 5002로만 오갑니다. 저마다 제 네트워크만 있는 것처럼 보입니다. 이렇게 패킷을 감싸 보내서 실제 네트워크 위에 얹은 네트워크를 오버레이 네트워크라고 합니다. 그림에는 회사 A의 판에 먼저 이 이름을 적었습니다.",
+   "takeaway": "회사 A의 이름 아래에 적힌 번호와 패킷의 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "5001"
+    ],
+    [
+     "받는 회사",
+     "아직"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크",
+      "nameSide": "below",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5001",
+      "nameSide": "left",
+      "nameTone": "teal"
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5002",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "안: 원래 패킷",
+      "head": "겉: 번호 5001"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "회사 A의 판에 적힌 번호 5001이 오버레이 네트워크 5001로 바뀝니다. 회사 B의 판에는 번호 5002가 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호로 가르기",
+   "role": "해 보기",
+   "title": "받는 쪽은 번호를 보고 올려 보냅니다",
+   "body": "받는 쪽에서는 서버 앞의 소프트웨어가 겉의 번호 5001을 보고 같은 번호의 네트워크로 올려 보냅니다. 겉을 벗기면 안쪽 주소 10.0.0.5가 나오고, 회사 A의 서버가 받습니다.",
+   "takeaway": "패킷의 번호와 같은 번호가 적힌 판을 찾아보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "5001"
+    ],
+    [
+     "받는 회사",
+     "회사 A"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크",
+      "nameSide": "below",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5001",
+      "nameSide": "left",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "번호 5002",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "안: 원래 패킷",
+      "head": "겉: 번호 5001"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "carry": {
+       "value": "번호 5001"
+      },
+      "phase": 0
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷이 번호 5001이 적힌 회사 A의 판으로 올라가고 그 판이 초록이 됩니다. 회사 B로 가는 선은 점선 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 번호",
+   "role": "해 보기",
+   "title": "주소가 같아도 번호가 다르면 B로 갑니다",
+   "body": "안쪽 주소가 똑같이 10.0.0.5인 패킷이 또 왔습니다. 이번에는 겉의 번호가 5002입니다. 그래서 회사 B의 서버가 받습니다. 주소는 같지만 두 회사는 저마다 제 패킷만 받습니다.",
+   "takeaway": "패킷에 적힌 번호와 주소 가운데 앞 단계와 달라진 것을 찾아보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "5002"
+    ],
+    [
+     "받는 회사",
+     "회사 B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크",
+      "nameSide": "below",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5001",
+      "nameSide": "left",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5002",
+      "nameSide": "right",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "안: 원래 패킷",
+      "head": "겉: 번호 5002"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "carry": {
+       "value": "번호 5002"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷의 번호가 5002로 바뀌고 안에는 10.0.0.5가 그대로 있습니다. 패킷이 회사 B의 판으로 올라가고, 그 판이 초록이 되며 오버레이 네트워크 5002라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞이지 않는 까닭",
+   "role": "답",
+   "title": "번호가 다르면 다른 네트워크입니다",
+   "body": "주소가 같아도 번호가 다른 네트워크끼리는 만날 일이 없습니다. 실제 선과 스위치는 그대로 두고 소프트웨어로 네트워크를 여럿 만드는 것을 네트워크 가상화라고 합니다. 새 회사가 오면 번호 하나를 더 주면 됩니다.",
+   "takeaway": "아래 구역은 몇 개이고 위 판은 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "5002"
+    ],
+    [
+     "받는 회사",
+     "회사 B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크 하나 위에 소프트웨어 네트워크 여럿: 네트워크 가상화",
+      "nameSide": "below",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5001",
+      "nameSide": "left",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5002",
+      "nameSide": "right",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "안: 원래 패킷",
+      "head": "겉: 번호 5002"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 네트워크 구역의 이름이 실제 네트워크 하나 위에 소프트웨어 네트워크 여럿: 네트워크 가상화로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "클라우드 빌리기",
+   "role": "사례",
+   "title": "단추 하나로 네트워크가 생깁니다",
+   "body": "클라우드에서 새 네트워크를 만들면 1분도 걸리지 않습니다. 사람이 선을 꽂는 것이 아니라 새 번호의 네트워크를 얹을 뿐입니다. 그래서 고객 수만 명이 저마다 10.0.0.5를 쓸 수 있습니다. 그림에서는 회사 B의 자리에 새 고객을 그렸을 뿐, 회사 B도 그대로 있습니다.",
+   "takeaway": "새 고객이 와도 그대로인 것이 무엇인지 찾아보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "5003"
+    ],
+    [
+     "받는 회사",
+     "새 고객"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크 하나 위에 소프트웨어 네트워크 여럿: 네트워크 가상화",
+      "nameSide": "below",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5001",
+      "nameSide": "left",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "새 고객: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5003",
+      "nameSide": "right",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "안: 원래 패킷",
+      "head": "겉: 번호 5003"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "carry": {
+       "value": "번호 5003"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "회사 B의 자리에 새 고객의 판이 오고 오버레이 네트워크 5003이라고 적힙니다. 번호 5003이 붙은 패킷이 그 판으로 올라갑니다. 실제 네트워크는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "감싸고 번호를 붙여 나눕니다",
+   "body": "아래의 실제 네트워크는 빠르게 나르기만 하고, 위의 네트워크가 회사를 가릅니다. 가르는 것은 겉에 적힌 번호입니다. 다음 레슨에서는 패킷의 안까지 여는 장치를 봅니다.",
+   "takeaway": "겉의 번호가 지워지면 무슨 일이 생길지 말해 보세요.",
+   "chips": [
+    [
+     "안쪽 주소",
+     "10.0.0.5"
+    ],
+    [
+     "겉의 번호",
+     "5002"
+    ],
+    [
+     "받는 회사",
+     "회사 B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p0": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -1.25,
+      "w": 20,
+      "d": 18.3,
+      "name": "실제 네트워크 하나 위에 소프트웨어 네트워크 여럿: 네트워크 가상화",
+      "nameSide": "below",
+      "clear": "all",
+      "tone": "teal"
+     },
+     "p1": {
+      "type": "layer",
+      "at": "pa",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 A: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5001",
+      "nameSide": "left",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "p2": {
+      "type": "layer",
+      "at": "pb",
+      "z": 160,
+      "w": 9.4,
+      "d": 7.4,
+      "name": "회사 B: 10.0.0.5",
+      "icon": "server",
+      "sub": "오버레이 네트워크 5002",
+      "nameSide": "right",
+      "nameTone": "teal",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "k": {
+      "type": "card",
+      "at": "mid",
+      "value": "10.0.0.5",
+      "name": "패킷",
+      "nameSide": "below",
+      "caption": "안: 원래 패킷",
+      "head": "겉: 번호 5002"
+     }
+    },
+    "links": {
+     "u1": {
+      "from": "k",
+      "to": "p1",
+      "via": [
+       [
+        -6.6,
+        -4.2,
+        0
+       ],
+       [
+        -6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     },
+     "u2": {
+      "from": "k",
+      "to": "p2",
+      "via": [
+       [
+        6.6,
+        -4.2,
+        0
+       ],
+       [
+        6.6,
+        -4.2,
+        172
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": "안쪽 주소는 같아도, 겉의 번호가 다르다"
+   },
+   "description": "회사 B와 번호 5002의 패킷이 돌아오고 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "layer", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"mid": [0, -4.2], "pa": [-6.6, 1.8], "pb": [6.6, 1.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
