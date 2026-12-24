@@ -2657,6 +2657,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "network/framing"
+            },
+            {
+              "id": "48",
+              "ref": "network/multiple-access"
             }
           ]
         },
@@ -2668,11 +2672,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "network/wireless-links"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "network/cellular"
             }
           ]
@@ -9580,6 +9584,18 @@ const courseCatalog = {
             "algorithms/heaps"
           ],
           "page": "network/router-inside.html"
+        },
+        {
+          "id": "multiple-access",
+          "title": "선 하나를 나눠 쓰기",
+          "titleEn": "Sharing one line",
+          "question": "선 하나를 여러 기기가 함께 쓸 때, 말할 차례를 어떻게 나눌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/framing",
+            "computer-architecture/interrupts"
+          ],
+          "page": "network/multiple-access.html"
         }
       ]
     },
@@ -12470,6 +12486,7 @@ const courseCatalog = {
     "network/router-inside": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
+    "network/multiple-access": "networking",
     "network/wireless-links": "networking",
     "network/cellular": "networking",
     "database/file-problems": "databases",
