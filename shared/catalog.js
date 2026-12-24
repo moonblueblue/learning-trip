@@ -2539,6 +2539,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "network/congestion"
+            },
+            {
+              "id": "36",
+              "ref": "network/aimd"
             }
           ]
         },
@@ -2550,7 +2554,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "network/signals"
             }
           ]
@@ -9020,6 +9024,19 @@ const courseCatalog = {
             "network/ack-retransmit"
           ],
           "page": "network/congestion.html"
+        },
+        {
+          "id": "aimd",
+          "title": "조금씩 늘리고 반으로 줄이기",
+          "titleEn": "Up a little, down by half",
+          "question": "손실이 날 때마다 보내는 양을 줄이는 연결은 시간에 따라 보내는 양이 어떻게 변할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/congestion",
+            "network/flow",
+            "network/sliding-window"
+          ],
+          "page": "network/aimd.html"
         }
       ]
     },
@@ -11631,6 +11648,7 @@ const courseCatalog = {
     "network/tcp-states": "networking",
     "network/flow": "networking",
     "network/congestion": "networking",
+    "network/aimd": "networking",
     "network/signals": "networking",
     "database/file-problems": "databases",
     "database/dbms": "databases",
