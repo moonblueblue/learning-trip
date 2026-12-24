@@ -2604,6 +2604,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "network/forwarding-routing"
+            },
+            {
+              "id": "42",
+              "ref": "network/ip-datagram"
             }
           ]
         },
@@ -2615,7 +2619,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "network/signals"
             }
           ]
@@ -2628,11 +2632,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "network/wireless-links"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "network/cellular"
             }
           ]
@@ -9355,6 +9359,20 @@ const courseCatalog = {
             "computing-basics/internet"
           ],
           "page": "network/forwarding-routing.html"
+        },
+        {
+          "id": "ip-datagram",
+          "title": "IP 헤더에 적힌 것",
+          "titleEn": "What the IP header says",
+          "question": "라우터가 IP 패킷을 받아 다음으로 넘기려면 패킷 헤더에는 무엇이 적혀 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/forwarding-routing",
+            "network/delays",
+            "network/encapsulation",
+            "network/udp"
+          ],
+          "page": "network/ip-datagram.html"
         }
       ]
     },
@@ -12087,6 +12105,7 @@ const courseCatalog = {
     "network/congestion-signals": "networking",
     "network/http23": "networking",
     "network/forwarding-routing": "networking",
+    "network/ip-datagram": "networking",
     "network/signals": "networking",
     "network/wireless-links": "networking",
     "network/cellular": "networking",
