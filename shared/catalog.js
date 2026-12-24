@@ -2689,6 +2689,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "network/routing"
+            },
+            {
+              "id": "53",
+              "ref": "network/link-state"
             }
           ]
         },
@@ -2700,19 +2704,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "network/signals"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "network/framing"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "network/multiple-access"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "network/random-access"
             }
           ]
@@ -2725,15 +2729,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "network/wireless-links"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "network/wifi"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "network/cellular"
             }
           ]
@@ -9900,6 +9904,19 @@ const courseCatalog = {
             "computing-basics/fault-tolerance"
           ],
           "page": "network/routing.html"
+        },
+        {
+          "id": "link-state",
+          "title": "모두가 같은 지도를 갖는 법",
+          "titleEn": "How everyone gets the same map",
+          "question": "라우터들은 서로 무엇을 알려 주어 각자 같은 지도를 갖게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/routing",
+            "algorithms/shortest",
+            "math/graphs"
+          ],
+          "page": "network/link-state.html"
         }
       ]
     },
@@ -13024,6 +13041,7 @@ const courseCatalog = {
     "network/ipv6": "networking",
     "network/forwarding": "networking",
     "network/routing": "networking",
+    "network/link-state": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
