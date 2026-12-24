@@ -3389,6 +3389,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "31",
+              "ref": "security/secure-boot"
+            },
+            {
+              "id": "32",
               "ref": "security/side-channels"
             }
           ]
@@ -3401,15 +3405,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "security/social-engineering"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "security/anonymization"
             }
           ]
@@ -3422,7 +3426,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "security/quantum"
             }
           ]
@@ -11754,6 +11758,21 @@ const courseCatalog = {
             "algorithms/accountability"
           ],
           "page": "security/audit-trail.html"
+        },
+        {
+          "id": "secure-boot",
+          "title": "켤 때마다 다음 프로그램을 확인하기",
+          "titleEn": "Checking the next program at every start",
+          "question": "전원을 켤 때 몰래 바뀐 부팅 프로그램이 실행되는 것을 어떻게 막을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/signatures",
+            "security/crypto-hash",
+            "computer-architecture/hardware-trust",
+            "computer-architecture/trusted-execution",
+            "os/kernel"
+          ],
+          "page": "security/secure-boot.html"
         }
       ]
     },
@@ -13803,6 +13822,7 @@ const courseCatalog = {
     "security/audit-trail": "security",
     "security/injection": "security",
     "security/memorybug": "security",
+    "security/secure-boot": "security",
     "security/side-channels": "security",
     "security/social-engineering": "security",
     "security/privacy-principles": "security",
