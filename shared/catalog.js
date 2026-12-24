@@ -3695,6 +3695,19 @@ const courseCatalog = {
               "ref": "ai-intro/narrow-general"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "에이전트와 에이전트 환경",
+          "titleEn": "Agents & environments",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "9",
+              "ref": "ai-intro/agents"
+            }
+          ]
         }
       ]
     }
@@ -11462,6 +11475,18 @@ const courseCatalog = {
             "ai-intro/what-counts"
           ],
           "page": "ai-intro/narrow-general.html"
+        },
+        {
+          "id": "agents",
+          "title": "무엇을 받아 무엇을 바꿀까",
+          "titleEn": "What comes in, what changes?",
+          "question": "로봇청소기, 방 온도 조절기, 바둑 프로그램, 사진 분류 앱은 각각 바깥에서 무엇을 받아들이고, 무엇을 움직여 바깥을 바꿀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/autonomy-adaptivity",
+            "computing-basics/cpu-io"
+          ],
+          "page": "ai-intro/agents.html"
         }
       ]
     },
@@ -12149,6 +12174,7 @@ const courseCatalog = {
     "ai-intro/four-approaches": "ai-intro",
     "ai-intro/turing-test": "ai-intro",
     "ai-intro/chinese-room": "ai-intro",
-    "ai-intro/narrow-general": "ai-intro"
+    "ai-intro/narrow-general": "ai-intro",
+    "ai-intro/agents": "ai-intro"
   }
 };
