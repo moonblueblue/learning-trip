@@ -2660,6 +2660,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "network/dhcp"
+            },
+            {
+              "id": "49",
+              "ref": "network/nat"
             }
           ]
         },
@@ -2671,19 +2675,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "network/signals"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "network/framing"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "network/multiple-access"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "network/random-access"
             }
           ]
@@ -2696,11 +2700,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "network/wireless-links"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "network/cellular"
             }
           ]
@@ -9738,6 +9742,19 @@ const courseCatalog = {
             "network/multiple-access"
           ],
           "page": "network/random-access.html"
+        },
+        {
+          "id": "nat",
+          "title": "주소 하나를 나눠 쓰는 집",
+          "titleEn": "A home sharing one address",
+          "question": "집 안 노트북 세 대가 인터넷 쪽 주소 하나로 어떻게 함께 인터넷을 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/cidr",
+            "network/sockets",
+            "network/transport-layer"
+          ],
+          "page": "network/nat.html"
         }
       ]
     },
@@ -12749,6 +12766,7 @@ const courseCatalog = {
     "network/subnets": "networking",
     "network/cidr": "networking",
     "network/dhcp": "networking",
+    "network/nat": "networking",
     "network/signals": "networking",
     "network/framing": "networking",
     "network/multiple-access": "networking",
