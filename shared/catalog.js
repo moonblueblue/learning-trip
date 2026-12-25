@@ -4238,6 +4238,18 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "linux/script-arguments"
+            },
+            {
+              "id": "31",
+              "ref": "linux/tests"
+            },
+            {
+              "id": "32",
+              "ref": "linux/loops-functions"
+            },
+            {
+              "id": "33",
+              "ref": "linux/script-failures"
             }
           ]
         },
@@ -4249,15 +4261,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "34",
               "ref": "linux/process-hunt"
             },
             {
-              "id": "32",
+              "id": "35",
               "ref": "linux/job-control"
             },
             {
-              "id": "33",
+              "id": "36",
               "ref": "linux/io-priority"
             }
           ]
@@ -4270,11 +4282,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "37",
               "ref": "linux/block-devices"
             },
             {
-              "id": "35",
+              "id": "38",
               "ref": "linux/partitions"
             }
           ]
@@ -4287,19 +4299,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "39",
               "ref": "linux/interfaces"
             },
             {
-              "id": "37",
+              "id": "40",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "38",
+              "id": "41",
               "ref": "linux/listening"
             },
             {
-              "id": "39",
+              "id": "42",
               "ref": "linux/packet-capture"
             }
           ]
@@ -14082,6 +14094,56 @@ const courseCatalog = {
             "os/lifecycle"
           ],
           "page": "linux/script-arguments.html"
+        },
+        {
+          "id": "loops-functions",
+          "title": "되풀이와 함수",
+          "titleEn": "Repeating and functions",
+          "question": "기록 폴더의 파일 300개마다 크기를 재고 큰 것만 알리는 일을, 스크립트로 어떻게 되풀이할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/tests",
+            "linux/script-arguments",
+            "linux/wildcards",
+            "programming/loops",
+            "programming/loop-termination",
+            "programming/functions",
+            "programming/scope"
+          ],
+          "page": "linux/loops-functions.html"
+        },
+        {
+          "id": "tests",
+          "title": "조건 검사하기",
+          "titleEn": "Testing a condition",
+          "question": "셸 스크립트의 `if` 는 '참'과 '거짓'을 무엇으로 알아볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/script-arguments",
+            "linux/wildcards",
+            "programming/conditionals",
+            "programming/multi-branch",
+            "os/lifecycle"
+          ],
+          "page": "linux/tests.html"
+        },
+        {
+          "id": "script-failures",
+          "title": "실패하면 멈추는 스크립트",
+          "titleEn": "A script that stops on failure",
+          "question": "백업 스크립트의 셋째 줄이 실패했는데, 스크립트는 왜 멈추지 않고 끝까지 돌아 어제 백업을 덮어썼을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/loops-functions",
+            "linux/tests",
+            "linux/filters",
+            "linux/expansions",
+            "os/lifecycle",
+            "programming/state-trace",
+            "programming/debugging",
+            "programming/exceptions"
+          ],
+          "page": "linux/script-failures.html"
         }
       ]
     },
@@ -15248,6 +15310,9 @@ const courseCatalog = {
     "linux/locale": "linux",
     "linux/scripts": "linux",
     "linux/script-arguments": "linux",
+    "linux/tests": "linux",
+    "linux/loops-functions": "linux",
+    "linux/script-failures": "linux",
     "linux/process-hunt": "linux",
     "linux/job-control": "linux",
     "linux/io-priority": "linux",
