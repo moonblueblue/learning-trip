@@ -4499,6 +4499,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "linux/system-logs"
+            },
+            {
+              "id": "48",
+              "ref": "linux/log-retention"
             }
           ]
         },
@@ -4510,23 +4514,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/block-devices"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/partitions"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/fstab"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/disk-full"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/archives"
             }
           ]
@@ -4539,43 +4543,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/interfaces"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/listening"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/file-transfer"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "linux/kernel-parameters"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "linux/firewall"
             }
           ]
@@ -4588,27 +4592,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "linux/service-privileges"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "linux/login-auth"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "linux/mac-policies"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "linux/namespaces"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "linux/cgroups"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "linux/veth-bridge"
             }
           ]
@@ -4621,19 +4625,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "69",
+              "id": "70",
               "ref": "linux/hotplug"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "linux/bottlenecks"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "linux/memory-pressure"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "linux/kernel-panic"
             }
           ]
@@ -15483,6 +15487,19 @@ const courseCatalog = {
           "page": "linux/bottlenecks.html"
         },
         {
+          "id": "log-retention",
+          "title": "기록 보관",
+          "titleEn": "Log retention",
+          "question": "서버를 다시 켠 뒤 지난 부팅의 기록을 찾았는데 아무것도 없다면, 그 기록은 어디에 있었던 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/system-logs",
+            "linux/fhs",
+            "os/mount"
+          ],
+          "page": "linux/log-retention.html"
+        },
+        {
           "id": "memory-pressure",
           "title": "메모리 부족과 OOM",
           "titleEn": "OOM",
@@ -16887,6 +16904,7 @@ const courseCatalog = {
     "linux/boot-stages": "linux",
     "linux/targets": "linux",
     "linux/system-logs": "linux",
+    "linux/log-retention": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/fstab": "linux",
