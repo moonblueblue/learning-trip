@@ -3957,6 +3957,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "software-engineering/coverage-mutation"
+            },
+            {
+              "id": "52",
+              "ref": "software-engineering/test-doubles"
             }
           ]
         },
@@ -3968,15 +3972,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "software-engineering/builds"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "software-engineering/configuration-management"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "software-engineering/dependency-management"
             }
           ]
@@ -13999,6 +14003,20 @@ const courseCatalog = {
             "programming/conditionals"
           ],
           "page": "software-engineering/coverage-mutation.html"
+        },
+        {
+          "id": "test-doubles",
+          "title": "테스트할 때마다 돈이 나가요",
+          "titleEn": "Every test run spends money",
+          "question": "결제 회사와 시계에 기대는 주문 코드를 진짜 돈과 진짜 시각 없이 어떻게 테스트할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/tdd",
+            "software-engineering/coupling-cohesion",
+            "software-engineering/construction-principles",
+            "software-engineering/async"
+          ],
+          "page": "software-engineering/test-doubles.html"
         }
       ]
     },
@@ -16773,6 +16791,7 @@ const courseCatalog = {
     "software-engineering/test-levels": "software-engineering",
     "software-engineering/equivalence-partitioning": "software-engineering",
     "software-engineering/coverage-mutation": "software-engineering",
+    "software-engineering/test-doubles": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
     "software-engineering/dependency-management": "software-engineering",
