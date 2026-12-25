@@ -4299,6 +4299,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "linux/packages"
+            },
+            {
+              "id": "40",
+              "ref": "linux/updates"
             }
           ]
         },
@@ -4310,7 +4314,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "linux/service-state"
             }
           ]
@@ -4323,11 +4327,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "linux/block-devices"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "linux/partitions"
             }
           ]
@@ -4340,19 +4344,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "linux/interfaces"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "linux/listening"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/packet-capture"
             }
           ]
@@ -14301,6 +14305,22 @@ const courseCatalog = {
             "os/pipes"
           ],
           "page": "linux/resource-limits.html"
+        },
+        {
+          "id": "updates",
+          "title": "새 판을 깐 뒤 남는 일",
+          "titleEn": "What is left after an update",
+          "question": "보안 문제를 고친 새 판을 다 깔았다고 나오는데, 웹 서버는 왜 여전히 고치기 전의 라이브러리로 돌고 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/repositories",
+            "linux/packages",
+            "os/links",
+            "os/fd",
+            "os/dynamic-linking",
+            "computing-basics/malware"
+          ],
+          "page": "linux/updates.html"
         }
       ]
     },
@@ -15494,6 +15514,7 @@ const courseCatalog = {
     "linux/resource-limits": "linux",
     "linux/repositories": "linux",
     "linux/packages": "linux",
+    "linux/updates": "linux",
     "linux/service-state": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
