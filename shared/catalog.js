@@ -3580,6 +3580,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "09",
+          "title": "운영과 포렌식",
+          "titleEn": "Ops & forensics",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "61",
+              "ref": "security/security-operations"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "보증·법·심화",
           "titleEn": "Assurance & law",
@@ -3587,31 +3600,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "security/security-requirements"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "security/governance"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "security/multiparty-computation"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "security/quantum"
             }
           ]
@@ -12826,6 +12839,19 @@ const courseCatalog = {
           "page": "security/ddos-defense.html"
         },
         {
+          "id": "security-operations",
+          "title": "흩어진 기록을 이어 한 공격 찾기",
+          "titleEn": "Joining scattered records into one attack",
+          "question": "서버 백 대의 기록 가운데 한 공격의 흔적을 누가 어떻게 이어 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/audit-trail",
+            "security/intrusion-detection",
+            "database/audit-lineage"
+          ],
+          "page": "security/security-operations.html"
+        },
+        {
           "id": "multiparty-computation",
           "title": "서로 숨긴 채 함께 셈하기",
           "titleEn": "Computing together while hiding the inputs",
@@ -15689,6 +15715,7 @@ const courseCatalog = {
     "security/privacy-control": "security",
     "security/anonymization": "security",
     "security/metadata-anonymity": "security",
+    "security/security-operations": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
     "security/penetration-testing": "security",
