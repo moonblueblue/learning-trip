@@ -4930,6 +4930,19 @@ const courseCatalog = {
               "ref": "ai-intro/future-and-safety"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "AI 문제와 졸업 과제",
+          "titleEn": "Projects",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "ai-intro/formulate-problem"
+            }
+          ]
         }
       ]
     }
@@ -16261,6 +16274,22 @@ const courseCatalog = {
             "computing-basics/sustainability"
           ],
           "page": "ai-intro/future-and-safety.html"
+        },
+        {
+          "id": "formulate-problem",
+          "title": "막연한 요청을 AI가 풀 문제로",
+          "titleEn": "From a vague wish to a problem AI can solve",
+          "question": "시청이 '공공 자전거를 잘 배치하는 AI'를 만들겠다고 하면, 무엇을 받아들이고 무엇을 내놓으며 무엇으로 잘했다고 칠지부터 어떻게 정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/peas",
+            "ai-intro/performance-measure",
+            "ai-intro/representations",
+            "ai-intro/learning-kinds",
+            "computing-basics/data-cleaning",
+            "math/bayes"
+          ],
+          "page": "ai-intro/formulate-problem.html"
         }
       ]
     },
@@ -17205,6 +17234,7 @@ const courseCatalog = {
     "ai-intro/evaluation-bias": "ai-intro",
     "ai-intro/explainability": "ai-intro",
     "ai-intro/human-oversight": "ai-intro",
-    "ai-intro/future-and-safety": "ai-intro"
+    "ai-intro/future-and-safety": "ai-intro",
+    "ai-intro/formulate-problem": "ai-intro"
   }
 };
