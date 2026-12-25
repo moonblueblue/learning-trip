@@ -4185,6 +4185,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "parallel-distributed/transparency"
+            },
+            {
+              "id": "23",
+              "ref": "parallel-distributed/dht"
             }
           ]
         }
@@ -14989,6 +14993,21 @@ const courseCatalog = {
             "network/dns"
           ],
           "page": "parallel-distributed/transparency.html"
+        },
+        {
+          "id": "dht",
+          "title": "목록 없이 키 찾아가기",
+          "titleEn": "Finding a key without a list",
+          "question": "중앙 목록 없이, 기계 천 대 가운데 키 하나를 가진 기계를 몇 번 만에 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/transparency",
+            "algorithms/hash",
+            "network/p2p",
+            "computing-basics/search",
+            "math/modular"
+          ],
+          "page": "parallel-distributed/dht.html"
         }
       ]
     },
@@ -18271,6 +18290,7 @@ const courseCatalog = {
     "parallel-distributed/backpressure": "parallel-distributed",
     "parallel-distributed/system-architectures": "parallel-distributed",
     "parallel-distributed/transparency": "parallel-distributed",
+    "parallel-distributed/dht": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
