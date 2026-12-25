@@ -4146,6 +4146,19 @@ const courseCatalog = {
               "ref": "programming-languages/binding-scope"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "어휘·구문 분석",
+          "titleEn": "Lexing & parsing",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "7",
+              "ref": "programming-languages/scanning"
+            }
+          ]
         }
       ]
     },
@@ -14680,6 +14693,20 @@ const courseCatalog = {
             "programming/objects"
           ],
           "page": "programming-languages/paradigms.html"
+        },
+        {
+          "id": "scanning",
+          "title": "글자 줄은 어디서 끊을까",
+          "titleEn": "Where does a line of characters split?",
+          "question": "if x1>=5# 검사 라는 글자 줄을 컴퓨터는 어디서 끊어 낱말로 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/translation-pipeline",
+            "programming/readable-code",
+            "programming/variables",
+            "computing-basics/text"
+          ],
+          "page": "programming-languages/scanning.html"
         }
       ]
     },
@@ -17769,6 +17796,7 @@ const courseCatalog = {
     "programming-languages/paradigms": "programming-languages",
     "programming-languages/declarations": "programming-languages",
     "programming-languages/binding-scope": "programming-languages",
+    "programming-languages/scanning": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
