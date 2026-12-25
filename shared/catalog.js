@@ -3593,6 +3593,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "security/incident-response"
+            },
+            {
+              "id": "63",
+              "ref": "security/forensics"
             }
           ]
         },
@@ -3604,43 +3608,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "security/security-requirements"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "security/assurance"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "security/governance"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "security/compliance"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "security/multiparty-computation"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "security/blockchain"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "security/quantum"
             }
           ]
@@ -12999,6 +13003,19 @@ const courseCatalog = {
             "security/assurance"
           ],
           "page": "security/compliance.html"
+        },
+        {
+          "id": "forensics",
+          "title": "켜지 않고 사본부터 뜨는 증거",
+          "titleEn": "Copy the evidence before switching it on",
+          "question": "범행에 쓰인 컴퓨터를 켜서 바로 살펴보면 무엇이 잘못될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto-hash",
+            "security/audit-trail",
+            "security/incident-response"
+          ],
+          "page": "security/forensics.html"
         }
       ]
     },
@@ -16028,6 +16045,7 @@ const courseCatalog = {
     "security/metadata-anonymity": "security",
     "security/security-operations": "security",
     "security/incident-response": "security",
+    "security/forensics": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
     "security/penetration-testing": "security",

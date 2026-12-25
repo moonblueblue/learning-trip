@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="범행에 쓰인 컴퓨터를 켜서 바로 살펴보면 무엇이 잘못될까요?">
+<title>켜지 않고 사본부터 뜨는 증거</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=dea12e381984e358"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=423fc6b89b59ed49"></script>
+<script defer blocking="render" src="./forensics.en.js?v=a163378307b46262"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 디지털 포렌식</p>
+    <h1>켜지 않고 사본부터 뜨는 증거</h1>
+    <p>범행에 쓰인 컴퓨터를 켜서 바로 살펴보면 무엇이 잘못될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">범행에 쓰인 노트북의 저장 장치</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">범행에 쓰인 노트북의 저장 장치</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/forensics.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 해시값은 64글자인데 앞 세 글자만 적었다. 시각과 해시값은 이 레슨에서 정한 예다. 증거를 다루는 법은 나라마다 다르므로 여기서는 어디서나 통하는 순서만 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "범행에 쓰인 컴퓨터를 켜서 바로 살펴보면 무엇이 잘못될까요?",
+ "terms": [
+  {
+   "term": "증거 사본",
+   "meaning": "원본 저장 장치의 모든 비트를 그대로 떠낸 복사본. 해시값으로 원본과 같은지 확인한 뒤 분석은 이 사본으로만 한다.",
+   "step": 3
+  },
+  {
+   "term": "증거 관리 연속성",
+   "meaning": "증거를 거둔 순간부터 누가 언제 그 증거를 다뤘는지 끊김 없이 적어 두는 기록.",
+   "step": 6
+  },
+  {
+   "term": "디지털 포렌식",
+   "meaning": "컴퓨터와 저장 장치에 남은 데이터를 증거로 쓸 수 있는 절차에 따라 모으고 분석해, 사건의 사실을 밝히는 일.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "켜서 살피기",
+   "role": "문제",
+   "title": "켜서 열어 보기만 했는데 달라졌습니다",
+   "body": "지우가 범행에 쓰인 노트북을 켜서 장부 파일을 열어 봤습니다. 장부를 마지막으로 연 때는 어제 22시였는데, 이제 오늘 10시라고 나옵니다. 저장 장치 전체로 잰 해시값도 3a7에서 c10으로 달라졌습니다.",
+   "takeaway": "종이의 두 줄에서 화살표 앞과 뒤의 값을 견주어 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "오늘 10시"
+    ],
+    [
+     "원본과 해시값",
+     "달라짐"
+    ],
+    [
+     "적은 손",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot",
+      "mark": null,
+      "reveal": null
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": null,
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "켜서 바뀜",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "켜면 바뀌는 것",
+      "tabTone": "paper",
+      "w": 174,
+      "topPad": true,
+      "rows": [
+       "장부 연 시각",
+       "어제 22시 → 오늘 10시",
+       "해시값 3a7 → c10"
+      ],
+      "reveal": [
+       1,
+       2
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      },
+      "before": [
+       "장부 연 시각",
+       "어제 22시",
+       "해시값 3a7"
+      ]
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "새로 쓰기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "노트북 켜기"
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "바뀐 값",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽의 지우에게서 노트북 켜기라고 적힌 화살표가 가운데 저장 장치에 닿아 저장 장치가 붉어지고 켜서 바뀜이라고 적힙니다. 거기서 화살표가 오른쪽의 켜면 바뀌는 것 종이로 갑니다. 장부 연 시각 아래에 어제 22시 → 오늘 10시, 해시값 3a7 → c10이 붉은 글자로 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "켜지 않기",
+   "role": "해 보기",
+   "title": "켜지 않고 꺼내면 거둘 때 그대로입니다",
+   "body": "켜기 전으로 돌아가 다시 해 봅니다. 컴퓨터는 켜지기만 해도 저장 장치 여기저기에 새로 씁니다. 그래서 이번에는 노트북을 켜지 않고 저장 장치만 꺼냅니다. 이것이 손대면 안 되는 원본입니다.",
+   "takeaway": "저장 장치 위의 해시값이 종이의 3a7과 c10 가운데 어느 쪽인지 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "?"
+    ],
+    [
+     "원본과 해시값",
+     "그대로"
+    ],
+    [
+     "적은 손",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot",
+      "mark": null,
+      "reveal": null
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": null,
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "켜면 바뀌는 것",
+      "tabTone": "paper",
+      "w": 174,
+      "topPad": true,
+      "rows": [
+       "장부 연 시각",
+       "어제 22시 → 오늘 10시",
+       "해시값 3a7 → c10"
+      ],
+      "reveal": null,
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "label": "켜지 않음"
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "reference": true,
+      "waiting": null,
+      "cut": null
+     }
+    },
+    "memo": null
+   },
+   "description": "저장 장치가 파란색으로 돌아오고 이름 아래에 원본, 위에 해시값 3a7이라고 적힙니다. 종이에 적힌 바뀌기 전의 값도 3a7입니다. 지우와 저장 장치를 잇는 회색 선에는 켜지 않음이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본 뜨기",
+   "role": "해 보기",
+   "title": "원본에서 읽기만 해서 사본을 뜹니다",
+   "body": "원본을 직접 살피지 않고 사본을 만듭니다. 쓰기를 막고 읽기만 되는 장치에 원본을 꽂아 모든 비트를 그대로 떠냅니다. 이렇게 떠낸 복사본을 증거 사본이라고 합니다.",
+   "takeaway": "원본에서 나온 것이 어디로 가는지, 원본의 색은 어떤지 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "?"
+    ],
+    [
+     "원본과 해시값",
+     "?"
+    ],
+    [
+     "적은 손",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot",
+      "mark": null,
+      "reveal": null
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": null,
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "켜면 바뀌는 것",
+      "tabTone": "paper",
+      "w": 174,
+      "topPad": true,
+      "rows": [
+       "장부 연 시각",
+       "어제 22시 → 오늘 10시",
+       "해시값 3a7 → c10"
+      ],
+      "reveal": null,
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "c": {
+      "type": "card",
+      "icon": "copy",
+      "tab": "증거 사본",
+      "tabTone": "teal",
+      "value": "?",
+      "caption": "해시값",
+      "w": 78
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "label": "켜지 않음"
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "reference": true,
+      "waiting": null,
+      "cut": null
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "모든 비트",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "읽기만"
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤쪽에 증거 사본 카드가 나타나고, 저장 장치에서 읽기만이라고 적힌 화살표가 그리로 갑니다. 카드의 해시값은 아직 물음표입니다. 저장 장치는 파란색 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지문 견주기",
+   "role": "해 보기",
+   "title": "사본의 해시값이 원본과 같습니다",
+   "body": "사본이 제대로 떠졌는지는 눈으로 알 수 없습니다. 그래서 사본의 해시값을 재어 원본의 것과 견줍니다. 둘 다 3a7이니 한 비트도 다르지 않다고 볼 수 있습니다.",
+   "takeaway": "원본 위의 값과 사본에 적힌 값을 견주어 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "?"
+    ],
+    [
+     "원본과 해시값",
+     "같음"
+    ],
+    [
+     "적은 손",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot",
+      "mark": null,
+      "reveal": null
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": null,
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "켜면 바뀌는 것",
+      "tabTone": "paper",
+      "w": 174,
+      "topPad": true,
+      "rows": [
+       "장부 연 시각",
+       "어제 22시 → 오늘 10시",
+       "해시값 3a7 → c10"
+      ],
+      "reveal": null,
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "c": {
+      "type": "card",
+      "icon": "copy",
+      "tab": "증거 사본",
+      "tabTone": "teal",
+      "value": "3a7",
+      "caption": "해시값",
+      "w": 78
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "label": "켜지 않음"
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "reference": true,
+      "waiting": null,
+      "cut": null
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "reference": true,
+      "label": "같은 해시값"
+     }
+    },
+    "memo": null
+   },
+   "description": "증거 사본 카드의 물음표가 3a7이 되고, 저장 장치와 사본을 잇는 선에 같은 해시값이라고 적힙니다. 저장 장치 위의 해시값도 3a7입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본 살피기",
+   "role": "해 보기",
+   "title": "사본만 열어 어제 22시의 흔적을 찾습니다",
+   "body": "민호가 원본은 두고 사본에서만 장부를 찾아봅니다. 마지막으로 연 때는 어제 22시로 남아 있습니다. 원본을 건드리지 않았으니, 다른 사람이 사본을 새로 떠도 같은 답을 얻습니다.",
+   "takeaway": "민호에게 간 시각이 원본과 사본 가운데 어디서 나왔는지 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "어제 22시"
+    ],
+    [
+     "원본과 해시값",
+     "같음"
+    ],
+    [
+     "적은 손",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot",
+      "mark": null,
+      "reveal": null
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": null,
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "켜면 바뀌는 것",
+      "tabTone": "paper",
+      "w": 174,
+      "topPad": true,
+      "rows": [
+       "장부 연 시각",
+       "어제 22시 → 오늘 10시",
+       "해시값 3a7 → c10"
+      ],
+      "reveal": null,
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "c": {
+      "type": "card",
+      "icon": "copy",
+      "tab": "증거 사본",
+      "tabTone": "teal",
+      "value": "3a7",
+      "caption": "해시값",
+      "w": 78
+     },
+     "m": {
+      "type": "person",
+      "label": false,
+      "color": "indigo",
+      "mark": "ok",
+      "reveal": "mark"
+     },
+     "mN": {
+      "type": "label",
+      "at": "mN",
+      "text": "민호",
+      "sub": null,
+      "align": "center"
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "label": "켜지 않음"
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "reference": true,
+      "waiting": null,
+      "cut": null
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "reference": true,
+      "label": "같은 해시값"
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "어제 22시",
+       "tone": "green"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -16.4,
+        18.4
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 민호가 나타나고, 증거 사본에서 화살표가 민호에게 가서 가슴에 초록 체크가 생깁니다. 저장 장치는 파란색 그대로이고 해시값은 3a7입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거둘 때 적기",
+   "role": "해 보기",
+   "title": "누가 언제 원본을 다뤘는지 적습니다",
+   "body": "원본을 거둔 순간부터 기록도 시작합니다. 9시에 지우가 거두었다고 첫 줄을 적습니다. 이렇게 거둔 순간부터 누가 언제 다뤘는지 끊김 없이 적어 두는 기록을 증거 관리 연속성이라고 합니다.",
+   "takeaway": "원본에서 나온 선이 어느 종이의 몇째 줄이 되는지 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "어제 22시"
+    ],
+    [
+     "원본과 해시값",
+     "같음"
+    ],
+    [
+     "적은 손",
+     "하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot",
+      "mark": null,
+      "reveal": null
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": null,
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "c": {
+      "type": "card",
+      "icon": "copy",
+      "tab": "증거 사본",
+      "tabTone": "teal",
+      "value": "3a7",
+      "caption": "해시값",
+      "w": 78
+     },
+     "m": {
+      "type": "person",
+      "label": false,
+      "color": "indigo",
+      "mark": "ok",
+      "reveal": null
+     },
+     "mN": {
+      "type": "label",
+      "at": "mN",
+      "text": "민호",
+      "sub": null,
+      "align": "center"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "원본을 다룬 사람",
+      "tabTone": "paper",
+      "w": 160,
+      "topPad": true,
+      "rows": [
+       "9시 지우 거둠",
+       "11시 ?",
+       "15시 ?"
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "label": "켜지 않음"
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "reference": true,
+      "label": "같은 해시값"
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "via": [
+       [
+        -16.4,
+        18.4
+       ]
+      ]
+     },
+     "or": {
+      "from": "o",
+      "to": "r",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "지우 9시",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "증거 관리 연속성",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽에 원본을 다룬 사람이라는 새 종이가 나타납니다. 증거 관리 연속성이라고 적힌 화살표가 저장 장치에서 종이로 가서 첫 줄에 9시 지우 거둠이 적힙니다. 11시와 15시 줄은 아직 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손마다 적기",
+   "role": "답",
+   "title": "원본은 그대로이고 거친 손이 모두 남았습니다",
+   "body": "11시에 민호가 받았고, 15시에 지우가 돌려받아 보관했습니다. 손이 바뀔 때마다 똑같이 한 줄씩 적고, 원본의 해시값은 거둘 때와 같은 3a7입니다. 이렇게 증거로 쓸 수 있는 절차로 데이터를 모으고 분석하는 일을 디지털 포렌식이라고 합니다.",
+   "takeaway": "번호 순서대로 종이의 줄이 채워지는 것을 보고, 원본의 색을 1단계와 견주어 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "어제 22시"
+    ],
+    [
+     "원본과 해시값",
+     "같음"
+    ],
+    [
+     "적은 손",
+     "셋"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot"
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": "디지털 포렌식",
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "c": {
+      "type": "card",
+      "icon": "copy",
+      "tab": "증거 사본",
+      "tabTone": "teal",
+      "value": "3a7",
+      "caption": "해시값",
+      "w": 78
+     },
+     "m": {
+      "type": "person",
+      "label": false,
+      "color": "indigo",
+      "mark": "ok"
+     },
+     "mN": {
+      "type": "label",
+      "at": "mN",
+      "text": "민호",
+      "sub": "디지털 포렌식",
+      "align": "center"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "원본을 다룬 사람",
+      "tabTone": "paper",
+      "w": 160,
+      "topPad": true,
+      "rows": [
+       "9시 지우 거둠",
+       "11시 민호 받음",
+       "15시 지우 보관"
+      ],
+      "reveal": [
+       1,
+       2
+      ],
+      "before": [
+       "9시 지우 거둠",
+       "11시 ?",
+       "15시 ?"
+      ]
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "지우 15시",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "reference": true,
+      "label": "같은 해시값"
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "via": [
+       [
+        -16.4,
+        18.4
+       ]
+      ]
+     },
+     "or": {
+      "from": "o",
+      "to": "r",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "두 줄 더",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "증거 관리 연속성",
+      "labelTone": "teal"
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "민호 11시",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "1번 화살표가 민호에게서, 2번 화살표가 지우에게서 저장 장치로 가고, 3번 화살표가 저장 장치에서 종이로 가서 11시 민호 받음, 15시 지우 보관이 적힙니다. 두 사람의 이름 아래에 디지털 포렌식이라고 적힙니다. 저장 장치는 파란색이고 해시값 3a7입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빠진 한 줄",
+   "role": "사례",
+   "title": "한 줄이 빠지면 해시값이 같아도 믿기 어렵습니다",
+   "body": "다른 사건에서는 민호가 11시에 원본을 받고도 적지 않았습니다. 해시값을 재기 전에 누가 손댔을지 나중에는 알 수 없으니, 사본과 원본이 같아도 거둘 때 그대로라고 말할 수 없습니다. 증거 관리 연속성이 끊긴 것입니다.",
+   "takeaway": "민호가 11시에 받은 일이 종이에 적혔는지, 종이로 가는 선은 어떻게 됐는지 보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "어제 22시?"
+    ],
+    [
+     "원본과 해시값",
+     "같음"
+    ],
+    [
+     "적은 손",
+     "하나 빠짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot"
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": "디지털 포렌식",
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "c": {
+      "type": "card",
+      "icon": "copy",
+      "tab": "증거 사본",
+      "tabTone": "teal",
+      "value": "3a7",
+      "caption": "해시값",
+      "w": 78
+     },
+     "m": {
+      "type": "person",
+      "label": false,
+      "color": "indigo"
+     },
+     "mN": {
+      "type": "label",
+      "at": "mN",
+      "text": "민호",
+      "sub": "디지털 포렌식",
+      "align": "center"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "원본을 다룬 사람",
+      "tabTone": "paper",
+      "w": 160,
+      "topPad": true,
+      "rows": [
+       "9시 지우 거둠",
+       "11시 ?",
+       "15시 지우 보관"
+      ],
+      "rowTone": {
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": true
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "reference": true,
+      "label": "같은 해시값"
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "via": [
+       [
+        -16.4,
+        18.4
+       ]
+      ]
+     },
+     "or": {
+      "from": "o",
+      "to": "r",
+      "cut": true,
+      "label": "증거 관리 연속성",
+      "labelTone": "teal"
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "reference": null,
+      "waiting": null,
+      "cut": null,
+      "carry": {
+       "value": "받고 안 적음",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "민호에게서 화살표가 저장 장치로 가지만 종이의 둘째 줄은 붉은 11시 물음표이고, 민호의 체크도 사라집니다. 저장 장치에서 종이로 가는 증거 관리 연속성의 선이 붉은 가위표로 끊깁니다. 저장 장치와 사본의 해시값은 여전히 3a7로 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "원본은 두고, 사본을 살피고, 손마다 적습니다",
+   "body": "켜서 바로 살펴보면 원본이 바뀌어 흔적이 덮입니다. 그래서 켜지 않고 사본을 떠 해시값으로 확인하고 사본만 살핍니다. 손이 바뀔 때마다 적은 기록은 그 사이에 바뀌지 않았다는 말을 받쳐 줍니다.",
+   "takeaway": "메모의 세 가지를 그림에서 하나씩 찾아보세요.",
+   "chips": [
+    [
+     "장부 연 시각",
+     "어제 22시"
+    ],
+    [
+     "원본과 해시값",
+     "같음"
+    ],
+    [
+     "적은 손",
+     "셋"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "person",
+      "label": false,
+      "color": "apricot"
+     },
+     "jN": {
+      "type": "label",
+      "at": "jN",
+      "text": "지우",
+      "sub": "디지털 포렌식",
+      "align": "center"
+     },
+     "o": {
+      "type": "device",
+      "icon": "hard-drive",
+      "name": "저장 장치",
+      "nameSide": "below",
+      "sub": "원본",
+      "harmed": false,
+      "tag": "해시값 3a7",
+      "tagTone": "paper",
+      "reveal": []
+     },
+     "c": {
+      "type": "card",
+      "icon": "copy",
+      "tab": "증거 사본",
+      "tabTone": "teal",
+      "value": "3a7",
+      "caption": "해시값",
+      "w": 78
+     },
+     "m": {
+      "type": "person",
+      "label": false,
+      "color": "indigo",
+      "mark": "ok"
+     },
+     "mN": {
+      "type": "label",
+      "at": "mN",
+      "text": "민호",
+      "sub": "디지털 포렌식",
+      "align": "center"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "원본을 다룬 사람",
+      "tabTone": "paper",
+      "w": 160,
+      "topPad": true,
+      "rows": [
+       "9시 지우 거둠",
+       "11시 민호 받음",
+       "15시 지우 보관"
+      ]
+     }
+    },
+    "links": {
+     "jo": {
+      "from": "j",
+      "to": "o",
+      "reference": true
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "reference": true,
+      "label": "같은 해시값"
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true,
+      "waiting": null,
+      "cut": null,
+      "via": [
+       [
+        -16.4,
+        18.4
+       ]
+      ]
+     },
+     "or": {
+      "from": "o",
+      "to": "r",
+      "label": "증거 관리 연속성",
+      "labelTone": "teal",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "reference": true,
+      "waiting": null,
+      "cut": null
+     }
+    },
+    "memo": "사본 + 해시값 + 기록"
+   },
+   "description": "7단계 그림으로 돌아옵니다. 파란 저장 장치와 증거 사본의 해시값이 3a7로 같고, 증거 관리 연속성의 선이 세 줄이 다 찬 종이에 이어져 있습니다. 메모에 사본 + 해시값 + 기록이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "label", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"o": [0, 0], "j": [0, -18.4], "jN": [-6.1, -12.3], "m": [-16.4, 0], "mN": [-22.5, 6.1], "c": [0, 18.4], "s": [23.8, 0], "r": [23.8, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
