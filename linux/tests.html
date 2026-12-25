@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="셸 스크립트의 `if` 는 '참'과 '거짓'을 무엇으로 알아볼까요?">
+<title>조건 검사하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=557b80c82078c238"></script>
+<script defer blocking="render" src="./tests.en.js?v=820d2c31a1554006"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 셸 스크립트</p>
+    <h1>조건 검사하기</h1>
+    <p>셸 스크립트의 `if` 는 '참'과 '거짓'을 무엇으로 알아볼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">명령이 끝나며 남긴 수</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">명령이 끝나며 남긴 수</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/tests.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 값에 따라 갈래가 셋 이상이면 case 를 쓴다. case "$1" in 뒤에 start) 처럼 와일드카드로 맞출 모양을 적고, 갈래마다 ;; 로 끝내며, 전체는 esac 로 닫는다. [[ ]] 는 bash 에만 있는 조건식이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "셸 스크립트의 `if` 는 '참'과 '거짓'을 무엇으로 알아볼까요?",
+ "terms": [
+  {
+   "term": "조건식",
+   "meaning": "파일이 있는지, 글자나 수가 같은지를 묻고 맞으면 0 을 남기는 식",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "참과 거짓",
+   "role": "문제",
+   "title": "셸의 if 뒤에는 명령을 적습니다",
+   "body": "서버가 살아 있으면 맞음, 아니면 아님을 찍으려 합니다. 다른 언어의 if 는 참이나 거짓인 값을 봅니다. 그런데 셸에서는 if 뒤에 ping web1 같은 명령을 적습니다. 무엇을 보고 고를까요?",
+   "takeaway": "셸에서 갈라지는 두 길의 이름을 읽어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ping web1"
+    ],
+    [
+     "종료 상태",
+     "?"
+    ],
+    [
+     "간 곳",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "ping web1"
+      ],
+      "lineTag": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 맞음"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "waiting": true
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 if 뒤의 명령 ping web1 이 적힌 종이가 있고, 가운데 셸로 점선이 갑니다. 셸에서 뒤쪽 then 종이와 앞쪽 else 종이로 점선이 갈라집니다. then 에는 echo 맞음, else 에는 echo 아님이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "성공한 명령",
+   "role": "해 보기",
+   "title": "명령이 0 을 남기면 then 으로 갑니다",
+   "body": "web1 은 살아 있어 ping 이 성공했습니다. 성공한 명령은 끝나며 종료 상태 0 을 남깁니다. 셸은 화면에 찍힌 글이 아니라 이 0 을 보고 then 의 줄을 실행합니다.",
+   "takeaway": "명령에서 셸로 무엇이 갔고, 그 뒤 셸이 어느 길로 갔는지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ping web1"
+    ],
+    [
+     "종료 상태",
+     "0"
+    ],
+    [
+     "간 곳",
+     "then"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "ping web1"
+      ],
+      "lineTag": null
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": "0 참",
+      "tagTone": "green"
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 맞음"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "0"
+      },
+      "phase": 0
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "carry": {
+       "value": "then"
+      },
+      "phase": 1
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0 이 명령에서 셸로 가고 셸에 초록으로 0 참이라고 붙습니다. 이어서 셸에서 then 으로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실패한 명령",
+   "role": "답",
+   "title": "0 이 아니면 거짓이라 else 로 갑니다",
+   "body": "꺼진 web9 에 ping 을 보내면 실패해 1 을 남깁니다. 셸은 0 만 참으로 보고 나머지 수는 모두 거짓으로 봅니다. 셸의 if 가 알아보는 참과 거짓은 명령의 종료 상태입니다.",
+   "takeaway": "앞 단계와 견줘 바뀐 수와 바뀐 길을 찾아보세요.",
+   "chips": [
+    [
+     "명령",
+     "ping web9"
+    ],
+    [
+     "종료 상태",
+     "1"
+    ],
+    [
+     "간 곳",
+     "else"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "ping web9"
+      ]
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": "1 거짓",
+      "tagTone": "red"
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 맞음"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "reference": true
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "carry": {
+       "value": "else"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "명령이 ping web9 로 바뀌고 1 이 셸로 갑니다. 셸에 붉게 1 거짓이라고 붙고 화살표가 else 로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파일 묻기",
+   "role": "사례",
+   "title": "[ ] 도 물음에 맞으면 0 을 남깁니다",
+   "body": "파일이 있는지는 [ -f app.log ] 로 묻습니다. 이런 조건식도 명령이라 맞으면 0, 아니면 1 을 남깁니다. test 로 적어도 같습니다. -d 는 폴더인지, -z 는 글이 비었는지 묻습니다.",
+   "takeaway": "명령 자리에 온 것과 셸이 받은 수를 보세요.",
+   "chips": [
+    [
+     "명령",
+     "-f app.log"
+    ],
+    [
+     "종료 상태",
+     "0"
+    ],
+    [
+     "간 곳",
+     "then"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "[ -f app.log ]",
+       "# 파일이 있나"
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "조건식",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": "0 참",
+      "tagTone": "green"
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 맞음"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "0"
+      },
+      "phase": 0
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "carry": {
+       "value": "then"
+      },
+      "phase": 1
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "명령 자리의 글이 [ -f app.log ] 로 바뀌고 그 줄에 조건식이라는 이름이 붙습니다. 아래 줄에는 묻는 것이 # 파일이 있나 라고 적혀 있습니다. 0 이 셸로 가고 then 으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "글자로 견주기",
+   "role": "사례",
+   "title": "= 는 글자가 똑같은지 묻습니다",
+   "body": "시각에서 뽑은 05 가 5 와 같은지 물어봅니다. = 는 글자를 하나씩 견주는데, 05 에는 0 이 하나 더 있어 1 을 남깁니다. 대괄호 안쪽과 = 의 앞뒤에는 빈칸을 넣습니다.",
+   "takeaway": "= 양쪽의 글자를 견주고 어느 길로 갔는지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "05 = 5"
+    ],
+    [
+     "종료 상태",
+     "1"
+    ],
+    [
+     "간 곳",
+     "else"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "[ 05 = 5 ]",
+       "# 글자가 같나"
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "조건식",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": "1 거짓",
+      "tagTone": "red"
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 맞음"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "reference": true
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "carry": {
+       "value": "else"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "조건식이 [ 05 = 5 ] 로, 아래 줄이 # 글자가 같나 로 바뀌고 1 이 셸로 가며 else 로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수로 견주기",
+   "role": "사례",
+   "title": "-eq 는 수가 같은지 묻습니다",
+   "body": "수로 견줄 때는 -eq 를 씁니다. 05 와 5 는 수로는 같아 0 을 남깁니다. 큰지는 -gt, 작은지는 -lt 로 묻습니다. 글자인지 수인지에 따라 기호를 골라야 합니다.",
+   "takeaway": "앞 단계와 견줘 조건식에서 달라진 곳 하나를 찾아보세요.",
+   "chips": [
+    [
+     "명령",
+     "05 -eq 5"
+    ],
+    [
+     "종료 상태",
+     "0"
+    ],
+    [
+     "간 곳",
+     "then"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "[ 05 -eq 5 ]",
+       "# 수가 같나"
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "조건식",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": "0 참",
+      "tagTone": "green"
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 맞음"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "0"
+      },
+      "phase": 0
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "carry": {
+       "value": "then"
+      },
+      "phase": 1
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "조건식이 [ 05 -eq 5 ] 로, 아래 줄이 # 수가 같나 로 바뀌고 0 이 셸로 가며 then 으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모자란 인자",
+   "role": "사례",
+   "title": "인자가 모자라면 알리고 끝냅니다",
+   "body": "스크립트 맨 앞에서 [ $# -lt 1 ] 로 넘어온 수를 묻습니다. 1 보다 작으면 then 에서 쓰는 법을 알리고 exit 1 로 끝냅니다. 종료 상태 1 을 남기니 부른 쪽도 실패를 압니다.",
+   "takeaway": "then 종이의 두 줄이 무엇을 하는지 읽어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "$# -lt 1"
+    ],
+    [
+     "종료 상태",
+     "0"
+    ],
+    [
+     "간 곳",
+     "then"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "[ $# -lt 1 ]",
+       "# 인자 0개, 모자람"
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "조건식",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": "0 참",
+      "tagTone": "green"
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 사용법",
+       "exit 1"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "0"
+      },
+      "phase": 0
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "carry": {
+       "value": "then"
+      },
+      "phase": 1
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "조건식이 [ $# -lt 1 ] 로, 아래 줄이 # 인자 0개, 모자람 으로 바뀌고 0 이 셸로 갑니다. then 의 줄이 echo 사용법과 exit 1 로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "if 는 종료 상태를 보고 갈라집니다",
+   "body": "if 뒤에는 무엇이든 명령을 적고, 0 이면 then, 아니면 else 로 갑니다. 맨 끝은 fi 로 닫습니다. 파일은 -f, 글자는 =, 수는 -eq 로 묻습니다. 다음 레슨은 같은 일을 되풀이합니다.",
+   "takeaway": "명령에서 시작해 수가 어디로 가고 길이 어디서 갈라지는지 짚어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "아무 명령"
+    ],
+    [
+     "종료 상태",
+     "0 또는 1"
+    ],
+    [
+     "간 곳",
+     "둘 중 하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "if 뒤의 명령",
+      "tabTone": "paper",
+      "w": 140,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "[ $# -lt 1 ]",
+       "# 인자 0개, 모자람"
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "조건식",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "if 를 읽음",
+      "nameSide": "below",
+      "tag": "0 참",
+      "tagTone": "green"
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "then",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 사용법",
+       "exit 1"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "else",
+      "tabTone": "paper",
+      "w": 112,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "echo 아님"
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "reference": true
+     },
+     "sy": {
+      "from": "s",
+      "to": "y",
+      "reference": true
+     },
+     "sn": {
+      "from": "s",
+      "to": "n",
+      "reference": true
+     }
+    },
+    "memo": "0 은 then, 나머지는 else"
+   },
+   "description": "흐름이 멈추고 명령, 셸, then 과 else 가 회색 선으로 이어져 있습니다. 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "s": [18, 0], "y": [18, 15.6], "n": [34, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
