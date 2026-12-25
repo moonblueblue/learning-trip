@@ -3723,18 +3723,20 @@ Stage.objects = (() => {
         };
         for (let i = n - 1; i >= 0; i--) {
           const value = e.cells[i], y = at(i);
+          // What a cell held (was), standing there until the flowing value arrives.
+          const holdWas = () => {
+            const C = slotCard(cx, y, cw), held = Stage.until(g, e.after?.[i] ? [].concat(e.after[i]) : undefined), said = String(e.was[i]);
+            block(held, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripKey', shadow: false});
+            const size = Math.min(e.cellSize ?? 18, 18 * (/^[\x20-\x7e]+$/.test(said) ? .85 : .88) * (cw - SLOT.cell.inset) / (SLOT.w - SLOT.cell.inset) * Stage.textWidth('88', 18, 850) / Stage.textWidth(said, 18, 850));
+            make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: INK},
+              make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, held)).textContent = said;
+          };
           if (value === null) {
             const hole = make('g', {class: 'cg-solid', transform: topMatrix(cx, y, SLOT.board.h)}, g);
             emptyPlace(hole, {'data-answer': 'missing'});
             // was with reveal (os/heap): the cell stands there with what it held until the flowing value arrives, then only
             // its empty place is left (a cell given back). Left out, as before.
-            if (e.was?.[i] != null && waits.includes(i)) {
-              const C = slotCard(cx, y, cw), held = Stage.until(g, e.after?.[i] ? [].concat(e.after[i]) : undefined), said = String(e.was[i]);
-              block(held, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripKey', shadow: false});
-              const size = Math.min(e.cellSize ?? 18, 18 * (/^[\x20-\x7e]+$/.test(said) ? .85 : .88) * (cw - SLOT.cell.inset) / (SLOT.w - SLOT.cell.inset) * Stage.textWidth('88', 18, 850) / Stage.textWidth(said, 18, 850));
-              make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: INK},
-                make('g', {transform: topMatrix(C.x, C.y, SLOT.board.h + SLOT.h)}, held)).textContent = said;
-            }
+            if (e.was?.[i] != null && waits.includes(i)) holdWas();
           } else if (dropped.includes(i)) {
             // A dropped cell (cut off, left out of the window: guide 5.3 gray, as a box dropped without a look): a
             // smaller, lower gray cell with its value in gray, so it reads apart from the cells kept.
@@ -3748,6 +3750,9 @@ Stage.objects = (() => {
             const top = make('g', {transform: lie(cx, dy, SLOT.board.h + H)}, waits.includes(i) ? got(i) : g);
             const size = e.cellW ? Math.min(16, 16 * (dw * 14 - 10) / Math.max(1, Stage.textWidth(String(value), 16, 850))) : Math.min(16, 16 * 1.15 * Stage.textWidth('88', 16, 850) / Stage.textWidth(String(value), 16, 850));
             if (value !== '') make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: '#4f5b63', 'data-answer': 'dropped'}, top).textContent = String(value);
+            // dropLate (parallel-distributed/replication-lag): with was and reveal the cell stands white with what it held until
+            // the flowing value arrives, then turns gray (a comment seen first, gone after the second read). Left out, as before.
+            if (e.dropLate && e.was?.[i] != null && waits.includes(i)) holdWas();
           } else {
             const on = marked.includes(i);
             // framed (linux/targets): a marked cell with its green frame but not filled green, on only in part (a root that is

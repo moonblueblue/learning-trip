@@ -4223,6 +4223,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "parallel-distributed/sync-async-replication"
+            },
+            {
+              "id": "28",
+              "ref": "parallel-distributed/replication-lag"
             }
           ]
         },
@@ -4234,7 +4238,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -4247,7 +4251,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "parallel-distributed/retry-backoff"
             }
           ]
@@ -15156,6 +15160,18 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "parallel-distributed/retry-backoff.html"
+        },
+        {
+          "id": "replication-lag",
+          "title": "사라졌다가 다시 보이는 댓글",
+          "titleEn": "The comment that vanished and came back",
+          "question": "방금 쓴 댓글이 새로 고침하니 사라졌다가 다시 보인다면, 무슨 일이 일어난 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/sync-async-replication",
+            "parallel-distributed/leader-follower"
+          ],
+          "page": "parallel-distributed/replication-lag.html"
         }
       ]
     },
@@ -18443,6 +18459,7 @@ const courseCatalog = {
     "parallel-distributed/cache-writes": "parallel-distributed",
     "parallel-distributed/leader-follower": "parallel-distributed",
     "parallel-distributed/sync-async-replication": "parallel-distributed",
+    "parallel-distributed/replication-lag": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",

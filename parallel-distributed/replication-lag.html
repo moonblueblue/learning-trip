@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="방금 쓴 댓글이 새로 고침하니 사라졌다가 다시 보인다면, 무슨 일이 일어난 걸까요?">
+<title>사라졌다가 다시 보이는 댓글</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=caaa9290885efe89"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bb124ef6049b7cbf"></script>
+<script defer blocking="render" src="./replication-lag.en.js?v=c81bba383c5b6267"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 같은 데이터를 여러 곳에</p>
+    <h1>사라졌다가 다시 보이는 댓글</h1>
+    <p>방금 쓴 댓글이 새로 고침하니 사라졌다가 다시 보인다면, 무슨 일이 일어난 걸까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">댓글 앱과 서버 세 대</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">댓글 앱과 서버 세 대</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/replication-lag.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 리더 하나와 폴로어 둘. 폴로어 1은 거의 따라잡았고 폴로어 2는 뒤처져 있다고 둔다. 댓글 1은 인사, 2는 질문, 3은 그 답글이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "방금 쓴 댓글이 새로 고침하니 사라졌다가 다시 보인다면, 무슨 일이 일어난 걸까요?",
+ "terms": [
+  {
+   "term": "자기 쓰기 읽기",
+   "meaning": "내가 쓴 값을 내가 뒤이어 읽으면 늘 보이게 하는 약속",
+   "step": 3
+  },
+  {
+   "term": "단조 읽기",
+   "meaning": "한 사람이 한 번 본 값보다 더 옛 값을 뒤에 다시 보지 않게 하는 약속",
+   "step": 5
+  },
+  {
+   "term": "일관된 접두사 읽기",
+   "meaning": "차례가 있는 쓰기를 처음부터 어느 지점까지 차례대로만 보게 해, 답글이 질문보다 먼저 보이지 않게 하는 약속",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새로 고침",
+   "role": "문제",
+   "title": "방금 쓴 질문이 보이지 않습니다",
+   "body": "내가 댓글 2로 질문을 쓰자 리더의 칸이 2가 되었습니다. 그런데 새로 고침하니 인사만 보입니다. 이번에는 폴로어 2에서 읽어 왔고, 그 칸과 로그는 가려 두었습니다.",
+   "takeaway": "질문이 간 곳과 읽어 온 곳을 견주어 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "나"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 2"
+    ],
+    [
+     "보이는 댓글",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below",
+      "dropped": null,
+      "reveal": null
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "2"
+      ],
+      "reveal": [
+       "cells"
+      ]
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "?"
+      ],
+      "reveal": null
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "?",
+       "?",
+       "?"
+      ],
+      "reveal": null
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "",
+       "",
+       ""
+      ],
+      "w": 225,
+      "rowTone": {}
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "carry": {
+       "value": "질문 2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "인사만",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "waiting": true
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "질문이 가운데의 앱에서 뒤쪽 리더로 가서 리더의 칸이 2가 된다. 이어서 오른쪽 아래의 폴로어 2에서 앱으로 인사만 온다. 앱의 세 칸 가운데 첫 칸에만 인사가 있다. 왼쪽 위의 폴로어 1은 2, 폴로어 2의 칸과 그 앞의 로그 세 칸은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가린 칸 열기",
+   "role": "해 보기",
+   "title": "폴로어 2는 아직 1까지만 받았습니다",
+   "body": "폴로어 2의 로그에는 1만 있습니다. 질문을 적은 로그가 아직 건너가는 중입니다. 질문은 사라진 것이 아니라, 뒤처진 폴로어를 읽어서 보이지 않은 것입니다.",
+   "takeaway": "세 서버의 칸에서 하나만 다른 곳을 찾아보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "나"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 2"
+    ],
+    [
+     "보이는 댓글",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below",
+      "dropped": null,
+      "reveal": null
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "1"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "",
+       ""
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "",
+       "",
+       ""
+      ],
+      "w": 225,
+      "rowTone": {}
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "reference": true
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "1까지",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "waiting": true
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "carry": {
+       "value": "1까지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "폴로어 2의 물음표가 1로 바뀌고, 그 로그의 첫 칸에만 1이 있다. 리더와 폴로어 1은 2다. 리더에서 폴로어 2로 가는 선은 점선이고, 폴로어 2에서 앱으로 1까지가 간다. 앱에는 인사만 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "리더에서 읽기",
+   "role": "해 보기",
+   "title": "내가 쓴 것은 리더에서 읽습니다",
+   "body": "첫째 규칙은 내가 쓴 댓글을 리더에서 읽는 것입니다. 쓰기는 모두 리더에 먼저 적히므로 내 질문이 늘 보입니다. 이 약속이 자기 쓰기 읽기입니다.",
+   "takeaway": "이번에는 어느 서버에서 선이 오는지 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "나"
+    ],
+    [
+     "읽은 곳",
+     "리더"
+    ],
+    [
+     "보이는 댓글",
+     "2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "질문",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below",
+      "reveal": [
+       1
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "1"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "",
+       ""
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "자기 쓰기 읽기: 리더에서",
+       "",
+       ""
+      ],
+      "w": 225,
+      "rowTone": {
+       "0": "teal"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "waiting": true
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "리더에서",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "reference": true
+     },
+     "r": {
+      "from": "m",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "2까지",
+       "tone": "green"
+      },
+      "phase": 1,
+      "waiting": null,
+      "reference": null,
+      "cut": null
+     }
+    },
+    "memo": null
+   },
+   "description": "읽기 규칙 종이의 첫 줄에 자기 쓰기 읽기: 리더에서라고 적힌다. 리더에서 앱으로 2까지가 가고, 앱의 둘째 칸에 질문이 나타난다. 폴로어 2의 칸은 1 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 읽기",
+   "role": "해 보기",
+   "title": "친구가 본 질문이 다시 사라집니다",
+   "body": "친구에게는 남의 글이라 폴로어에서 읽습니다. 처음에는 폴로어 1에서 읽어 질문이 보였습니다. 새로 고침하자 뒤처진 폴로어 2에서 읽어 와, 본 질문이 다시 사라졌습니다.",
+   "takeaway": "1번과 2번 선이 저마다 어디서 오는지 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "친구"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 1, 2"
+    ],
+    [
+     "보이는 댓글",
+     "2개 → 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "질문",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below",
+      "dropped": [
+       1
+      ],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "질문"
+      },
+      "dropLate": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "1"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "",
+       ""
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "자기 쓰기 읽기: 리더에서",
+       "",
+       ""
+      ],
+      "w": 225,
+      "rowTone": {
+       "0": "teal"
+      }
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "reference": true
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "2까지",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "1까지",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "waiting": true
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "먼저 폴로어 1에서 앱으로 2까지가, 이어서 폴로어 2에서 앱으로 1까지가 간다. 앱의 질문 칸이 회색으로 내려앉는다. 폴로어 1은 2, 폴로어 2는 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 곳 읽기",
+   "role": "해 보기",
+   "title": "한 사람은 같은 폴로어에서 읽습니다",
+   "body": "둘째 규칙은 한 사람이 늘 같은 폴로어에서 읽는 것입니다. 한 폴로어의 기록은 늘기만 하므로, 한 번 본 질문이 다시 사라지지 않습니다. 이 약속이 단조 읽기입니다.",
+   "takeaway": "두 번 모두 어느 폴로어에서 오는지 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "친구"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 1"
+    ],
+    [
+     "보이는 댓글",
+     "2개 → 2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "질문",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below",
+      "reveal": [
+       1
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "1"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "",
+       ""
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "자기 쓰기 읽기: 리더에서",
+       "단조 읽기: 같은 폴로어에서",
+       ""
+      ],
+      "w": 225,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal"
+      }
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "reference": true
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "두 번 다 2까지",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "waiting": true
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "같은 폴로어에서",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "읽기 규칙 종이의 둘째 줄에 단조 읽기: 같은 폴로어에서라고 적힌다. 폴로어 1에서만 앱으로 두 번 다 2까지가 가고, 앱의 질문이 다시 흰 칸으로 선다. 폴로어 2에서 오는 선은 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답글이 먼저",
+   "role": "해 보기",
+   "title": "이웃에게는 답글만 보입니다",
+   "body": "누가 질문에 답글을 달아 리더의 칸이 3이 되었습니다. 두 댓글의 로그가 따로 건너가다 답글이 먼저 닿아, 폴로어 2의 로그는 2가 빈 채 3이 적혔습니다. 폴로어 2만 읽는 이웃에게는 질문 없이 답글만 보입니다.",
+   "takeaway": "폴로어 2의 로그와 앱에서 같은 자리가 비었는지 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "이웃"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 2"
+    ],
+    [
+     "보이는 댓글",
+     "1번, 3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "",
+       "답글"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below",
+      "reveal": [
+       2
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "3"
+      ]
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "3"
+      ],
+      "reveal": [
+       "cells"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "",
+       "3"
+      ],
+      "reveal": [
+       2
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "자기 쓰기 읽기: 리더에서",
+       "단조 읽기: 같은 폴로어에서",
+       ""
+      ],
+      "w": 225,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal"
+      }
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "reference": true
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "답글 3",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "carry": {
+       "value": "답글 3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "carry": {
+       "value": "답글 3",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "리더의 칸이 3이 된다. 답글 3이 리더에서 폴로어 2로 먼저 가고, 이어서 폴로어 2에서 제 로그와 앱으로 간다. 폴로어 2의 로그는 1과 3만 차고 가운데가 비어 있다. 앱의 첫 칸에 인사, 셋째 칸에 답글이 있고 가운데 질문 칸은 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례대로 적기",
+   "role": "답",
+   "title": "질문 다음에 답글을 적게 합니다",
+   "body": "셋째 규칙은 앞뒤가 있는 쓰기를 한 로그에 이어 보내 같은 차례로 적는 것입니다. 이제 폴로어 2의 로그에 질문이 먼저 적히고 답글이 뒤따릅니다. 이 약속이 일관된 접두사 읽기이고, 세 규칙이 세 가지 이상한 일을 하나씩 막습니다.",
+   "takeaway": "폴로어 2의 로그가 빈칸 없이 이어졌는지 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "이웃"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 2"
+    ],
+    [
+     "보이는 댓글",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "질문",
+       "답글"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below",
+      "reveal": [
+       1
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "3"
+      ]
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "2"
+      ],
+      "reveal": null
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "3"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "자기 쓰기 읽기: 리더에서",
+       "단조 읽기: 같은 폴로어에서",
+       "일관된 접두사 읽기: 차례대로"
+      ],
+      "w": 225,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal"
+      }
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "reference": true
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "2 다음 3",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "carry": {
+       "value": "2 다음 3",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "차례대로",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "carry": {
+       "value": "2 다음 3",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "읽기 규칙 종이의 셋째 줄에 일관된 접두사 읽기: 차례대로라고 적힌다. 2 다음 3이 리더에서 폴로어 2로, 이어서 폴로어 2에서 제 로그와 앱으로 간다. 폴로어 2의 로그는 1, 2, 3이 차례로 찬다. 앱의 세 칸이 인사, 질문, 답글로 모두 찬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다 따라잡음",
+   "role": "사례",
+   "title": "다 따라잡으면 어디서 읽어도 같습니다",
+   "body": "폴로어 1에도 답글이 닿아 세 서버의 칸이 모두 3이 되었습니다. 이때는 어느 서버에서 읽어도 세 댓글이 보입니다. 이상한 일은 폴로어가 뒤처진 동안에만 생깁니다.",
+   "takeaway": "세 서버의 칸이 모두 같은지 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "친구"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 1"
+    ],
+    [
+     "보이는 댓글",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "질문",
+       "답글"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "3"
+      ]
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "3"
+      ],
+      "reveal": [
+       "cells"
+      ]
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "3"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "자기 쓰기 읽기: 리더에서",
+       "단조 읽기: 같은 폴로어에서",
+       "일관된 접두사 읽기: 차례대로"
+      ],
+      "w": 225,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal"
+      }
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "reference": true
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "carry": {
+       "value": "3까지",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "carry": {
+       "value": "답글 3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "reference": true
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "답글 3이 리더에서 폴로어 1로 가서 폴로어 1의 칸이 3이 되고, 이어서 폴로어 1에서 앱으로 3까지가 간다. 세 서버의 칸이 모두 3이고 앱의 세 칸도 모두 차 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "댓글이 아니라 읽은 서버가 달랐습니다",
+   "body": "댓글이 사라졌다가 다시 보인 것은 뒤처진 폴로어와 따라잡은 서버를 번갈아 읽었기 때문입니다. 이상한 일이 무엇인지에 따라 리더에서 읽기, 같은 폴로어에서 읽기, 차례대로 적기를 고릅니다.",
+   "takeaway": "규칙 종이의 각 줄이 어느 이상한 일을 막았는지 떠올려 보세요.",
+   "chips": [
+    [
+     "읽는 사람",
+     "친구"
+    ],
+    [
+     "읽은 곳",
+     "폴로어 1"
+    ],
+    [
+     "보이는 댓글",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "name": "앱에 보이는 댓글",
+      "cells": [
+       "인사",
+       "질문",
+       "답글"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "cellW": 3.8,
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "icon": "server",
+      "role": "리더",
+      "cells": [
+       "3"
+      ]
+     },
+     "n1": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 1",
+      "cells": [
+       "3"
+      ]
+     },
+     "n2": {
+      "type": "device",
+      "icon": "server",
+      "role": "폴로어 2",
+      "cells": [
+       "3"
+      ]
+     },
+     "l": {
+      "type": "slots-row",
+      "name": "폴로어 2의 로그",
+      "nameSide": "right",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "읽기 규칙",
+      "tabTone": "paper",
+      "rows": [
+       "자기 쓰기 읽기: 리더에서",
+       "단조 읽기: 같은 폴로어에서",
+       "일관된 접두사 읽기: 차례대로"
+      ],
+      "w": 225,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal"
+      }
+     }
+    },
+    "links": {
+     "w": {
+      "from": "v",
+      "to": "m",
+      "bend": "y",
+      "reference": true
+     },
+     "a": {
+      "from": "n1",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "b": {
+      "from": "n2",
+      "to": "v",
+      "bend": "x",
+      "reference": true
+     },
+     "p": {
+      "from": "m",
+      "to": "n1",
+      "bend": "x",
+      "reference": true
+     },
+     "q": {
+      "from": "m",
+      "to": "n2",
+      "bend": "x",
+      "reference": true
+     },
+     "u": {
+      "from": "s",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     },
+     "g": {
+      "from": "n2",
+      "to": "l",
+      "bend": "y",
+      "reference": true
+     }
+    },
+    "memo": "뒤처진 폴로어를 읽음 → 사라진 댓글"
+   },
+   "description": "세 서버의 칸이 모두 3이고 앱의 세 칸도 모두 찬 그림 그대로다. 규칙 종이에 세 줄이 남아 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"v": [0, 0], "m": [0, 15.1], "n1": [-13.2, 0], "n2": [15, 0], "s": [0, -19.7], "l": [15, -14.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
