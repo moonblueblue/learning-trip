@@ -3951,6 +3951,19 @@ const courseCatalog = {
               "ref": "software-engineering/test-levels"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "빌드와 유지보수",
+          "titleEn": "Builds & upkeep",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "50",
+              "ref": "software-engineering/builds"
+            }
+          ]
         }
       ]
     },
@@ -13829,6 +13842,20 @@ const courseCatalog = {
           "page": "software-engineering/verification-validation.html"
         },
         {
+          "id": "builds",
+          "title": "누가 만들어도 같은 앱",
+          "titleEn": "The same app, whoever builds it",
+          "question": "내 컴퓨터에서 만든 프로그램과 동료 컴퓨터에서 만든 프로그램은 같을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/version-control",
+            "software-engineering/coupling-cohesion",
+            "computer-architecture/toolchain",
+            "algorithms/topological-sort"
+          ],
+          "page": "software-engineering/builds.html"
+        },
+        {
           "id": "test-levels",
           "title": "부품은 다 맞는데 이으니 틀려요",
           "titleEn": "Every part is right, but joined they fail",
@@ -16431,6 +16458,7 @@ const courseCatalog = {
     "software-engineering/tdd": "software-engineering",
     "software-engineering/verification-validation": "software-engineering",
     "software-engineering/test-levels": "software-engineering",
+    "software-engineering/builds": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
