@@ -4602,6 +4602,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "linux/cgroups"
+            },
+            {
+              "id": "68",
+              "ref": "linux/veth-bridge"
             }
           ]
         },
@@ -4613,15 +4617,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "68",
+              "id": "69",
               "ref": "linux/hotplug"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "linux/bottlenecks"
             },
             {
-              "id": "70",
+              "id": "71",
+              "ref": "linux/memory-pressure"
+            },
+            {
+              "id": "72",
               "ref": "linux/kernel-panic"
             }
           ]
@@ -15455,6 +15463,40 @@ const courseCatalog = {
             "network/tcp"
           ],
           "page": "linux/bottlenecks.html"
+        },
+        {
+          "id": "memory-pressure",
+          "title": "메모리 부족과 OOM",
+          "titleEn": "OOM",
+          "question": "새벽마다 데이터베이스 프로세스가 서비스 기록에 한 줄도 남기지 않고 사라진다면, 누가 왜 끝냈을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/bottlenecks",
+            "linux/system-logs",
+            "linux/cgroups",
+            "os/pagecache",
+            "os/demand-paging",
+            "os/thrashing",
+            "os/observe"
+          ],
+          "page": "linux/memory-pressure.html"
+        },
+        {
+          "id": "veth-bridge",
+          "title": "veth 와 브리지",
+          "titleEn": "veth, bridge",
+          "question": "같은 서버 안의 컨테이너 둘은, 네트워크 카드도 없이 어떻게 서로 패킷을 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/namespaces",
+            "linux/interfaces",
+            "network/network-devices",
+            "network/ethernet",
+            "network/arp",
+            "network/nat",
+            "network/forwarding"
+          ],
+          "page": "linux/veth-bridge.html"
         }
       ]
     },
@@ -16846,8 +16888,10 @@ const courseCatalog = {
     "linux/mac-policies": "linux",
     "linux/namespaces": "linux",
     "linux/cgroups": "linux",
+    "linux/veth-bridge": "linux",
     "linux/hotplug": "linux",
     "linux/bottlenecks": "linux",
+    "linux/memory-pressure": "linux",
     "linux/kernel-panic": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
