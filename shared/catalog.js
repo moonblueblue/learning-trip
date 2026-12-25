@@ -4291,6 +4291,14 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "linux/resource-limits"
+            },
+            {
+              "id": "38",
+              "ref": "linux/repositories"
+            },
+            {
+              "id": "39",
+              "ref": "linux/packages"
             }
           ]
         },
@@ -4302,7 +4310,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "40",
               "ref": "linux/service-state"
             }
           ]
@@ -4315,11 +4323,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "41",
               "ref": "linux/block-devices"
             },
             {
-              "id": "40",
+              "id": "42",
               "ref": "linux/partitions"
             }
           ]
@@ -4332,19 +4340,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "43",
               "ref": "linux/interfaces"
             },
             {
-              "id": "42",
+              "id": "44",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "43",
+              "id": "45",
               "ref": "linux/listening"
             },
             {
-              "id": "44",
+              "id": "46",
               "ref": "linux/packet-capture"
             }
           ]
@@ -14249,6 +14257,38 @@ const courseCatalog = {
           "page": "linux/script-failures.html"
         },
         {
+          "id": "repositories",
+          "title": "패키지는 어디서 오나",
+          "titleEn": "Where packages come from",
+          "question": "`apt install nginx` 한 줄은 깔아야 할 패키지 열두 개를 어디서 찾아, 어떤 차례로 깔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/distributions",
+            "linux/fhs",
+            "algorithms/topological-sort",
+            "algorithms/hash",
+            "computing-basics/public-key",
+            "os/data-protection"
+          ],
+          "page": "linux/repositories.html"
+        },
+        {
+          "id": "packages",
+          "title": "패키지 하나를 손으로 깔기",
+          "titleEn": "Installing one package by hand",
+          "question": "`dpkg -i` 로 웹 서버 패키지 파일 하나만 깔았더니, 왜 '먼저 있어야 할 패키지가 없다'며 멈출까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/repositories",
+            "linux/distributions",
+            "linux/fhs",
+            "os/dynamic-linking",
+            "computing-basics/metadata",
+            "math/dags"
+          ],
+          "page": "linux/packages.html"
+        },
+        {
           "id": "resource-limits",
           "title": "자원 한도",
           "titleEn": "Resource limits",
@@ -15452,6 +15492,8 @@ const courseCatalog = {
     "linux/job-control": "linux",
     "linux/io-priority": "linux",
     "linux/resource-limits": "linux",
+    "linux/repositories": "linux",
+    "linux/packages": "linux",
     "linux/service-state": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
