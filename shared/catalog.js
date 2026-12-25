@@ -4057,6 +4057,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "parallel-distributed",
+      "title": "병렬·분산 시스템",
+      "titleEn": "Parallel & distributed",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "나눠서 하기",
+          "titleEn": "Why distribute",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "parallel-distributed/dependencies"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "programming-languages",
       "title": "프로그래밍 언어",
       "titleEn": "Prog. languages",
@@ -14422,6 +14442,27 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "parallel-distributed",
+      "title": "병렬·분산 시스템",
+      "titleEn": "Parallel & distributed",
+      "lessons": [
+        {
+          "id": "dependencies",
+          "title": "차례를 바꿔도 되는 일",
+          "titleEn": "Tasks that can swap places",
+          "question": "숫자 백만 개를 더하는 일과 통장에 입금한 뒤 이자를 붙이는 일 가운데, 일꾼 넷이 차례를 바꿔 해도 결과가 같은 것은 어느 쪽일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/parallel",
+            "os/concurrency-parallelism",
+            "os/race",
+            "programming/expressions"
+          ],
+          "page": "parallel-distributed/dependencies.html"
+        }
+      ]
+    },
+    {
       "id": "programming-languages",
       "title": "언어와 실행",
       "titleEn": "Languages and execution",
@@ -16807,12 +16848,6 @@ const courseCatalog = {
       "lessons": []
     },
     {
-      "id": "parallel-distributed",
-      "title": "병렬·분산 시스템",
-      "titleEn": "Parallel & distributed",
-      "lessons": []
-    },
-    {
       "id": "platforms",
       "title": "웹·모바일 앱",
       "titleEn": "Web and mobile apps",
@@ -17579,6 +17614,7 @@ const courseCatalog = {
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
     "software-engineering/scheduling-risk": "software-engineering",
+    "parallel-distributed/dependencies": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
