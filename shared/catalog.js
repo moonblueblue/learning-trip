@@ -4943,14 +4943,18 @@ const courseCatalog = {
             },
             {
               "id": "41",
-              "ref": "ai-intro/human-oversight"
+              "ref": "ai-intro/deepfakes"
             },
             {
               "id": "42",
-              "ref": "ai-intro/changing-work"
+              "ref": "ai-intro/human-oversight"
             },
             {
               "id": "43",
+              "ref": "ai-intro/changing-work"
+            },
+            {
+              "id": "44",
               "ref": "ai-intro/future-and-safety"
             }
           ]
@@ -4963,15 +4967,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-intro/formulate-problem"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-intro/data-check"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-intro/capstone-design"
             }
           ]
@@ -16418,6 +16422,19 @@ const courseCatalog = {
           "page": "ai-intro/formulate-problem.html"
         },
         {
+          "id": "deepfakes",
+          "title": "진짜처럼 매끄러운 동영상 따져 보기",
+          "titleEn": "Checking a video as smooth as a real one",
+          "question": "유명인이 하지 않은 말을 하는 동영상이 진짜와 구별되지 않을 만큼 매끄럽다면, 무엇을 보고 믿을지 정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/generative-ai",
+            "ai-intro/benefits-harms",
+            "computing-basics/metadata"
+          ],
+          "page": "ai-intro/deepfakes.html"
+        },
+        {
           "id": "capstone-design",
           "title": "급식 AI의 설계서 아홉 줄",
           "titleEn": "Nine lines for a meal AI",
@@ -17395,6 +17412,7 @@ const courseCatalog = {
     "ai-intro/benefits-harms": "ai-intro",
     "ai-intro/evaluation-bias": "ai-intro",
     "ai-intro/explainability": "ai-intro",
+    "ai-intro/deepfakes": "ai-intro",
     "ai-intro/human-oversight": "ai-intro",
     "ai-intro/changing-work": "ai-intro",
     "ai-intro/future-and-safety": "ai-intro",
