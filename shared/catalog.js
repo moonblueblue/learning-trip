@@ -4215,6 +4215,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "parallel-distributed/leader-follower"
+            },
+            {
+              "id": "26",
+              "ref": "parallel-distributed/sync-async-replication"
             }
           ]
         },
@@ -4226,7 +4230,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -4239,7 +4243,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "parallel-distributed/retry-backoff"
             }
           ]
@@ -15107,6 +15111,20 @@ const courseCatalog = {
           "page": "parallel-distributed/unreliable-network.html"
         },
         {
+          "id": "sync-async-replication",
+          "title": "언제 저장됨이라고 말할까",
+          "titleEn": "When to say saved",
+          "question": "리더가 폴로어의 답을 기다린 뒤 '저장됨'을 알릴 때와 기다리지 않을 때, 리더가 갑자기 멈추면 무엇이 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/leader-follower",
+            "database/replication",
+            "database/transactions",
+            "computer-architecture/latency-numbers"
+          ],
+          "page": "parallel-distributed/sync-async-replication.html"
+        },
+        {
           "id": "retry-backoff",
           "title": "한꺼번에 몰리지 않게 다시 보내기",
           "titleEn": "Trying again without crowding in",
@@ -18405,6 +18423,7 @@ const courseCatalog = {
     "parallel-distributed/dht": "parallel-distributed",
     "parallel-distributed/app-cache": "parallel-distributed",
     "parallel-distributed/leader-follower": "parallel-distributed",
+    "parallel-distributed/sync-async-replication": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
