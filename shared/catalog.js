@@ -3613,18 +3613,22 @@ const courseCatalog = {
             },
             {
               "id": "65",
-              "ref": "security/governance"
+              "ref": "security/assurance"
             },
             {
               "id": "66",
-              "ref": "security/zero-knowledge"
+              "ref": "security/governance"
             },
             {
               "id": "67",
-              "ref": "security/multiparty-computation"
+              "ref": "security/zero-knowledge"
             },
             {
               "id": "68",
+              "ref": "security/multiparty-computation"
+            },
+            {
+              "id": "69",
               "ref": "security/quantum"
             }
           ]
@@ -4423,6 +4427,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "09",
+          "title": "보안과 격리",
+          "titleEn": "Security & isolation",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "53",
+              "ref": "linux/service-privileges"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "커널과 자원 문제",
           "titleEn": "Kernel & resources",
@@ -4430,7 +4447,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/hotplug"
             }
           ]
@@ -12863,6 +12880,21 @@ const courseCatalog = {
             "math/modular"
           ],
           "page": "security/multiparty-computation.html"
+        },
+        {
+          "id": "assurance",
+          "title": "안전하다는 말의 근거 모으기",
+          "titleEn": "Gathering evidence that it is safe",
+          "question": "이 제품이 안전하다는 말을 누가 어떤 근거로 보증할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/penetration-testing",
+            "security/reference-monitor",
+            "math/state-machines",
+            "math/invariants",
+            "algorithms/rice-theorem"
+          ],
+          "page": "security/assurance.html"
         }
       ]
     },
@@ -14620,6 +14652,23 @@ const courseCatalog = {
             "os/interrupts"
           ],
           "page": "linux/hotplug.html"
+        },
+        {
+          "id": "service-privileges",
+          "title": "80번 포트 때문에 root 로 돌려야 할까",
+          "titleEn": "Must it run as root just for port 80",
+          "question": "웹 서버를 root 로 돌리지 않으면서, root 만 열 수 있다는 80번 포트는 어떻게 열까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/superuser",
+            "linux/accounts",
+            "linux/units",
+            "os/least-privilege",
+            "os/users",
+            "os/sandbox",
+            "network/sockets"
+          ],
+          "page": "linux/service-privileges.html"
         }
       ]
     },
@@ -15719,6 +15768,7 @@ const courseCatalog = {
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
     "security/penetration-testing": "security",
+    "security/assurance": "security",
     "security/governance": "security",
     "security/zero-knowledge": "security",
     "security/multiparty-computation": "security",
@@ -15862,6 +15912,7 @@ const courseCatalog = {
     "linux/network-diagnosis": "linux",
     "linux/ssh-host-keys": "linux",
     "linux/ssh-keys": "linux",
+    "linux/service-privileges": "linux",
     "linux/hotplug": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
