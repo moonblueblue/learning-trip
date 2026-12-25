@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="요청 100개 가운데 98개는 0.1초, 2개는 5초 걸렸다면, 평균 응답 시간은 사용자가 겪는 느림을 잘 보여 줄까요?">
+<title>평균이 숨긴 느린 요청</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=7b14ce43565d5e8c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3666e3d7842fd027"></script>
+<script defer blocking="render" src="./tail-latency.en.js?v=084f8d09c6038595"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 얼마나 빨라지나</p>
+    <h1>평균이 숨긴 느린 요청</h1>
+    <p>요청 100개 가운데 98개는 0.1초, 2개는 5초 걸렸다면, 평균 응답 시간은 사용자가 겪는 느림을 잘 보여 줄까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">요청 100개의 응답 시간</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">요청 100개의 응답 시간</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/tail-latency.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 세로 눈금은 위로 갈수록 한 칸이 큰 시간을 뜻한다. 서버마다 느린 답이 따로따로 2%씩 나온다고 보고 셈했다. 실제로는 함께 느려지는 일도 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "요청 100개 가운데 98개는 0.1초, 2개는 5초 걸렸다면, 평균 응답 시간은 사용자가 겪는 느림을 잘 보여 줄까요?",
+ "terms": [
+  {
+   "term": "꼬리 지연 시간",
+   "meaning": "요청들의 응답 시간을 빠른 차례로 늘어놓았을 때 맨 끝의 가장 느린 몇 퍼센트가 겪는 지연 시간",
+   "step": 4
+  },
+  {
+   "term": "서비스 수준 협약",
+   "meaning": "요청의 99%가 1초 안처럼 잴 수 있는 값으로 서비스가 지킬 수준을 적고, 못 지키면 요금을 돌려주는 것 같은 결과가 따르게 사용자와 맺은 약속",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균만 보기",
+   "role": "문제",
+   "title": "평균은 0.2초라 빨라 보입니다",
+   "body": "서버가 요청 100개에 답했고, 평균 응답 시간은 0.2초입니다. 그런데 5초나 기다렸다는 사용자가 있습니다. 평균만 보아서는 어디에서 그랬는지 알 수 없습니다.",
+   "takeaway": "화면에 요청 하나하나의 시간이 보이는지, 평균 선 하나만 있는지 살펴보세요.",
+   "chips": [
+    [
+     "평균",
+     "0.2초"
+    ],
+    [
+     "p50",
+     "?"
+    ],
+    [
+     "p99",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         1,
+         100
+        ],
+        "labels": {
+         "1": "가장 빠름",
+         "100": "가장 느림"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           -0.699
+          ],
+          [
+           104,
+           -0.699
+          ]
+         ],
+         "name": "평균은 0.2초",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "100개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sv": {
+      "from": "s",
+      "to": "v",
+      "carry": {
+       "value": "평균",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 요청 카드에서 가운데 서버로 100개가 가고, 서버에서 오른쪽 위 화면으로 평균이 갑니다. 화면에는 0.1초와 1초 사이에 평균 점선 하나만 그어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늘어놓기",
+   "role": "해 보기",
+   "title": "늘어놓으니 끝의 둘이 5초입니다",
+   "body": "요청 100개의 시간을 빠른 것부터 늘어놓습니다. 98개는 0.1초에 붙어 있고 마지막 둘만 5초로 치솟습니다. 평균인 0.2초가 걸린 요청은 하나도 없습니다.",
+   "takeaway": "초록 선이 평균 점선과 겹치는 구간이 있는지 찾아보세요.",
+   "chips": [
+    [
+     "평균",
+     "0.2초"
+    ],
+    [
+     "p50",
+     "?"
+    ],
+    [
+     "p99",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         1,
+         100
+        ],
+        "labels": {
+         "1": "가장 빠름",
+         "100": "가장 느림"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           -0.699
+          ],
+          [
+           104,
+           -0.699
+          ]
+         ],
+         "name": "평균은 0.2초"
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "points": [
+          [
+           1,
+           -1
+          ],
+          [
+           50,
+           -1
+          ],
+          [
+           98.5,
+           -1
+          ],
+          [
+           98.5,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "sv": {
+      "from": "s",
+      "to": "v",
+      "carry": {
+       "value": "100개의 시간",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버에서 화면으로 100개의 시간이 갑니다. 초록 선이 가장 빠름부터 0.1초로 평평하게 가다가 오른쪽 끝에서 5초로 곧장 올라갑니다. 평균 점선은 그 위에 떨어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가운데 읽기",
+   "role": "해 보기",
+   "title": "한가운데 요청은 0.1초입니다",
+   "body": "늘어놓은 줄의 50번째, 한가운데를 읽으면 0.1초입니다. 이 중앙값을 p50이라고 적습니다. 평균과 달리 보통 사용자가 겪는 시간입니다.",
+   "takeaway": "p50 눈금에서 위로 올라가 초록 선을 만나는 높이를 읽어 보세요.",
+   "chips": [
+    [
+     "평균",
+     "0.2초"
+    ],
+    [
+     "p50",
+     "0.1초"
+    ],
+    [
+     "p99",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         1,
+         50,
+         100
+        ],
+        "labels": {
+         "1": "가장 빠름",
+         "50": "p50",
+         "100": "가장 느림"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           -0.699
+          ],
+          [
+           104,
+           -0.699
+          ]
+         ],
+         "name": "평균은 0.2초"
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "points": [
+          [
+           1,
+           -1
+          ],
+          [
+           50,
+           -1
+          ],
+          [
+           98.5,
+           -1
+          ],
+          [
+           98.5,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          50
+         ],
+         "drop": "x",
+         "small": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "sv": {
+      "from": "s",
+      "to": "v",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "화면의 가로 눈금 한가운데에 p50이 생기고, 거기서 점선이 올라가 0.1초 높이의 초록 선 위 점과 만납니다. 나머지는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "99번째 읽기",
+   "role": "답",
+   "title": "99번째를 읽으면 5초가 보입니다",
+   "body": "99번째 요청의 시간은 p99라고 적고, 여기서는 5초입니다. 이렇게 맨 끝의 느린 요청들이 겪는 시간이 꼬리 지연 시간입니다. 평균은 이 느림을 보여 주지 못했지만 p99는 바로 보여 줍니다.",
+   "takeaway": "p50과 p99에서 각각 올라가 만나는 높이를 평균 점선과 견주어 보세요.",
+   "chips": [
+    [
+     "평균",
+     "0.2초"
+    ],
+    [
+     "p50",
+     "0.1초"
+    ],
+    [
+     "p99",
+     "5초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         1,
+         50,
+         99
+        ],
+        "labels": {
+         "1": "가장 빠름",
+         "50": "p50",
+         "99": "p99"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           -0.699
+          ],
+          [
+           104,
+           -0.699
+          ]
+         ],
+         "name": "평균은 0.2초"
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "points": [
+          [
+           1,
+           -1
+          ],
+          [
+           50,
+           -1
+          ],
+          [
+           98.5,
+           -1
+          ],
+          [
+           98.5,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          50
+         ],
+         "drop": "x",
+         "small": true
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "dash": null,
+         "mark": "diamond",
+         "points": [
+          [
+           99,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          99
+         ],
+         "drop": "y",
+         "name": "꼬리 지연 시간"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "sv": {
+      "from": "s",
+      "to": "v",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가로 눈금 오른쪽 끝에 p99가 생기고, 거기서 점선이 5초 높이까지 올라가 마름모와 만납니다. 범례에 꼬리 지연 시간이 적힙니다. 평균 점선은 아래쪽에 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "10대에 묻기",
+   "role": "사례",
+   "title": "10대를 기다리면 18개가 느립니다",
+   "body": "검색처럼 요청 하나가 서버 10대의 답을 모두 기다려야 할 때가 있습니다. 한 대만 5초가 걸려도 그 요청은 5초입니다. 열 대가 모두 빠를 확률은 0.98을 열 번 곱한 82%라, 18개쯤이 느려집니다.",
+   "takeaway": "서버 10대의 답에서 느린 칸 하나를 찾고, 화면의 선이 꺾이는 자리가 어디로 옮겨 왔는지 보세요.",
+   "chips": [
+    [
+     "평균",
+     "1초"
+    ],
+    [
+     "p50",
+     "0.1초"
+    ],
+    [
+     "p99",
+     "5초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left",
+      "sub": "10대"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         1,
+         50,
+         82,
+         99
+        ],
+        "labels": {
+         "1": "가장 빠름",
+         "50": "p50",
+         "82": "82번째",
+         "99": "p99"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "points": [
+          [
+           1,
+           -1
+          ],
+          [
+           50,
+           -1
+          ],
+          [
+           82.5,
+           -1
+          ],
+          [
+           82.5,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          50
+         ],
+         "drop": "x",
+         "small": true,
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "dash": null,
+         "mark": "diamond",
+         "points": [
+          [
+           99,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          99
+         ],
+         "drop": "x",
+         "name": "꼬리 지연 시간",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "slots-row",
+      "name": "서버 10대의 답(초)",
+      "nameSide": "below",
+      "cells": [
+       "0.1",
+       "5",
+       "0.1",
+       "…"
+      ],
+      "marked": [
+       1
+      ],
+      "level": "s",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "100개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "carry": {
+       "value": "답 10개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "carry": {
+       "value": "가장 늦은 답",
+       "tone": "green"
+      },
+      "phase": 2,
+      "bend": "y"
+     }
+    },
+    "memo": {
+     "title": "느린 답에 걸릴 확률",
+     "lines": [
+      "서버 1대: 2%",
+      "서버 10대: 1 − 82%",
+      "18%"
+     ]
+    }
+   },
+   "description": "서버의 둘째 줄이 10대가 되고, 서버에서 오른쪽 아래의 새 칸 판 서버 10대의 답으로 답 10개가 갑니다. 칸은 0.1, 5, 0.1, 줄임표이고 5가 초록입니다. 거기서 화면으로 가장 늦은 답이 가서, 초록 선이 82번째에서 5초로 올라갑니다. 메모에 18%가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "100대에 묻기",
+   "role": "사례",
+   "title": "100대를 기다리면 대부분 느립니다",
+   "body": "서버가 100대면 모두 빠를 확률은 0.98을 백 번 곱한 13%뿐입니다. 요청 100개 가운데 87개쯤이 5초를 기다립니다. 드물던 느림이 이제는 p50에도 나타납니다.",
+   "takeaway": "선이 꺾이는 자리가 p50의 왼쪽인지 오른쪽인지 앞 단계와 견주어 보세요.",
+   "chips": [
+    [
+     "평균",
+     "4.4초"
+    ],
+    [
+     "p50",
+     "5초"
+    ],
+    [
+     "p99",
+     "5초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left",
+      "sub": "100대"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         13,
+         50,
+         99
+        ],
+        "labels": {
+         "13": "13번째",
+         "50": "p50",
+         "99": "p99"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "points": [
+          [
+           1,
+           -1
+          ],
+          [
+           13.5,
+           -1
+          ],
+          [
+           13.5,
+           0.699
+          ],
+          [
+           50,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          50
+         ],
+         "drop": "x",
+         "small": true,
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "dash": null,
+         "mark": "diamond",
+         "points": [
+          [
+           99,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          99
+         ],
+         "drop": "x",
+         "name": "꼬리 지연 시간",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "slots-row",
+      "name": "서버 100대의 답(초)",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "0.1",
+       "5",
+       "…"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "level": "s",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "100개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sr": {
+      "from": "s",
+      "to": "r",
+      "carry": {
+       "value": "답 100개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "carry": {
+       "value": "가장 늦은 답",
+       "tone": "green"
+      },
+      "phase": 2,
+      "bend": "y"
+     }
+    },
+    "memo": {
+     "title": "느린 답에 걸릴 확률",
+     "lines": [
+      "서버 10대: 18%",
+      "서버 100대: 1 − 13%",
+      "87%"
+     ]
+    }
+   },
+   "description": "서버의 둘째 줄이 100대가 되고, 칸 판의 이름이 서버 100대의 답이 됩니다. 화면의 초록 선은 13번째에서 벌써 5초로 올라가 p50의 점도 5초에 있습니다. 메모에 87%가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "약속 적기",
+   "role": "사례",
+   "title": "약속은 p99로 적습니다",
+   "body": "다시 서버 한 대로, 요청의 99%가 1초 안이라고 사용자와 약속하고 못 지키면 요금을 돌려주기로 합니다. 이런 약속이 서비스 수준 협약(SLA)입니다. 지금은 p99가 5초라 어겼습니다.",
+   "takeaway": "p99의 마름모가 살구색 약속 선의 위인지 아래인지 보세요.",
+   "chips": [
+    [
+     "평균",
+     "0.2초"
+    ],
+    [
+     "p50",
+     "0.1초"
+    ],
+    [
+     "p99",
+     "5초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         1,
+         50,
+         99
+        ],
+        "labels": {
+         "1": "가장 빠름",
+         "50": "p50",
+         "99": "p99"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           104,
+           0
+          ]
+         ],
+         "name": "약속은 1초",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "points": [
+          [
+           1,
+           -1
+          ],
+          [
+           50,
+           -1
+          ],
+          [
+           98.5,
+           -1
+          ],
+          [
+           98.5,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          50
+         ],
+         "drop": "x",
+         "small": true
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "dash": null,
+         "mark": "diamond",
+         "points": [
+          [
+           99,
+           0.699
+          ],
+          [
+           100,
+           0.699
+          ]
+         ],
+         "marks": [
+          99
+         ],
+         "name": "꼬리 지연 시간"
+        }
+       ]
+      }
+     },
+     "a": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 124,
+      "name": "사용자와의 약속",
+      "sub": "서비스 수준 협약",
+      "tone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "99%가 1초 안",
+       "못 지키면 환불"
+      ],
+      "level": "s"
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "sv": {
+      "from": "s",
+      "to": "v",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "carry": {
+       "value": "1초",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 새 종이 사용자와의 약속이 서고, 이름의 둘째 줄은 서비스 수준 협약입니다. 99%가 1초 안, 못 지키면 환불이라고 적혀 있습니다. 거기서 화면으로 1초가 가서 1초 높이에 살구색 약속 선이 그어지고, p99의 마름모는 그 위 5초에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고친 뒤 견주기",
+   "role": "정리",
+   "title": "고친 것도 평균이 아니라 p99에 보입니다",
+   "body": "느린 까닭을 고쳐 5초 걸리던 둘이 0.3초가 되었습니다. p99가 약속 1초 아래로 내려와 약속을 지킵니다. 평균은 0.2초에서 0.1초로 조금 바뀌었을 뿐입니다.",
+   "takeaway": "마름모가 살구색 약속 선의 어느 쪽으로 옮겨 왔는지 앞 단계와 견주어 보세요.",
+   "chips": [
+    [
+     "평균",
+     "0.1초"
+    ],
+    [
+     "p50",
+     "0.1초"
+    ],
+    [
+     "p99",
+     "0.3초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "card",
+      "name": "요청",
+      "nameSide": "below",
+      "value": "100개",
+      "column": "s"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "left"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 320,
+      "h": 166,
+      "name": "응답 시간",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 108,
+        "ticks": [
+         1,
+         50,
+         99
+        ],
+        "labels": {
+         "1": "가장 빠름",
+         "50": "p50",
+         "99": "p99"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.35,
+        "max": 1.0,
+        "ticks": [
+         -1,
+         0,
+         0.699
+        ],
+        "labels": {
+         "-1": "0.1초",
+         "0": "1초",
+         "0.699": "5초"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           104,
+           0
+          ]
+         ],
+         "name": "약속은 1초"
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "points": [
+          [
+           1,
+           -1
+          ],
+          [
+           50,
+           -1
+          ],
+          [
+           98.5,
+           -1
+          ],
+          [
+           98.5,
+           -0.523
+          ],
+          [
+           100,
+           -0.523
+          ]
+         ],
+         "marks": [
+          50
+         ],
+         "drop": "x",
+         "small": true,
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "dash": null,
+         "mark": "diamond",
+         "points": [
+          [
+           99,
+           -0.523
+          ],
+          [
+           100,
+           -0.523
+          ]
+         ],
+         "marks": [
+          99
+         ],
+         "name": "꼬리 지연 시간",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "a": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 124,
+      "name": "사용자와의 약속",
+      "sub": "서비스 수준 협약",
+      "tone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "99%가 1초 안",
+       "못 지키면 환불"
+      ],
+      "level": "s"
+     }
+    },
+    "links": {
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "100개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sv": {
+      "from": "s",
+      "to": "v",
+      "carry": {
+       "value": "고친 뒤의 시간",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "bend": "y"
+     }
+    },
+    "memo": "평균 말고 p50과 p99"
+   },
+   "description": "요청 100개가 서버로 가고 고친 뒤의 시간이 화면으로 갑니다. 초록 선의 오른쪽 끝이 0.3초까지만 올라가고, p99의 마름모가 1초 높이의 살구색 약속 선 아래에 있습니다. 메모는 평균 말고 p50과 p99입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "screen", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [-14.5], "s": [0, 0], "v": [0, 15.5], "r": [13], "a": [13]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -4089,6 +4089,19 @@ const courseCatalog = {
               "ref": "parallel-distributed/dependencies"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "속도와 공유 메모리",
+          "titleEn": "Speedup & sharing",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "3",
+              "ref": "parallel-distributed/tail-latency"
+            }
+          ]
         }
       ]
     },
@@ -14534,6 +14547,22 @@ const courseCatalog = {
             "programming/expressions"
           ],
           "page": "parallel-distributed/dependencies.html"
+        },
+        {
+          "id": "tail-latency",
+          "title": "평균이 숨긴 느린 요청",
+          "titleEn": "The slow requests the mean hides",
+          "question": "요청 100개 가운데 98개는 0.1초, 2개는 5초 걸렸다면, 평균 응답 시간은 사용자가 겪는 느림을 잘 보여 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/round-robin",
+            "computer-architecture/latency-numbers",
+            "computer-architecture/pipelining",
+            "math/center",
+            "math/independence",
+            "software-engineering/performance-testing"
+          ],
+          "page": "parallel-distributed/tail-latency.html"
         }
       ]
     },
@@ -17694,6 +17723,7 @@ const courseCatalog = {
     "software-engineering/scheduling-risk": "software-engineering",
     "parallel-distributed/why-distribute": "parallel-distributed",
     "parallel-distributed/dependencies": "parallel-distributed",
+    "parallel-distributed/tail-latency": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
