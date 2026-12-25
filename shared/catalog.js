@@ -3925,6 +3925,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "software-engineering/tdd"
+            },
+            {
+              "id": "48",
+              "ref": "software-engineering/verification-validation"
             }
           ]
         }
@@ -13711,6 +13715,20 @@ const courseCatalog = {
             "programming/design-recipe"
           ],
           "page": "software-engineering/tdd.html"
+        },
+        {
+          "id": "verification-validation",
+          "title": "명세대로인데 아니래요",
+          "titleEn": "Built as written, yet not wanted",
+          "question": "명세대로 만들었는지와 사용자가 바란 것을 만들었는지는 각각 무엇에 견줘 가릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/requirements-change",
+            "programming/specification",
+            "programming/testing",
+            "computer-architecture/faults"
+          ],
+          "page": "software-engineering/verification-validation.html"
         }
       ]
     },
@@ -16238,6 +16256,7 @@ const courseCatalog = {
     "software-engineering/debugging": "software-engineering",
     "software-engineering/testing": "software-engineering",
     "software-engineering/tdd": "software-engineering",
+    "software-engineering/verification-validation": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
