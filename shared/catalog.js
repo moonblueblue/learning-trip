@@ -4123,14 +4123,18 @@ const courseCatalog = {
             },
             {
               "id": "9",
-              "ref": "parallel-distributed/tail-latency"
+              "ref": "parallel-distributed/overheads"
             },
             {
               "id": "10",
-              "ref": "parallel-distributed/lock-avoidance"
+              "ref": "parallel-distributed/tail-latency"
             },
             {
               "id": "11",
+              "ref": "parallel-distributed/lock-avoidance"
+            },
+            {
+              "id": "12",
               "ref": "parallel-distributed/barriers"
             }
           ]
@@ -4143,7 +4147,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "parallel-distributed/rpc"
             }
           ]
@@ -14794,6 +14798,21 @@ const courseCatalog = {
             "computing-basics/parallel"
           ],
           "page": "parallel-distributed/speedup-laws.html"
+        },
+        {
+          "id": "overheads",
+          "title": "나누는 데 드는 시간",
+          "titleEn": "The time that splitting costs",
+          "question": "일꾼을 8명에서 16명으로 늘리면 걸리는 시간은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/speedup-laws",
+            "parallel-distributed/granularity",
+            "os/locks",
+            "computer-architecture/cache-coherence",
+            "computer-architecture/power-wall"
+          ],
+          "page": "parallel-distributed/overheads.html"
         }
       ]
     },
@@ -18062,6 +18081,7 @@ const courseCatalog = {
     "parallel-distributed/work-stealing": "parallel-distributed",
     "parallel-distributed/reduction": "parallel-distributed",
     "parallel-distributed/speedup-laws": "parallel-distributed",
+    "parallel-distributed/overheads": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "parallel-distributed/lock-avoidance": "parallel-distributed",
     "parallel-distributed/barriers": "parallel-distributed",
