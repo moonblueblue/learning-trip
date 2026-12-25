@@ -4252,6 +4252,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "parallel-distributed/unreliable-network"
+            },
+            {
+              "id": "33",
+              "ref": "parallel-distributed/clocks"
             }
           ]
         },
@@ -4263,7 +4267,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "parallel-distributed/retry-backoff"
             }
           ]
@@ -15225,6 +15229,19 @@ const courseCatalog = {
             "programming/values-types"
           ],
           "page": "parallel-distributed/multi-leader.html"
+        },
+        {
+          "id": "clocks",
+          "title": "시계가 서로 다른 두 서버",
+          "titleEn": "Two servers whose clocks differ",
+          "question": "두 서버가 저마다의 시계로 찍은 시각을 견주면, 어느 쓰기가 먼저인지 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/unreliable-network",
+            "parallel-distributed/multi-leader",
+            "network/sliding-window"
+          ],
+          "page": "parallel-distributed/clocks.html"
         }
       ]
     },
@@ -18517,6 +18534,7 @@ const courseCatalog = {
     "parallel-distributed/multi-leader": "parallel-distributed",
     "parallel-distributed/quorum": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
+    "parallel-distributed/clocks": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",

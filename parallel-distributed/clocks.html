@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 서버가 저마다의 시계로 찍은 시각을 견주면, 어느 쓰기가 먼저인지 알 수 있을까요?">
+<title>시계가 서로 다른 두 서버</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=caaa9290885efe89"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=012d6f9dc1317225"></script>
+<script defer blocking="render" src="./clocks.en.js?v=293bc115d46879ca"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 무엇을 믿을 수 있나</p>
+    <h1>시계가 서로 다른 두 서버</h1>
+    <p>두 서버가 저마다의 시계로 찍은 시각을 견주면, 어느 쓰기가 먼저인지 알 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 서버가 찍은 시각</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 서버가 찍은 시각</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/clocks.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 시각은 모두 10시에서 지난 초로 적었다. 셈이 쉽게 B의 시계는 정확하다고 두었다. 실제로는 B도 조금 틀린다. 여기의 시계는 사람이 읽는 시각을 재는 것이고, 하드웨어의 박자인 클록과 다르다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "두 서버가 저마다의 시계로 찍은 시각을 견주면, 어느 쓰기가 먼저인지 알 수 있을까요?",
+ "terms": [
+  {
+   "term": "시계 어긋남",
+   "meaning": "같은 순간에 두 기계의 시계가 가리키는 시각의 차이",
+   "step": 3
+  },
+  {
+   "term": "시계 동기화",
+   "meaning": "기계마다 시계를 더 정확한 시간 서버의 시각에 주기적으로 맞추는 일로, 맞춰도 오차가 남는다",
+   "step": 4
+  },
+  {
+   "term": "단조 시계",
+   "meaning": "날짜와 시각은 알려 주지 않고 어느 시점부터 앞으로만 흘러, 지난 시간을 재는 데만 쓰는 시계",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "찍힌 두 시각",
+   "role": "문제",
+   "title": "시각만 보면 B의 쓰기가 먼저입니다",
+   "body": "같은 물건의 수량을 서버 A는 1개로, 서버 B는 2개로 썼습니다. 저마다 제 시계로 찍은 시각은 A가 0.3초, B가 0.2초입니다. 정말로 B가 먼저 썼을까요?",
+   "takeaway": "두 서버 위에 적힌 시각을 견주어 보세요.",
+   "chips": [
+    [
+     "A의 시각",
+     "0.3초"
+    ],
+    [
+     "B의 시각",
+     "0.2초"
+    ],
+    [
+     "어긋남",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "tag": "0.3초 · 1개",
+      "tagTone": "amber",
+      "done": null,
+      "tint": null,
+      "reveal": null,
+      "role": null,
+      "tagGap": null
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "tag": "0.2초 · 2개",
+      "tagTone": "amber",
+      "done": null,
+      "tint": null,
+      "reveal": null,
+      "role": null,
+      "tagGap": null
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 서버 A 위에 0.3초 · 1개, 오른쪽 서버 B 위에 0.2초 · 2개라고 적혔습니다. 두 서버 사이의 점선에 물음표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "받은 값 보기",
+   "role": "해 보기",
+   "title": "B는 A의 쓰기를 받은 뒤에 썼습니다",
+   "body": "메시지를 따라가 봅니다. A가 쓴 1개가 먼저 B에 닿았고, B는 거기에 하나를 더해 2개로 썼습니다. 받은 뒤에 썼으니 B가 분명히 나중인데, 찍힌 시각은 더 이릅니다.",
+   "takeaway": "1개가 어느 서버에서 나와 어디에 닿는지 보세요.",
+   "chips": [
+    [
+     "A의 시각",
+     "0.3초"
+    ],
+    [
+     "B의 시각",
+     "0.2초"
+    ],
+    [
+     "어긋남",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "tag": "0.3초 · 1개",
+      "tagTone": "amber",
+      "done": null,
+      "tint": null,
+      "reveal": null,
+      "role": null,
+      "tagGap": null
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "tag": "0.2초 · 2개",
+      "tagTone": "amber",
+      "done": true,
+      "reveal": "done"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "1개",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A에서 서버 B로 1개가 가고, 받은 B가 초록이 됩니다. A 위에는 0.3초 · 1개, B 위에는 0.2초 · 2개가 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시계 견주기",
+   "role": "해 보기",
+   "title": "A의 시계가 0.2초 앞서 있습니다",
+   "body": "같은 순간에 두 서버에 시각을 물었더니 A는 0.5초, B는 0.3초라고 합니다. 기계마다 시계가 흐르는 빠르기가 조금씩 달라, 이 둘은 한 시간에 0.1초씩 벌어집니다. 이 차이를 시계 어긋남이라고 합니다.",
+   "takeaway": "화면의 막대가 9시에서 10시 사이에 얼마나 길어졌는지 보세요.",
+   "chips": [
+    [
+     "A의 시각",
+     "0.5초"
+    ],
+    [
+     "B의 시각",
+     "0.3초"
+    ],
+    [
+     "어긋남",
+     "0.2초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "tag": "0.3초 · 1개",
+      "tagTone": "amber",
+      "done": null,
+      "tint": null,
+      "reveal": null,
+      "role": null,
+      "tagGap": null
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "tag": "0.2초 · 2개",
+      "tagTone": "amber",
+      "done": true,
+      "reveal": "done"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 222,
+      "h": 136,
+      "name": false,
+      "plot": {
+       "title": "A가 앞선 만큼",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 0.23,
+        "ticks": [],
+        "labels": {},
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         2,
+         3
+        ],
+        "labels": {
+         "2": "10시",
+         "3": "9시"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           0.1,
+           3
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           0.2,
+           2
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gaps": [
+        {
+         "from": 0,
+         "to": 0.2,
+         "text": "0.2초",
+         "tone": "teal",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "text": "시계 어긋남",
+      "dx": 1.39,
+      "dy": 1.96,
+      "align": "left"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "via": [
+       [
+        -8,
+        9.4
+       ],
+       [
+        0,
+        9.4
+       ]
+      ],
+      "carry": {
+       "value": "0.5초",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bv": {
+      "from": "b",
+      "to": "v",
+      "via": [
+       [
+        8,
+        13.9
+       ]
+      ],
+      "carry": {
+       "value": "0.3초",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 서버에서 위쪽 화면으로 0.5초와 0.3초가 갑니다. 시계 어긋남이라는 화면에서 A가 앞선 만큼을 나타내는 막대가 9시보다 10시에 두 배로 길고, 10시의 막대는 0.2초입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시계 맞추기",
+   "role": "해 보기",
+   "title": "시간 서버에 맞춰도 0.05초가 남습니다",
+   "body": "두 서버가 NTP라는 프로토콜로 더 정확한 시간 서버에 시각을 물어 맞춥니다. 이 일이 시계 동기화입니다. 왕복 시간이 0.1초면 답이 오는 데 걸린 시간은 어림할 뿐이라, 0.05초까지 틀릴 수 있습니다.",
+   "takeaway": "맞춘 뒤의 막대가 0이 되었는지 보세요.",
+   "chips": [
+    [
+     "A의 시각",
+     "0.35초"
+    ],
+    [
+     "B의 시각",
+     "0.3초"
+    ],
+    [
+     "어긋남",
+     "0.05초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "tag": "0.3초 · 1개",
+      "tagTone": "amber",
+      "done": true,
+      "reveal": "done"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "tag": "0.2초 · 2개",
+      "tagTone": "amber",
+      "done": true,
+      "reveal": "done"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 222,
+      "h": 136,
+      "name": false,
+      "plot": {
+       "title": "A가 앞선 만큼",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 0.23,
+        "ticks": [],
+        "labels": {},
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "9시",
+         "2": "10시",
+         "1": "맞춘 뒤"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           0.1,
+           3
+          ],
+          [
+           0,
+           0.2,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           0,
+           0.05,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "gaps": [
+        {
+         "from": 0,
+         "to": 0.05,
+         "text": "0.05초",
+         "tone": "teal",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "text": "시계 어긋남",
+      "dx": 1.39,
+      "dy": 1.96,
+      "align": "left"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "clock",
+      "name": false
+     },
+     "tn": {
+      "type": "label",
+      "at": "t",
+      "text": "시간 서버",
+      "dx": 4.07,
+      "dy": -4.07,
+      "sub": "NTP"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "via": [
+       [
+        -8,
+        9.4
+       ],
+       [
+        0,
+        9.4
+       ]
+      ],
+      "carry": {
+       "value": "0.35초",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "bv": {
+      "from": "b",
+      "to": "v",
+      "via": [
+       [
+        8,
+        13.9
+       ]
+      ],
+      "carry": {
+       "value": "0.3초",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -8,
+        -15.2
+       ]
+      ],
+      "label": "시계 동기화",
+      "labelTone": "teal",
+      "carry": {
+       "value": "0.3초",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        8,
+        -15.2
+       ]
+      ],
+      "carry": {
+       "value": "0.3초",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽 시간 서버에서 두 서버로 정확한 시각이 갑니다. 선에 시계 동기화라고 적혔습니다. 두 서버가 초록이 됩니다. 화면에 맞춘 뒤 막대가 새로 생겼는데, 10시의 막대보다 훨씬 짧지만 0.05초가 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늦은 시각 남기기",
+   "role": "답",
+   "title": "늦은 시각만 남기면 나중 쓰기가 버려집니다",
+   "body": "맞춘 뒤에도 A가 1개를 0.15초로 찍고, 이를 받은 B가 바로 2개를 0.13초로 찍을 수 있습니다. B의 쓰기가 A에 오면, 마지막 쓰기 남기기는 시각이 늦은 1개를 남깁니다. 나중에 쓴 2개가 말없이 버려집니다.",
+   "takeaway": "두 시각의 차이가 남은 어긋남보다 작은지 견주어 보세요.",
+   "chips": [
+    [
+     "A의 시각",
+     "0.15초"
+    ],
+    [
+     "B의 시각",
+     "0.13초"
+    ],
+    [
+     "어긋남",
+     "0.05초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "tag": "0.15초 · 1개 남음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "tag": "0.13초 · 2개 버림",
+      "tagTone": "gray",
+      "tint": "dropped"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 222,
+      "h": 136,
+      "name": false,
+      "plot": {
+       "title": "A가 앞선 만큼",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 0.23,
+        "ticks": [],
+        "labels": {},
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "9시",
+         "2": "10시",
+         "1": "맞춘 뒤"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           0.1,
+           3
+          ],
+          [
+           0,
+           0.2,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           0,
+           0.05,
+           1
+          ]
+         ]
+        }
+       ],
+       "gaps": [
+        {
+         "from": 0,
+         "to": 0.05,
+         "text": "0.05초",
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "text": "시계 어긋남",
+      "dx": 1.39,
+      "dy": 1.96,
+      "align": "left"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "clock",
+      "name": false
+     },
+     "tn": {
+      "type": "label",
+      "at": "t",
+      "text": "시간 서버",
+      "dx": 4.07,
+      "dy": -4.07,
+      "sub": "NTP"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "2개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "via": [
+       [
+        -8,
+        9.4
+       ],
+       [
+        0,
+        9.4
+       ]
+      ],
+      "reference": true
+     },
+     "bv": {
+      "from": "b",
+      "to": "v",
+      "via": [
+       [
+        8,
+        13.9
+       ]
+      ],
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -8,
+        -15.2
+       ]
+      ],
+      "label": "시계 동기화",
+      "labelTone": "teal",
+      "reference": true
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        8,
+        -15.2
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 B에서 서버 A로 2개가 갑니다. A는 초록이고 0.15초 · 1개 남음, B는 회색이고 0.13초 · 2개 버림이라고 적혔습니다. 화면의 시계 어긋남은 0.05초입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "걸린 시간 재기",
+   "role": "사례",
+   "title": "걸린 시간은 단조 시계로 잽니다",
+   "body": "A가 0.1초 걸린 일을 시각으로 재는데, 그 사이 시계를 0.15초 뒤로 맞추면 −0.05초가 나옵니다. 그래서 기계에는 시계가 하나 더 있습니다. 단조 시계는 몇 시인지 모르지만 앞으로만 흘러 0.1초를 바로 잽니다.",
+   "takeaway": "서버 A 위에 적힌 두 값을 견주어 보세요.",
+   "chips": [
+    [
+     "A의 시각",
+     "0.15초"
+    ],
+    [
+     "B의 시각",
+     "0.13초"
+    ],
+    [
+     "어긋남",
+     "0.05초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "tag": "0.1초",
+      "tagTone": "green",
+      "role": "시각으로는 −0.05초",
+      "tagGap": 33,
+      "reveal": "tag"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "tag": "0.13초 · 2개 버림",
+      "tagTone": "gray",
+      "tint": "dropped"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 222,
+      "h": 136,
+      "name": false,
+      "plot": {
+       "title": "A가 앞선 만큼",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 0.23,
+        "ticks": [],
+        "labels": {},
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "9시",
+         "2": "10시",
+         "1": "맞춘 뒤"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           0.1,
+           3
+          ],
+          [
+           0,
+           0.2,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           0,
+           0.05,
+           1
+          ]
+         ]
+        }
+       ],
+       "gaps": [
+        {
+         "from": 0,
+         "to": 0.05,
+         "text": "0.05초",
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "text": "시계 어긋남",
+      "dx": 1.39,
+      "dy": 1.96,
+      "align": "left"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "clock",
+      "name": false
+     },
+     "tn": {
+      "type": "label",
+      "at": "t",
+      "text": "시간 서버",
+      "dx": 4.07,
+      "dy": -4.07,
+      "sub": "NTP"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "timer",
+      "name": false,
+      "tag": "앞으로만",
+      "tagTone": "paper"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "text": "단조 시계",
+      "dx": -3.04,
+      "dy": -1.18,
+      "align": "right"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "via": [
+       [
+        -8,
+        9.4
+       ],
+       [
+        0,
+        9.4
+       ]
+      ],
+      "reference": true
+     },
+     "bv": {
+      "from": "b",
+      "to": "v",
+      "via": [
+       [
+        8,
+        13.9
+       ]
+      ],
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -8,
+        -15.2
+       ]
+      ],
+      "label": "시계 동기화",
+      "labelTone": "teal",
+      "reference": true
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        8,
+        -15.2
+       ]
+      ],
+      "reference": true
+     },
+     "am": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "0.1초",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위의 단조 시계에서 서버 A로 0.1초가 갑니다. 단조 시계 위에는 앞으로만, A 위에는 시각으로는 −0.05초와 초록의 0.1초가 적혔습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "다른 기계의 시각으로는 차례를 정할 수 없습니다",
+   "body": "기계마다 시계가 다르게 흘러 시계 동기화를 해도 시계 어긋남이 남습니다. 그보다 가까운 두 쓰기는 찍힌 시각으로 먼저와 나중을 가릴 수 없습니다. 한 기계에서 걸린 시간을 잴 때는 단조 시계를 씁니다.",
+   "takeaway": "화면에 남은 어긋남과 버려진 B의 쓰기를 이어 보세요.",
+   "chips": [
+    [
+     "A의 시각",
+     "0.15초"
+    ],
+    [
+     "B의 시각",
+     "0.13초"
+    ],
+    [
+     "어긋남",
+     "0.05초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "tag": "0.15초 · 1개 남음",
+      "tagTone": "green",
+      "done": true
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "tag": "0.13초 · 2개 버림",
+      "tagTone": "gray",
+      "tint": "dropped"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 222,
+      "h": 136,
+      "name": false,
+      "plot": {
+       "title": "A가 앞선 만큼",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 0.23,
+        "ticks": [],
+        "labels": {},
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "3": "9시",
+         "2": "10시",
+         "1": "맞춘 뒤"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           0.1,
+           3
+          ],
+          [
+           0,
+           0.2,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "tone": "green",
+         "intervals": [
+          [
+           0,
+           0.05,
+           1
+          ]
+         ]
+        }
+       ],
+       "gaps": [
+        {
+         "from": 0,
+         "to": 0.05,
+         "text": "0.05초",
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "text": "시계 어긋남",
+      "dx": 1.39,
+      "dy": 1.96,
+      "align": "left"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "clock",
+      "name": false
+     },
+     "tn": {
+      "type": "label",
+      "at": "t",
+      "text": "시간 서버",
+      "dx": 4.07,
+      "dy": -4.07,
+      "sub": "NTP"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "timer",
+      "name": false,
+      "tag": "앞으로만",
+      "tagTone": "paper"
+     },
+     "mn": {
+      "type": "label",
+      "at": "m",
+      "text": "단조 시계",
+      "dx": -3.04,
+      "dy": -1.18,
+      "align": "right"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "reference": true
+     },
+     "av": {
+      "from": "a",
+      "to": "v",
+      "via": [
+       [
+        -8,
+        9.4
+       ],
+       [
+        0,
+        9.4
+       ]
+      ],
+      "reference": true
+     },
+     "bv": {
+      "from": "b",
+      "to": "v",
+      "via": [
+       [
+        8,
+        13.9
+       ]
+      ],
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -8,
+        -15.2
+       ]
+      ],
+      "label": "시계 동기화",
+      "labelTone": "teal",
+      "reference": true
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        8,
+        -15.2
+       ]
+      ],
+      "reference": true
+     },
+     "am": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     }
+    },
+    "memo": "맞춰도 남는 어긋남 > 두 쓰기의 간격"
+   },
+   "description": "A 위에는 0.15초 · 1개 남음, 회색 B 위에는 0.13초 · 2개 버림이라고 적혔습니다. 화면에는 시계 어긋남 0.05초가, 시간 서버의 선에는 시계 동기화가, 왼쪽 위에는 단조 시계가 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-8, 0], "b": [8, 0], "t": [0, -15.2], "v": [0, 13.9], "m": [-19.7, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
