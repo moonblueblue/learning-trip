@@ -4390,6 +4390,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "linux/partitions"
+            },
+            {
+              "id": "46",
+              "ref": "linux/archives"
             }
           ]
         },
@@ -4401,31 +4405,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/interfaces"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/listening"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/ssh-keys"
             }
           ]
@@ -4438,7 +4442,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/service-privileges"
             }
           ]
@@ -4451,7 +4455,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/hotplug"
             }
           ]
@@ -14692,6 +14696,21 @@ const courseCatalog = {
             "network/sockets"
           ],
           "page": "linux/service-privileges.html"
+        },
+        {
+          "id": "archives",
+          "title": "폴더를 통째로 옮기려면",
+          "titleEn": "Moving a whole folder",
+          "question": "폴더 하나를 주인·권한·시각까지 그대로 다른 서버로 옮기려면, 파일 수천 개를 어떻게 하나로 묶을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/long-listing",
+            "linux/mode-numbers",
+            "computing-basics/compress-lossless",
+            "computing-basics/metadata",
+            "os/links"
+          ],
+          "page": "linux/archives.html"
         }
       ]
     },
@@ -15943,6 +15962,7 @@ const courseCatalog = {
     "linux/units": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
+    "linux/archives": "linux",
     "linux/interfaces": "linux",
     "linux/name-lookup": "linux",
     "linux/listening": "linux",
