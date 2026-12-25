@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="`dpkg -i` 로 웹 서버 패키지 파일 하나만 깔았더니, 왜 '먼저 있어야 할 패키지가 없다'며 멈출까요?">
+<title>패키지 하나를 손으로 깔기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5a7f2511f31c7354"></script>
+<script defer blocking="render" src="./packages.en.js?v=ecebd074fc5aa8f8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 소프트웨어 설치와 패키지</p>
+    <h1>패키지 하나를 손으로 깔기</h1>
+    <p>`dpkg -i` 로 웹 서버 패키지 파일 하나만 깔았더니, 왜 '먼저 있어야 할 패키지가 없다'며 멈출까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">열어서 먼저 있어야 할 것을 본다</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">열어서 먼저 있어야 할 것을 본다</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/packages.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// Debian 과 Ubuntu 의 패키지 파일은 .deb, Fedora 와 RHEL 의 것은 .rpm 이고 rpm -i 로 깐다. 패키지가 놓은 파일의 목록은 dpkg -L nginx 로, 프로그램이 쓰는 공유 라이브러리는 ldd /usr/sbin/nginx 로 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "`dpkg -i` 로 웹 서버 패키지 파일 하나만 깔았더니, 왜 '먼저 있어야 할 패키지가 없다'며 멈출까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "깔다 멈춤",
+   "role": "문제",
+   "title": "파일 하나만 깔았더니 멈췄습니다",
+   "body": "인터넷이 없는 서버에 nginx.deb 파일 하나를 옮겨 놓고 dpkg -i 로 깔았습니다. 먼저 있어야 할 패키지가 없다는 말이 나오고, nginx 는 돌지 않습니다. 파일은 분명히 온전합니다. 무엇이 없다는 걸까요?",
+   "takeaway": "nginx.deb 에서 아직 모르는 줄이 어디인지 찾아보세요.",
+   "chips": [
+    [
+     "한 일",
+     "dpkg -i"
+    ],
+    [
+     "없는 것",
+     "?"
+    ],
+    [
+     "nginx",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "nginx.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "nginx 1.24",
+       "안에 든 것 ?"
+      ],
+      "rowTone": null
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "nginx",
+      "sub": "내 서버",
+      "nameSide": "below",
+      "run": "stopped"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서버의 라이브러리",
+      "tabTone": "paper",
+      "w": 118,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libc.so.6"
+      ]
+     }
+    },
+    "links": {
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "carry": {
+       "value": "dpkg -i"
+      },
+      "phase": 0
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 nginx.deb 종이가 있고 nginx 1.24 와 안에 든 것 물음표가 적혀 있습니다. 오른쪽에는 내 서버의 멈춘 nginx 와, libc.so.6 이 적힌 서버의 라이브러리 종이가 점선으로 이어져 있습니다. nginx.deb 에서 nginx 로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "열어 보기",
+   "role": "해 보기",
+   "title": "패키지 안에는 정보도 들어 있습니다",
+   "body": "패키지를 열면 프로그램 파일 /usr/sbin/nginx 와 함께 정보가 나옵니다. 이름과 판 번호, Depends: 라고 적힌 먼저 있어야 할 패키지, 설치 뒤에 할 일입니다. libc6 은 이미 서버에 있습니다. libssl3 은 어떨까요?",
+   "takeaway": "Depends: 뒤에 적힌 두 이름을 서버의 라이브러리와 견줘 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "열어 봄"
+    ],
+    [
+     "없는 것",
+     "?"
+    ],
+    [
+     "nginx",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "nginx.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "nginx 1.24",
+       "Depends: libc6",
+       "Depends: libssl3",
+       "/usr/sbin/nginx"
+      ]
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "nginx",
+      "sub": "내 서버",
+      "nameSide": "below",
+      "run": "stopped"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서버의 라이브러리",
+      "tabTone": "paper",
+      "w": 118,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libc.so.6"
+      ]
+     }
+    },
+    "links": {
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "nginx.deb 종이가 네 줄이 됩니다: nginx 1.24, Depends: libc6, Depends: libssl3, /usr/sbin/nginx."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "없는 패키지",
+   "role": "답",
+   "title": "적힌 libssl3 가 서버에 없습니다",
+   "body": "dpkg 는 Depends: 줄을 읽고 libssl3 이 깔려 있지 않아 마무리하지 않은 것입니다. libssl3 은 다른 파일, 다른 패키지입니다. dpkg 는 파일 하나만 다루므로 어디서 가져올지 모릅니다. apt 가 하던 따라가기를 이제 손으로 합니다.",
+   "takeaway": "nginx.deb 에서 나온 선이 어디에 닿는지 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "따라감"
+    ],
+    [
+     "없는 것",
+     "libssl3"
+    ],
+    [
+     "nginx",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "nginx.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "nginx 1.24",
+       "Depends: libc6",
+       "Depends: libssl3",
+       "/usr/sbin/nginx"
+      ]
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "nginx",
+      "sub": "내 서버",
+      "nameSide": "below",
+      "run": "stopped"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서버의 라이브러리",
+      "tabTone": "paper",
+      "w": 118,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libc.so.6"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "libssl3.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libssl3 3.0",
+       "안에 든 것 ?"
+      ],
+      "rowTone": null
+     }
+    },
+    "links": {
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "waiting": true
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "label": "Depends:",
+      "carry": {
+       "value": "libssl3"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤쪽에 libssl3.deb 종이가 생기고 nginx.deb 에서 Depends: 라는 이름의 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그냥 실행",
+   "role": "사례",
+   "title": "무시하고 실행해도 곧 끝납니다",
+   "body": "nginx 파일은 이미 풀려 있으니 그냥 실행해 봅니다. 시작하자마자 libssl.so.3 을 찾지 못해 끝납니다. nginx 가 암호화를 스스로 하지 않고 이 공유 라이브러리의 코드를 빌려 쓰기 때문입니다. ldd 로 보면 이 줄만 not found 입니다.",
+   "takeaway": "라이브러리에서 nginx 로 가는 길에 무엇이 적혔는지 읽어 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "실행해 봄"
+    ],
+    [
+     "없는 것",
+     "libssl.so.3"
+    ],
+    [
+     "nginx",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "nginx.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "nginx 1.24",
+       "Depends: libc6",
+       "Depends: libssl3",
+       "/usr/sbin/nginx"
+      ]
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "nginx",
+      "sub": "내 서버",
+      "nameSide": "below",
+      "run": "stopped"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서버의 라이브러리",
+      "tabTone": "paper",
+      "w": 118,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libc.so.6"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "libssl3.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libssl3 3.0",
+       "안에 든 것 ?"
+      ],
+      "rowTone": null
+     }
+    },
+    "links": {
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "cut": true,
+      "label": "libssl.so.3 없음",
+      "labelTone": "red"
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "reference": true,
+      "label": "Depends:"
+     }
+    },
+    "memo": null
+   },
+   "description": "라이브러리 종이에서 nginx 로 가던 점선이 붉게 끊기고 libssl.so.3 없음이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "또 열어 보기",
+   "role": "사례",
+   "title": "그 패키지에도 먼저 있어야 할 것이 있습니다",
+   "body": "libssl3.deb 도 열어 봅니다. 찾던 libssl.so.3 이 들어 있고, 이 패키지도 libc6 이 먼저 있어야 합니다. libc6 은 서버에 있으니 따라가기는 여기서 끝납니다. 없는 것이 더 나오면 또 따라갑니다. 그래서 필요한 패키지는 줄이 아니라 그래프로 이어집니다.",
+   "takeaway": "libssl3.deb 의 Depends: 가 서버에 이미 있는지 확인해 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "열어 봄"
+    ],
+    [
+     "없는 것",
+     "libssl.so.3"
+    ],
+    [
+     "nginx",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "nginx.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "nginx 1.24",
+       "Depends: libc6",
+       "Depends: libssl3",
+       "/usr/sbin/nginx"
+      ]
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "nginx",
+      "sub": "내 서버",
+      "nameSide": "below",
+      "run": "stopped"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서버의 라이브러리",
+      "tabTone": "paper",
+      "w": 118,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libc.so.6"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "libssl3.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libssl3 3.0",
+       "Depends: libc6",
+       "libssl.so.3"
+      ]
+     }
+    },
+    "links": {
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "cut": true,
+      "label": "libssl.so.3 없음",
+      "labelTone": "red"
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "reference": true,
+      "label": "Depends:"
+     }
+    },
+    "memo": null
+   },
+   "description": "libssl3.deb 종이가 세 줄이 됩니다: libssl3 3.0, Depends: libc6, libssl.so.3."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 깔기",
+   "role": "사례",
+   "title": "빠진 하나를 채우면 nginx 가 돕니다",
+   "body": "libssl3.deb 를 깔면 libssl.so.3 이 라이브러리 폴더에 놓입니다. 그다음 nginx.deb 를 다시 깔면 설치 뒤에 할 일까지 끝나고, nginx 는 이 라이브러리를 메모리에 올려 돌기 시작합니다. 무엇이 어디에 놓였는지는 dpkg -L 로 봅니다.",
+   "takeaway": "라이브러리 종이에 무엇이 늘었고 nginx 가 어떻게 됐는지 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "dpkg -i"
+    ],
+    [
+     "없는 것",
+     "없음"
+    ],
+    [
+     "nginx",
+     "돎"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "nginx.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "nginx 1.24",
+       "Depends: libc6",
+       "Depends: libssl3",
+       "/usr/sbin/nginx"
+      ]
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "nginx",
+      "sub": "내 서버",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서버의 라이브러리",
+      "tabTone": "paper",
+      "w": 118,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libc.so.6",
+       "libssl.so.3"
+      ],
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "libssl3.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libssl3 3.0",
+       "Depends: libc6",
+       "libssl.so.3"
+      ]
+     }
+    },
+    "links": {
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "carry": {
+       "value": "libssl.so.3"
+      },
+      "phase": 1
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "reference": true,
+      "label": "Depends:"
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "carry": {
+       "value": "dpkg -i"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "libssl3.deb 에서 라이브러리 종이로 화살표가 가고 libssl.so.3 이 초록으로 더해집니다. 끊겼던 길이 이어져 nginx 로 화살표가 가고, nginx 가 도는 표시로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "열어 보고, 따라가고, 차례로 깝니다",
+   "body": "손으로 깔 때는 Depends: 를 읽고 서버에 없는 것을 하나씩 따라가 모은 뒤, 먼저 있어야 할 것부터 깝니다. apt 는 이 일을 저장소의 목록으로 대신해 줍니다. 다음 레슨은 새 판으로 바꾼 뒤에 남는 일을 봅니다.",
+   "takeaway": "nginx.deb 에서 시작해 nginx 가 돌기까지의 길을 짚어 보세요.",
+   "chips": [
+    [
+     "한 일",
+     "둘 깖"
+    ],
+    [
+     "없는 것",
+     "없음"
+    ],
+    [
+     "nginx",
+     "돎"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "nginx.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "nginx 1.24",
+       "Depends: libc6",
+       "Depends: libssl3",
+       "/usr/sbin/nginx"
+      ]
+     },
+     "g": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "nginx",
+      "sub": "내 서버",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "서버의 라이브러리",
+      "tabTone": "paper",
+      "w": 118,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libc.so.6",
+       "libssl.so.3"
+      ],
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "libssl3.deb",
+      "tabTone": "paper",
+      "w": 138,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "libssl3 3.0",
+       "Depends: libc6",
+       "libssl.so.3"
+      ]
+     }
+    },
+    "links": {
+     "pg": {
+      "from": "p",
+      "to": "g",
+      "reference": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "reference": true
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "reference": true,
+      "label": "Depends:"
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": "Depends: 를 따라가 모두 모은다"
+   },
+   "description": "흐름이 멈추고 선 네 개가 회색으로 남습니다. 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 0], "g": [17, 0], "l": [0, 17], "f": [17, 17]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
