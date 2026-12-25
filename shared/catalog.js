@@ -4900,6 +4900,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "ai-intro/human-oversight"
+            },
+            {
+              "id": "39",
+              "ref": "ai-intro/future-and-safety"
             }
           ]
         }
@@ -16134,6 +16138,20 @@ const courseCatalog = {
             "ai-intro/narrow-general"
           ],
           "page": "ai-intro/big-data-deep-learning.html"
+        },
+        {
+          "id": "future-and-safety",
+          "title": "영화 속 AI와 오늘의 AI 안전",
+          "titleEn": "Movie AI and AI safety today",
+          "question": "'AI가 곧 사람을 넘어 세상을 지배한다'는 영화 속 이야기와, 오늘 AI를 두고 실제로 따지는 문제는 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/narrow-general",
+            "ai-intro/performance-measure",
+            "ai-intro/big-data-deep-learning",
+            "computing-basics/sustainability"
+          ],
+          "page": "ai-intro/future-and-safety.html"
         }
       ]
     },
@@ -17071,6 +17089,7 @@ const courseCatalog = {
     "ai-intro/big-data-deep-learning": "ai-intro",
     "ai-intro/evaluation-bias": "ai-intro",
     "ai-intro/explainability": "ai-intro",
-    "ai-intro/human-oversight": "ai-intro"
+    "ai-intro/human-oversight": "ai-intro",
+    "ai-intro/future-and-safety": "ai-intro"
   }
 };
