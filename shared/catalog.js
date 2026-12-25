@@ -4344,6 +4344,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "linux/service-state"
+            },
+            {
+              "id": "43",
+              "ref": "linux/units"
             }
           ]
         },
@@ -4355,11 +4359,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "linux/block-devices"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "linux/partitions"
             }
           ]
@@ -4372,31 +4376,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "linux/interfaces"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/listening"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/ssh-keys"
             }
           ]
@@ -4409,7 +4413,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/hotplug"
             }
           ]
@@ -14465,6 +14469,20 @@ const courseCatalog = {
           "page": "linux/resource-limits.html"
         },
         {
+          "id": "units",
+          "title": "유닛과 유닛 파일",
+          "titleEn": "Units",
+          "question": "웹 서버, 매일 밤 백업, 데이터 디스크 붙이기를 서비스 관리자는 모두 무엇으로 적어 다룰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/service-state",
+            "linux/resource-limits",
+            "linux/accounts",
+            "os/signals"
+          ],
+          "page": "linux/units.html"
+        },
+        {
           "id": "updates",
           "title": "새 판을 깐 뒤 남는 일",
           "titleEn": "What is left after an update",
@@ -15788,6 +15806,7 @@ const courseCatalog = {
     "linux/updates": "linux",
     "linux/outside-packages": "linux",
     "linux/service-state": "linux",
+    "linux/units": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/interfaces": "linux",
