@@ -4168,6 +4168,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "programming-languages/references"
+            },
+            {
+              "id": "8",
+              "ref": "programming-languages/evaluation-order"
             }
           ]
         },
@@ -4179,15 +4183,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "programming-languages/scanning"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "programming-languages/scanner-automata"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "programming-languages/grammars"
             }
           ]
@@ -14846,6 +14850,20 @@ const courseCatalog = {
           "page": "programming-languages/scanner-automata.html"
         },
         {
+          "id": "evaluation-order",
+          "title": "평가 순서",
+          "titleEn": "Order of evaluation",
+          "question": "f() + g() 에서 f 와 g 가 모두 화면에 글자를 찍으면, 어느 글자가 먼저 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/references",
+            "programming/expressions",
+            "programming/booleans",
+            "programming/state-trace"
+          ],
+          "page": "programming-languages/evaluation-order.html"
+        },
+        {
           "id": "grammars",
           "title": "규칙 몇 줄로 식을 만든다",
           "titleEn": "A few rules build an expression",
@@ -17954,6 +17972,7 @@ const courseCatalog = {
     "programming-languages/declarations": "programming-languages",
     "programming-languages/binding-scope": "programming-languages",
     "programming-languages/references": "programming-languages",
+    "programming-languages/evaluation-order": "programming-languages",
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
