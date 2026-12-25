@@ -4854,6 +4854,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "ai-intro/expert-systems"
+            },
+            {
+              "id": "35",
+              "ref": "ai-intro/big-data-deep-learning"
             }
           ]
         },
@@ -4865,15 +4869,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-intro/evaluation-bias"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-intro/explainability"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-intro/human-oversight"
             }
           ]
@@ -16049,6 +16053,20 @@ const courseCatalog = {
             "math/inference"
           ],
           "page": "ai-intro/expert-systems.html"
+        },
+        {
+          "id": "big-data-deep-learning",
+          "title": "빅데이터와 크게 키운 딥러닝",
+          "titleEn": "Big data and scaled-up deep learning",
+          "question": "1980년대에 이미 있던 '층을 쌓은 계산'이, 왜 2010년대에 와서야 사진과 말소리를 사람만큼 알아보게 되었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/expert-systems",
+            "ai-intro/ai-winter",
+            "ai-intro/ai-ml-dl",
+            "ai-intro/narrow-general"
+          ],
+          "page": "ai-intro/big-data-deep-learning.html"
         }
       ]
     },
@@ -16980,6 +16998,7 @@ const courseCatalog = {
     "ai-intro/ai-birth": "ai-intro",
     "ai-intro/ai-winter": "ai-intro",
     "ai-intro/expert-systems": "ai-intro",
+    "ai-intro/big-data-deep-learning": "ai-intro",
     "ai-intro/evaluation-bias": "ai-intro",
     "ai-intro/explainability": "ai-intro",
     "ai-intro/human-oversight": "ai-intro"
