@@ -4919,18 +4919,22 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "37",
-              "ref": "ai-intro/evaluation-bias"
+              "ref": "ai-intro/benefits-harms"
             },
             {
               "id": "38",
-              "ref": "ai-intro/explainability"
+              "ref": "ai-intro/evaluation-bias"
             },
             {
               "id": "39",
-              "ref": "ai-intro/human-oversight"
+              "ref": "ai-intro/explainability"
             },
             {
               "id": "40",
+              "ref": "ai-intro/human-oversight"
+            },
+            {
+              "id": "41",
               "ref": "ai-intro/future-and-safety"
             }
           ]
@@ -4943,7 +4947,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-intro/formulate-problem"
             }
           ]
@@ -16296,6 +16300,20 @@ const courseCatalog = {
           "page": "ai-intro/future-and-safety.html"
         },
         {
+          "id": "benefits-harms",
+          "title": "내 얼굴 사진이 허락 없이 쓰일 때",
+          "titleEn": "When my face photo is used without consent",
+          "question": "인터넷에 올린 얼굴 사진 수백만 장이 허락 없이 얼굴 찾기 앱의 학습에 쓰였다면, 사진 속 사람들은 어떤 피해를 입을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/learning-kinds",
+            "computing-basics/impact",
+            "computing-basics/personal-data",
+            "algorithms/differential-privacy"
+          ],
+          "page": "ai-intro/benefits-harms.html"
+        },
+        {
           "id": "formulate-problem",
           "title": "막연한 요청을 AI가 풀 문제로",
           "titleEn": "From a vague wish to a problem AI can solve",
@@ -17252,6 +17270,7 @@ const courseCatalog = {
     "ai-intro/ai-winter": "ai-intro",
     "ai-intro/expert-systems": "ai-intro",
     "ai-intro/big-data-deep-learning": "ai-intro",
+    "ai-intro/benefits-harms": "ai-intro",
     "ai-intro/evaluation-bias": "ai-intro",
     "ai-intro/explainability": "ai-intro",
     "ai-intro/human-oversight": "ai-intro",
