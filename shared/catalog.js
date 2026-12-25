@@ -4055,6 +4055,10 @@ const courseCatalog = {
             {
               "id": "71",
               "ref": "software-engineering/scheduling-risk"
+            },
+            {
+              "id": "72",
+              "ref": "software-engineering/project-monitoring"
             }
           ]
         }
@@ -14456,6 +14460,21 @@ const courseCatalog = {
             "security/risk"
           ],
           "page": "software-engineering/dependability.html"
+        },
+        {
+          "id": "project-monitoring",
+          "title": "절반이 지났는데 30%만 끝났다면",
+          "titleEn": "Half the time gone, 30% done",
+          "question": "정한 기간의 절반이 지났는데 일은 30%만 끝났다면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/scheduling-risk",
+            "software-engineering/project-initiation",
+            "software-engineering/measurement",
+            "software-engineering/agile",
+            "software-engineering/stakeholders"
+          ],
+          "page": "software-engineering/project-monitoring.html"
         }
       ]
     },
@@ -17569,6 +17588,7 @@ const courseCatalog = {
     "software-engineering/team-decisions": "software-engineering",
     "software-engineering/code-review": "software-engineering",
     "software-engineering/professional-ethics": "software-engineering",
+    "software-engineering/project-monitoring": "software-engineering",
     "software-engineering/version-control": "software-engineering",
     "software-engineering/branches": "software-engineering",
     "software-engineering/collaboration": "software-engineering",
