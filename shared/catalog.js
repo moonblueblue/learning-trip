@@ -3964,6 +3964,10 @@ const courseCatalog = {
             },
             {
               "id": "53",
+              "ref": "software-engineering/analysis-tools"
+            },
+            {
+              "id": "54",
               "ref": "software-engineering/exploratory-defects"
             }
           ]
@@ -3976,19 +3980,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "software-engineering/builds"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "software-engineering/configuration-management"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "software-engineering/dependency-management"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "software-engineering/maintenance-types"
             }
           ]
@@ -4001,11 +4005,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "software-engineering/quality-assurance"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "software-engineering/project-initiation"
             }
           ]
@@ -14101,6 +14105,22 @@ const courseCatalog = {
           "page": "software-engineering/test-doubles.html"
         },
         {
+          "id": "analysis-tools",
+          "title": "고르지 않은 입력이 잘못을 찾아요",
+          "titleEn": "Inputs nobody chose find a fault",
+          "question": "사람이 테스트를 고르지 않아도 도구가 찾아낼 수 있는 잘못에는 무엇이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/testing",
+            "programming/syntax-errors",
+            "programming/random",
+            "programming/error-kinds",
+            "algorithms/limits",
+            "computing-basics/malware"
+          ],
+          "page": "software-engineering/analysis-tools.html"
+        },
+        {
           "id": "project-initiation",
           "title": "도서관 앱을 시작하기 전에",
           "titleEn": "Before starting the library app",
@@ -16997,6 +17017,7 @@ const courseCatalog = {
     "software-engineering/equivalence-partitioning": "software-engineering",
     "software-engineering/coverage-mutation": "software-engineering",
     "software-engineering/test-doubles": "software-engineering",
+    "software-engineering/analysis-tools": "software-engineering",
     "software-engineering/exploratory-defects": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
