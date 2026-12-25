@@ -65,7 +65,7 @@ window.lessonText = {
   "영양사에게서 430인분이 점검표로 가서 넷째 줄이 초록 글자로 사람의 결정: 반자율이 됩니다.": "The number 430 goes from the dietitian to the checklist, and the fourth line becomes Human: semi-auto, in green.",
   "이름과 전기 보기": "Names and power",
   "이름은 필요 없고 전기는 적게 씁니다": "Names are not needed, and little power is used",
-  "인분을 어림하는 데는 학년과 먹은 수면 되는데 기록에 학생 이름까지 남아 있습니다. 필요 없는 개인정보라 떨어집니다. 하루 한 번 하는 계산의 전기는 2 kWh로, 정해 둔 5 kWh보다 적어 통과입니다. kWh는 쓴 전기의 양을 재는 단위입니다.": "To estimate meals, the grade and the number eaten are enough, yet the record keeps pupil names. That is personal information it does not need, so the line fails. The once-a-day calculation uses 2 kWh, under the set 5 kWh, so it passes. A kWh is a unit for the amount of electricity used.",
+  "인분은 학년과 먹은 수만으로 어림할 수 있는데 기록에 학생 이름까지 남아, 필요 없는 개인정보로 떨어집니다. 하루 한 번 하는 계산의 전기는 2 kWh로, 정해 둔 5 kWh보다 적어 통과입니다. kWh는 쓴 전기의 양을 재는 단위입니다.": "The grade and the number eaten are enough to estimate meals, yet the record keeps pupil names, personal information it does not need, so the line fails. The once-a-day calculation uses 2 kWh, under the set 5 kWh, so it passes. A kWh is a unit for the amount of electricity used.",
   "한 학기 기록의 아래 두 줄이 점검표에서 어떻게 갈렸는지 보세요.": "See how the bottom two lines of the record parted on the checklist.",
   "남은 두 줄": "Last two",
   "이름, 2 kWh": "Names, 2 kWh",
