@@ -4120,6 +4120,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "parallel-distributed/tail-latency"
+            },
+            {
+              "id": "9",
+              "ref": "parallel-distributed/lock-avoidance"
             }
           ]
         }
@@ -14645,6 +14649,23 @@ const courseCatalog = {
           "page": "parallel-distributed/tail-latency.html"
         },
         {
+          "id": "lock-avoidance",
+          "title": "잠그지 않고 지키는 합계",
+          "titleEn": "A total kept right without locks",
+          "question": "스레드 넷이 같은 합계에 더할 때, 잠금 없이도 합계가 맞게 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/reduction",
+            "os/race",
+            "os/locks",
+            "computer-architecture/atomic-instructions",
+            "os/threads",
+            "os/lock-granularity",
+            "os/ipc"
+          ],
+          "page": "parallel-distributed/lock-avoidance.html"
+        },
+        {
           "id": "why-hard",
           "title": "쪽지로 맞추는 두 장부",
           "titleEn": "Two ledgers matched by notes",
@@ -17925,6 +17946,7 @@ const courseCatalog = {
     "parallel-distributed/work-stealing": "parallel-distributed",
     "parallel-distributed/reduction": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
+    "parallel-distributed/lock-avoidance": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
