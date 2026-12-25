@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="크기와 사는 기간을 번역할 때 아는 값과 실행해 봐야 아는 값에, 컴파일러는 각각 어디에 자리를 잡을까요?">
+<title>값마다 자리 정하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=e8548cdcdf61a6bd"></script>
+<script src="../shared/stage/stage-objects.js?v=a22233662b468cd2"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=290c481a360baaac"></script>
+<script defer blocking="render" src="./runtime-layout.en.js?v=2d587efecd7eb2f5"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 실행 중의 메모리</p>
+    <h1>값마다 자리 정하기</h1>
+    <p>크기와 사는 기간을 번역할 때 아는 값과 실행해 봐야 아는 값에, 컴파일러는 각각 어디에 자리를 잡을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">언제까지 쓰는지가 자리를 정한다</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">언제까지 쓰는지가 자리를 정한다</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/runtime-layout.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림의 코드는 꼭 필요한 줄만 옮긴 것이고, new(k) 는 칸 k 개를 받는 일을 줄여 적은 것이다. 실제 컴파일러는 지역 변수를 레지스터에 두거나, 함수보다 오래 쓰일 지역 변수를 힙 영역으로 옮기기도 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-stack",
+ "question": "크기와 사는 기간을 번역할 때 아는 값과 실행해 봐야 아는 값에, 컴파일러는 각각 어디에 자리를 잡을까요?",
+ "terms": [
+  {
+   "term": "정적 할당",
+   "meaning": "크기와 끝까지 쓴다는 것을 번역할 때 아는 값에 정적 영역의 자리를 미리 정해 두는 방식",
+   "step": 2
+  },
+  {
+   "term": "스택 할당",
+   "meaning": "함수를 부를 때 호출 스택에 그 함수의 값이 놓일 자리를 잡고, 함수가 돌아올 때 저절로 푸는 방식",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 가지 값",
+   "role": "문제",
+   "title": "값 셋의 자리를 정해야 합니다",
+   "body": "프로그램에 값이 셋 나옵니다. 전역 변수 limit, 함수 f 의 지역 변수 n, 그리고 실행하다가 new(k) 로 만드는 목록입니다. 메모리에는 정적 영역, 호출 스택, 힙 영역이 있습니다. 어느 값을 어디에 두면 좋을까요?",
+   "takeaway": "코드 세 줄과 비어 있는 세 곳을 찾아보세요.",
+   "chips": [
+    [
+     "값",
+     "?"
+    ],
+    [
+     "크기",
+     "?"
+    ],
+    [
+     "사는 기간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "",
+       "f(n): f(n - 1)",
+       "",
+       "f(0): new(k)",
+       ""
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       ""
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "hollow": [
+       0,
+       1,
+       2
+      ]
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 소스 코드 종이에 limit = 9, f(n): f(n - 1), f(0): new(k) 세 줄이 있습니다. 종이에서 비어 있는 정적 영역, 호출 스택, 힙 영역으로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "전역 변수",
+   "role": "해 보기",
+   "title": "끝까지 쓸 한 칸은 미리 정합니다",
+   "body": "limit 은 수 하나라 한 칸이면 되고, 프로그램이 끝날 때까지 씁니다. 둘 다 번역할 때 이미 압니다. 그래서 컴파일러가 정적 영역의 한 칸을 미리 정해 둡니다. 이것이 정적 할당입니다.",
+   "takeaway": "첫 줄 밑에 적힌 크기와 기간을 읽고, 9 가 간 곳을 보세요.",
+   "chips": [
+    [
+     "값",
+     "limit"
+    ],
+    [
+     "크기",
+     "한 칸, 번역 때 앎"
+    ],
+    [
+     "사는 기간",
+     "끝까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "한 칸, 끝까지",
+       "f(n): f(n - 1)",
+       "",
+       "f(0): new(k)",
+       ""
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "정적 할당",
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "hollow": [
+       0,
+       1,
+       2
+      ]
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "carry": {
+       "value": "9"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 줄 밑에 한 칸, 끝까지가 적히고 종이에서 정적 영역으로 9 가 갑니다. 정적 영역의 한 칸에 9 가 초록으로 들어가고 이름 아래에 정적 할당이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지역 변수",
+   "role": "해 보기",
+   "title": "n 의 칸은 함수를 부를 때 생깁니다",
+   "body": "n 도 한 칸이면 됩니다. 하지만 f 가 일하는 동안만 씁니다. 그래서 f(2) 를 부를 때 호출 스택에 한 칸을 잡고, 돌아올 때 저절로 풉니다. 이것이 스택 할당입니다.",
+   "takeaway": "n=2 가 놓인 칸을 9 가 놓인 칸과 견주어 보세요.",
+   "chips": [
+    [
+     "값",
+     "n"
+    ],
+    [
+     "크기",
+     "한 칸, 번역 때 앎"
+    ],
+    [
+     "사는 기간",
+     "호출 동안"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "한 칸, 끝까지",
+       "f(n): f(n - 1)",
+       "한 칸, 호출 동안",
+       "f(0): new(k)",
+       ""
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "정적 할당",
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "n=2",
+       "",
+       ""
+      ],
+      "hollow": [
+       1,
+       2
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "스택 할당"
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "f(2)"
+      },
+      "phase": 0
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 코드 줄 밑에 한 칸, 호출 동안이 적히고 종이에서 호출 스택으로 f(2) 가 갑니다. 맨 아래 칸에 n=2 가 초록으로 들어가고 이름 아래에 스택 할당이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 부르기",
+   "role": "해 보기",
+   "title": "부를 때마다 n 의 칸이 하나씩 쌓입니다",
+   "body": "f 는 자기를 다시 부르는 재귀 함수입니다. f(2) 가 f(1) 을, f(1) 이 f(0) 을 부르면 저마다 자기 n 이 필요합니다. 몇 번 부를지 몰라도 부를 때마다 한 칸씩 쌓으면 됩니다.",
+   "takeaway": "같은 이름 n 이 칸마다 다른 값을 가진 것을 보세요.",
+   "chips": [
+    [
+     "값",
+     "n"
+    ],
+    [
+     "크기",
+     "부를 때마다 한 칸"
+    ],
+    [
+     "사는 기간",
+     "호출 동안"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "한 칸, 끝까지",
+       "f(n): f(n - 1)",
+       "한 칸, 호출 동안",
+       "f(0): new(k)",
+       ""
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "정적 할당",
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "n=2",
+       "n=1",
+       "n=0"
+      ],
+      "hollow": [],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "sub": "스택 할당"
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "f(1), f(0)"
+      },
+      "phase": 0
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "호출 스택에 n=2 위로 n=1 과 n=0 이 차례로 쌓여 세 칸이 모두 초록입니다. 정적 영역은 9 한 칸 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목록 만들기",
+   "role": "답",
+   "title": "언제 사라질지 모르는 값은 힙 영역에 둡니다",
+   "body": "f(0) 은 칸 k 개짜리 목록을 만들어 돌려줍니다. k 는 실행해 봐야 알고, 받은 쪽이 언제까지 쓸지도 모릅니다. 그래서 실행 중에 힙 영역에서 칸을 받습니다. 세 값의 자리가 이렇게 갈립니다.",
+   "takeaway": "코드 줄마다 밑에 적힌 기간과 간 곳을 짝지어 보세요.",
+   "chips": [
+    [
+     "값",
+     "목록"
+    ],
+    [
+     "크기",
+     "k칸, 실행 때 앎"
+    ],
+    [
+     "사는 기간",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "한 칸, 끝까지",
+       "f(n): f(n - 1)",
+       "한 칸, 호출 동안",
+       "f(0): new(k)",
+       "k칸, 언제까지?"
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "정적 할당",
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "n=2",
+       "n=1",
+       "n=0"
+      ],
+      "hollow": [],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "sub": "스택 할당"
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "7",
+       "1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "carry": {
+       "value": "k = 3"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "셋째 코드 줄 밑에 k칸, 언제까지?가 적히고 종이에서 힙 영역으로 k = 3 이 갑니다. 힙 영역의 세 칸에 4, 7, 1 이 초록으로 들어갑니다. 정적 영역의 9 와 호출 스택의 세 칸은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함수 끝내기",
+   "role": "사례",
+   "title": "함수가 돌아오면 스택의 칸만 풀립니다",
+   "body": "f(0), f(1), f(2) 가 차례로 돌아왔습니다. n 의 칸 셋은 따로 돌려주지 않아도 저절로 풀렸습니다. 목록은 부른 쪽이 받아 계속 쓰므로 남아 있습니다. 목록을 스택에 두었다면 함께 사라졌을 것입니다.",
+   "takeaway": "빈 칸이 된 곳은 어디이고 남은 곳은 어디인지 보세요.",
+   "chips": [
+    [
+     "값",
+     "n"
+    ],
+    [
+     "크기",
+     "부를 때마다 한 칸"
+    ],
+    [
+     "사는 기간",
+     "끝남"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "한 칸, 끝까지",
+       "f(n): f(n - 1)",
+       "한 칸, 호출 동안",
+       "f(0): new(k)",
+       "k칸, 언제까지?"
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "정적 할당",
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "hollow": [
+       0,
+       1,
+       2
+      ],
+      "marked": [],
+      "sub": "스택 할당"
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "7",
+       "1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "호출 스택의 세 칸이 모두 점선 빈칸이 되었습니다. 정적 영역의 9 와 힙 영역의 4, 7, 1 은 초록 그대로입니다. 화살표는 모두 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목록 돌려주기",
+   "role": "사례",
+   "title": "목록은 다 썼을 때 돌려줍니다",
+   "body": "부른 쪽이 목록을 다 썼습니다. 이제야 힙 영역의 세 칸을 돌려줍니다. 언제 돌려줄지는 함수 호출과 상관없이 정해집니다. limit 의 칸은 프로그램이 끝날 때까지 그대로입니다.",
+   "takeaway": "끝까지 남은 칸이 어느 값의 것인지 보세요.",
+   "chips": [
+    [
+     "값",
+     "목록"
+    ],
+    [
+     "크기",
+     "k칸, 실행 때 앎"
+    ],
+    [
+     "사는 기간",
+     "다 쓸 때까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "한 칸, 끝까지",
+       "f(n): f(n - 1)",
+       "한 칸, 호출 동안",
+       "f(0): new(k)",
+       "k칸, 언제까지?"
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "정적 할당",
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "hollow": [
+       0,
+       1,
+       2
+      ],
+      "marked": [],
+      "sub": "스택 할당"
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "힙 영역의 세 칸도 비었습니다. 정적 영역의 9 만 초록으로 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "먼저 사는 기간을 묻습니다",
+   "body": "값의 자리를 정할 때는 언제까지 쓰는지를 먼저 봅니다. 끝까지면 정적 영역, 호출 동안이면 호출 스택입니다. 번역할 때 알 수 없으면 힙 영역에 두고 실행 중에 받습니다.",
+   "takeaway": "종이에 적힌 세 기간을 세 곳의 이름과 짝지어 보세요.",
+   "chips": [
+    [
+     "값",
+     "세 값"
+    ],
+    [
+     "크기",
+     "1칸, 1칸, k칸"
+    ],
+    [
+     "사는 기간",
+     "끝, 호출, 모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 130,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "limit = 9",
+       "한 칸, 끝까지",
+       "f(n): f(n - 1)",
+       "한 칸, 호출 동안",
+       "f(0): new(k)",
+       "k칸, 언제까지?"
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "정적 영역",
+      "icon": "binary",
+      "nameSide": "below",
+      "cells": [
+       "9"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "정적 할당",
+      "reveal": [
+       0
+      ]
+     },
+     "s": {
+      "type": "slots-stack",
+      "column": "c",
+      "name": "호출 스택",
+      "icon": "layers",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "hollow": [
+       0,
+       1,
+       2
+      ],
+      "marked": [],
+      "sub": "스택 할당"
+     },
+     "h": {
+      "type": "slots-row",
+      "level": "c",
+      "name": "힙 영역",
+      "icon": "memory-stick",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "marked": [],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ct": {
+      "from": "c",
+      "to": "t",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     }
+    },
+    "memo": "사는 기간이 자리를 정한다"
+   },
+   "description": "앞 단계의 그림이 그대로 있고 아래에 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "slots-stack"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "t": [-16.8], "s": [16.6], "h": [18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

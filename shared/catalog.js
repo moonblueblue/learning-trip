@@ -4212,6 +4212,19 @@ const courseCatalog = {
               "ref": "programming-languages/grammars"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "런타임 메모리",
+          "titleEn": "Runtime memory",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "12",
+              "ref": "programming-languages/runtime-layout"
+            }
+          ]
         }
       ]
     },
@@ -14927,6 +14940,21 @@ const courseCatalog = {
             "algorithms/regular-languages"
           ],
           "page": "programming-languages/grammars.html"
+        },
+        {
+          "id": "runtime-layout",
+          "title": "값마다 자리 정하기",
+          "titleEn": "Choosing a place for each value",
+          "question": "크기와 사는 기간을 번역할 때 아는 값과 실행해 봐야 아는 값에, 컴파일러는 각각 어디에 자리를 잡을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/memory-regions",
+            "os/memory-api",
+            "programming/stack",
+            "programming/recursion",
+            "programming/scope"
+          ],
+          "page": "programming-languages/runtime-layout.html"
         }
       ]
     },
@@ -18028,6 +18056,7 @@ const courseCatalog = {
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
+    "programming-languages/runtime-layout": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
