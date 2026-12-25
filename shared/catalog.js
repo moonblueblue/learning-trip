@@ -4523,6 +4523,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "ai-intro/learning-agent"
+            },
+            {
+              "id": "27",
+              "ref": "ai-intro/decision-owner"
             }
           ]
         }
@@ -14684,6 +14688,20 @@ const courseCatalog = {
             "ai-intro/classify-environments"
           ],
           "page": "ai-intro/learning-agent.html"
+        },
+        {
+          "id": "decision-owner",
+          "title": "결정의 주인",
+          "titleEn": "Who decides",
+          "question": "차선을 지켜 주는 자동차, 스스로 감당하기 어려운 상황에서 운전자에게 넘겨주는 자율 주행차, 운전석이 없는 무인 택시에서, 핸들을 꺾는 결정은 각각 누가 내릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/learning-agent",
+            "ai-intro/autonomy-adaptivity",
+            "ai-intro/agents",
+            "algorithms/accountability"
+          ],
+          "page": "ai-intro/decision-owner.html"
         }
       ]
     },
@@ -15547,6 +15565,7 @@ const courseCatalog = {
     "ai-intro/model-based": "ai-intro",
     "ai-intro/goal-based": "ai-intro",
     "ai-intro/utility-based": "ai-intro",
-    "ai-intro/learning-agent": "ai-intro"
+    "ai-intro/learning-agent": "ai-intro",
+    "ai-intro/decision-owner": "ai-intro"
   }
 };
