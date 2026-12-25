@@ -3608,6 +3608,10 @@ const courseCatalog = {
             },
             {
               "id": "66",
+              "ref": "security/multiparty-computation"
+            },
+            {
+              "id": "67",
               "ref": "security/quantum"
             }
           ]
@@ -12812,6 +12816,19 @@ const courseCatalog = {
             "computing-basics/malware"
           ],
           "page": "security/ddos-defense.html"
+        },
+        {
+          "id": "multiparty-computation",
+          "title": "서로 숨긴 채 함께 셈하기",
+          "titleEn": "Computing together while hiding the inputs",
+          "question": "세 사람이 자기 연봉을 알려 주지 않고 평균만 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/zero-knowledge",
+            "security/crypto",
+            "math/modular"
+          ],
+          "page": "security/multiparty-computation.html"
         }
       ]
     },
@@ -15641,6 +15658,7 @@ const courseCatalog = {
     "security/penetration-testing": "security",
     "security/governance": "security",
     "security/zero-knowledge": "security",
+    "security/multiparty-computation": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",
