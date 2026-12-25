@@ -3974,6 +3974,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "software-engineering/configuration-management"
+            },
+            {
+              "id": "54",
+              "ref": "software-engineering/dependency-management"
             }
           ]
         }
@@ -13959,6 +13963,23 @@ const courseCatalog = {
           "page": "software-engineering/equivalence-partitioning.html"
         },
         {
+          "id": "dependency-management",
+          "title": "QR 쿠폰, 만들까 들여올까",
+          "titleEn": "QR coupons: build or bring in",
+          "question": "필요한 기능을 직접 만들까요, 남이 만든 라이브러리를 들여와 관리할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/builds",
+            "software-engineering/compatibility-versioning",
+            "software-engineering/frameworks",
+            "programming/libraries",
+            "computing-basics/intellectual-property",
+            "security/supply-chain",
+            "math/relations"
+          ],
+          "page": "software-engineering/dependency-management.html"
+        },
+        {
           "id": "coverage-mutation",
           "title": "다 지나갔는데 놓친 잘못",
           "titleEn": "Every line run, one fault missed",
@@ -16712,6 +16733,7 @@ const courseCatalog = {
     "software-engineering/coverage-mutation": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
+    "software-engineering/dependency-management": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

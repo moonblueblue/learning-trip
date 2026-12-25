@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="필요한 기능을 직접 만들까요, 남이 만든 라이브러리를 들여와 관리할까요?">
+<title>QR 쿠폰, 만들까 들여올까</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=70da903062997400"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6ff4561c8ba10c6c"></script>
+<script defer blocking="render" src="./dependency-management.en.js?v=7fd4b4a3a504470f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 빌드·통합·릴리스</p>
+    <h1>QR 쿠폰, 만들까 들여올까</h1>
+    <p>필요한 기능을 직접 만들까요, 남이 만든 라이브러리를 들여와 관리할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">빵집 주문 앱과 라이브러리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">빵집 주문 앱과 라이브러리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/dependency-management.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 앱에서 라이브러리로 가는 화살표는 앱이 무엇에 기대는지를 보인다. 라이브러리 이름과 판 번호, 걸리는 시간은 지어낸 예이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "필요한 기능을 직접 만들까요, 남이 만든 라이브러리를 들여와 관리할까요?",
+ "terms": [
+  {
+   "term": "재사용",
+   "meaning": "새로 만들지 않고 이미 있는 코드나 라이브러리를 다시 가져다 쓰는 일.",
+   "step": 3
+  },
+  {
+   "term": "추이적 의존성",
+   "meaning": "직접 고르지는 않았지만, 내가 쓰는 라이브러리가 다시 쓰고 있어 함께 기대게 되는 라이브러리와의 관계.",
+   "step": 4
+  },
+  {
+   "term": "패키지 관리자",
+   "meaning": "쓰는 라이브러리와 그 판을 적어 두면 알맞은 판을 찾아 받아 설치하고 갱신해 주는 도구.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "필요한 기능",
+   "role": "문제",
+   "title": "QR 쿠폰을 만들 길이 둘입니다",
+   "body": "빵집 주문 앱에 QR 쿠폰이 필요합니다. 직접 만들면 4주가 걸립니다. 인터넷에는 남이 만든 QR 라이브러리가 있지만, 들여와도 되는지는 아직 모릅니다.",
+   "takeaway": "두 종이의 같은 네 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "아직"
+    ],
+    [
+     "고정한 판",
+     "없음"
+    ],
+    [
+     "쿠폰",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 없음",
+      "tagTone": "gray"
+     },
+     "d": {
+      "type": "sheet",
+      "name": "직접 만들기",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 4주 뒤",
+       "라이선스: 우리 것",
+       "관리: 우리가",
+       "의존성: 없음"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: ?",
+       "라이선스: ?",
+       "관리: ?",
+       "의존성: ?"
+      ]
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": null,
+      "waiting": true,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": null,
+      "waiting": true,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 주문 앱에서 점선 화살표 둘이 갈라집니다. 위쪽의 직접 만들기 종이에는 기능: 4주 뒤, 라이선스: 우리 것, 관리: 우리가, 의존성: 없음이 적혀 있고, 가운데의 QR 라이브러리 종이는 네 줄이 모두 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 가지 따지기",
+   "role": "해 보기",
+   "title": "네 가지를 확인하니 물음표가 풀립니다",
+   "body": "팀은 기능이 맞는지, 라이선스가 가게 앱에 써도 된다고 하는지 읽습니다. 지난달에도 고친 기록이 있어 관리도 활발합니다. 다만 이 라이브러리도 다른 라이브러리 하나에 기대므로 그 위험까지 함께 들어옵니다.",
+   "takeaway": "QR 라이브러리에서 초록이 아닌 줄을 찾아보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "아직"
+    ],
+    [
+     "고정한 판",
+     "없음"
+    ],
+    [
+     "쿠폰",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 없음",
+      "tagTone": "gray"
+     },
+     "d": {
+      "type": "sheet",
+      "name": "직접 만들기",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 4주 뒤",
+       "라이선스: 우리 것",
+       "관리: 우리가",
+       "의존성: 없음"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": null,
+      "waiting": true,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": null,
+      "waiting": true,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": null
+   },
+   "description": "QR 라이브러리 종이의 물음표가 바뀝니다. 기능: 맞음, 라이선스: 허용, 관리: 활발 세 줄은 초록이고, 의존성: 하나는 검정입니다. 직접 만들기 종이는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 정하기",
+   "role": "해 보기",
+   "title": "QR 라이브러리를 들여오기로 합니다",
+   "body": "QR 그림을 만드는 법은 어느 앱에서나 같아서 4주를 들여 새로 만들 까닭이 없습니다. 라이선스가 막히거나 아무도 돌보지 않았다면 직접 만드는 쪽을 골랐을 것입니다. 이렇게 이미 있는 것을 가져다 쓰는 일이 재사용입니다.",
+   "takeaway": "남은 화살표가 어느 종이로 가는지 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "재사용"
+    ],
+    [
+     "고정한 판",
+     "없음"
+    ],
+    [
+     "쿠폰",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 없음",
+      "tagTone": "gray"
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "sub": "재사용",
+      "nameTone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "직접 만들기 종이와 점선이 사라집니다. 주문 앱에서 QR 라이브러리로 가는 화살표가 회색 실선이 되고, QR 라이브러리의 이름표가 청록이 되며 둘째 줄에 재사용이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "딸려 온 것",
+   "role": "해 보기",
+   "title": "고르지 않은 라이브러리에도 기대게 됩니다",
+   "body": "QR 라이브러리는 그림을 줄일 때 압축 라이브러리를 씁니다. 앱이 QR에 기대고 QR이 압축에 기대니, 앱은 압축에도 기댑니다. 이렇게 건너서 이어지는 관계가 추이적 의존성입니다.",
+   "takeaway": "주문 앱에서 화살표를 끝까지 따라가 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "재사용"
+    ],
+    [
+     "고정한 판",
+     "없음"
+    ],
+    [
+     "쿠폰",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 없음",
+      "tagTone": "gray"
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "sub": "재사용",
+      "nameTone": "teal"
+     },
+     "z": {
+      "type": "sheet",
+      "name": "압축 라이브러리",
+      "nameSide": "right",
+      "topPad": true,
+      "w": 117,
+      "rows": [
+       "기능: 압축",
+       "의존성: 없음"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bz": {
+      "from": "b",
+      "to": "z",
+      "label": "추이적 의존성",
+      "labelTone": "teal",
+      "reference": null,
+      "waiting": null,
+      "relation": true,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 압축 라이브러리 종이가 생깁니다. QR 라이브러리에서 거기로 회색 화살표가 가고, 그 위에 청록으로 추이적 의존성이라고 적혀 있습니다. 화살표가 주문 앱, QR 라이브러리, 압축 라이브러리로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판 적어 두기",
+   "role": "해 보기",
+   "title": "도구가 딸려 온 것까지 판을 적습니다",
+   "body": "패키지 관리자는 앱이 쓰는 라이브러리와 그것이 다시 쓰는 라이브러리를 찾아 알맞은 판을 받습니다. 그리고 받은 판을 모두 lock 파일에 적습니다. lock 파일은 다음에도 같은 판을 받게 하는 목록입니다.",
+   "takeaway": "lock 파일에 몇 줄이 적히는지 세어 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "재사용"
+    ],
+    [
+     "고정한 판",
+     "둘 다"
+    ],
+    [
+     "쿠폰",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 없음",
+      "tagTone": "gray"
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "sub": "재사용",
+      "nameTone": "teal"
+     },
+     "z": {
+      "type": "sheet",
+      "name": "압축 라이브러리",
+      "nameSide": "right",
+      "topPad": true,
+      "w": 117,
+      "rows": [
+       "기능: 압축",
+       "의존성: 없음"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "package",
+      "name": "패키지 관리자",
+      "sub": "판 찾아 적기",
+      "nameSide": "right",
+      "nameTone": "teal"
+     },
+     "k": {
+      "type": "sheet",
+      "name": "lock 파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "QR 2.1.0",
+       "압축 1.4.2"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bz": {
+      "from": "b",
+      "to": "z",
+      "label": "추이적 의존성",
+      "labelTone": "teal",
+      "reference": null,
+      "waiting": null,
+      "relation": true,
+      "cut": null,
+      "carry": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "carry": {
+       "value": "두 판",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "carry": {
+       "value": "두 판",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽에 청록 이름표가 붙은 패키지 관리자 상자와 lock 파일 종이가 생깁니다. QR 라이브러리에서 패키지 관리자를 지나 lock 파일로 두 판이 가고, lock 파일에 QR 2.1.0과 압축 1.4.2가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로 설치",
+   "role": "답",
+   "title": "따져서 들여오고, 적힌 판 그대로 씁니다",
+   "body": "lock 파일에 적힌 두 판을 그대로 설치하니 앱에 QR 쿠폰이 됩니다. 누가 언제 설치해도 같은 판이 들어옵니다. 들여오는 쪽을 고르면 이렇게 판을 관리하는 일까지 맡게 됩니다.",
+   "takeaway": "lock 파일에서 나온 화살표가 닿자 앱이 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "재사용"
+    ],
+    [
+     "고정한 판",
+     "둘 다"
+    ],
+    [
+     "쿠폰",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 됨",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "sub": "재사용",
+      "nameTone": "teal"
+     },
+     "z": {
+      "type": "sheet",
+      "name": "압축 라이브러리",
+      "nameSide": "right",
+      "topPad": true,
+      "w": 117,
+      "rows": [
+       "기능: 압축",
+       "의존성: 없음"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "package",
+      "name": "패키지 관리자",
+      "sub": "판 찾아 적기",
+      "nameSide": "right",
+      "nameTone": "teal"
+     },
+     "k": {
+      "type": "sheet",
+      "name": "lock 파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "QR 2.1.0",
+       "압축 1.4.2"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bz": {
+      "from": "b",
+      "to": "z",
+      "label": "추이적 의존성",
+      "labelTone": "teal",
+      "reference": null,
+      "waiting": null,
+      "relation": true,
+      "cut": null,
+      "carry": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "적힌 판",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "lock 파일에서 주문 앱으로 적힌 판이 가고, 주문 앱이 초록이 되며 위의 알약이 쿠폰 됨으로 바뀝니다. 앱에서 QR 라이브러리와 압축 라이브러리로 이어진 화살표는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고친 판 나옴",
+   "role": "사례",
+   "title": "끝 번호만 바뀌고 테스트도 통과해 올립니다",
+   "body": "QR 라이브러리의 2.1.1판이 나왔습니다. 유의적 버전에서 끝 번호만 오르면 고장을 고친 판이라는 약속입니다. 앱의 테스트도 통과했으니 lock 파일의 판을 올립니다.",
+   "takeaway": "lock 파일의 어느 줄이 바뀌는지 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "재사용"
+    ],
+    [
+     "고정한 판",
+     "QR 2.1.1"
+    ],
+    [
+     "쿠폰",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 됨",
+      "tagTone": "green",
+      "done": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "sub": "재사용",
+      "nameTone": "teal"
+     },
+     "z": {
+      "type": "sheet",
+      "name": "압축 라이브러리",
+      "nameSide": "right",
+      "topPad": true,
+      "w": 117,
+      "rows": [
+       "기능: 압축",
+       "의존성: 없음"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "package",
+      "name": "패키지 관리자",
+      "sub": "판 찾아 적기",
+      "nameSide": "right",
+      "nameTone": "teal"
+     },
+     "k": {
+      "type": "sheet",
+      "name": "lock 파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "QR 2.1.1",
+       "압축 1.4.2"
+      ],
+      "reveal": [
+       0
+      ],
+      "before": [
+       "QR 2.1.0",
+       "압축 1.4.2"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "name": "갱신 검토",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 127,
+      "rows": [
+       "새 판: 2.1.1",
+       "끝 번호: 고장 수정",
+       "테스트: 통과"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bz": {
+      "from": "b",
+      "to": "z",
+      "label": "추이적 의존성",
+      "labelTone": "teal",
+      "reference": null,
+      "waiting": null,
+      "relation": true,
+      "cut": null,
+      "carry": null
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "carry": {
+       "value": "QR 2.1.1",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "QR 2.1.1",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽에 갱신 검토 종이가 생기고 새 판: 2.1.1이 적혀 있습니다. 끝 번호: 고장 수정과 테스트: 통과는 초록입니다. 거기서 패키지 관리자를 지나 lock 파일로 QR 2.1.1이 가고, 첫 줄이 QR 2.1.0에서 QR 2.1.1로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 판 나옴",
+   "role": "사례",
+   "title": "첫 번호가 바뀌고 테스트가 실패해 미룹니다",
+   "body": "이번에는 3.0.0판입니다. 첫 번호가 오르면 호환이 깨져 쓰던 방법이 안 통할 수 있다는 뜻이고, 앱의 테스트도 실패했습니다. 앱을 고칠 때까지 lock 파일은 2.1.1판에 둡니다.",
+   "takeaway": "끊긴 선 너머의 lock 파일이 그대로인지 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "재사용"
+    ],
+    [
+     "고정한 판",
+     "QR 2.1.1"
+    ],
+    [
+     "쿠폰",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 됨",
+      "tagTone": "green",
+      "done": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "sub": "재사용",
+      "nameTone": "teal"
+     },
+     "z": {
+      "type": "sheet",
+      "name": "압축 라이브러리",
+      "nameSide": "right",
+      "topPad": true,
+      "w": 117,
+      "rows": [
+       "기능: 압축",
+       "의존성: 없음"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "package",
+      "name": "패키지 관리자",
+      "sub": "판 찾아 적기",
+      "nameSide": "right",
+      "nameTone": "teal"
+     },
+     "k": {
+      "type": "sheet",
+      "name": "lock 파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "QR 2.1.1",
+       "압축 1.4.2"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "name": "갱신 검토",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 127,
+      "rows": [
+       "새 판: 3.0.0",
+       "첫 번호: 호환 깨짐",
+       "테스트: 실패"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bz": {
+      "from": "b",
+      "to": "z",
+      "label": "추이적 의존성",
+      "labelTone": "teal",
+      "reference": null,
+      "waiting": null,
+      "relation": true,
+      "cut": null,
+      "carry": null
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "갱신 검토 종이가 새 판: 3.0.0으로 바뀌고, 첫 번호: 호환 깨짐과 테스트: 실패가 빨강입니다. 패키지 관리자로 가는 선은 빨간 점선으로 끊기고, lock 파일은 QR 2.1.1과 압축 1.4.2 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "들여오면 고르고, 고정하고, 확인합니다",
+   "body": "네 가지를 따져 재사용할지 정합니다. 들여왔으면 추이적 의존성까지 패키지 관리자로 적어 고정합니다. 새 판은 번호와 테스트를 보고 올리니, 앱에는 확인한 판만 들어옵니다.",
+   "takeaway": "앱으로 들어오는 판이 어느 종이에서 오는지 보세요.",
+   "chips": [
+    [
+     "만드는 길",
+     "재사용"
+    ],
+    [
+     "고정한 판",
+     "QR 2.1.1"
+    ],
+    [
+     "쿠폰",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "smartphone",
+      "name": "주문 앱",
+      "nameSide": "below",
+      "tag": "쿠폰 됨",
+      "tagTone": "green",
+      "done": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "QR 라이브러리",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 134,
+      "rows": [
+       "기능: 맞음",
+       "라이선스: 허용",
+       "관리: 활발",
+       "의존성: 하나"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "sub": "재사용",
+      "nameTone": "teal"
+     },
+     "z": {
+      "type": "sheet",
+      "name": "압축 라이브러리",
+      "nameSide": "right",
+      "topPad": true,
+      "w": 117,
+      "rows": [
+       "기능: 압축",
+       "의존성: 없음"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "package",
+      "name": "패키지 관리자",
+      "sub": "판 찾아 적기",
+      "nameSide": "right",
+      "nameTone": "teal"
+     },
+     "k": {
+      "type": "sheet",
+      "name": "lock 파일",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "QR 2.1.1",
+       "압축 1.4.2"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "name": "갱신 검토",
+      "nameSide": "below",
+      "topPad": true,
+      "w": 127,
+      "rows": [
+       "새 판: 3.0.0",
+       "첫 번호: 호환 깨짐",
+       "테스트: 실패"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bz": {
+      "from": "b",
+      "to": "z",
+      "label": "추이적 의존성",
+      "labelTone": "teal",
+      "reference": null,
+      "waiting": null,
+      "relation": true,
+      "cut": null,
+      "carry": null
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "확인한 판",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "cut": true
+     }
+    },
+    "memo": "고르고, 고정하고, 확인"
+   },
+   "description": "lock 파일에서 주문 앱으로 확인한 판이 갑니다. 3.0.0판은 끊긴 선 너머에 남아 있고, 앱에서 QR 라이브러리와 압축 라이브러리로 이어진 화살표도 그대로입니다. 메모는 고르고, 고정하고, 확인하기입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-14.1, 0], "b": [0, 0], "z": [25.6, 0], "p": [0, 16], "k": [-14.1, 16], "d": [-14.2, 16.4], "t": [19.6, 16]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
