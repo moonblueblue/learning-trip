@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="누구나 쓸 수 있는 `/tmp` 에서, 왜 남의 파일은 지울 수 없을까요?">
+<title>특수 비트와 사람별 허락</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0ecb657e0baf82d4"></script>
+<script defer blocking="render" src="./special-bits.en.js?v=1fdeaf51b584980b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 사용자와 권한</p>
+    <h1>특수 비트와 사람별 허락</h1>
+    <p>누구나 쓸 수 있는 `/tmp` 에서, 왜 남의 파일은 지울 수 없을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">함께 쓰는 폴더 둘</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">함께 쓰는 폴더 둘</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/special-bits.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 숫자로 적을 때는 맨 앞 한 자리다. 스티키 비트는 1, setgid 는 2 라서 /tmp 는 1777, 팀 폴더는 2770 이다. 새 파일을 그룹이 고칠 수 있게 하려면 umask 도 002 로 둔다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "folder",
+ "question": "누구나 쓸 수 있는 `/tmp` 에서, 왜 남의 파일은 지울 수 없을까요?",
+ "terms": [
+  {
+   "term": "스티키 비트",
+   "meaning": "폴더에 켜면 그 안의 파일을 주인만 지우거나 이름을 바꿀 수 있게 하는 비트",
+   "step": 3
+  },
+  {
+   "term": "기본 접근 제어 목록",
+   "meaning": "폴더에 걸어 두면 그 안에 새로 생기는 파일과 폴더가 물려받는 사람별 허락",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지워지지 않음",
+   "role": "문제",
+   "title": "누구나 쓰는 폴더인데 지워지지 않습니다",
+   "body": "/tmp 는 모든 사용자가 임시 파일을 두는 폴더라 누구에게나 w 가 있습니다. 두리가 하나의 파일을 지우려고 rm hana.txt 를 치자 Operation not permitted 가 나옵니다. 왜일까요?",
+   "takeaway": "/tmp 의 권한에서 아직 물음표인 자리를 찾아보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "거절"
+    ],
+    [
+     "새 파일 그룹",
+     "?"
+    ],
+    [
+     "유나",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrw?",
+       "hana.txt"
+      ]
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 두리 (dev) 가 있고, 뒤쪽 폴더 /tmp 로 가는 길이 붉게 끊겨 있습니다. 폴더에는 drwxrwxrw 와 물음표 하나, 그 아래에 hana.txt 가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보통 폴더",
+   "role": "해 보기",
+   "title": "지우기는 폴더에 쓰는 일입니다",
+   "body": "팀 폴더 /srv/team 에서 똑같이 해 봅니다. 이번에는 지워집니다. 파일을 지우는 일은 폴더에서 이름 한 줄을 빼는 일이라, 파일의 권한이 아니라 폴더의 w 를 봅니다. 두리는 그룹 dev 라서 w 가 있습니다.",
+   "takeaway": "두 폴더에서 hana.txt 라는 이름이 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "됨"
+    ],
+    [
+     "새 파일 그룹",
+     "?"
+    ],
+    [
+     "유나",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrw?",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwx---",
+       "h̶a̶n̶a̶.̶t̶x̶t̶"
+      ],
+      "sub": "그룹 dev",
+      "reveal": true
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "rm hana.txt"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽에 그룹 dev 의 폴더 /srv/team 이 서고 rm hana.txt 가 두리에게서 그리로 갑니다. 폴더에는 drwxrwx--- 가 적혀 있고, 둘째 줄의 hana.txt 에는 가로줄이 그어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝의 t",
+   "role": "답",
+   "title": "t 가 켜진 폴더에서는 주인만 지웁니다",
+   "body": "/tmp 의 마지막 글자는 x 가 아니라 t 입니다. 이 비트를 스티키 비트라고 합니다. 켜진 폴더에서는 w 가 있어도 파일의 주인, 폴더의 주인, root 만 지웁니다. 다른 폴더에는 chmod +t 로 켭니다.",
+   "takeaway": "두 폴더의 마지막 글자를 견줘 보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "거절"
+    ],
+    [
+     "새 파일 그룹",
+     "?"
+    ],
+    [
+     "유나",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrwt",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwx---",
+       "h̶a̶n̶a̶.̶t̶x̶t̶"
+      ],
+      "sub": "그룹 dev",
+      "reveal": true
+     },
+     "q": {
+      "type": "label",
+      "at": "t",
+      "dx": -3.8,
+      "dy": 10.6,
+      "text": "스티키 비트 t",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "/tmp 의 물음표가 t 로 바뀌어 drwxrwxrwt 가 되고 폴더 위에 스티키 비트 t 라는 이름이 붙습니다. /tmp 로 가는 길은 그대로 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 파일의 그룹",
+   "role": "사례",
+   "title": "새 파일은 만든 사람의 그룹이 됩니다",
+   "body": "이번에는 두리가 팀 폴더에 plan 을 만듭니다. 새 파일의 그룹은 폴더가 아니라 만든 사람을 따르므로 dev 가 아니라 duri 가 됩니다. 그러면 dev 의 동료는 이 파일을 그룹으로서 쓸 수 없습니다.",
+   "takeaway": "팀 폴더의 둘째 줄에서 괄호 안의 그룹을 보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "됨"
+    ],
+    [
+     "새 파일 그룹",
+     "duri"
+    ],
+    [
+     "유나",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrwt",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 92,
+      "slip": [
+       "drwxrwx---",
+       "plan (duri)"
+      ],
+      "sub": "그룹 dev",
+      "reveal": true
+     },
+     "q": {
+      "type": "label",
+      "at": "t",
+      "dx": -3.8,
+      "dy": 10.6,
+      "text": "스티키 비트 t",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "touch plan"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "touch plan 이 두리에게서 /srv/team 으로 가고 둘째 줄에 plan (duri) 가 나타납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그룹 물려주기",
+   "role": "사례",
+   "title": "chmod g+s 를 걸면 폴더의 그룹을 따릅니다",
+   "body": "폴더에 chmod g+s 를 걸면 그룹의 x 자리가 s 로 바뀝니다. setgid 라고 적는 비트입니다. 그 뒤에 만든 파일은 폴더의 그룹 dev 를 물려받아, 팀이 함께 쓸 수 있습니다. t 는 지우기를, s 는 새 파일의 그룹을 바꿉니다.",
+   "takeaway": "권한에서 s 로 바뀐 자리와 plan 의 그룹을 함께 보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "됨"
+    ],
+    [
+     "새 파일 그룹",
+     "dev"
+    ],
+    [
+     "유나",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrwt",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 92,
+      "slip": [
+       "drwxrws---",
+       "plan (dev)"
+      ],
+      "sub": "그룹 dev",
+      "reveal": true
+     },
+     "q": {
+      "type": "label",
+      "at": "t",
+      "dx": -3.8,
+      "dy": 10.6,
+      "text": "스티키 비트 t",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "touch plan"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 폴더가 drwxrws--- 로 바뀌어 있고, touch plan 이 다시 가자 둘째 줄이 plan (dev) 가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그룹 밖 한 사람",
+   "role": "사례",
+   "title": "유나는 그룹 밖이라 못 들어갑니다",
+   "body": "감사를 맡은 유나는 이 폴더를 읽기만 하면 됩니다. dev 에 넣으면 고칠 수도 있게 되고, 나머지에게 열면 아무나 봅니다. 주인, 그룹, 나머지 세 칸으로는 한 사람만 허락할 수 없습니다.",
+   "takeaway": "유나에게 맞는 칸이 폴더의 권한 어디인지 찾아보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "됨"
+    ],
+    [
+     "새 파일 그룹",
+     "dev"
+    ],
+    [
+     "유나",
+     "거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrwt",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 92,
+      "slip": [
+       "drwxrws---",
+       "plan (dev)"
+      ],
+      "sub": "그룹 dev",
+      "reveal": true
+     },
+     "q": {
+      "type": "label",
+      "at": "t",
+      "dx": -3.8,
+      "dy": 10.6,
+      "text": "스티키 비트 t",
+      "tone": "teal",
+      "align": "center"
+     },
+     "y": {
+      "type": "person",
+      "label": "유나 (dev 밖)",
+      "color": "apricot"
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "reference": true
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 유나 (dev 밖) 가 서고, 팀 폴더로 가는 길이 붉게 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사람별 허락",
+   "role": "사례",
+   "title": "setfacl 로 한 사람만 더 허락합니다",
+   "body": "setfacl -m u:yuna:rx /srv/team 을 치면 폴더에 접근 제어 목록이 붙고 유나에게만 r-x 가 생깁니다. ls -l 에는 권한 끝에 + 가 보이고, 내용은 getfacl 로 봅니다.",
+   "takeaway": "폴더의 권한 끝에 새로 붙은 글자와 유나의 길을 보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "됨"
+    ],
+    [
+     "새 파일 그룹",
+     "dev"
+    ],
+    [
+     "유나",
+     "봄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrwt",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 92,
+      "slip": [
+       "drwxrws---+",
+       "plan (dev)"
+      ],
+      "sub": "그룹 dev",
+      "reveal": true
+     },
+     "q": {
+      "type": "label",
+      "at": "t",
+      "dx": -3.8,
+      "dy": 10.6,
+      "text": "스티키 비트 t",
+      "tone": "teal",
+      "align": "center"
+     },
+     "y": {
+      "type": "person",
+      "label": "유나 (dev 밖)",
+      "color": "apricot"
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "접근 제어 목록",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "유나: r-x"
+      ]
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "reference": true
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "carry": {
+       "value": "ls"
+      },
+      "phase": 1
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "유나 r-x"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 폴더 뒤에 접근 제어 목록이라는 종이가 서고 유나: r-x 가 적혀 있습니다. 그 허락이 폴더로 가자 권한이 drwxrws---+ 가 되고, 유나의 길이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앞으로 생길 파일",
+   "role": "사례",
+   "title": "새 파일에도 이어지게 기본 목록을 겁니다",
+   "body": "앞의 목록은 폴더에만 붙어서, 나중에 생긴 파일은 유나에게 닫혀 있을 수 있습니다. setfacl -d -m u:yuna:rx 로 기본 접근 제어 목록을 걸면, 그 뒤에 만든 파일이 유나의 허락을 물려받아 저마다 + 가 붙습니다.",
+   "takeaway": "폴더 안의 plan 에 무엇이 붙었는지 보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "됨"
+    ],
+    [
+     "새 파일 그룹",
+     "dev"
+    ],
+    [
+     "유나",
+     "새 파일도"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrwt",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 92,
+      "slip": [
+       "drwxrws---+",
+       "plan (dev)+"
+      ],
+      "sub": "그룹 dev",
+      "reveal": true
+     },
+     "q": {
+      "type": "label",
+      "at": "t",
+      "dx": -3.8,
+      "dy": 10.6,
+      "text": "스티키 비트 t",
+      "tone": "teal",
+      "align": "center"
+     },
+     "y": {
+      "type": "person",
+      "label": "유나 (dev 밖)",
+      "color": "apricot"
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "접근 제어 목록",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "유나: r-x"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "기본 접근 제어 목록",
+      "tabTone": "teal",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "유나: r-x"
+      ]
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "reference": true
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "reference": true
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "reference": true
+     },
+     "ng": {
+      "from": "n",
+      "to": "g",
+      "carry": {
+       "value": "유나 r-x"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 폴더 오른쪽에 기본 접근 제어 목록이라는 종이가 서고 유나: r-x 가 적혀 있습니다. 그 허락이 폴더로 가자 둘째 줄이 plan (dev)+ 가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "t 는 지우기, s 는 그룹, + 는 한 사람",
+   "body": "함께 쓰는 폴더가 이상하게 굴면 ls -ld 로 권한의 끝과 그룹 자리를 봅니다. t, s, + 가운데 무엇이 켜졌는지로 까닭을 짚습니다. 다음 장은 이 파일들을 터미널에서 고치는 편집기입니다.",
+   "takeaway": "두 폴더의 권한에서 t, s, + 를 하나씩 찾아 무엇을 바꾸는지 말해 보세요.",
+   "chips": [
+    [
+     "남의 파일 지우기",
+     "t 가 막음"
+    ],
+    [
+     "새 파일 그룹",
+     "s 가 정함"
+    ],
+    [
+     "유나",
+     "+ 가 허락"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "person",
+      "label": "두리 (dev)",
+      "color": "indigo"
+     },
+     "t": {
+      "type": "folder",
+      "open": true,
+      "name": "/tmp",
+      "nameSide": "below",
+      "w": 128,
+      "h": 91,
+      "slip": [
+       "drwxrwxrwt",
+       "hana.txt"
+      ]
+     },
+     "g": {
+      "type": "folder",
+      "open": true,
+      "name": "/srv/team",
+      "nameSide": "below",
+      "w": 128,
+      "h": 92,
+      "slip": [
+       "drwxrws---+",
+       "plan (dev)+"
+      ],
+      "sub": "그룹 dev"
+     },
+     "q": {
+      "type": "label",
+      "at": "t",
+      "dx": -3.8,
+      "dy": 10.6,
+      "text": "스티키 비트 t",
+      "tone": "teal",
+      "align": "center"
+     },
+     "y": {
+      "type": "person",
+      "label": "유나 (dev 밖)",
+      "color": "apricot"
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "접근 제어 목록",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "유나: r-x"
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "기본 접근 제어 목록",
+      "tabTone": "teal",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "유나: r-x"
+      ]
+     }
+    },
+    "links": {
+     "dt": {
+      "from": "d",
+      "to": "t",
+      "cut": true
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "reference": true
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "reference": true
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "reference": true
+     },
+     "ng": {
+      "from": "n",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": "t 지우기, s 그룹, + 한 사람"
+   },
+   "description": "흐름이 멈추고 두 폴더와 목록 둘, 두리와 유나가 회색 선으로 이어져 있습니다. /tmp 에는 t, 팀 폴더에는 s 와 + 가 있고 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["folder", "label", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"d": [0, 0], "t": [0, 15.2], "g": [16, 0], "y": [16, -15], "a": [16, 16.4], "n": [33.5, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
