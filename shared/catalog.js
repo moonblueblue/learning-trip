@@ -4035,6 +4035,10 @@ const courseCatalog = {
             {
               "id": "66",
               "ref": "software-engineering/estimation"
+            },
+            {
+              "id": "67",
+              "ref": "software-engineering/scheduling-risk"
             }
           ]
         }
@@ -14308,6 +14312,21 @@ const courseCatalog = {
           "page": "software-engineering/estimation.html"
         },
         {
+          "id": "scheduling-risk",
+          "title": "늦으면 안 되는 일의 줄 찾기",
+          "titleEn": "Finding the line of tasks that must not slip",
+          "question": "할 일 열 개 가운데 무엇을 먼저 해야 정한 날짜를 지킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/estimation",
+            "software-engineering/iterative-incremental",
+            "math/dags",
+            "algorithms/topological-sort",
+            "security/risk"
+          ],
+          "page": "software-engineering/scheduling-risk.html"
+        },
+        {
           "id": "legacy-change",
           "title": "오래된 코드 한 줄이 미치는 곳",
           "titleEn": "How far one old line reaches",
@@ -17440,6 +17459,7 @@ const courseCatalog = {
     "software-engineering/reliability": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
+    "software-engineering/scheduling-risk": "software-engineering",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
