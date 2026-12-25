@@ -297,6 +297,9 @@ const Stage = (() => {
       const off = width / 2 * Math.abs(ux) + (23 / 2 + 2) * Math.abs(uy) + CUT_CLEAR;
       [nx, ny] = [ux * off, uy * off];
     }
+    // A loop over its object with above: true keeps its words over its crown, so both of its corners show and it reads
+    // as one way out and back, not as two short lines (programming-languages/scanner-automata, blind review).
+    if (spec.loop?.above && spec.label) ny = -(23 / 2 + 8);
     let left = mx + nx;
     if (spec.label) {
       pill(g, mx + nx, my + ny, spec.label, {tone: spec.labelTone ?? 'paper'});
@@ -767,7 +770,8 @@ const Stage = (() => {
           const rise = typeof spec.loop === 'object' && spec.loop.reach ? spec.loop.reach : 26;
           // A screen offset (sx, sy) at the top face as floor units: 14 (dx + dy) = sx, 7 (dx - dy) = sy.
           const at = (sx, sy, z) => [a.x + (sx / 14 + sy / 7) / 2, a.y + (sx / 14 - sy / 7) / 2, z];
-          const sx = .45 * rx, sy = -Math.sqrt(1 - .45 * .45) * ry;  // on the back rim
+          const half = spec.loop.half ?? .45;  // half its width, as a share of the object's (wider reads as a loop on a node)
+          const sx = half * rx, sy = -Math.sqrt(1 - half * half) * ry;  // on the back rim
           const gap = spec.relation && !spec.carry ? Math.min(6, Math.max(0, rise - 20)) : 0;
           return [at(-sx, sy, h + gap), at(-sx, sy, h + rise), at(sx, sy, h + rise), at(sx, sy, h + gap)];
         }
