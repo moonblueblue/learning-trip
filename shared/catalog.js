@@ -4094,6 +4094,10 @@ const courseCatalog = {
             },
             {
               "id": "4",
+              "ref": "parallel-distributed/granularity"
+            },
+            {
+              "id": "5",
               "ref": "parallel-distributed/reduction"
             }
           ]
@@ -4106,7 +4110,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "parallel-distributed/tail-latency"
             }
           ]
@@ -14627,6 +14631,20 @@ const courseCatalog = {
             "software-engineering/performance-testing"
           ],
           "page": "parallel-distributed/tail-latency.html"
+        },
+        {
+          "id": "granularity",
+          "title": "한 번에 얼마씩 나눠 줄까",
+          "titleEn": "How much to hand out at a time",
+          "question": "크기가 제각각인 사진 1000장을 일꾼 넷에게 나눌 때, 한 장씩 건네는 것과 250장씩 한꺼번에 건네는 것 가운데 어느 쪽이 먼저 끝날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/task-graph",
+            "os/thread-pools",
+            "os/threads",
+            "computing-basics/parallel"
+          ],
+          "page": "parallel-distributed/granularity.html"
         }
       ]
     },
@@ -17846,6 +17864,7 @@ const courseCatalog = {
     "parallel-distributed/why-distribute": "parallel-distributed",
     "parallel-distributed/dependencies": "parallel-distributed",
     "parallel-distributed/task-graph": "parallel-distributed",
+    "parallel-distributed/granularity": "parallel-distributed",
     "parallel-distributed/reduction": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
