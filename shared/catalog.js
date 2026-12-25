@@ -4744,6 +4744,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "ai-intro/rules-and-examples"
+            },
+            {
+              "id": "30",
+              "ref": "ai-intro/ai-ml-dl"
             }
           ]
         }
@@ -15540,6 +15544,19 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "ai-intro/rules-and-examples.html"
+        },
+        {
+          "id": "ai-ml-dl",
+          "title": "AI, 머신러닝, 딥러닝",
+          "titleEn": "AI, machine learning, deep learning",
+          "question": "사람이 규칙을 적은 길 안내, 예시 메일로 기준을 얻은 스팸 거르기, 사진 수백만 장으로 스스로 기준을 만든 얼굴 찾기 앱은 모두 AI 일까요, 셋은 서로 어떤 관계일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/rules-and-examples",
+            "computing-basics/data-information",
+            "math/set-operations"
+          ],
+          "page": "ai-intro/ai-ml-dl.html"
         }
       ]
     },
@@ -16447,6 +16464,7 @@ const courseCatalog = {
     "ai-intro/learning-agent": "ai-intro",
     "ai-intro/decision-owner": "ai-intro",
     "ai-intro/representations": "ai-intro",
-    "ai-intro/rules-and-examples": "ai-intro"
+    "ai-intro/rules-and-examples": "ai-intro",
+    "ai-intro/ai-ml-dl": "ai-intro"
   }
 };
