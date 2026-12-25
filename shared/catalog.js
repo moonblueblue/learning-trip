@@ -4508,6 +4508,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "linux/kernel-parameters"
+            },
+            {
+              "id": "60",
+              "ref": "linux/firewall"
             }
           ]
         },
@@ -4519,8 +4523,12 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/service-privileges"
+            },
+            {
+              "id": "62",
+              "ref": "linux/login-auth"
             }
           ]
         },
@@ -4532,7 +4540,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "63",
               "ref": "linux/hotplug"
             }
           ]
@@ -15025,6 +15033,39 @@ const courseCatalog = {
             "network/forwarding"
           ],
           "page": "linux/kernel-parameters.html"
+        },
+        {
+          "id": "login-auth",
+          "title": "확인하는 일은 부품에 맡긴다",
+          "titleEn": "Checking is left to the parts",
+          "question": "비밀번호를 다섯 번 틀린 계정을 잠그거나 일회용 번호를 더하려면, 로그인하는 프로그램마다 코드를 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/ssh-keys",
+            "linux/system-logs",
+            "linux/accounts",
+            "linux/superuser",
+            "linux/name-lookup",
+            "computing-basics/authentication"
+          ],
+          "page": "linux/login-auth.html"
+        },
+        {
+          "id": "firewall",
+          "title": "막았더니 답도 막혔다",
+          "titleEn": "Blocked, and the replies went too",
+          "question": "웹 포트만 열고 나머지를 모두 막았더니, 왜 서버가 밖으로 보낸 요청의 답까지 막혔을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/kernel-parameters",
+            "linux/listening",
+            "linux/network-diagnosis",
+            "network/netfilter",
+            "network/forwarding",
+            "network/nat",
+            "network/tcp-states"
+          ],
+          "page": "linux/firewall.html"
         }
       ]
     },
@@ -16301,7 +16342,9 @@ const courseCatalog = {
     "linux/ssh-keys": "linux",
     "linux/file-transfer": "linux",
     "linux/kernel-parameters": "linux",
+    "linux/firewall": "linux",
     "linux/service-privileges": "linux",
+    "linux/login-auth": "linux",
     "linux/hotplug": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
