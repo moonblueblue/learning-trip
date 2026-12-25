@@ -4086,18 +4086,22 @@ const courseCatalog = {
             },
             {
               "id": "2",
-              "ref": "parallel-distributed/dependencies"
+              "ref": "parallel-distributed/why-hard"
             },
             {
               "id": "3",
-              "ref": "parallel-distributed/task-graph"
+              "ref": "parallel-distributed/dependencies"
             },
             {
               "id": "4",
-              "ref": "parallel-distributed/granularity"
+              "ref": "parallel-distributed/task-graph"
             },
             {
               "id": "5",
+              "ref": "parallel-distributed/granularity"
+            },
+            {
+              "id": "6",
               "ref": "parallel-distributed/reduction"
             }
           ]
@@ -4110,7 +4114,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "parallel-distributed/tail-latency"
             }
           ]
@@ -14633,6 +14637,20 @@ const courseCatalog = {
           "page": "parallel-distributed/tail-latency.html"
         },
         {
+          "id": "why-hard",
+          "title": "쪽지로 맞추는 두 장부",
+          "titleEn": "Two ledgers matched by notes",
+          "question": "두 지점이 쪽지로 재고를 맞추는데 쪽지가 늦거나 사라지면, 두 지점의 재고 장부는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/why-distribute",
+            "computing-basics/packets",
+            "computing-basics/parallel",
+            "os/race"
+          ],
+          "page": "parallel-distributed/why-hard.html"
+        },
+        {
           "id": "granularity",
           "title": "한 번에 얼마씩 나눠 줄까",
           "titleEn": "How much to hand out at a time",
@@ -17862,6 +17880,7 @@ const courseCatalog = {
     "software-engineering/estimation": "software-engineering",
     "software-engineering/scheduling-risk": "software-engineering",
     "parallel-distributed/why-distribute": "parallel-distributed",
+    "parallel-distributed/why-hard": "parallel-distributed",
     "parallel-distributed/dependencies": "parallel-distributed",
     "parallel-distributed/task-graph": "parallel-distributed",
     "parallel-distributed/granularity": "parallel-distributed",
