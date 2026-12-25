@@ -4732,6 +4732,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "ai-intro/new-photo-errors"
+            },
+            {
+              "id": "5",
+              "ref": "ai-intro/capstone-review"
             }
           ]
         },
@@ -4743,19 +4747,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "ai-intro/four-approaches"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "ai-intro/turing-test"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "ai-intro/chinese-room"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "ai-intro/narrow-general"
             }
           ]
@@ -4768,23 +4772,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "ai-intro/agents"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "ai-intro/agent-function"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "ai-intro/performance-measure"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "ai-intro/rationality"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "ai-intro/peas"
             }
           ]
@@ -4797,19 +4801,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "ai-intro/observability"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-intro/stochastic"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-intro/multiagent"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-intro/episodic"
             }
           ]
@@ -4822,19 +4826,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-intro/dynamic"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-intro/continuous"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-intro/classify-environments"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-intro/method-fit"
             }
           ]
@@ -4847,27 +4851,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-intro/simple-reflex"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-intro/model-based"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-intro/goal-based"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-intro/utility-based"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-intro/learning-agent"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-intro/decision-owner"
             }
           ]
@@ -4880,27 +4884,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-intro/representations"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-intro/rules-and-examples"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-intro/ai-ml-dl"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-intro/learning-kinds"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-intro/generative-ai"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-intro/ai-subfields"
             }
           ]
@@ -4913,19 +4917,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-intro/ai-birth"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-intro/ai-winter"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-intro/expert-systems"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-intro/big-data-deep-learning"
             }
           ]
@@ -4938,31 +4942,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-intro/benefits-harms"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-intro/evaluation-bias"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-intro/explainability"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-intro/deepfakes"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-intro/human-oversight"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-intro/changing-work"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-intro/future-and-safety"
             }
           ]
@@ -4975,19 +4979,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-intro/formulate-problem"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-intro/data-check"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-intro/social-impact"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-intro/capstone-design"
             }
           ]
@@ -16519,6 +16523,27 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "ai-intro/social-impact.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "한 학기 돌린 급식 AI 점검하기",
+          "titleEn": "Reviewing the meal AI after a term",
+          "question": "그 급식 도우미를 한 학기 돌린 뒤, 데이터·치우침·근거·사람의 결정·개인정보·전기의 점검표 여섯 줄을 모두 통과할까요?",
+          "format": "과제",
+          "requires": [
+            "ai-intro/capstone-design",
+            "ai-intro/decision-owner",
+            "ai-intro/evaluation-bias",
+            "ai-intro/explainability",
+            "ai-intro/human-oversight",
+            "ai-intro/future-and-safety",
+            "ai-intro/data-check",
+            "ai-intro/social-impact",
+            "computing-basics/data-bias",
+            "computing-basics/personal-data",
+            "computing-basics/sustainability"
+          ],
+          "page": "ai-intro/capstone-review.html"
         }
       ]
     },
@@ -17433,6 +17458,7 @@ const courseCatalog = {
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
     "ai-intro/new-photo-errors": "ai-intro",
+    "ai-intro/capstone-review": "ai-intro",
     "ai-intro/four-approaches": "ai-intro",
     "ai-intro/turing-test": "ai-intro",
     "ai-intro/chinese-room": "ai-intro",
