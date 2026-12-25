@@ -4618,6 +4618,10 @@ const courseCatalog = {
             {
               "id": "69",
               "ref": "linux/veth-bridge"
+            },
+            {
+              "id": "70",
+              "ref": "linux/handmade-container"
             }
           ]
         },
@@ -4629,19 +4633,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "70",
+              "id": "71",
               "ref": "linux/hotplug"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "linux/bottlenecks"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "linux/memory-pressure"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "linux/kernel-panic"
             }
           ]
@@ -15558,6 +15562,23 @@ const courseCatalog = {
             "network/forwarding"
           ],
           "page": "linux/veth-bridge.html"
+        },
+        {
+          "id": "handmade-container",
+          "title": "손으로 만드는 컨테이너",
+          "titleEn": "DIY container",
+          "question": "컨테이너를 만들어 주는 프로그램 없이, 리눅스 명령 몇 줄만으로 컨테이너와 같은 칸막이를 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/namespaces",
+            "linux/cgroups",
+            "linux/veth-bridge",
+            "os/overlay",
+            "os/sandbox",
+            "os/virtualization",
+            "os/hypervisor"
+          ],
+          "page": "linux/handmade-container.html"
         }
       ]
     },
@@ -16979,6 +17000,7 @@ const courseCatalog = {
     "linux/namespaces": "linux",
     "linux/cgroups": "linux",
     "linux/veth-bridge": "linux",
+    "linux/handmade-container": "linux",
     "linux/hotplug": "linux",
     "linux/bottlenecks": "linux",
     "linux/memory-pressure": "linux",

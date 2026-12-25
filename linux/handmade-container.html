@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="컨테이너를 만들어 주는 프로그램 없이, 리눅스 명령 몇 줄만으로 컨테이너와 같은 칸막이를 만들 수 있을까요?">
+<title>손으로 만드는 컨테이너</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=70da903062997400"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=86ca837749e03f5d"></script>
+<script defer blocking="render" src="./handmade-container.en.js?v=89b1b6ec7bcc1843"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 컨테이너의 재료</p>
+    <h1>손으로 만드는 컨테이너</h1>
+    <p>컨테이너를 만들어 주는 프로그램 없이, 리눅스 명령 몇 줄만으로 컨테이너와 같은 칸막이를 만들 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">셸 하나에 장치 다섯을 더하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">셸 하나에 장치 다섯을 더하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/handmade-container.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 명령은 뼈대만 적었다. 진짜 컨테이너 엔진은 여기에 네트워크, 특권 단위 빼기, 이미지 내려받기까지 해 준다. 배우려고 만든 것이니 남이 만든 프로그램을 가두는 데 쓰지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "컨테이너를 만들어 주는 프로그램 없이, 리눅스 명령 몇 줄만으로 컨테이너와 같은 칸막이를 만들 수 있을까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아무 칸막이 없음",
+   "role": "문제",
+   "title": "보통 셸은 서버의 것을 그대로 보고 씁니다",
+   "body": "서버에서 셸을 하나 띄웠습니다. 서버의 파일을 고치고, 모든 프로세스를 보고, 메모리를 있는 대로 쓰고, 시스템 호출을 다 부를 수 있습니다. 이 다섯 줄을 명령만으로 하나씩 좁힐 수 있을까요?",
+   "takeaway": "셸이 보고 쓰는 것 다섯 줄을 읽어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "bash"
+    ],
+    [
+     "좁아진 것",
+     "없음"
+    ],
+    [
+     "서버와 함께",
+     "다섯"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "rowGap": 6
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 서버의 것",
+       "보는 폴더: 서버 전체",
+       "보는 프로세스: 모두",
+       "쓸 메모리: 전부",
+       "쓸 시스템 호출: 모두"
+      ],
+      "rowGap": 6
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 셸이 있고 오른쪽에 셸이 보고 쓰는 것이라는 종이가 있습니다. 고칠 파일은 서버의 것, 보는 폴더는 서버 전체, 보는 프로세스는 모두, 쓸 메모리는 전부, 쓸 시스템 호출은 모두라고 적혀 있습니다. 왼쪽에는 더한 장치라는 빈 종이가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹쳐 쓰기",
+   "role": "해 보기",
+   "title": "바탕 파일 위에 쓰기 겹을 얹습니다",
+   "body": "debootstrap stable base 로 작은 리눅스의 파일을 base 폴더에 받습니다. mount -t overlay 로 그 위에 빈 겹을 얹어 root 폴더에 붙입니다. 이제 무엇을 고쳐도 윗겹에만 적히고 바탕은 그대로입니다. 그래서 바탕 하나로 여럿을 만들 수 있습니다.",
+   "takeaway": "오른쪽 종이에서 초록이 된 줄을 찾아보세요.",
+   "chips": [
+    [
+     "명령",
+     "mount -t overlay"
+    ],
+    [
+     "좁아진 것",
+     "파일"
+    ],
+    [
+     "서버와 함께",
+     "넷"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "rowGap": 6,
+      "reveal": [
+       0
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 서버 전체",
+       "보는 프로세스: 모두",
+       "쓸 메모리: 전부",
+       "쓸 시스템 호출: 모두"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green"
+      },
+      "rowBand": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "overlay"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "carry": {
+       "value": "윗겹만"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "더한 장치에 바탕 파일 겹치기가 적히고, 셸이 보고 쓰는 것의 첫 줄이 초록으로 고칠 파일: 윗겹만이 됩니다. 왼쪽 종이에서 셸로 overlay, 셸에서 오른쪽 종이로 윗겹만이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맨 위 폴더",
+   "role": "해 보기",
+   "title": "셸의 맨 위 폴더를 바꿉니다",
+   "body": "sudo chroot root /bin/bash 를 치면 root 폴더가 셸의 / 가 됩니다. ls / 를 쳐도 서버의 진짜 맨 위는 안 보입니다. chroot 는 root 권한이 있으면 빠져나올 수 있어서, 컨테이너 엔진은 옛 / 를 아예 떼어 내는 pivot_root 를 씁니다.",
+   "takeaway": "서버 전체이던 둘째 줄이 무엇이 되었는지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "chroot root"
+    ],
+    [
+     "좁아진 것",
+     "폴더"
+    ],
+    [
+     "서버와 함께",
+     "셋"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "맨 위 폴더 바꾸기",
+       "",
+       "",
+       ""
+      ],
+      "rowGap": 6,
+      "reveal": [
+       1
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 새 폴더 안만",
+       "보는 프로세스: 모두",
+       "쓸 메모리: 전부",
+       "쓸 시스템 호출: 모두"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "rowBand": [
+       0,
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "chroot"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "carry": {
+       "value": "새 /"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "더한 장치에 맨 위 폴더 바꾸기가 적히고, 오른쪽의 둘째 줄이 초록으로 보는 폴더: 새 폴더 안만이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목록 나누기",
+   "role": "해 보기",
+   "title": "네임스페이스로 보는 목록을 나눕니다",
+   "body": "폴더를 바꿔도 다른 프로세스는 보입니다. 그래서 unshare --pid --fork --mount --net 을 앞에 붙여 띄웁니다. 이제 셸은 자기가 1번이고 자기 것만 봅니다. 네트워크도 비어 있어, 16.3 의 가상 이더넷 쌍을 꽂아 주어야 합니다.",
+   "takeaway": "셋째 줄에서 볼 수 있는 프로세스를 읽어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "unshare"
+    ],
+    [
+     "좁아진 것",
+     "프로세스"
+    ],
+    [
+     "서버와 함께",
+     "둘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "맨 위 폴더 바꾸기",
+       "네임스페이스",
+       "",
+       ""
+      ],
+      "rowGap": 6,
+      "reveal": [
+       2
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 새 폴더 안만",
+       "보는 프로세스: 자기 것",
+       "쓸 메모리: 전부",
+       "쓸 시스템 호출: 모두"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "rowBand": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "unshare"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "carry": {
+       "value": "자기 것만"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "더한 장치에 네임스페이스가 적히고, 오른쪽의 셋째 줄이 초록으로 보는 프로세스: 자기 것이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자원 묶기",
+   "role": "해 보기",
+   "title": "쓸 수 있는 메모리에 끝을 둡니다",
+   "body": "보는 것을 나눠도 메모리는 함께 씁니다. systemd-run --scope -p MemoryMax=512M 을 맨 앞에 붙이면 셸과 그 안에서 띄운 모든 것이 한 묶음이 됩니다. 묶음이 512MB 를 넘으려 하면 그 안에서만 프로세스가 끝내집니다.",
+   "takeaway": "넷째 줄에 적힌 메모리의 끝을 보세요.",
+   "chips": [
+    [
+     "명령",
+     "systemd-run"
+    ],
+    [
+     "좁아진 것",
+     "메모리"
+    ],
+    [
+     "서버와 함께",
+     "하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "맨 위 폴더 바꾸기",
+       "네임스페이스",
+       "자원 묶기",
+       ""
+      ],
+      "rowGap": 6,
+      "reveal": [
+       3
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 새 폴더 안만",
+       "보는 프로세스: 자기 것",
+       "쓸 메모리: 512MB까지",
+       "쓸 시스템 호출: 모두"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "rowBand": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "reveal": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "MemoryMax"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "carry": {
+       "value": "512MB"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "더한 장치에 자원 묶기가 적히고, 오른쪽의 넷째 줄이 초록으로 쓸 메모리: 512MB까지가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "호출 좁히기",
+   "role": "해 보기",
+   "title": "부를 수 있는 시스템 호출을 줄입니다",
+   "body": "아직 셸은 시계를 바꾸거나 커널 모듈을 넣는 호출도 부를 수 있습니다. systemd-run -p SystemCallFilter=@system-service 로 서비스로 띄우면 흔히 쓰는 호출만 남습니다. 커널의 seccomp 가 나머지를 막습니다.",
+   "takeaway": "이제 초록이 아닌 줄이 남았는지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "systemd-run -p"
+    ],
+    [
+     "좁아진 것",
+     "시스템 호출"
+    ],
+    [
+     "서버와 함께",
+     "커널뿐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "맨 위 폴더 바꾸기",
+       "네임스페이스",
+       "자원 묶기",
+       "시스템 호출 좁히기"
+      ],
+      "rowGap": 6,
+      "reveal": [
+       4
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 새 폴더 안만",
+       "보는 프로세스: 자기 것",
+       "쓸 메모리: 512MB까지",
+       "쓸 시스템 호출: 일부"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      },
+      "rowBand": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "reveal": [
+       4
+      ]
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "seccomp"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "carry": {
+       "value": "일부만"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "더한 장치에 시스템 호출 좁히기가 적히고, 오른쪽의 마지막 줄이 초록으로 쓸 시스템 호출: 일부가 됩니다. 다섯 줄이 모두 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이것이 컨테이너",
+   "role": "답",
+   "title": "다섯을 함께 걸면 그것이 컨테이너입니다",
+   "body": "새 프로그램은 하나도 깔지 않았습니다. 도는 것은 여전히 셸 프로세스 하나이고, 커널의 장치 다섯이 그것을 둘러쌌을 뿐입니다. 컨테이너 엔진은 이 명령들을 대신 쳐 주고 바탕 파일을 이미지로 나눠 줍니다.",
+   "takeaway": "셸로 무엇이 함께 가서 칸막이가 되는지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "명령 다섯"
+    ],
+    [
+     "좁아진 것",
+     "다섯 줄"
+    ],
+    [
+     "서버와 함께",
+     "커널뿐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "맨 위 폴더 바꾸기",
+       "네임스페이스",
+       "자원 묶기",
+       "시스템 호출 좁히기"
+      ],
+      "rowGap": 6
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 새 폴더 안만",
+       "보는 프로세스: 자기 것",
+       "쓸 메모리: 512MB까지",
+       "쓸 시스템 호출: 일부"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      },
+      "rowBand": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "컨테이너 = 셸 프로세스 + 장치 다섯",
+      "around": [
+       "p"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "다섯 함께"
+      },
+      "phase": 0
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "더한 장치에서 셸로 다섯 함께가 가고, 셸을 두른 칸막이가 나타나 컨테이너 = 셸 프로세스 + 장치 다섯이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "격리의 한계",
+   "role": "사례",
+   "title": "커널은 여전히 서버와 함께 씁니다",
+   "body": "가상 머신은 저마다 커널을 따로 돌립니다. 컨테이너는 서버의 커널 하나를 함께 씁니다. 그래서 가볍고 빨리 뜨지만, 커널에 구멍이 있으면 그 구멍으로 밖에 닿을 수 있습니다. 믿을 수 없는 프로그램은 가상 머신에 가두는 편이 안전합니다.",
+   "takeaway": "두 방법이 누구의 커널을 쓰는지 견주어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "uname -r"
+    ],
+    [
+     "좁아진 것",
+     "다섯 줄"
+    ],
+    [
+     "서버와 함께",
+     "커널뿐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "맨 위 폴더 바꾸기",
+       "네임스페이스",
+       "자원 묶기",
+       "시스템 호출 좁히기"
+      ],
+      "rowGap": 6
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 새 폴더 안만",
+       "보는 프로세스: 자기 것",
+       "쓸 메모리: 512MB까지",
+       "쓸 시스템 호출: 일부"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      },
+      "rowBand": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "컨테이너 = 셸 프로세스 + 장치 다섯",
+      "around": [
+       "p"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "커널 견주기",
+      "icon": "cpu",
+      "w": 172,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "컨테이너: 서버의 커널",
+       "커널 구멍이면 서버도 위험",
+       "가상 머신: 자기 커널"
+      ],
+      "rowGap": 2,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래에 커널 견주기라는 종이가 나타납니다. 컨테이너: 서버의 커널과 커널 구멍이면 서버도 위험은 빨강, 가상 머신: 자기 커널은 초록으로 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "컨테이너는 리눅스 장치의 묶음입니다",
+   "body": "파일을 겹치고, 맨 위 폴더를 바꾸고, 목록을 나누고, 자원을 묶고, 시스템 호출을 좁혔습니다. 컨테이너가 이상하게 굴면 이 다섯 가운데 무엇 때문인지 나눠 볼 수 있습니다. 다음 장에서는 느려진 서버를 살핍니다.",
+   "takeaway": "컨테이너 안에서 ps 에 다른 것이 안 보이는 까닭은 다섯 가운데 무엇인지 말해 보세요.",
+   "chips": [
+    [
+     "명령",
+     "uname -r"
+    ],
+    [
+     "좁아진 것",
+     "다섯 줄"
+    ],
+    [
+     "서버와 함께",
+     "커널뿐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "더한 장치",
+      "icon": "list",
+      "w": 146,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "바탕 파일 겹치기",
+       "맨 위 폴더 바꾸기",
+       "네임스페이스",
+       "자원 묶기",
+       "시스템 호출 좁히기"
+      ],
+      "rowGap": 6
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "셸이 보고 쓰는 것",
+      "icon": "list",
+      "w": 170,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "고칠 파일: 윗겹만",
+       "보는 폴더: 새 폴더 안만",
+       "보는 프로세스: 자기 것",
+       "쓸 메모리: 512MB까지",
+       "쓸 시스템 호출: 일부"
+      ],
+      "rowGap": 6,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      },
+      "rowBand": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "컨테이너 = 셸 프로세스 + 장치 다섯",
+      "around": [
+       "p"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "커널 견주기",
+      "icon": "cpu",
+      "w": 172,
+      "dx": 0,
+      "topPad": true,
+      "rows": [
+       "컨테이너: 서버의 커널",
+       "커널 구멍이면 서버도 위험",
+       "가상 머신: 자기 커널"
+      ],
+      "rowGap": 2,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true
+     },
+     "pv": {
+      "from": "p",
+      "to": "v",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": "장치 다섯"
+   },
+   "description": "앞 단계의 그림이 그대로 있고 아래에 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 0], "t": [-15.2, 0], "v": [17.7, 0], "c": [0, -16.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
