@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사용자 컴퓨터에서 난 고장을 내 컴퓨터에서 다시 일으키고, 어느 변경 때문인지 어떻게 찾을까요?">
+<title>내 컴퓨터에서는 되는데</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=fbe3c74d804920b1"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4860a66afd2f3da9"></script>
+<script defer blocking="render" src="./debugging.en.js?v=493f8f8f3b50be93"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 코드 만들기</p>
+    <h1>내 컴퓨터에서는 되는데</h1>
+    <p>사용자 컴퓨터에서 난 고장을 내 컴퓨터에서 다시 일으키고, 어느 변경 때문인지 어떻게 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">사진 인화 주문 프로그램</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사진 인화 주문 프로그램</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/debugging.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 장수 칸을 비우고 주문하면 꺼진다. 커밋 1에서는 되었고 커밋 5에서는 꺼진다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "사용자 컴퓨터에서 난 고장을 내 컴퓨터에서 다시 일으키고, 어느 변경 때문인지 어떻게 찾을까요?",
+ "terms": [
+  {
+   "term": "로그",
+   "meaning": "프로그램이 실행하며 한 일과 일어난 오류를 시각과 함께 차례로 적어 남긴 기록",
+   "step": 2
+  },
+  {
+   "term": "로그 수준",
+   "meaning": "로그 한 줄마다 붙여 그 기록이 얼마나 중요한지 나타내는 단계",
+   "step": 3
+  },
+  {
+   "term": "재현",
+   "meaning": "보고된 고장을 같은 입력과 조건으로 다시 일으켜, 직접 보고 원인을 찾을 수 있게 하는 일",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "꺼진 주문",
+   "role": "문제",
+   "title": "사용자는 꺼졌다는데 내 컴퓨터에서는 됩니다",
+   "body": "사진 인화를 주문하던 사용자가 프로그램이 꺼졌다고 알려 왔습니다. 그런데 내 컴퓨터에서 주문해 보니 잘 됩니다. 보이지 않는 고장을 어떻게 고칠 수 있을까요?",
+   "takeaway": "같은 프로그램인 두 컴퓨터의 색과 글을 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "?"
+    ],
+    [
+     "내 컴퓨터",
+     "됨"
+    ],
+    [
+     "남은 후보",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "사용자 컴퓨터",
+      "nameSide": "left",
+      "tag": "주문하다 꺼짐",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": null
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "주문 됨",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "um": {
+      "from": "u",
+      "to": "m",
+      "via": [
+       [
+        0,
+        -12
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "꺼졌어요",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 붉은 사용자 컴퓨터 위에 주문하다 꺼짐이라고 적혀 있습니다. 거기서 오른쪽 내 컴퓨터로 꺼졌어요라는 말이 가지만, 내 컴퓨터는 초록이고 위에 주문 됨이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남은 기록",
+   "role": "해 보기",
+   "title": "프로그램이 한 일을 적어 둔 기록을 받습니다",
+   "body": "이 프로그램은 한 일과 오류를 시각과 함께 파일에 적어 둡니다. 이런 기록을 로그라고 합니다. 받아 보니 10시 3분에 장수 칸이 비어 있었고, 곧 셈을 하지 못했습니다.",
+   "takeaway": "꺼지기 바로 앞에 무슨 일이 있었는지 위에서 아래로 읽어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "?"
+    ],
+    [
+     "내 컴퓨터",
+     "됨"
+    ],
+    [
+     "남은 후보",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "사용자 컴퓨터",
+      "nameSide": "left",
+      "tag": "주문하다 꺼짐",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": null
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "주문 됨",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": null
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "gray"
+      },
+      "topPad": true,
+      "reveal": [
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "um": {
+      "from": "u",
+      "to": "m",
+      "via": [
+       [
+        0,
+        -12
+       ]
+      ],
+      "reference": true
+     },
+     "ul": {
+      "from": "u",
+      "to": "l",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자 컴퓨터 뒤에 로그라는 종이가 생기고 거기로 선이 갑니다. 첫 줄은 시각, 한 일이고, 10:02 주문 열림, 10:03 장수 빈칸, 10:03 셈 못 함이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "급한 줄 고르기",
+   "role": "해 보기",
+   "title": "줄마다 붙은 표시로 급한 것부터 봅니다",
+   "body": "실제 로그는 수천 줄이라 다 읽을 수 없습니다. 그래서 줄마다 INFO(정보), WARN(경고), ERROR(오류)처럼 얼마나 중요한지를 함께 적습니다. 이 표시가 로그 수준이고, ERROR 줄부터 거슬러 읽으면 됩니다.",
+   "takeaway": "붉은 ERROR 줄 바로 위에서 꺼진 까닭을 찾아보세요.",
+   "chips": [
+    [
+     "조건",
+     "장수 빈칸"
+    ],
+    [
+     "내 컴퓨터",
+     "됨"
+    ],
+    [
+     "남은 후보",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "사용자 컴퓨터",
+      "nameSide": "left",
+      "tag": "주문하다 꺼짐",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": null
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "주문 됨",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": null
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 로그 수준, 한 일",
+       "10:02 INFO 주문 열림",
+       "10:03 WARN 장수 빈칸",
+       "10:03 ERROR 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "teal",
+       "1": "gray",
+       "2": "amber",
+       "3": "red"
+      },
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ]
+     }
+    },
+    "links": {
+     "um": {
+      "from": "u",
+      "to": "m",
+      "via": [
+       [
+        0,
+        -12
+       ]
+      ],
+      "reference": true
+     },
+     "ul": {
+      "from": "u",
+      "to": "l",
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "로그의 첫 줄이 청록으로 시각, 로그 수준, 한 일이 되고, 세 줄에 INFO, WARN, ERROR 가 붙습니다. INFO 줄은 회색, WARN 줄은 살구색, ERROR 줄은 붉은색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "똑같이 해 보기",
+   "role": "해 보기",
+   "title": "같은 조건을 넣으니 내 컴퓨터에서도 꺼집니다",
+   "body": "로그에서 찾은 대로 장수 칸을 비우고 주문했더니 내 컴퓨터에서도 꺼졌습니다. 보고된 고장을 같은 조건으로 다시 일으키는 일이 재현입니다. 이제 언제든 다시 일으켜 보며 원인을 찾을 수 있습니다.",
+   "takeaway": "처음에 초록이던 내 컴퓨터가 무엇을 받고 붉어졌는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "장수 빈칸"
+    ],
+    [
+     "내 컴퓨터",
+     "꺼짐"
+    ],
+    [
+     "남은 후보",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "사용자 컴퓨터",
+      "nameSide": "left",
+      "tag": "주문하다 꺼짐",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": null
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "장수 빈칸: 꺼짐",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 로그 수준, 한 일",
+       "10:02 INFO 주문 열림",
+       "10:03 WARN 장수 빈칸",
+       "10:03 ERROR 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "teal",
+       "1": "gray",
+       "2": "amber",
+       "3": "red"
+      },
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ]
+     }
+    },
+    "links": {
+     "um": {
+      "from": "u",
+      "to": "m",
+      "via": [
+       [
+        0,
+        -12
+       ]
+      ],
+      "reference": true
+     },
+     "ul": {
+      "from": "u",
+      "to": "l",
+      "relation": true
+     },
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "장수 빈칸",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "재현",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "로그에서 내 컴퓨터로 가는 선에 재현이라고 적혀 있고, 그 선으로 장수 빈칸이라는 조건이 갑니다. 내 컴퓨터가 붉어지며 장수 빈칸: 꺼짐이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "후보 커밋",
+   "role": "해 보기",
+   "title": "되던 커밋과 꺼지는 커밋 사이에 후보가 넷입니다",
+   "body": "이 고장은 예전에는 없었습니다. 같은 조건으로 돌려 보니 커밋 1은 되고, 지금 것인 커밋 5는 꺼집니다. 그러니 원인은 커밋 2부터 5 가운데 하나입니다.",
+   "takeaway": "결과를 아는 커밋과 모르는 커밋을 갈라 세어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "장수 빈칸"
+    ],
+    [
+     "내 컴퓨터",
+     "꺼짐"
+    ],
+    [
+     "남은 후보",
+     "4개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "장수 빈칸: 꺼짐",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 로그 수준, 한 일",
+       "10:02 INFO 주문 열림",
+       "10:03 WARN 장수 빈칸",
+       "10:03 ERROR 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "teal",
+       "1": "gray",
+       "2": "amber",
+       "3": "red"
+      },
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ]
+     },
+     "c1": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 1",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": null
+     },
+     "c2": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 2",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": null,
+      "reveal": null
+     },
+     "c3": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 3",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": null,
+      "reveal": null
+     },
+     "c4": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 4",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": null,
+      "reveal": null
+     },
+     "c5": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 5",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "r1": {
+      "type": "label",
+      "at": "c1",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": null
+     },
+     "r2": {
+      "type": "label",
+      "at": "c2",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "?",
+      "tone": "gray",
+      "align": "center",
+      "reveal": null
+     },
+     "r3": {
+      "type": "label",
+      "at": "c3",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "?",
+      "tone": "gray",
+      "align": "center",
+      "reveal": null
+     },
+     "r4": {
+      "type": "label",
+      "at": "c4",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "?",
+      "tone": "gray",
+      "align": "center",
+      "reveal": null
+     },
+     "r5": {
+      "type": "label",
+      "at": "c5",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c5"
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "relation": true,
+      "label": "재현",
+      "labelTone": "teal"
+     },
+     "k12": {
+      "from": "c2",
+      "to": "c1",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k23": {
+      "from": "c3",
+      "to": "c2",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k34": {
+      "from": "c4",
+      "to": "c3",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k45": {
+      "from": "c5",
+      "to": "c4",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "mt": {
+      "from": "m",
+      "to": "c5",
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "꺼짐",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자 컴퓨터가 빠지고 내 컴퓨터 뒤에 커밋 다섯이 한 줄로 생깁니다. 붉은 내 컴퓨터에서 꺼짐이라는 결과가 커밋 5로 갑니다. 커밋 1은 초록이고 됨, 커밋 5는 붉고 꺼짐, 가운데 셋은 ? 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가운데 먼저",
+   "role": "해 보기",
+   "title": "가운데 하나를 돌려 후보를 반으로 줄입니다",
+   "body": "차례로 다 돌리지 않고 가운데인 커밋 3을 같은 조건으로 돌렸습니다. 잘 되니 커밋 2와 3은 원인이 아닙니다. 후보는 넷에서 둘로 줄었습니다.",
+   "takeaway": "커밋 3 하나만 돌렸는데 왜 커밋 2까지 빠졌는지 생각해 보세요.",
+   "chips": [
+    [
+     "조건",
+     "장수 빈칸"
+    ],
+    [
+     "내 컴퓨터",
+     "됨"
+    ],
+    [
+     "남은 후보",
+     "2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "커밋 3: 됨",
+      "tagTone": "green",
+      "done": true
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 로그 수준, 한 일",
+       "10:02 INFO 주문 열림",
+       "10:03 WARN 장수 빈칸",
+       "10:03 ERROR 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "teal",
+       "1": "gray",
+       "2": "amber",
+       "3": "red"
+      },
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ]
+     },
+     "c1": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 1",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": null
+     },
+     "c2": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 2",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c3": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 3",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c4": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 4",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": null,
+      "reveal": null
+     },
+     "c5": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 5",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "r1": {
+      "type": "label",
+      "at": "c1",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": null
+     },
+     "r2": {
+      "type": "label",
+      "at": "c2",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c2"
+     },
+     "r3": {
+      "type": "label",
+      "at": "c3",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c3"
+     },
+     "r4": {
+      "type": "label",
+      "at": "c4",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "?",
+      "tone": "gray",
+      "align": "center",
+      "reveal": null
+     },
+     "r5": {
+      "type": "label",
+      "at": "c5",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c5"
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "relation": true,
+      "label": "재현",
+      "labelTone": "teal"
+     },
+     "k12": {
+      "from": "c2",
+      "to": "c1",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k23": {
+      "from": "c3",
+      "to": "c2",
+      "carry": {
+       "value": "됨",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "k34": {
+      "from": "c4",
+      "to": "c3",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k45": {
+      "from": "c5",
+      "to": "c4",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "mt": {
+      "from": "m",
+      "to": "c3",
+      "via": [
+       [
+        0,
+        10.5
+       ],
+       [
+        -14.4,
+        10.5
+       ]
+      ],
+      "carry": {
+       "value": "됨",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "내 컴퓨터가 초록이 되어 커밋 3: 됨이라고 뜨고, 그 결과가 커밋 3으로 가 커밋 3도 초록이 됩니다. 이어 커밋 2로 됨이 가고 커밋 2까지 초록이 됩니다. 커밋 4만 ? 로 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원인 커밋",
+   "role": "답",
+   "title": "처음 꺼지는 커밋 4가 원인입니다",
+   "body": "남은 둘에서 커밋 4를 돌리니 꺼집니다. 커밋 3은 되었으니 커밋 4가 원인이고, 그 커밋은 빈칸을 1장으로 보던 줄을 지웠습니다. 이렇게 반씩 줄이는 일을 git bisect 라는 명령이 대신해 줍니다.",
+   "takeaway": "커밋 5도 꺼지는데 왜 커밋 4가 원인인지 생각해 보세요.",
+   "chips": [
+    [
+     "조건",
+     "장수 빈칸"
+    ],
+    [
+     "내 컴퓨터",
+     "꺼짐"
+    ],
+    [
+     "남은 후보",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "커밋 4: 꺼짐",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 로그 수준, 한 일",
+       "10:02 INFO 주문 열림",
+       "10:03 WARN 장수 빈칸",
+       "10:03 ERROR 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "teal",
+       "1": "gray",
+       "2": "amber",
+       "3": "red"
+      },
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ]
+     },
+     "c1": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 1",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": null
+     },
+     "c2": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 2",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c3": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 3",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c4": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 4",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "c5": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 5",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "r1": {
+      "type": "label",
+      "at": "c1",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": null
+     },
+     "r2": {
+      "type": "label",
+      "at": "c2",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c2"
+     },
+     "r3": {
+      "type": "label",
+      "at": "c3",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c3"
+     },
+     "r4": {
+      "type": "label",
+      "at": "c4",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐: 원인",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c4"
+     },
+     "r5": {
+      "type": "label",
+      "at": "c5",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c5"
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "relation": true,
+      "label": "재현",
+      "labelTone": "teal"
+     },
+     "k12": {
+      "from": "c2",
+      "to": "c1",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k23": {
+      "from": "c3",
+      "to": "c2",
+      "reference": true
+     },
+     "k34": {
+      "from": "c4",
+      "to": "c3",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k45": {
+      "from": "c5",
+      "to": "c4",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "mt": {
+      "from": "m",
+      "to": "c4",
+      "via": [
+       [
+        0,
+        10.5
+       ],
+       [
+        -7.2,
+        10.5
+       ]
+      ],
+      "carry": {
+       "value": "꺼짐",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "내 컴퓨터가 붉어져 커밋 4: 꺼짐이라고 뜨고, 그 결과가 커밋 4로 가 커밋 4도 붉어지며 그 위에 꺼짐: 원인이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고친 뒤 확인",
+   "role": "사례",
+   "title": "고쳤는지도 같은 조건으로 확인합니다",
+   "body": "지워진 줄을 되살렸습니다. 로그에서 찾은 조건을 똑같이 다시 넣으니 이번에는 꺼지지 않습니다. 재현할 줄 알면 원인을 찾을 때도, 고쳤는지 볼 때도 쓸 수 있습니다.",
+   "takeaway": "조건은 그대로인데 내 컴퓨터의 색이 어떻게 달라졌는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "장수 빈칸"
+    ],
+    [
+     "내 컴퓨터",
+     "됨"
+    ],
+    [
+     "남은 후보",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "고친 뒤: 됨",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 로그 수준, 한 일",
+       "10:02 INFO 주문 열림",
+       "10:03 WARN 장수 빈칸",
+       "10:03 ERROR 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "teal",
+       "1": "gray",
+       "2": "amber",
+       "3": "red"
+      },
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ]
+     },
+     "c1": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 1",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": null
+     },
+     "c2": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 2",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c3": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 3",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c4": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 4",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "c5": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 5",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "r1": {
+      "type": "label",
+      "at": "c1",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": null
+     },
+     "r2": {
+      "type": "label",
+      "at": "c2",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c2"
+     },
+     "r3": {
+      "type": "label",
+      "at": "c3",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c3"
+     },
+     "r4": {
+      "type": "label",
+      "at": "c4",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐: 원인",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c4"
+     },
+     "r5": {
+      "type": "label",
+      "at": "c5",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c5"
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "label": "재현",
+      "labelTone": "teal",
+      "carry": {
+       "value": "장수 빈칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "k12": {
+      "from": "c2",
+      "to": "c1",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k23": {
+      "from": "c3",
+      "to": "c2",
+      "reference": true
+     },
+     "k34": {
+      "from": "c4",
+      "to": "c3",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k45": {
+      "from": "c5",
+      "to": "c4",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "mt": {
+      "from": "m",
+      "to": "c4",
+      "via": [
+       [
+        0,
+        10.5
+       ],
+       [
+        -7.2,
+        10.5
+       ]
+      ],
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "로그에서 내 컴퓨터로 장수 빈칸이 다시 가고, 내 컴퓨터가 초록이 되어 고친 뒤: 됨이라고 뜹니다. 커밋 다섯은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "기록하고, 다시 일으키고, 반씩 줄입니다",
+   "body": "로그가 있어야 조건을 알고, 조건을 알아야 고장을 재현합니다. 재현이 되면 커밋을 반씩 줄여 원인을 찾습니다. 커밋이 1000개여도 열 번쯤이면 하나로 좁혀집니다.",
+   "takeaway": "로그가 없었다면 그림의 어느 선부터 없어질지 짚어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "장수 빈칸"
+    ],
+    [
+     "내 컴퓨터",
+     "됨"
+    ],
+    [
+     "남은 후보",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "monitor-smartphone",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "고친 뒤: 됨",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "name": "로그",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "rows": [
+       "시각, 로그 수준, 한 일",
+       "10:02 INFO 주문 열림",
+       "10:03 WARN 장수 빈칸",
+       "10:03 ERROR 셈 못 함"
+      ],
+      "w": 176,
+      "rowTone": {
+       "0": "teal",
+       "1": "gray",
+       "2": "amber",
+       "3": "red"
+      },
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "시각, 한 일",
+       "10:02 주문 열림",
+       "10:03 장수 빈칸",
+       "10:03 셈 못 함"
+      ]
+     },
+     "c1": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 1",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": null
+     },
+     "c2": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 2",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c3": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 3",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "green",
+      "reveal": true
+     },
+     "c4": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 4",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "c5": {
+      "type": "node",
+      "icon": "git-commit",
+      "name": "커밋 5",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "colour": "red",
+      "reveal": true
+     },
+     "r1": {
+      "type": "label",
+      "at": "c1",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": null
+     },
+     "r2": {
+      "type": "label",
+      "at": "c2",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c2"
+     },
+     "r3": {
+      "type": "label",
+      "at": "c3",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "됨",
+      "tone": "green",
+      "align": "center",
+      "reveal": "c3"
+     },
+     "r4": {
+      "type": "label",
+      "at": "c4",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐: 원인",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c4"
+     },
+     "r5": {
+      "type": "label",
+      "at": "c5",
+      "dx": -1.85,
+      "dy": 3.85,
+      "text": "꺼짐",
+      "tone": "red",
+      "align": "center",
+      "reveal": "c5"
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "label": "재현",
+      "labelTone": "teal",
+      "relation": true
+     },
+     "k12": {
+      "from": "c2",
+      "to": "c1",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k23": {
+      "from": "c3",
+      "to": "c2",
+      "reference": true
+     },
+     "k34": {
+      "from": "c4",
+      "to": "c3",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "k45": {
+      "from": "c5",
+      "to": "c4",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "mt": {
+      "from": "m",
+      "to": "c4",
+      "via": [
+       [
+        0,
+        10.5
+       ],
+       [
+        -7.2,
+        10.5
+       ]
+      ],
+      "relation": true
+     }
+    },
+    "memo": "기록하고, 다시 일으키고, 반씩 줄이기"
+   },
+   "description": "로그, 내 컴퓨터, 커밋 다섯이 그대로 서고 선은 모두 회색입니다. 메모에 기록하고, 다시 일으키고, 반씩 줄이기라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "node", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"l": [-22, 0], "u": [-22, -12], "m": [0, 0], "c1": [-28.8, 16.5], "c2": [-21.6, 16.5], "c3": [-14.4, 16.5], "c4": [-7.2, 16.5], "c5": [0.0, 16.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -3880,6 +3880,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "software-engineering/defensive-programming"
+            },
+            {
+              "id": "45",
+              "ref": "software-engineering/debugging"
             }
           ]
         }
@@ -13521,6 +13525,20 @@ const courseCatalog = {
             "computing-basics/fault-tolerance"
           ],
           "page": "software-engineering/defensive-programming.html"
+        },
+        {
+          "id": "debugging",
+          "title": "내 컴퓨터에서는 되는데",
+          "titleEn": "It works on my computer",
+          "question": "사용자 컴퓨터에서 난 고장을 내 컴퓨터에서 다시 일으키고, 어느 변경 때문인지 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/defensive-programming",
+            "software-engineering/version-control",
+            "computing-basics/search",
+            "programming/debugging"
+          ],
+          "page": "software-engineering/debugging.html"
         }
       ]
     },
@@ -15946,6 +15964,7 @@ const courseCatalog = {
     "software-engineering/async": "software-engineering",
     "software-engineering/construction-principles": "software-engineering",
     "software-engineering/defensive-programming": "software-engineering",
+    "software-engineering/debugging": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
