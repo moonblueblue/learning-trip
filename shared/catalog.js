@@ -4227,6 +4227,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "parallel-distributed/replication-lag"
+            },
+            {
+              "id": "29",
+              "ref": "parallel-distributed/multi-leader"
             }
           ]
         },
@@ -4238,7 +4242,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -4251,7 +4255,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "parallel-distributed/retry-backoff"
             }
           ]
@@ -15172,6 +15176,19 @@ const courseCatalog = {
             "parallel-distributed/leader-follower"
           ],
           "page": "parallel-distributed/replication-lag.html"
+        },
+        {
+          "id": "multi-leader",
+          "title": "두 곳에서 동시에 고친 글",
+          "titleEn": "A post edited in two places at once",
+          "question": "서울과 런던 데이터 센터가 저마다 쓰기를 받는데 같은 글을 두 곳에서 동시에 고치면, 그 글은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/leader-follower",
+            "software-engineering/branches",
+            "programming/values-types"
+          ],
+          "page": "parallel-distributed/multi-leader.html"
         }
       ]
     },
@@ -18460,6 +18477,7 @@ const courseCatalog = {
     "parallel-distributed/leader-follower": "parallel-distributed",
     "parallel-distributed/sync-async-replication": "parallel-distributed",
     "parallel-distributed/replication-lag": "parallel-distributed",
+    "parallel-distributed/multi-leader": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",

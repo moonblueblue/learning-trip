@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="서울과 런던 데이터 센터가 저마다 쓰기를 받는데 같은 글을 두 곳에서 동시에 고치면, 그 글은 어떻게 될까요?">
+<title>두 곳에서 동시에 고친 글</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=caaa9290885efe89"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f322de300b8c0154"></script>
+<script defer blocking="render" src="./multi-leader.en.js?v=3da54e02c1c70e94"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 같은 데이터를 여러 곳에</p>
+    <h1>두 곳에서 동시에 고친 글</h1>
+    <p>서울과 런던 데이터 센터가 저마다 쓰기를 받는데 같은 글을 두 곳에서 동시에 고치면, 그 글은 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">서울과 런던이 저마다 받은 글</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">서울과 런던이 저마다 받은 글</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/multi-leader.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 글의 제목 하나만 그렸다. 처음 제목은 두 곳 모두 축제였다. CRDT는 두 곳에서 넣은 낱말을 모두 남기고 어디서나 같은 차례로 놓지만, 읽기에 매끄러운 문장이 되게 해 주지는 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "서울과 런던 데이터 센터가 저마다 쓰기를 받는데 같은 글을 두 곳에서 동시에 고치면, 그 글은 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "다중 리더 복제",
+   "meaning": "여러 곳에 리더를 두어 저마다 쓰기를 받고, 리더끼리 변경을 주고받아 사본을 맞추는 복제 방식",
+   "step": 2
+  },
+  {
+   "term": "쓰기 충돌",
+   "meaning": "서로 다른 곳에서 같은 값을 따로 고쳐, 사본을 맞출 때 어느 쪽을 남길지 정해야 하는 상태",
+   "step": 3
+  },
+  {
+   "term": "충돌 없는 복제 자료형",
+   "meaning": "따로 고쳐도 서로 변경을 주고받기만 하면 저절로 같은 값으로 합쳐지도록 만든 자료형",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 두 글",
+   "role": "문제",
+   "title": "같은 글이 서울과 런던에서 다릅니다",
+   "body": "서울과 런던의 데이터 센터에 리더가 하나씩 있어, 사람들은 가까운 곳에 씁니다. 제목이 축제인 글을 서울에서는 음악 축제로, 런던에서는 1분 뒤에 이를 모른 채 빛 축제로 고쳤습니다. 이 글의 제목은 무엇이 될까요?",
+   "takeaway": "두 리더 옆에 적힌 글의 제목을 견주어 보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "빛 축제"
+    ],
+    [
+     "남는 글",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "런던 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:02 빛 축제",
+      "dx": 4.04,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 서울 리더 옆에는 10:01 음악 축제, 가운데의 런던 리더 옆에는 10:02 빛 축제라고 적혔습니다. 두 리더 사이의 점선에 물음표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서로 보내기",
+   "role": "해 보기",
+   "title": "평소에는 고친 것을 보내 같은 글을 만듭니다",
+   "body": "서울에서만 고쳤을 때를 먼저 봅니다. 앱은 가까운 서울 리더에 쓰고, 서울 리더가 고친 것을 런던 리더에게 보내 런던의 글도 같아집니다. 이렇게 리더를 여러 곳에 두고 서로 변경을 주고받는 것이 다중 리더 복제입니다.",
+   "takeaway": "서울에서 간 제목이 런던 옆에 적히는 것을 보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "음악 축제"
+    ],
+    [
+     "남는 글",
+     "음악 축제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": true,
+      "reveal": "done"
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "런던 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:01 음악 축제",
+      "dx": 4.04,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "green",
+      "reveal": "l"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "서울 사람의 앱",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "sn",
+       "sv",
+       "l",
+       "ln",
+       "lv"
+      ],
+      "name": "다중 리더 복제",
+      "clear": "all",
+      "room": 8.6
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "carry": {
+       "value": "음악 축제",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "carry": {
+       "value": "음악",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽의 서울 사람의 앱에서 서울 리더로 음악이, 서울에서 런던으로 음악 축제가 가고, 런던이 초록이 되어 10:01 음악 축제라고 적힙니다. 두 리더를 두른 구역의 이름은 다중 리더 복제입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "동시에 고치기",
+   "role": "해 보기",
+   "title": "보낸 글이 다르게 고친 글과 부딪힙니다",
+   "body": "이번에는 런던도 이미 빛 축제로 고쳤습니다. 서울의 음악 축제가 도착하자 런던의 리더는 어느 쪽을 남길지 모릅니다. 같은 값을 따로 고쳐 생긴 이 상태를 쓰기 충돌이라고 합니다.",
+   "takeaway": "서울의 글이 닿을 때 런던의 색이 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "빛 축제"
+    ],
+    [
+     "남는 글",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "런던 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:02 빛 축제",
+      "dx": 4.04,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "서울 사람의 앱",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "sn",
+       "sv",
+       "l",
+       "ln",
+       "lv"
+      ],
+      "name": "다중 리더 복제",
+      "clear": "all",
+      "room": 8.6
+     },
+     "cf": {
+      "type": "label",
+      "at": "l",
+      "text": "쓰기 충돌",
+      "dx": -4.8,
+      "dy": -4.66,
+      "align": "center",
+      "tone": "teal",
+      "reveal": "l"
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "carry": {
+       "value": "음악 축제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "both": null
+     }
+    },
+    "memo": null
+   },
+   "description": "서울에서 런던으로 음악 축제가 가는데, 런던 옆에는 이미 10:02 빛 축제라고 적혔습니다. 런던이 붉게 바뀌고 둘 사이의 선 위에 쓰기 충돌이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나중 것 남기기",
+   "role": "해 보기",
+   "title": "마지막 쓰기만 남기면 음악이 사라집니다",
+   "body": "첫째 방법은 시각이 가장 늦은 쓰기 하나만 남기는 것입니다. 마지막 쓰기 남기기, 줄여서 LWW라고 합니다. 1분 늦은 빛 축제만 두 곳에 남고, 서울에서 넣은 음악은 말없이 사라집니다.",
+   "takeaway": "새 상자 위에 서울에서 넣은 낱말이 남았는지 찾아보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "빛 축제"
+    ],
+    [
+     "남는 글",
+     "빛 축제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "런던 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:02 빛 축제",
+      "dx": 4.04,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "서울 사람의 앱",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "sn",
+       "sv",
+       "l",
+       "ln",
+       "lv"
+      ],
+      "name": "다중 리더 복제",
+      "clear": "all",
+      "room": 8.6
+     },
+     "cf": {
+      "type": "label",
+      "at": "l",
+      "text": "쓰기 충돌",
+      "dx": -4.8,
+      "dy": -4.66,
+      "align": "center",
+      "tone": "teal",
+      "reveal": "l"
+     },
+     "w1": {
+      "type": "device",
+      "size": "small",
+      "icon": "clock",
+      "name": "마지막 쓰기 남기기",
+      "nameSide": "left",
+      "tag": "빛 축제",
+      "tagTone": "green",
+      "sub": "LWW",
+      "reveal": "tag"
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "relation": true,
+      "both": true
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "both": null
+     },
+     "x1": {
+      "from": "l",
+      "to": "w1",
+      "carry": {
+       "value": "두 글",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "런던에서 왼쪽 위의 마지막 쓰기 남기기(LWW) 상자로 두 글이 가고, 상자 위에 빛 축제라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사람이 합치기",
+   "role": "해 보기",
+   "title": "사람이 합치면 둘 다 살릴 수 있습니다",
+   "body": "둘째 방법은 두 글을 모두 보관했다가 사람이나 앱이 하나로 합치는 것입니다. 글쓴이가 두 제목을 보고 음악과 빛 축제로 고쳐 씁니다. 아무것도 잃지 않지만 누군가 손을 대야 합니다.",
+   "takeaway": "두 상자 위에 남은 낱말을 견주어 보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "빛 축제"
+    ],
+    [
+     "남는 글",
+     "음악과 빛 축제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "런던 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:02 빛 축제",
+      "dx": 4.04,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "서울 사람의 앱",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "sn",
+       "sv",
+       "l",
+       "ln",
+       "lv"
+      ],
+      "name": "다중 리더 복제",
+      "clear": "all",
+      "room": 8.6
+     },
+     "cf": {
+      "type": "label",
+      "at": "l",
+      "text": "쓰기 충돌",
+      "dx": -4.8,
+      "dy": -4.66,
+      "align": "center",
+      "tone": "teal",
+      "reveal": "l"
+     },
+     "w1": {
+      "type": "device",
+      "size": "small",
+      "icon": "clock",
+      "name": "마지막 쓰기 남기기",
+      "nameSide": "left",
+      "tag": "빛 축제",
+      "tagTone": "green",
+      "sub": "LWW"
+     },
+     "w2": {
+      "type": "device",
+      "size": "small",
+      "icon": "pencil",
+      "name": "사람이 합치기",
+      "nameSide": "right",
+      "tag": "음악과 빛 축제",
+      "tagTone": "green",
+      "reveal": "tag"
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "relation": true,
+      "both": true
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "both": null
+     },
+     "x1": {
+      "from": "l",
+      "to": "w1",
+      "reference": true
+     },
+     "x2": {
+      "from": "l",
+      "to": "w2",
+      "carry": {
+       "value": "두 글",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "런던에서 오른쪽 위의 사람이 합치기 상자로 두 글이 가고, 상자 위에 음악과 빛 축제라고 적힙니다. 상자에는 사람 아이콘이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "저절로 합치기",
+   "role": "답",
+   "title": "푸는 법에 따라 남는 글이 다릅니다",
+   "body": "셋째 방법은 처음부터 저절로 합쳐지는 자료형으로 글을 담는 것입니다. 서로 넣은 낱말을 주고받기만 하면 사람 없이도 두 곳이 같은 글이 됩니다. 이 자료형을 충돌 없는 복제 자료형, 줄여서 CRDT라고 합니다.",
+   "takeaway": "세 상자 위에 남은 낱말을 하나씩 견주어 보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "빛 축제"
+    ],
+    [
+     "남는 글",
+     "음악 빛 축제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "런던 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:02 빛 축제",
+      "dx": 4.04,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "서울 사람의 앱",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "sn",
+       "sv",
+       "l",
+       "ln",
+       "lv"
+      ],
+      "name": "다중 리더 복제",
+      "clear": "all",
+      "room": 8.6
+     },
+     "cf": {
+      "type": "label",
+      "at": "l",
+      "text": "쓰기 충돌",
+      "dx": -4.8,
+      "dy": -4.66,
+      "align": "center",
+      "tone": "teal",
+      "reveal": "l"
+     },
+     "w1": {
+      "type": "device",
+      "size": "small",
+      "icon": "clock",
+      "name": "마지막 쓰기 남기기",
+      "nameSide": "left",
+      "tag": "빛 축제",
+      "tagTone": "green",
+      "sub": "LWW"
+     },
+     "w2": {
+      "type": "device",
+      "size": "small",
+      "icon": "pencil",
+      "name": "사람이 합치기",
+      "nameSide": "right",
+      "tag": "음악과 빛 축제",
+      "tagTone": "green"
+     },
+     "w3": {
+      "type": "device",
+      "size": "small",
+      "icon": "git-merge",
+      "name": "충돌 없는 복제 자료형",
+      "nameSide": "below",
+      "tag": "음악 빛 축제",
+      "tagTone": "green",
+      "sub": "CRDT",
+      "nameTone": "teal",
+      "reveal": "tag"
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "relation": true,
+      "both": true
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "both": null
+     },
+     "x1": {
+      "from": "l",
+      "to": "w1",
+      "reference": true
+     },
+     "x2": {
+      "from": "l",
+      "to": "w2",
+      "reference": true
+     },
+     "x3": {
+      "from": "l",
+      "to": "w3",
+      "carry": {
+       "value": "두 글",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "런던에서 오른쪽 아래의 충돌 없는 복제 자료형(CRDT) 상자로 두 글이 가고, 상자 위에 음악 빛 축제라고 적힙니다. 앞의 두 상자에는 빛 축제, 음악과 빛 축제가 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끊긴 휴대폰",
+   "role": "사례",
+   "title": "인터넷이 끊긴 휴대폰도 리더처럼 씁니다",
+   "body": "비행기 안의 휴대폰에서 글을 고치면, 앱은 그 쓰기를 휴대폰에 먼저 받아 둡니다. 휴대폰이 제 리더 노릇을 하는 셈입니다. 그 사이 서울에서도 고쳤다면, 다시 이어질 때 똑같은 충돌이 나고 셋 가운데 하나로 풀어야 합니다.",
+   "takeaway": "런던이 있던 자리에 무엇이 있고, 선이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "빛 축제"
+    ],
+    [
+     "남는 글",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "smartphone",
+      "name": false
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "비행기 안 휴대폰",
+      "dx": 4.11,
+      "dy": -4.04,
+      "align": "center"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:02 빛 축제",
+      "dx": 2.13,
+      "dy": 2.12,
+      "align": "left",
+      "tone": "amber",
+      "sub": "이어지면 쓰기 충돌"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "서울 사람의 앱",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "sn",
+       "sv",
+       "l",
+       "ln",
+       "lv"
+      ],
+      "name": "다중 리더 복제",
+      "clear": "all",
+      "room": 8.6
+     },
+     "w1": {
+      "type": "device",
+      "size": "small",
+      "icon": "clock",
+      "name": "마지막 쓰기 남기기",
+      "nameSide": "left",
+      "tag": "빛 축제",
+      "tagTone": "green",
+      "sub": "LWW"
+     },
+     "w2": {
+      "type": "device",
+      "size": "small",
+      "icon": "pencil",
+      "name": "사람이 합치기",
+      "nameSide": "right",
+      "tag": "음악과 빛 축제",
+      "tagTone": "green"
+     },
+     "w3": {
+      "type": "device",
+      "size": "small",
+      "icon": "git-merge",
+      "name": "충돌 없는 복제 자료형",
+      "nameSide": "below",
+      "tag": "음악 빛 축제",
+      "tagTone": "green",
+      "sub": "CRDT",
+      "nameTone": "teal"
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "cut": true
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "both": null
+     },
+     "x1": {
+      "from": "l",
+      "to": "w1",
+      "reference": true
+     },
+     "x2": {
+      "from": "l",
+      "to": "w2",
+      "reference": true
+     },
+     "x3": {
+      "from": "l",
+      "to": "w3",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "런던 자리에 비행기 안 휴대폰이 있고 10:02 빛 축제, 이어지면 쓰기 충돌이라고 적혔습니다. 서울 옆에는 10:01 음악 축제라고 적혔고, 둘 사이의 선은 붉게 끊겼습니다. 푸는 법 세 상자는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "쓰기를 여러 곳에서 받으면 충돌을 풀 방법을 정해야 합니다",
+   "body": "다중 리더 복제는 가까운 곳에서 바로 쓰게 해 주지만 쓰기 충돌이 생깁니다. 하나만 남길지, 사람이 합칠지, 충돌 없는 복제 자료형에 맡길지는 잃어도 되는 것이 무엇인지 보고 정합니다.",
+   "takeaway": "상자마다 잃은 낱말이 있는지, 사람이 필요한지 짚어 보세요.",
+   "chips": [
+    [
+     "서울의 글",
+     "음악 축제"
+    ],
+    [
+     "다른 쪽의 글",
+     "빛 축제"
+    ],
+    [
+     "남는 글",
+     "셋 가운데 하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "text": "서울 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "sv": {
+      "type": "label",
+      "at": "s",
+      "text": "10:01 음악 축제",
+      "dx": 4.11,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber",
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "icon": "server",
+      "name": false,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "ln": {
+      "type": "label",
+      "at": "l",
+      "text": "런던 리더",
+      "dx": 1.71,
+      "dy": 4.0,
+      "align": "left"
+     },
+     "lv": {
+      "type": "label",
+      "at": "l",
+      "text": "10:02 빛 축제",
+      "dx": 4.04,
+      "dy": 1.61,
+      "align": "left",
+      "tone": "amber"
+     },
+     "u": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "서울 사람의 앱",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "sn",
+       "sv",
+       "l",
+       "ln",
+       "lv"
+      ],
+      "name": "다중 리더 복제",
+      "clear": "all",
+      "room": 8.6
+     },
+     "cf": {
+      "type": "label",
+      "at": "l",
+      "text": "쓰기 충돌",
+      "dx": -4.8,
+      "dy": -4.66,
+      "align": "center",
+      "tone": "teal",
+      "reveal": "l"
+     },
+     "w1": {
+      "type": "device",
+      "size": "small",
+      "icon": "clock",
+      "name": "마지막 쓰기 남기기",
+      "nameSide": "left",
+      "tag": "빛 축제",
+      "tagTone": "green",
+      "sub": "LWW"
+     },
+     "w2": {
+      "type": "device",
+      "size": "small",
+      "icon": "pencil",
+      "name": "사람이 합치기",
+      "nameSide": "right",
+      "tag": "음악과 빛 축제",
+      "tagTone": "green"
+     },
+     "w3": {
+      "type": "device",
+      "size": "small",
+      "icon": "git-merge",
+      "name": "충돌 없는 복제 자료형",
+      "nameSide": "below",
+      "tag": "음악 빛 축제",
+      "tagTone": "green",
+      "sub": "CRDT",
+      "nameTone": "teal"
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "relation": true,
+      "both": true
+     },
+     "us": {
+      "from": "u",
+      "to": "s",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "both": null
+     },
+     "x1": {
+      "from": "l",
+      "to": "w1",
+      "reference": true
+     },
+     "x2": {
+      "from": "l",
+      "to": "w2",
+      "reference": true
+     },
+     "x3": {
+      "from": "l",
+      "to": "w3",
+      "reference": true
+     }
+    },
+    "memo": "충돌 풀기: 하나만 · 사람이 · 저절로"
+   },
+   "description": "서울과 붉은 런던 사이에 쓰기 충돌이라고 적혔습니다. 런던에서 갈라진 세 상자 위에는 빛 축제, 음악과 빛 축제, 음악 빛 축제가 적혔습니다. 메모에 하나만, 사람이, 저절로라고 적혔습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "smartphone", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"u": [18, -17], "s": [0, -17], "l": [0, 0], "w1": [-14, 0], "w2": [0, 14.2], "w3": [19.25, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
