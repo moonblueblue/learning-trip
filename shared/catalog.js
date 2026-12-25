@@ -3949,6 +3949,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "software-engineering/test-levels"
+            },
+            {
+              "id": "50",
+              "ref": "software-engineering/equivalence-partitioning"
             }
           ]
         },
@@ -3960,7 +3964,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "software-engineering/builds"
             }
           ]
@@ -13885,6 +13889,20 @@ const courseCatalog = {
             "software-engineering/requirements-change"
           ],
           "page": "software-engineering/test-levels.html"
+        },
+        {
+          "id": "equivalence-partitioning",
+          "title": "백 번 대신 일곱 번",
+          "titleEn": "Seven tries instead of a hundred",
+          "question": "1부터 100까지만 받는 칸을 테스트하려면 값을 몇 개나 넣어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/test-levels",
+            "software-engineering/state-diagrams",
+            "programming/testing",
+            "math/sum-product-rules"
+          ],
+          "page": "software-engineering/equivalence-partitioning.html"
         }
       ]
     },
@@ -16503,6 +16521,7 @@ const courseCatalog = {
     "software-engineering/tdd": "software-engineering",
     "software-engineering/verification-validation": "software-engineering",
     "software-engineering/test-levels": "software-engineering",
+    "software-engineering/equivalence-partitioning": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
