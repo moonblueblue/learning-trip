@@ -4866,6 +4866,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "ai-intro/learning-kinds"
+            },
+            {
+              "id": "32",
+              "ref": "ai-intro/generative-ai"
             }
           ]
         },
@@ -4877,19 +4881,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-intro/ai-birth"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-intro/ai-winter"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-intro/expert-systems"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-intro/big-data-deep-learning"
             }
           ]
@@ -4902,19 +4906,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-intro/evaluation-bias"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-intro/explainability"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-intro/human-oversight"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-intro/future-and-safety"
             }
           ]
@@ -16178,6 +16182,19 @@ const courseCatalog = {
           "page": "ai-intro/expert-systems.html"
         },
         {
+          "id": "generative-ai",
+          "title": "그럴듯한 답과 맞는 답",
+          "titleEn": "Smooth answers and right answers",
+          "question": "글을 지어 주는 대화형 AI 에게 '이 주제의 논문 세 편을 저자와 함께 알려 줘'라고 하면, 그럴듯한 답 가운데 무엇을 믿어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/ai-ml-dl",
+            "ai-intro/narrow-general",
+            "ai-intro/new-photo-errors"
+          ],
+          "page": "ai-intro/generative-ai.html"
+        },
+        {
           "id": "big-data-deep-learning",
           "title": "빅데이터와 크게 키운 딥러닝",
           "titleEn": "Big data and scaled-up deep learning",
@@ -17138,6 +17155,7 @@ const courseCatalog = {
     "ai-intro/rules-and-examples": "ai-intro",
     "ai-intro/ai-ml-dl": "ai-intro",
     "ai-intro/learning-kinds": "ai-intro",
+    "ai-intro/generative-ai": "ai-intro",
     "ai-intro/ai-birth": "ai-intro",
     "ai-intro/ai-winter": "ai-intro",
     "ai-intro/expert-systems": "ai-intro",

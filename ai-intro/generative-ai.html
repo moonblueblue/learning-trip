@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="글을 지어 주는 대화형 AI 에게 '이 주제의 논문 세 편을 저자와 함께 알려 줘'라고 하면, 그럴듯한 답 가운데 무엇을 믿어도 될까요?">
+<title>그럴듯한 답과 맞는 답</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=70da903062997400"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4f24d2b2bebc2751"></script>
+<script defer blocking="render" src="./generative-ai.en.js?v=5e6d96878b9b611b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 AI의 일과 갈래</p>
+    <h1>그럴듯한 답과 맞는 답</h1>
+    <p>글을 지어 주는 대화형 AI 에게 '이 주제의 논문 세 편을 저자와 함께 알려 줘'라고 하면, 그럴듯한 답 가운데 무엇을 믿어도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">지어 낸 것과 대조한 것</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">지어 낸 것과 대조한 것</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// docs/lesson-data/ai-intro/generative-ai.py 로 만들고(scripts/lesson-build.py), 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 왼쪽 종이는 AI 가 지어 낸 것, 오른쪽 종이는 같은 번호의 줄을 사람이 대조한 것이다.
+const PERSON_COLOR = Stage.objects.randomPersonColor();
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "글을 지어 주는 대화형 AI 에게 '이 주제의 논문 세 편을 저자와 함께 알려 줘'라고 하면, 그럴듯한 답 가운데 무엇을 믿어도 될까요?",
+ "terms": [
+  {
+   "term": "생성형 인공지능",
+   "meaning": "많은 예시 데이터에서 배워 글이나 그림 같은 새 내용을 지어 내는 AI.",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "논문 묻기",
+   "role": "문제",
+   "title": "저자와 연도까지 적힌 답이 왔습니다",
+   "body": "대화형 AI 에게 이 주제의 논문 세 편을 저자와 함께 알려 달라고 합니다. 곧바로 저자와 연도가 붙은 목록이 나옵니다. 이 가운데 무엇을 믿어도 될까요?",
+   "takeaway": "목록의 세 줄에 저자와 연도가 빠짐없이 있는지 보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "논문 찾기"
+    ],
+    [
+     "나온 답",
+     "논문 세 편"
+    ],
+    [
+     "대조한 결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "논문 목록",
+      "tabTone": "paper",
+      "rows": [
+       "1 김 외, 2019",
+       "2 이 외, 2021",
+       "3 박 외, 2020"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "carry": {
+       "value": "논문 세 편",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "carry": {
+       "value": "논문 목록",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래의 사람에게서 가운데 대화형 AI 로 논문 세 편이라는 부탁이 가고, AI 에서 오른쪽 위 논문 목록으로 답이 간다. 목록에는 1 김 외, 2019, 2 이 외, 2021, 3 박 외, 2020이 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "배운 예시 보기",
+   "role": "해 보기",
+   "title": "예시와 닮은 새 글을 지어 냅니다",
+   "body": "이 AI 는 글과 그림이 담긴 아주 많은 예시 데이터로 배웠습니다. 그래서 예시와 꼴이 같은 새 줄을 지어 냅니다. 이런 AI 를 생성형 인공지능이라고 합니다.",
+   "takeaway": "배운 예시와 논문 목록을 견주어, 똑같은 줄이 하나라도 있는지 찾아보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "논문 찾기"
+    ],
+    [
+     "나온 답",
+     "논문 세 편"
+    ],
+    [
+     "대조한 결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left",
+      "sub": "생성형 인공지능"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "논문 목록",
+      "tabTone": "paper",
+      "rows": [
+       "1 김 외, 2019",
+       "2 이 외, 2021",
+       "3 박 외, 2020"
+      ]
+     },
+     "e": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "배운 예시",
+      "tabTone": "paper",
+      "rows": [
+       "김 외, 2015",
+       "이 외, 2018",
+       "박 외, 2012",
+       "… 글·그림 많이"
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "reference": true
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "carry": {
+       "value": "새 줄",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ea": {
+      "from": "e",
+      "to": "ai",
+      "carry": {
+       "value": "예시 데이터",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 배운 예시라는 종이가 생긴다. 김 외, 2015, 이 외, 2018, 박 외, 2012와 글·그림 아주 많이가 적혀 있고, 거기서 대화형 AI 로 화살표가 간다. AI 의 이름 둘째 줄이 생성형 인공지능이 되고, 논문 목록의 세 줄은 예시와 꼴은 같지만 같은 줄은 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1번 찾아보기",
+   "role": "해 보기",
+   "title": "1번 논문은 찾아도 없습니다",
+   "body": "사람이 논문을 모아 둔 곳에서 1번을 직접 찾아봅니다. 저자와 연도로 찾아도 그런 논문은 나오지 않습니다. 목록에 적혀 있다는 것은 있다는 증거가 아니었습니다.",
+   "takeaway": "목록의 1번 줄과 오른쪽 종이의 1번 줄을 나란히 읽어 보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "논문 찾기"
+    ],
+    [
+     "나온 답",
+     "논문 세 편"
+    ],
+    [
+     "대조한 결과",
+     "1번 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left",
+      "sub": "생성형 인공지능"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "논문 목록",
+      "tabTone": "paper",
+      "rows": [
+       "1 김 외, 2019",
+       "2 이 외, 2021",
+       "3 박 외, 2020"
+      ]
+     },
+     "s": {
+      "column": "p",
+      "level": "o",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "사람이 대조한 것",
+      "tabTone": "paper",
+      "rows": [
+       "1 찾아도 없음",
+       "2 ?",
+       "3 ?"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "reference": true
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "reference": true
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "carry": {
+       "value": "1번 줄",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "출처 찾기",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "논문 목록의 1번 줄과 사람이 찾은 출처가 오른쪽에 새로 생긴 사람이 대조한 것이라는 종이로 함께 가고, 그 첫 줄이 빨간 1 찾아도 없음이 된다. 2번과 3번은 물음표다. 논문 목록의 1번 줄은 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나머지도 찾기",
+   "role": "답",
+   "title": "세 편 가운데 실제로 있는 것은 0편입니다",
+   "body": "2번과 3번도 찾아보지만 역시 없습니다. 세 줄 모두 매끄럽게 적혀 있었지만 하나도 맞지 않았습니다. 답이 매끄러운 것과 맞는 것은 다릅니다.",
+   "takeaway": "왼쪽 종이의 멀쩡한 세 줄과 오른쪽 종이의 빨간 세 줄을 짝지어 보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "논문 찾기"
+    ],
+    [
+     "나온 답",
+     "논문 세 편"
+    ],
+    [
+     "대조한 결과",
+     "있는 것 0편"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left",
+      "sub": "생성형 인공지능"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "논문 목록",
+      "tabTone": "paper",
+      "rows": [
+       "1 김 외, 2019",
+       "2 이 외, 2021",
+       "3 박 외, 2020"
+      ]
+     },
+     "s": {
+      "column": "p",
+      "level": "o",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "사람이 대조한 것",
+      "tabTone": "paper",
+      "rows": [
+       "1 찾아도 없음",
+       "2 찾아도 없음",
+       "3 찾아도 없음"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "reference": true
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "reference": true
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "carry": {
+       "value": "2번, 3번 줄",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "출처 찾기",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "믿어도 되는 논문",
+     "lines": [
+      "목록에 적힌 것 3편",
+      "찾아서 나온 것 0편",
+      "믿을 것 0편"
+     ]
+    }
+   },
+   "description": "논문 목록의 2번, 3번 줄과 사람이 찾은 출처가 대조한 종이로 함께 가고, 세 줄이 모두 빨간 찾아도 없음이 된다. 계산 카드에 적힌 논문 3편, 찾은 논문 0편, 믿을 것 0편이 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손 그림 받기",
+   "role": "사례",
+   "title": "지어 낸 손에는 손가락이 여섯입니다",
+   "body": "생성형 인공지능은 그림도 지어 냅니다. 손을 그려 달라고 하니 진짜 같은 그림이 나왔는데, 세어 보면 손가락이 여섯 개입니다. 2023년 무렵 널리 쓰인 제품으로는 글을 짓는 ChatGPT, 그림을 짓는 DALL-E 와 Midjourney 가 있습니다.",
+   "takeaway": "손 그림의 손가락을 엄지부터 하나씩 세어 보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "손 그리기"
+    ],
+    [
+     "나온 답",
+     "손 그림"
+    ],
+    [
+     "대조한 결과",
+     "손가락 6개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left",
+      "sub": "생성형 인공지능"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "손 그림",
+      "tabTone": "paper",
+      "rows": [
+       "손가락 6개"
+      ],
+      "picture": [
+       [
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+       ],
+       [
+        "blue",
+        "blue",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "blue"
+       ],
+       [
+        "blue",
+        "blue",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "red"
+       ],
+       [
+        "skin",
+        "blue",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "skin",
+        "blue",
+        "red"
+       ],
+       [
+        "skin",
+        "skin",
+        "blue",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin"
+       ],
+       [
+        "blue",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "blue"
+       ],
+       [
+        "blue",
+        "blue",
+        "blue",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "skin",
+        "blue",
+        "blue",
+        "blue"
+       ]
+      ]
+     },
+     "s": {
+      "column": "p",
+      "level": "o",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "사람이 대조한 것",
+      "tabTone": "paper",
+      "rows": [
+       "사람 손은 5개",
+       "6번째는 틀림"
+      ],
+      "rowTone": {
+       "1": "red"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "reference": true
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "reference": true
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "carry": {
+       "value": "손 그림",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "진짜 손",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "대화형 AI 가 지어 낸 손 그림에는 파란 바탕에 엄지를 넣어 손가락이 여섯 개 있고 여섯째가 빨갛고 손가락 6개라고 적혀 있다. 이 그림과 사람이 가져온 진짜 손이 사람이 대조한 것으로 함께 가고, 거기에 사람 손은 5개와 빨간 6번째는 틀림이 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "글 요약 받기",
+   "role": "사례",
+   "title": "요약 세 줄 가운데 한 줄이 틀렸습니다",
+   "body": "긴 날씨 글을 세 줄로 줄여 달라고 합니다. 요약은 편리하지만 원문과 한 줄씩 견주어 보니, 셋째 줄의 태풍은 원문에 없습니다. 맞은 줄도 견주어 본 뒤에야 믿을 수 있습니다.",
+   "takeaway": "오른쪽 종이에서 빨간 줄의 번호를 왼쪽 요약에서 찾아보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "요약하기"
+    ],
+    [
+     "나온 답",
+     "요약 세 줄"
+    ],
+    [
+     "대조한 결과",
+     "한 줄 틀림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left",
+      "sub": "생성형 인공지능"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "글 요약",
+      "tabTone": "paper",
+      "rows": [
+       "1 비 온 날 3일",
+       "2 평균 15도",
+       "3 태풍 한 번"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "picture": null
+     },
+     "s": {
+      "column": "p",
+      "level": "o",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "사람이 대조한 것",
+      "tabTone": "paper",
+      "rows": [
+       "1 원문과 같음",
+       "2 원문과 같음",
+       "3 원문에 없음"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "picture": null
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "carry": {
+       "value": "요약해 줘",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "carry": {
+       "value": "요약 세 줄",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "carry": {
+       "value": "요약 세 줄",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "날씨 글 원문",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "사람의 부탁이 대화형 AI 로 가고, AI 에서 글 요약이라는 종이로 1 비 온 날 3일, 2 평균 15도, 3 태풍 한 번이 간다. 요약과 사람이 가져온 원문이 모인 사람이 대조한 것에는 1 원문과 같음, 2 원문과 같음이 초록으로, 3 원문에 없음이 빨강으로 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "초안 받기",
+   "role": "사례",
+   "title": "안내문 초안의 날짜가 다릅니다",
+   "body": "운동회 안내문의 초안을 써 달라고 합니다. 처음부터 쓰는 품은 덜었지만, 정해 둔 일정표와 견주니 날짜가 다릅니다. 고쳐서 내보내는 일은 사람이 맡습니다.",
+   "takeaway": "초안의 2번 줄과 일정표의 날짜를 견주어 보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "초안 쓰기"
+    ],
+    [
+     "나온 답",
+     "안내문 초안"
+    ],
+    [
+     "대조한 결과",
+     "날짜 틀림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left",
+      "sub": "생성형 인공지능"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "안내문 초안",
+      "tabTone": "paper",
+      "rows": [
+       "1 운동회 엽니다",
+       "2 5월 12일",
+       "3 학교 운동장"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "s": {
+      "column": "p",
+      "level": "o",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "사람이 대조한 것",
+      "tabTone": "paper",
+      "rows": [
+       "1 일정과 같음",
+       "2 일정은 19일",
+       "3 일정과 같음"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "carry": {
+       "value": "초안 써 줘",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "carry": {
+       "value": "초안",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "carry": {
+       "value": "초안",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "일정표",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "사람의 부탁이 대화형 AI 로 가고, AI 에서 안내문 초안이라는 종이로 1 운동회 엽니다, 2 5월 12일, 3 학교 운동장이 간다. 초안과 사람이 가져온 일정표가 모인 사람이 대조한 것에는 1 일정과 같음, 3 일정과 같음이 초록으로, 2 일정은 19일이 빨강으로 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 보기",
+   "role": "정리",
+   "title": "맞는지 확인하는 일은 사람이 합니다",
+   "body": "생성형 인공지능은 요약, 초안, 그림을 빠르게 지어 줍니다. 하지만 네 번 모두 매끄러운 답 속에 틀린 것이 있었고, 사람이 출처와 견주고서야 드러났습니다. 믿기 전에 출처를 직접 찾아 대조하세요.",
+   "takeaway": "같은 번호의 줄끼리 읽어, 지어 낸 것마다 무엇이 드러났는지 보세요.",
+   "chips": [
+    [
+     "시킨 일",
+     "네 가지 일"
+    ],
+    [
+     "나온 답",
+     "모두 매끄러움"
+    ],
+    [
+     "대조한 결과",
+     "모두 틀림 있음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "level": "ai",
+      "type": "person",
+      "color": PERSON_COLOR,
+      "label": "사람",
+      "labelLift": 9
+     },
+     "ai": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "left",
+      "sub": "생성형 인공지능"
+     },
+     "o": {
+      "column": "ai",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "지어 낸 것",
+      "tabTone": "paper",
+      "rows": [
+       "1 논문 세 편",
+       "2 손 그림",
+       "3 글 요약",
+       "4 안내문 초안"
+      ]
+     },
+     "s": {
+      "column": "p",
+      "level": "o",
+      "type": "sheet",
+      "w": 136,
+      "topPad": true,
+      "tab": "사람이 대조한 것",
+      "tabTone": "paper",
+      "rows": [
+       "1 있는 것 0편",
+       "2 손가락 6개",
+       "3 셋째 줄 틀림",
+       "4 날짜 틀림"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red",
+       "3": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "ai",
+      "reference": true
+     },
+     "ao": {
+      "from": "ai",
+      "to": "o",
+      "reference": true
+     },
+     "os": {
+      "from": "o",
+      "to": "s",
+      "carry": {
+       "value": "나온 답 넷",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "찾은 출처",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "매끄러운 답 ≠ 맞는 답, 출처는 사람이 대조"
+   },
+   "description": "왼쪽 지어 낸 것에는 1 논문 세 편, 2 손 그림, 3 글 요약, 4 안내문 초안이, 오른쪽 사람이 대조한 것에는 빨간 1 있는 것 0편, 2 손가락 6개, 3 셋째 줄 틀림, 4 날짜 틀림이 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"ai": [0, 0], "e": [-19.5], "p": [17.6], "o": [15.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
