@@ -3988,6 +3988,19 @@ const courseCatalog = {
               "ref": "software-engineering/dependency-management"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "품질과 프로젝트",
+          "titleEn": "Quality & projects",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "57",
+              "ref": "software-engineering/quality-assurance"
+            }
+          ]
         }
       ]
     },
@@ -14025,6 +14038,21 @@ const courseCatalog = {
           "page": "software-engineering/coverage-mutation.html"
         },
         {
+          "id": "quality-assurance",
+          "title": "찾아 고쳐도 또 나오는 결함",
+          "titleEn": "The defect that keeps coming back",
+          "question": "만든 것에서 결함을 찾는 일과 결함이 덜 생기게 일하는 방식을 고치는 일은 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/quality-attributes",
+            "software-engineering/agile",
+            "software-engineering/verification-validation",
+            "software-engineering/code-review",
+            "software-engineering/configuration-management"
+          ],
+          "page": "software-engineering/quality-assurance.html"
+        },
+        {
           "id": "exploratory-defects",
           "title": "써 보며 찾은 결함을 줄 세우기",
           "titleEn": "Putting the defects you find in order",
@@ -16886,6 +16914,7 @@ const courseCatalog = {
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
     "software-engineering/dependency-management": "software-engineering",
+    "software-engineering/quality-assurance": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
