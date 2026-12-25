@@ -4688,6 +4688,10 @@ const courseCatalog = {
             {
               "id": "77",
               "ref": "linux/kernel-panic"
+            },
+            {
+              "id": "78",
+              "ref": "linux/capstone-setup"
             }
           ]
         }
@@ -15771,6 +15775,26 @@ const courseCatalog = {
             "linux/memory-pressure"
           ],
           "page": "linux/capstone-rescue.html"
+        },
+        {
+          "id": "capstone-setup",
+          "title": "빈 서버 한 대 갖추기",
+          "titleEn": "Setting up an empty server",
+          "question": "막 받은 빈 서버 한 대에 관리자 계정·SSH 키·방화벽·웹 서비스·매일 밤 백업을 갖추면, 점검표 열 줄을 모두 통과할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/superuser",
+            "linux/ssh-keys",
+            "linux/packages",
+            "linux/service-state",
+            "linux/units",
+            "linux/service-privileges",
+            "linux/archives",
+            "linux/firewall",
+            "linux/system-logs",
+            "linux/scheduled-jobs"
+          ],
+          "page": "linux/capstone-setup.html"
         }
       ]
     },
@@ -17289,6 +17313,7 @@ const courseCatalog = {
     "linux/bottlenecks": "linux",
     "linux/memory-pressure": "linux",
     "linux/kernel-panic": "linux",
+    "linux/capstone-setup": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
