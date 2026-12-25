@@ -4022,10 +4022,14 @@ const courseCatalog = {
             },
             {
               "id": "63",
-              "ref": "software-engineering/project-initiation"
+              "ref": "software-engineering/reliability"
             },
             {
               "id": "64",
+              "ref": "software-engineering/project-initiation"
+            },
+            {
+              "id": "65",
               "ref": "software-engineering/estimation"
             }
           ]
@@ -14274,6 +14278,20 @@ const courseCatalog = {
             "software-engineering/teamwork"
           ],
           "page": "software-engineering/estimation.html"
+        },
+        {
+          "id": "reliability",
+          "title": "1000시간에 네 번 멈춘 프로그램",
+          "titleEn": "The program that stopped four times",
+          "question": "1000시간 동안 4번 멈춘 프로그램은 얼마나 믿을 만할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/quality-assurance",
+            "computer-architecture/faults",
+            "math/sample-space",
+            "math/exponential"
+          ],
+          "page": "software-engineering/reliability.html"
         }
       ]
     },
@@ -17348,6 +17366,7 @@ const courseCatalog = {
     "software-engineering/maintenance-types": "software-engineering",
     "software-engineering/technical-debt": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
+    "software-engineering/reliability": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
