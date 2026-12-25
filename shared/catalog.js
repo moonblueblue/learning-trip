@@ -4014,6 +4014,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "software-engineering/legacy-change"
+            },
+            {
+              "id": "64",
+              "ref": "software-engineering/migration"
             }
           ]
         },
@@ -4025,31 +4029,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "software-engineering/quality-assurance"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "software-engineering/reliability"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "software-engineering/dependability"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "software-engineering/measurement"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "software-engineering/project-initiation"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "software-engineering/estimation"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "software-engineering/scheduling-risk"
             }
           ]
@@ -14426,6 +14430,20 @@ const courseCatalog = {
           "page": "software-engineering/reliability.html"
         },
         {
+          "id": "migration",
+          "title": "천 곳이 쓰는 것을 갈아 끼우기",
+          "titleEn": "Swapping what a thousand places use",
+          "question": "옛 시스템이나 옛 API 를 쓰는 곳이 천 군데라면 서비스를 멈추지 않고 어떻게 새것으로 옮길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/legacy-change",
+            "software-engineering/technical-debt",
+            "software-engineering/compatibility-versioning",
+            "software-engineering/monolith-microservices"
+          ],
+          "page": "software-engineering/migration.html"
+        },
+        {
           "id": "dependability",
           "title": "게임 앱과 심장 박동기",
           "titleEn": "A game app and a pacemaker",
@@ -17607,6 +17625,7 @@ const courseCatalog = {
     "software-engineering/maintenance-types": "software-engineering",
     "software-engineering/technical-debt": "software-engineering",
     "software-engineering/legacy-change": "software-engineering",
+    "software-engineering/migration": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
     "software-engineering/reliability": "software-engineering",
     "software-engineering/dependability": "software-engineering",
