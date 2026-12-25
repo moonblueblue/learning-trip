@@ -4269,6 +4269,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "parallel-distributed/retry-backoff"
+            },
+            {
+              "id": "35",
+              "ref": "parallel-distributed/idempotency-key"
             }
           ]
         }
@@ -15231,6 +15235,20 @@ const courseCatalog = {
           "page": "parallel-distributed/multi-leader.html"
         },
         {
+          "id": "idempotency-key",
+          "title": "다시 보내도 한 번만 빠지는 돈",
+          "titleEn": "Send it again, pay only once",
+          "question": "결제 요청의 답이 끊겨 다시 보내도 돈이 한 번만 빠지게 하려면, 서버는 무엇을 기억해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/retry-backoff",
+            "network/safe-idempotent",
+            "database/commit-rollback",
+            "programming/dictionaries"
+          ],
+          "page": "parallel-distributed/idempotency-key.html"
+        },
+        {
           "id": "clocks",
           "title": "시계가 서로 다른 두 서버",
           "titleEn": "Two servers whose clocks differ",
@@ -18536,6 +18554,7 @@ const courseCatalog = {
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/clocks": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
+    "parallel-distributed/idempotency-key": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
