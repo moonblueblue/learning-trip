@@ -4075,6 +4075,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "programming-languages/bytecode-jit"
+            },
+            {
+              "id": "3",
+              "ref": "programming-languages/declarations"
             }
           ]
         }
@@ -14415,6 +14419,21 @@ const courseCatalog = {
       "titleEn": "Languages and execution",
       "lessons": [
         {
+          "id": "declarations",
+          "title": "선언",
+          "titleEn": "Declaration",
+          "question": "let x = 5, x = 6, const y = 7 세 줄은 각각 무슨 일을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/variables",
+            "programming/expressions",
+            "programming/programming-languages",
+            "programming/scope",
+            "programming/dictionaries"
+          ],
+          "page": "programming-languages/declarations.html"
+        },
+        {
           "id": "translate-or-interpret",
           "title": "통역하듯, 번역하듯",
           "titleEn": "Like an interpreter, like a translator",
@@ -17524,6 +17543,7 @@ const courseCatalog = {
     "software-engineering/scheduling-risk": "software-engineering",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
+    "programming-languages/declarations": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
