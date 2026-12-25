@@ -4935,6 +4935,10 @@ const courseCatalog = {
             },
             {
               "id": "41",
+              "ref": "ai-intro/changing-work"
+            },
+            {
+              "id": "42",
               "ref": "ai-intro/future-and-safety"
             }
           ]
@@ -4947,7 +4951,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-intro/formulate-problem"
             }
           ]
@@ -16300,6 +16304,19 @@ const courseCatalog = {
           "page": "ai-intro/future-and-safety.html"
         },
         {
+          "id": "changing-work",
+          "title": "택시 기사의 하루를 작업으로 나누기",
+          "titleEn": "A taxi driver’s day in tasks",
+          "question": "자율 주행 택시가 널리 쓰이게 되면, 택시 기사가 하던 일 가운데 무엇이 기계로 넘어가고 무엇이 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/peas",
+            "ai-intro/decision-owner",
+            "ai-intro/narrow-general"
+          ],
+          "page": "ai-intro/changing-work.html"
+        },
+        {
           "id": "benefits-harms",
           "title": "내 얼굴 사진이 허락 없이 쓰일 때",
           "titleEn": "When my face photo is used without consent",
@@ -17274,6 +17291,7 @@ const courseCatalog = {
     "ai-intro/evaluation-bias": "ai-intro",
     "ai-intro/explainability": "ai-intro",
     "ai-intro/human-oversight": "ai-intro",
+    "ai-intro/changing-work": "ai-intro",
     "ai-intro/future-and-safety": "ai-intro",
     "ai-intro/formulate-problem": "ai-intro"
   }
