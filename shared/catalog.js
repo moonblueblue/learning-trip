@@ -3580,14 +3580,18 @@ const courseCatalog = {
             },
             {
               "id": "59",
-              "ref": "security/governance"
+              "ref": "security/penetration-testing"
             },
             {
               "id": "60",
-              "ref": "security/zero-knowledge"
+              "ref": "security/governance"
             },
             {
               "id": "61",
+              "ref": "security/zero-knowledge"
+            },
+            {
+              "id": "62",
               "ref": "security/quantum"
             }
           ]
@@ -12647,6 +12651,19 @@ const courseCatalog = {
             "computer-architecture/toolchain"
           ],
           "page": "security/reverse-engineering.html"
+        },
+        {
+          "id": "penetration-testing",
+          "title": "허락받고 우리 시스템을 뚫어 보기",
+          "titleEn": "Breaking into our own system, with permission",
+          "question": "우리 시스템을 공격자처럼 뚫어 보려면 무엇부터 정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/secure-sdlc",
+            "security/kill-chain",
+            "programming/code-responsibility"
+          ],
+          "page": "security/penetration-testing.html"
         }
       ]
     },
@@ -15254,6 +15271,7 @@ const courseCatalog = {
     "security/anonymization": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
+    "security/penetration-testing": "security",
     "security/governance": "security",
     "security/zero-knowledge": "security",
     "security/quantum": "security",
