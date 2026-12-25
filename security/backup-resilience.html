@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="파일을 모두 암호화하고 돈을 요구하는 공격이 백업까지 망치지 못하게 하려면 백업을 어디에 어떻게 두어야 할까요?">
+<title>백업까지 노리는 공격에서 살아남기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=dea12e381984e358"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=67d5bf9285bf5f33"></script>
+<script defer blocking="render" src="./backup-resilience.en.js?v=97b032ead68f4677"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 알아채고 되돌리기</p>
+    <h1>백업까지 노리는 공격에서 살아남기</h1>
+    <p>파일을 모두 암호화하고 돈을 요구하는 공격이 백업까지 망치지 못하게 하려면 백업을 어디에 어떻게 두어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">회사 컴퓨터와 두 백업</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">회사 컴퓨터와 두 백업</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/backup-resilience.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데가 회사 컴퓨터이고, 왼쪽 위의 종이가 같은 네트워크의 옆 서버에 둔 백업, 오른쪽 위의 잠긴 원통이 정해진 기간 동안 못 고치는 백업이다. 건수와 30일은 지어낸 예이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "computer",
+ "question": "파일을 모두 암호화하고 돈을 요구하는 공격이 백업까지 망치지 못하게 하려면 백업을 어디에 어떻게 두어야 할까요?",
+ "terms": [
+  {
+   "term": "랜섬웨어",
+   "meaning": "컴퓨터의 파일을 암호화해 쓸 수 없게 한 뒤, 되돌려 주는 대가로 돈을 요구하는 악성 코드.",
+   "step": 1
+  },
+  {
+   "term": "변경 불가 백업",
+   "meaning": "정해 둔 기간 동안은 관리자 계정으로도 고치거나 지울 수 없게 저장한 백업.",
+   "step": 3
+  },
+  {
+   "term": "사이버 회복력",
+   "meaning": "공격을 받아 일부가 망가져도 핵심 일을 이어 가고 빠르게 되살아나는 능력.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잠긴 파일",
+   "role": "문제",
+   "title": "회사 파일이 모두 잠겼습니다",
+   "body": "메일에 딸려 온 악성 코드가 회사 컴퓨터의 파일을 모두 암호화하고, 돈을 내면 풀어 주겠다고 합니다. 이런 악성 코드가 랜섬웨어입니다. 만들어 둔 것을 빌려 주는 장사(RaaS)까지 있어 흔합니다. 돈을 내도 풀어 준다는 보장은 없습니다. 백업은 무사할까요?",
+   "takeaway": "빨개진 것이 무엇이고, 백업 종이의 글은 어떤지 보세요.",
+   "chips": [
+    [
+     "회사 파일",
+     "잠김"
+    ],
+    [
+     "백업",
+     "?"
+    ],
+    [
+     "회사 일",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "harmed": true,
+      "tag": "돈 내면 풀어 줌",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "m": {
+      "type": "card",
+      "tab": "랜섬웨어",
+      "icon": "bug",
+      "w": 92,
+      "value": "잠그기"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "옆 서버의 백업",
+      "tabTone": "paper",
+      "icon": "archive",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "주문 120건",
+       "고객 45명"
+      ]
+     }
+    },
+    "links": {
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "carry": {
+       "value": "잠그기",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 랜섬웨어 카드에서 가운데의 컴퓨터로 잠그기가 가서 컴퓨터가 빨갛게 되고 돈 내면 풀어 줌이라고 뜹니다. 왼쪽 위의 옆 서버의 백업 종이에는 주문 120건, 고객 45명이 아직 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "백업 찾기",
+   "role": "해 보기",
+   "title": "같은 네트워크의 백업도 잠깁니다",
+   "body": "랜섬웨어는 돈을 요구하기 전에 백업부터 찾습니다. 훔친 관리자 계정으로 옆 서버에 들어가 백업도 암호화합니다. 회사 컴퓨터에서 고칠 수 있는 백업은 공격자도 고칠 수 있습니다.",
+   "takeaway": "백업 종이의 두 줄이 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "회사 파일",
+     "잠김"
+    ],
+    [
+     "백업",
+     "잠김"
+    ],
+    [
+     "회사 일",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "harmed": true,
+      "tag": "돈 내면 풀어 줌",
+      "tagTone": "red"
+     },
+     "m": {
+      "type": "card",
+      "tab": "랜섬웨어",
+      "icon": "bug",
+      "w": 92,
+      "value": "잠그기"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "옆 서버의 백업",
+      "tabTone": "paper",
+      "icon": "archive",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "8f3a",
+       "b07e"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      },
+      "reveal": [
+       0,
+       1
+      ],
+      "before": [
+       "주문 120건",
+       "고객 45명"
+      ]
+     }
+    },
+    "links": {
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "관리자 계정으로 잠그기",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "빨간 컴퓨터에서 옆 서버의 백업으로 관리자 계정으로 잠그기가 가고, 종이의 두 줄이 알아볼 수 없는 빨간 글자 8f3a, b07e로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 보관함",
+   "role": "해 보기",
+   "title": "못 고치는 백업을 하나 더 두었다면",
+   "body": "공격 전에 다른 장소에도 같은 내용을 두었다고 해 봅시다. 이곳은 한번 저장하면 정한 기간, 예를 들어 30일 동안 관리자 계정으로도 고치거나 지울 수 없습니다. 이것이 변경 불가 백업입니다.",
+   "takeaway": "두 백업의 모양이 어떻게 다른지, 원통 위의 그림이 무엇인지 보세요.",
+   "chips": [
+    [
+     "회사 파일",
+     "잠김"
+    ],
+    [
+     "백업",
+     "하나 더"
+    ],
+    [
+     "회사 일",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "harmed": true,
+      "tag": "돈 내면 풀어 줌",
+      "tagTone": "red"
+     },
+     "m": {
+      "type": "card",
+      "tab": "랜섬웨어",
+      "icon": "bug",
+      "w": 92,
+      "value": "잠그기"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "옆 서버의 백업",
+      "tabTone": "paper",
+      "icon": "archive",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "8f3a",
+       "b07e"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     },
+     "s": {
+      "type": "store",
+      "icon": "lock"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.8,
+      "dy": -3.8,
+      "text": "변경 불가 백업",
+      "sub": "다른 장소, 30일 잠금",
+      "align": "left"
+     }
+    },
+    "links": {
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위에 자물쇠가 그려진 원통이 변경 불가 백업, 다른 장소, 30일 잠금이라는 이름으로 나타나 컴퓨터와 회색 선으로 이어집니다. 컴퓨터와 옆 서버의 백업은 그대로 빨갛습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 노리기",
+   "role": "답",
+   "title": "지우라는 명령을 보관함이 거절합니다",
+   "body": "랜섬웨어가 같은 관리자 계정으로 이 백업도 지우려 합니다. 그러나 기간이 끝나지 않아 보관함이 명령을 거절합니다. 공격자가 회사 컴퓨터를 다 차지해도 이 사본은 남습니다.",
+   "takeaway": "컴퓨터에서 두 백업으로 가는 두 선을 견주어 보세요.",
+   "chips": [
+    [
+     "회사 파일",
+     "잠김"
+    ],
+    [
+     "백업",
+     "하나 남음"
+    ],
+    [
+     "회사 일",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "harmed": true,
+      "tag": "돈 내면 풀어 줌",
+      "tagTone": "red"
+     },
+     "m": {
+      "type": "card",
+      "tab": "랜섬웨어",
+      "icon": "bug",
+      "w": 92,
+      "value": "잠그기"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "옆 서버의 백업",
+      "tabTone": "paper",
+      "icon": "archive",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "8f3a",
+       "b07e"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     },
+     "s": {
+      "type": "store",
+      "icon": "lock"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.8,
+      "dy": -3.8,
+      "text": "변경 불가 백업",
+      "sub": "다른 장소, 30일 잠금",
+      "align": "left"
+     }
+    },
+    "links": {
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "cut": true,
+      "label": "지우기 거절"
+     }
+    },
+    "memo": null
+   },
+   "description": "컴퓨터와 변경 불가 백업을 잇는 선이 빨간 점선이 되고 가운데에 ✕와 지우기 거절이라는 글이 있습니다. 옆 서버의 백업은 빨간 글자 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되살리기",
+   "role": "사례",
+   "title": "남은 백업으로 일을 이어 갑니다",
+   "body": "회사는 컴퓨터를 깨끗이 다시 깔고 변경 불가 백업에서 파일을 되가져옵니다. 돈을 내지 않고 다시 주문을 받습니다. 공격을 받아도 핵심 일을 이어 가고 빠르게 되살아나는 이 능력이 사이버 회복력입니다.",
+   "takeaway": "컴퓨터의 색을 바꾼 화살표가 어디에서 왔는지 보세요.",
+   "chips": [
+    [
+     "회사 파일",
+     "되살림"
+    ],
+    [
+     "백업",
+     "하나 남음"
+    ],
+    [
+     "회사 일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "tag": "사이버 회복력",
+      "tagTone": "teal",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "m": {
+      "type": "card",
+      "tab": "랜섬웨어",
+      "icon": "bug",
+      "w": 92,
+      "value": "잠그기"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "옆 서버의 백업",
+      "tabTone": "paper",
+      "icon": "archive",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "8f3a",
+       "b07e"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     },
+     "s": {
+      "type": "store",
+      "icon": "lock"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.8,
+      "dy": -3.8,
+      "text": "변경 불가 백업",
+      "sub": "다른 장소, 30일 잠금",
+      "align": "left"
+     }
+    },
+    "links": {
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "주문 120건",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "변경 불가 백업에서 컴퓨터로 주문 120건이 가고, 컴퓨터가 초록으로 바뀌며 청록으로 사이버 회복력이라고 뜹니다. 옆 서버의 백업은 빨간 글자 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본 세기",
+   "role": "사례",
+   "title": "사본 셋, 매체 둘, 다른 장소 하나",
+   "body": "회사는 옆 서버의 백업도 새로 만듭니다. 이제 사본이 컴퓨터까지 셋이고, 저장 매체가 두 가지이며, 하나는 다른 장소에 있습니다. 이 규칙을 3-2-1이라고 부릅니다. 불이 나거나 장치 하나가 고장 나도 사본이 남습니다.",
+   "takeaway": "메모의 세 줄을 그림의 물체와 하나씩 짝지어 세어 보세요.",
+   "chips": [
+    [
+     "회사 파일",
+     "되살림"
+    ],
+    [
+     "백업",
+     "둘"
+    ],
+    [
+     "회사 일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "tag": "사이버 회복력",
+      "tagTone": "teal",
+      "done": true
+     },
+     "m": {
+      "type": "card",
+      "tab": "랜섬웨어",
+      "icon": "bug",
+      "w": 92,
+      "value": "잠그기"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "옆 서버의 백업",
+      "tabTone": "paper",
+      "icon": "archive",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "주문 120건",
+       "고객 45명"
+      ],
+      "reveal": [
+       0,
+       1
+      ],
+      "before": [
+       "8f3a",
+       "b07e"
+      ]
+     },
+     "s": {
+      "type": "store",
+      "icon": "lock"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.8,
+      "dy": -3.8,
+      "text": "변경 불가 백업",
+      "sub": "다른 장소, 30일 잠금",
+      "align": "left"
+     }
+    },
+    "links": {
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "새 백업",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": {
+     "title": "3-2-1",
+     "lines": [
+      "사본 3개",
+      "저장 매체 2가지",
+      "다른 장소 1곳"
+     ]
+    }
+   },
+   "description": "초록 컴퓨터에서 옆 서버의 백업으로 새 백업이 가고, 종이의 두 줄이 주문 120건, 고객 45명으로 돌아옵니다. 메모 카드 3-2-1에 사본 3개, 저장 매체 2가지, 다른 장소 1곳이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "하나는 아무도 못 지우게 둡니다",
+   "body": "랜섬웨어는 손이 닿는 백업까지 함께 잠급니다. 그래서 사본을 여러 벌 두고, 하나는 다른 장소에 변경 불가 백업으로 둡니다. 되살리는 연습까지 해 두면 사이버 회복력이 생깁니다.",
+   "takeaway": "컴퓨터가 잠겨도 남을 백업이 어느 것인지 짚어 보세요.",
+   "chips": [
+    [
+     "회사 파일",
+     "되살림"
+    ],
+    [
+     "백업",
+     "둘"
+    ],
+    [
+     "회사 일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "computer",
+      "tag": "사이버 회복력",
+      "tagTone": "teal",
+      "done": true
+     },
+     "m": {
+      "type": "card",
+      "tab": "랜섬웨어",
+      "icon": "bug",
+      "w": 92,
+      "value": "잠그기"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "옆 서버의 백업",
+      "tabTone": "paper",
+      "icon": "archive",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "주문 120건",
+       "고객 45명"
+      ]
+     },
+     "s": {
+      "type": "store",
+      "icon": "lock"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.8,
+      "dy": -3.8,
+      "text": "변경 불가 백업",
+      "sub": "다른 장소, 30일 잠금",
+      "align": "left"
+     }
+    },
+    "links": {
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "reference": true,
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "carry": null
+     }
+    },
+    "memo": "못 지우는 사본 하나"
+   },
+   "description": "앞 단계의 그림에서 화살표가 모두 회색으로 쉬고 한 줄 메모가 붙습니다. 메모는 못 지우는 사본 하나입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "computer", "label", "sheet", "store"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "m": [0, -14.5], "b": [-16, 0], "s": [0, 19.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -3596,6 +3596,10 @@ const courseCatalog = {
             },
             {
               "id": "63",
+              "ref": "security/backup-resilience"
+            },
+            {
+              "id": "64",
               "ref": "security/forensics"
             }
           ]
@@ -3608,47 +3612,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "security/security-requirements"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "security/assurance"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "security/governance"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "security/data-law"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "security/compliance"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "security/multiparty-computation"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "security/blockchain"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "security/quantum"
             }
           ]
@@ -13038,6 +13042,21 @@ const courseCatalog = {
             "security/incident-response"
           ],
           "page": "security/forensics.html"
+        },
+        {
+          "id": "backup-resilience",
+          "title": "백업까지 노리는 공격에서 살아남기",
+          "titleEn": "Surviving an attack that hunts backups",
+          "question": "파일을 모두 암호화하고 돈을 요구하는 공격이 백업까지 망치지 못하게 하려면 백업을 어디에 어떻게 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/incident-response",
+            "security/malware-types",
+            "security/block-ciphers",
+            "computer-architecture/raid",
+            "os/data-protection"
+          ],
+          "page": "security/backup-resilience.html"
         }
       ]
     },
@@ -16080,6 +16099,7 @@ const courseCatalog = {
     "security/metadata-anonymity": "security",
     "security/security-operations": "security",
     "security/incident-response": "security",
+    "security/backup-resilience": "security",
     "security/forensics": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
