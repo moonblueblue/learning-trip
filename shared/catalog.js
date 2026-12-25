@@ -3847,6 +3847,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "software-engineering/mobile"
+            },
+            {
+              "id": "42",
+              "ref": "software-engineering/async"
             }
           ]
         }
@@ -13375,6 +13379,20 @@ const courseCatalog = {
             "computing-basics/networks"
           ],
           "page": "software-engineering/mobile.html"
+        },
+        {
+          "id": "async",
+          "title": "기다리느라 굳은 화면",
+          "titleEn": "A screen frozen by waiting",
+          "question": "서버 답을 기다리는 동안 앱 화면이 멈추지 않게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/mobile",
+            "programming/higher-order",
+            "programming/exceptions",
+            "os/blocking-io"
+          ],
+          "page": "software-engineering/async.html"
         }
       ]
     },
@@ -15719,6 +15737,7 @@ const courseCatalog = {
     "software-engineering/frameworks": "software-engineering",
     "software-engineering/webapp": "software-engineering",
     "software-engineering/mobile": "software-engineering",
+    "software-engineering/async": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
