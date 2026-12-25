@@ -4046,18 +4046,22 @@ const courseCatalog = {
             },
             {
               "id": "69",
-              "ref": "software-engineering/project-initiation"
+              "ref": "software-engineering/defect-metrics"
             },
             {
               "id": "70",
-              "ref": "software-engineering/estimation"
+              "ref": "software-engineering/project-initiation"
             },
             {
               "id": "71",
-              "ref": "software-engineering/scheduling-risk"
+              "ref": "software-engineering/estimation"
             },
             {
               "id": "72",
+              "ref": "software-engineering/scheduling-risk"
+            },
+            {
+              "id": "73",
               "ref": "software-engineering/project-monitoring"
             }
           ]
@@ -14462,6 +14466,21 @@ const courseCatalog = {
           "page": "software-engineering/dependability.html"
         },
         {
+          "id": "defect-metrics",
+          "title": "결함은 어디서 들어와 어디서 걷힐까",
+          "titleEn": "Where defects come in and go out",
+          "question": "결함을 덜 넣는 것과 더 많이 걷어 내는 것 가운데 어디에 힘을 쏟을지 무엇을 재서 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/measurement",
+            "software-engineering/quality-assurance",
+            "software-engineering/test-levels",
+            "software-engineering/maintenance-types",
+            "software-engineering/exploratory-defects"
+          ],
+          "page": "software-engineering/defect-metrics.html"
+        },
+        {
           "id": "project-monitoring",
           "title": "절반이 지났는데 30%만 끝났다면",
           "titleEn": "Half the time gone, 30% done",
@@ -17650,6 +17669,7 @@ const courseCatalog = {
     "software-engineering/reliability": "software-engineering",
     "software-engineering/dependability": "software-engineering",
     "software-engineering/measurement": "software-engineering",
+    "software-engineering/defect-metrics": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
     "software-engineering/scheduling-risk": "software-engineering",
