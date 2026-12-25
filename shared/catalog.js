@@ -4826,6 +4826,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "ai-intro/ai-winter"
+            },
+            {
+              "id": "33",
+              "ref": "ai-intro/expert-systems"
             }
           ]
         },
@@ -4837,11 +4841,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-intro/evaluation-bias"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-intro/explainability"
             }
           ]
@@ -15899,6 +15903,20 @@ const courseCatalog = {
             "algorithms/accountability"
           ],
           "page": "ai-intro/explainability.html"
+        },
+        {
+          "id": "expert-systems",
+          "title": "전문가 시스템의 전성기와 몰락",
+          "titleEn": "The rise and fall of expert systems",
+          "question": "감염병 전문의의 판단을 '만약 ~이면 ~일 가능성이 크다' 규칙 수백 개로 옮긴 프로그램은, 어디서 잘 맞고 어디서 무너졌을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/ai-winter",
+            "ai-intro/rules-and-examples",
+            "programming/conditionals",
+            "math/inference"
+          ],
+          "page": "ai-intro/expert-systems.html"
         }
       ]
     },
@@ -16823,6 +16841,7 @@ const courseCatalog = {
     "ai-intro/ai-ml-dl": "ai-intro",
     "ai-intro/ai-birth": "ai-intro",
     "ai-intro/ai-winter": "ai-intro",
+    "ai-intro/expert-systems": "ai-intro",
     "ai-intro/evaluation-bias": "ai-intro",
     "ai-intro/explainability": "ai-intro"
   }
