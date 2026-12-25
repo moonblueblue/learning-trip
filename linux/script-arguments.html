@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 점검 스크립트로 서버 이름만 바꿔 열 대를 점검하려면, 스크립트는 바뀌는 이름을 어디서 받을까요?">
+<title>스크립트에 값 넘기기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=557b80c82078c238"></script>
+<script defer blocking="render" src="./script-arguments.en.js?v=ebcdd75e33af4beb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 셸 스크립트</p>
+    <h1>스크립트에 값 넘기기</h1>
+    <p>같은 점검 스크립트로 서버 이름만 바꿔 열 대를 점검하려면, 스크립트는 바뀌는 이름을 어디서 받을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">부를 때 뒤에 적은 말</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">부를 때 뒤에 적은 말</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/script-arguments.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// $0 에는 스크립트 이름이, $? 에는 바로 앞 명령의 종료 상태가, $$ 에는 지금 셸의 PID 가 들어 있다. shift 를 쓰면 $2 가 $1 로 한 칸씩 당겨진다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "같은 점검 스크립트로 서버 이름만 바꿔 열 대를 점검하려면, 스크립트는 바뀌는 이름을 어디서 받을까요?",
+ "terms": [
+  {
+   "term": "위치 매개변수",
+   "meaning": "스크립트를 부를 때 뒤에 적은 말이 차례로 담기는 이름 $1, $2, …",
+   "step": 2
+  },
+  {
+   "term": "특수 매개변수",
+   "meaning": "셸이 스스로 채워 주는 이름. $@ 는 넘긴 말 모두, $# 는 넘긴 말의 수",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바뀌는 이름",
+   "role": "문제",
+   "title": "이름이 바뀔 때마다 파일을 고칠까요?",
+   "body": "check.sh 는 서버 하나에 ping 을 보내 살아 있는지 봅니다. 서버가 열 대면 이름을 열 번 고쳐 적어야 할까요? read 로 사람에게 물어볼 수도 있지만, 그러면 열 번 앉아서 쳐야 합니다.",
+   "takeaway": "check.sh 에서 아직 물음표인 자리를 찾아보세요.",
+   "chips": [
+    [
+     "넘긴 말",
+     "없음"
+    ],
+    [
+     "ping 할 곳",
+     "?"
+    ],
+    [
+     "note.sh 는",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "치는 창",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "check.sh",
+      "tabTone": "paper",
+      "w": 132,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "#!/bin/bash",
+       "ping ?"
+      ]
+     }
+    },
+    "links": {
+     "wf": {
+      "from": "w",
+      "to": "f",
+      "via": [
+       [
+        15,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 명령을 치는 셸이 있고 오른쪽에 check.sh 종이가 있습니다. 종이에는 #!/bin/bash 와 ping 물음표가 적혀 있습니다. 둘은 앞쪽으로 돌아가는 점선으로 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "말 하나 넘기기",
+   "role": "답",
+   "title": "뒤에 적은 말이 $1 에 들어옵니다",
+   "body": "./check.sh web1 이라고 치면 셸이 뒤의 말 web1 을 $1 이라는 이름에 넣어 줍니다. 이렇게 번호로 부르는 이름이 위치 매개변수입니다. 스크립트에는 이름 대신 $1 을 적어 둡니다.",
+   "takeaway": "web1 이 어느 칸을 거쳐 check.sh 로 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "넘긴 말",
+     "1개"
+    ],
+    [
+     "ping 할 곳",
+     "web1"
+    ],
+    [
+     "note.sh 는",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "치는 창",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "check.sh",
+      "tabTone": "paper",
+      "w": 132,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "#!/bin/bash",
+       "ping $1"
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "web1",
+       ""
+      ],
+      "labels": [
+       "$1",
+       "$2"
+      ],
+      "name": "위치 매개변수",
+      "nameSide": "below",
+      "wide": 2,
+      "tone": "teal",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "carry": {
+       "value": "web1"
+      },
+      "phase": 0
+     },
+     "mf": {
+      "from": "m",
+      "to": "f",
+      "carry": {
+       "value": "web1"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "셸과 check.sh 사이에 위치 매개변수라는 칸 판이 생깁니다. 칸은 $1, $2 둘입니다. web1 이 셸에서 $1 칸으로 가고 이어서 check.sh 로 갑니다. check.sh 의 둘째 줄은 ping $1 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름만 바꾸기",
+   "role": "사례",
+   "title": "파일은 그대로 두고 부르는 말만 바꿉니다",
+   "body": "이번에는 ./check.sh web2 라고 칩니다. $1 이 web2 가 되어 같은 줄 ping $1 이 다른 서버로 갑니다. 열 대도 부르는 말만 열 번 바꾸면 되고, 이 일은 뒤에서 반복으로 줄입니다.",
+   "takeaway": "앞 단계와 견줘 어느 칸이 바뀌었고 check.sh 는 어떤지 보세요.",
+   "chips": [
+    [
+     "넘긴 말",
+     "1개"
+    ],
+    [
+     "ping 할 곳",
+     "web2"
+    ],
+    [
+     "note.sh 는",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "치는 창",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "check.sh",
+      "tabTone": "paper",
+      "w": 132,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "#!/bin/bash",
+       "ping $1"
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       ""
+      ],
+      "labels": [
+       "$1",
+       "$2"
+      ],
+      "name": "위치 매개변수",
+      "nameSide": "below",
+      "wide": 2,
+      "tone": "teal",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "carry": {
+       "value": "web2"
+      },
+      "phase": 0
+     },
+     "mf": {
+      "from": "m",
+      "to": "f",
+      "carry": {
+       "value": "web2"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "web2 가 셸에서 $1 칸으로, 이어서 check.sh 로 갑니다. check.sh 의 줄은 그대로 ping $1 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "말 둘 넘기기",
+   "role": "사례",
+   "title": "여러 말은 차례대로 칸에 들어갑니다",
+   "body": "./check.sh web2 \"점검 끝\" 처럼 둘을 넘기면 $1, $2 에 차례로 들어갑니다. 큰따옴표로 묶었으니 빈칸이 있어도 말 하나입니다. 따옴표가 없으면 셸이 빈칸에서 나눠 말 셋을 넘깁니다.",
+   "takeaway": "빈칸이 든 말이 몇 칸에 들어갔는지 보세요.",
+   "chips": [
+    [
+     "넘긴 말",
+     "2개"
+    ],
+    [
+     "ping 할 곳",
+     "web2"
+    ],
+    [
+     "note.sh 는",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "치는 창",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "check.sh",
+      "tabTone": "paper",
+      "w": 132,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "#!/bin/bash",
+       "ping $1"
+      ]
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       "점검 끝"
+      ],
+      "labels": [
+       "$1",
+       "$2"
+      ],
+      "name": "위치 매개변수",
+      "nameSide": "below",
+      "wide": 2,
+      "tone": "teal",
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "carry": {
+       "value": "\"점검 끝\""
+      },
+      "phase": 0
+     },
+     "mf": {
+      "from": "m",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "\"점검 끝\" 이 셸에서 칸 판으로 가고 $2 칸에 점검 끝 이 나타납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "통째로 넘기기",
+   "role": "사례",
+   "title": "$@ 를 그냥 쓰면 빈칸에서 쪼개집니다",
+   "body": "받은 말을 모두 note.sh 에 넘기려고 $@ 를 씁니다. 이처럼 셸이 스스로 채워 주는 이름이 특수 매개변수입니다. 그런데 따옴표가 없으면 셸이 값을 펼친 뒤 빈칸에서 다시 나눠, note.sh 는 셋을 받습니다.",
+   "takeaway": "$1, $2 두 칸과 note.sh 가 받은 칸의 수를 견줘 보세요.",
+   "chips": [
+    [
+     "넘긴 말",
+     "2개"
+    ],
+    [
+     "ping 할 곳",
+     "web2"
+    ],
+    [
+     "note.sh 는",
+     "3개 받음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "치는 창",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "check.sh",
+      "tabTone": "paper",
+      "w": 132,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "#!/bin/bash",
+       "ping $1",
+       "note.sh $@"
+      ],
+      "lineTag": {
+       "row": 2,
+       "text": "특수 매개변수 $@",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       "점검 끝"
+      ],
+      "labels": [
+       "$1",
+       "$2"
+      ],
+      "name": "위치 매개변수",
+      "nameSide": "below",
+      "wide": 2,
+      "tone": "teal",
+      "reveal": [
+       1
+      ]
+     },
+     "p": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       "점검",
+       "끝"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "name": "note.sh 가 받은 말",
+      "nameSide": "below",
+      "wide": 2,
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "reference": true
+     },
+     "mf": {
+      "from": "m",
+      "to": "f",
+      "carry": {
+       "value": "점검 끝"
+      },
+      "phase": 0
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "carry": {
+       "value": "$@"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "check.sh 의 셋째 줄에 note.sh $@ 가 생기고 특수 매개변수라는 이름이 붙습니다. 왼쪽 뒤에 note.sh 가 받은 말이라는 칸 판이 생깁니다. 칸에는 web2, 점검, 끝 이 따로 들어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "따옴표로 묶기",
+   "role": "사례",
+   "title": "\"$@\" 는 받은 그대로 하나씩 넘깁니다",
+   "body": "큰따옴표로 묶어 \"$@\" 라고 적으면 받은 말을 하나씩 따옴표로 싼 것처럼 넘깁니다. 빈칸이 든 말도 그대로 한 칸에 들어갑니다. 받은 말을 넘길 때는 늘 \"$@\" 로 적습니다.",
+   "takeaway": "note.sh 의 칸이 앞 단계와 어떻게 달라졌는지 보세요.",
+   "chips": [
+    [
+     "넘긴 말",
+     "2개"
+    ],
+    [
+     "ping 할 곳",
+     "web2"
+    ],
+    [
+     "note.sh 는",
+     "2개 받음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "치는 창",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "check.sh",
+      "tabTone": "paper",
+      "w": 132,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "#!/bin/bash",
+       "ping $1",
+       "note.sh \"$@\""
+      ],
+      "lineTag": {
+       "row": 2,
+       "text": "특수 매개변수 $@",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       "점검 끝"
+      ],
+      "labels": [
+       "$1",
+       "$2"
+      ],
+      "name": "위치 매개변수",
+      "nameSide": "below",
+      "wide": 2,
+      "tone": "teal",
+      "reveal": [
+       1
+      ]
+     },
+     "p": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       "점검 끝",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "name": "note.sh 가 받은 말",
+      "nameSide": "below",
+      "wide": 2,
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "reference": true
+     },
+     "mf": {
+      "from": "m",
+      "to": "f",
+      "reference": true
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "carry": {
+       "value": "\"$@\""
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "check.sh 의 셋째 줄이 note.sh \"$@\" 로 바뀌고, note.sh 의 칸은 web2, 점검 끝 둘만 차고 셋째는 빕니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "바뀌는 값은 부를 때 넘깁니다",
+   "body": "바뀌는 값은 파일에 적지 않고 부를 때 뒤에 적습니다. 스크립트는 $1, $2 로 꺼내 쓰고, 넘어온 수는 $# 로 압니다. 다음 레슨은 넘긴 말이 모자랄 때 멈추도록 조건을 검사합니다.",
+   "takeaway": "셸에서 시작해 web2 와 점검 끝 이 지나는 칸을 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "넘긴 말",
+     "2개"
+    ],
+    [
+     "ping 할 곳",
+     "web2"
+    ],
+    [
+     "note.sh 는",
+     "2개 받음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "치는 창",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "check.sh",
+      "tabTone": "paper",
+      "w": 132,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "#!/bin/bash",
+       "ping $1",
+       "note.sh \"$@\""
+      ],
+      "lineTag": {
+       "row": 2,
+       "text": "특수 매개변수 $@",
+       "tone": "teal",
+       "gap": 6
+      }
+     },
+     "m": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       "점검 끝"
+      ],
+      "labels": [
+       "$1",
+       "$2"
+      ],
+      "name": "위치 매개변수",
+      "nameSide": "below",
+      "wide": 2,
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "cells": [
+       "web2",
+       "점검 끝",
+       ""
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3"
+      ],
+      "name": "note.sh 가 받은 말",
+      "nameSide": "below",
+      "wide": 2
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "reference": true
+     },
+     "mf": {
+      "from": "m",
+      "to": "f",
+      "reference": true
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": "하나씩 $1, 모두는 \"$@\""
+   },
+   "description": "흐름이 멈추고 셸, 위치 매개변수, check.sh, note.sh 가 받은 말이 회색 선으로 차례로 이어져 있습니다. 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"w": [0, 0], "m": [15, 0], "f": [15, 15.4], "p": [-3.4, 15.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
