@@ -4148,6 +4148,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "programming-languages/binding-scope"
+            },
+            {
+              "id": "7",
+              "ref": "programming-languages/references"
             }
           ]
         },
@@ -4159,11 +4163,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "programming-languages/scanning"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "programming-languages/scanner-automata"
             }
           ]
@@ -14718,6 +14722,21 @@ const courseCatalog = {
           "page": "programming-languages/paradigms.html"
         },
         {
+          "id": "references",
+          "title": "참조",
+          "titleEn": "Reference",
+          "question": "b = a 뒤에 b 를 고쳤을 때 수 a 는 그대로이고 리스트 a 는 함께 바뀐다면, 변수 칸에는 각각 무엇이 들어 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/declarations",
+            "programming/variables",
+            "programming/lists",
+            "programming/list-aliasing",
+            "computer-architecture/pointers"
+          ],
+          "page": "programming-languages/references.html"
+        },
+        {
           "id": "scanning",
           "title": "글자 줄은 어디서 끊을까",
           "titleEn": "Where does a line of characters split?",
@@ -17835,6 +17854,7 @@ const courseCatalog = {
     "programming-languages/paradigms": "programming-languages",
     "programming-languages/declarations": "programming-languages",
     "programming-languages/binding-scope": "programming-languages",
+    "programming-languages/references": "programming-languages",
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
