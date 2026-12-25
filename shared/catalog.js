@@ -4202,6 +4202,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "parallel-distributed/app-cache"
+            },
+            {
+              "id": "25",
+              "ref": "parallel-distributed/cache-writes"
             }
           ]
         },
@@ -4213,11 +4217,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "parallel-distributed/leader-follower"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "parallel-distributed/sync-async-replication"
             }
           ]
@@ -4230,7 +4234,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -4243,7 +4247,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "parallel-distributed/retry-backoff"
             }
           ]
@@ -15111,6 +15115,20 @@ const courseCatalog = {
           "page": "parallel-distributed/unreliable-network.html"
         },
         {
+          "id": "cache-writes",
+          "title": "값을 고칠 때 캐시는 어떻게 할까",
+          "titleEn": "What to do with the cache when a value changes",
+          "question": "상품 가격을 고칠 때, 캐시와 데이터베이스 가운데 어디에 먼저 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/app-cache",
+            "computer-architecture/cache-policies",
+            "os/read-path",
+            "database/transactions"
+          ],
+          "page": "parallel-distributed/cache-writes.html"
+        },
+        {
           "id": "sync-async-replication",
           "title": "언제 저장됨이라고 말할까",
           "titleEn": "When to say saved",
@@ -18422,6 +18440,7 @@ const courseCatalog = {
     "parallel-distributed/transparency": "parallel-distributed",
     "parallel-distributed/dht": "parallel-distributed",
     "parallel-distributed/app-cache": "parallel-distributed",
+    "parallel-distributed/cache-writes": "parallel-distributed",
     "parallel-distributed/leader-follower": "parallel-distributed",
     "parallel-distributed/sync-async-replication": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
