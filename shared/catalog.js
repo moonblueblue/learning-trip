@@ -4433,6 +4433,10 @@ const courseCatalog = {
             },
             {
               "id": "46",
+              "ref": "linux/targets"
+            },
+            {
+              "id": "47",
               "ref": "linux/system-logs"
             }
           ]
@@ -4445,15 +4449,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/block-devices"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/partitions"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/archives"
             }
           ]
@@ -4466,39 +4470,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/interfaces"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/listening"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/file-transfer"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "linux/kernel-parameters"
             }
           ]
@@ -4511,7 +4515,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "linux/service-privileges"
             }
           ]
@@ -4524,7 +4528,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/hotplug"
             }
           ]
@@ -14961,6 +14965,21 @@ const courseCatalog = {
           "page": "linux/file-transfer.html"
         },
         {
+          "id": "targets",
+          "title": "부팅 목표",
+          "titleEn": "Targets",
+          "question": "구성 파일 한 줄을 잘못 고쳐 부팅이 멈췄을 때, 서비스는 거의 켜지 않고 root 셸만 받아 고치려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/boot-stages",
+            "linux/units",
+            "linux/superuser",
+            "linux/accounts",
+            "os/journaling"
+          ],
+          "page": "linux/targets.html"
+        },
+        {
           "id": "system-logs",
           "title": "시스템 로그",
           "titleEn": "System log",
@@ -16249,6 +16268,7 @@ const courseCatalog = {
     "linux/units": "linux",
     "linux/unit-dependencies": "linux",
     "linux/boot-stages": "linux",
+    "linux/targets": "linux",
     "linux/system-logs": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",

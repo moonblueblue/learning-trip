@@ -1693,10 +1693,15 @@ Stage.objects = (() => {
   // (SLOT.w by SLOT.d) by cell.inset and keeps the seat's front and near edges, so the board keeps its size (the
   // lessons' labels beside it stay clear) and its back and far edges stay about 6 px clear of the cards' tops.
   const SLOT = {w: 2.6, wide: 3.3, wider: 4.8, widest: 9, d: 2.4, h: 4.5, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75, cell: {inset: .4}};
+  // bracket: [first, last] (linux/targets): a bracket between the cells and their labels joins the cells from first to last
+  // into one group. false keeps its column with no bracket in it, so the board keeps its size in every step. Needs labels and
+  // labelW. Left out, as before.
+  const BRACKET = {room: 1.4, at: 1.05, tick: .15};
+  const slotBracket = e => e.bracket === undefined ? 0 : BRACKET.room;
   // The board of a slot row in floor units: its middle (x, y) from the row's floor point and its size (w, d).
   const slotBoard = e => {
     const n = e.cells.length, B = SLOT.board, cap = (e.icon || e.locked) ? B.cap : 0;
-    const w = slotW(e) + B.pad * 2 + slotLabel(e), d = n * SLOT.pitch + B.pad * 2 + cap;
+    const w = slotW(e) + B.pad * 2 + slotLabel(e) + slotBracket(e), d = n * SLOT.pitch + B.pad * 2 + cap;
     return {cap, w, d, x: 0, y: -cap / 2};
   };
   // A card on its seat at (x, y): its middle and size.
@@ -3612,19 +3617,26 @@ Stage.objects = (() => {
       footprint: 7,
       // parts (v2.77): 'cell-0', 'cell-1' … — the floor point under a cell, for a line that leaves (comes to) one cell
       // (fromPart, toPart), so a head's name over another cell stays clear of it (algorithms/stack-queue-impl).
-      parts: e => Object.fromEntries(e.cells.map((_, i) => [`cell-${i}`, [e.x - slotLabel(e) / 2, e.y + (i - (e.cells.length - 1) / 2) * SLOT.pitch]])),
+      parts: e => Object.fromEntries(e.cells.map((_, i) => [`cell-${i}`, [e.x - (slotLabel(e) + slotBracket(e)) / 2, e.y + (i - (e.cells.length - 1) / 2) * SLOT.pitch]])),
       outlines: e => {
         const n = e.cells.length, B = slotBoard(e);
         return [boxOutline(e.x + B.x, e.y + B.y, B.w, B.d, SLOT.board.h),
-          (C => boxOutline(e.x + C.x, e.y + C.y, C.w, n * SLOT.pitch - SLOT.cell.inset, SLOT.board.h + SLOT.h))(slotCard(-slotLabel(e) / 2, 0, slotW(e)))];
+          (C => boxOutline(e.x + C.x, e.y + C.y, C.w, n * SLOT.pitch - SLOT.cell.inset, SLOT.board.h + SLOT.h))(slotCard(-(slotLabel(e) + slotBracket(e)) / 2, 0, slotW(e)))];
       },
       draw(g, e) {
         const n = e.cells.length;
         if (!n || n > 12) throw new Error(`Stage.objects.slots-row: ${n} cells. Give 1 to 12.`);
-        const B = slotBoard(e), cap = B.cap, length = B.d, bw = B.w, cx = -slotLabel(e) / 2, cw = slotW(e);
+        const B = slotBoard(e), cap = B.cap, length = B.d, bw = B.w, br = slotBracket(e), cx = -(slotLabel(e) + br) / 2, cw = slotW(e);
         rimBlock(g, B.x, B.y, {w: B.w, d: B.d, h: SLOT.board.h, color: 'tripBase', r: 6});
         seatMark(g, 'cg-seat', B.x, B.y, B.w, B.d, SLOT.board.h);
         const at = i => (i - (n - 1) / 2) * SLOT.pitch;
+        if (e.bracket) {
+          const [first, last] = e.bracket;
+          if (!e.labels || !e.labelW || !(first >= 0 && first <= last && last < n)) throw new Error('Stage.objects.slots-row: bracket needs labels, labelW and cells in the row.');
+          const x = cx + cw / 2 + BRACKET.at, k = SLOT.d / 2 - .1, z = SLOT.board.h;
+          const [a, b, c, d] = [P(x - BRACKET.tick, at(first) - k, z), P(x, at(first) - k, z), P(x, at(last) + k, z), P(x - BRACKET.tick, at(last) + k, z)];
+          make('path', {d: `M${a}L${b}L${c}L${d}`, fill: 'none', stroke: '#356a67', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+        }
         // window: a frame on the board round the cells it encloses, drawn under them so a cell stands inside it and
         // the frame keeps clear of every cell's top (final review of computing-basics/overflow F 5~6: the frame on the
         // cells' tops crossed their corners).
@@ -3678,6 +3690,9 @@ Stage.objects = (() => {
             if (value !== '') make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: '#4f5b63', 'data-answer': 'dropped'}, top).textContent = String(value);
           } else {
             const on = marked.includes(i);
+            // framed (linux/targets): a marked cell with its green frame but not filled green, on only in part (a root that is
+            // read only). Left out, as before.
+            const full = on && !(e.framed ?? []).includes(i);
             const C = slotCard(cx, y, cw), room = (cw - SLOT.cell.inset) / (SLOT.w - SLOT.cell.inset);
             // A marked cell whose value waits for the flowing value (reveal) turns green on arrival too, not before it
             // (guide 5.4 '결과는 점이 닿을 때', os/restart-and-storage: memory refilled on restart was green while empty).
@@ -3686,8 +3701,8 @@ Stage.objects = (() => {
             // and the cell stands there with it: a filled place reads apart from an empty one without its word.
             const filled = e.was?.[i] === null;
             if (filled) emptyPlace(make('g', {transform: topMatrix(cx, y, SLOT.board.h)}, g));
-            block(filled ? got(i) : g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on && !late ? 'tripOn' : 'tripKey', shadow: false});
-            if (late) block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
+            block(filled ? got(i) : g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: full && !late ? 'tripOn' : 'tripKey', shadow: false});
+            if (full && late) block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
             if (harmed.includes(i)) block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'red', shadow: false});
             seatMark(g, 'cg-seated', C.x, C.y, C.w, C.d, SLOT.board.h + SLOT.h);
             seatMark(g, 'cg-foot', C.x, C.y, C.w, C.d, SLOT.board.h);
@@ -3710,7 +3725,7 @@ Stage.objects = (() => {
           }
           if (e.labels) {
             const word = e.labels === true ? String(i) : e.labels[i];
-            const print = make('g', {transform: topMatrix(cx + cw / 2 + slotLabel(e) / 2 + .05, y, SLOT.board.h)}, g);
+            const print = make('g', {transform: topMatrix(cx + cw / 2 + br + slotLabel(e) / 2 + .05, y, SLOT.board.h)}, g);
             // labelTones: {index: tone} paints one cell's label in a tone, as a term that names that cell (guide 5.3 teal).
             const tone = e.labelTones?.[i];
             if (word != null) make('text', {x: e.labelW ? 9 - e.labelW * 7 : 0, y: 5.5, 'text-anchor': e.labelW ? 'start' : 'middle', 'font-size': 15, 'font-weight': 800, fill: tone ? Stage.tones[tone][1] : Stage.tones.gray[1]}, print).textContent = word;
