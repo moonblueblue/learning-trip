@@ -4128,6 +4128,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "parallel-distributed/lock-avoidance"
+            },
+            {
+              "id": "11",
+              "ref": "parallel-distributed/barriers"
             }
           ]
         },
@@ -4139,7 +4143,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "parallel-distributed/rpc"
             }
           ]
@@ -14728,6 +14732,22 @@ const courseCatalog = {
           "page": "parallel-distributed/granularity.html"
         },
         {
+          "id": "barriers",
+          "title": "모두 올 때까지 기다리기",
+          "titleEn": "Waiting until all arrive",
+          "question": "넷이 나눠 계산한 1단계 결과를 2단계가 쓰려면, 먼저 끝난 일꾼은 무엇을 기다려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/task-graph",
+            "os/threads",
+            "os/condvar",
+            "programming/queues",
+            "computer-architecture/interrupts",
+            "network/ack-retransmit"
+          ],
+          "page": "parallel-distributed/barriers.html"
+        },
+        {
           "id": "work-stealing",
           "title": "남의 줄 끝에서 일 가져오기",
           "titleEn": "Taking work from the end of another line",
@@ -18044,6 +18064,7 @@ const courseCatalog = {
     "parallel-distributed/speedup-laws": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "parallel-distributed/lock-avoidance": "parallel-distributed",
+    "parallel-distributed/barriers": "parallel-distributed",
     "parallel-distributed/rpc": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
