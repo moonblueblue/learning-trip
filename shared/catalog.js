@@ -4037,6 +4037,30 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "programming-languages",
+      "title": "프로그래밍 언어",
+      "titleEn": "Prog. languages",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "언어와 프로그램의 부품",
+          "titleEn": "Languages & parts",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "programming-languages/translate-or-interpret"
+            },
+            {
+              "id": "2",
+              "ref": "programming-languages/bytecode-jit"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -14296,6 +14320,40 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "programming-languages",
+      "title": "언어와 실행",
+      "titleEn": "Languages and execution",
+      "lessons": [
+        {
+          "id": "translate-or-interpret",
+          "title": "통역하듯, 번역하듯",
+          "titleEn": "Like an interpreter, like a translator",
+          "question": "외국어 요리책을 통역사가 옆에서 한 줄씩 읽어 줄 때와 번역가가 미리 한 권을 옮겨 둘 때, 요리를 시작하는 시각과 잘못 적힌 줄을 알아채는 때는 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/programs",
+            "programming/interpreter-run",
+            "computer-architecture/toolchain",
+            "computer-architecture/assembly"
+          ],
+          "page": "programming-languages/translate-or-interpret.html"
+        },
+        {
+          "id": "bytecode-jit",
+          "title": "한 벌로 어디서나, 바이트코드와 JIT",
+          "titleEn": "One copy for every machine: bytecode and JIT",
+          "question": "게임 하나를 윈도 PC, 맥, 휴대폰에서 모두 돌리려면, 기계어를 세 벌 만들까요, 기계와 상관없는 한 벌을 만들까요? 그 한 벌은 느리지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/translate-or-interpret",
+            "computer-architecture/isa",
+            "computer-architecture/protection-virtualization"
+          ],
+          "page": "programming-languages/bytecode-jit.html"
+        }
+      ]
+    },
+    {
       "id": "hci-graphics",
       "title": "HCI·그래픽스",
       "titleEn": "HCI & graphics",
@@ -16608,12 +16666,6 @@ const courseCatalog = {
       "lessons": []
     },
     {
-      "id": "programming-languages",
-      "title": "언어와 실행",
-      "titleEn": "Languages and execution",
-      "lessons": []
-    },
-    {
       "id": "projects",
       "title": "프로젝트",
       "titleEn": "Projects",
@@ -17369,6 +17421,8 @@ const courseCatalog = {
     "software-engineering/reliability": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
+    "programming-languages/translate-or-interpret": "programming-languages",
+    "programming-languages/bytecode-jit": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
