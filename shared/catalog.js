@@ -4161,6 +4161,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "programming-languages/scanning"
+            },
+            {
+              "id": "8",
+              "ref": "programming-languages/scanner-automata"
             }
           ]
         }
@@ -14726,6 +14730,21 @@ const courseCatalog = {
             "computing-basics/text"
           ],
           "page": "programming-languages/scanning.html"
+        },
+        {
+          "id": "scanner-automata",
+          "title": "토큰을 알아보는 기계",
+          "titleEn": "A machine that recognizes tokens",
+          "question": "어휘 분석기는 x12 는 이름으로, 12x 는 잘못으로 어떻게 가를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/scanning",
+            "algorithms/finite-automata",
+            "algorithms/regular-languages",
+            "algorithms/nondeterminism",
+            "algorithms/backtracking"
+          ],
+          "page": "programming-languages/scanner-automata.html"
         }
       ]
     },
@@ -17817,6 +17836,7 @@ const courseCatalog = {
     "programming-languages/declarations": "programming-languages",
     "programming-languages/binding-scope": "programming-languages",
     "programming-languages/scanning": "programming-languages",
+    "programming-languages/scanner-automata": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

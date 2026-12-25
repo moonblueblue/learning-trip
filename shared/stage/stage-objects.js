@@ -3664,6 +3664,10 @@ Stage.objects = (() => {
         const marked = [].concat(e.marked ?? []), waits = [].concat(e.reveal ?? []), dropped = [].concat(e.dropped ?? []), harmed = [].concat(e.harmed ?? []);
         // after (os/dynamic-linking): {index: 'line key'} the line whose value fills that cell, when two lines bring values one after
         // the other: the cell shows its value on that arrival, not after the last one. Left out, every waiting cell waits for all.
+        // upright (programming-languages/scanning): the values face the reader on the screen's level instead of lying on the cells' tops,
+        // for signs that read as another once they lie down (> as v, the space sign as a hook). The labels still lie: their slant tells
+        // which cell each belongs to. Left out, as before.
+        const lie = (...at) => e.upright ? `translate(${P(...at).map(v => v.toFixed(2)).join(' ')})` : topMatrix(...at);
         const got = i => Stage.result(g, e.after?.[i] ? [].concat(e.after[i]) : undefined);
         // A wide cell's empty place is as deep as a cell, not a square of its width that ran into the cells beside it; only its dashed
         // border, so the cell that comes to stand over it is still the surface its word is measured on.
@@ -3697,7 +3701,7 @@ Stage.objects = (() => {
             // With cellW the cell was made for its word: the dropped one stays wide enough to say it as large as the others.
             const dw = cw * (e.cellW ? .92 : .8);
             block(g, cx, dy, {w: dw, d: SLOT.d * .8, h: H, z: SLOT.board.h, r: 4, color: 'dropped', shadow: false});
-            const top = make('g', {transform: topMatrix(cx, dy, SLOT.board.h + H)}, waits.includes(i) ? got(i) : g);
+            const top = make('g', {transform: lie(cx, dy, SLOT.board.h + H)}, waits.includes(i) ? got(i) : g);
             const size = e.cellW ? Math.min(16, 16 * (dw * 14 - 10) / Math.max(1, Stage.textWidth(String(value), 16, 850))) : Math.min(16, 16 * 1.15 * Stage.textWidth('88', 16, 850) / Stage.textWidth(String(value), 16, 850));
             if (value !== '') make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: '#4f5b63', 'data-answer': 'dropped'}, top).textContent = String(value);
           } else {
@@ -3732,7 +3736,8 @@ Stage.objects = (() => {
             // cellSnug (os/deadlock-handling): one long word (Prevent) in a wide cell as large as the cell's top lets it be with 5 px clear on
             // each side; the rule below, made for numbers, set it at 9.7 px. Left out, as before.
             const size = value === '' ? 18 : e.cellSnug ? Math.min(e.cellSize ?? 16, 18 * ((cw - SLOT.cell.inset) * 14 - 11) / Stage.textWidth(String(value), 18, 850)) : Math.min(e.cellSize ?? (cw >= SLOT.wide ? 16 : 18), 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
-            if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
+            const face = e.upright ? make('g', {transform: lie(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? got(i) : g) : top;
+            if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, face).textContent = String(value);
             if (on) make('rect', {x: -14 - (room - 1) * 15, y: -13, width: 28 + (room - 1) * 30, height: 26, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           }
           if (e.labels) {
