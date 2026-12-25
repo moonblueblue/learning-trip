@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="함수 f 안의 x 는 f 를 적은 곳 둘레의 x 일까요, f 를 부른 곳의 x 일까요?">
+<title>바인딩과 유효 범위</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=7b14ce43565d5e8c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b2d8447dd907ddca"></script>
+<script defer blocking="render" src="./binding-scope.en.js?v=52cc22a4ef30018a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 프로그램을 이루는 부품</p>
+    <h1>바인딩과 유효 범위</h1>
+    <p>함수 f 안의 x 는 f 를 적은 곳 둘레의 x 일까요, f 를 부른 곳의 x 일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">적은 곳의 x, 부른 곳의 x</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">적은 곳의 x, 부른 곳의 x</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/binding-scope.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림의 코드는 자바스크립트와 닮은 꼴이다. 오늘날 널리 쓰이는 언어는 대부분 적힌 자리로 찾는다. 배시는 부른 차례로 찾는 언어 가운데 지금도 많이 쓰이는 것이다. 같은 이름이라도 언어마다 잇는 때가 다를 수 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "함수 f 안의 x 는 f 를 적은 곳 둘레의 x 일까요, f 를 부른 곳의 x 일까요?",
+ "terms": [
+  {
+   "term": "바인딩",
+   "meaning": "이름을 그것이 가리키는 변수, 함수, 자료형에 잇는 일, 또는 그렇게 이어진 짝",
+   "step": 2
+  },
+  {
+   "term": "정적 유효 범위",
+   "meaning": "이름이 가리키는 선언을, 그 이름이 적힌 자리를 둘러싼 코드에서 바깥으로 찾아 정하는 규칙",
+   "step": 3
+  },
+  {
+   "term": "동적 유효 범위",
+   "meaning": "이름이 가리키는 선언을, 함수를 부른 차례를 거슬러 가장 최근의 것에서 찾는 규칙",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어느 x",
+   "role": "문제",
+   "title": "x 라는 이름이 두 곳에 있습니다",
+   "body": "맨 바깥에서 x 에 1 을 넣었습니다. 함수 g 안에서는 다른 x 를 선언해 2 를 넣고 f 를 부릅니다. f 는 x 를 찍는데, f 안에는 x 를 선언한 줄이 없습니다. 그러면 어느 x 를 찍을까요?",
+   "takeaway": "f 가 적힌 줄과 f 를 부르는 줄을 찾고, 두 x 칸의 값을 견주어 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "?"
+    ],
+    [
+     "f 의 x",
+     "?"
+    ],
+    [
+     "찍힌 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "  print(x) }",
+       "function g() {",
+       "  let x = 2",
+       "  f() }",
+       "g()"
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c"
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c"
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "waiting": true
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "코드 종이에 let x = 1, function f() { print(x) }, function g() { let x = 2; f() }, g() 가 일곱 줄로 적혀 있습니다. 오른쪽 위에 1 이 든 맨 바깥의 x 칸, 오른쪽 아래에 2 가 든 g 안의 x 칸이 있고, 종이에서 두 칸으로 점선이 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "적은 자리로",
+   "role": "해 보기",
+   "title": "f 를 적은 자리에서 밖으로 찾아봅니다",
+   "body": "먼저 코드가 적힌 자리만 봅니다. f 는 g 밖, 맨 바깥에 적혀 있습니다. 그 둘레에 있는 선언은 let x = 1 입니다. 그래서 f 안의 이름 x 를 1 이 든 칸에 잇습니다. 이렇게 이름을 그것이 가리키는 것에 잇는 일이 바인딩입니다.",
+   "takeaway": "적은 곳이라 적힌 줄과, 종이에서 나간 선이 닿은 칸을 짝지어 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "적은 곳"
+    ],
+    [
+     "f 의 x",
+     "맨 바깥 x"
+    ],
+    [
+     "찍힌 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "  f() }",
+       "g()"
+      ],
+      "rowMarked": [
+       2
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c"
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "label": "바인딩",
+      "carry": {
+       "value": "x"
+      },
+      "phase": 0
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "print(x) 줄 끝에 적은 곳이 붙고 초록 테두리가 둘러집니다. 종이에서 위쪽 x 칸으로 이름 x 가 가고, 선 위에 바인딩이라고 적혀 있습니다. 칸의 1 에 초록 테두리가 생깁니다. 아래 칸으로 가는 선은 점선 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1 을 찍기",
+   "role": "해 보기",
+   "title": "적힌 자리로 찾으면 1 이 찍힙니다",
+   "body": "이은 칸의 값 1 이 찍힙니다. 이렇게 이름을 적힌 자리에서 바깥으로 찾는 규칙을 정적 유효 범위라고 합니다. 코드만 읽어도 어느 x 인지 알 수 있습니다. 누가 f 를 부르든 답이 같기 때문입니다.",
+   "takeaway": "1 이 어느 칸에서 나와 찍혔는지 선을 따라가 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "적은 곳"
+    ],
+    [
+     "f 의 x",
+     "맨 바깥 x"
+    ],
+    [
+     "찍힌 값",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "  f() }",
+       "g()"
+      ],
+      "rowMarked": [
+       2
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c"
+     },
+     "r1": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "정적 유효 범위",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "level": "x1",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "waiting": true
+     },
+     "o1": {
+      "from": "x1",
+      "to": "r1",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽 x 칸에서 1 이 나가고, 그 끝에 찍힌 값이라는 칸이 새로 생겨 1 이 담깁니다. 이름표 둘째 줄은 정적 유효 범위입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "부른 차례로",
+   "role": "해 보기",
+   "title": "이번에는 부른 차례를 거슬러 갑니다",
+   "body": "같은 코드를 다른 규칙으로 읽어 봅니다. 실행 중에 f 를 부른 것은 g 이고, g 를 부른 것은 맨 아랫줄입니다. f 에서 거슬러 가면 먼저 g 를 만나고, 거기에 let x = 2 가 있습니다. 이 규칙은 f 안의 x 를 2 가 든 칸에 잇습니다.",
+   "takeaway": "초록 테두리가 새로 생긴 줄이 어느 함수 안에 있는지 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "부른 곳"
+    ],
+    [
+     "f 의 x",
+     "g 안의 x"
+    ],
+    [
+     "찍힌 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "f() } // 부른 곳",
+       "g()"
+      ],
+      "rowMarked": [
+       2,
+       5
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c",
+      "marked": [
+       0
+      ]
+     },
+     "r1": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "정적 유효 범위",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "level": "x1"
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "label": "바인딩",
+      "carry": {
+       "value": "x"
+      },
+      "phase": 0
+     },
+     "o1": {
+      "from": "x1",
+      "to": "r1",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "g 안의 f() 줄 끝에 부른 곳이 붙고 초록 테두리가 둘러집니다. 종이에서 아래쪽 x 칸으로 이름 x 가 가고, 선 위에 바인딩이라고 적혀 있습니다. 그 칸의 2 에 초록 테두리가 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 결과",
+   "role": "답",
+   "title": "어느 x 인지는 규칙이 정합니다",
+   "body": "이번에는 2 가 찍힙니다. 부른 차례를 거슬러 찾는 이 규칙이 동적 유효 범위입니다. 코드는 한 글자도 바꾸지 않았는데 1 과 2 로 갈렸습니다. 오늘날 언어는 대부분 정적 유효 범위를 쓰므로, 그런 언어에서 f 안의 x 는 f 를 적은 곳 둘레의 x 입니다.",
+   "takeaway": "한 종이에서 갈라진 위와 아래 길이 저마다 어떤 값으로 끝나는지 견주어 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "부른 곳"
+    ],
+    [
+     "f 의 x",
+     "g 안의 x"
+    ],
+    [
+     "찍힌 값",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "f() } // 부른 곳",
+       "g()"
+      ],
+      "rowMarked": [
+       2,
+       5
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c",
+      "marked": [
+       0
+      ]
+     },
+     "r1": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "정적 유효 범위",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "level": "x1"
+     },
+     "r2": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "동적 유효 범위",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "column": "x2",
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "o1": {
+      "from": "x1",
+      "to": "r1",
+      "reference": true
+     },
+     "o2": {
+      "from": "x2",
+      "to": "r2",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽 x 칸에서 2 가 나가고, 그 끝에 찍힌 값이라는 칸이 새로 생겨 2 가 담깁니다. 이름표 둘째 줄은 동적 유효 범위입니다. 위쪽에는 정적 유효 범위의 1 이 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "배시로 적기",
+   "role": "사례",
+   "title": "배시에서는 2 가 찍힙니다",
+   "body": "터미널에서 쓰는 배시로 같은 프로그램을 적었습니다. 실행하면 2 가 찍힙니다. 배시는 부른 차례로 찾기 때문입니다. 자바스크립트로 적으면 1 이 찍힙니다. 언어를 옮겨 갈 때 코드가 똑같아 보여도 이 규칙부터 살펴야 하는 까닭입니다.",
+   "takeaway": "배시 코드에서 나간 선이 위와 아래 가운데 어느 결과로 이어지는지 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "부른 곳"
+    ],
+    [
+     "f 의 x",
+     "g 안의 x"
+    ],
+    [
+     "찍힌 값",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "f() } // 부른 곳",
+       "g()"
+      ],
+      "rowMarked": [
+       2,
+       5
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c",
+      "marked": [
+       0
+      ]
+     },
+     "r1": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "정적 유효 범위",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "level": "x1"
+     },
+     "r2": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "동적 유효 범위",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "column": "x2"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "배시 코드",
+      "icon": "code",
+      "w": 136,
+      "dx": 0,
+      "rowGap": -2,
+      "topPad": true,
+      "rows": [
+       "x=1",
+       "f() { echo $x; }",
+       "g() { local x=2; f; }",
+       "g"
+      ]
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "o1": {
+      "from": "x1",
+      "to": "r1",
+      "reference": true
+     },
+     "o2": {
+      "from": "x2",
+      "to": "r2",
+      "carry": {
+       "value": "2"
+      },
+      "phase": 1
+     },
+     "k": {
+      "from": "b",
+      "to": "x2",
+      "bend": "x",
+      "carry": {
+       "value": "x"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 배시 코드라는 종이가 나타납니다. x=1, f() { echo $x; }, g() { local x=2; f; }, g 네 줄이 적혀 있고, 거기서 g 안의 x 칸으로 x 가 가고, 이어서 2 가 동적 유효 범위의 찍힌 값 칸으로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름마다",
+   "role": "사례",
+   "title": "잇는 때도 이름마다 다릅니다",
+   "body": "잇는 것은 변수만이 아닙니다. 정수를 뜻하는 int 같은 자료형 이름은 언어를 만들 때 정해 둡니다. 함수 이름 f 는 흔히 번역할 때 잇습니다. 동적 유효 범위의 x 는 누가 부르는지 알아야 하므로 실행 중에야 잇습니다. 일찍 이을수록 실수를 미리 찾기 쉽습니다.",
+   "takeaway": "목록에서 이름마다 줄 끝에 적힌 때를 이른 것부터 짚어 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "부른 곳"
+    ],
+    [
+     "f 의 x",
+     "g 안의 x"
+    ],
+    [
+     "찍힌 값",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "f() } // 부른 곳",
+       "g()"
+      ],
+      "rowMarked": [
+       2,
+       5
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c",
+      "marked": [
+       0
+      ]
+     },
+     "r1": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "정적 유효 범위",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "level": "x1"
+     },
+     "r2": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "동적 유효 범위",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "column": "x2"
+     },
+     "w": {
+      "type": "sheet",
+      "icon": "list",
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "w": 172,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "int 자료형: 언어 만들 때",
+       "f 함수: 번역할 때",
+       "x 변수: 실행 중"
+      ],
+      "tab": "바인딩하는 때",
+      "reveal": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "o1": {
+      "from": "x1",
+      "to": "r1",
+      "reference": true
+     },
+     "o2": {
+      "from": "x2",
+      "to": "r2",
+      "reference": true
+     },
+     "t": {
+      "from": "x2",
+      "to": "w",
+      "bend": "y",
+      "carry": {
+       "value": "x"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "배시 코드는 치워지고 그 자리에 바인딩하는 때라는 목록이 나타납니다. int 는 자료형이고 언어를 만들 때, f 는 함수이고 번역할 때, 동적 규칙의 x 는 변수이고 실행 중에 잇는다고 적혀 있습니다. g 안의 x 칸에서 목록으로 x 가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "알림 수",
+   "role": "사례",
+   "title": "휴대폰에는 맨 바깥 x 의 1 이 뜹니다",
+   "body": "x 를 휴대폰의 안 읽은 알림 수, f 를 그 수를 화면에 띄우는 함수라고 해 봅니다. 휴대폰 앱을 만드는 언어는 대부분 정적 유효 범위입니다. 그래서 g 가 자기 안의 x 를 2 로 두고 f 를 불러도 화면에는 알림 1개가 뜹니다. 2 를 띄우려면 바깥의 x 를 바꾸거나 f 에 값을 넘겨야 합니다.",
+   "takeaway": "휴대폰에 뜬 수가 위와 아래 x 칸 가운데 어느 것과 같은지 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "적은 곳"
+    ],
+    [
+     "f 의 x",
+     "맨 바깥 x"
+    ],
+    [
+     "찍힌 값",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "f() } // 부른 곳",
+       "g()"
+      ],
+      "rowMarked": [
+       2,
+       5
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c",
+      "marked": [
+       0
+      ]
+     },
+     "r1": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "정적 유효 범위",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "level": "x1"
+     },
+     "r2": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "동적 유효 범위",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "column": "x2"
+     },
+     "p": {
+      "type": "smartphone",
+      "name": "내 휴대폰",
+      "nameSide": "right",
+      "tag": "알림 1개",
+      "tagTone": "green",
+      "reveal": true
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "o1": {
+      "from": "x1",
+      "to": "r1",
+      "reference": true
+     },
+     "o2": {
+      "from": "x2",
+      "to": "r2",
+      "reference": true
+     },
+     "rp": {
+      "from": "c",
+      "to": "p",
+      "label": "f 가 띄움",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "목록은 치워지고 소스 코드에서 왼쪽 아래에 새로 나타난 휴대폰으로, f 가 띄움이라 적힌 선을 따라 1 이 갑니다. 휴대폰 위에는 알림 1개라고 떠 있습니다. 아래쪽 2 는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "적은 곳과 부른 곳을 나누어 봅니다",
+   "body": "낯선 언어에서 함수 안의 이름이 어디를 가리키는지 헷갈리면 두 곳을 봅니다. 함수를 적은 곳과 부른 곳입니다. 정적이면 앞의 것, 동적이면 뒤의 것입니다. 다음 레슨에서는 이은 칸에 값이 들어 있는지, 값이 있는 곳이 들어 있는지를 봅니다.",
+   "takeaway": "위와 아래 결과에서 거꾸로 거슬러 가며 이은 칸을 짚어 보세요.",
+   "chips": [
+    [
+     "찾는 곳",
+     "두 규칙"
+    ],
+    [
+     "f 의 x",
+     "x 둘"
+    ],
+    [
+     "찍힌 값",
+     "1, 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "소스 코드",
+      "icon": "code",
+      "w": 156,
+      "dx": 0,
+      "rowGap": -1,
+      "topPad": true,
+      "rowMarkedLow": true,
+      "rows": [
+       "let x = 1",
+       "function f() {",
+       "print(x) } // 적은 곳",
+       "function g() {",
+       "  let x = 2",
+       "f() } // 부른 곳",
+       "g()"
+      ],
+      "rowMarked": [
+       2,
+       5
+      ]
+     },
+     "x1": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "맨 바깥",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "column": "c",
+      "marked": [
+       0
+      ]
+     },
+     "x2": {
+      "type": "slots-row",
+      "icon": "variable",
+      "name": "x",
+      "sub": "g 안",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "level": "c",
+      "marked": [
+       0
+      ]
+     },
+     "r1": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "정적 유효 범위",
+      "cells": [
+       "1"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "level": "x1"
+     },
+     "r2": {
+      "type": "slots-row",
+      "name": "찍힌 값",
+      "sub": "동적 유효 범위",
+      "cells": [
+       "2"
+      ],
+      "nameSide": "below",
+      "wide": 2,
+      "column": "x2"
+     },
+     "p": {
+      "type": "smartphone",
+      "name": "내 휴대폰",
+      "nameSide": "right",
+      "tag": "알림 1개",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "b1": {
+      "from": "c",
+      "to": "x1",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "b2": {
+      "from": "c",
+      "to": "x2",
+      "reference": true,
+      "label": "바인딩"
+     },
+     "o1": {
+      "from": "x1",
+      "to": "r1",
+      "reference": true
+     },
+     "o2": {
+      "from": "x2",
+      "to": "r2",
+      "reference": true
+     },
+     "rp": {
+      "from": "c",
+      "to": "p",
+      "reference": true,
+      "label": "f 가 띄움"
+     }
+    },
+    "memo": "정적은 적은 곳, 동적은 부른 곳"
+   },
+   "description": "앞 단계의 그림이 그대로 있고 아래에 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "smartphone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "x1": [22.3], "r1": [11], "x2": [18.2], "r2": [10.7], "b": [10.2, -16.8], "w": [9.2, -17], "p": [0, -13]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

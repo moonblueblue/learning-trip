@@ -4136,6 +4136,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "programming-languages/declarations"
+            },
+            {
+              "id": "6",
+              "ref": "programming-languages/binding-scope"
             }
           ]
         }
@@ -14614,6 +14618,20 @@ const courseCatalog = {
           "page": "programming-languages/bytecode-jit.html"
         },
         {
+          "id": "binding-scope",
+          "title": "바인딩과 유효 범위",
+          "titleEn": "Binding and scope",
+          "question": "함수 f 안의 x 는 f 를 적은 곳 둘레의 x 일까요, f 를 부른 곳의 x 일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/declarations",
+            "programming/scope",
+            "programming/functions",
+            "programming/stack"
+          ],
+          "page": "programming-languages/binding-scope.html"
+        },
+        {
           "id": "translation-pipeline",
           "title": "잘못은 어느 단계에서 걸릴까",
           "titleEn": "Which stage catches the error?",
@@ -17729,6 +17747,7 @@ const courseCatalog = {
     "programming-languages/translation-pipeline": "programming-languages",
     "programming-languages/paradigms": "programming-languages",
     "programming-languages/declarations": "programming-languages",
+    "programming-languages/binding-scope": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
