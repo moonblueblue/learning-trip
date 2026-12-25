@@ -3886,6 +3886,19 @@ const courseCatalog = {
               "ref": "software-engineering/debugging"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "테스트",
+          "titleEn": "Testing",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "46",
+              "ref": "software-engineering/testing"
+            }
+          ]
         }
       ]
     },
@@ -13539,6 +13552,18 @@ const courseCatalog = {
             "programming/debugging"
           ],
           "page": "software-engineering/debugging.html"
+        },
+        {
+          "id": "testing",
+          "title": "고친 뒤에 깨진 할인",
+          "titleEn": "The discount that broke after a fix",
+          "question": "코드를 고치기 전과 후에 같은 테스트를 돌리면 무엇을 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/code-smells",
+            "programming/testing"
+          ],
+          "page": "software-engineering/testing.html"
         }
       ]
     },
@@ -15965,6 +15990,7 @@ const courseCatalog = {
     "software-engineering/construction-principles": "software-engineering",
     "software-engineering/defensive-programming": "software-engineering",
     "software-engineering/debugging": "software-engineering",
+    "software-engineering/testing": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
