@@ -4610,6 +4610,10 @@ const courseCatalog = {
             },
             {
               "id": "69",
+              "ref": "linux/bottlenecks"
+            },
+            {
+              "id": "70",
               "ref": "linux/kernel-panic"
             }
           ]
@@ -4831,6 +4835,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "ai-intro/evaluation-bias"
+            },
+            {
+              "id": "34",
+              "ref": "ai-intro/explainability"
             }
           ]
         }
@@ -15384,6 +15392,23 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "linux/cgroups.html"
+        },
+        {
+          "id": "bottlenecks",
+          "title": "병목 찾기",
+          "titleEn": "Bottlenecks",
+          "question": "CPU 사용률은 30% 인데 부하 평균이 20 이라면, 느려진 서버에서 무엇이 줄 서서 기다리고 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/process-hunt",
+            "linux/io-priority",
+            "os/observe",
+            "computer-architecture/profiling",
+            "computer-architecture/latency-numbers",
+            "computer-architecture/pipelining",
+            "network/tcp"
+          ],
+          "page": "linux/bottlenecks.html"
         }
       ]
     },
@@ -15844,6 +15869,19 @@ const courseCatalog = {
             "ai-intro/narrow-general"
           ],
           "page": "ai-intro/ai-winter.html"
+        },
+        {
+          "id": "explainability",
+          "title": "AI가 본 곳을 보고 믿을지 정하기",
+          "titleEn": "See where the AI looked, then decide",
+          "question": "병원 AI 가 엑스선 사진을 보고 '폐렴'이라고만 말하고 그렇게 본 까닭을 보이지 않는다면, 의사는 그 판단을 어떻게 다뤄야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/rules-and-examples",
+            "ai-intro/decision-owner",
+            "algorithms/accountability"
+          ],
+          "page": "ai-intro/explainability.html"
         }
       ]
     },
@@ -16733,6 +16771,7 @@ const courseCatalog = {
     "linux/namespaces": "linux",
     "linux/cgroups": "linux",
     "linux/hotplug": "linux",
+    "linux/bottlenecks": "linux",
     "linux/kernel-panic": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
@@ -16766,6 +16805,7 @@ const courseCatalog = {
     "ai-intro/ai-ml-dl": "ai-intro",
     "ai-intro/ai-birth": "ai-intro",
     "ai-intro/ai-winter": "ai-intro",
-    "ai-intro/evaluation-bias": "ai-intro"
+    "ai-intro/evaluation-bias": "ai-intro",
+    "ai-intro/explainability": "ai-intro"
   }
 };

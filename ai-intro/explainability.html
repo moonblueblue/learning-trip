@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="병원 AI 가 엑스선 사진을 보고 '폐렴'이라고만 말하고 그렇게 본 까닭을 보이지 않는다면, 의사는 그 판단을 어떻게 다뤄야 할까요?">
+<title>AI가 본 곳을 보고 믿을지 정하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=58b0fca9f5df9b91"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=82c87e2d3a34bba0"></script>
+<script defer blocking="render" src="./explainability.en.js?v=6bf45a7223421d53"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 AI 와 사회: 첫걸음</p>
+    <h1>AI가 본 곳을 보고 믿을지 정하기</h1>
+    <p>병원 AI 가 엑스선 사진을 보고 '폐렴'이라고만 말하고 그렇게 본 까닭을 보이지 않는다면, 의사는 그 판단을 어떻게 다뤄야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">폐렴이라는 판정과 그 근거</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">폐렴이라는 판정과 그 근거</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/ai-intro/explainability.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 엑스선 사진은 이 레슨에서 그린 도식이다. 화면의 네모는 AI가 보고 판단한 곳이다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "병원 AI 가 엑스선 사진을 보고 '폐렴'이라고만 말하고 그렇게 본 까닭을 보이지 않는다면, 의사는 그 판단을 어떻게 다뤄야 할까요?",
+ "terms": [
+  {
+   "term": "설명 가능성",
+   "meaning": "AI가 어떤 근거와 과정으로 그 결과를 냈는지를 사람이 알아볼 수 있게 드러내는 정도.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정만 받기",
+   "role": "문제",
+   "title": "AI는 폐렴이라고만 말합니다",
+   "body": "병원 AI가 엑스선 사진을 받아 폐렴이라고 판정했습니다. 왜 그렇게 보았는지는 의사 화면에 나오지 않습니다. 의사는 이 판정을 그대로 받아들여도 될까요?",
+   "takeaway": "병원 AI에서 나간 두 선 가운데 아직 점선인 것이 어디로 가는지 보세요.",
+   "chips": [
+    [
+     "판정",
+     "폐렴"
+    ],
+    [
+     "근거",
+     "?"
+    ],
+    [
+     "의사",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hospital",
+      "name": "병원 AI",
+      "nameSide": "left",
+      "tag": "폐렴",
+      "tagTone": "green",
+      "reveal": "tag"
+     },
+     "x": {
+      "type": "card",
+      "tab": "엑스선 사진",
+      "tabTone": "paper",
+      "icon": "x-ray-image",
+      "value": "환자 1명"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 186,
+      "h": 166,
+      "name": "의사 화면",
+      "ui": {
+       "kind": "photo",
+       "src": "./explainability/x-ray.svg",
+       "aspect": 1.1,
+       "boxes": [],
+       "masks": []
+      }
+     },
+     "l": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.88,
+      "dy": -0.77,
+      "align": "left",
+      "tone": "paper",
+      "text": "본 곳: ?",
+      "sub": null,
+      "reveal": null
+     },
+     "d": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": false
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": -6.2,
+      "dy": 6.2,
+      "align": "center",
+      "tone": "paper",
+      "text": "의사"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "waiting": true
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "carry": {
+       "value": "폐렴",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 엑스선 사진 카드에서 가운데 병원 AI로 진한 선이 가고, 병원 AI 위에 폐렴이라고 뜹니다. 이어 병원 AI에서 오른쪽 아래 의사로 진한 선이 갑니다. 병원 AI에서 오른쪽 위 의사 화면으로 가는 선은 점선이고, 화면에는 가슴 엑스선 사진만 있고 그 아래에 본 곳: ?라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "까닭 찾기",
+   "role": "해 보기",
+   "title": "근거가 없으면 정할 수 없습니다",
+   "body": "맞는 판정일 수도, 틀린 판정일 수도 있습니다. 의사가 화면을 보아도 AI가 사진의 어디를 보았는지 표시가 없습니다. 견주어 볼 것이 없으니 믿을지 말지를 정하지 못합니다.",
+   "takeaway": "의사에게 붙은 물음표와 표시 없는 사진을 함께 보세요.",
+   "chips": [
+    [
+     "판정",
+     "폐렴"
+    ],
+    [
+     "근거",
+     "없음"
+    ],
+    [
+     "의사",
+     "못 정함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hospital",
+      "name": "병원 AI",
+      "nameSide": "left",
+      "tag": "폐렴",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "card",
+      "tab": "엑스선 사진",
+      "tabTone": "paper",
+      "icon": "x-ray-image",
+      "value": "환자 1명"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 186,
+      "h": 166,
+      "name": "의사 화면",
+      "ui": {
+       "kind": "photo",
+       "src": "./explainability/x-ray.svg",
+       "aspect": 1.1,
+       "boxes": [],
+       "masks": []
+      }
+     },
+     "l": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.88,
+      "dy": -0.77,
+      "align": "left",
+      "tone": "paper",
+      "text": "본 곳: ?",
+      "sub": null,
+      "reveal": null
+     },
+     "d": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": false,
+      "mark": {
+       "text": "?",
+       "tone": "gray"
+      }
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": -6.2,
+      "dy": 6.2,
+      "align": "center",
+      "tone": "violet",
+      "text": "의사",
+      "sub": "못 정함"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "waiting": true
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "의사의 가슴에 물음표가 붙고 이름 둘째 줄에 못 정함이라고 적힙니다. 병원 AI에서 의사 화면으로 가는 선은 그대로 점선이고, 화면의 사진에는 네모가 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "본 곳 표시",
+   "role": "해 보기",
+   "title": "폐를 보았다면 확인하고 믿습니다",
+   "body": "이번에는 AI가 판정과 함께 사진에서 본 곳을 네모로 보입니다. 폐렴은 폐에 생기는 병이고, 네모는 폐의 하얀 자리를 두르고 있습니다. 의사는 그 자리를 직접 확인하고 판정을 믿기로 합니다.",
+   "takeaway": "화면의 초록 네모가 사진의 어디를 두르는지 보세요.",
+   "chips": [
+    [
+     "판정",
+     "폐렴"
+    ],
+    [
+     "근거",
+     "폐"
+    ],
+    [
+     "의사",
+     "믿음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hospital",
+      "name": "병원 AI",
+      "nameSide": "left",
+      "tag": "폐렴",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "x": {
+      "type": "card",
+      "tab": "엑스선 사진",
+      "tabTone": "paper",
+      "icon": "x-ray-image",
+      "value": "환자 1명"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 186,
+      "h": 166,
+      "name": "의사 화면",
+      "ui": {
+       "kind": "photo",
+       "src": "./explainability/x-ray.svg",
+       "aspect": 1.1,
+       "boxes": [
+        {
+         "x": 0.16,
+         "y": 0.15,
+         "w": 0.29,
+         "h": 0.58,
+         "tone": "green"
+        }
+       ],
+       "masks": [
+        {
+         "tone": "green",
+         "points": [
+          [
+           0.16,
+           0.15
+          ],
+          [
+           0.44999999999999996,
+           0.15
+          ],
+          [
+           0.44999999999999996,
+           0.73
+          ],
+          [
+           0.16,
+           0.73
+          ]
+         ]
+        }
+       ],
+       "reveal": true
+      }
+     },
+     "l": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.88,
+      "dy": -0.77,
+      "align": "left",
+      "tone": "paper",
+      "text": "본 곳: 폐",
+      "reveal": "s"
+     },
+     "d": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": false,
+      "mark": "ok",
+      "reveal": "mark"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": -6.2,
+      "dy": 6.2,
+      "align": "center",
+      "tone": "violet",
+      "text": "의사",
+      "sub": "믿음"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "근거: 폐",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "carry": {
+       "value": "폐렴",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "엑스선 사진이 다시 가자 병원 AI가 초록이 됩니다. 거기서 의사 화면으로 진한 선이 가고, 사진 왼쪽 폐에 초록 네모가 나타나며 그 아래 글이 본 곳: 폐로 바뀝니다. 함께 병원 AI에서 의사로 진한 선이 가고, 의사의 표시가 초록으로 바뀌며 이름 둘째 줄이 믿음이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 곳 표시",
+   "role": "해 보기",
+   "title": "병원 표시를 보았다면 믿지 않습니다",
+   "body": "같은 폐렴 판정인데 네모가 폐가 아니라 사진 귀퉁이의 병원 표시에 있다면 어떨까요? 폐렴 환자가 많은 병원의 표시를 보고 맞힌 것일 수 있습니다. 의사는 이 판정을 믿지 않습니다.",
+   "takeaway": "네모가 앞 단계와 달리 어디로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "판정",
+     "폐렴"
+    ],
+    [
+     "근거",
+     "병원 표시"
+    ],
+    [
+     "의사",
+     "안 믿음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hospital",
+      "name": "병원 AI",
+      "nameSide": "left",
+      "tag": "폐렴",
+      "tagTone": "green",
+      "reveal": [
+       "harmed"
+      ],
+      "harmed": true
+     },
+     "x": {
+      "type": "card",
+      "tab": "엑스선 사진",
+      "tabTone": "paper",
+      "icon": "x-ray-image",
+      "value": "환자 1명"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 186,
+      "h": 166,
+      "name": "의사 화면",
+      "ui": {
+       "kind": "photo",
+       "src": "./explainability/x-ray.svg",
+       "aspect": 1.1,
+       "boxes": [
+        {
+         "x": 0.064,
+         "y": 0.79,
+         "w": 0.23,
+         "h": 0.16,
+         "tone": "red"
+        }
+       ],
+       "masks": [
+        {
+         "tone": "red",
+         "points": [
+          [
+           0.064,
+           0.79
+          ],
+          [
+           0.29400000000000004,
+           0.79
+          ],
+          [
+           0.29400000000000004,
+           0.9500000000000001
+          ],
+          [
+           0.064,
+           0.9500000000000001
+          ]
+         ]
+        }
+       ],
+       "reveal": true
+      }
+     },
+     "l": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.88,
+      "dy": -0.77,
+      "align": "left",
+      "tone": "paper",
+      "text": "본 곳: 병원 표시",
+      "reveal": "s"
+     },
+     "d": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": false,
+      "mark": "no",
+      "reveal": "mark"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": -6.2,
+      "dy": 6.2,
+      "align": "center",
+      "tone": "violet",
+      "text": "의사",
+      "sub": "안 믿음"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "근거: 병원 표시",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "carry": {
+       "value": "폐렴",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "병원 AI는 빨강이 되고 그 위의 폐렴은 그대로입니다. 의사 화면의 네모는 빨강이 되어 사진 왼쪽 아래 귀퉁이를 두르고, 그 아래 글이 본 곳: 병원 표시로 바뀝니다. 의사의 표시는 빨간 가위표가 되고 이름 둘째 줄이 안 믿음이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "근거의 이름",
+   "role": "답",
+   "title": "근거를 보여야 믿을지 정할 수 있습니다",
+   "body": "까닭 없는 판정은 그대로 받지 말고 근거를 보이게 해야 합니다. AI가 어떤 근거로 결과를 냈는지를 사람이 알아볼 수 있는 정도를 설명 가능성이라고 합니다. 근거를 보여 주는 기술은 XAI(설명 가능한 인공지능)입니다.",
+   "takeaway": "병원 AI의 이름 둘째 줄에서 화면의 네모까지 선을 따라가 보세요.",
+   "chips": [
+    [
+     "판정",
+     "폐렴"
+    ],
+    [
+     "근거",
+     "병원 표시"
+    ],
+    [
+     "의사",
+     "안 믿음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hospital",
+      "name": "병원 AI",
+      "nameSide": "left",
+      "tag": "폐렴",
+      "tagTone": "green",
+      "harmed": true,
+      "sub": "설명 가능성"
+     },
+     "x": {
+      "type": "card",
+      "tab": "엑스선 사진",
+      "tabTone": "paper",
+      "icon": "x-ray-image",
+      "value": "환자 1명"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 186,
+      "h": 166,
+      "name": "의사 화면",
+      "ui": {
+       "kind": "photo",
+       "src": "./explainability/x-ray.svg",
+       "aspect": 1.1,
+       "boxes": [
+        {
+         "x": 0.064,
+         "y": 0.79,
+         "w": 0.23,
+         "h": 0.16,
+         "tone": "red"
+        }
+       ],
+       "masks": [
+        {
+         "tone": "red",
+         "points": [
+          [
+           0.064,
+           0.79
+          ],
+          [
+           0.29400000000000004,
+           0.79
+          ],
+          [
+           0.29400000000000004,
+           0.9500000000000001
+          ],
+          [
+           0.064,
+           0.9500000000000001
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "l": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.88,
+      "dy": -0.77,
+      "align": "left",
+      "tone": "paper",
+      "text": "본 곳: 병원 표시"
+     },
+     "d": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": false,
+      "mark": "no"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": -6.2,
+      "dy": 6.2,
+      "align": "center",
+      "tone": "violet",
+      "text": "의사",
+      "sub": "안 믿음"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "움직이는 값은 없습니다. 병원 AI의 이름 둘째 줄에 설명 가능성이라고 적히고, 거기서 의사 화면으로 선이 이어져 네모가 보입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고치게 하기",
+   "role": "사례",
+   "title": "근거가 보이면 고칠 수 있습니다",
+   "body": "의사가 병원 표시를 가리고 다시 배우게 하자, AI는 이제 폐를 보고 판정합니다. 근거가 드러나는 투명성이 있어서 잘못을 알았고, 결과를 책임지는 사람이 있어서 바로잡았습니다. 뒤의 것이 책임성입니다.",
+   "takeaway": "의사에서 나온 화살표가 병원 AI를 거쳐 화면의 무엇을 바꿨는지 따라가 보세요.",
+   "chips": [
+    [
+     "판정",
+     "폐렴"
+    ],
+    [
+     "근거",
+     "폐"
+    ],
+    [
+     "의사",
+     "고치게 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hospital",
+      "name": "병원 AI",
+      "nameSide": "left",
+      "tag": "폐렴",
+      "tagTone": "green",
+      "sub": "설명 가능성",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "x": {
+      "type": "card",
+      "tab": "엑스선 사진",
+      "tabTone": "paper",
+      "icon": "x-ray-image",
+      "value": "환자 1명"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 186,
+      "h": 166,
+      "name": "의사 화면",
+      "ui": {
+       "kind": "photo",
+       "src": "./explainability/x-ray-covered.svg",
+       "aspect": 1.1,
+       "boxes": [
+        {
+         "x": 0.16,
+         "y": 0.15,
+         "w": 0.29,
+         "h": 0.58,
+         "tone": "green"
+        }
+       ],
+       "masks": [
+        {
+         "tone": "green",
+         "points": [
+          [
+           0.16,
+           0.15
+          ],
+          [
+           0.44999999999999996,
+           0.15
+          ],
+          [
+           0.44999999999999996,
+           0.73
+          ],
+          [
+           0.16,
+           0.73
+          ]
+         ]
+        }
+       ],
+       "reveal": true
+      }
+     },
+     "l": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.5,
+      "dy": -1.3900000000000001,
+      "align": "left",
+      "tone": "paper",
+      "text": "본 곳: 폐",
+      "sub": "병원 표시 가림",
+      "reveal": "s"
+     },
+     "d": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": false,
+      "mark": {
+       "text": "!",
+       "tone": "amber"
+      }
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": -6.2,
+      "dy": 6.2,
+      "align": "center",
+      "tone": "violet",
+      "text": "의사",
+      "sub": "고치게 함"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "label": "투명성",
+      "carry": {
+       "value": "근거: 폐",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "label": "책임성",
+      "carry": {
+       "value": "병원 표시 가리기",
+       "tone": "violet"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "의사의 표시가 느낌표로, 이름 둘째 줄이 고치게 함으로 바뀝니다. 의사와 병원 AI 사이의 선이 거꾸로 서서, 책임성이라고 적힌 진한 선이 의사에서 병원 AI로 가고, 병원 AI가 빨강에서 초록으로 돌아옵니다. 이어 투명성이라고 적힌 진한 선이 의사 화면으로 갑니다. 화면의 사진은 병원 표시가 검은 칸으로 가려져 줄이 그어졌고, 초록 네모가 폐를 두릅니다. 그 아래에 본 곳: 폐, 병원 표시 가림이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "판정과 함께 근거를 봅니다",
+   "body": "같은 폐렴 판정도 근거가 없으면 정할 수 없고, 폐를 보았는지 병원 표시를 보았는지에 따라 믿을지가 갈립니다. 설명 가능성이 있어야 사람이 믿을지 정하고 잘못을 바로잡습니다.",
+   "takeaway": "가려진 병원 표시, 초록 네모, 의사의 초록 표시를 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "판정",
+     "폐렴"
+    ],
+    [
+     "근거",
+     "폐"
+    ],
+    [
+     "의사",
+     "믿음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hospital",
+      "name": "병원 AI",
+      "nameSide": "left",
+      "tag": "폐렴",
+      "tagTone": "green",
+      "sub": "설명 가능성",
+      "done": true
+     },
+     "x": {
+      "type": "card",
+      "tab": "엑스선 사진",
+      "tabTone": "paper",
+      "icon": "x-ray-image",
+      "value": "환자 1명"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 186,
+      "h": 166,
+      "name": "의사 화면",
+      "ui": {
+       "kind": "photo",
+       "src": "./explainability/x-ray-covered.svg",
+       "aspect": 1.1,
+       "boxes": [
+        {
+         "x": 0.16,
+         "y": 0.15,
+         "w": 0.29,
+         "h": 0.58,
+         "tone": "green"
+        }
+       ],
+       "masks": [
+        {
+         "tone": "green",
+         "points": [
+          [
+           0.16,
+           0.15
+          ],
+          [
+           0.44999999999999996,
+           0.15
+          ],
+          [
+           0.44999999999999996,
+           0.73
+          ],
+          [
+           0.16,
+           0.73
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "l": {
+      "type": "label",
+      "at": "s",
+      "dx": 4.5,
+      "dy": -1.3900000000000001,
+      "align": "left",
+      "tone": "paper",
+      "text": "본 곳: 폐",
+      "sub": "병원 표시 가림"
+     },
+     "d": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": false,
+      "mark": "ok"
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": -6.2,
+      "dy": 6.2,
+      "align": "center",
+      "tone": "violet",
+      "text": "의사",
+      "sub": "믿음"
+     }
+    },
+    "links": {
+     "xa": {
+      "from": "x",
+      "to": "a",
+      "reference": true
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true,
+      "label": "투명성"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "reference": true,
+      "label": "책임성"
+     }
+    },
+    "memo": "판정 + 근거 → 사람이 정함"
+   },
+   "description": "6단계의 그림에서 움직임이 멎고, 의사의 표시가 초록으로 바뀌며 이름 둘째 줄이 믿음이 됩니다. 오른쪽 아래에 한 줄 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "label", "person", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "x": [0, -17.4], "s": [0, 18.2], "d": [17.8, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

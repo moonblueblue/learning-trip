@@ -2779,7 +2779,8 @@ Stage.objects = (() => {
           make('path', {d, fill: 'none', stroke: fg, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, badge);
         }
         const label = e.label ?? '사람';
-        if (label) pill(g, x, y - (e.sub ? 75 : 68), label, {sub: e.sub, tone: e.tone ?? 'paper'});
+        // labelLift (linux/bottlenecks): px the plate stands higher, off the head. Left out, as before; 9 for new lessons.
+        if (label) pill(g, x, y - (e.sub ? 75 : 68) - (e.labelLift ?? 0), label, {sub: e.sub, tone: e.tone ?? 'paper'});
       },
     },
 
