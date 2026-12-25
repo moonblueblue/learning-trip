@@ -4377,6 +4377,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "linux/units"
+            },
+            {
+              "id": "44",
+              "ref": "linux/unit-dependencies"
             }
           ]
         },
@@ -4388,15 +4392,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "linux/block-devices"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "linux/partitions"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/archives"
             }
           ]
@@ -4409,31 +4413,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/interfaces"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/listening"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/ssh-keys"
             }
           ]
@@ -4446,7 +4450,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/service-privileges"
             }
           ]
@@ -4459,7 +4463,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/hotplug"
             }
           ]
@@ -14699,6 +14703,20 @@ const courseCatalog = {
           "page": "linux/hotplug.html"
         },
         {
+          "id": "unit-dependencies",
+          "title": "유닛 의존성",
+          "titleEn": "Dependencies",
+          "question": "웹 서버의 유닛 파일에 Wants=database 만 적었더니, 부팅 때 웹 서버가 데이터베이스보다 먼저 떠서 실패했습니다. 무엇이 빠졌을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/units",
+            "math/dags",
+            "algorithms/topological-sort",
+            "os/concurrency-parallelism"
+          ],
+          "page": "linux/unit-dependencies.html"
+        },
+        {
           "id": "service-privileges",
           "title": "80번 포트 때문에 root 로 돌려야 할까",
           "titleEn": "Must it run as root just for port 80",
@@ -15979,6 +15997,7 @@ const courseCatalog = {
     "linux/outside-packages": "linux",
     "linux/service-state": "linux",
     "linux/units": "linux",
+    "linux/unit-dependencies": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/archives": "linux",

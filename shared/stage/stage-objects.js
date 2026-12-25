@@ -1656,8 +1656,8 @@ Stage.objects = (() => {
   // typing (v2.70, linux/editors): it takes keys as letters (an editor in insert mode): a green box with a text-cursor
   // mark (a bar with serifs), so the mode shows on the box, not on its plate alone (guide 5.6-28).
   const RUN = {running: {color: 'green', tone: 'green'}, stopped: {color: 'stopped', tone: 'gray'}, typing: {color: 'green', tone: 'green'}};
-  function runMark(g, run, half, h) {
-    const face = onFace(0, -half, h / 2, g), [fill, ink] = Stage.tones[RUN[run].tone], r = Math.min(11, h * .3);
+  function runMark(g, run, half, h, snug = false) {
+    const face = onFace(0, -half, h / 2 + (snug ? 2 : 0), g), [fill, ink] = Stage.tones[RUN[run].tone], r = Math.min(11, h * (snug ? .25 : .3));
     make('circle', {cx: 0, cy: 0, r, fill, stroke: ink, 'stroke-width': 1.8, class: 'cg-mark', 'data-answer': run}, face);
     if (run === 'running') make('path', {d: `M${-r * .3} ${-r * .45} L${r * .5} 0 L${-r * .3} ${r * .45} Z`, fill: ink}, face);
     else if (run === 'typing') make('path', {d: `M0 ${-r * .5} V${r * .5} M${-r * .25} ${-r * .5} H${r * .25} M${-r * .25} ${r * .5} H${r * .25}`, fill: 'none', stroke: ink, 'stroke-width': 2, 'stroke-linecap': 'round'}, face);
@@ -3549,7 +3549,7 @@ Stage.objects = (() => {
           return;
         }
         const {top: [cx, cy]} = receivedBlock(g, e, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : e.run && !e.tint ? RUN[e.run].color : e.tint ?? 'tripBlue', r: D.r});  // done, harmed: as the computer's; tint with run: the tint, and the run mark stays
-        if (e.run) runMark(waits(e, 'run') ? Stage.result(g) : g, e.run, half, D.h);
+        if (e.run) runMark(waits(e, 'run') ? Stage.result(g) : g, e.run, half, D.h, e.runSnug);  // runSnug (linux/unit-dependencies round 1 F): a smaller mark, 2 higher, clear of the thin line along the face's foot. Left out, as before
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const held = e.cells ? [].concat(e.cells) : null;
         if (held && held.length !== 1) throw new Error('Stage.objects.device: cells holds one value (a cell on its top).');
