@@ -616,7 +616,7 @@ const Stage = (() => {
           // The name goes below (the default). A fitted zone with its name inside by the front corner stood 5.7 px off its
           // own border in math/hypothesis-tests (2026-12-21), under the 6 px check-stage asks.
           // 'above' (os/sandbox): over the back corner, for a zone whose front corner has a line leaving beside it.
-          if (zone.nameSide && !['below', 'above'].includes(zone.nameSide)) throw new Error(`Stage.objects.zone "${key}": around takes nameSide 'below' (leave it out) or 'above', not '${zone.nameSide}'`);
+          if (zone.nameSide && !['below', 'above'].includes(zone.nameSide) && !(zone.cut && zone.nameSide === 'inside')) throw new Error(`Stage.objects.zone "${key}": around takes nameSide 'below' (leave it out), 'above', or 'inside' with cut, not '${zone.nameSide}'`);
           const f = found[key] ??= {zone, drawn: []};
           for (const member of zone.around) {
             if (!scene.ents[member]) throw new Error(`Stage.objects.zone "${key}": around names "${member}", which is not in the scene`);
@@ -640,6 +640,22 @@ const Stage = (() => {
         }
         x0 -= room; x1 += room; y0 -= room; y1 += room;
         zoneFit[key] = {x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: +(x1 - x0).toFixed(2), d: +(y1 - y0).toFixed(2)};
+        // cut: true (programming-languages/parse-trees): the same floor, cut level and upright at the room asked, so the zone
+        // round a tree, whose rows are level on the screen, follows the tree and not the floor rectangle twice its size.
+        if (zone.cut) {
+          const z = zoneFit[key], [CX, CY] = P(z.x, z.y), off = room * FLOOR_PX, w = z.w / 2, d = z.d / 2;
+          const xs = drawn.map(p => p[0] - CX), ys = drawn.map(p => p[1] - CY);
+          let ring = [P(-w, -d), P(w, -d), P(w, d), P(-w, d)];
+          for (const [axis, sign, at] of [[0, -1, Math.min(...xs) - off], [0, 1, Math.max(...xs) + off], [1, -1, Math.min(...ys) - off], [1, 1, Math.max(...ys) + off]]) {
+            const inside = p => sign * (p[axis] - at) <= 0;
+            ring = ring.flatMap((p, i) => {
+              const q = ring[(i + 1) % ring.length], t = (at - p[axis]) / (q[axis] - p[axis]);
+              const cross = inside(p) !== inside(q) ? [[0, 1].map(k => k === axis ? at : p[k] + (q[k] - p[k]) * t)] : [];
+              return inside(p) ? [p, ...cross] : cross;
+            });
+          }
+          z.ring = ring.map(p => p.map(n => +n.toFixed(1)));
+        }
       }
       // What stands outside a fitted zone keeps 6 screen px off its border (check-stage); said once for the lesson.
       const told = new Set();
@@ -648,7 +664,7 @@ const Stage = (() => {
         let depth = 0;
         for (const [X, Y] of pointsAt(e)) {
           const [fx, fy] = toFloor(X, Y), dx = ax - Math.abs(fx - z.x), dy = ay - Math.abs(fy - z.y);
-          if (dx > 0 && dy > 0) depth = Math.max(depth, Math.min(dx, dy));
+          if (dx > 0 && dy > 0 && !(z.ring && clearOf(z, X, Y))) depth = Math.max(depth, Math.min(dx, dy));
         }
         if (depth > 0 && !told.has(`${key} ${other}`)) {
           told.add(`${key} ${other}`);
@@ -658,6 +674,11 @@ const Stage = (() => {
       }
       return zoneFit;
       function zone(key) { return found[key].zone.around.join(', '); }
+      // Whether a point stands 6 screen px off a cut zone's level and upright edges.
+      function clearOf(z, X, Y) {
+        const [CX, CY] = P(z.x, z.y), xs = z.ring.map(p => p[0] + CX), ys = z.ring.map(p => p[1] + CY), m = px(6);
+        return X < Math.min(...xs) - m || X > Math.max(...xs) + m || Y < Math.min(...ys) - m || Y > Math.max(...ys) + m;
+      }
     }
     function fitZones(scene) {
       const fits = Object.entries(scene?.ents ?? {}).filter(([, e]) => e.type === 'zone' && e.around);
@@ -1198,7 +1219,7 @@ const Stage = (() => {
       for (const e of Object.values(now)) {
         if (e.type !== 'zone') continue;
         const w = (e.w ?? 8) / 2, d = (e.d ?? 6) / 2;
-        const rim = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => P(e.x + x, e.y + y, e.z));
+        const rim = e.ring ? outlines(e)[0] : [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => P(e.x + x, e.y + y, e.z));
         rims.push(rim);
         rim.forEach((p, i) => paths.push([p, rim[(i + 1) % rim.length], false, null]));
       }

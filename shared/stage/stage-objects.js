@@ -101,6 +101,10 @@ Stage.objects = (() => {
   // so a table is laid out with each of its rows as a column: the header runs down the left column and each row of the
   // data stands in a column of its own, so the words that belong together stand one over the other, and a value's
   // header is level with it along the board (a table read across, as in a textbook's table of two quantities).
+  // A disc with its name on top (node.inside) is this much wider, so a four-letter name keeps 4 to its edge.
+  const NODE_NAMED = 1.1;
+  // The states of a graph's node (node.state).
+  const NODE_STATE = {marked: {top: '#dff2d8', side: '#9dd387', ink: '#24521c'}, failed: {top: '#fcd7d5', side: '#f79494', ink: '#8c2420'}, dropped: {top: '#e9ece7', side: '#cdd3cc', ink: '#55625d'}};
   const isTable = e => Array.isArray(e.rows?.[0]) || Boolean(e.head);
   function tableColumns(e) {
     const columns = [];
@@ -945,9 +949,9 @@ Stage.objects = (() => {
     else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right'});
     else pill(g, rx + 16, -1, e.name, {align: 'left'});
   }
-  const discOutline = (X, Y, rx = NODE_RX) => Array.from({length: 18}, (_, i) => {
+  const discOutline = (X, Y, rx = NODE_RX, ry = NODE_RY) => Array.from({length: 18}, (_, i) => {
     const top = i < 9, a = Math.PI * (top ? 1 + i / 8 : (i - 9) / 8);
-    return [X + rx * Math.cos(a), Y + NODE_RY * Math.sin(a) - (top ? NODE.h : 0)];
+    return [X + rx * Math.cos(a), Y + ry * Math.sin(a) - (top ? NODE.h : 0)];
   });
 
   // ---- A plot on a screen turned to the reader ----------------------------------------------------------------
@@ -3111,12 +3115,15 @@ Stage.objects = (() => {
     // out round them (v2.63). around: ['key', …] (v2.71) leaves the size and place to the stage (stage.js fitZones): w, d, x
     // and y are not written, and the name goes below, or over the back corner with nameSide: 'above'. closed: true (2026-12-23, os/signals round 1 B: a window that was
     // closed looked the same as an open one) turns its floor and edge grey: what it stood for has ended. Left out, as before.
+    // cut: true (2026-12-26, programming-languages/parse-trees; with around) also cuts the fitted floor along the screen, level and
+    // upright, 'room' px off what it holds: a tree stands in rows on the screen, and the plain floor rectangle round a tree of
+    // 13 nodes was twice its size, half of it empty. Its lines end at the edge drawn. Left out, as before.
     zone: {
       layer: -1e5,
-      outlines: () => [],
+      outlines: e => e.ring ? [e.ring.map(([X, Y]) => plus(P(e.x, e.y), X, Y))] : [],
       draw(g, e) {
         const w = e.w ?? 8, d = e.d ?? 6;
-        const corners = [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
+        const corners = e.ring ?? [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
         const points = corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), floor = e.closed ? 'rgba(88, 98, 100, .26)' : 'rgba(138, 229, 208, .21)';
         const edge = {stroke: e.closed ? '#4a5450' : '#388977', 'stroke-width': 1.9, 'stroke-dasharray': e.closed ? '16 4' : '8 5', 'stroke-linejoin': 'round'};
         // clear: 'all' (v2.63) draws the floor and its dashed edge apart, so the gaps cleared round lines and plates
@@ -3145,11 +3152,17 @@ Stage.objects = (() => {
         const plateWidth = !e.name ? 0 : (e.icon ? Stage.textWidth(e.name, 13.5, 750) + 22 + PLATE_ICON + 5 : Stage.textWidth(e.name, 13.5, 750) + 22);
         // The front edges climb half a pixel for each pixel across: the plate's lower corners, half its width out, stand
         // that much higher; 13.5 is half its height and its shadow, 6.7 the 6 px gap measured upright on those edges.
+        // A cut zone's name stands by the middle of its level edge: rowEnd(1, …) under the lowest one ('inside': on it, between two
+        // leaves of the last row), rowEnd(-1, …) over the highest.
+        const rowEnd = (sign, off) => {
+          const Y = Math.max(...e.ring.map(p => sign * p[1])) * sign, xs = e.ring.filter(p => p[1] === Y).map(p => p[0]);
+          return [(Math.min(...xs) + Math.max(...xs)) / 2, Y + off];
+        };
         const [at, align] = e.nameSide === 'corner' ? [plus(P(w / 2, -d / 2), 0, -(plateWidth / 4 + 13.5 + 6.7)), 'center']
-          : e.nameSide === 'inside' ? [plus(P(w / 2 - 2.4, -d / 2 + 2.4), 0, -4), 'center']
+          : e.nameSide === 'inside' ? [e.ring ? rowEnd(1, -22) : plus(P(w / 2 - 2.4, -d / 2 + 2.4), 0, -4), 'center']
           // 'above' (os/sandbox): over the back corner, when a line leaves beside the front one and would cross the name.
-          : e.nameSide === 'above' ? [plus(P(-w / 2, d / 2), 0, -22), 'center']
-          : e.nameSide === 'below' ? [plus(P(w / 2, -d / 2), 0, 22), 'center'] : [plus(P(w / 2, 0), 14, 6), 'left'];
+          : e.nameSide === 'above' ? [e.ring ? rowEnd(-1, -22) : plus(P(-w / 2, d / 2), 0, -22), 'center']
+          : e.nameSide === 'below' ? [e.ring ? rowEnd(1, 22) : plus(P(w / 2, -d / 2), 0, 22), 'center'] : [plus(P(w / 2, 0), 14, 6), 'left'];
         if (e.nameSide === 'corner' && e.name) {
           // The plate (its shadow included) must stand 6 px inside every edge; a zone too narrow for the name stops with
           // an error instead of drawing the plate over its back edges.
@@ -3461,7 +3474,7 @@ Stage.objects = (() => {
       nameGaps: {below: 21},
       outlines: e => {
         const points = erPlate(e.shape);
-        if (!points) return [WIDE_NODE.has(e.shape) ? discOutline(...P(e.x, e.y), NODE_RX * 1.55) : discOutline(...P(e.x, e.y))];
+        if (!points) return [WIDE_NODE.has(e.shape) ? discOutline(...P(e.x, e.y), NODE_RX * 1.55) : e.inside ? discOutline(...P(e.x, e.y), NODE_RX * NODE_NAMED, NODE_RY * NODE_NAMED) : discOutline(...P(e.x, e.y))];
         const [X,Y] = P(e.x, e.y);
         return [points.map(([x,y]) => [X + x, Y + y - NODE.h])];
       },
@@ -3469,7 +3482,7 @@ Stage.objects = (() => {
         const points = erPlate(e.shape);
         if (points && e.colour != null) throw new Error(`Stage.objects.node: colour paints a disc, not the "${e.shape}" plate.`);
         if (points) return drawErPlate(g, e, points);
-        const rx = WIDE_NODE.has(e.shape) ? NODE_RX * 1.55 : NODE_RX, ry = NODE_RY, h = NODE.h, dash = e.shape === 'dashed-ellipse' ? {'stroke-dasharray': '6 4'} : {};
+        const rx = WIDE_NODE.has(e.shape) ? NODE_RX * 1.55 : NODE_RX * (e.inside ? NODE_NAMED : 1), ry = NODE_RY * (e.inside ? NODE_NAMED : 1), h = NODE.h, dash = e.shape === 'dashed-ellipse' ? {'stroke-dasharray': '6 4'} : {};
         make('ellipse', {cx: 0, cy: 2, rx: rx + 2, ry: ry + 1, fill: '#3d5248', opacity: .16, filter: 'url(#cg-shadow)'}, g);
         const body = make('g', {class: 'cg-solid'}, g);
         const rim = `M${-rx.toFixed(1)} ${-h}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${rx.toFixed(1)} ${-h}`;
@@ -3492,8 +3505,31 @@ Stage.objects = (() => {
         }
         if (e.shape === 'double-circle' || e.shape === 'double-ellipse') make('ellipse', {cx: 0, cy: -h, rx: rx - 3.8, ry: ry - 2.7,
           fill: 'none', stroke: INK, 'stroke-width': 1.4}, body);
+        // state (2026-12-26, programming-languages/parse-trees): 'marked' is a node this step keeps or picks (green, a ring
+        // inside the edge), 'dropped' one it takes away (gray, a dashed edge), as the cells of slots-row show the same two;
+        // 'failed' (tree-walk) one where the work stopped (red, a thick edge, no ring). reveal: true makes the state wait for the flowing value. Left out, the disc is as before.
+        if (e.state && !NODE_STATE[e.state]) throw new Error(`Stage.objects.node: no state "${e.state}". Use one of ${Object.keys(NODE_STATE).join(', ')}.`);
+        if (e.state) {
+          const {top, side, ink} = NODE_STATE[e.state], gone = e.state === 'dropped', failed = e.state === 'failed';
+          const paint = make('g', {'data-answer': 'state'}, e.reveal ? Stage.result(body) : body);
+          make('path', {d: silhouette, fill: side}, paint);
+          make('ellipse', {cx: 0, cy: -h, rx, ry, fill: top}, paint);
+          if (gone) make('path', {d: silhouette, fill: 'none', stroke: '#fffdf8', 'stroke-width': 2.4}, paint);
+          else if (!failed) make('ellipse', {cx: 0, cy: -h, rx: rx - 3.4, ry: ry - 2.4, fill: 'none', stroke: ink, 'stroke-width': 1.3}, paint);
+          make('path', {d: front, fill: 'none', stroke: ink, 'stroke-width': 1.2, 'stroke-opacity': gone ? .45 : .7}, paint);
+          make('path', {d: silhouette, fill: 'none', stroke: ink, 'stroke-width': failed ? 3 : 1.8, 'stroke-linejoin': 'round', ...(gone ? {'stroke-dasharray': '5 4'} : {})}, paint);
+        }
         if (e.icon) icon(g, 0, -h, iconOf(e.icon, 'node'), .5);
         if (!e.name) return;
+        // inside (2026-12-26, programming-languages/parse-trees): the name stands level on the disc's top, as on a device
+        // or a layer, for a tree whose nodes are single symbols (식, +, 3): beside the disc thirteen names set the tree's
+        // width. The name must fit the top with 4 to its edge. Left out, the name stands beside the disc.
+        if (e.inside) {
+          const half = Stage.textWidth(e.name, 13.5, 850) / 2;
+          if (half + 4 > rx * Math.sqrt(1 - (4.4 / ry) ** 2)) throw new Error(`Stage.objects.node: "${e.name}" does not fit on the disc. Leave out inside, or shorten the name.`);
+          make('text', {x: 0, y: -h + 4.9, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: e.state === 'dropped' ? NODE_STATE.dropped.ink : INK, 'data-answer': 'name'}, g).textContent = e.name;
+          return;
+        }
         // nameGap (v2.55): how far below the disc the name's middle stands. The default 16 leaves the plate 4 to 5 px
         // off the disc, which blind reviewers fail as touching (2026-12-15); a new lesson gets 21 (nameGaps; check-stage fails
         // a node's name within 6 px of it). Published lessons keep 16.
