@@ -4311,6 +4311,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "linux/updates"
+            },
+            {
+              "id": "41",
+              "ref": "linux/outside-packages"
             }
           ]
         },
@@ -4322,7 +4326,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "linux/service-state"
             }
           ]
@@ -4335,11 +4339,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "linux/block-devices"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "linux/partitions"
             }
           ]
@@ -4352,20 +4356,28 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "linux/interfaces"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/listening"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/packet-capture"
+            },
+            {
+              "id": "49",
+              "ref": "linux/network-diagnosis"
+            },
+            {
+              "id": "50",
+              "ref": "linux/ssh-host-keys"
             }
           ]
         }
@@ -14365,6 +14377,56 @@ const courseCatalog = {
             "computing-basics/malware"
           ],
           "page": "linux/updates.html"
+        },
+        {
+          "id": "outside-packages",
+          "title": "저장소에 없는 프로그램",
+          "titleEn": "A program not in the repository",
+          "question": "배포판 저장소에 없는 프로그램을 깔아야 할 때, 어디에 어떻게 두어야 패키지로 깐 것과 섞이지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/packages",
+            "linux/updates",
+            "linux/fhs",
+            "computer-architecture/toolchain",
+            "computing-basics/intellectual-property",
+            "os/sandbox"
+          ],
+          "page": "linux/outside-packages.html"
+        },
+        {
+          "id": "network-diagnosis",
+          "title": "어디서 끊겼는지 좁히기",
+          "titleEn": "Narrow down where it is cut",
+          "question": "사용자가 '웹 페이지가 안 열린다'고만 말할 때, 이름·경로·포트·응용 가운데 어디서 끊겼는지 어떤 차례로 좁혀 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/interfaces",
+            "linux/name-lookup",
+            "linux/listening",
+            "linux/packet-capture",
+            "network/ping",
+            "network/http",
+            "network/layer-roles"
+          ],
+          "page": "linux/network-diagnosis.html"
+        },
+        {
+          "id": "ssh-host-keys",
+          "title": "처음 만난 서버 믿기",
+          "titleEn": "Trusting a server for the first time",
+          "question": "처음 SSH 로 접속하는 서버가 '이 호스트를 믿을지' 물을 때, 무엇을 무엇과 견주고 '예'를 눌러야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/terminal",
+            "linux/sysadmin",
+            "computing-basics/public-key",
+            "computing-basics/encryption",
+            "algorithms/hash",
+            "network/mitm",
+            "network/sockets"
+          ],
+          "page": "linux/ssh-host-keys.html"
         }
       ]
     },
@@ -15575,6 +15637,7 @@ const courseCatalog = {
     "linux/repositories": "linux",
     "linux/packages": "linux",
     "linux/updates": "linux",
+    "linux/outside-packages": "linux",
     "linux/service-state": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
@@ -15582,6 +15645,8 @@ const courseCatalog = {
     "linux/name-lookup": "linux",
     "linux/listening": "linux",
     "linux/packet-capture": "linux",
+    "linux/network-diagnosis": "linux",
+    "linux/ssh-host-keys": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
