@@ -4520,6 +4520,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "linux/log-retention"
+            },
+            {
+              "id": "49",
+              "ref": "linux/time"
             }
           ]
         },
@@ -4531,23 +4535,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/block-devices"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/partitions"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/fstab"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/disk-full"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/archives"
             }
           ]
@@ -4560,43 +4564,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/interfaces"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/listening"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "linux/file-transfer"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "linux/kernel-parameters"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "linux/firewall"
             }
           ]
@@ -4609,31 +4613,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "linux/service-privileges"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "linux/login-auth"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "linux/mac-policies"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "linux/namespaces"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "linux/cgroups"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "linux/veth-bridge"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "linux/handmade-container"
             }
           ]
@@ -4646,19 +4650,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "71",
+              "id": "72",
               "ref": "linux/hotplug"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "linux/bottlenecks"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "linux/memory-pressure"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "linux/kernel-panic"
             }
           ]
@@ -15596,6 +15600,20 @@ const courseCatalog = {
           "page": "linux/veth-bridge.html"
         },
         {
+          "id": "time",
+          "title": "시각 맞추기",
+          "titleEn": "Time",
+          "question": "서울 서버와 런던 서버의 기록을 맞대어 보니 같은 일의 시각이 9시간 어긋나 보인다면, 어느 시각을 믿어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/log-retention",
+            "linux/system-logs",
+            "computing-basics/client-server",
+            "computing-basics/units"
+          ],
+          "page": "linux/time.html"
+        },
+        {
           "id": "handmade-container",
           "title": "손으로 만드는 컨테이너",
           "titleEn": "DIY container",
@@ -17026,6 +17044,7 @@ const courseCatalog = {
     "linux/targets": "linux",
     "linux/system-logs": "linux",
     "linux/log-retention": "linux",
+    "linux/time": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/fstab": "linux",
