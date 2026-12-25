@@ -4130,6 +4130,19 @@ const courseCatalog = {
               "ref": "parallel-distributed/lock-avoidance"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "메시지와 배치",
+          "titleEn": "Messages & placement",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "11",
+              "ref": "parallel-distributed/rpc"
+            }
+          ]
         }
       ]
     },
@@ -14717,6 +14730,23 @@ const courseCatalog = {
           "page": "parallel-distributed/work-stealing.html"
         },
         {
+          "id": "rpc",
+          "title": "다른 기계의 함수 부르기",
+          "titleEn": "Calling a function on another machine",
+          "question": "다른 기계에 있는 함수를 내 함수처럼 부르면, 그 사이에서 무슨 일이 일어날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/why-hard",
+            "programming/functions",
+            "programming/parameters-return",
+            "os/ipc",
+            "os/pipes",
+            "network/sockets",
+            "software-engineering/rest"
+          ],
+          "page": "parallel-distributed/rpc.html"
+        },
+        {
           "id": "speedup-laws",
           "title": "일을 키우면 달라지는 배수",
           "titleEn": "A speedup that grows with the work",
@@ -17986,6 +18016,7 @@ const courseCatalog = {
     "parallel-distributed/speedup-laws": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "parallel-distributed/lock-avoidance": "parallel-distributed",
+    "parallel-distributed/rpc": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
