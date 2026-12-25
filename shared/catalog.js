@@ -4890,6 +4890,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "ai-intro/generative-ai"
+            },
+            {
+              "id": "33",
+              "ref": "ai-intro/ai-subfields"
             }
           ]
         },
@@ -4901,19 +4905,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-intro/ai-birth"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-intro/ai-winter"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-intro/expert-systems"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-intro/big-data-deep-learning"
             }
           ]
@@ -4926,27 +4930,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-intro/benefits-harms"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-intro/evaluation-bias"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-intro/explainability"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-intro/human-oversight"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-intro/changing-work"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-intro/future-and-safety"
             }
           ]
@@ -4959,15 +4963,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-intro/formulate-problem"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-intro/data-check"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-intro/capstone-design"
             }
           ]
@@ -16355,6 +16359,22 @@ const courseCatalog = {
           "page": "ai-intro/future-and-safety.html"
         },
         {
+          "id": "ai-subfields",
+          "title": "에이전트에 놓아 보는 AI의 갈래",
+          "titleEn": "The fields of AI on one agent",
+          "question": "지금까지 본 에이전트의 그림 위에, AI 갈래의 아홉 주제는 각각 어느 부분을 맡을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agents",
+            "ai-intro/peas",
+            "ai-intro/ai-ml-dl",
+            "ai-intro/learning-kinds",
+            "ai-intro/generative-ai",
+            "ai-intro/method-fit"
+          ],
+          "page": "ai-intro/ai-subfields.html"
+        },
+        {
           "id": "changing-work",
           "title": "택시 기사의 하루를 작업으로 나누기",
           "titleEn": "A taxi driver’s day in tasks",
@@ -17367,6 +17387,7 @@ const courseCatalog = {
     "ai-intro/ai-ml-dl": "ai-intro",
     "ai-intro/learning-kinds": "ai-intro",
     "ai-intro/generative-ai": "ai-intro",
+    "ai-intro/ai-subfields": "ai-intro",
     "ai-intro/ai-birth": "ai-intro",
     "ai-intro/ai-winter": "ai-intro",
     "ai-intro/expert-systems": "ai-intro",
