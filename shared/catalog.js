@@ -3972,6 +3972,10 @@ const courseCatalog = {
             },
             {
               "id": "55",
+              "ref": "software-engineering/test-automation"
+            },
+            {
+              "id": "56",
               "ref": "software-engineering/exploratory-defects"
             }
           ]
@@ -3984,23 +3988,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "software-engineering/builds"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "software-engineering/configuration-management"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "software-engineering/dependency-management"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "software-engineering/maintenance-types"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "software-engineering/technical-debt"
             }
           ]
@@ -4013,15 +4017,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "software-engineering/quality-assurance"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "software-engineering/project-initiation"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "software-engineering/estimation"
             }
           ]
@@ -14231,6 +14235,20 @@ const courseCatalog = {
           "page": "software-engineering/performance-testing.html"
         },
         {
+          "id": "test-automation",
+          "title": "빠른 테스트는 커밋 전에 돌려요",
+          "titleEn": "Quick tests run before a commit",
+          "question": "테스트 수백 개를 언제, 어디서, 무엇부터 돌릴지 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/test-levels",
+            "software-engineering/testing",
+            "software-engineering/version-control",
+            "software-engineering/frameworks"
+          ],
+          "page": "software-engineering/test-automation.html"
+        },
+        {
           "id": "technical-debt",
           "title": "지름길 코드의 값",
           "titleEn": "The price of a shortcut",
@@ -17322,6 +17340,7 @@ const courseCatalog = {
     "software-engineering/test-doubles": "software-engineering",
     "software-engineering/analysis-tools": "software-engineering",
     "software-engineering/performance-testing": "software-engineering",
+    "software-engineering/test-automation": "software-engineering",
     "software-engineering/exploratory-defects": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",

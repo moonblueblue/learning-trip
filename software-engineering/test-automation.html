@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="테스트 수백 개를 언제, 어디서, 무엇부터 돌릴지 어떻게 정할까요?">
+<title>빠른 테스트는 커밋 전에 돌려요</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=7b14ce43565d5e8c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1e6d1aa3b0a65e35"></script>
+<script defer blocking="render" src="./test-automation.en.js?v=ed5f9b872a126c0f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 테스트 설계와 자동화</p>
+    <h1>빠른 테스트는 커밋 전에 돌려요</h1>
+    <p>테스트 수백 개를 언제, 어디서, 무엇부터 돌릴지 어떻게 정할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">메모 앱의 테스트 345개</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">메모 앱의 테스트 345개</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 사람 색은 만든 뒤 무작위로 바꿨다(가이드 8절).
+// 만든 곳: docs/lesson-data/software-engineering/test-automation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 개수와 시간은 셈하기 쉽게 정한 값이다. 단위 300개 1분, 통합 40개 9분, 시스템 5개 30분을 더하면 345개, 40분이다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "테스트 수백 개를 언제, 어디서, 무엇부터 돌릴지 어떻게 정할까요?",
+ "terms": [
+  {
+   "term": "테스트 계획",
+   "meaning": "무엇을 어느 기기에서 언제 테스트하고 어떤 데이터를 쓸지 정해 적은 것",
+   "step": 2
+  },
+  {
+   "term": "테스트 자동화",
+   "meaning": "사람이 손으로 하지 않고 도구가 정해진 때에 테스트를 돌려 결과를 알리게 하는 일",
+   "step": 3
+  },
+  {
+   "term": "테스트 피라미드",
+   "meaning": "빠르고 작은 테스트는 많이, 느리고 큰 테스트는 적게 두라는 본보기",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손으로 돌리기",
+   "role": "문제",
+   "title": "345개를 손으로 돌리면 40분입니다",
+   "body": "메모 앱에는 테스트가 345개 있습니다. 다 돌리는 데 40분이 걸려서 개발자는 바쁘면 건너뜁니다. 무엇을 언제 돌릴지도 정해 두지 않았습니다.",
+   "takeaway": "종이에서 아직 정하지 않은 것이 몇 가지인지 세어 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "?"
+    ],
+    [
+     "돌린 테스트",
+     "0개"
+    ],
+    [
+     "드는 시간",
+     "40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "sub": "345개에 40분",
+      "mark": "no",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "계획 없음",
+      "tabTone": "gray",
+      "rows": [
+       "기능: ?",
+       "기기: ?",
+       "일정: ?",
+       "데이터: ?"
+      ],
+      "w": 120,
+      "topPad": true
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 개발자에게 가위표가 있고 345개에 40분이라고 적혀 있습니다. 점선이 위쪽 종이로 이어지는데 종이에는 기능, 기기, 일정, 데이터가 모두 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 가지 정하기",
+   "role": "해 보기",
+   "title": "무엇을 언제 돌릴지 먼저 적습니다",
+   "body": "테스트할 기능과 기기, 돌릴 때, 쓸 데이터를 적습니다. 이렇게 정해 적은 것이 테스트 계획입니다. 이제 누가 돌려도 같은 것을 같은 때에 돌립니다.",
+   "takeaway": "물음표 네 개가 무엇으로 바뀌었는지 읽어 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "커밋 앞뒤"
+    ],
+    [
+     "돌린 테스트",
+     "0개"
+    ],
+    [
+     "드는 시간",
+     "40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "테스트 계획",
+      "tabTone": "teal",
+      "rows": [
+       "기능: 저장",
+       "기기: 폰",
+       "일정: 커밋 앞뒤",
+       "데이터: 메모 9개"
+      ],
+      "w": 120,
+      "topPad": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "기능: ?",
+       "기기: ?",
+       "일정: ?",
+       "데이터: ?"
+      ]
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "정한 것",
+       "tone": "violet"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "개발자에게서 간 결정이 종이에 닿아 네 줄이 채워집니다. 기능은 저장, 기기는 폰, 일정은 커밋 앞뒤, 데이터는 메모 9개이고 종이 이름은 테스트 계획입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "도구에 맡기기",
+   "role": "해 보기",
+   "title": "정한 때가 되면 도구가 돌립니다",
+   "body": "계획을 테스트 도구에 넣으면 정한 때마다 도구가 테스트를 돌리고 결과를 알립니다. 이것이 테스트 자동화입니다. 개발자는 돌리는 일에서 빠졌지만, 다 도는 데는 아직 40분입니다.",
+   "takeaway": "점선 테두리 안에 누가 있고 누가 빠졌는지 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "커밋 앞뒤"
+    ],
+    [
+     "돌린 테스트",
+     "345개"
+    ],
+    [
+     "드는 시간",
+     "40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "테스트 계획",
+      "tabTone": "teal",
+      "rows": [
+       "기능: 저장",
+       "기기: 폰",
+       "일정: 커밋 앞뒤",
+       "데이터: 메모 9개"
+      ],
+      "w": 120,
+      "topPad": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-checks",
+      "name": "테스트 도구",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "테스트 자동화",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "q",
+       "t"
+      ]
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "relation": true
+     },
+     "qt": {
+      "from": "q",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "일정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "계획에서 위쪽 테스트 도구로 일정이 가고, 둘을 테스트 자동화라는 구역이 두릅니다. 개발자는 구역 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빠르기로 쌓기",
+   "role": "해 보기",
+   "title": "빠른 것은 많이, 느린 것은 적게 둡니다",
+   "body": "345개를 빠르기로 나누면 단위 테스트 300개는 1분, 시스템 테스트는 5개뿐인데 30분입니다. 빠른 것을 아래에 넓게, 느린 것을 위에 좁게 두는 이 모양이 테스트 피라미드입니다.",
+   "takeaway": "판이 넓을수록 개수와 시간이 어떻게 되는지 견주어 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "커밋 앞뒤"
+    ],
+    [
+     "돌린 테스트",
+     "345개"
+    ],
+    [
+     "드는 시간",
+     "40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "테스트 계획",
+      "tabTone": "teal",
+      "rows": [
+       "기능: 저장",
+       "기기: 폰",
+       "일정: 커밋 앞뒤",
+       "데이터: 메모 9개"
+      ],
+      "w": 120,
+      "topPad": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-checks",
+      "name": "테스트 도구",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "테스트 자동화",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "q",
+       "t"
+      ]
+     },
+     "v0": {
+      "type": "layer",
+      "at": "u",
+      "z": 0,
+      "w": 6,
+      "d": 4.2,
+      "icon": null,
+      "name": "단위 테스트",
+      "sub": "300개 · 1분",
+      "nameTone": "paper",
+      "nameSide": "right"
+     },
+     "v1": {
+      "type": "layer",
+      "at": "u",
+      "z": 116,
+      "w": 5,
+      "d": 3.8,
+      "icon": null,
+      "name": "통합 테스트",
+      "sub": "40개 · 9분",
+      "nameTone": "paper",
+      "nameSide": "right"
+     },
+     "v2": {
+      "type": "layer",
+      "at": "u",
+      "z": 232,
+      "w": 3.6,
+      "d": 3,
+      "icon": null,
+      "name": "시스템 테스트",
+      "sub": "5개 · 30분",
+      "nameTone": "paper",
+      "nameSide": "right"
+     },
+     "h": {
+      "type": "label",
+      "at": "u",
+      "dx": -22.29,
+      "dy": 22.29,
+      "text": "테스트 피라미드",
+      "sub": "빠른 것이 아래",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "relation": true
+     },
+     "qt": {
+      "from": "q",
+      "to": "t",
+      "relation": true
+     },
+     "tu": {
+      "from": "t",
+      "to": "v0",
+      "via": [
+       [
+        13.35,
+        11.95
+       ],
+       [
+        13.35,
+        15.049999999999999,
+        2
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     },
+     "a": {
+      "from": "v0",
+      "to": "v1",
+      "via": [
+       [
+        12.049999999999999,
+        15.049999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        120
+       ],
+       [
+        12.049999999999999,
+        15.249999999999998,
+        120
+       ]
+      ],
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     },
+     "b": {
+      "from": "v1",
+      "to": "v2",
+      "via": [
+       [
+        11.25,
+        15.249999999999998,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        244
+       ],
+       [
+        11.25,
+        15.649999999999999,
+        244
+       ]
+      ],
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "도구의 오른쪽에 판 셋이 쌓입니다. 맨 아래 넓은 판은 단위 테스트 300개에 1분, 가운데는 통합 테스트 40개에 9분, 맨 위 좁은 판은 시스템 테스트 5개에 30분입니다. 위에 테스트 피라미드라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "커밋하기 전",
+   "role": "해 보기",
+   "title": "커밋 전에는 맨 아래 판만 돌립니다",
+   "body": "커밋하려고 하면 도구가 먼저 단위 테스트 300개를 돌립니다. 이렇게 커밋 바로 전에 저절로 도는 단계를 pre-commit이라고 적습니다. 1분이면 끝나니 건너뛸 까닭이 없습니다.",
+   "takeaway": "초록이 된 판과 그대로인 판을 가려 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "커밋 전"
+    ],
+    [
+     "돌린 테스트",
+     "300개"
+    ],
+    [
+     "드는 시간",
+     "1분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "테스트 계획",
+      "tabTone": "teal",
+      "rows": [
+       "기능: 저장",
+       "기기: 폰",
+       "일정: 커밋 앞뒤",
+       "데이터: 메모 9개"
+      ],
+      "w": 120,
+      "topPad": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-checks",
+      "name": "테스트 도구",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "테스트 자동화",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "q",
+       "t"
+      ]
+     },
+     "v0": {
+      "type": "layer",
+      "at": "u",
+      "z": 0,
+      "w": 6,
+      "d": 4.2,
+      "icon": null,
+      "name": "단위 테스트",
+      "sub": "300개 · 1분",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "v1": {
+      "type": "layer",
+      "at": "u",
+      "z": 116,
+      "w": 5,
+      "d": 3.8,
+      "icon": null,
+      "name": "통합 테스트",
+      "sub": "40개 · 9분",
+      "nameTone": "paper",
+      "nameSide": "right"
+     },
+     "v2": {
+      "type": "layer",
+      "at": "u",
+      "z": 232,
+      "w": 3.6,
+      "d": 3,
+      "icon": null,
+      "name": "시스템 테스트",
+      "sub": "5개 · 30분",
+      "nameTone": "paper",
+      "nameSide": "right"
+     },
+     "h": {
+      "type": "label",
+      "at": "u",
+      "dx": -22.29,
+      "dy": 22.29,
+      "text": "테스트 피라미드",
+      "sub": "빠른 것이 아래",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "커밋하려 함",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "커밋 전"
+     },
+     "qt": {
+      "from": "q",
+      "to": "t",
+      "carry": {
+       "value": "일정",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "tu": {
+      "from": "t",
+      "to": "v0",
+      "via": [
+       [
+        13.35,
+        11.95
+       ],
+       [
+        13.35,
+        15.049999999999999,
+        2
+       ]
+      ],
+      "carry": {
+       "value": "300개",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "a": {
+      "from": "v0",
+      "to": "v1",
+      "via": [
+       [
+        12.049999999999999,
+        15.049999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        120
+       ],
+       [
+        12.049999999999999,
+        15.249999999999998,
+        120
+       ]
+      ],
+      "waiting": true
+     },
+     "b": {
+      "from": "v1",
+      "to": "v2",
+      "via": [
+       [
+        11.25,
+        15.249999999999998,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        244
+       ],
+       [
+        11.25,
+        15.649999999999999,
+        244
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "개발자에게서 커밋 전이라고 적힌 선이 계획과 도구를 지나 맨 아래 판까지 이어집니다. 맨 아래 단위 테스트 판만 초록이 되고 위의 두 판은 점선 너머에 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "커밋한 뒤",
+   "role": "답",
+   "title": "커밋 뒤에는 아래부터 모두 돌립니다",
+   "body": "커밋한 뒤에는 도구가 345개를 모두 돌립니다. 빠른 단위 테스트부터 시작해 통과하면 위로 올라갑니다. 40분은 도구가 혼자 쓰는 시간이라 개발자는 기다리지 않습니다.",
+   "takeaway": "판이 어떤 순서로 초록이 되는지 아래부터 짚어 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "커밋 뒤"
+    ],
+    [
+     "돌린 테스트",
+     "345개"
+    ],
+    [
+     "드는 시간",
+     "40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "테스트 계획",
+      "tabTone": "teal",
+      "rows": [
+       "기능: 저장",
+       "기기: 폰",
+       "일정: 커밋 앞뒤",
+       "데이터: 메모 9개"
+      ],
+      "w": 120,
+      "topPad": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-checks",
+      "name": "테스트 도구",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "테스트 자동화",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "q",
+       "t"
+      ]
+     },
+     "v0": {
+      "type": "layer",
+      "at": "u",
+      "z": 0,
+      "w": 6,
+      "d": 4.2,
+      "icon": null,
+      "name": "단위 테스트",
+      "sub": "300개 · 1분",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "v1": {
+      "type": "layer",
+      "at": "u",
+      "z": 116,
+      "w": 5,
+      "d": 3.8,
+      "icon": null,
+      "name": "통합 테스트",
+      "sub": "40개 · 9분",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "v2": {
+      "type": "layer",
+      "at": "u",
+      "z": 232,
+      "w": 3.6,
+      "d": 3,
+      "icon": null,
+      "name": "시스템 테스트",
+      "sub": "5개 · 30분",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "h": {
+      "type": "label",
+      "at": "u",
+      "dx": -22.29,
+      "dy": 22.29,
+      "text": "테스트 피라미드",
+      "sub": "빠른 것이 아래",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "label": "커밋 뒤",
+      "relation": true
+     },
+     "qt": {
+      "from": "q",
+      "to": "t",
+      "relation": true
+     },
+     "tu": {
+      "from": "t",
+      "to": "v0",
+      "via": [
+       [
+        13.35,
+        11.95
+       ],
+       [
+        13.35,
+        15.049999999999999,
+        2
+       ]
+      ],
+      "carry": {
+       "value": "345개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "v0",
+      "to": "v1",
+      "via": [
+       [
+        12.049999999999999,
+        15.049999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        120
+       ],
+       [
+        12.049999999999999,
+        15.249999999999998,
+        120
+       ]
+      ],
+      "carry": {
+       "value": "통과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "b": {
+      "from": "v1",
+      "to": "v2",
+      "via": [
+       [
+        11.25,
+        15.249999999999998,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        244
+       ],
+       [
+        11.25,
+        15.649999999999999,
+        244
+       ]
+      ],
+      "carry": {
+       "value": "통과",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "개발자의 선에 커밋 뒤라고 적혀 있고, 도구에서 맨 아래 판으로 선이 갑니다. 거기서 통합 테스트 판, 시스템 테스트 판으로 선이 올라가며 세 판이 모두 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "걸린 변경",
+   "role": "사례",
+   "title": "아래에서 걸리면 1분 만에 압니다",
+   "body": "저장 기능을 잘못 고친 채 커밋하려고 했습니다. 단위 테스트 2개가 실패해 도구에 알려지고, 도구는 위의 판을 돌리지 않습니다. 30분짜리 시스템 테스트까지 가기 전에 1분 만에 알았습니다.",
+   "takeaway": "붉은 판 위의 두 판이 왜 돌지 않았는지 선을 보고 말해 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "커밋 전"
+    ],
+    [
+     "돌린 테스트",
+     "300개"
+    ],
+    [
+     "드는 시간",
+     "1분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "테스트 계획",
+      "tabTone": "teal",
+      "rows": [
+       "기능: 저장",
+       "기기: 폰",
+       "일정: 커밋 앞뒤",
+       "데이터: 메모 9개"
+      ],
+      "w": 120,
+      "topPad": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-checks",
+      "name": "테스트 도구",
+      "nameSide": "below",
+      "run": "stopped",
+      "reveal": "run"
+     },
+     "z": {
+      "type": "zone",
+      "name": "테스트 자동화",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "q",
+       "t"
+      ]
+     },
+     "v0": {
+      "type": "layer",
+      "at": "u",
+      "z": 0,
+      "w": 6,
+      "d": 4.2,
+      "icon": null,
+      "name": "단위 테스트",
+      "sub": "✕ 2개 실패",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "harmed": true
+     },
+     "v1": {
+      "type": "layer",
+      "at": "u",
+      "z": 116,
+      "w": 5,
+      "d": 3.8,
+      "icon": null,
+      "name": "통합 테스트",
+      "sub": "40개 · 9분",
+      "nameTone": "paper",
+      "nameSide": "right"
+     },
+     "v2": {
+      "type": "layer",
+      "at": "u",
+      "z": 232,
+      "w": 3.6,
+      "d": 3,
+      "icon": null,
+      "name": "시스템 테스트",
+      "sub": "5개 · 30분",
+      "nameTone": "paper",
+      "nameSide": "right"
+     },
+     "h": {
+      "type": "label",
+      "at": "u",
+      "dx": -22.29,
+      "dy": 22.29,
+      "text": "테스트 피라미드",
+      "sub": "빠른 것이 아래",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "label": "커밋 전",
+      "relation": true
+     },
+     "qt": {
+      "from": "q",
+      "to": "t",
+      "relation": true
+     },
+     "tu": {
+      "from": "v0",
+      "to": "t",
+      "via": [
+       [
+        13.35,
+        15.049999999999999,
+        2
+       ],
+       [
+        13.35,
+        11.95
+       ]
+      ],
+      "carry": {
+       "value": "2개 실패",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "v0",
+      "to": "v1",
+      "via": [
+       [
+        12.049999999999999,
+        15.049999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        120
+       ],
+       [
+        12.049999999999999,
+        15.249999999999998,
+        120
+       ]
+      ],
+      "waiting": true
+     },
+     "b": {
+      "from": "v1",
+      "to": "v2",
+      "via": [
+       [
+        11.25,
+        15.249999999999998,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        244
+       ],
+       [
+        11.25,
+        15.649999999999999,
+        244
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 아래 판이 붉고 가위표와 2개 실패가 적혀 있습니다. 그 판에서 도구로 선이 돌아오고 도구가 회색이 되며 멈춥니다. 위로 가는 두 선은 점선이고 위의 두 판은 돌지 않았습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "계획대로, 도구가, 빠른 것부터 돌립니다",
+   "body": "테스트 계획에 무엇을 언제 돌릴지 적고, 테스트 자동화로 도구에 맡깁니다. 테스트 피라미드의 아래는 커밋 전에, 전부는 커밋 뒤에 돌립니다.",
+   "takeaway": "판마다 적힌 시간을 견주어 커밋 전에 돌릴 판을 골라 보세요.",
+   "chips": [
+    [
+     "돌릴 때",
+     "커밋 앞뒤"
+    ],
+    [
+     "돌린 테스트",
+     "345개"
+    ],
+    [
+     "드는 시간",
+     "40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "color": PERSON_COLORS[0],
+      "label": "개발자",
+      "labelLift": 9
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "테스트 계획",
+      "tabTone": "teal",
+      "rows": [
+       "기능: 저장",
+       "기기: 폰",
+       "일정: 커밋 앞뒤",
+       "데이터: 메모 9개"
+      ],
+      "w": 120,
+      "topPad": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "list-checks",
+      "name": "테스트 도구",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "테스트 자동화",
+      "tone": "teal",
+      "clear": "all",
+      "room": 8,
+      "around": [
+       "q",
+       "t"
+      ]
+     },
+     "v0": {
+      "type": "layer",
+      "at": "u",
+      "z": 0,
+      "w": 6,
+      "d": 4.2,
+      "icon": null,
+      "name": "단위 테스트",
+      "sub": "300개 · 1분",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "done": true
+     },
+     "v1": {
+      "type": "layer",
+      "at": "u",
+      "z": 116,
+      "w": 5,
+      "d": 3.8,
+      "icon": null,
+      "name": "통합 테스트",
+      "sub": "40개 · 9분",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "done": true
+     },
+     "v2": {
+      "type": "layer",
+      "at": "u",
+      "z": 232,
+      "w": 3.6,
+      "d": 3,
+      "icon": null,
+      "name": "시스템 테스트",
+      "sub": "5개 · 30분",
+      "nameTone": "paper",
+      "nameSide": "right",
+      "done": true
+     },
+     "h": {
+      "type": "label",
+      "at": "u",
+      "dx": -22.29,
+      "dy": 22.29,
+      "text": "테스트 피라미드",
+      "sub": "빠른 것이 아래",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "relation": true
+     },
+     "qt": {
+      "from": "q",
+      "to": "t",
+      "relation": true
+     },
+     "tu": {
+      "from": "t",
+      "to": "v0",
+      "via": [
+       [
+        13.35,
+        11.95
+       ],
+       [
+        13.35,
+        15.049999999999999,
+        2
+       ]
+      ],
+      "relation": true
+     },
+     "a": {
+      "from": "v0",
+      "to": "v1",
+      "via": [
+       [
+        12.049999999999999,
+        15.049999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        13
+       ],
+       [
+        12.049999999999999,
+        11.649999999999999,
+        120
+       ],
+       [
+        12.049999999999999,
+        15.249999999999998,
+        120
+       ]
+      ],
+      "relation": true
+     },
+     "b": {
+      "from": "v1",
+      "to": "v2",
+      "via": [
+       [
+        11.25,
+        15.249999999999998,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        132
+       ],
+       [
+        11.25,
+        11.649999999999999,
+        244
+       ],
+       [
+        11.25,
+        15.649999999999999,
+        244
+       ]
+      ],
+      "relation": true
+     }
+    },
+    "memo": "커밋 전 단위, 뒤에 전부"
+   },
+   "description": "개발자, 테스트 계획과 테스트 도구를 두른 테스트 자동화 구역, 초록이 된 세 판의 테스트 피라미드가 회색 선으로 이어져 있습니다. 메모에 커밋 전에는 단위, 뒤에는 전부라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "layer", "person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -12.6], "q": [0, 0], "t": [0, 11.95], "u": [12.45, 17.15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
