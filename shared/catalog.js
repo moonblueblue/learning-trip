@@ -4796,6 +4796,19 @@ const courseCatalog = {
               "ref": "ai-intro/ai-winter"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "AI와 사회",
+          "titleEn": "AI & society",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "33",
+              "ref": "ai-intro/evaluation-bias"
+            }
+          ]
         }
       ]
     }
@@ -15691,6 +15704,21 @@ const courseCatalog = {
           "page": "ai-intro/ai-birth.html"
         },
         {
+          "id": "evaluation-bias",
+          "title": "99% 속에 숨은 90%",
+          "titleEn": "The 90% hidden inside 99%",
+          "question": "얼굴을 알아보는 앱을 시험한 사진 1,000장이 대부분 밝은 피부의 젊은 사람이었다면, '1,000장 중 990장을 맞혔다'는 결과를 누구에게 믿어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/new-photo-errors",
+            "computing-basics/data-bias",
+            "computing-basics/algorithmic-bias",
+            "math/sampling-bias",
+            "algorithms/fair-algorithms"
+          ],
+          "page": "ai-intro/evaluation-bias.html"
+        },
+        {
           "id": "ai-winter",
           "title": "큰 약속이 꺾인 AI 겨울",
           "titleEn": "The AI winter, when big promises broke",
@@ -16617,6 +16645,7 @@ const courseCatalog = {
     "ai-intro/rules-and-examples": "ai-intro",
     "ai-intro/ai-ml-dl": "ai-intro",
     "ai-intro/ai-birth": "ai-intro",
-    "ai-intro/ai-winter": "ai-intro"
+    "ai-intro/ai-winter": "ai-intro",
+    "ai-intro/evaluation-bias": "ai-intro"
   }
 };
