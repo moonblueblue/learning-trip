@@ -4443,6 +4443,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "linux/ssh-keys"
+            },
+            {
+              "id": "55",
+              "ref": "linux/file-transfer"
             }
           ]
         },
@@ -4454,7 +4458,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/service-privileges"
             }
           ]
@@ -4467,7 +4471,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/hotplug"
             }
           ]
@@ -14764,6 +14768,21 @@ const courseCatalog = {
             "os/links"
           ],
           "page": "linux/archives.html"
+        },
+        {
+          "id": "file-transfer",
+          "title": "바뀐 것만 다시 보내기",
+          "titleEn": "Send again only what changed",
+          "question": "어제 다른 서버로 보낸 100GB 폴더에서 오늘 바뀐 파일 몇 개만 다시 보내려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/ssh-keys",
+            "linux/archives",
+            "linux/find-files",
+            "os/data-protection",
+            "algorithms/hash"
+          ],
+          "page": "linux/file-transfer.html"
         }
       ]
     },
@@ -16026,6 +16045,7 @@ const courseCatalog = {
     "linux/network-diagnosis": "linux",
     "linux/ssh-host-keys": "linux",
     "linux/ssh-keys": "linux",
+    "linux/file-transfer": "linux",
     "linux/service-privileges": "linux",
     "linux/hotplug": "linux",
     "ai-intro/photo-search": "ai-intro",
