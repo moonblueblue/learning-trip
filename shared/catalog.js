@@ -4402,6 +4402,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "linux/unit-dependencies"
+            },
+            {
+              "id": "45",
+              "ref": "linux/boot-stages"
             }
           ]
         },
@@ -4413,15 +4417,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "linux/block-devices"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/partitions"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/archives"
             }
           ]
@@ -4434,35 +4438,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/interfaces"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/listening"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/file-transfer"
             }
           ]
@@ -4475,7 +4479,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/service-privileges"
             }
           ]
@@ -4488,7 +4492,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/hotplug"
             }
           ]
@@ -14813,6 +14817,22 @@ const courseCatalog = {
           "page": "linux/archives.html"
         },
         {
+          "id": "boot-stages",
+          "title": "부팅 단계",
+          "titleEn": "Boot stages",
+          "question": "전원을 누른 뒤 로그인 줄이 뜨기까지, 디스크 위의 어느 파일들이 어떤 차례로 메모리에 올라올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/unit-dependencies",
+            "linux/fhs",
+            "os/kernel",
+            "os/mount",
+            "os/kernel-structures",
+            "os/device-drivers"
+          ],
+          "page": "linux/boot-stages.html"
+        },
+        {
           "id": "file-transfer",
           "title": "바뀐 것만 다시 보내기",
           "titleEn": "Send again only what changed",
@@ -16080,6 +16100,7 @@ const courseCatalog = {
     "linux/service-state": "linux",
     "linux/units": "linux",
     "linux/unit-dependencies": "linux",
+    "linux/boot-stages": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/archives": "linux",
