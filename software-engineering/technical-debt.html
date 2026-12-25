@@ -1,0 +1,2107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="급하게 낸 지름길 코드는 나중에 얼마의 값을 치르게 할까요?">
+<title>지름길 코드의 값</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=7b14ce43565d5e8c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=77a7580b0549c94b"></script>
+<script defer blocking="render" src="./technical-debt.en.js?v=0f0732c6ce5da33c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 유지보수와 진화</p>
+    <h1>지름길 코드의 값</h1>
+    <p>급하게 낸 지름길 코드는 나중에 얼마의 값을 치르게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">쿠폰 할인을 바꾸며 모인 시간</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">쿠폰 할인을 바꾸며 모인 시간</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/technical-debt.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 시간은 지어낸 예다. 지름길은 만드는 데 1시간, 바꿀 때마다 3시간이 들고, 제대로 만들면 7시간과 1시간이 든다. 여섯 번이면 1 + 3 × 6 = 19, 7 + 1 × 6 = 13. 세 번 바꾼 뒤 3시간을 들여 갚으면 10 + 3 + 1 × 3 = 16.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "급하게 낸 지름길 코드는 나중에 얼마의 값을 치르게 할까요?",
+ "terms": [
+  {
+   "term": "기술 부채",
+   "meaning": "지금 시간을 아끼려고 고른 지름길 때문에 나중에 바꿀 때마다 덧붙는 일의 양을 빚에 빗댄 말.",
+   "step": 3
+  },
+  {
+   "term": "함수 추출",
+   "meaning": "코드 한 덩이를 이름 붙인 새 함수로 떼어 내고, 그 자리에서는 새 함수를 부르게 바꾸는 리팩터링.",
+   "step": 5
+  },
+  {
+   "term": "자동 리팩터링",
+   "meaning": "이름 바꾸기, 함수 추출 같은 리팩터링을 도구가 코드 전체에 걸쳐 동작을 바꾸지 않게 자동으로 해 주는 것.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "급하게 내기",
+   "role": "문제",
+   "title": "지름길이 여섯 시간 빨랐습니다",
+   "body": "내일 행사에 맞추려고 쿠폰 할인 계산을 세 화면에 똑같이 복사해 넣었습니다. 함수 하나로 만들면 일곱 시간인데 한 시간에 끝났습니다. 이 빠름은 공짜일까요?",
+   "takeaway": "화면의 두 점이 몇 시간인지 견주어 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "0번"
+    ],
+    [
+     "지름길",
+     "1시간"
+    ],
+    [
+     "견줄 쪽",
+     "제대로 7시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.9",
+       "주문서: 값 × 0.9",
+       "영수증: 값 × 0.9",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "marks": [
+          0
+         ],
+         "small": true,
+         "name": "지름길 쪽",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ]
+         ],
+         "marks": [
+          0
+         ],
+         "small": true,
+         "name": "제대로 쪽"
+        }
+       ]
+      },
+      "column": "c"
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "carry": {
+       "value": "1시간",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 지름길 코드에 바구니, 주문서, 영수증이 저마다 값 × 0.9라고 적혀 있고 테스트 10/10이 초록이다. 거기서 오른쪽 위 화면으로 한 시간이 간다. 화면의 바꾼 횟수 0에 빨간 지름길 점이 1, 초록 제대로 점이 7에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 바꾸기",
+   "role": "해 보기",
+   "title": "한 번 바꾸는데 세 곳을 고칩니다",
+   "body": "할인율이 바뀌자 똑같은 줄 셋을 찾아 하나씩 고치고 다시 확인합니다. 세 시간이 들었습니다. 함수 하나였다면 한 곳만 고쳐 한 시간이면 됩니다.",
+   "takeaway": "지름길 코드에서 주황이 된 줄과 화면에 생긴 빨간 선을 이어 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "1번"
+    ],
+    [
+     "지름길",
+     "4시간"
+    ],
+    [
+     "견줄 쪽",
+     "제대로 8시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.8",
+       "주문서: 값 × 0.8",
+       "영수증: 값 × 0.8",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "amber",
+       "1": "amber",
+       "2": "amber"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ]
+         ],
+         "name": "제대로 쪽"
+        }
+       ]
+      },
+      "column": "c"
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "carry": {
+       "value": "3시간",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "지름길 코드의 세 줄이 모두 값 × 0.8로 바뀌며 주황이 되고, 거기서 화면으로 세 시간이 간다. 화면의 빨간 선은 1에서 4로, 초록 선은 7에서 8로 올라간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다섯 번 더",
+   "role": "해 보기",
+   "title": "바꿀 때마다 두 시간이 덧붙습니다",
+   "body": "할인을 다섯 번 더 바꿉니다. 세 번째에 두 선이 만나고, 여섯 번째에는 지름길에 여섯 시간이 더 들었습니다. 지름길 때문에 나중의 변경마다 덧붙는 일을 빚에 빗대어 기술 부채라고 합니다.",
+   "takeaway": "두 선이 만난 뒤 사이가 어떻게 되는지 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "6번"
+    ],
+    [
+     "지름길",
+     "19시간"
+    ],
+    [
+     "견줄 쪽",
+     "제대로 13시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "amber",
+       "1": "amber",
+       "2": "amber"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           6,
+           19
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           12
+          ],
+          [
+           6,
+           13
+          ]
+         ],
+         "name": "제대로 쪽"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 13,
+         "to": 19,
+         "at": 5.95,
+         "text": "기술 부채",
+         "tone": "teal",
+         "reveal": true
+        }
+       ]
+      },
+      "column": "c"
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "carry": {
+       "value": "3시간씩 다섯 번",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "지름길 코드의 세 줄이 값 × 0.7이 되고, 화면으로 세 시간씩 다섯 번이 간다. 빨간 선은 19까지, 초록 선은 13까지 올라가 세 번째에서 만난다. 여섯 번째에서 두 선의 끝을 잇는 괄호에 기술 부채라는 이름이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고칠 곳 찾기",
+   "role": "해 보기",
+   "title": "린터가 똑같은 세 줄을 찾아냅니다",
+   "body": "빚을 갚으려면 어디를 고칠지부터 알아야 합니다. 정적 분석을 하는 린터는 코드를 실행하지 않고 읽어, 똑같은 줄 셋을 짚어 줍니다. 앞에서 본 코드 냄새입니다.",
+   "takeaway": "린터가 짚은 줄이 무슨 색이 되었는지 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "6번"
+    ],
+    [
+     "지름길",
+     "19시간"
+    ],
+    [
+     "견줄 쪽",
+     "제대로 13시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ]
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           6,
+           19
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           12
+          ],
+          [
+           6,
+           13
+          ]
+         ],
+         "name": "제대로 쪽"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 13,
+         "to": 19,
+         "at": 5.95,
+         "text": "기술 부채",
+         "tone": "teal"
+        }
+       ]
+      },
+      "column": "c"
+     },
+     "d": {
+      "type": "device",
+      "icon": "scan-search",
+      "size": "part",
+      "name": "린터",
+      "sub": "정적 분석",
+      "nameSide": "left",
+      "column": "c"
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "carry": {
+       "value": "같은 줄 셋",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 정적 분석이라고 적힌 린터가 서고, 거기서 지름길 코드로 같은 줄 셋이라는 알림이 간다. 코드의 세 줄이 빨강이 된다. 화면은 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함수로 떼기",
+   "role": "해 보기",
+   "title": "똑같은 셋을 함수 하나로 떼어 냅니다",
+   "body": "값 × 0.7을 새 함수 f로 떼어 내고, 세 곳에서는 f를 부르게 바꿉니다. 이런 리팩터링이 함수 추출입니다. 한 걸음 고친 뒤 바로 테스트를 돌려 동작이 그대로인지 봅니다.",
+   "takeaway": "고친 코드에서 0.7이 몇 번 나오는지 세어 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "6번"
+    ],
+    [
+     "지름길",
+     "19시간"
+    ],
+    [
+     "견줄 쪽",
+     "제대로 13시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           6,
+           19
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           12
+          ],
+          [
+           6,
+           13
+          ]
+         ],
+         "name": "제대로 쪽"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 13,
+         "to": 19,
+         "at": 5.95,
+         "text": "기술 부채",
+         "tone": "teal"
+        }
+       ]
+      },
+      "column": "c"
+     },
+     "d": {
+      "type": "device",
+      "icon": "scan-search",
+      "size": "part",
+      "name": "린터",
+      "sub": "정적 분석",
+      "nameSide": "left",
+      "column": "c"
+     },
+     "n": {
+      "type": "sheet",
+      "name": "고친 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 124,
+      "rows": [
+       "f(값): 값 × 0.7",
+       "바구니: f(값)",
+       "주문서: f(값)",
+       "영수증: f(값)",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "4": "green"
+      },
+      "level": "c",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "reference": true
+     },
+     "cn": {
+      "from": "c",
+      "to": "n",
+      "label": "함수 추출",
+      "labelTone": "teal",
+      "carry": {
+       "value": "값 × 0.7",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "지름길 코드에서 오른쪽에 새로 선 고친 코드로 함수 추출이라고 적힌 화살표가 간다. 고친 코드의 첫 줄이 f(값): 값 × 0.7이고, 바구니, 주문서, 영수증은 f(값)을 부른다. 마지막 줄의 테스트 10/10은 초록이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 바꾸기",
+   "role": "해 보기",
+   "title": "도구가 네 곳의 이름을 한 번에 바꿉니다",
+   "body": "f만 보고는 무슨 함수인지 모릅니다. 편집기에 새 이름을 알려 주면 정한 곳과 부르는 곳을 모두 찾아 한 번에 바꿉니다. 도구가 해 주는 이런 리팩터링이 자동 리팩터링이고, 끝나면 또 테스트를 돌립니다.",
+   "takeaway": "고친 코드에서 할인으로 바뀐 곳이 몇 군데인지 세어 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "6번"
+    ],
+    [
+     "지름길",
+     "19시간"
+    ],
+    [
+     "견줄 쪽",
+     "제대로 13시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           6,
+           19
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           12
+          ],
+          [
+           6,
+           13
+          ]
+         ],
+         "name": "제대로 쪽"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 13,
+         "to": 19,
+         "at": 5.95,
+         "text": "기술 부채",
+         "tone": "teal"
+        }
+       ]
+      },
+      "column": "c"
+     },
+     "d": {
+      "type": "card",
+      "icon": "edit",
+      "column": "c",
+      "tab": "편집기",
+      "tabTone": "paper",
+      "value": "f → 할인"
+     },
+     "n": {
+      "type": "sheet",
+      "name": "고친 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 124,
+      "rows": [
+       "할인(값): 값 × 0.7",
+       "바구니: 할인(값)",
+       "주문서: 할인(값)",
+       "영수증: 할인(값)",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "4": "green"
+      },
+      "level": "c",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "before": [
+       "f(값): 값 × 0.7",
+       "바구니: f(값)",
+       "주문서: f(값)",
+       "영수증: f(값)",
+       "✓ 테스트 10/10"
+      ]
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "n",
+      "bend": "x",
+      "label": "자동 리팩터링",
+      "labelTone": "teal",
+      "carry": {
+       "value": "새 이름",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cn": {
+      "from": "c",
+      "to": "n",
+      "label": "함수 추출",
+      "labelTone": "teal",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "린터가 있던 자리에 f → 할인이라고 적힌 편집기가 서고, 거기서 고친 코드로 자동 리팩터링이라고 적힌 화살표가 간다. 고친 코드의 네 줄에서 f가 모두 할인으로 바뀌고 테스트 10/10은 초록 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갚은 뒤 견주기",
+   "role": "답",
+   "title": "갚고 나면 덧붙는 시간이 멈춥니다",
+   "body": "세 번 바꾼 뒤에 이 두 걸음으로 세 시간을 들여 고쳤다고 해 봅니다. 그 뒤로는 한 곳만 고치니 바꿀 때마다 한 시간입니다. 여섯 번째에는 열여섯 시간으로, 갚지 않은 열아홉 시간보다 세 시간이 덜 듭니다.",
+   "takeaway": "주황 선이 한 번 뛴 뒤 어느 선과 나란한지 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "6번"
+    ],
+    [
+     "지름길",
+     "19시간"
+    ],
+    [
+     "견줄 쪽",
+     "갚은 뒤 16시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           6,
+           19
+          ]
+         ],
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           12
+          ],
+          [
+           6,
+           13
+          ]
+         ],
+         "name": "제대로 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "mark": "diamond",
+         "dash": "2 5",
+         "points": [
+          [
+           3,
+           10
+          ],
+          [
+           3,
+           13
+          ],
+          [
+           4,
+           14
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           16
+          ]
+         ],
+         "name": "갚은 뒤",
+         "reveal": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 13,
+         "to": 19,
+         "at": 5.95,
+         "text": "기술 부채",
+         "tone": "teal"
+        }
+       ]
+      },
+      "column": "c"
+     },
+     "d": {
+      "type": "card",
+      "icon": "edit",
+      "column": "c",
+      "tab": "편집기",
+      "tabTone": "paper",
+      "value": "f → 할인"
+     },
+     "n": {
+      "type": "sheet",
+      "name": "고친 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 124,
+      "rows": [
+       "할인(값): 값 × 0.7",
+       "바구니: 할인(값)",
+       "주문서: 할인(값)",
+       "영수증: 할인(값)",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "4": "green"
+      },
+      "level": "c"
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "n",
+      "bend": "x",
+      "label": "자동 리팩터링",
+      "labelTone": "teal",
+      "relation": true
+     },
+     "cn": {
+      "from": "c",
+      "to": "n",
+      "label": "함수 추출",
+      "labelTone": "teal",
+      "relation": true
+     },
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "bend": "y",
+      "carry": {
+       "value": "갚기 3시간",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "고친 코드에서 화면으로 갚는 데 든 세 시간이 간다. 화면에 주황 선 갚은 뒤가 생겨 세 번째에서 10에서 13으로 뛰고, 14, 15, 16으로 초록 선과 나란히 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 쓰고 끝",
+   "role": "사례",
+   "title": "곧 버릴 코드라면 지름길이 쌉니다",
+   "body": "하루짜리 행사 화면이라 한 번만 바꾸고 버린다면 어떨까요? 네 시간으로, 제대로 만든 여덟 시간보다 오히려 덜 듭니다. 갚을지는 앞으로 몇 번 더 바꿀지를 보고 정합니다.",
+   "takeaway": "한 번 바꾼 자리에서 어느 점이 더 낮은지 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "1번"
+    ],
+    [
+     "지름길",
+     "4시간"
+    ],
+    [
+     "견줄 쪽",
+     "제대로 8시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           6,
+           19
+          ]
+         ],
+         "marks": [
+          1
+         ],
+         "small": true,
+         "drop": "x",
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           12
+          ],
+          [
+           6,
+           13
+          ]
+         ],
+         "marks": [
+          1
+         ],
+         "small": true,
+         "name": "제대로 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "mark": "diamond",
+         "dash": "2 5",
+         "points": [
+          [
+           3,
+           10
+          ],
+          [
+           3,
+           13
+          ],
+          [
+           4,
+           14
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           16
+          ]
+         ],
+         "name": "갚은 뒤"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 13,
+         "to": 19,
+         "at": 5.95,
+         "text": "기술 부채",
+         "tone": "teal"
+        }
+       ]
+      },
+      "column": "c"
+     },
+     "d": {
+      "type": "card",
+      "icon": "edit",
+      "column": "c",
+      "tab": "편집기",
+      "tabTone": "paper",
+      "value": "f → 할인"
+     },
+     "n": {
+      "type": "sheet",
+      "name": "고친 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 124,
+      "rows": [
+       "할인(값): 값 × 0.7",
+       "바구니: 할인(값)",
+       "주문서: 할인(값)",
+       "영수증: 할인(값)",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "4": "green"
+      },
+      "level": "c"
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "n",
+      "bend": "x",
+      "label": "자동 리팩터링",
+      "labelTone": "teal",
+      "relation": true
+     },
+     "cn": {
+      "from": "c",
+      "to": "n",
+      "label": "함수 추출",
+      "labelTone": "teal",
+      "relation": true
+     },
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "화면의 세 선은 그대로이고, 바꾼 횟수 1의 자리에 빨간 점이 4에, 초록 점이 8에 찍힌다. 빨간 점이 더 낮다. 코드와 편집기는 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "얼마나 자주 바꾸느냐가 값을 정합니다",
+   "body": "오래 바꿀 코드라면 지름길은 바꿀 때마다 값을 더 치르게 합니다. 도구로 고칠 곳을 찾고, 작은 리팩터링을 테스트와 함께 한 걸음씩 하면 갚을 수 있습니다. 갚은 선은 다시 완만해집니다.",
+   "takeaway": "여섯 번 바꾼 자리에서 세 선의 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "바꾼 횟수",
+     "6번"
+    ],
+    [
+     "지름길",
+     "19시간"
+    ],
+    [
+     "견줄 쪽",
+     "갚은 뒤 16시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "지름길 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 118,
+      "rows": [
+       "바구니: 값 × 0.7",
+       "주문서: 값 × 0.7",
+       "영수증: 값 × 0.7",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "3": "green",
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 330,
+      "h": 146,
+      "name": "화면",
+      "sub": "모인 시간",
+      "nameSide": "right",
+      "nameDrop": 8,
+      "plot": {
+       "x": {
+        "name": "바꾼 횟수",
+        "min": -0.5,
+        "max": 7.6,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 20.4,
+        "ticks": [
+         0,
+         10,
+         20
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "dash": null,
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           6,
+           19
+          ]
+         ],
+         "name": "지름길 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "mark": "square",
+         "dash": "8 5",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           12
+          ],
+          [
+           6,
+           13
+          ]
+         ],
+         "name": "제대로 쪽"
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "mark": "diamond",
+         "dash": "2 5",
+         "points": [
+          [
+           3,
+           10
+          ],
+          [
+           3,
+           13
+          ],
+          [
+           4,
+           14
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           6,
+           16
+          ]
+         ],
+         "name": "갚은 뒤"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 13,
+         "to": 19,
+         "at": 5.95,
+         "text": "기술 부채",
+         "tone": "teal"
+        }
+       ]
+      },
+      "column": "c"
+     },
+     "d": {
+      "type": "card",
+      "icon": "edit",
+      "column": "c",
+      "tab": "편집기",
+      "tabTone": "paper",
+      "value": "f → 할인"
+     },
+     "n": {
+      "type": "sheet",
+      "name": "고친 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -2,
+      "w": 124,
+      "rows": [
+       "할인(값): 값 × 0.7",
+       "바구니: 할인(값)",
+       "주문서: 할인(값)",
+       "영수증: 할인(값)",
+       "✓ 테스트 10/10"
+      ],
+      "rowTone": {
+       "4": "green"
+      },
+      "level": "c"
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "n",
+      "bend": "x",
+      "label": "자동 리팩터링",
+      "labelTone": "teal",
+      "relation": true
+     },
+     "cn": {
+      "from": "c",
+      "to": "n",
+      "label": "함수 추출",
+      "labelTone": "teal",
+      "relation": true
+     },
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "bend": "y",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "화면에서 짚은 점이 사라지고 세 선의 끝이 남는다. 빨간 지름길은 19, 주황 갚은 뒤는 16, 초록 제대로는 13이고, 19와 13 사이의 괄호에 기술 부채라고 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "n": [22.5, 0], "v": [0, 17.1], "d": [0, -11.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -3998,6 +3998,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "software-engineering/maintenance-types"
+            },
+            {
+              "id": "60",
+              "ref": "software-engineering/technical-debt"
             }
           ]
         },
@@ -4009,15 +4013,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "software-engineering/quality-assurance"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "software-engineering/project-initiation"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "software-engineering/estimation"
             }
           ]
@@ -14223,6 +14227,21 @@ const courseCatalog = {
           "page": "software-engineering/performance-testing.html"
         },
         {
+          "id": "technical-debt",
+          "title": "지름길 코드의 값",
+          "titleEn": "The price of a shortcut",
+          "question": "급하게 낸 지름길 코드는 나중에 얼마의 값을 치르게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/code-smells",
+            "software-engineering/quality-attributes",
+            "software-engineering/testing",
+            "software-engineering/analysis-tools",
+            "programming/dev-tools"
+          ],
+          "page": "software-engineering/technical-debt.html"
+        },
+        {
           "id": "estimation",
           "title": "며칠 걸릴지 세 가지로 어림하기",
           "titleEn": "Three ways to estimate how long",
@@ -17283,6 +17302,7 @@ const courseCatalog = {
     "software-engineering/configuration-management": "software-engineering",
     "software-engineering/dependency-management": "software-engineering",
     "software-engineering/maintenance-types": "software-engineering",
+    "software-engineering/technical-debt": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
