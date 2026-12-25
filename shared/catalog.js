@@ -3827,6 +3827,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "software-engineering/frameworks"
+            },
+            {
+              "id": "40",
+              "ref": "software-engineering/webapp"
             }
           ]
         }
@@ -13235,6 +13239,24 @@ const courseCatalog = {
             "programming/functions"
           ],
           "page": "software-engineering/frameworks.html"
+        },
+        {
+          "id": "webapp",
+          "title": "담기 버튼 뒤에서 하는 일",
+          "titleEn": "Behind the add button",
+          "question": "온라인 문구점 페이지에서 담기 버튼을 누르면 브라우저와 서버는 각각 무엇을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/frameworks",
+            "software-engineering/rest",
+            "software-engineering/coupling-cohesion",
+            "computing-basics/web-http",
+            "math/trees-math",
+            "programming/input-validation",
+            "network/http",
+            "database/commit-rollback"
+          ],
+          "page": "software-engineering/webapp.html"
         }
       ]
     },
@@ -15467,6 +15489,7 @@ const courseCatalog = {
     "software-engineering/compatibility-versioning": "software-engineering",
     "software-engineering/platforms": "software-engineering",
     "software-engineering/frameworks": "software-engineering",
+    "software-engineering/webapp": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
