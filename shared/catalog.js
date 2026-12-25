@@ -4091,6 +4091,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "parallel-distributed/task-graph"
+            },
+            {
+              "id": "4",
+              "ref": "parallel-distributed/reduction"
             }
           ]
         },
@@ -4102,7 +4106,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "parallel-distributed/tail-latency"
             }
           ]
@@ -14570,6 +14574,21 @@ const courseCatalog = {
           "page": "parallel-distributed/dependencies.html"
         },
         {
+          "id": "reduction",
+          "title": "표 여덟 장을 하나로",
+          "titleEn": "Eight tables into one",
+          "question": "단어 백만 개를 일꾼 여덟이 나눠 셀 때, 저마다 센 표 여덟 장을 몇 번 만에 하나로 합칠 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/dependencies",
+            "os/concurrency-parallelism",
+            "computer-architecture/pipelining",
+            "math/trees-math",
+            "programming/dictionaries"
+          ],
+          "page": "parallel-distributed/reduction.html"
+        },
+        {
           "id": "task-graph",
           "title": "일손이 많아도 줄지 않는 시간",
           "titleEn": "The time more hands cannot cut",
@@ -17789,6 +17808,7 @@ const courseCatalog = {
     "parallel-distributed/why-distribute": "parallel-distributed",
     "parallel-distributed/dependencies": "parallel-distributed",
     "parallel-distributed/task-graph": "parallel-distributed",
+    "parallel-distributed/reduction": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
