@@ -3997,18 +3997,22 @@ const courseCatalog = {
             },
             {
               "id": "59",
-              "ref": "software-engineering/dependency-management"
+              "ref": "software-engineering/continuous-integration"
             },
             {
               "id": "60",
-              "ref": "software-engineering/maintenance-types"
+              "ref": "software-engineering/dependency-management"
             },
             {
               "id": "61",
-              "ref": "software-engineering/technical-debt"
+              "ref": "software-engineering/maintenance-types"
             },
             {
               "id": "62",
+              "ref": "software-engineering/technical-debt"
+            },
+            {
+              "id": "63",
               "ref": "software-engineering/legacy-change"
             }
           ]
@@ -4021,27 +4025,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "software-engineering/quality-assurance"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "software-engineering/reliability"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "software-engineering/dependability"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "software-engineering/project-initiation"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "software-engineering/estimation"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "software-engineering/scheduling-risk"
             }
           ]
@@ -14316,6 +14320,20 @@ const courseCatalog = {
           "page": "software-engineering/estimation.html"
         },
         {
+          "id": "continuous-integration",
+          "title": "합칠 때마다 저절로 검사해요",
+          "titleEn": "Every merge checks itself",
+          "question": "열 명이 날마다 코드를 합치는데, 누가 무언가를 깨뜨리면 어떻게 바로 알아챌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/builds",
+            "software-engineering/configuration-management",
+            "software-engineering/test-automation",
+            "software-engineering/branching-strategies"
+          ],
+          "page": "software-engineering/continuous-integration.html"
+        },
+        {
           "id": "scheduling-risk",
           "title": "늦으면 안 되는 일의 줄 찾기",
           "titleEn": "Finding the line of tasks that must not slip",
@@ -17475,6 +17493,7 @@ const courseCatalog = {
     "software-engineering/exploratory-defects": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
+    "software-engineering/continuous-integration": "software-engineering",
     "software-engineering/dependency-management": "software-engineering",
     "software-engineering/maintenance-types": "software-engineering",
     "software-engineering/technical-debt": "software-engineering",
