@@ -4478,6 +4478,10 @@ const courseCatalog = {
             },
             {
               "id": "50",
+              "ref": "linux/fstab"
+            },
+            {
+              "id": "51",
               "ref": "linux/archives"
             }
           ]
@@ -4490,43 +4494,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/interfaces"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/listening"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "linux/file-transfer"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "linux/kernel-parameters"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/firewall"
             }
           ]
@@ -4539,11 +4543,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "linux/service-privileges"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "linux/login-auth"
             }
           ]
@@ -4556,7 +4560,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "linux/hotplug"
             }
           ]
@@ -15108,6 +15112,21 @@ const courseCatalog = {
           "page": "linux/kernel-parameters.html"
         },
         {
+          "id": "fstab",
+          "title": "부팅 때 마운트",
+          "titleEn": "Boot mounts",
+          "question": "손으로 마운트한 데이터 디스크가 다시 부팅하자 사라졌다면, 어디에 무엇을 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/partitions",
+            "linux/block-devices",
+            "linux/targets",
+            "linux/boot-stages",
+            "os/mount"
+          ],
+          "page": "linux/fstab.html"
+        },
+        {
           "id": "login-auth",
           "title": "확인하는 일은 부품에 맡긴다",
           "titleEn": "Checking is left to the parts",
@@ -16422,6 +16441,7 @@ const courseCatalog = {
     "linux/system-logs": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
+    "linux/fstab": "linux",
     "linux/archives": "linux",
     "linux/interfaces": "linux",
     "linux/name-lookup": "linux",

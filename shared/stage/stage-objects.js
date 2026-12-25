@@ -147,10 +147,13 @@ Stage.objects = (() => {
   // icon: an icon's name drawn at the front of the plate (docs/stage-objects.md 2.1 T3), or alone on a round plate when
   // the board has no tab (its name is under its foot).
   // tone: a pill tone; given none, teal when the tab is one of the lesson's terms and paper otherwise (guide 5.3).
-  function sheetTag(g, width, height, dx, text, tone, iconName, who = 'sheet') {
+  // line (a sheet's tabLine, linux/fstab round 2 J): the line of the file as it is really written, on a paper plate of its own between the
+  // tab and the board, for a sheet that spreads one line's fields over its rows. Left out, as before.
+  function sheetTag(g, width, height, dx, text, tone, iconName, who = 'sheet', line) {
     tone = Stage.tones[tone] ? tone : Stage.nameTone(text);
     const [cx, cy] = P(dx / 14, SHEET.depth / 2, height), left = cx - width / 2 + 8;
-    const edge = cy + .5 * (left - cx);
+    let edge = cy + .5 * (left - cx);
+    if (line) { pill(g, left, edge - 8 - 11.5, line, {size: 14.5, align: 'left'}); edge -= 35; }
     if (iconName) return iconPill(g, left, edge - 8 - (text ? 11.5 : 13.5), text, iconName, who, {tone, size: 14.5, align: 'left'});
     pill(g, left, edge - 8 - 11.5, text, {tone, size: 14.5, align: 'left'});
   }
@@ -1153,11 +1156,14 @@ Stage.objects = (() => {
         // Bars share a slot only with the bar series that have a value at that x: a series that fills one slot alone
         // (a new bar added beside the bars of earlier steps, each waiting for its own value) stands full width.
         points.forEach(([v, h]) => {
-          const at = bars.filter(b => seriesPoints(b, x).some(([u]) => u === v)), k = at.indexOf(s);
+          // floor: a value the bar starts from, so it stands on top of another bar in its slot (linux/bottlenecks: idle
+          // time spent waiting, on top of busy time). A floored bar shares no width.
+          const at = s.floor != null ? [s] : bars.filter(b => b.floor == null && seriesPoints(b, x).some(([u]) => u === v)), k = at.indexOf(s);
           const width = (X(x.min + step) - X(x.min)) * .72 / at.length;
-          const bx = X(v) - width * at.length / 2 + width * k, barTop = Math.min(Y(h), Y(base)), height = Math.abs(Y(h) - Y(base));
+          const bx = X(v) - width * at.length / 2 + width * k, from = Y(s.floor ?? base), to = Y((s.floor ?? 0) + h), barTop = Math.min(to, from), height = Math.abs(to - from);
           make('rect', {x: bx.toFixed(1), y: barTop.toFixed(1), width: width.toFixed(1), height: height.toFixed(1), rx: 2, fill: stroke, stroke: INK, 'stroke-width': 1.2, 'data-answer': 'bar'}, holder);
-          if (s.label) words(holder, bx + width / 2, barTop - 6, plain(number(h), 'bar'), {weight: 800, fill: stroke});
+          // labelInside: the value stands in the middle of a bar tall enough to hold it; label as words is written as given.
+          if (s.label) words(holder, bx + width / 2, s.labelInside && height >= 20 ? barTop + height / 2 + 5 : barTop - 6, plain(typeof s.label === 'string' ? s.label : number(h), 'bar'), {weight: 800, fill: s.labelInside && height >= 20 ? INK : stroke});
         });
         continue;
       }
@@ -3005,7 +3011,7 @@ Stage.objects = (() => {
           if (e.topPad) y += SHEET_TOP_PAD;
           // rowMarked (linux/system-logs): the plain rows picked out (found, kept) stand in a green frame, as a table's marked
           // cells do, so they read apart from the rest by shape and not by the words' ink alone (guide 5.3). Left out, as before.
-          for (const i of e.rowMarked ?? []) make('rect', {x: -half + 9.5, y: y + 18 + i * (SHEET.row + (e.rowGap ?? 0)) - 16.5, width: w - 15.5, height: 22, rx: 4,
+          for (const i of e.rowMarked ?? []) make('rect', {x: -half + 9.5, y: y + 18 + i * (SHEET.row + (e.rowGap ?? 0)) - (e.rowMarkedLow ? 15.5 : 16.5), width: w - 15.5, height: e.rowMarkedLow ? 24 : 22, rx: 4,
             fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 1.6, class: 'cg-mark'}, face);
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : e.rowMarked?.includes(i) ? Stage.tones.green[1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
@@ -3046,7 +3052,7 @@ Stage.objects = (() => {
             faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + SHEET.field / 2 + 5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#21584d' : marked.includes(c.record) || one(c, k) ? Stage.tones.green[1] : wrong.includes(c.record) || bad(c, k) ? Stage.tones.red[1] : INK);
           });
         }
-        if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'sheet');
+        if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'sheet', e.tabLine);
         if (e.name) sheetName(g, e, w, dx);
       },
     },
@@ -3884,7 +3890,8 @@ Stage.objects = (() => {
         // A received slip belongs inside the folder, with its example above its count.
         // Until delivery, show an empty pocket. Existing folders keep their lined sheet.
         if (e.slip !== undefined) {
-          if (e.slip !== null) {
+          // slip: false empties a folder that held a slip in the step before (null takes the property away: the lined sheet comes back).
+          if (e.slip) {
             if (!e.open || !Array.isArray(e.slip) || e.slip.length !== 2) throw new Error('Stage.objects.folder: slip needs an open folder and two lines.');
             const page = e.reveal ? Stage.result(g) : g;
             block(page, .3, 0, {w: W - 1.4, d: .12, h: h - 4, color: 'paper', r: 3, shadow: false});
