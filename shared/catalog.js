@@ -4078,6 +4078,14 @@ const courseCatalog = {
             },
             {
               "id": "3",
+              "ref": "programming-languages/translation-pipeline"
+            },
+            {
+              "id": "4",
+              "ref": "programming-languages/paradigms"
+            },
+            {
+              "id": "5",
               "ref": "programming-languages/declarations"
             }
           ]
@@ -14459,6 +14467,36 @@ const courseCatalog = {
             "computer-architecture/protection-virtualization"
           ],
           "page": "programming-languages/bytecode-jit.html"
+        },
+        {
+          "id": "translation-pipeline",
+          "title": "잘못은 어느 단계에서 걸릴까",
+          "titleEn": "Which stage catches the error?",
+          "question": "total = prcie*3(이름 오타)과 total = price*(3 은 컴파일러의 어느 단계에서 걸릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/translate-or-interpret",
+            "programming/syntax-errors",
+            "programming/values-types",
+            "programming/error-kinds",
+            "computer-architecture/toolchain"
+          ],
+          "page": "programming-languages/translation-pipeline.html"
+        },
+        {
+          "id": "paradigms",
+          "title": "방법을 적기, 결과를 적기",
+          "titleEn": "Write the steps, or write the result",
+          "question": "장바구니 합계를 '한 칸씩 더해 나가라'고 적는 코드와 '이 값들의 합'이라고만 적는 코드는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/translate-or-interpret",
+            "programming/loops",
+            "programming/accumulate",
+            "database/declarative-query",
+            "programming/objects"
+          ],
+          "page": "programming-languages/paradigms.html"
         }
       ]
     },
@@ -17543,6 +17581,8 @@ const courseCatalog = {
     "software-engineering/scheduling-risk": "software-engineering",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
+    "programming-languages/translation-pipeline": "programming-languages",
+    "programming-languages/paradigms": "programming-languages",
     "programming-languages/declarations": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
