@@ -4369,15 +4369,18 @@ Stage.objects = (() => {
               + corners([[-hw, -hd, top], [hw, -hd, top], [hw, hd, top]]) + corners([[hw, -hd, 0], [hw, -hd, top]])}, g);
         } else rimBlock(g, 0, 0, {w, d, h: base, color: 'tripBase', r: 5});
         for (const [i, value] of e.gone ? [] : cells.entries()) {
-          const z = base + i * pitch, selected = (e.marked ?? []).includes(i);
+          const z = base + i * pitch, selected = (e.marked ?? []).includes(i), failed = (e.failed ?? []).includes(i);
           if ([].concat(e.hollow ?? []).includes(i)) {
             const hw = (w - .5) / 2, hd = (d - .5) / 2, top = z + pitch - 4;
             // The faces are a pale veil, so that the cell below does not show through the words and the icon has a top to stand on.
             // One path for the outline and the inner edges: check-frame reads a stroke without a fill as a line.
-            make('path', {stroke: selected ? Stage.tones.green[1] : '#7c8a92', 'stroke-width': 1.8, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round',
-              fill: '#fffdf8', 'fill-opacity': .94,
-              d: corners([[-hw, -hd, z], [hw, -hd, z], [hw, hd, z], [hw, hd, top], [-hw, hd, top], [-hw, -hd, top]]) + 'Z'
-                + corners([[-hw, -hd, top], [hw, -hd, top], [hw, hd, top]]) + corners([[hw, -hd, z], [hw, -hd, top]])}, g);
+            make('path', {stroke: failed ? Stage.tones.red[1] : selected ? Stage.tones.green[1] : '#7c8a92', 'stroke-width': failed ? 2.6 : 1.8, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round',
+              fill: failed ? Stage.tones.red[0] : '#fffdf8', 'fill-opacity': .94,
+              // Under another cell only the two faces in front show: the top's back edges would run under that cell.
+              d: (i + 1 < cells.length
+                ? corners([[-hw, -hd, z], [hw, -hd, z], [hw, hd, z], [hw, hd, top], [hw, -hd, top], [-hw, -hd, top]]) + 'Z'
+                : corners([[-hw, -hd, z], [hw, -hd, z], [hw, hd, z], [hw, hd, top], [-hw, hd, top], [-hw, -hd, top]]) + 'Z'
+                  + corners([[-hw, -hd, top], [hw, -hd, top], [hw, hd, top]])) + corners([[hw, -hd, z], [hw, -hd, top]])}, g);
           } else block(g, 0, 0, {w: w - .5, d: d - .5, h: pitch - 4, z, color: selected ? 'tripOn' : 'tripKey', r: 4, shadow: false});
           if (value === '' || value == null) continue;
           const height = pitch - 4;
@@ -4400,7 +4403,7 @@ Stage.objects = (() => {
             }
           }
           const text = make('text', {'text-anchor': 'middle', y: lines.length > 1 ? -2.5 : size === 18 ? 5 : 4.5, 'font-size': size, 'font-weight': 850,
-            fill: selected ? Stage.tones.green[1] : INK, 'data-answer': 'stack-value'}, plane);
+            fill: failed ? Stage.tones.red[1] : selected ? Stage.tones.green[1] : INK, 'data-answer': 'stack-value'}, plane);
           if (lines.length === 1) text.textContent = said;
           else lines.forEach((line, k) => (make('tspan', {x: 0, dy: k ? 13 : 0}, text).textContent = line));
         }

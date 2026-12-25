@@ -4953,6 +4953,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "ai-intro/formulate-problem"
+            },
+            {
+              "id": "44",
+              "ref": "ai-intro/data-check"
             }
           ]
         }
@@ -16345,6 +16349,20 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "ai-intro/formulate-problem.html"
+        },
+        {
+          "id": "data-check",
+          "title": "이 데이터로 어디까지 맡길까",
+          "titleEn": "How far can this data be trusted?",
+          "question": "공공 자전거 대여 기록을 받아 보니 30곳은 석 달 치가 비어 있고 비 오는 날 기록은 열흘뿐이라면, 이 데이터로 무엇을 맡겨도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/formulate-problem",
+            "computing-basics/data-cleaning",
+            "computing-basics/data-bias",
+            "math/sampling-bias"
+          ],
+          "page": "ai-intro/data-check.html"
         }
       ]
     },
@@ -17293,6 +17311,7 @@ const courseCatalog = {
     "ai-intro/human-oversight": "ai-intro",
     "ai-intro/changing-work": "ai-intro",
     "ai-intro/future-and-safety": "ai-intro",
-    "ai-intro/formulate-problem": "ai-intro"
+    "ai-intro/formulate-problem": "ai-intro",
+    "ai-intro/data-check": "ai-intro"
   }
 };
