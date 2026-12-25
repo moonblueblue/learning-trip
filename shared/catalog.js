@@ -4631,6 +4631,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "ai-intro/representations"
+            },
+            {
+              "id": "29",
+              "ref": "ai-intro/rules-and-examples"
             }
           ]
         }
@@ -15060,6 +15064,20 @@ const courseCatalog = {
             "math/relations"
           ],
           "page": "ai-intro/representations.html"
+        },
+        {
+          "id": "rules-and-examples",
+          "title": "규칙과 예시",
+          "titleEn": "Rules and examples",
+          "question": "장난감 자동차 사진을 가려낼 때, 사람이 적어 준 규칙('바퀴가 넷이고 창문이 있으면 자동차')과 사진 200장의 예시로 얻은 기준은 처음 보는 바퀴 셋짜리 자동차 사진에 왜 다르게 답할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/representations",
+            "ai-intro/what-counts",
+            "programming/conditionals",
+            "computing-basics/media"
+          ],
+          "page": "ai-intro/rules-and-examples.html"
         }
       ]
     },
@@ -15941,6 +15959,7 @@ const courseCatalog = {
     "ai-intro/utility-based": "ai-intro",
     "ai-intro/learning-agent": "ai-intro",
     "ai-intro/decision-owner": "ai-intro",
-    "ai-intro/representations": "ai-intro"
+    "ai-intro/representations": "ai-intro",
+    "ai-intro/rules-and-examples": "ai-intro"
   }
 };
