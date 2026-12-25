@@ -4102,6 +4102,10 @@ const courseCatalog = {
             },
             {
               "id": "6",
+              "ref": "parallel-distributed/work-stealing"
+            },
+            {
+              "id": "7",
               "ref": "parallel-distributed/reduction"
             }
           ]
@@ -4114,7 +4118,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "parallel-distributed/tail-latency"
             }
           ]
@@ -14663,6 +14667,21 @@ const courseCatalog = {
             "computing-basics/parallel"
           ],
           "page": "parallel-distributed/granularity.html"
+        },
+        {
+          "id": "work-stealing",
+          "title": "남의 줄 끝에서 일 가져오기",
+          "titleEn": "Taking work from the end of another line",
+          "question": "일꾼 넷에게 일을 똑같이 나눴는데 한 명만 오래 걸린다면, 먼저 끝난 일꾼은 무엇을 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/task-graph",
+            "parallel-distributed/granularity",
+            "os/thread-pools",
+            "algorithms/stack-queue-impl",
+            "os/multicore"
+          ],
+          "page": "parallel-distributed/work-stealing.html"
         }
       ]
     },
@@ -17884,6 +17903,7 @@ const courseCatalog = {
     "parallel-distributed/dependencies": "parallel-distributed",
     "parallel-distributed/task-graph": "parallel-distributed",
     "parallel-distributed/granularity": "parallel-distributed",
+    "parallel-distributed/work-stealing": "parallel-distributed",
     "parallel-distributed/reduction": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
