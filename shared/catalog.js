@@ -4414,6 +4414,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "linux/boot-stages"
+            },
+            {
+              "id": "46",
+              "ref": "linux/system-logs"
             }
           ]
         },
@@ -4425,15 +4429,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/block-devices"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/partitions"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/archives"
             }
           ]
@@ -4446,36 +4450,40 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/interfaces"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/listening"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/file-transfer"
+            },
+            {
+              "id": "58",
+              "ref": "linux/kernel-parameters"
             }
           ]
         },
@@ -4487,7 +4495,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "59",
               "ref": "linux/service-privileges"
             }
           ]
@@ -4500,7 +4508,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "60",
               "ref": "linux/hotplug"
             }
           ]
@@ -14880,6 +14888,35 @@ const courseCatalog = {
             "algorithms/hash"
           ],
           "page": "linux/file-transfer.html"
+        },
+        {
+          "id": "system-logs",
+          "title": "시스템 로그",
+          "titleEn": "System log",
+          "question": "새벽 3시에 웹 서버가 멈춘 까닭은, 아침에 서버의 어디를 보면 남아 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/service-state",
+            "linux/grep-sed",
+            "linux/fhs",
+            "os/signals",
+            "computer-architecture/io-basics"
+          ],
+          "page": "linux/system-logs.html"
+        },
+        {
+          "id": "kernel-parameters",
+          "title": "끄지 않고 커널의 동작 바꾸기",
+          "titleEn": "Change the kernel while it runs",
+          "question": "다시 부팅하지 않고 커널의 동작 하나(패킷 넘겨주기)를 켜고, 다시 부팅해도 그 값이 남게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/boot-stages",
+            "linux/fhs",
+            "os/mount",
+            "network/forwarding"
+          ],
+          "page": "linux/kernel-parameters.html"
         }
       ]
     },
@@ -16137,6 +16174,7 @@ const courseCatalog = {
     "linux/units": "linux",
     "linux/unit-dependencies": "linux",
     "linux/boot-stages": "linux",
+    "linux/system-logs": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/archives": "linux",
@@ -16148,6 +16186,7 @@ const courseCatalog = {
     "linux/ssh-host-keys": "linux",
     "linux/ssh-keys": "linux",
     "linux/file-transfer": "linux",
+    "linux/kernel-parameters": "linux",
     "linux/service-privileges": "linux",
     "linux/hotplug": "linux",
     "ai-intro/photo-search": "ai-intro",
