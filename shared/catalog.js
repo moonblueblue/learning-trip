@@ -3961,6 +3961,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "software-engineering/test-doubles"
+            },
+            {
+              "id": "53",
+              "ref": "software-engineering/exploratory-defects"
             }
           ]
         },
@@ -3972,15 +3976,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "software-engineering/builds"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "software-engineering/configuration-management"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "software-engineering/dependency-management"
             }
           ]
@@ -14017,6 +14021,20 @@ const courseCatalog = {
           "page": "software-engineering/coverage-mutation.html"
         },
         {
+          "id": "exploratory-defects",
+          "title": "써 보며 찾은 결함을 줄 세우기",
+          "titleEn": "Putting the defects you find in order",
+          "question": "앱을 직접 써 보며 찾은 결함과 사용자가 보낸 신고를 어떻게 적고 무엇부터 고칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/equivalence-partitioning",
+            "software-engineering/debugging",
+            "software-engineering/agile",
+            "computer-architecture/faults"
+          ],
+          "page": "software-engineering/exploratory-defects.html"
+        },
+        {
           "id": "test-doubles",
           "title": "테스트할 때마다 돈이 나가요",
           "titleEn": "Every test run spends money",
@@ -16843,6 +16861,7 @@ const courseCatalog = {
     "software-engineering/equivalence-partitioning": "software-engineering",
     "software-engineering/coverage-mutation": "software-engineering",
     "software-engineering/test-doubles": "software-engineering",
+    "software-engineering/exploratory-defects": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
     "software-engineering/dependency-management": "software-engineering",
