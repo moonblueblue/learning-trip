@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사용자가 셸에서 돌린 일괄 작업이 파일 수천 개를 열다가 'Too many open files'를 남기고 멈췄다면, 무엇이 모자란 걸까요?">
+<title>자원 한도</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ac6b9cd13d98f8dc"></script>
+<script defer blocking="render" src="./resource-limits.en.js?v=34f554f9bacc5e4b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 프로세스와 작업</p>
+    <h1>자원 한도</h1>
+    <p>사용자가 셸에서 돌린 일괄 작업이 파일 수천 개를 열다가 'Too many open files'를 남기고 멈췄다면, 무엇이 모자란 걸까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">일괄 작업이 열 수 있는 파일 수</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">일괄 작업이 열 수 있는 파일 수</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/resource-limits.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한도의 기본값은 배포판마다 다르다. 이 레슨은 소프트 1024, 하드 4096 으로 든다. 이미 도는 프로세스의 한도는 prlimit --pid 2301 로 보고, root 는 그 자리에서 바꿀 수도 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "사용자가 셸에서 돌린 일괄 작업이 파일 수천 개를 열다가 'Too many open files'를 남기고 멈췄다면, 무엇이 모자란 걸까요?",
+ "terms": [
+  {
+   "term": "자원 한도",
+   "meaning": "한 프로세스가 쓸 수 있는 자원의 양에 둔 끝",
+   "step": 2
+  },
+  {
+   "term": "소프트 한도",
+   "meaning": "지금 실제로 걸리는 한도. 프로세스가 하드 한도까지 스스로 올릴 수 있다",
+   "step": 3
+  },
+  {
+   "term": "하드 한도",
+   "meaning": "소프트 한도를 올릴 수 있는 끝. root만 올릴 수 있다",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈춘 작업",
+   "role": "문제",
+   "title": "파일을 열다가 작업이 멈췄습니다",
+   "body": "사용자가 셸에서 사진 4천 장을 한꺼번에 열어 합치는 일괄 작업을 돌렸습니다. 1024개를 열고 나서 Too many open files 를 남기고 멈췄습니다. 디스크에도 메모리에도 자리는 많습니다. 무엇이 모자랄까요?",
+   "takeaway": "일괄 작업 위에 적힌 수를 보세요.",
+   "chips": [
+    [
+     "명령",
+     "./merge.sh"
+    ],
+    [
+     "지금 한도",
+     "?"
+    ],
+    [
+     "일괄 작업",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "1024개 열고 멈춤",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "셸과 그 오른쪽의 일괄 작업이 있습니다. 일괄 작업은 빨강이고 1024개 열고 멈춤이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한도 보기",
+   "role": "해 보기",
+   "title": "ulimit -n 으로 끝을 봅니다",
+   "body": "셸에서 ulimit -n 을 치니 1024가 나옵니다. 프로세스 하나가 한꺼번에 열 수 있는 파일 디스크립터의 수입니다. 소켓도 이 수에 듭니다. 이렇게 자원마다 둔 끝을 자원 한도라고 합니다. ulimit -a 는 모든 한도를 보여 줍니다.",
+   "takeaway": "종이의 지금 수와 일괄 작업 위의 수를 견주어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ulimit -n"
+    ],
+    [
+     "지금 한도",
+     "1024"
+    ],
+    [
+     "일괄 작업",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "1024개 열고 멈춤",
+      "tagTone": "red"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "지금 1024",
+       "최대 4096"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "carry": {
+       "value": "ulimit -n"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "셸 뒤에 자원 한도 종이가 나타나고 셸에서 종이로 ulimit -n 이 갑니다. 종이에는 파일 디스크립터, 지금 1024, 최대 4096이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지금 걸리는 끝",
+   "role": "답",
+   "title": "걸린 것은 소프트 한도 1024입니다",
+   "body": "한도는 둘입니다. 지금 실제로 걸리는 값이 소프트 한도입니다. 일괄 작업은 셸이 띄웠으므로 셸의 한도를 그대로 물려받았습니다. 1024개를 열고 하나를 더 열자 커널이 거절하고 EMFILE 이라는 오류를 돌려줬습니다. 그 오류의 글이 Too many open files 입니다.",
+   "takeaway": "종이의 청록 줄과 같은 수를 오른쪽에서 찾아보세요.",
+   "chips": [
+    [
+     "명령",
+     "ulimit -n"
+    ],
+    [
+     "지금 한도",
+     "1024"
+    ],
+    [
+     "일괄 작업",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "1024개 열고 멈춤",
+      "tagTone": "red"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "소프트 한도 1024",
+       "최대 4096"
+      ],
+      "rowTone": {
+       "1": "teal"
+      },
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 지금 1024 줄이 청록이 되고 소프트 한도 1024라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스스로 올리기",
+   "role": "사례",
+   "title": "하드 한도까지는 스스로 올립니다",
+   "body": "소프트 한도가 올라갈 수 있는 끝이 하드 한도입니다. 여기서는 4096입니다. 일반 사용자도 ulimit -n 4096 으로 소프트 한도를 하드 한도까지 올릴 수 있습니다. ulimit -Hn 은 하드 한도만 보여 줍니다.",
+   "takeaway": "두 줄의 수가 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ulimit -n 4096"
+    ],
+    [
+     "지금 한도",
+     "4096"
+    ],
+    [
+     "일괄 작업",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "1024개 열고 멈춤",
+      "tagTone": "red"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "소프트 한도 4096",
+       "하드 한도 4096"
+      ],
+      "rowTone": {
+       "1": "teal",
+       "2": "teal"
+      },
+      "reveal": [
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "carry": {
+       "value": "4096"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "셸에서 종이로 4096이 가고, 소프트 한도 줄이 4096으로 바뀝니다. 최대 4096 줄은 청록이 되고 하드 한도 4096이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 띄우기",
+   "role": "사례",
+   "title": "그 셸에서 다시 띄우면 끝까지 엽니다",
+   "body": "멈춘 작업의 한도는 바뀌지 않습니다. 한도는 띄울 때 물려받기 때문입니다. 한도를 올린 바로 그 셸에서 다시 띄우니 4096을 물려받아 사진 4천 장을 모두 엽니다. 도는 프로세스의 한도는 /proc/PID/limits 에서 확인합니다.",
+   "takeaway": "일괄 작업의 색과 그 위의 수를 보세요.",
+   "chips": [
+    [
+     "명령",
+     "./merge.sh"
+    ],
+    [
+     "지금 한도",
+     "4096"
+    ],
+    [
+     "일괄 작업",
+     "모두 엶"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "tag": "4000개 모두 엶",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "소프트 한도 4096",
+       "하드 한도 4096"
+      ],
+      "rowTone": {
+       "1": "teal",
+       "2": "teal"
+      }
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "carry": {
+       "value": "4096"
+      },
+      "phase": 0
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "셸에서 일괄 작업으로 4096이 가고, 일괄 작업이 초록이 되며 4000개 모두 엶이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하드 너머",
+   "role": "사례",
+   "title": "하드 한도는 root만 올립니다",
+   "body": "사진이 만 장이면 4096으로도 모자랍니다. ulimit -n 10000 을 치니 Operation not permitted 가 나옵니다. 하드 한도를 올리는 일은 root만 할 수 있습니다. 한 사용자가 서버의 자원을 다 가져가지 못하게 막는 끝이기 때문입니다.",
+   "takeaway": "종이의 두 줄이 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ulimit -n 10000"
+    ],
+    [
+     "지금 한도",
+     "4096"
+    ],
+    [
+     "일괄 작업",
+     "모두 엶"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "tag": "4000개 모두 엶",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "소프트 한도 4096",
+       "하드 한도 4096"
+      ],
+      "rowTone": {
+       "1": "teal",
+       "2": "teal"
+      }
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "cut": true,
+      "label": "10000: root만"
+     }
+    },
+    "memo": null
+   },
+   "description": "셸과 종이 사이의 선에 10000: root만이라고 적히고 끊김 표시가 생깁니다. 종이의 두 줄은 4096 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "로그인 설정",
+   "role": "사례",
+   "title": "root가 로그인 설정에 적습니다",
+   "body": "root가 /etc/security/limits.conf 에 mina - nofile 20000 이라고 적습니다. -는 소프트와 하드를 함께 뜻합니다. 이 파일은 로그인할 때 읽힙니다. 그래서 지금 열린 셸은 그대로이고, 다시 로그인한 셸이 20000을 받습니다. 셸 설정 파일에 ulimit 을 적는 길도 있지만 하드 한도를 넘지는 못합니다.",
+   "takeaway": "새 수가 어디에서 나와 어디에 닿는지 따라가 보세요.",
+   "chips": [
+    [
+     "명령",
+     "다시 로그인"
+    ],
+    [
+     "지금 한도",
+     "20000"
+    ],
+    [
+     "일괄 작업",
+     "모두 엶"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "tag": "다시 로그인함",
+      "tagTone": "paper"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "tag": "4000개 모두 엶",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "소프트 한도 20000",
+       "하드 한도 20000"
+      ],
+      "rowTone": {
+       "1": "teal",
+       "2": "teal"
+      },
+      "reveal": [
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "limits.conf",
+      "icon": "file-cog",
+      "w": 164,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "mina - nofile 20000"
+      ]
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "carry": {
+       "value": "20000"
+      },
+      "phase": 1
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "20000"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "셸에 다시 로그인함이라고 적힙니다. 왼쪽에 limits.conf 종이가 나타나고 거기서 셸로 20000이, 셸에서 자원 한도 종이로 20000이 갑니다. 종이의 두 줄이 20000이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안 닿는 곳",
+   "role": "사례",
+   "title": "로그인하지 않은 서비스에는 닿지 않습니다",
+   "body": "웹 서버는 사람이 로그인해서 띄운 것이 아닙니다. 부팅 때 서비스 관리자가 띄웁니다. limits.conf 를 고쳐도 웹 서버의 한도는 1024 그대로입니다. 서비스의 한도는 10장에서 유닛 파일에 적습니다.",
+   "takeaway": "limits.conf 에서 나간 두 선이 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "다시 로그인"
+    ],
+    [
+     "지금 한도",
+     "20000"
+    ],
+    [
+     "일괄 작업",
+     "모두 엶"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "tag": "다시 로그인함",
+      "tagTone": "paper"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "tag": "4000개 모두 엶",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "소프트 한도 20000",
+       "하드 한도 20000"
+      ],
+      "rowTone": {
+       "1": "teal",
+       "2": "teal"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "limits.conf",
+      "icon": "file-cog",
+      "w": 164,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "mina - nofile 20000"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "globe",
+      "name": "웹 서버",
+      "nameSide": "below",
+      "tag": "로그인 없음, 1024",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "reference": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "reference": true
+     },
+     "cw": {
+      "from": "c",
+      "to": "w",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "limits.conf 앞에 웹 서버가 나타나고 둘 사이의 선에 끊김 표시가 있습니다. 웹 서버에는 로그인 없음, 1024라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "그 프로세스에 닿는 자리를 고칩니다",
+   "body": "Too many open files 가 나오면 그 프로세스의 한도부터 봅니다. 하드 한도 안이면 셸에서 올리고 다시 띄웁니다. 그 너머는 root가 로그인 설정에 적고 다시 로그인합니다. 서비스는 유닛 파일입니다. 다음 장에서는 프로그램을 깔고 고치는 일을 합니다.",
+   "takeaway": "웹 서버의 한도를 올리려면 왜 limits.conf 가 아닌지 말해 보세요.",
+   "chips": [
+    [
+     "명령",
+     "다시 로그인"
+    ],
+    [
+     "지금 한도",
+     "20000"
+    ],
+    [
+     "일괄 작업",
+     "모두 엶"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "square-terminal",
+      "name": "셸",
+      "nameSide": "below",
+      "tag": "다시 로그인함",
+      "tagTone": "paper"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "copy",
+      "name": "일괄 작업",
+      "nameSide": "below",
+      "tag": "4000개 모두 엶",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "자원 한도",
+      "icon": "list",
+      "w": 150,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "파일 디스크립터",
+       "소프트 한도 20000",
+       "하드 한도 20000"
+      ],
+      "rowTone": {
+       "1": "teal",
+       "2": "teal"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "limits.conf",
+      "icon": "file-cog",
+      "w": 164,
+      "dx": 0,
+      "rowGap": 6,
+      "topPad": true,
+      "rows": [
+       "mina - nofile 20000"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "globe",
+      "name": "웹 서버",
+      "nameSide": "below",
+      "tag": "로그인 없음, 1024",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "reference": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "reference": true
+     },
+     "cw": {
+      "from": "c",
+      "to": "w",
+      "cut": true
+     }
+    },
+    "memo": "소프트는 스스로, 하드는 root만"
+   },
+   "description": "앞 단계의 그림이 그대로 있고 아래에 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "l": [0, 17], "p": [12, 0], "c": [-15.4, 0], "w": [-15.4, -10.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
