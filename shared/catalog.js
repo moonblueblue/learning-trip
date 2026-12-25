@@ -3547,14 +3547,18 @@ const courseCatalog = {
             },
             {
               "id": "53",
-              "ref": "security/privacy-principles"
+              "ref": "security/reverse-engineering"
             },
             {
               "id": "54",
-              "ref": "security/privacy-control"
+              "ref": "security/privacy-principles"
             },
             {
               "id": "55",
+              "ref": "security/privacy-control"
+            },
+            {
+              "id": "56",
               "ref": "security/anonymization"
             }
           ]
@@ -3567,19 +3571,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "security/security-requirements"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "security/quantum"
             }
           ]
@@ -12584,6 +12588,19 @@ const courseCatalog = {
             "security/privacy-principles"
           ],
           "page": "security/secure-sdlc.html"
+        },
+        {
+          "id": "reverse-engineering",
+          "title": "실행 파일을 거꾸로 읽어 하는 일 알아내기",
+          "titleEn": "Reading an executable backwards to see what it does",
+          "question": "실행 파일만 있을 때 그 프로그램이 무엇을 하는지 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/malware-types",
+            "computer-architecture/assembly",
+            "computer-architecture/toolchain"
+          ],
+          "page": "security/reverse-engineering.html"
         }
       ]
     },
@@ -15110,6 +15127,7 @@ const courseCatalog = {
     "security/malware-types": "security",
     "security/social-engineering": "security",
     "security/kill-chain": "security",
+    "security/reverse-engineering": "security",
     "security/privacy-principles": "security",
     "security/privacy-control": "security",
     "security/anonymization": "security",
