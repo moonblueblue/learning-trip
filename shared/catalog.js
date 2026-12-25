@@ -4754,6 +4754,19 @@ const courseCatalog = {
               "ref": "ai-intro/ai-ml-dl"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "AI의 역사",
+          "titleEn": "History",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "31",
+              "ref": "ai-intro/ai-birth"
+            }
+          ]
         }
       ]
     }
@@ -15576,6 +15589,20 @@ const courseCatalog = {
             "math/set-operations"
           ],
           "page": "ai-intro/ai-ml-dl.html"
+        },
+        {
+          "id": "ai-birth",
+          "title": "생각하는 기계를 믿은 까닭",
+          "titleEn": "Why they believed in thinking machines",
+          "question": "컴퓨터가 막 생긴 1950년대에, 사람들은 왜 '생각하는 기계'를 곧 만들 수 있다고 믿었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/turing-test",
+            "computing-basics/computing-history",
+            "math/why-proof",
+            "algorithms/turing-machines"
+          ],
+          "page": "ai-intro/ai-birth.html"
         }
       ]
     },
@@ -16485,6 +16512,7 @@ const courseCatalog = {
     "ai-intro/decision-owner": "ai-intro",
     "ai-intro/representations": "ai-intro",
     "ai-intro/rules-and-examples": "ai-intro",
-    "ai-intro/ai-ml-dl": "ai-intro"
+    "ai-intro/ai-ml-dl": "ai-intro",
+    "ai-intro/ai-birth": "ai-intro"
   }
 };
