@@ -3835,6 +3835,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "software-engineering/webapp"
+            },
+            {
+              "id": "41",
+              "ref": "software-engineering/mobile"
             }
           ]
         }
@@ -13305,6 +13309,20 @@ const courseCatalog = {
             "database/commit-rollback"
           ],
           "page": "software-engineering/webapp.html"
+        },
+        {
+          "id": "mobile",
+          "title": "꺼져 가는 휴대폰에서 일하기",
+          "titleEn": "Working on a phone that runs low",
+          "question": "배터리와 연결이 모자란 휴대폰에서 앱은 어떻게 일을 계속할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/frameworks",
+            "software-engineering/rest",
+            "computer-architecture/interrupts",
+            "computing-basics/networks"
+          ],
+          "page": "software-engineering/mobile.html"
         }
       ]
     },
@@ -15618,6 +15636,7 @@ const courseCatalog = {
     "software-engineering/platforms": "software-engineering",
     "software-engineering/frameworks": "software-engineering",
     "software-engineering/webapp": "software-engineering",
+    "software-engineering/mobile": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
