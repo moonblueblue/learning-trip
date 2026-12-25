@@ -3637,6 +3637,10 @@ const courseCatalog = {
             },
             {
               "id": "71",
+              "ref": "security/blockchain"
+            },
+            {
+              "id": "72",
               "ref": "security/quantum"
             }
           ]
@@ -12909,6 +12913,20 @@ const courseCatalog = {
           "page": "security/ddos-defense.html"
         },
         {
+          "id": "blockchain",
+          "title": "관리자 없이 지키는 장부",
+          "titleEn": "A ledger kept with no one in charge",
+          "question": "관리자 없이 여러 사람이 쓰는 장부를 가짜 계정 수천 개로 흔들거나 지난 기록을 몰래 고칠 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/hash-resistance",
+            "security/signatures",
+            "security/auth",
+            "computing-basics/distributed"
+          ],
+          "page": "security/blockchain.html"
+        },
+        {
           "id": "security-operations",
           "title": "흩어진 기록을 이어 한 공격 찾기",
           "titleEn": "Joining scattered records into one attack",
@@ -15981,6 +15999,7 @@ const courseCatalog = {
     "security/compliance": "security",
     "security/zero-knowledge": "security",
     "security/multiparty-computation": "security",
+    "security/blockchain": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
     "software-engineering/software-lifecycle": "software-engineering",

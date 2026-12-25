@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="관리자 없이 여러 사람이 쓰는 장부를 가짜 계정 수천 개로 흔들거나 지난 기록을 몰래 고칠 수 있을까요?">
+<title>관리자 없이 지키는 장부</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=dea12e381984e358"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=86a4d5f9556ce255"></script>
+<script defer blocking="render" src="./blockchain.en.js?v=d82eb4d49f44f44f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">20장 심화</p>
+    <h1>관리자 없이 지키는 장부</h1>
+    <p>관리자 없이 여러 사람이 쓰는 장부를 가짜 계정 수천 개로 흔들거나 지난 기록을 몰래 고칠 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">모두가 사본을 가진 장부</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">모두가 사본을 가진 장부</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/blockchain.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 뒤쪽 긴 판은 나머지 참여자 100명이 함께 가진 장부이고, 앞쪽 긴 판은 공격자가 고치려는 자기 사본이다. 칸 하나가 블록이고 칸 속 글자는 그 블록의 해시값 앞 네 글자이다. 오른쪽의 종이는 단계마다 견줄 값을 적은 것이다. 해시값은 이 예의 기록으로 실제로 셈했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "관리자 없이 여러 사람이 쓰는 장부를 가짜 계정 수천 개로 흔들거나 지난 기록을 몰래 고칠 수 있을까요?",
+ "terms": [
+  {
+   "term": "블록체인",
+   "meaning": "거래 기록을 블록에 담고 각 블록에 앞 블록의 해시값을 넣어 사슬처럼 이은 장부로, 여러 참여자가 같은 사본을 나눠 가진다.",
+   "step": 2
+  },
+  {
+   "term": "작업 증명",
+   "meaning": "새 블록을 붙이려면 해시값이 정한 조건에 맞을 때까지 많은 계산을 해 그 답을 내보이게 해서, 블록을 쉽게 만들거나 고치지 못하게 하는 방식.",
+   "step": 3
+  },
+  {
+   "term": "시빌 공격",
+   "meaning": "한 공격자가 가짜 신원을 아주 많이 만들어 여러 참여자인 척하며 다수결이나 평판을 흔드는 공격.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 사본",
+   "role": "문제",
+   "title": "관리자가 없으면 누가 장부를 지킬까요?",
+   "body": "돈을 주고받은 기록을 은행 없이 101명이 똑같이 나눠 가집니다. 기록은 블록에 담겨 차례로 이어집니다. 그런데 한 사람이 1번 블록에 적힌, 자기가 5만 원을 낸 기록을 지우고 싶어 합니다. 자기 사본을 몰래 고치면 될까요?",
+   "takeaway": "두 장부의 칸에 적힌 값이 처음에는 서로 같은지 견주어 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "?"
+    ],
+    [
+     "공격자",
+     "1"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below"
+     },
+     "o": {
+      "type": "computer",
+      "role": "나머지 100명"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "사본 확인",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "1번 기록: 5만 원 냄",
+       "1번의 해시: 0053",
+       "2번 속 1번 해시: 0053"
+      ]
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "fromPart": "cell-4",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "나머지 100명의 컴퓨터에서 모두의 장부로, 공격자에게서 공격자 사본으로 선이 있습니다. 두 장부의 네 칸은 0053, 00f1, 009f, 00c9로 같습니다. 공격자 사본에서 오른쪽 종이 사본 확인으로 선이 가고, 종이에는 1번 기록: 5만 원 냄, 1번의 해시: 0053, 2번 속 1번 해시: 0053이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고쳐 보기",
+   "role": "해 보기",
+   "title": "하나를 고치면 뒤가 어긋납니다",
+   "body": "공격자가 1번 기록을 0원으로 고칩니다. 그러자 1번의 해시값이 0053에서 40f4로 바뀝니다. 2번 블록에는 앞 블록의 해시값 0053이 들어 있어 이제 맞지 않습니다. 이렇게 앞 블록의 해시값으로 이은 장부가 블록체인이고, 고친 곳이 바로 드러납니다.",
+   "takeaway": "종이의 빨간 두 줄이 서로 같은지 견주어 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "?"
+    ],
+    [
+     "공격자",
+     "1"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "40f4",
+       "00f1",
+       "009f",
+       "00c9",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "harmed": [
+       0,
+       1
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "o": {
+      "type": "computer",
+      "role": "나머지 100명"
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "사본 확인",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "1번 기록: 0원 냄",
+       "1번의 해시: 40f4",
+       "2번 속 1번 해시: 0053"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "1번 기록: 5만 원 냄",
+       "1번의 해시: 0053",
+       "2번 속 1번 해시: 0053"
+      ]
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "0원 냄",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "fromPart": "cell-4",
+      "carry": {
+       "value": "40f4",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에게서 공격자 사본으로 0원 냄이 가고, 1번 칸이 빨갛게 40f4가 되며 2번 칸도 빨갛게 됩니다. 종이의 첫 줄은 1번 기록: 0원 냄으로 바뀌고, 1번의 해시: 40f4와 2번 속 1번 해시: 0053이 빨간 글씨가 됩니다. 공격자 사본 이름 아래에 청록으로 블록체인이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "붙이는 값",
+   "role": "해 보기",
+   "title": "블록을 붙이려면 계산으로 값을 치릅니다",
+   "body": "그럼 뒤의 해시값까지 모두 다시 셈하면 될까요? 그것을 막는 규칙이 있습니다. 해시값이 00으로 시작해야 블록으로 쳐 줍니다. 그런 값은 숫자를 바꿔 가며 평균 256회쯤 셈해야 나옵니다. 5번 블록은 81회 만에 나왔습니다. 이것이 작업 증명입니다.",
+   "takeaway": "모두의 장부에서 모든 칸이 무엇으로 시작하는지 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "계산"
+    ],
+    [
+     "공격자",
+     "1"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       "00e9"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": null
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "40f4",
+       "00f1",
+       "009f",
+       "00c9",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "harmed": [
+       0,
+       1
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "o": {
+      "type": "computer",
+      "role": "100명: 81회 셈",
+      "done": true
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "사본 확인",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "1번 기록: 0원 냄",
+       "1번의 해시: 40f4",
+       "2번 속 1번 해시: 0053"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "w": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "작업 증명",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "carry": {
+       "value": "81회 셈함",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "fromPart": "cell-4",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "나머지 100명의 컴퓨터에서 모두의 장부로 81회 셈함이 가고, 컴퓨터는 초록이 되며 이름표가 100명: 81회 셈으로 바뀌고, 컴퓨터를 두른 구역에 청록으로 작업 증명이라고 적힙니다. 모두의 장부의 빈자리에 5번 칸 00e9가 초록으로 붙고 이름 아래에 청록으로 블록체인이라고 적힙니다. 공격자 사본은 그대로 1번과 2번이 빨간색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "따라잡기",
+   "role": "해 보기",
+   "title": "혼자서는 백 명을 따라잡지 못합니다",
+   "body": "공격자는 1번을 다시 맞추려고 238회 셈해 006f를 얻습니다. 하지만 2번부터 또 하나씩 다시 해야 합니다. 그사이 나머지 100명은 벌써 5번까지 붙였고 계속 앞서갑니다. 참여자는 계산이 가장 많이 쌓인 장부를 믿으므로 고친 사본은 버려집니다.",
+   "takeaway": "두 장부에서 제대로 이어진 칸이 몇 개인지 세어 견주어 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "계산"
+    ],
+    [
+     "공격자",
+     "1"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       "00e9"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": null
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "006f",
+       "00f1",
+       "009f",
+       "00c9",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "harmed": [
+       1
+      ],
+      "reveal": [
+       0
+      ],
+      "marked": [
+       0
+      ],
+      "was": {
+       "0": "40f4"
+      }
+     },
+     "o": {
+      "type": "computer",
+      "role": "100명: 81회 셈",
+      "done": true
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "사본 확인",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "1번 기록: 0원 냄",
+       "1번의 해시: 006f",
+       "2번 속 1번 해시: 0053"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       1
+      ],
+      "before": [
+       "1번 기록: 0원 냄",
+       "1번의 해시: 40f4",
+       "2번 속 1번 해시: 0053"
+      ]
+     },
+     "w": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "작업 증명",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "238회 셈함",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "fromPart": "cell-4",
+      "carry": {
+       "value": "006f",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에게서 공격자 사본으로 238회 셈함이 가고 1번 칸이 초록 006f가 됩니다. 2번 칸은 여전히 빨간색입니다. 종이의 1번의 해시는 006f로 바뀌고 2번 속 1번 해시: 0053과 여전히 다릅니다. 모두의 장부는 다섯 칸이 모두 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가짜 계정",
+   "role": "해 보기",
+   "title": "계정으로 표를 세면 한 사람이 이깁니다",
+   "body": "계산 대신 계정마다 한 표씩 주면 어떨까요? 온라인 계정은 거의 공짜라, 공격자가 가짜 계정 3,000개를 만들면 나머지 100명을 다수결로 이깁니다. 이렇게 신원을 마구 늘려 여러 사람인 척하는 것이 시빌 공격입니다.",
+   "takeaway": "종이에서 공격자와 나머지 가운데 어느 쪽 수가 큰지 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "계정"
+    ],
+    [
+     "공격자",
+     "3,000"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       "00e9"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": null
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below",
+      "harmed": [],
+      "reveal": [],
+      "marked": [],
+      "dropped": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "o": {
+      "type": "computer",
+      "role": "100명: 81회 셈",
+      "done": true
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "sub": "계정 3,000"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "다음 블록의 몫",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "세는 것: 계정",
+       "공격자: 3,000",
+       "나머지: 100"
+      ],
+      "rowTone": {
+       "1": "red"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "w": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "작업 증명",
+      "tone": "teal",
+      "clear": "all"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "x"
+      ],
+      "name": "시빌 공격",
+      "nameSide": "above",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xd": {
+      "from": "x",
+      "to": "d",
+      "carry": {
+       "value": "계정 3,000개",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "버려진 공격자 사본의 칸은 비어 회색이 되고, 종이의 이름이 다음 블록의 몫으로 바뀝니다. 공격자에게서 종이로 계정 3,000개가 가고, 종이는 세는 것: 계정, 빨간 공격자: 3,000, 나머지: 100이 됩니다. 공격자 이름 아래에 계정 3,000, 공격자를 두른 구역에 청록으로 시빌 공격이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "계산으로 세기",
+   "role": "답",
+   "title": "계산으로 세면 계정은 힘이 없습니다",
+   "body": "작업 증명에서는 계정이 아니라 계산이 몫입니다. 계정이 3,000개여도 셈하는 컴퓨터는 한 대이니, 공격자의 몫은 101 가운데 1뿐입니다. 계정은 공짜로 늘지만 컴퓨터와 전기는 돈을 주고 사야 합니다. 그래서 시빌 공격이 통하지 않습니다.",
+   "takeaway": "앞 단계와 견주어 공격자의 수가 어떻게 달라졌는지 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "계산"
+    ],
+    [
+     "공격자",
+     "1"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       "00e9"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": null
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below",
+      "harmed": [],
+      "reveal": [],
+      "marked": [],
+      "dropped": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "o": {
+      "type": "computer",
+      "role": "100명: 81회 셈",
+      "done": true
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "sub": "계정 3,000"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "다음 블록의 몫",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "세는 것: 계산",
+       "공격자: 1",
+       "나머지: 100"
+      ],
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ],
+      "before": [
+       "세는 것: 계정",
+       "공격자: 3,000",
+       "나머지: 100"
+      ]
+     },
+     "w": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "작업 증명",
+      "tone": "teal",
+      "clear": "all"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "x"
+      ],
+      "name": "시빌 공격",
+      "nameSide": "above",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xd": {
+      "from": "x",
+      "to": "d",
+      "carry": {
+       "value": "컴퓨터 1대",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에게서 종이로 컴퓨터 1대가 가고, 종이는 세는 것: 계산, 초록 공격자: 1, 나머지: 100이 됩니다. 나머지는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "절반을 넘으면",
+   "role": "사례",
+   "title": "계산의 절반을 넘게 가지면 흔들립니다",
+   "body": "막지 못하는 때도 있습니다. 공격자가 계정 말고 컴퓨터를 150대 모으면 몫이 250 가운데 150으로 절반을 넘습니다. 그러면 고친 사본을 나머지보다 빨리 이어 가 언젠가 앞지를 수 있습니다. 참여자가 적은 장부일수록 이 값이 쌉니다.",
+   "takeaway": "공격자의 수가 나머지보다 큰지, 무엇을 센 수인지 말해 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "계산"
+    ],
+    [
+     "공격자",
+     "150"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       "00e9"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": null
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below",
+      "harmed": [],
+      "reveal": [],
+      "marked": [],
+      "dropped": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "o": {
+      "type": "computer",
+      "role": "100명: 81회 셈",
+      "done": true
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "sub": "계정 3,000"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "다음 블록의 몫",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "세는 것: 계산",
+       "공격자: 150",
+       "나머지: 100"
+      ],
+      "rowTone": {
+       "1": "red"
+      },
+      "reveal": [
+       1
+      ],
+      "before": [
+       "세는 것: 계산",
+       "공격자: 1",
+       "나머지: 100"
+      ]
+     },
+     "w": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "작업 증명",
+      "tone": "teal",
+      "clear": "all"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "x"
+      ],
+      "name": "시빌 공격",
+      "nameSide": "above",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xd": {
+      "from": "x",
+      "to": "d",
+      "carry": {
+       "value": "컴퓨터 150대",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자에게서 종이로 컴퓨터 150대가 가고, 종이의 둘째 줄이 빨간 공격자: 150이 됩니다. 세는 것은 그대로 계산입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "해시가 잇고 계산이 지킵니다",
+   "body": "블록체인은 앞 블록의 해시값으로 이어져 고친 곳이 드러나고, 작업 증명 때문에 혼자서는 다시 이을 수 없습니다. 몫을 계산으로 세므로 시빌 공격으로 계정을 늘려도 소용없습니다. 다만 한쪽이 계산의 절반을 넘게 가지면 안전하지 않습니다.",
+   "takeaway": "회색이 된 사본과 종이의 수를 보며, 고치지 못하는 까닭을 말해 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "계산"
+    ],
+    [
+     "공격자",
+     "1"
+    ],
+    [
+     "나머지",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "0053",
+       "00f1",
+       "009f",
+       "00c9",
+       "00e9"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "모두의 장부",
+      "nameSide": "below",
+      "sub": "블록체인",
+      "tone": "teal",
+      "marked": [
+       4
+      ],
+      "reveal": [
+       4
+      ],
+      "was": {
+       "4": null
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": 2,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       null
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "name": "공격자 사본",
+      "nameSide": "below",
+      "harmed": [],
+      "reveal": [],
+      "marked": [],
+      "dropped": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "o": {
+      "type": "computer",
+      "role": "100명: 81회 셈",
+      "done": true
+     },
+     "x": {
+      "type": "person",
+      "label": "공격자",
+      "color": "charcoal",
+      "sub": "계정 3,000"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "다음 블록의 몫",
+      "tabTone": "paper",
+      "w": 158,
+      "rowGap": 0,
+      "topPad": true,
+      "rows": [
+       "세는 것: 계산",
+       "공격자: 1",
+       "나머지: 100"
+      ],
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "w": {
+      "type": "zone",
+      "around": [
+       "o"
+      ],
+      "name": "작업 증명",
+      "tone": "teal",
+      "clear": "all"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "x"
+      ],
+      "name": "시빌 공격",
+      "nameSide": "above",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "oa": {
+      "from": "o",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xb": {
+      "from": "x",
+      "to": "b",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     },
+     "xd": {
+      "from": "x",
+      "to": "d",
+      "waiting": null,
+      "relation": null,
+      "cut": null,
+      "reference": true
+     }
+    },
+    "memo": "계정 아닌 계산"
+   },
+   "description": "종이가 다시 세는 것: 계산, 초록 공격자: 1, 나머지: 100이 되고 화살표가 모두 회색으로 쉬며 한 줄 메모가 붙습니다. 메모는 계정 아닌 계산입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["computer", "person", "sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-7.1, 0], "b": [3, 3.7], "o": [-7.1, 19.7], "x": [21.88, -2.0999999999999996], "d": [21.88, 9.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
