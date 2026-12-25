@@ -4172,6 +4172,10 @@ const courseCatalog = {
             },
             {
               "id": "19",
+              "ref": "parallel-distributed/schema-evolution"
+            },
+            {
+              "id": "20",
               "ref": "parallel-distributed/backpressure"
             }
           ]
@@ -14918,6 +14922,19 @@ const courseCatalog = {
           "page": "parallel-distributed/false-sharing.html"
         },
         {
+          "id": "schema-evolution",
+          "title": "메시지의 칸이 바뀔 때",
+          "titleEn": "When a message’s fields change",
+          "question": "새 판 서버가 보낸 메시지에 칸이 하나 늘었을 때, 옛 판 프로그램은 그 메시지를 읽을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/serialization",
+            "database/data-models",
+            "software-engineering/compatibility-versioning"
+          ],
+          "page": "parallel-distributed/schema-evolution.html"
+        },
+        {
           "id": "memory-ordering",
           "title": "깃발은 섰는데 값은 옛것",
           "titleEn": "The flag is up, but the value is old",
@@ -18210,6 +18227,7 @@ const courseCatalog = {
     "parallel-distributed/memory-ordering": "parallel-distributed",
     "parallel-distributed/rpc": "parallel-distributed",
     "parallel-distributed/serialization": "parallel-distributed",
+    "parallel-distributed/schema-evolution": "parallel-distributed",
     "parallel-distributed/backpressure": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
