@@ -3601,6 +3601,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "security/forensics"
+            },
+            {
+              "id": "65",
+              "ref": "security/timeline-analysis"
             }
           ]
         },
@@ -3612,47 +3616,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "security/security-requirements"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "security/assurance"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "security/governance"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "security/data-law"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "security/compliance"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "security/multiparty-computation"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "security/blockchain"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "security/quantum"
             }
           ]
@@ -13048,6 +13052,20 @@ const courseCatalog = {
           "page": "security/forensics.html"
         },
         {
+          "id": "timeline-analysis",
+          "title": "흩어진 흔적을 시각 순서로 다시 놓기",
+          "titleEn": "Putting scattered traces back in time order",
+          "question": "전원을 끄면 사라지는 증거와 지운 파일의 흔적에서 무슨 일이 언제 있었는지 어떻게 되짚을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/forensics",
+            "computing-basics/computer",
+            "computing-basics/metadata",
+            "os/file-operations"
+          ],
+          "page": "security/timeline-analysis.html"
+        },
+        {
           "id": "backup-resilience",
           "title": "백업까지 노리는 공격에서 살아남기",
           "titleEn": "Surviving an attack that hunts backups",
@@ -16120,6 +16138,7 @@ const courseCatalog = {
     "security/incident-response": "security",
     "security/backup-resilience": "security",
     "security/forensics": "security",
+    "security/timeline-analysis": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
     "security/penetration-testing": "security",
