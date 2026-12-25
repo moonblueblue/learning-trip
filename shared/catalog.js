@@ -4191,6 +4191,19 @@ const courseCatalog = {
               "ref": "parallel-distributed/dht"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "분할과 고장",
+          "titleEn": "Sharding & faults",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "24",
+              "ref": "parallel-distributed/unreliable-network"
+            }
+          ]
         }
       ]
     },
@@ -15008,6 +15021,21 @@ const courseCatalog = {
             "math/modular"
           ],
           "page": "parallel-distributed/dht.html"
+        },
+        {
+          "id": "unreliable-network",
+          "title": "답이 없을 때 벌어진 네 가지 일",
+          "titleEn": "Four things behind no answer",
+          "question": "요청을 보냈는데 답이 없다면, 보낸 쪽은 무슨 일이 일어났는지 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/why-hard",
+            "parallel-distributed/rpc",
+            "network/queueing-delay",
+            "network/ack-retransmit",
+            "network/tcp"
+          ],
+          "page": "parallel-distributed/unreliable-network.html"
         }
       ]
     },
@@ -18291,6 +18319,7 @@ const courseCatalog = {
     "parallel-distributed/system-architectures": "parallel-distributed",
     "parallel-distributed/transparency": "parallel-distributed",
     "parallel-distributed/dht": "parallel-distributed",
+    "parallel-distributed/unreliable-network": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
