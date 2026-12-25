@@ -3670,6 +3670,10 @@ const courseCatalog = {
             {
               "id": "79",
               "ref": "security/quantum"
+            },
+            {
+              "id": "80",
+              "ref": "security/iot-security"
             }
           ]
         }
@@ -13147,6 +13151,20 @@ const courseCatalog = {
           "page": "security/backup-resilience.html"
         },
         {
+          "id": "iot-security",
+          "title": "뚫린 보일러가 식히는 방",
+          "titleEn": "A hacked boiler chills the room",
+          "question": "인터넷에 이어진 보일러가 뚫리면 무엇이 위험해질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/secure-boot",
+            "security/assurance",
+            "security/vulnerability-management",
+            "network/short-range"
+          ],
+          "page": "security/iot-security.html"
+        },
+        {
           "id": "disclosure",
           "title": "남의 서비스에서 찾은 취약점을 알리는 차례",
           "titleEn": "Telling others about a flaw you found in their service",
@@ -16291,6 +16309,7 @@ const courseCatalog = {
     "security/attack-surface": "security",
     "security/threatmodel": "security",
     "security/risk": "security",
+    "security/iot-security": "security",
     "security/access-checks": "security",
     "security/privilege-separation": "security",
     "security/trusted-base": "security",
