@@ -3629,22 +3629,26 @@ const courseCatalog = {
             },
             {
               "id": "69",
-              "ref": "security/compliance"
+              "ref": "security/data-law"
             },
             {
               "id": "70",
-              "ref": "security/zero-knowledge"
+              "ref": "security/compliance"
             },
             {
               "id": "71",
-              "ref": "security/multiparty-computation"
+              "ref": "security/zero-knowledge"
             },
             {
               "id": "72",
-              "ref": "security/blockchain"
+              "ref": "security/multiparty-computation"
             },
             {
               "id": "73",
+              "ref": "security/blockchain"
+            },
+            {
+              "id": "74",
               "ref": "security/quantum"
             }
           ]
@@ -13005,6 +13009,20 @@ const courseCatalog = {
           "page": "security/compliance.html"
         },
         {
+          "id": "data-law",
+          "title": "고객 정보가 지워질 때까지",
+          "titleEn": "Until customer data is gone",
+          "question": "고객 정보가 생겨서 지워질 때까지 법은 회사에 무엇을 요구할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/governance",
+            "security/privacy-control",
+            "security/incident-response",
+            "database/data-lifecycle"
+          ],
+          "page": "security/data-law.html"
+        },
+        {
           "id": "forensics",
           "title": "켜지 않고 사본부터 뜨는 증거",
           "titleEn": "Copy the evidence before switching it on",
@@ -16051,6 +16069,7 @@ const courseCatalog = {
     "security/penetration-testing": "security",
     "security/assurance": "security",
     "security/governance": "security",
+    "security/data-law": "security",
     "security/compliance": "security",
     "security/zero-knowledge": "security",
     "security/multiparty-computation": "security",
