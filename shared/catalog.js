@@ -3596,14 +3596,18 @@ const courseCatalog = {
             },
             {
               "id": "63",
-              "ref": "security/backup-resilience"
+              "ref": "security/vulnerability-management"
             },
             {
               "id": "64",
-              "ref": "security/forensics"
+              "ref": "security/backup-resilience"
             },
             {
               "id": "65",
+              "ref": "security/forensics"
+            },
+            {
+              "id": "66",
               "ref": "security/timeline-analysis"
             }
           ]
@@ -3616,47 +3620,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "security/security-requirements"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "security/assurance"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "security/governance"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "security/data-law"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "security/compliance"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "security/multiparty-computation"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "security/blockchain"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "security/quantum"
             }
           ]
@@ -13037,6 +13041,19 @@ const courseCatalog = {
           "page": "security/compliance.html"
         },
         {
+          "id": "vulnerability-management",
+          "title": "취약점 수백 개를 고치는 차례",
+          "titleEn": "The order for fixing hundreds of flaws",
+          "question": "알려진 취약점 수백 개 가운데 무엇부터 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/incident-response",
+            "security/stack-smashing",
+            "security/risk"
+          ],
+          "page": "security/vulnerability-management.html"
+        },
+        {
           "id": "data-law",
           "title": "고객 정보가 지워질 때까지",
           "titleEn": "Until customer data is gone",
@@ -16195,6 +16212,7 @@ const courseCatalog = {
     "security/metadata-anonymity": "security",
     "security/security-operations": "security",
     "security/incident-response": "security",
+    "security/vulnerability-management": "security",
     "security/backup-resilience": "security",
     "security/forensics": "security",
     "security/timeline-analysis": "security",
