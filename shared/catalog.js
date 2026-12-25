@@ -3589,6 +3589,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "security/security-operations"
+            },
+            {
+              "id": "62",
+              "ref": "security/incident-response"
             }
           ]
         },
@@ -3600,39 +3604,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "security/security-requirements"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "security/assurance"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "security/governance"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "security/compliance"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "security/multiparty-computation"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "security/quantum"
             }
           ]
@@ -12931,6 +12935,18 @@ const courseCatalog = {
           "page": "security/multiparty-computation.html"
         },
         {
+          "id": "incident-response",
+          "title": "침입을 알아챈 뒤 차례대로 할 일",
+          "titleEn": "What to do, in order, after noticing a break-in",
+          "question": "침입을 알아챈 순간부터 무엇을 어떤 차례로 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/security-operations",
+            "security/kill-chain"
+          ],
+          "page": "security/incident-response.html"
+        },
+        {
           "id": "assurance",
           "title": "안전하다는 말의 근거 모으기",
           "titleEn": "Gathering evidence that it is safe",
@@ -15956,6 +15972,7 @@ const courseCatalog = {
     "security/anonymization": "security",
     "security/metadata-anonymity": "security",
     "security/security-operations": "security",
+    "security/incident-response": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
     "security/penetration-testing": "security",

@@ -3000,7 +3000,7 @@ Stage.objects = (() => {
           if (e.topPad) y += SHEET_TOP_PAD;
           // rowMarked (linux/system-logs): the plain rows picked out (found, kept) stand in a green frame, as a table's marked
           // cells do, so they read apart from the rest by shape and not by the words' ink alone (guide 5.3). Left out, as before.
-          for (const i of e.rowMarked ?? []) make('rect', {x: -half + 6, y: y + 18 + i * (SHEET.row + (e.rowGap ?? 0)) - 16.5, width: w - 12, height: 22, rx: 4,
+          for (const i of e.rowMarked ?? []) make('rect', {x: -half + 9.5, y: y + 18 + i * (SHEET.row + (e.rowGap ?? 0)) - 16.5, width: w - 15.5, height: 22, rx: 4,
             fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 1.6, class: 'cg-mark'}, face);
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : e.rowMarked?.includes(i) ? Stage.tones.green[1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
@@ -3670,9 +3670,11 @@ Stage.objects = (() => {
             // A dropped cell next to the window stands a little off it, so the window's frame keeps clear of its corner
             // (rereview of computing-basics/overflow, 2026-12-08, F 5~6).
             const off = e.window ? (i === e.window[1] + 1 ? .3 : i === e.window[0] - 1 ? -.3 : 0) : 0, dy = y + off;
-            block(g, cx, dy, {w: cw * .8, d: SLOT.d * .8, h: H, z: SLOT.board.h, r: 4, color: 'dropped', shadow: false});
+            // With cellW the cell was made for its word: the dropped one stays wide enough to say it as large as the others.
+            const dw = cw * (e.cellW ? .92 : .8);
+            block(g, cx, dy, {w: dw, d: SLOT.d * .8, h: H, z: SLOT.board.h, r: 4, color: 'dropped', shadow: false});
             const top = make('g', {transform: topMatrix(cx, dy, SLOT.board.h + H)}, waits.includes(i) ? got(i) : g);
-            const size = Math.min(16, 16 * 1.15 * Stage.textWidth('88', 16, 850) / Stage.textWidth(String(value), 16, 850));
+            const size = e.cellW ? Math.min(16, 16 * (dw * 14 - 10) / Math.max(1, Stage.textWidth(String(value), 16, 850))) : Math.min(16, 16 * 1.15 * Stage.textWidth('88', 16, 850) / Stage.textWidth(String(value), 16, 850));
             if (value !== '') make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: '#4f5b63', 'data-answer': 'dropped'}, top).textContent = String(value);
           } else {
             const on = marked.includes(i);
@@ -3881,6 +3883,13 @@ Stage.objects = (() => {
           const lines = make('g', {class: 'cg-solid', transform: faceMatrix(.3, -.06, h - 10)}, g);
           for (const k of [0, 1]) make('path', {d: `M${-(w - 40) / 2} ${k * 5}H${(w - 40) / 2 - k * 14}`, stroke: '#87b3a9', 'stroke-width': 1.6, 'stroke-linecap': 'round'}, lines);
         }
+        // cover (linux/disk-full): another disk is mounted on the folder. A blue board with its name stands over the front, so what
+        // was in the folder before (slip) is seen behind it, covered. Left out, as before.
+        if (e.cover) {
+          block(g, 0, -.15, {w: W, d: .25, h: Math.round(h * .5), color: 'tripBlue', r: 6, shadow: false});
+          make('text', {x: 0, y: h * .25 + 5, fill: INK, 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle', 'data-answer': 'value'},
+            make('g', {class: 'cg-solid', transform: faceMatrix(0, -.28, Math.round(h * .5))}, g)).textContent = e.cover;
+        } else
         // The front board, lower than the back. open: true folds it down to under half the back, so the sheet inside
         // shows: a folder that was opened reads apart from a closed one without its plate (files-folders round 2 B 3).
         block(g, 0, -.15, {w: W, d: .25, h: e.open ? Math.round(h * .45) : h - 14, color: 'folder', r: 6, shadow: false});

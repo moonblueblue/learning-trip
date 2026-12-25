@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="침입을 알아챈 순간부터 무엇을 어떤 차례로 해야 할까요?">
+<title>침입을 알아챈 뒤 차례대로 할 일</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=dea12e381984e358"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f1ff277e84231dd6"></script>
+<script defer blocking="render" src="./incident-response.en.js?v=01ed336c778cf094"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 알아채고 되돌리기</p>
+    <h1>침입을 알아챈 뒤 차례대로 할 일</h1>
+    <p>침입을 알아챈 순간부터 무엇을 어떤 차례로 해야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">새벽 5시에 알아챈 침입</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">새벽 5시에 알아챈 침입</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/incident-response.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 이름표에 적힌 시각은 그 일이 일어난 때다. 빨간 서버는 공격자가 들어와 있는 서버, 흰 서버는 비운 서버, 초록 서버는 되살린 서버다. 시각은 이 레슨에서 정한 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "침입을 알아챈 순간부터 무엇을 어떤 차례로 해야 할까요?",
+ "terms": [
+  {
+   "term": "침해 사고",
+   "meaning": "보안 규칙을 어기거나 자산을 실제로 해친 보안 이벤트.",
+   "step": 3
+  },
+  {
+   "term": "봉쇄",
+   "meaning": "침해 사고가 더 퍼지지 않게 공격받은 기기나 계정을 떼어 놓거나 막는 일.",
+   "step": 4
+  },
+  {
+   "term": "사고 대응",
+   "meaning": "침해 사고를 알아챈 뒤 준비, 식별, 봉쇄, 제거, 복구, 교훈의 차례로 피해를 줄이고 되살리는 일.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "울린 경보",
+   "role": "문제",
+   "title": "공격자가 지금 서버 안에 있습니다",
+   "body": "새벽 5시, 미리 준비해 둔 감시 장치가 메일 서버에서 이상한 접속을 알렸습니다. 공격자는 지금도 그 안에 있습니다. 당장 서버를 지우고 싶은데, 그것부터 해도 될까요?",
+   "takeaway": "어느 서버가 빨갛고 누가 그것을 알렸는지 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "?"
+    ],
+    [
+     "뚫린 서버",
+     "1대"
+    ],
+    [
+     "시각",
+     "5시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "tag": "뚫림",
+      "harmed": true,
+      "done": null,
+      "tint": null,
+      "tagTone": "red"
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn0",
+      "text": "메일 서버",
+      "sub": null,
+      "align": "center"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "role": "1. 준비",
+      "tagGap": 34
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "5시 알림",
+      "align": "center"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "침입",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "carry": {
+       "value": "이상한 접속",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위의 공격자 컴퓨터에서 진한 선이 붉은 메일 서버로 갑니다. 메일 서버에는 뚫림이라고 적혀 있습니다. 메일 서버에서 왼쪽 아래의 감시 장치로 진한 선이 이어집니다. 감시 장치 위에는 1. 준비, 이름 둘째 줄에는 5시 알림이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 지우기",
+   "role": "해 보기",
+   "title": "하나만 지우면 다시 들어옵니다",
+   "body": "메일 서버부터 지우고 다시 켰습니다. 그런데 곧 또 뚫렸습니다. 공격자가 이미 파일 서버에도 숨어 있다가 그쪽에서 돌아온 것입니다.",
+   "takeaway": "메일 서버로 다시 들어간 선이 어디서 나왔는지 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "지우기"
+    ],
+    [
+     "뚫린 서버",
+     "2대"
+    ],
+    [
+     "시각",
+     "5시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "또 뚫림",
+      "harmed": true,
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn0",
+      "text": "메일 서버",
+      "sub": null,
+      "align": "center"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "role": "1. 준비",
+      "tagGap": 34
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "5시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "tag": "뚫림",
+      "harmed": true,
+      "done": null,
+      "tint": null,
+      "tagTone": "red"
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn0",
+      "text": "파일 서버",
+      "sub": null,
+      "align": "center"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "reference": true
+     },
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "reference": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "carry": {
+       "value": "다시 침입",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위에 붉은 파일 서버가 새로 나옵니다. 거기서 진한 선이 메일 서버로 가고, 메일 서버의 글자가 또 뚫림이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위 찾기",
+   "role": "해 보기",
+   "title": "먼저 어디까지 뚫렸는지 식별합니다",
+   "body": "이번에는 기록에서 번진 길을 따라가 뚫린 서버와 시각을 모두 찾습니다. 메일 서버는 1시, 파일 서버는 3시였습니다. 이렇게 자산을 실제로 해친 보안 이벤트를 침해 사고라고 합니다.",
+   "takeaway": "두 서버의 이름 아래에 적힌 시각을 견주어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "식별"
+    ],
+    [
+     "뚫린 서버",
+     "2대"
+    ],
+    [
+     "시각",
+     "5시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2. 식별 5시",
+      "harmed": true,
+      "tagTone": "red"
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn",
+      "text": "메일 서버",
+      "sub": "침해 사고 1시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "role": "1. 준비",
+      "tagGap": 34
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "5시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2. 식별 5시",
+      "harmed": true,
+      "tagTone": "red"
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn",
+      "text": "파일 서버",
+      "sub": "침해 사고 3시",
+      "align": "center",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "reference": true
+     },
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "reference": true
+     },
+     "fm": {
+      "from": "m",
+      "to": "f",
+      "carry": {
+       "value": "번진 길",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "메일 서버에서 파일 서버로 번진 길을 따라 진한 선이 갑니다. 붉은 두 서버의 위에 2. 식별 5시라고 적히고, 이름 둘째 줄에 메일 서버는 침해 사고 1시, 파일 서버는 침해 사고 3시라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 막기",
+   "role": "해 보기",
+   "title": "지우기 전에 길부터 막습니다",
+   "body": "공격자가 드나드는 길과 서버끼리 이어진 길을 함께 끊습니다. 아직 공격자의 것이 서버에 남아 있지만 더 번지지는 못합니다. 이렇게 번지지 않게 막는 일을 봉쇄라고 합니다.",
+   "takeaway": "끊긴 두 길과 아직 빨간 두 서버를 함께 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "봉쇄"
+    ],
+    [
+     "뚫린 서버",
+     "2대"
+    ],
+    [
+     "시각",
+     "6시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2. 식별 5시",
+      "harmed": true,
+      "tagTone": "red"
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn",
+      "text": "메일 서버",
+      "sub": "침해 사고 1시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "role": "1. 준비",
+      "tagGap": 34
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "5시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2. 식별 5시",
+      "harmed": true,
+      "tagTone": "red"
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn",
+      "text": "파일 서버",
+      "sub": "침해 사고 3시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "k1": {
+      "type": "label",
+      "at": "k1",
+      "text": "3. 봉쇄 6시",
+      "tone": "teal",
+      "align": "center"
+     },
+     "k2": {
+      "type": "label",
+      "at": "k2",
+      "text": "3. 봉쇄 6시",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "cut": true
+     },
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "reference": true
+     },
+     "fm": {
+      "from": "m",
+      "to": "f",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공격자 컴퓨터와 메일 서버 사이, 파일 서버와 메일 서버 사이의 두 선이 모두 끊긴 붉은 선이 되고 저마다 3. 봉쇄 6시라고 적힙니다. 두 서버는 아직 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비우기",
+   "role": "해 보기",
+   "title": "막은 뒤에 공격자를 제거합니다",
+   "body": "이제 두 서버에서 공격자가 심어 둔 프로그램과 계정을 모두 지웁니다. 바깥 길이 끊겨 있어 다시 들어오지 못하고, 둘 다 깨끗해졌으니 서버끼리는 다시 잇습니다. 다만 서버가 비어 있어서 아직 일을 하지 못합니다.",
+   "takeaway": "두 서버의 색과 위에 적힌 말이 함께 바뀐 것을 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "제거"
+    ],
+    [
+     "뚫린 서버",
+     "0대"
+    ],
+    [
+     "시각",
+     "7시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "4. 제거 7시",
+      "tagTone": "gray",
+      "tint": "paper"
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn",
+      "text": "메일 서버",
+      "sub": "침해 사고 1시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "role": "1. 준비",
+      "tagGap": 34
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "5시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "4. 제거 7시",
+      "tagTone": "gray",
+      "tint": "paper"
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn",
+      "text": "파일 서버",
+      "sub": "침해 사고 3시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "k1": {
+      "type": "label",
+      "at": "k1",
+      "text": "3. 봉쇄 6시",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "cut": true
+     },
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "reference": true
+     },
+     "fm": {
+      "from": "m",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "움직이는 값은 없습니다. 붉던 메일 서버와 파일 서버가 모두 희어지고 위에 4. 제거 7시라고 적힙니다. 두 서버 사이의 선은 다시 이어지고, 공격자 컴퓨터에서 오는 길은 끊긴 채입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되살리기",
+   "role": "해 보기",
+   "title": "깨끗한 사본으로 복구합니다",
+   "body": "뚫리기 전에 떠 둔 사본을 백업 서버에서 가져와 두 서버를 되살립니다. 틈이 된 비밀번호와 프로그램도 고친 뒤에 켭니다. 8시에 메일과 파일이 다시 열렸습니다.",
+   "takeaway": "백업 서버에서 나온 사본이 어디까지 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "복구"
+    ],
+    [
+     "뚫린 서버",
+     "0대"
+    ],
+    [
+     "시각",
+     "8시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "5. 복구 8시",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn",
+      "text": "메일 서버",
+      "sub": "침해 사고 1시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "role": "1. 준비",
+      "tagGap": 34
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "5시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "5. 복구 8시",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn",
+      "text": "파일 서버",
+      "sub": "침해 사고 3시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "k1": {
+      "type": "label",
+      "at": "k1",
+      "text": "3. 봉쇄 6시",
+      "tone": "teal",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "bn": {
+      "type": "label",
+      "at": "bn",
+      "text": "백업 서버",
+      "sub": null,
+      "align": "center"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "cut": true
+     },
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "reference": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "carry": {
+       "value": "메일 사본",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "bf": {
+      "from": "b",
+      "to": "f",
+      "carry": {
+       "value": "사본 둘",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위에 백업 서버가 새로 나옵니다. 거기서 진한 선이 파일 서버를 지나 메일 서버까지 가고, 두 서버가 차례로 초록이 되며 위에 5. 복구 8시라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "걸린 시간",
+   "role": "답",
+   "title": "차례대로 하고 걸린 시간을 잽니다",
+   "body": "식별, 봉쇄, 제거, 복구를 차례로 하는 이 일이 사고 대응입니다. 이번에는 알아채기까지 4시간, 막기까지 1시간, 되살리기까지 3시간이 걸렸습니다. 여러 사고에서 알아채기까지의 시간을 평균하면 MTTD, 되살리기까지의 시간을 평균하면 MTTR입니다.",
+   "takeaway": "침해 사고, 알림, 봉쇄에 적힌 시각을 찾아 빼 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "차례대로"
+    ],
+    [
+     "뚫린 서버",
+     "0대"
+    ],
+    [
+     "시각",
+     "8시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2 → 3 → 4 → 5. 복구",
+      "tagTone": "green",
+      "done": true
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn",
+      "text": "메일 서버",
+      "sub": "침해 사고 1시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "sub": null,
+      "role": "1. 준비",
+      "tagGap": 34
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "5시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2 → 3 → 4 → 5. 복구",
+      "tagTone": "green",
+      "done": true
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn",
+      "text": "파일 서버",
+      "sub": "침해 사고 3시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "k1": {
+      "type": "label",
+      "at": "k1",
+      "text": "3. 봉쇄 6시",
+      "tone": "teal",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w",
+       "m",
+       "f"
+      ],
+      "name": "사고 대응 1 → 6",
+      "tone": "teal",
+      "nameSide": "above",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "am": {
+      "from": "a",
+      "to": "m",
+      "cut": true
+     },
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "reference": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": {
+     "title": "얼마나 걸렸나",
+     "lines": [
+      "알아채기 5 − 1 = 4시간",
+      "막기 6 − 5 = 1시간"
+     ]
+    }
+   },
+   "description": "움직이는 값은 없습니다. 백업 서버는 빠지고, 1. 준비가 적힌 감시 장치와 두 서버를 두른 구역이 생깁니다. 이름은 사고 대응 1 → 6이고, 두 서버 위에는 2 → 3 → 4 → 5. 복구라고 적힙니다. 오른쪽 아래 카드에 알아채기 5 빼기 1은 4시간, 막기 6 빼기 5는 1시간이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 사고",
+   "role": "사례",
+   "title": "교훈이 다음 준비가 됩니다",
+   "body": "사고 뒤에 돌아보니 알아채는 데 가장 오래 걸렸습니다. 그 교훈으로 감시 장치가 더 자주 살피게 준비해 두었습니다. 다음 침입은 한 시간 만에 알아채 파일 서버로 번지기 전에 막았습니다.",
+   "takeaway": "이번에는 어느 서버가 뚫리지 않았는지 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "교훈과 준비"
+    ],
+    [
+     "뚫린 서버",
+     "0대"
+    ],
+    [
+     "시각",
+     "4시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2 → 3 → 4 → 5. 복구",
+      "tagTone": "green",
+      "done": true
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn",
+      "text": "메일 서버",
+      "sub": "침해 사고 1시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "tagGap": 34,
+      "tag": "6. 교훈 → 1"
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "2시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "green"
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn0",
+      "text": "파일 서버",
+      "align": "center"
+     },
+     "k1": {
+      "type": "label",
+      "at": "k1",
+      "text": "3. 봉쇄 3시",
+      "tone": "teal",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w",
+       "m",
+       "f"
+      ],
+      "name": "사고 대응 1 → 6",
+      "tone": "teal",
+      "nameSide": "above",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "carry": {
+       "value": "이상한 접속",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fm": {
+      "from": "m",
+      "to": "f",
+      "waiting": true
+     },
+     "a2": {
+      "from": "a",
+      "to": "m",
+      "reference": null,
+      "cut": true
+     }
+    },
+    "memo": {
+     "title": "얼마나 걸렸나",
+     "lines": [
+      "알아채기 2 − 1 = 1시간",
+      "막기 3 − 2 = 1시간"
+     ]
+    }
+   },
+   "description": "메일 서버에서 감시 장치로 진한 선이 갑니다. 감시 장치 위가 6. 교훈 → 1로 바뀌고 둘째 줄이 2시 알림이 됩니다. 메일 서버는 침해 사고 1시, 2 → 3 → 4 → 5. 복구이고, 끊긴 선에는 3. 봉쇄 3시라고 적힙니다. 파일 서버는 뚫린 적 없는 파란색이고, 메일 서버에서 그리로 가는 길은 아무것도 번지지 않은 점선입니다. 카드는 1시간과 1시간입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "막고 나서 지우고, 그다음 되살립니다",
+   "body": "먼저 범위를 식별하고 봉쇄한 뒤에 제거하고 복구합니다. 차례를 바꾸면 지운 자리로 공격자가 돌아옵니다. 끝난 뒤의 교훈은 다음 사고의 준비가 됩니다.",
+   "takeaway": "시각이 빠른 것부터 이름표를 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "할 일",
+     "여섯 일을 차례로"
+    ],
+    [
+     "뚫린 서버",
+     "0대"
+    ],
+    [
+     "시각",
+     "4시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bug",
+      "name": false,
+      "nameSide": "below",
+      "sub": null
+     },
+     "an": {
+      "type": "label",
+      "at": "an",
+      "text": "공격자 컴퓨터",
+      "sub": null,
+      "align": "center"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tag": "2 → 3 → 4 → 5. 복구",
+      "tagTone": "green",
+      "done": true
+     },
+     "mn": {
+      "type": "label",
+      "at": "mn",
+      "text": "메일 서버",
+      "sub": "침해 사고 1시",
+      "align": "center",
+      "tone": "teal"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "radar",
+      "name": false,
+      "nameSide": "below",
+      "tagGap": 34,
+      "tag": "6. 교훈 → 1"
+     },
+     "wn": {
+      "type": "label",
+      "at": "wn",
+      "text": "감시 장치",
+      "sub": "2시 알림",
+      "align": "center"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "green"
+     },
+     "fn": {
+      "type": "label",
+      "at": "fn0",
+      "text": "파일 서버",
+      "align": "center"
+     },
+     "k1": {
+      "type": "label",
+      "at": "k1",
+      "text": "3. 봉쇄 3시",
+      "tone": "teal",
+      "align": "center"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "w",
+       "m",
+       "f"
+      ],
+      "name": "사고 대응 1 → 6",
+      "tone": "teal",
+      "nameSide": "above",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mw": {
+      "from": "m",
+      "to": "w",
+      "reference": true
+     },
+     "fm": {
+      "from": "m",
+      "to": "f",
+      "waiting": true
+     },
+     "a2": {
+      "from": "a",
+      "to": "m",
+      "reference": null,
+      "cut": true
+     }
+    },
+    "memo": "준비 → 식별 → 봉쇄 → 제거 → 복구 → 교훈"
+   },
+   "description": "움직이는 값은 없습니다. 앞 단계의 그림 그대로입니다. 1. 준비, 6. 교훈과 침해 사고 1시, 2시 알림, 3. 봉쇄 3시, 2 → 3 → 4 → 5. 복구가 이름표에 남아 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-19.4, 12.0], "w": [0, 0], "m": [0, 12.0], "f": [0, 24.0], "b": [0, 36.0], "wn": [6.57, -0.86], "zn": [-12.86, 25.43], "an": [-24.4, 17.0], "mn": [7.89, 10.89], "fn": [7.79, 23.21], "bn": [6.16, 33.69], "mn0": [6.04, 11.89], "fn0": [6.04, 23.89], "k1": [-14.7, 7.43], "kz": [-7.68, 6.89], "k2": [6.14, 15.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
