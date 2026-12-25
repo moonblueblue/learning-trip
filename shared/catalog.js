@@ -4149,6 +4149,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "parallel-distributed/rpc"
+            },
+            {
+              "id": "14",
+              "ref": "parallel-distributed/backpressure"
             }
           ]
         }
@@ -14800,6 +14804,22 @@ const courseCatalog = {
           "page": "parallel-distributed/speedup-laws.html"
         },
         {
+          "id": "backpressure",
+          "title": "느린 서버에 메시지 보내기",
+          "titleEn": "Sending to a slow server",
+          "question": "받는 쪽이 느려 메시지가 쌓이면, 보내는 쪽은 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/rpc",
+            "software-engineering/async",
+            "computer-architecture/io-basics",
+            "os/condvar",
+            "network/flow",
+            "network/queueing-delay"
+          ],
+          "page": "parallel-distributed/backpressure.html"
+        },
+        {
           "id": "overheads",
           "title": "나누는 데 드는 시간",
           "titleEn": "The time that splitting costs",
@@ -18086,6 +18106,7 @@ const courseCatalog = {
     "parallel-distributed/lock-avoidance": "parallel-distributed",
     "parallel-distributed/barriers": "parallel-distributed",
     "parallel-distributed/rpc": "parallel-distributed",
+    "parallel-distributed/backpressure": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
