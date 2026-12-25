@@ -4119,10 +4119,14 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "8",
-              "ref": "parallel-distributed/tail-latency"
+              "ref": "parallel-distributed/speedup-laws"
             },
             {
               "id": "9",
+              "ref": "parallel-distributed/tail-latency"
+            },
+            {
+              "id": "10",
               "ref": "parallel-distributed/lock-avoidance"
             }
           ]
@@ -14711,6 +14715,22 @@ const courseCatalog = {
             "os/multicore"
           ],
           "page": "parallel-distributed/work-stealing.html"
+        },
+        {
+          "id": "speedup-laws",
+          "title": "일을 키우면 달라지는 배수",
+          "titleEn": "A speedup that grows with the work",
+          "question": "순차 부분이 5%인 프로그램을 코어 64개에서 돌리며 일을 코어 수만큼 키우면, 속도 향상은 몇 배로 셀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/task-graph",
+            "computer-architecture/amdahl",
+            "computer-architecture/scaling",
+            "computer-architecture/power-wall",
+            "computing-basics/parallel-limit",
+            "computing-basics/parallel"
+          ],
+          "page": "parallel-distributed/speedup-laws.html"
         }
       ]
     },
@@ -17963,6 +17983,7 @@ const courseCatalog = {
     "parallel-distributed/granularity": "parallel-distributed",
     "parallel-distributed/work-stealing": "parallel-distributed",
     "parallel-distributed/reduction": "parallel-distributed",
+    "parallel-distributed/speedup-laws": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "parallel-distributed/lock-avoidance": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
