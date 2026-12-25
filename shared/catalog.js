@@ -4140,6 +4140,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "parallel-distributed/barriers"
+            },
+            {
+              "id": "14",
+              "ref": "parallel-distributed/false-sharing"
             }
           ]
         },
@@ -4151,11 +4155,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "parallel-distributed/rpc"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "parallel-distributed/backpressure"
             }
           ]
@@ -14852,6 +14856,20 @@ const courseCatalog = {
             "computer-architecture/power-wall"
           ],
           "page": "parallel-distributed/overheads.html"
+        },
+        {
+          "id": "false-sharing",
+          "title": "따로 세는데도 더 느린 두 스레드",
+          "titleEn": "Two threads, two counters, still slower",
+          "question": "두 스레드가 서로 다른 변수만 고칠 때, 스레드를 하나에서 둘로 늘리면 빠르기는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/overheads",
+            "computer-architecture/cache-mapping",
+            "computer-architecture/cache-coherence",
+            "os/threads"
+          ],
+          "page": "parallel-distributed/false-sharing.html"
         }
       ]
     },
@@ -18125,6 +18143,7 @@ const courseCatalog = {
     "parallel-distributed/tail-latency": "parallel-distributed",
     "parallel-distributed/lock-avoidance": "parallel-distributed",
     "parallel-distributed/barriers": "parallel-distributed",
+    "parallel-distributed/false-sharing": "parallel-distributed",
     "parallel-distributed/rpc": "parallel-distributed",
     "parallel-distributed/backpressure": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
