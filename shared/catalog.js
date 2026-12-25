@@ -4143,6 +4143,10 @@ const courseCatalog = {
             },
             {
               "id": "14",
+              "ref": "parallel-distributed/safety-liveness"
+            },
+            {
+              "id": "15",
               "ref": "parallel-distributed/false-sharing"
             }
           ]
@@ -4155,15 +4159,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "parallel-distributed/rpc"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "parallel-distributed/serialization"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "parallel-distributed/backpressure"
             }
           ]
@@ -14862,6 +14866,23 @@ const courseCatalog = {
           "page": "parallel-distributed/overheads.html"
         },
         {
+          "id": "safety-liveness",
+          "title": "틀리지도 끝나지도 않는 프로그램",
+          "titleEn": "Never wrong, never done",
+          "question": "잠금을 쓴 프로그램이 틀린 값은 내지 않는데 끝나지도 않는다면, 맞게 동작한 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/barriers",
+            "os/concbugs",
+            "os/deadlock",
+            "os/deadlock-handling",
+            "os/priority-inversion",
+            "os/mlfq",
+            "os/race"
+          ],
+          "page": "parallel-distributed/safety-liveness.html"
+        },
+        {
           "id": "serialization",
           "title": "객체를 바이트로 보내기",
           "titleEn": "Sending an object as bytes",
@@ -18164,6 +18185,7 @@ const courseCatalog = {
     "parallel-distributed/tail-latency": "parallel-distributed",
     "parallel-distributed/lock-avoidance": "parallel-distributed",
     "parallel-distributed/barriers": "parallel-distributed",
+    "parallel-distributed/safety-liveness": "parallel-distributed",
     "parallel-distributed/false-sharing": "parallel-distributed",
     "parallel-distributed/rpc": "parallel-distributed",
     "parallel-distributed/serialization": "parallel-distributed",

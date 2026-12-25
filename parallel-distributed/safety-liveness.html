@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="잠금을 쓴 프로그램이 틀린 값은 내지 않는데 끝나지도 않는다면, 맞게 동작한 걸까요?">
+<title>틀리지도 끝나지도 않는 프로그램</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=82cdef0f078b3473"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f92ed4f34ea39c03"></script>
+<script defer blocking="render" src="./safety-liveness.en.js?v=e4ba90d6847662b6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 같은 값을 여럿이 만지면</p>
+    <h1>틀리지도 끝나지도 않는 프로그램</h1>
+    <p>잠금을 쓴 프로그램이 틀린 값은 내지 않는데 끝나지도 않는다면, 맞게 동작한 걸까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 통장 사이에서 돈을 옮기는 두 스레드</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 통장 사이에서 돈을 옮기는 두 스레드</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/safety-liveness.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 금액의 단위는 만 원이고 지어낸 예이다. 두 통장은 100씩으로 시작한다. A 는 통장 1에서 2로 30을, B 는 통장 2에서 1로 50을 옮긴다. 맞게 끝나면 120과 80이고, 옮기기만 하므로 합은 언제 보아도 200이어야 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "잠금을 쓴 프로그램이 틀린 값은 내지 않는데 끝나지도 않는다면, 맞게 동작한 걸까요?",
+ "terms": [
+  {
+   "term": "안전성 성질",
+   "meaning": "나쁜 일은 결코 일어나지 않는다는 꼴의 약속. 여기서는 두 통장의 합이 틀리지 않는다는 것이다.",
+   "step": 2
+  },
+  {
+   "term": "활동성 성질",
+   "meaning": "좋은 일은 결국 일어난다는 꼴의 약속. 여기서는 두 스레드가 옮기기를 결국 끝낸다는 것이다.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈춘 프로그램",
+   "role": "문제",
+   "title": "틀린 값은 없는데 끝나지 않습니다",
+   "body": "스레드 A 는 통장 1에서 2로 30만 원을, B 는 통장 2에서 1로 50만 원을 옮깁니다. 통장마다 잠금을 걸어 한 번에 하나만 고치게 했습니다. 두 통장의 합은 200만 원 그대로인데, 아무리 기다려도 둘 다 끝나지 않습니다.",
+   "takeaway": "오른쪽 두 종이에 적힌 약속을 하나씩 읽고, 지금 지켜지고 있는지 생각해 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "안 끝남"
+    ],
+    [
+     "깨진 약속",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "sub": null,
+      "run": "stopped",
+      "done": null,
+      "tag": "잠금 2 기다림",
+      "tagTone": "amber",
+      "reveal": null
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "sub": null,
+      "run": "stopped",
+      "done": null,
+      "tag": "잠금 1 기다림",
+      "tagTone": "amber",
+      "reveal": null
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "100",
+       "100"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "icon": null,
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": null,
+      "reveal": null
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "?",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: ?",
+       ""
+      ],
+      "w": 140,
+      "harmed": null,
+      "rowTone": {
+       "1": "gray"
+      },
+      "reveal": null
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "?",
+      "rows": [
+       "결국 끝난다",
+       "지금: ?",
+       "",
+       "",
+       ""
+      ],
+      "w": 140,
+      "harmed": null,
+      "rowTone": {
+       "1": "gray"
+      },
+      "reveal": null
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "reference": null,
+      "relation": null
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "reference": null,
+      "relation": null
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "reference": null,
+      "relation": null
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "cut": null,
+      "reference": null,
+      "relation": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 메모리 판에 잠금 1은 초록 A, 잠금 2는 초록 B, 통장은 100과 100이다. 위에는 합 200이라 적혀 있다. 왼쪽 위 스레드 A 와 왼쪽 아래 스레드 B 는 회색으로 멈춰 서로의 잠금을 기다린다. 통장에서 두 종이로 점선이 간다. 위 종이에는 틀린 값이 없다, 아래 종이에는 결국 끝난다가 적혀 있고, 둘 다 지금은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잠금 빼 보기",
+   "role": "해 보기",
+   "title": "잠금을 빼면 끝나지만 값이 틀립니다",
+   "body": "잠금을 빼면 둘 다 금세 끝납니다. 그런데 B 가 50을 뺀 통장 2를 A 가 옛 값으로 덮어써서 합이 250이 되었습니다. 이렇게 경쟁 상태가 깨는 약속, 틀린 값이 없다는 약속이 안전성 성질입니다.",
+   "takeaway": "붉어진 종이와 그대로인 종이에 각각 무엇이 갔는지 견주어 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "250"
+    ],
+    [
+     "끝났나",
+     "끝남"
+    ],
+    [
+     "깨진 약속",
+     "안전성 성질"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "done": true,
+      "tag": "끝남",
+      "tagTone": "green"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "done": true,
+      "tag": "끝남",
+      "tagTone": "green"
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       null,
+       null,
+       "120",
+       "130"
+      ],
+      "labels": [
+       "잠금 없음",
+       "잠금 없음",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "harmed": [
+       3
+      ],
+      "reveal": [
+       2,
+       3
+      ]
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 250",
+      "tone": "red"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 깨짐",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "harmed": true,
+      "rowTone": {
+       "1": "red"
+      },
+      "reveal": [
+       1,
+       2,
+       "harmed"
+      ]
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "?",
+      "rows": [
+       "결국 끝난다",
+       "지금: 지킴",
+       "",
+       "",
+       ""
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": {
+       "value": "30",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": {
+       "value": "50",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": {
+       "value": "합 250",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": {
+       "value": "끝남",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "메모리 판의 잠금 칸은 점선 자리만 남고 잠금 없음이라 적힌다. 스레드 A 가 30을, B 가 50을 보내 둘 다 초록으로 끝난다. 통장은 120과 붉은 130이 되고 위에 붉게 합 250이라 적힌다. 통장에서 위 종이로 합 250이, 아래 종이로 끝남이 간다. 안전성 성질이라는 이름이 붙은 위 종이가 붉어지며 깨짐과 경쟁 상태가 적히고, 아래 종이에는 지킴이 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 잠그기",
+   "role": "해 보기",
+   "title": "잠그면 값은 맞지만 끝나지 않습니다",
+   "body": "다시 잠그면 처음 모습으로 돌아옵니다. A 는 잠금 1을 쥐고 2를, B 는 2를 쥐고 1을 기다리는 교착 상태입니다. 이렇게 교착 상태가 깨는 약속, 결국 끝난다는 약속이 활동성 성질입니다.",
+   "takeaway": "앞 단계와 견주어 붉은 종이가 바뀐 것을 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "안 끝남"
+    ],
+    [
+     "깨진 약속",
+     "활동성 성질"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "잠금 2 기다림",
+      "tagTone": "amber",
+      "run": "stopped"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "잠금 1 기다림",
+      "tagTone": "amber",
+      "run": "stopped"
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "100",
+       "100"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 지킴",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       1
+      ]
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "활동성 성질",
+      "rows": [
+       "결국 끝난다",
+       "지금: 깨짐",
+       "깨는 것: 교착 상태",
+       "",
+       ""
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "red"
+      },
+      "harmed": true,
+      "reveal": [
+       1,
+       2,
+       "harmed"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": {
+       "value": "잠금 2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": {
+       "value": "잠금 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": {
+       "value": "합 200",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": {
+       "value": "안 끝남",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "메모리 판에 잠금이 돌아와 잠금 1은 초록 A, 잠금 2는 초록 B 이고 값은 100과 100, 합 200이다. 스레드 A 는 잠금 2를, B 는 잠금 1을 달라고 보내고 회색으로 멈춘다. 통장에서 위 종이로 합 200이, 아래 종이로 안 끝남이 간다. 안전성 성질 종이는 지킴으로 돌아오고, 활동성 성질이라는 이름이 붙은 아래 종이가 붉어지며 깨짐과 교착 상태가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "놓고 다시 하기",
+   "role": "해 보기",
+   "title": "바쁘게 움직여도 끝나지 않습니다",
+   "body": "둘째 잠금을 못 잡으면 쥔 것을 놓고 다시 하게 고쳤습니다. 그런데 둘이 똑같은 때에 잡고 놓기를 되풀이합니다. 멈춘 스레드는 없어도 끝나지 않으니, 라이브락도 활동성 성질을 깹니다.",
+   "takeaway": "두 스레드가 초록으로 돌고 있는데도 붉은 종이가 그대로인 것을 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "안 끝남"
+    ],
+    [
+     "깨진 약속",
+     "활동성 성질"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "또 놓음",
+      "tagTone": "red",
+      "run": "running",
+      "sub": "안 되면 다시"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "또 놓음",
+      "tagTone": "red",
+      "run": "running",
+      "sub": "안 되면 다시"
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "–",
+       "–",
+       "100",
+       "100"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 지킴",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "활동성 성질",
+      "rows": [
+       "결국 끝난다",
+       "지금: 깨짐",
+       "깨는 것: 교착 상태",
+       "깨는 것: 라이브락",
+       ""
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "red"
+      },
+      "harmed": true,
+      "reveal": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": {
+       "value": "놓음",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": {
+       "value": "놓음",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": {
+       "value": "합 200",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": {
+       "value": "안 끝남",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "ra": {
+      "from": "tha",
+      "to": "tha",
+      "relation": true,
+      "loop": {
+       "side": "-x",
+       "reach": 5.2,
+       "spread": 1.3
+      }
+     },
+     "rb": {
+      "from": "thb",
+      "to": "thb",
+      "relation": true,
+      "loop": {
+       "side": "-x",
+       "reach": 5.2,
+       "spread": 1.3
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "두 스레드가 초록으로 돌고 위에 또 놓음, 아래에 안 되면 다시라 적히며 저마다 자신에게 돌아오는 고리가 있다. 둘 다 메모리로 놓음을 보내 두 잠금 칸이 흰색으로 빈다. 값은 100과 100, 합 200이다. 통장에서 위 종이로 합 200이, 아래 종이로 안 끝남이 가고, 붉은 활동성 성질 종이에 라이브락이 더 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밀리는 B",
+   "role": "해 보기",
+   "title": "한쪽만 끝나도 약속은 깨집니다",
+   "body": "이번에는 A 에게 옮길 일이 끝없이 이어집니다. A 가 잠금을 놓자마자 다시 잡아서 B 는 차례를 얻지 못합니다. B 가 끝나지 않으니, 기아도 활동성 성질을 깹니다.",
+   "takeaway": "두 잠금을 모두 A 가 쥐고 있는 것과 B 의 상태를 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "안 끝남"
+    ],
+    [
+     "깨진 약속",
+     "활동성 성질"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "또 잡음",
+      "tagTone": "amber",
+      "run": "running"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "잠금 1 기다림",
+      "tagTone": "amber",
+      "run": "stopped"
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "70",
+       "130"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "–",
+       "1": "–",
+       "2": "100",
+       "3": "100"
+      }
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 지킴",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "활동성 성질",
+      "rows": [
+       "결국 끝난다",
+       "지금: 깨짐",
+       "깨는 것: 교착 상태",
+       "깨는 것: 라이브락",
+       "깨는 것: 기아"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "red"
+      },
+      "harmed": true,
+      "reveal": [
+       4
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": {
+       "value": "30",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": {
+       "value": "잠금 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": {
+       "value": "합 200",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": {
+       "value": "안 끝남",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "스레드 A 만 초록으로 돌며 또 잡음이라 적히고 두 잠금을 모두 쥔다. 스레드 B 는 회색으로 멈춰 잠금 1을 기다린다. 통장은 70과 130, 합 200이다. 통장에서 위 종이로 합 200이, 아래 종이로 안 끝남이 가고, 붉은 활동성 성질 종이에 기아가 더 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음 다시 보기",
+   "role": "답",
+   "title": "한 약속만 지켰으니 맞게 동작한 것이 아닙니다",
+   "body": "처음 프로그램으로 돌아옵니다. 합이 200이니 안전성 성질은 지켰지만, 둘 다 멈췄으니 활동성 성질은 깨졌습니다. 맞는 프로그램이라면 두 약속을 모두 지켜야 합니다.",
+   "takeaway": "통장에서 갈라진 두 길을 따라가 지킴과 깨짐을 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "안 끝남"
+    ],
+    [
+     "깨진 약속",
+     "활동성 성질"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "잠금 2 기다림",
+      "tagTone": "amber",
+      "run": "stopped"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "잠금 1 기다림",
+      "tagTone": "amber",
+      "run": "stopped"
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "B",
+       "100",
+       "100"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 지킴",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "활동성 성질",
+      "rows": [
+       "결국 끝난다",
+       "지금: 깨짐",
+       "깨는 것: 교착 상태",
+       "깨는 것: 라이브락",
+       "깨는 것: 기아"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "red"
+      },
+      "harmed": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": {
+       "value": "잠금 2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": {
+       "value": "잠금 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": {
+       "value": "합 200",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": {
+       "value": "안 끝남",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "1단계의 모습이다. 잠금 1은 A, 잠금 2는 B, 통장은 100과 100, 합 200이고 두 스레드는 회색으로 멈춰 있다. 통장에서 위 종이로 합 200이, 아래 종이로 안 끝남이 간다. 안전성 성질 종이는 지킴, 붉은 활동성 성질 종이는 깨짐이고 교착 상태, 라이브락, 기아가 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 차례로 잡기",
+   "role": "사례",
+   "title": "늘 1번부터 잡으면 교착 상태가 막힙니다",
+   "body": "둘 다 잠금 1을 먼저, 2를 나중에 잡게 고칩니다. A 가 1을 쥐면 B 는 아무것도 쥐지 못한 채 1을 기다리니, 서로를 기다리는 일이 없습니다. A 가 끝나 잠금을 놓으면 B 가 잡아 끝내고, 통장은 120과 80입니다.",
+   "takeaway": "선의 번호를 따라 누가 먼저 끝나는지 보고, 두 종이의 판정을 읽어 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "끝남"
+    ],
+    [
+     "깨진 약속",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "잠금 1 먼저",
+      "tagTone": "green",
+      "done": true
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "잠금 1 먼저",
+      "tagTone": "green",
+      "done": true
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "–",
+       "–",
+       "120",
+       "80"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "reveal": [
+       2,
+       3
+      ],
+      "was": {
+       "2": "100",
+       "3": "100"
+      }
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 지킴",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "활동성 성질",
+      "rows": [
+       "결국 끝난다",
+       "지금: 지킴",
+       "막음: 교착 상태",
+       "깨는 것: 라이브락",
+       "깨는 것: 기아"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": {
+       "value": "30",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": {
+       "value": "50",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": {
+       "value": "합 200",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": {
+       "value": "끝남",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "스레드 A 가 먼저 30을, 이어 B 가 50을 보내고 둘 다 초록으로 끝난다. 위에는 잠금 1 먼저라고 적혀 있다. 두 잠금 칸은 비었고 통장은 120과 80, 합 200이다. 이어 위 종이로 합 200이, 아래 종이로 끝남이 가서 두 종이 모두 지킴이 되고, 활동성 성질 종이에 교착 상태를 막았다고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무작위로 쉬기",
+   "role": "사례",
+   "title": "저마다 다르게 쉬면 라이브락이 풀립니다",
+   "body": "놓고 다시 하는 쪽은, 놓은 뒤 무작위로 고른 시간만큼 쉬게 합니다. A 는 3ms, B 는 8ms 를 쉬어 다시 잡는 때가 어긋납니다. 먼저 일어난 A 가 둘 다 잡아 끝내고, B 가 뒤따라 끝냅니다.",
+   "takeaway": "두 스레드의 고리와 그 위에 적힌 쉰 시간을 견주어 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "끝남"
+    ],
+    [
+     "깨진 약속",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "무작위 3ms 쉼",
+      "tagTone": "green",
+      "done": true,
+      "sub": "안 되면 다시"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "무작위 8ms 쉼",
+      "tagTone": "green",
+      "done": true,
+      "sub": "안 되면 다시"
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "–",
+       "–",
+       "120",
+       "80"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below",
+      "reveal": [
+       2,
+       3
+      ],
+      "was": {
+       "2": "100",
+       "3": "100"
+      }
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 지킴",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "활동성 성질",
+      "rows": [
+       "결국 끝난다",
+       "지금: 지킴",
+       "막음: 교착 상태",
+       "막음: 라이브락",
+       "깨는 것: 기아"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "reveal": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "carry": {
+       "value": "30",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "carry": {
+       "value": "50",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "carry": {
+       "value": "합 200",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "carry": {
+       "value": "끝남",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "ra": {
+      "from": "tha",
+      "to": "tha",
+      "relation": true,
+      "loop": {
+       "side": "-x",
+       "reach": 5.2,
+       "spread": 1.3
+      }
+     },
+     "rb": {
+      "from": "thb",
+      "to": "thb",
+      "relation": true,
+      "loop": {
+       "side": "-x",
+       "reach": 5.2,
+       "spread": 1.3
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "스레드 A 위에는 무작위 3ms 쉼, B 위에는 무작위 8ms 쉼, 둘 다 아래에는 안 되면 다시라 적혀 있고 자신에게 돌아오는 고리가 있다. A 가 먼저 30을, 이어 B 가 50을 보내고 둘 다 초록으로 끝난다. 통장은 120과 80, 합 200이다. 두 종이 모두 지킴이고, 활동성 성질 종이에 라이브락도 막았다고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "두 약속을 따로 확인합니다",
+   "body": "안전성 성질은 나쁜 일이 결코 일어나지 않는다는 약속이고, 활동성 성질은 좋은 일이 결국 일어난다는 약속입니다. 잠금은 앞의 약속을 지켜 주지만, 뒤의 약속은 따로 챙겨야 합니다. 남은 기아는 오래 기다린 스레드에게 차례를 주어 막습니다.",
+   "takeaway": "두 종이에 적힌 이름들을 약속마다 짝지어 보세요.",
+   "chips": [
+    [
+     "통장의 합",
+     "200"
+    ],
+    [
+     "끝났나",
+     "끝남"
+    ],
+    [
+     "깨진 약속",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "tha": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "무작위 3ms 쉼",
+      "tagTone": "green",
+      "done": true,
+      "sub": "안 되면 다시"
+     },
+     "thb": {
+      "type": "device",
+      "icon": "spline",
+      "size": "small",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "무작위 8ms 쉼",
+      "tagTone": "green",
+      "done": true,
+      "sub": "안 되면 다시"
+     },
+     "acc": {
+      "type": "slots-row",
+      "cells": [
+       "–",
+       "–",
+       "120",
+       "80"
+      ],
+      "labels": [
+       "잠금 1",
+       "잠금 2",
+       "통장 1",
+       "통장 2"
+      ],
+      "labelW": 6.1,
+      "name": "메모리",
+      "nameSide": "below"
+     },
+     "say": {
+      "type": "label",
+      "at": "acc",
+      "dx": -8.4,
+      "dy": 8.4,
+      "text": "합 200",
+      "tone": "paper"
+     },
+     "saf": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "안전성 성질",
+      "rows": [
+       "틀린 값이 없다",
+       "지금: 지킴",
+       "깨는 것: 경쟁 상태"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "liv": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "활동성 성질",
+      "rows": [
+       "결국 끝난다",
+       "지금: 지킴",
+       "막음: 교착 상태",
+       "막음: 라이브락",
+       "깨는 것: 기아"
+      ],
+      "w": 140,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "tha",
+      "to": "acc",
+      "reference": true
+     },
+     "b": {
+      "from": "thb",
+      "to": "acc",
+      "reference": true
+     },
+     "s": {
+      "from": "acc",
+      "to": "saf",
+      "reference": true
+     },
+     "l": {
+      "from": "acc",
+      "to": "liv",
+      "reference": true
+     },
+     "ra": {
+      "from": "tha",
+      "to": "tha",
+      "relation": true,
+      "loop": {
+       "side": "-x",
+       "reach": 5.2,
+       "spread": 1.3
+      }
+     },
+     "rb": {
+      "from": "thb",
+      "to": "thb",
+      "relation": true,
+      "loop": {
+       "side": "-x",
+       "reach": 5.2,
+       "spread": 1.3
+      }
+     }
+    },
+    "memo": "맞는 프로그램 = 안전성 성질 + 활동성 성질"
+   },
+   "description": "두 스레드가 무작위 3ms 쉼과 8ms 쉼이라 적힌 채 초록으로 끝나 있고 통장은 120과 80, 합 200이다. 안전성 성질 종이에는 경쟁 상태가, 활동성 성질 종이에는 막은 교착 상태와 라이브락, 그리고 기아가 적혀 있으며 둘 다 지킴이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"acc": [0, 0], "tha": [-15, 0], "thb": [0, -16], "saf": [0, 17], "liv": [21, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
