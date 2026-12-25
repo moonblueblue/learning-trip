@@ -3609,6 +3609,10 @@ const courseCatalog = {
             {
               "id": "66",
               "ref": "security/timeline-analysis"
+            },
+            {
+              "id": "67",
+              "ref": "security/anti-forensics"
             }
           ]
         },
@@ -3620,47 +3624,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "security/security-requirements"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "security/assurance"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "security/governance"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "security/data-law"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "security/compliance"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "security/multiparty-computation"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "security/blockchain"
             },
             {
-              "id": "77",
+              "id": "78",
               "ref": "security/quantum"
             }
           ]
@@ -13108,6 +13112,19 @@ const courseCatalog = {
             "os/data-protection"
           ],
           "page": "security/backup-resilience.html"
+        },
+        {
+          "id": "anti-forensics",
+          "title": "지우고 꾸민 흔적 드러내기",
+          "titleEn": "Exposing erased and faked traces",
+          "question": "공격자가 기록을 지우고 파일 시각을 바꿨다면, 그 꾸밈을 무엇으로 알아챌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/timeline-analysis",
+            "security/audit-trail",
+            "security/security-operations"
+          ],
+          "page": "security/anti-forensics.html"
         }
       ]
     },
@@ -16216,6 +16233,7 @@ const courseCatalog = {
     "security/backup-resilience": "security",
     "security/forensics": "security",
     "security/timeline-analysis": "security",
+    "security/anti-forensics": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
     "security/penetration-testing": "security",
