@@ -3636,7 +3636,9 @@ Stage.objects = (() => {
           if (value !== '' && value != null) make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, face).textContent = String(value);
           if (e.icon) icon(g, ...P(0, -half, D.h * .5), iconOf(e.icon, 'device'), D.icon * .7).classList.add('cg-icon');
         }
-        else if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');
+        // iconSnug (parallel-distributed/system-architectures round 1 F): the icon a little smaller, for one whose square corners
+        // come close to the slanted top edges of a part or small box (server). Left out, as before.
+        else if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon * (e.iconSnug ? .8 : 1)).classList.add('cg-icon');
         if (onTop) make('text', {x: cx, y: base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
         // nameSide (v2.55, check-objects.py): the name past the right corner runs along a line leaving in the flow's
         // direction (+y) and stands 5.3 px from it whatever the name; 'left' puts it past the left corner, 'below'

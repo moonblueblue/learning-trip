@@ -4180,6 +4180,10 @@ const courseCatalog = {
             },
             {
               "id": "21",
+              "ref": "parallel-distributed/system-architectures"
+            },
+            {
+              "id": "22",
               "ref": "parallel-distributed/transparency"
             }
           ]
@@ -14926,6 +14930,23 @@ const courseCatalog = {
           "page": "parallel-distributed/false-sharing.html"
         },
         {
+          "id": "system-architectures",
+          "title": "사진이 지나는 네 가지 길",
+          "titleEn": "Four ways for a photo to go",
+          "question": "사진 공유 서비스를 서버 한 곳에 둘 때, 층을 나눠 둘 때, 사용자 기기끼리 나눌 때, 사용자 가까이 작은 서버를 둘 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/why-distribute",
+            "computing-basics/client-server",
+            "database/system-structure",
+            "network/p2p",
+            "network/video-cdn",
+            "software-engineering/architecture-styles",
+            "software-engineering/monolith-microservices"
+          ],
+          "page": "parallel-distributed/system-architectures.html"
+        },
+        {
           "id": "schema-evolution",
           "title": "메시지의 칸이 바뀔 때",
           "titleEn": "When a message’s fields change",
@@ -18248,6 +18269,7 @@ const courseCatalog = {
     "parallel-distributed/serialization": "parallel-distributed",
     "parallel-distributed/schema-evolution": "parallel-distributed",
     "parallel-distributed/backpressure": "parallel-distributed",
+    "parallel-distributed/system-architectures": "parallel-distributed",
     "parallel-distributed/transparency": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",

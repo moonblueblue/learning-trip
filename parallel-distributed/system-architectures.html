@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사진 공유 서비스를 서버 한 곳에 둘 때, 층을 나눠 둘 때, 사용자 기기끼리 나눌 때, 사용자 가까이 작은 서버를 둘 때 무엇이 달라질까요?">
+<title>사진이 지나는 네 가지 길</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=231e2ed8596a455d"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=09e9d9308da5516c"></script>
+<script defer blocking="render" src="./system-architectures.en.js?v=3c72a1e6746483c2"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 무엇을 어디에 두고 어떻게 찾나</p>
+    <h1>사진이 지나는 네 가지 길</h1>
+    <p>사진 공유 서비스를 서버 한 곳에 둘 때, 층을 나눠 둘 때, 사용자 기기끼리 나눌 때, 사용자 가까이 작은 서버를 둘 때 무엇이 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">런던에서 런던으로 보내는 사진 한 장</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">런던에서 런던으로 보내는 사진 한 장</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/system-architectures.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 시간과 처리량은 지어낸 예이다. 사진을 보내면 누군가 작은 사진으로 줄여서 친구에게 보인다. 지연은 보낸 때부터 친구가 볼 때까지이고, 초당은 1초에 줄일 수 있는 사진 수이다. 런던과 서울 사이는 한쪽에 120ms, 런던 안은 10ms, 줄이기는 20ms, 층을 거치는 데 모두 20ms가 든다고 둔다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "사진 공유 서비스를 서버 한 곳에 둘 때, 층을 나눠 둘 때, 사용자 기기끼리 나눌 때, 사용자 가까이 작은 서버를 둘 때 무엇이 달라질까요?",
+ "terms": [
+  {
+   "term": "에지 컴퓨팅",
+   "meaning": "데이터를 멀리 있는 큰 서버로 보내지 않고, 그 데이터가 생기는 사용자 가까이의 작은 서버나 기기에서 먼저 처리하는 방식. 여기서는 런던의 작은 서버가 사진을 먼저 줄인다.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 도시의 친구",
+   "role": "문제",
+   "title": "옆 동네 친구에게 보내는데 서울을 거칩니다",
+   "body": "런던에서 찍은 사진을 런던의 친구에게 보냅니다. 서비스의 서버는 서울에 한 대 있어, 사진이 서울까지 갔다가 돌아옵니다. 서비스를 다르게 놓으면 무엇이 달라질까요?",
+   "takeaway": "두 휴대폰이 있는 도시와 서버가 있는 도시를 견주어 보세요.",
+   "chips": [
+    [
+     "지연",
+     "?"
+    ],
+    [
+     "감당하는 양",
+     "?"
+    ],
+    [
+     "돌볼 서버",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": null,
+      "reveal": null
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "서울",
+      "tag": null
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "지연 · 초당 사진 · 관리",
+      "rows": [
+       "서버 하나: ?",
+       "여러 층: ?",
+       "기기끼리: ?",
+       "가까이: ?"
+      ],
+      "w": 206,
+      "rowTone": null,
+      "rowBand": null,
+      "reveal": null,
+      "before": null
+     }
+    },
+    "links": {
+     "up": {
+      "from": "me",
+      "to": "far",
+      "bend": "x",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "label": null
+     },
+     "down": {
+      "from": "far",
+      "to": "fr",
+      "via": [
+       [
+        3.7,
+        0
+       ],
+       [
+        3.7,
+        11.8
+       ]
+      ],
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "label": null
+     },
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 사진이 뜬 런던의 보내는 휴대폰, 위쪽에 화면이 빈 런던의 친구 휴대폰이 있다. 오른쪽에 서울의 서버가 있다. 보내는 휴대폰에서 서버로, 서버에서 친구 휴대폰으로 점선이 돌아간다. 오른쪽 위에는 네 구조를 견줄 종이에 물음표만 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버 하나에",
+   "role": "해 보기",
+   "title": "서버 하나면 돌보기 쉽지만 멉니다",
+   "body": "클라이언트가 서버에 요청하는 구조입니다. 가는 데 120ms, 줄이는 데 20ms, 오는 데 120ms, 모두 260ms가 듭니다. 서버는 1대만 돌보면 되지만, 초당 100장까지만 줄입니다.",
+   "takeaway": "선에 적힌 시간과 서버의 시간을 더해 종이의 지연과 견주어 보세요.",
+   "chips": [
+    [
+     "지연",
+     "260ms"
+    ],
+    [
+     "감당하는 양",
+     "초당 100장"
+    ],
+    [
+     "돌볼 서버",
+     "1대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "260ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image",
+      "reveal": true
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "서울",
+      "tag": "줄이기 20ms"
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "지연 · 초당 사진 · 관리",
+      "rows": [
+       "서버 하나: 260ms · 100장 · 1대",
+       "여러 층: ?",
+       "기기끼리: ?",
+       "가까이: ?"
+      ],
+      "w": 206,
+      "reveal": [
+       0
+      ],
+      "before": [
+       "서버 하나: ?"
+      ]
+     }
+    },
+    "links": {
+     "up": {
+      "from": "me",
+      "to": "far",
+      "bend": "x",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "120ms"
+     },
+     "down": {
+      "from": "far",
+      "to": "fr",
+      "via": [
+       [
+        3.7,
+        0
+       ],
+       [
+        3.7,
+        11.8
+       ]
+      ],
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "120ms"
+     },
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "carry": {
+       "value": "260ms",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "사진이 서울의 서버로 120ms 동안 가고, 서버가 20ms 동안 줄인 작은 사진이 120ms 동안 친구 휴대폰으로 온다. 친구 휴대폰 화면에 사진이, 위에 260ms 뒤에 봄이 뜨고, 종이의 서버 하나 줄에 260ms, 100장, 1대가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "층 나누기",
+   "role": "해 보기",
+   "title": "층을 나누면 더 많이 감당합니다",
+   "body": "하는 일마다 층을 나눠 바쁜 줄이기 층에만 서버를 3대 둡니다. 초당 300장으로 늘지만, 길은 그대로이고 층을 거치느라 280ms가 됩니다. 돌볼 서버도 6대로 늘어납니다.",
+   "takeaway": "쌓인 층 가운데 어느 층에만 서버가 여럿인지 찾아보세요.",
+   "chips": [
+    [
+     "지연",
+     "280ms"
+    ],
+    [
+     "감당하는 양",
+     "초당 300장"
+    ],
+    [
+     "돌볼 서버",
+     "6대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "280ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image",
+      "reveal": true
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "slots-stack",
+      "cells": [
+       "저장 1대",
+       "목록 1대",
+       "줄이기 3대",
+       "화면 1대"
+      ],
+      "name": "서울 서버 6대",
+      "sub": "줄이기 20 + 층 사이 20ms",
+      "nameSide": "below"
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "지연 · 초당 사진 · 관리",
+      "rows": [
+       "서버 하나: 260ms · 100장 · 1대",
+       "여러 층: 280ms · 300장 · 6대",
+       "기기끼리: ?",
+       "가까이: ?"
+      ],
+      "w": 206,
+      "reveal": [
+       1
+      ],
+      "before": [
+       null,
+       "여러 층: ?"
+      ]
+     }
+    },
+    "links": {
+     "up": {
+      "from": "me",
+      "to": "far",
+      "bend": "x",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "120ms"
+     },
+     "down": {
+      "from": "far",
+      "to": "fr",
+      "via": [
+       [
+        3.7,
+        0
+       ],
+       [
+        3.7,
+        11.8
+       ]
+      ],
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "120ms"
+     },
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "carry": {
+       "value": "280ms",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "서울의 서버가 네 층으로 쌓인 서버 6대로 바뀐다. 위에서부터 화면 1대, 줄이기 3대, 목록 1대, 저장 1대이고, 아래에 줄이기 20 + 층 사이 20ms 라 적혀 있다. 사진은 앞과 같은 길로 가고, 친구 휴대폰은 280ms 뒤에 본다. 종이의 여러 층 줄에 280ms, 300장, 6대가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기기끼리 보내기",
+   "role": "해 보기",
+   "title": "기기끼리 주고받으면 서버가 없습니다",
+   "body": "보내는 휴대폰이 스스로 사진을 줄여 친구 휴대폰에 바로 보냅니다. 런던 안에서 끝나 30ms이고, 폰마다 초당 50장씩 줄이니 폰이 늘수록 더 감당합니다. 돌볼 서버는 0대이고, 대신 사진을 맡아 둘 곳도 없습니다.",
+   "takeaway": "서울 서버의 빈자리와 종이에 적힌 0대를 함께 보세요.",
+   "chips": [
+    [
+     "지연",
+     "30ms"
+    ],
+    [
+     "감당하는 양",
+     "폰당 50장"
+    ],
+    [
+     "돌볼 서버",
+     "0대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "30ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image",
+      "reveal": true
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "slots-stack",
+      "cells": [
+       "저장 1대",
+       "목록 1대",
+       "줄이기 3대",
+       "화면 1대"
+      ],
+      "name": "서버 0대",
+      "sub": "서울",
+      "nameSide": "below",
+      "gone": true
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "지연 · 초당 사진 · 관리",
+      "rows": [
+       "서버 하나: 260ms · 100장 · 1대",
+       "여러 층: 280ms · 300장 · 6대",
+       "기기끼리: 30ms · 50장씩 · 0대",
+       "가까이: ?"
+      ],
+      "w": 206,
+      "reveal": [
+       2
+      ],
+      "before": [
+       null,
+       null,
+       "기기끼리: ?"
+      ]
+     }
+    },
+    "links": {
+     "up": {
+      "from": "me",
+      "to": "far",
+      "bend": "x",
+      "waiting": true
+     },
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "carry": {
+       "value": "30ms",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "p2p": {
+      "from": "me",
+      "to": "fr",
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "줄이기 20 + 10ms"
+     }
+    },
+    "memo": null
+   },
+   "description": "서울의 서버는 점선 자리만 남고 서버 0대라 적힌다. 보내는 휴대폰이 20ms 동안 사진을 줄이고, 작은 사진이 10ms 만에 친구 휴대폰으로 곧장 간다. 종이의 기기끼리 줄에 30ms, 50장씩, 0대가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가까운 서버",
+   "role": "해 보기",
+   "title": "가까운 작은 서버가 먼저 처리합니다",
+   "body": "도시 10곳에 작은 서버를 두고 거기서 먼저 사진을 줄입니다. 40ms면 친구가 보고, 서울에는 작은 사진만 맡겨 둡니다. 이렇게 사용자 가까이에서 먼저 처리하는 방식이 에지 컴퓨팅이고, 돌볼 서버는 11대가 됩니다.",
+   "takeaway": "사진을 줄이는 곳이 서울에서 어디로 옮겨 왔는지 보세요.",
+   "chips": [
+    [
+     "지연",
+     "40ms"
+    ],
+    [
+     "감당하는 양",
+     "초당 1000장"
+    ],
+    [
+     "돌볼 서버",
+     "11대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "40ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image",
+      "reveal": true
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "서울",
+      "tag": "저장만",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "지연 · 초당 사진 · 관리",
+      "rows": [
+       "서버 하나: 260ms · 100장 · 1대",
+       "여러 층: 280ms · 300장 · 6대",
+       "기기끼리: 30ms · 50장씩 · 0대",
+       "에지: 40ms · 1000장 · 11대"
+      ],
+      "w": 206,
+      "reveal": [
+       3
+      ],
+      "before": [
+       null,
+       null,
+       null,
+       "가까이: ?"
+      ]
+     },
+     "near": {
+      "type": "device",
+      "size": "part",
+      "iconSnug": true,
+      "icon": "server",
+      "name": false
+     },
+     "nearn": {
+      "type": "label",
+      "at": "near",
+      "dx": 2.6,
+      "dy": 2.6,
+      "text": "작은 서버 10대",
+      "sub": "줄이기 20ms",
+      "align": "left",
+      "tone": "paper"
+     },
+     "edge": {
+      "type": "zone",
+      "around": [
+       "near",
+       "nearn"
+      ],
+      "room": 10,
+      "name": "에지 컴퓨팅"
+     }
+    },
+    "links": {
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "carry": {
+       "value": "40ms",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "in": {
+      "from": "me",
+      "to": "near",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "near",
+      "to": "fr",
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "keep": {
+      "from": "near",
+      "to": "far",
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두 휴대폰 사이에 런던의 작은 서버가 서고, 에지 컴퓨팅이라는 테두리가 그것을 두른다. 옆에는 작은 서버 10대, 줄이기 20ms 라 적혀 있다. 사진이 10ms 만에 작은 서버로 가고, 20ms 동안 줄인 작은 사진이 10ms 만에 친구 휴대폰으로 간다. 작은 사진 하나는 서울의 서버로 가서 저장된다. 종이의 마지막 줄 이름이 에지가 되고 40ms, 1000장, 11대가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 구조 견주기",
+   "role": "답",
+   "title": "모두 이기는 구조는 없습니다",
+   "body": "처음의 서버 하나로 돌아와, 구조마다 치르는 것만 골라 적어 봅니다. 멀고 적게 감당하거나, 돌볼 서버가 많거나, 맡아 둘 곳이 없어 꺼진 친구가 못 받습니다. 사진이 가는 길을 바꾸면 지연, 감당하는 양, 관리가 함께 달라집니다.",
+   "takeaway": "종이의 네 줄에 치르는 것이 하나도 없는 구조가 있는지 찾아보세요.",
+   "chips": [
+    [
+     "지연",
+     "260ms"
+    ],
+    [
+     "감당하는 양",
+     "초당 100장"
+    ],
+    [
+     "돌볼 서버",
+     "1대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "260ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image"
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "서울",
+      "tag": "줄이기 20ms"
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "구조마다 치르는 것",
+      "rows": [
+       "서버 하나: 260ms · 100장",
+       "여러 층: 280ms · 6대",
+       "기기끼리: 친구 꺼지면 ✕",
+       "에지: 11대"
+      ],
+      "w": 206,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red",
+       "3": "red"
+      }
+     }
+    },
+    "links": {
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "reference": true
+     },
+     "up": {
+      "from": "me",
+      "to": "far",
+      "bend": "x",
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "reference": true,
+      "label": null
+     },
+     "down": {
+      "from": "far",
+      "to": "fr",
+      "via": [
+       [
+        3.7,
+        0
+       ],
+       [
+        3.7,
+        11.8
+       ]
+      ],
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "reference": true,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "장면은 서울의 서버 하나로 돌아왔고 친구는 260ms 뒤에 본다. 종이에는 구조마다 치르는 것이라는 이름 아래 네 줄이 붉게 적혀 있다: 서버 하나 260ms 와 100장, 여러 층 280ms 와 6대, 기기끼리 친구 꺼지면 ✕, 에지 11대."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "얼굴 스티커",
+   "role": "사례",
+   "title": "빨라야 하면 가까운 서버를 고릅니다",
+   "body": "친구끼리 얼굴 스티커를 주고받는 서비스입니다. 50ms 안에 보여야 하고, 초당 500장이 몰리며, 꺼진 친구도 나중에 받아야 합니다. 셋을 모두 지키는 줄은 에지뿐이라 서버 11대를 돌보기로 합니다.",
+   "takeaway": "종이 위에 적힌 세 조건을 네 줄에 하나씩 대어 보세요.",
+   "chips": [
+    [
+     "지연",
+     "40ms"
+    ],
+    [
+     "감당하는 양",
+     "초당 1000장"
+    ],
+    [
+     "돌볼 서버",
+     "11대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "40ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image",
+      "reveal": true
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "서울",
+      "tag": "저장만"
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "조건: 50ms · 500장 · 나중 받기",
+      "rows": [
+       "서버 하나: 260ms · 100장 · 1대",
+       "여러 층: 280ms · 300장 · 6대",
+       "기기끼리: 친구 꺼지면 ✕",
+       "에지: 40ms · 1000장 · 11대"
+      ],
+      "w": 206,
+      "rowBand": [
+       3
+      ]
+     },
+     "near": {
+      "type": "device",
+      "size": "part",
+      "iconSnug": true,
+      "icon": "server",
+      "name": false
+     },
+     "nearn": {
+      "type": "label",
+      "at": "near",
+      "dx": 2.6,
+      "dy": 2.6,
+      "text": "작은 서버 10대",
+      "sub": "줄이기 20ms",
+      "align": "left",
+      "tone": "paper"
+     },
+     "edge": {
+      "type": "zone",
+      "around": [
+       "near",
+       "nearn"
+      ],
+      "room": 10,
+      "name": "에지 컴퓨팅"
+     }
+    },
+    "links": {
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "reference": true
+     },
+     "in": {
+      "from": "me",
+      "to": "near",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "near",
+      "to": "fr",
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "keep": {
+      "from": "near",
+      "to": "far",
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "표 위에 50ms 안, 500장, 꺼진 친구도라고 적혀 있고 에지 줄이 초록이다. 장면에는 런던의 작은 서버가 다시 서서 스티커를 먼저 처리해 친구 휴대폰으로 보내고, 서울에는 저장만 맡긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가족 사진첩",
+   "role": "사례",
+   "title": "돌볼 사람이 적으면 서버 하나를 고릅니다",
+   "body": "이번에는 가족 몇이 쓰는 사진첩입니다. 1초쯤 기다려도 되고 하루에 몇 장뿐이지만, 돌볼 사람이 없어 서버는 1대까지입니다. 꺼진 친구도 나중에 받아야 하니, 서버 하나가 맞습니다.",
+   "takeaway": "조건이 바뀌자 초록 줄이 어디로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "지연",
+     "260ms"
+    ],
+    [
+     "감당하는 양",
+     "초당 100장"
+    ],
+    [
+     "돌볼 서버",
+     "1대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "260ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image",
+      "reveal": true
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "서울",
+      "tag": "줄이기 20ms"
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "조건: 1대까지 · 나중 받기",
+      "rows": [
+       "서버 하나: 260ms · 100장 · 1대",
+       "여러 층: 280ms · 300장 · 6대",
+       "기기끼리: 친구 꺼지면 ✕",
+       "에지: 40ms · 1000장 · 11대"
+      ],
+      "w": 206,
+      "rowBand": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "reference": true
+     },
+     "up": {
+      "from": "me",
+      "to": "far",
+      "bend": "x",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "120ms"
+     },
+     "down": {
+      "from": "far",
+      "to": "fr",
+      "via": [
+       [
+        3.7,
+        0
+       ],
+       [
+        3.7,
+        11.8
+       ]
+      ],
+      "carry": {
+       "value": "작은 사진",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "120ms"
+     }
+    },
+    "memo": null
+   },
+   "description": "표 위에 1대까지, 나중 받기라고 적혀 있고 서버 하나 줄이 초록이다. 장면에는 서울의 서버 하나만 있고, 사진이 서울을 거쳐 260ms 뒤에 친구 휴대폰에 닿는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "꼭 지킬 것을 먼저 적고 고릅니다",
+   "body": "서버 하나, 여러 층, 기기끼리, 에지 컴퓨팅은 지연, 감당하는 양, 관리를 서로 다르게 맞바꿉니다. 서비스가 꼭 지킬 것을 먼저 적고, 그것을 지키는 구조 가운데 돌보기 쉬운 것을 고릅니다.",
+   "takeaway": "종이에서 지연, 초당, 관리 가운데 하나를 골라 네 구조를 견주어 보세요.",
+   "chips": [
+    [
+     "지연",
+     "260ms"
+    ],
+    [
+     "감당하는 양",
+     "초당 100장"
+    ],
+    [
+     "돌볼 서버",
+     "1대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "me": {
+      "type": "smartphone",
+      "name": false,
+      "tag": null,
+      "tagTone": "amber",
+      "shows": "image",
+      "reveal": null
+     },
+     "fr": {
+      "type": "smartphone",
+      "name": false,
+      "tag": "260ms 뒤에 봄",
+      "tagTone": "green",
+      "shows": "image"
+     },
+     "men": {
+      "type": "label",
+      "at": "me",
+      "text": "보내는 쪽",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -9.4,
+      "dy": 9.4,
+      "align": "center"
+     },
+     "frn": {
+      "type": "label",
+      "at": "fr",
+      "text": "친구",
+      "sub": "런던",
+      "tone": "paper",
+      "dx": -4.8,
+      "dy": 2,
+      "align": "right"
+     },
+     "far": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "sub": "서울",
+      "tag": "줄이기 20ms"
+     },
+     "tab": {
+      "type": "sheet",
+      "topPad": true,
+      "tab": "지연 · 초당 사진 · 관리",
+      "rows": [
+       "서버 하나: 260ms · 100장 · 1대",
+       "여러 층: 280ms · 300장 · 6대",
+       "기기끼리: 30ms · 50장씩 · 0대",
+       "에지: 40ms · 1000장 · 11대"
+      ],
+      "w": 206
+     }
+    },
+    "links": {
+     "log": {
+      "from": "fr",
+      "to": "tab",
+      "bend": "y",
+      "reference": true
+     },
+     "up": {
+      "from": "me",
+      "to": "far",
+      "bend": "x",
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "reference": true,
+      "label": null
+     },
+     "down": {
+      "from": "far",
+      "to": "fr",
+      "via": [
+       [
+        3.7,
+        0
+       ],
+       [
+        3.7,
+        11.8
+       ]
+      ],
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "reference": true,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "서울의 서버 하나를 거치는 길이 쉬고 있다. 종이에는 네 구조의 지연, 초당 사진 수, 관리가 나란히 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "sheet", "slots-stack", "smartphone", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"me": [0, -11.8], "fr": [0, 11.8], "near": [0, 0], "far": [22.6, 0], "tab": [12.4, 20.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
