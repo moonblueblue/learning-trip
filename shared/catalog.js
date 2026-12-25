@@ -4015,6 +4015,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "software-engineering/project-initiation"
+            },
+            {
+              "id": "62",
+              "ref": "software-engineering/estimation"
             }
           ]
         }
@@ -14217,6 +14221,18 @@ const courseCatalog = {
             "computer-architecture/profiling"
           ],
           "page": "software-engineering/performance-testing.html"
+        },
+        {
+          "id": "estimation",
+          "title": "며칠 걸릴지 세 가지로 어림하기",
+          "titleEn": "Three ways to estimate how long",
+          "question": "이 일이 며칠 걸릴지 팀은 어떻게 어림할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/project-initiation",
+            "software-engineering/teamwork"
+          ],
+          "page": "software-engineering/estimation.html"
         }
       ]
     },
@@ -17269,6 +17285,7 @@ const courseCatalog = {
     "software-engineering/maintenance-types": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
+    "software-engineering/estimation": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
