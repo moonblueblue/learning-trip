@@ -4003,6 +4003,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "software-engineering/quality-assurance"
+            },
+            {
+              "id": "59",
+              "ref": "software-engineering/project-initiation"
             }
           ]
         }
@@ -14093,6 +14097,20 @@ const courseCatalog = {
           "page": "software-engineering/test-doubles.html"
         },
         {
+          "id": "project-initiation",
+          "title": "도서관 앱을 시작하기 전에",
+          "titleEn": "Before starting the library app",
+          "question": "학교 도서관 앱을 만들자는 제안을 받으면 시작하기 전에 무엇을 따지고 무엇을 적어 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/stakeholders",
+            "software-engineering/requirements-analysis",
+            "software-engineering/teamwork",
+            "software-engineering/quality-assurance"
+          ],
+          "page": "software-engineering/project-initiation.html"
+        },
+        {
           "id": "maintenance-types",
           "title": "앱을 고치는 세 가지 까닭",
           "titleEn": "Three reasons to change an app",
@@ -16968,6 +16986,7 @@ const courseCatalog = {
     "software-engineering/dependency-management": "software-engineering",
     "software-engineering/maintenance-types": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
+    "software-engineering/project-initiation": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
