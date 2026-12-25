@@ -3649,22 +3649,26 @@ const courseCatalog = {
             },
             {
               "id": "74",
-              "ref": "security/compliance"
+              "ref": "security/disclosure"
             },
             {
               "id": "75",
-              "ref": "security/zero-knowledge"
+              "ref": "security/compliance"
             },
             {
               "id": "76",
-              "ref": "security/multiparty-computation"
+              "ref": "security/zero-knowledge"
             },
             {
               "id": "77",
-              "ref": "security/blockchain"
+              "ref": "security/multiparty-computation"
             },
             {
               "id": "78",
+              "ref": "security/blockchain"
+            },
+            {
+              "id": "79",
               "ref": "security/quantum"
             }
           ]
@@ -13114,6 +13118,19 @@ const courseCatalog = {
           "page": "security/backup-resilience.html"
         },
         {
+          "id": "disclosure",
+          "title": "남의 서비스에서 찾은 취약점을 알리는 차례",
+          "titleEn": "Telling others about a flaw you found in their service",
+          "question": "남의 서비스에서 취약점을 발견하면 어떻게 알려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/vulnerability-management",
+            "security/penetration-testing",
+            "programming/code-responsibility"
+          ],
+          "page": "security/disclosure.html"
+        },
+        {
           "id": "anti-forensics",
           "title": "지우고 꾸민 흔적 드러내기",
           "titleEn": "Exposing erased and faked traces",
@@ -16240,6 +16257,7 @@ const courseCatalog = {
     "security/assurance": "security",
     "security/governance": "security",
     "security/data-law": "security",
+    "security/disclosure": "security",
     "security/compliance": "security",
     "security/zero-knowledge": "security",
     "security/multiparty-computation": "security",
