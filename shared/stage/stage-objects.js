@@ -3025,8 +3025,10 @@ Stage.objects = (() => {
             fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 1.6, class: 'cg-mark'}, face);
           // rowBand (linux/handmade-container): the same rows on a pale green ground from edge to edge, with no frame: rows picked
           // out one after another grow into one band, where frames would crowd the words and each other.
+          // bandWaits (parallel-distributed/leader-follower): the ground under a row that waits (reveal) waits with it, so no empty
+          // band stands there before the line arrives. Left out, as before.
           for (const i of e.rowBand ?? []) make('rect', {x: -half + 5, y: y + 13 + (i - .5) * (SHEET.row + (e.rowGap ?? 0)), width: w - 6, height: SHEET.row + (e.rowGap ?? 0),
-            fill: Stage.tones.green[0], class: 'cg-mark'}, face);
+            fill: Stage.tones.green[0], class: 'cg-mark'}, e.bandWaits && hidden(i, 0) ? Stage.result(face) : face);
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : e.rowMarked?.includes(i) ? Stage.tones.green[1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
           // before: the line that stands there until the new one arrives, by row (database/tuning: '찾기 100번: 90초' stays

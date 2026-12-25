@@ -4206,6 +4206,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "복제",
+          "titleEn": "Replication",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "25",
+              "ref": "parallel-distributed/leader-follower"
+            }
+          ]
+        },
+        {
           "id": "06",
           "title": "분할과 고장",
           "titleEn": "Sharding & faults",
@@ -4213,7 +4226,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -15037,6 +15050,20 @@ const courseCatalog = {
           "page": "parallel-distributed/transparency.html"
         },
         {
+          "id": "leader-follower",
+          "title": "새 기계가 따라잡는 방법",
+          "titleEn": "How a new machine catches up",
+          "question": "주문 기록 1억 건을 가진 기계 옆에 사본용 기계를 새로 붙이면, 새 기계는 지금까지의 기록과 그동안 계속 들어오는 쓰기를 어떻게 따라잡을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/why-hard",
+            "parallel-distributed/lock-avoidance",
+            "database/replication",
+            "database/write-ahead-log"
+          ],
+          "page": "parallel-distributed/leader-follower.html"
+        },
+        {
           "id": "dht",
           "title": "목록 없이 키 찾아가기",
           "titleEn": "Finding a key without a list",
@@ -18349,6 +18376,7 @@ const courseCatalog = {
     "parallel-distributed/transparency": "parallel-distributed",
     "parallel-distributed/dht": "parallel-distributed",
     "parallel-distributed/app-cache": "parallel-distributed",
+    "parallel-distributed/leader-follower": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
