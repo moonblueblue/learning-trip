@@ -3986,6 +3986,10 @@ const courseCatalog = {
             {
               "id": "56",
               "ref": "software-engineering/dependency-management"
+            },
+            {
+              "id": "57",
+              "ref": "software-engineering/maintenance-types"
             }
           ]
         },
@@ -3997,7 +4001,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "software-engineering/quality-assurance"
             }
           ]
@@ -14087,6 +14091,18 @@ const courseCatalog = {
             "software-engineering/async"
           ],
           "page": "software-engineering/test-doubles.html"
+        },
+        {
+          "id": "maintenance-types",
+          "title": "앱을 고치는 세 가지 까닭",
+          "titleEn": "Three reasons to change an app",
+          "question": "앱을 내놓은 뒤 들어온 고칠 거리 열 건은 어떤 까닭들로 나뉠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/software-lifecycle",
+            "software-engineering/exploratory-defects"
+          ],
+          "page": "software-engineering/maintenance-types.html"
         }
       ]
     },
@@ -16950,6 +16966,7 @@ const courseCatalog = {
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
     "software-engineering/dependency-management": "software-engineering",
+    "software-engineering/maintenance-types": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
