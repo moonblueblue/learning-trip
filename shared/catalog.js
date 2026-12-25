@@ -4206,6 +4206,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "parallel-distributed/cache-writes"
+            },
+            {
+              "id": "26",
+              "ref": "parallel-distributed/stale-cache"
             }
           ]
         },
@@ -4217,19 +4221,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "parallel-distributed/leader-follower"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "parallel-distributed/sync-async-replication"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "parallel-distributed/replication-lag"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "parallel-distributed/multi-leader"
             }
           ]
@@ -4242,7 +4246,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -4255,7 +4259,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "parallel-distributed/retry-backoff"
             }
           ]
@@ -15166,6 +15170,20 @@ const courseCatalog = {
           "page": "parallel-distributed/retry-backoff.html"
         },
         {
+          "id": "stale-cache",
+          "title": "지운 순간 몰려오는 읽기",
+          "titleEn": "Reads that rush in at the moment of deletion",
+          "question": "인기 상품의 가격을 고치고 캐시를 지운 바로 그 순간 읽기 요청 1만 개가 몰려오면, 데이터베이스와 캐시에는 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/cache-writes",
+            "network/dns",
+            "os/race",
+            "computer-architecture/cache"
+          ],
+          "page": "parallel-distributed/stale-cache.html"
+        },
+        {
           "id": "replication-lag",
           "title": "사라졌다가 다시 보이는 댓글",
           "titleEn": "The comment that vanished and came back",
@@ -18474,6 +18492,7 @@ const courseCatalog = {
     "parallel-distributed/dht": "parallel-distributed",
     "parallel-distributed/app-cache": "parallel-distributed",
     "parallel-distributed/cache-writes": "parallel-distributed",
+    "parallel-distributed/stale-cache": "parallel-distributed",
     "parallel-distributed/leader-follower": "parallel-distributed",
     "parallel-distributed/sync-async-replication": "parallel-distributed",
     "parallel-distributed/replication-lag": "parallel-distributed",
