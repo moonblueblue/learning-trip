@@ -3968,6 +3968,10 @@ const courseCatalog = {
             },
             {
               "id": "54",
+              "ref": "software-engineering/performance-testing"
+            },
+            {
+              "id": "55",
               "ref": "software-engineering/exploratory-defects"
             }
           ]
@@ -3980,19 +3984,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "software-engineering/builds"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "software-engineering/configuration-management"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "software-engineering/dependency-management"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "software-engineering/maintenance-types"
             }
           ]
@@ -4005,11 +4009,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "software-engineering/quality-assurance"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "software-engineering/project-initiation"
             }
           ]
@@ -14178,6 +14182,21 @@ const courseCatalog = {
             "software-engineering/exploratory-defects"
           ],
           "page": "software-engineering/maintenance-types.html"
+        },
+        {
+          "id": "performance-testing",
+          "title": "800명까지는 2초 안에 와요",
+          "titleEn": "Within 2 seconds, up to 800 users",
+          "question": "사용자 천 명이 한꺼번에 들어와도 응답이 2초 안에 올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/functional-nonfunctional",
+            "computer-architecture/latency-numbers",
+            "computer-architecture/pipelining",
+            "computer-architecture/benchmarks",
+            "computer-architecture/profiling"
+          ],
+          "page": "software-engineering/performance-testing.html"
         }
       ]
     },
@@ -17140,6 +17159,7 @@ const courseCatalog = {
     "software-engineering/coverage-mutation": "software-engineering",
     "software-engineering/test-doubles": "software-engineering",
     "software-engineering/analysis-tools": "software-engineering",
+    "software-engineering/performance-testing": "software-engineering",
     "software-engineering/exploratory-defects": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
