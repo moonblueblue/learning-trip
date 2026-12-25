@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="단위 테스트를 모두 통과한 부품을 이어 붙이면 사용자가 바란 일을 할까요?">
+<title>부품은 다 맞는데 이으니 틀려요</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=15cfca8741e19fb6"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=506075a579912485"></script>
+<script defer blocking="render" src="./test-levels.en.js?v=fcf96fb2c3d1488e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 테스트의 바탕</p>
+    <h1>부품은 다 맞는데 이으니 틀려요</h1>
+    <p>단위 테스트를 모두 통과한 부품을 이어 붙이면 사용자가 바란 일을 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">모듈 셋으로 만든 도서 앱</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">모듈 셋으로 만든 도서 앱</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 사람 색은 만든 뒤 무작위로 바꿨다(가이드 8절).
+// 만든 곳: docs/lesson-data/software-engineering/test-levels.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 저장은 회원 번호를 007로 내주는데 대출은 7을 찾는다. 단위 테스트에서는 저마다 맞았다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-stack",
+ "question": "단위 테스트를 모두 통과한 부품을 이어 붙이면 사용자가 바란 일을 할까요?",
+ "terms": [
+  {
+   "term": "통합 테스트",
+   "meaning": "따로 테스트한 부분을 이어 붙여, 그 사이에서 주고받는 일이 맞게 되는지 확인하는 테스트",
+   "step": 2
+  },
+  {
+   "term": "시스템 테스트",
+   "meaning": "다 이어 붙인 시스템 전체를 사용자가 쓰는 차례대로 돌려, 명세의 요구사항을 만족하는지 확인하는 테스트",
+   "step": 5
+  },
+  {
+   "term": "인수 테스트",
+   "meaning": "사용자나 고객이 시스템을 넘겨받을지 정하려고 하는 테스트",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한꺼번에 잇기",
+   "role": "문제",
+   "title": "셋 다 통과했는데 책을 못 빌립니다",
+   "body": "도서 앱의 모듈 셋이 저마다 단위 테스트를 통과했습니다. 그런데 셋을 한꺼번에 이어 붙이니 책을 빌릴 수 없습니다. 셋을 함께 이었으니 어디가 틀렸는지도 바로 알 수 없습니다.",
+   "takeaway": "초록 칸은 단위 하나뿐인 것과 화면의 표시를 함께 보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "단위"
+    ],
+    [
+     "잇는 차례",
+     "한꺼번에"
+    ],
+    [
+     "결과",
+     "못 빌림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "tint": null,
+      "name": "화면",
+      "sub": "결과를 보임",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✕ 못 빌림",
+      "tagTone": "red",
+      "done": false,
+      "harmed": true,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open",
+      "tint": null,
+      "name": "대출",
+      "sub": "회원 7을 찾음",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 단위",
+      "tagTone": "green",
+      "done": false,
+      "harmed": false,
+      "reveal": null
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "tint": null,
+      "name": "저장",
+      "sub": "007을 내줌",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 단위",
+      "tagTone": "green",
+      "done": false,
+      "harmed": false,
+      "reveal": null
+     },
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "테스트 수준",
+      "sub": null,
+      "tone": "paper",
+      "nameSide": "below",
+      "reveal": null
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "007",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "없는 회원",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "저장, 대출, 화면 모듈이 왼쪽 아래에서 오른쪽 위로 이어져 있습니다. 저장은 007을 내주고 대출은 회원 7을 찾습니다. 저장과 대출에는 초록 ✓ 단위, 화면에는 붉은 ✕ 못 빌림이 떠 있습니다. 오른쪽 위에 쌓은 칸 테스트 수준이 있고 맨 아래 단위 칸만 초록이며 위 셋은 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위에서부터",
+   "role": "해 보기",
+   "title": "위에서부터 이으면 화면과 대출은 맞습니다",
+   "body": "이번에는 화면부터 차례로 잇습니다. 아직 잇지 않은 저장 자리에는 7을 내주는 간단한 것을 대신 놓았습니다. 이렇게 부분을 이어 붙이며 사이가 맞는지 보는 것이 통합 테스트입니다.",
+   "takeaway": "저장 자리의 흰 상자가 무엇을 내주는지 1단계와 견주어 보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "통합"
+    ],
+    [
+     "잇는 차례",
+     "위에서부터"
+    ],
+    [
+     "결과",
+     "위쪽은 맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "tint": null,
+      "name": "화면",
+      "sub": "결과를 보임",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 1번째",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open",
+      "tint": null,
+      "name": "대출",
+      "sub": "회원 7을 찾음",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 2번째",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-dashed",
+      "tint": "paper",
+      "name": "저장",
+      "sub": "7을 내줌",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "대신",
+      "tagTone": "gray",
+      "done": false,
+      "harmed": false,
+      "reveal": null
+     },
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "?",
+       "?"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "테스트 수준",
+      "sub": "통합 테스트",
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "찾음",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "위쪽 맞음",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "화면은 1번째, 대출은 2번째라는 표시를 달고 초록입니다. 저장 자리에는 점선 네모가 그려진 흰 상자가 대신이라는 표시를 달고 7을 내줍니다. 결과가 화면에서 테스트 수준으로 가고, 둘째 칸에 통합이라고 적히며 이름표 둘째 줄에 통합 테스트가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아래에서부터",
+   "role": "해 보기",
+   "title": "아래에서부터 이으면 어긋난 곳이 드러납니다",
+   "body": "거꾸로 저장부터 잇고, 화면 자리에 부르기만 하는 것을 대신 놓았습니다. 저장이 007을 내주자 7을 찾던 대출이 바로 멈춥니다. 하나씩 이었으니 틀린 곳은 방금 이은 사이입니다.",
+   "takeaway": "대출과 저장의 이름표에서 서로 다른 번호를 찾아보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "통합"
+    ],
+    [
+     "잇는 차례",
+     "아래에서부터"
+    ],
+    [
+     "결과",
+     "7과 007"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-dashed",
+      "tint": "paper",
+      "name": "화면",
+      "sub": "결과를 보임",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "대신",
+      "tagTone": "gray",
+      "done": false,
+      "harmed": false,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open",
+      "tint": null,
+      "name": "대출",
+      "sub": "회원 7을 찾음",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✕ 2번째",
+      "tagTone": "red",
+      "done": false,
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "tint": null,
+      "name": "저장",
+      "sub": "007을 내줌",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 1번째",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": null
+     },
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "?",
+       "?"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "테스트 수준",
+      "sub": "통합 테스트",
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "007",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "없는 회원",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "저장은 1번째라는 표시를 달고 초록이고 007을 내줍니다. 대출은 ✕ 2번째라는 표시를 달고 붉은색이며 회원 7을 찾습니다. 화면 자리에는 점선 네모가 그려진 흰 상자가 대신이라는 표시를 달고 있습니다. 테스트 수준의 통합 칸은 아직 초록이 아닙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞어서 잇기",
+   "role": "해 보기",
+   "title": "고친 뒤 양 끝에서 이어 셋이 맞습니다",
+   "body": "대출이 007을 찾게 고쳤습니다. 위의 화면과 아래의 저장을 먼저 준비하고 가운데 대출을 마지막에 이었습니다. 이렇게 섞으면 두 쪽을 나란히 살필 수 있고, 이제 세 모듈 사이가 모두 맞습니다.",
+   "takeaway": "1번째가 둘인 것과 초록으로 바뀐 칸을 찾아보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "통합"
+    ],
+    [
+     "잇는 차례",
+     "섞어서"
+    ],
+    [
+     "결과",
+     "셋이 맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "tint": null,
+      "name": "화면",
+      "sub": "결과를 보임",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 1번째",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open",
+      "tint": null,
+      "name": "대출",
+      "sub": "회원 007을 찾음",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 2번째",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "tint": null,
+      "name": "저장",
+      "sub": "007을 내줌",
+      "nameSide": "below",
+      "nameShift": 14,
+      "tag": "✓ 1번째",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": null
+     },
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "?",
+       "?"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "name": "테스트 수준",
+      "sub": "통합 테스트",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": [
+       "marked"
+      ]
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "007",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "찾음",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "셋이 맞음",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "화면과 저장이 1번째, 대출이 2번째라는 표시를 달고 셋 모두 초록입니다. 대출은 회원 007을 찾고 저장은 007을 내줍니다. 결과가 테스트 수준으로 가서 통합 칸이 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순서대로",
+   "role": "해 보기",
+   "title": "다 이은 앱을 쓰는 순서대로 돌립니다",
+   "body": "이제 셋을 이은 앱 전체를 하나로 봅니다. 사용자가 하듯 책을 찾고, 빌리고, 반납하는 순서로 끝까지 돌려 명세대로인지 확인합니다. 이것이 시스템 테스트입니다.",
+   "takeaway": "앱에 들어가는 일이 한 가지가 아니라 몇 가지인지 세어 보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "시스템"
+    ],
+    [
+     "잇는 차례",
+     "다 이음"
+    ],
+    [
+     "결과",
+     "셋 다 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "시스템",
+       "?"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "name": "테스트 수준",
+      "sub": "시스템 테스트",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": [
+       "marked"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "library",
+      "at": "a",
+      "name": "도서 앱",
+      "sub": "모듈 셋",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "tag": "✓ 끝까지 됨",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "rows": [
+       "1. 찾기",
+       "2. 빌리기",
+       "3. 반납"
+      ],
+      "w": 110,
+      "topPad": true,
+      "name": "쓰는 순서",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ow": {
+      "from": "o",
+      "to": "w",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "찾기, 빌리기, 반납",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "wt": {
+      "from": "w",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "끝까지 됨",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "세 모듈 자리에 도서 앱 상자 하나가 있고 모듈 셋이라고 적혀 있습니다. 왼쪽 아래 종이에는 쓰는 순서로 찾기, 빌리기, 반납이 적혀 있고 앱으로 갑니다. 앱은 초록이 되고 ✓ 끝까지 됨이 뜨며, 결과가 테스트 수준으로 가서 시스템 칸이 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사용자가 써 보기",
+   "role": "해 보기",
+   "title": "넘겨받을지는 사용자가 정합니다",
+   "body": "만든 사람들의 확인은 끝났습니다. 마지막에는 도서관에서 쓸 사용자가 직접 써 보고, 바란 일을 하는지 보고 넘겨받을지 정합니다. 이것이 인수 테스트입니다.",
+   "takeaway": "앞의 세 칸과 달리 이번 결과는 누구에게서 나오는지 보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "인수"
+    ],
+    [
+     "잇는 차례",
+     "다 이음"
+    ],
+    [
+     "결과",
+     "넘겨받음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "시스템",
+       "인수"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "name": "테스트 수준",
+      "sub": "인수 테스트",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": [
+       "marked"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "library",
+      "at": "a",
+      "name": "도서 앱",
+      "sub": "모듈 셋",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "tag": "✓ 끝까지 됨",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "rows": [
+       "1. 찾기",
+       "2. 빌리기",
+       "3. 반납"
+      ],
+      "w": 110,
+      "topPad": true,
+      "name": "쓰는 순서",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "mark": "ok",
+      "color": PERSON_COLORS[0]
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": -0.25,
+      "dy": 2.89,
+      "text": "사용자",
+      "sub": "넘겨받음",
+      "tone": "paper",
+      "align": "left"
+     }
+    },
+    "links": {
+     "ow": {
+      "from": "o",
+      "to": "w",
+      "relation": true
+     },
+     "wt": {
+      "from": "w",
+      "to": "t",
+      "carry": {
+       "value": "넘겨받음",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "써 봄",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앱의 오른쪽 아래에 사용자가 서고 가슴에 초록 ✓ 표시가 있으며 넘겨받음이라고 적혀 있습니다. 사용자의 결정이 앱을 거쳐 테스트 수준으로 가서 맨 위 인수 칸이 초록이 됩니다. 네 칸이 모두 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "개발 단계와 짝",
+   "role": "답",
+   "title": "개발 단계마다 짝이 되는 테스트가 있습니다",
+   "body": "단위 테스트만으로는 이은 사이, 전체, 사용자의 바람을 알 수 없었습니다. 상세 설계는 단위, 설계는 통합, 명세는 시스템, 요구사항은 인수 테스트로 확인합니다. 이렇게 두 쪽을 짝지은 것을 V 모델이라고 합니다.",
+   "takeaway": "설계에서 정한 모듈 사이의 약속은 어느 테스트가 확인하는지 선을 거꾸로 따라가 보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "네 수준"
+    ],
+    [
+     "잇는 차례",
+     "다 이음"
+    ],
+    [
+     "결과",
+     "넘겨받음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "시스템",
+       "인수"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "name": "테스트 수준",
+      "sub": "인수 테스트",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "library",
+      "at": "a",
+      "name": "도서 앱",
+      "sub": "모듈 셋",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "tag": "✓ 끝까지 됨",
+      "tagTone": "green",
+      "done": true,
+      "harmed": false,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "rows": [
+       "1. 찾기",
+       "2. 빌리기",
+       "3. 반납"
+      ],
+      "w": 110,
+      "topPad": true,
+      "name": "쓰는 순서",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "mark": "ok",
+      "color": PERSON_COLORS[0]
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": -0.25,
+      "dy": 2.89,
+      "text": "사용자",
+      "sub": "넘겨받음",
+      "tone": "paper",
+      "align": "left"
+     },
+     "d": {
+      "type": "slots-stack",
+      "cells": [
+       "상세 설계",
+       "설계",
+       "명세",
+       "요구사항"
+      ],
+      "marked": [],
+      "name": "개발 단계",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ow": {
+      "from": "o",
+      "to": "w",
+      "relation": true
+     },
+     "wt": {
+      "from": "w",
+      "to": "t",
+      "relation": true
+     },
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "relation": true
+     },
+     "d0": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        28.5
+       ],
+       [
+        7.0,
+        14.8,
+        28.5
+       ],
+       [
+        7.0,
+        21.7,
+        28.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "d1": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        73.5
+       ],
+       [
+        7.0,
+        14.8,
+        73.5
+       ],
+       [
+        7.0,
+        21.7,
+        73.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "d2": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        118.5
+       ],
+       [
+        7.0,
+        14.8,
+        118.5
+       ],
+       [
+        7.0,
+        21.7,
+        118.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "d3": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        163.5
+       ],
+       [
+        7.0,
+        14.8,
+        163.5
+       ],
+       [
+        7.0,
+        21.7,
+        163.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "테스트 수준의 오른쪽에 쌓은 칸 개발 단계가 생깁니다. 아래에서부터 상세 설계, 설계, 명세, 요구사항이고, 테스트 수준의 단위, 통합, 시스템, 인수에서 같은 층으로 화살표가 하나씩 갑니다. 테스트 수준의 네 칸은 모두 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "알림을 더하면",
+   "role": "사례",
+   "title": "날짜가 다르면 통합 테스트에서 찾습니다",
+   "body": "앱에 반납일을 문자로 알리는 모듈을 더하고 단위 테스트만 했습니다. 사용자가 보니 화면은 3일, 문자는 4일이라고 합니다. 모듈 사이의 약속이 어긋난 일이니, 설계의 짝인 통합 테스트로 찾습니다.",
+   "takeaway": "초록이 남은 칸과 약속이라고 적힌 선의 양 끝 칸을 찾아보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "통합"
+    ],
+    [
+     "잇는 차례",
+     "알림을 더함"
+    ],
+    [
+     "결과",
+     "3일과 4일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "시스템",
+       "인수"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "테스트 수준",
+      "sub": "통합 테스트",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "library",
+      "at": "a",
+      "name": "도서 앱",
+      "sub": "모듈 넷",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "tag": "✕ 3일과 4일",
+      "tagTone": "red",
+      "done": false,
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "rows": [
+       "1. 찾기",
+       "2. 빌리기",
+       "3. 반납"
+      ],
+      "w": 110,
+      "topPad": true,
+      "name": "쓰는 순서",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": -0.25,
+      "dy": 2.89,
+      "text": "사용자",
+      "sub": "날짜가 다름",
+      "tone": "paper",
+      "align": "left"
+     },
+     "d": {
+      "type": "slots-stack",
+      "cells": [
+       "상세 설계",
+       "설계",
+       "명세",
+       "요구사항"
+      ],
+      "marked": [],
+      "name": "개발 단계",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ow": {
+      "from": "o",
+      "to": "w",
+      "relation": true
+     },
+     "wt": {
+      "from": "w",
+      "to": "t",
+      "carry": {
+       "value": "사이가 어긋남",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "carry": {
+       "value": "3일과 4일",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "d0": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        28.5
+       ],
+       [
+        7.0,
+        14.8,
+        28.5
+       ],
+       [
+        7.0,
+        21.7,
+        28.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "d1": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        73.5
+       ],
+       [
+        7.0,
+        14.8,
+        73.5
+       ],
+       [
+        7.0,
+        21.7,
+        73.5
+       ]
+      ],
+      "relation": true,
+      "label": "약속",
+      "labelTone": "amber"
+     },
+     "d2": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        118.5
+       ],
+       [
+        7.0,
+        14.8,
+        118.5
+       ],
+       [
+        7.0,
+        21.7,
+        118.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "d3": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        163.5
+       ],
+       [
+        7.0,
+        14.8,
+        163.5
+       ],
+       [
+        7.0,
+        21.7,
+        163.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자의 가슴에 붉은 ✕ 가 있고 날짜가 다름이라고 적혀 있습니다. 사용자가 알린 일이 도서 앱으로 가서 앱이 붉은색이 되고 ✕ 3일과 4일이 뜨며, 모듈 넷이라고 적혀 있습니다. 이어서 테스트 수준으로 가고, 거기서는 단위 칸만 초록이며 이름표 둘째 줄이 통합 테스트입니다. 통합과 개발 단계의 설계를 잇는 선에만 약속이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "넓혀 가며 네 번 확인합니다",
+   "body": "하나를 떼어, 이어 붙이며, 전체를 쓰는 순서대로, 마지막에는 사용자가 확인합니다. 잇는 차례는 위에서부터, 아래에서부터, 섞어서가 있고, 한꺼번에 이으면 틀린 곳을 찾기 어렵습니다.",
+   "takeaway": "내가 아는 앱에서 틀린 일을 하나 떠올리고 어느 칸에서 찾을지 골라 보세요.",
+   "chips": [
+    [
+     "테스트 수준",
+     "통합"
+    ],
+    [
+     "잇는 차례",
+     "알림을 더함"
+    ],
+    [
+     "결과",
+     "3일과 4일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "단위",
+       "통합",
+       "시스템",
+       "인수"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "테스트 수준",
+      "sub": "통합 테스트",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "library",
+      "at": "a",
+      "name": "도서 앱",
+      "sub": "모듈 넷",
+      "nameSide": "below",
+      "nameDrop": 4,
+      "tag": "✕ 3일과 4일",
+      "tagTone": "red",
+      "done": false,
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "rows": [
+       "1. 찾기",
+       "2. 빌리기",
+       "3. 반납"
+      ],
+      "w": 110,
+      "topPad": true,
+      "name": "쓰는 순서",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "person",
+      "label": false,
+      "mark": "no",
+      "color": PERSON_COLORS[0]
+     },
+     "pn": {
+      "type": "label",
+      "at": "p",
+      "dx": -0.25,
+      "dy": 2.89,
+      "text": "사용자",
+      "sub": "날짜가 다름",
+      "tone": "paper",
+      "align": "left"
+     },
+     "d": {
+      "type": "slots-stack",
+      "cells": [
+       "상세 설계",
+       "설계",
+       "명세",
+       "요구사항"
+      ],
+      "marked": [],
+      "name": "개발 단계",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ow": {
+      "from": "o",
+      "to": "w",
+      "relation": true
+     },
+     "wt": {
+      "from": "w",
+      "to": "t",
+      "relation": true
+     },
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "relation": true
+     },
+     "d0": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        28.5
+       ],
+       [
+        7.0,
+        14.8,
+        28.5
+       ],
+       [
+        7.0,
+        21.7,
+        28.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "d1": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        73.5
+       ],
+       [
+        7.0,
+        14.8,
+        73.5
+       ],
+       [
+        7.0,
+        21.7,
+        73.5
+       ]
+      ],
+      "relation": true,
+      "label": "약속",
+      "labelTone": "amber"
+     },
+     "d2": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        118.5
+       ],
+       [
+        7.0,
+        14.8,
+        118.5
+       ],
+       [
+        7.0,
+        21.7,
+        118.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "d3": {
+      "from": "t",
+      "to": "d",
+      "via": [
+       [
+        3.5,
+        14.8,
+        163.5
+       ],
+       [
+        7.0,
+        14.8,
+        163.5
+       ],
+       [
+        7.0,
+        21.7,
+        163.5
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": "하나, 사이, 전체, 사용자"
+   },
+   "description": "개발 단계와 테스트 수준, 도서 앱, 쓰는 순서, 사용자가 그대로 있고 선은 모두 회색입니다. 메모에 하나, 사이, 전체, 사용자라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "person", "sheet", "slots-stack"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, -9.6], "c": [0, -19.2], "t": [0, 13], "d": [10.5, 23.5], "o": [0, -14], "p": [15, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

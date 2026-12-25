@@ -3941,6 +3941,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "software-engineering/verification-validation"
+            },
+            {
+              "id": "49",
+              "ref": "software-engineering/test-levels"
             }
           ]
         }
@@ -13805,6 +13809,20 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "software-engineering/verification-validation.html"
+        },
+        {
+          "id": "test-levels",
+          "title": "부품은 다 맞는데 이으니 틀려요",
+          "titleEn": "Every part is right, but joined they fail",
+          "question": "단위 테스트를 모두 통과한 부품을 이어 붙이면 사용자가 바란 일을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/tdd",
+            "software-engineering/verification-validation",
+            "software-engineering/modules",
+            "software-engineering/requirements-change"
+          ],
+          "page": "software-engineering/test-levels.html"
         }
       ]
     },
@@ -16393,6 +16411,7 @@ const courseCatalog = {
     "software-engineering/testing": "software-engineering",
     "software-engineering/tdd": "software-engineering",
     "software-engineering/verification-validation": "software-engineering",
+    "software-engineering/test-levels": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
