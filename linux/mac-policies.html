@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="root 로 돌던 웹 서버가 뚫렸는데도 공격자가 /etc/shadow 를 읽지 못했다면, 무엇이 막았을까요?">
+<title>root 도 넘지 못하는 정책</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=15cfca8741e19fb6"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=12219202746221e9"></script>
+<script defer blocking="render" src="./mac-policies.en.js?v=944e76fb753612c0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 서버 지키기</p>
+    <h1>root 도 넘지 못하는 정책</h1>
+    <p>root 로 돌던 웹 서버가 뚫렸는데도 공격자가 /etc/shadow 를 읽지 못했다면, 무엇이 막았을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">파일 권한 뒤에 정책 검사가 하나 더</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">파일 권한 뒤에 정책 검사가 하나 더</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/mac-policies.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 배포판에 따라 둘 가운데 하나가 켜져 있다. 레드햇 계열은 SELinux, 우분투와 데비안은 AppArmor 이다. getenforce 는 SELinux 가 막는 상태(enforcing)인지 허용 모드(permissive)인지, aa-status 는 AppArmor 프로필마다 어느 상태인지 보여 준다. AppArmor 에서는 허용 모드를 complain 이라고 한다. SELinux 기록은 /var/log/audit/audit.log 에 AVC denied 로 남는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "root 로 돌던 웹 서버가 뚫렸는데도 공격자가 /etc/shadow 를 읽지 못했다면, 무엇이 막았을까요?",
+ "terms": [
+  {
+   "term": "보안 레이블",
+   "meaning": "SELinux 가 프로세스와 파일마다 붙여 두는 표시. 정책은 두 표시의 짝으로 허락하거나 막는다",
+   "step": 3
+  },
+  {
+   "term": "보안 프로필",
+   "meaning": "AppArmor 가 프로그램마다 두는, 그 프로그램이 해도 되는 일의 목록",
+   "step": 4
+  },
+  {
+   "term": "허용 모드",
+   "meaning": "정책에 어긋나는 접근을 막지 않고 기록만 남기는 상태",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "못 읽은 파일",
+   "role": "문제",
+   "title": "root 인데도 읽지 못했습니다",
+   "body": "예전 방식으로 root 로 돌던 웹 서버가 뚫렸습니다. 공격자는 비밀번호 파일 /etc/shadow 를 열어 봅니다. root 이니 파일 권한은 통과합니다. 그런데도 열리지 않았습니다.",
+   "takeaway": "파일 권한을 지난 길이 어디서 끊기는지 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/etc/shadow"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": null,
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "비밀번호 파일",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/etc/shadow",
+       "레이블 shadow_t"
+      ]
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "carry": {
+       "value": "/etc/shadow"
+      },
+      "phase": 0
+     },
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "via": [
+       [
+        18,
+        -18
+       ]
+      ],
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 웹 서버에서 파일 권한 판으로 화살표가 갑니다. 파일 권한에서 오른쪽 비밀번호 파일로 가는 선은 붉게 끊겨 있습니다. 파일에는 /etc/shadow 와 레이블 shadow_t 가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검사 하나 더",
+   "role": "해 보기",
+   "title": "파일 권한 뒤에 정책을 또 봅니다",
+   "body": "리눅스에는 파일 권한 뒤에 검사가 하나 더 있습니다. 관리자가 정한 정책에 맞는지 보는 정책 검사입니다. 파일 권한은 root 를 그냥 보내지만, 정책은 root 로 도는 프로세스도 똑같이 막습니다.",
+   "takeaway": "끊긴 자리에 무엇이 생겼는지 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/etc/shadow"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "막음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": null,
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "비밀번호 파일",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/etc/shadow",
+       "레이블 shadow_t"
+      ]
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "carry": {
+       "value": "/etc/shadow"
+      },
+      "phase": 0
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "carry": {
+       "value": "/etc/shadow"
+      },
+      "phase": 1
+     },
+     "kf": {
+      "from": "k",
+      "to": "f",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "파일 권한과 비밀번호 파일 사이에 정책 검사 판이 생깁니다. 웹 서버에서 파일 권한을 지나 정책 검사까지 화살표가 이어지고, 거기서 파일로 가는 선이 붉게 끊깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "레이블 견주기",
+   "role": "답",
+   "title": "한 방식은 두 레이블의 짝을 봅니다",
+   "body": "SELinux 는 프로세스와 파일에 보안 레이블을 붙여 둡니다. ps -Z 로 보니 웹 서버는 httpd_t, ls -Z 로 보니 이 파일은 shadow_t 입니다. 정책에 httpd_t 가 shadow_t 를 읽어도 된다는 말이 없으므로 막습니다.",
+   "takeaway": "웹 서버의 httpd_t 와 파일의 둘째 줄을 견줘 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/etc/shadow"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "짝 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "보안 레이블 httpd_t",
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "비밀번호 파일",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/etc/shadow",
+       "레이블 shadow_t"
+      ]
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "carry": {
+       "value": "httpd_t"
+      },
+      "phase": 0
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "carry": {
+       "value": "httpd_t"
+      },
+      "phase": 1
+     },
+     "kf": {
+      "from": "k",
+      "to": "f",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 서버 위에 청록 보안 레이블 httpd_t 가 붙습니다. httpd_t 가 파일 권한을 지나 정책 검사로 갑니다. 파일의 둘째 줄은 레이블 shadow_t 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "허락 목록",
+   "role": "답",
+   "title": "다른 방식은 프로그램의 목록을 봅니다",
+   "body": "AppArmor 는 프로그램마다 보안 프로필을 둡니다. 웹 서버의 프로필에는 /var/www 를 읽고 80번 포트를 여는 일만 적혀 있습니다. /etc/shadow 는 목록에 없으므로 막습니다. 서버에는 흔히 두 방식 가운데 하나만 켜져 있습니다.",
+   "takeaway": "새 종이에 /etc/shadow 가 있는지 찾아보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/etc/shadow"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "목록에 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "보안 레이블 httpd_t",
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "비밀번호 파일",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/etc/shadow",
+       "레이블 shadow_t"
+      ]
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "보안 프로필",
+      "tabTone": "teal",
+      "w": 112,
+      "topPad": true,
+      "rows": [
+       "/var/www",
+       "포트 80"
+      ]
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true
+     },
+     "kf": {
+      "from": "k",
+      "to": "f",
+      "cut": true
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "carry": {
+       "value": "/var/www"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "정책 검사 앞쪽에 보안 프로필 종이가 생기고 /var/www 와 포트 80 이 적혀 있습니다. 거기서 정책 검사로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옮긴 폴더",
+   "role": "사례",
+   "title": "멀쩡한 접근이 막히기도 합니다",
+   "body": "웹 폴더를 /srv/www 로 옮겼더니 사이트가 안 열립니다. 파일 권한은 맞습니다. 그러나 새 폴더의 레이블은 웹용이 아니고, 프로필에도 이 경로가 없습니다. 이럴 때 정책 검사를 통째로 끄고 싶어집니다.",
+   "takeaway": "보안 프로필에 새 폴더의 경로가 있는지 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/srv/www"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "막음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "보안 레이블 httpd_t",
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "보안 프로필",
+      "tabTone": "teal",
+      "w": 112,
+      "topPad": true,
+      "rows": [
+       "/var/www",
+       "포트 80"
+      ]
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "새 웹 폴더",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "레이블 var_t"
+      ]
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "kg": {
+      "from": "k",
+      "to": "g",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "비밀번호 파일이 치워지고 그 자리에 새 웹 폴더 종이가 생깁니다. /srv/www 와 레이블 var_t 가 적혀 있습니다. 정책 검사에서 새 웹 폴더로 가는 선은 붉게 끊깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 보기",
+   "role": "사례",
+   "title": "무엇이 막혔는지 기록에 남습니다",
+   "body": "막힌 접근은 기록에 남습니다. SELinux 라면 AVC denied 라는 말과 함께 두 레이블이, AppArmor 라면 프로필 이름과 경로가 적힙니다. 여기서는 /srv/www 를 읽으려다 막혔습니다. 원인을 짐작하지 않고 읽어서 압니다.",
+   "takeaway": "새로 생긴 기록에 어느 경로가 있는지 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/srv/www"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "막음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "보안 레이블 httpd_t",
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "보안 프로필",
+      "tabTone": "teal",
+      "w": 112,
+      "topPad": true,
+      "rows": [
+       "/var/www",
+       "포트 80"
+      ]
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "새 웹 폴더",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "레이블 var_t"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "정책 기록",
+      "tabTone": "paper",
+      "w": 202,
+      "topPad": true,
+      "rows": [
+       "/srv/www"
+      ],
+      "rowTone": {
+       "0": "red"
+      }
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "kg": {
+      "from": "k",
+      "to": "g",
+      "cut": true
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "/srv/www"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "정책 검사 왼쪽에 정책 기록 종이가 생기고 /srv/www 가 붉게 적혀 있습니다. 정책 검사에서 그리로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록만 남기기",
+   "role": "사례",
+   "title": "막지 않고 기록만 남겨 봅니다",
+   "body": "막는 상태에서는 첫 번째에서 멈춰 그다음 문제를 모릅니다. 그래서 시험하는 동안만 허용 모드로 바꿉니다. 정책에 어긋나도 막지 않고 기록만 남기는 상태입니다. 폴더가 열리고, 다음에 걸릴 /srv/log 까지, 허용 모드라서 지나갔다는 표시와 함께 기록에 남습니다.",
+   "takeaway": "정책 검사를 지난 화살표가 어디어디로 가는지 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/srv/www"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "기록만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "보안 레이블 httpd_t",
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield-minus",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true,
+      "sub": "허용 모드"
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "보안 프로필",
+      "tabTone": "teal",
+      "w": 112,
+      "topPad": true,
+      "rows": [
+       "/var/www",
+       "포트 80"
+      ]
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "새 웹 폴더",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "레이블 var_t"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "정책 기록",
+      "tabTone": "paper",
+      "w": 202,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "/srv/log 허용 모드"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "carry": {
+       "value": "/srv/www"
+      },
+      "phase": 0
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "carry": {
+       "value": "/srv/www"
+      },
+      "phase": 1
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "kg": {
+      "from": "k",
+      "to": "g",
+      "carry": {
+       "value": "/srv/www"
+      },
+      "phase": 2
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "carry": {
+       "value": "/srv/log"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 서버에서 파일 권한을 지나 정책 검사까지 화살표가 가고 정책 검사에 허용 모드가 붙고 방패 그림에 빼기 표시가 생깁니다. 정책 검사에서 새 웹 폴더와 정책 기록으로 화살표가 갑니다. 기록에 /srv/log 허용 모드가 붉게 더해집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책 고치기",
+   "role": "사례",
+   "title": "끄지 않고 빠진 것을 적습니다",
+   "body": "AppArmor 라면 프로필에 /srv/www 와 /srv/log 를 더합니다. SELinux 라면 이 폴더들의 레이블을 알맞게 정해 두고 restorecon 으로 다시 붙입니다. 고친 뒤에는 다시 막는 상태로 돌려놓습니다. 이제 막는 상태에서도 폴더가 열립니다.",
+   "takeaway": "보안 프로필에 무엇이 더해졌는지 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/srv/www"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "통과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "보안 레이블 httpd_t",
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "보안 프로필",
+      "tabTone": "teal",
+      "w": 112,
+      "topPad": true,
+      "rows": [
+       "/var/www",
+       "포트 80",
+       "/srv/www",
+       "/srv/log"
+      ],
+      "rowTone": {
+       "2": "green",
+       "3": "green"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "새 웹 폴더",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "레이블 var_t"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "정책 기록",
+      "tabTone": "paper",
+      "w": 202,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "/srv/log 허용 모드"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "carry": {
+       "value": "/srv/www"
+      },
+      "phase": 0
+     },
+     "kg": {
+      "from": "k",
+      "to": "g",
+      "carry": {
+       "value": "/srv/www"
+      },
+      "phase": 1
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보안 프로필에 /srv/www 와 /srv/log 가 초록으로 더해집니다. 정책 기록에 붉게 적힌 것과 같은 경로입니다. 정책 검사는 허용 모드가 떨어지고, 보안 프로필에서 정책 검사를 지나 새 웹 폴더로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "막히면 끄기 전에 기록을 봅니다",
+   "body": "파일 권한이 맞는데도 막히면 정책 기록을 봅니다. 레이블이나 프로필을 고치고, 다시 막는 상태로 켭니다. 그러면 웹 서버가 뚫려도 정책이 한 번 더 막아 줍니다.",
+   "takeaway": "웹 서버에서 폴더까지 검사를 몇 번 지나는지 세어 보세요.",
+   "chips": [
+    [
+     "여는 것",
+     "/srv/www"
+    ],
+    [
+     "권한",
+     "통과"
+    ],
+    [
+     "정책",
+     "통과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "globe",
+      "name": "웹 서버",
+      "sub": "root",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "보안 레이블 httpd_t",
+      "tagTone": "teal"
+     },
+     "p": {
+      "type": "layer",
+      "icon": "file-text",
+      "name": "파일 권한",
+      "nameSide": "left",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "k": {
+      "type": "layer",
+      "icon": "shield",
+      "name": "정책 검사",
+      "nameSide": "right",
+      "w": 6,
+      "d": 5,
+      "ground": true
+     },
+     "a": {
+      "type": "sheet",
+      "tab": "보안 프로필",
+      "tabTone": "teal",
+      "w": 112,
+      "topPad": true,
+      "rows": [
+       "/var/www",
+       "포트 80",
+       "/srv/www",
+       "/srv/log"
+      ],
+      "rowTone": {
+       "2": "green",
+       "3": "green"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "새 웹 폴더",
+      "tabTone": "paper",
+      "w": 132,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "레이블 var_t"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "정책 기록",
+      "tabTone": "paper",
+      "w": 202,
+      "topPad": true,
+      "rows": [
+       "/srv/www",
+       "/srv/log 허용 모드"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "wp": {
+      "from": "w",
+      "to": "p",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "kg": {
+      "from": "k",
+      "to": "g",
+      "reference": true
+     },
+     "kr": {
+      "from": "k",
+      "to": "r",
+      "reference": true
+     }
+    },
+    "memo": "기록을 보고 고친 뒤 다시 막기"
+   },
+   "description": "흐름이 멈추고 선이 회색으로 남습니다. 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"w": [0, 0], "p": [18, 0], "k": [18, -18], "f": [38.5, -18], "g": [38.5, -18], "a": [18, -34.3], "r": [-1, -18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

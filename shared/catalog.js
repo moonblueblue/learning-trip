@@ -4585,10 +4585,14 @@ const courseCatalog = {
             },
             {
               "id": "65",
-              "ref": "linux/namespaces"
+              "ref": "linux/mac-policies"
             },
             {
               "id": "66",
+              "ref": "linux/namespaces"
+            },
+            {
+              "id": "67",
               "ref": "linux/cgroups"
             }
           ]
@@ -4601,8 +4605,12 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "linux/hotplug"
+            },
+            {
+              "id": "69",
+              "ref": "linux/kernel-panic"
             }
           ]
         }
@@ -15301,6 +15309,36 @@ const courseCatalog = {
           "page": "linux/firewall.html"
         },
         {
+          "id": "kernel-panic",
+          "title": "커널 패닉",
+          "titleEn": "Kernel panic",
+          "question": "서버 화면에 'Kernel panic' 이 찍히고 멈췄다면, 다시 켠 뒤 무엇을 모아 누구에게 알려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/hotplug",
+            "linux/system-logs",
+            "linux/updates",
+            "os/kernel-structures"
+          ],
+          "page": "linux/kernel-panic.html"
+        },
+        {
+          "id": "mac-policies",
+          "title": "root 도 넘지 못하는 정책",
+          "titleEn": "A policy even root cannot pass",
+          "question": "root 로 돌던 웹 서버가 뚫렸는데도 공격자가 /etc/shadow 를 읽지 못했다면, 무엇이 막았을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/service-privileges",
+            "linux/access-denied",
+            "linux/system-logs",
+            "os/users",
+            "os/least-privilege",
+            "os/sandbox"
+          ],
+          "page": "linux/mac-policies.html"
+        },
+        {
           "id": "disk-full",
           "title": "디스크 가득",
           "titleEn": "Disk full",
@@ -16691,9 +16729,11 @@ const courseCatalog = {
     "linux/firewall": "linux",
     "linux/service-privileges": "linux",
     "linux/login-auth": "linux",
+    "linux/mac-policies": "linux",
     "linux/namespaces": "linux",
     "linux/cgroups": "linux",
     "linux/hotplug": "linux",
+    "linux/kernel-panic": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
