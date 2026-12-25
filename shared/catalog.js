@@ -3872,6 +3872,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "software-engineering/construction-principles"
+            },
+            {
+              "id": "44",
+              "ref": "software-engineering/defensive-programming"
             }
           ]
         }
@@ -13478,6 +13482,20 @@ const courseCatalog = {
             "programming/readable-code"
           ],
           "page": "software-engineering/construction-principles.html"
+        },
+        {
+          "id": "defensive-programming",
+          "title": "−5살 손님이 왔을 때",
+          "titleEn": "When a guest is −5 years old",
+          "question": "누군가 함수에 음수 나이를 넣거나 읽을 파일이 없으면 프로그램은 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/pre-postconditions",
+            "programming/input-validation",
+            "programming/exceptions",
+            "computing-basics/fault-tolerance"
+          ],
+          "page": "software-engineering/defensive-programming.html"
         }
       ]
     },
@@ -15872,6 +15890,7 @@ const courseCatalog = {
     "software-engineering/mobile": "software-engineering",
     "software-engineering/async": "software-engineering",
     "software-engineering/construction-principles": "software-engineering",
+    "software-engineering/defensive-programming": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
