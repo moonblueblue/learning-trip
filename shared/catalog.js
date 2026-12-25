@@ -4082,6 +4082,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "1",
+              "ref": "parallel-distributed/why-distribute"
+            },
+            {
+              "id": "2",
               "ref": "parallel-distributed/dependencies"
             }
           ]
@@ -14503,6 +14507,21 @@ const courseCatalog = {
       "titleEn": "Parallel & distributed",
       "lessons": [
         {
+          "id": "why-distribute",
+          "title": "요리사를 더, 지점을 더",
+          "titleEn": "One more cook, one more branch",
+          "question": "주문이 몰리는 식당은 주방에 요리사를 더 들일 때와 다른 동네에 지점을 하나 더 낼 때 각각 무엇을 얻을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/parallel",
+            "computing-basics/distributed",
+            "computing-basics/networks",
+            "computing-basics/client-server",
+            "computing-basics/fault-tolerance"
+          ],
+          "page": "parallel-distributed/why-distribute.html"
+        },
+        {
           "id": "dependencies",
           "title": "차례를 바꿔도 되는 일",
           "titleEn": "Tasks that can swap places",
@@ -17673,6 +17692,7 @@ const courseCatalog = {
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
     "software-engineering/scheduling-risk": "software-engineering",
+    "parallel-distributed/why-distribute": "parallel-distributed",
     "parallel-distributed/dependencies": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
