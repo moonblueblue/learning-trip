@@ -4327,6 +4327,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "linux/command-lookup"
+            },
+            {
+              "id": "9",
+              "ref": "linux/capstone-rescue"
             }
           ]
         },
@@ -4338,47 +4342,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "linux/paths"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "linux/long-listing"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "linux/copy-move-remove"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "linux/wildcards"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "linux/fhs"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "linux/find-files"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "linux/accounts"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "linux/superuser"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "linux/mode-numbers"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "linux/access-denied"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "linux/special-bits"
             }
           ]
@@ -4391,39 +4395,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "linux/filters"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "linux/fields"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "linux/grep-sed"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "linux/editors"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "linux/shell-variables"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "linux/expansions"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "linux/quoting"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "linux/startup-files"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "linux/locale"
             }
           ]
@@ -4436,23 +4440,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "linux/scripts"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "linux/script-arguments"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "linux/tests"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "linux/loops-functions"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "linux/script-failures"
             }
           ]
@@ -4465,35 +4469,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "linux/process-hunt"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "linux/job-control"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "linux/io-priority"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "linux/resource-limits"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "linux/repositories"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "linux/packages"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "linux/updates"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "linux/outside-packages"
             }
           ]
@@ -4506,35 +4510,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "linux/service-state"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "linux/units"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "linux/unit-dependencies"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "linux/boot-stages"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "linux/targets"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "linux/system-logs"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "linux/log-retention"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "linux/time"
             }
           ]
@@ -4547,23 +4551,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "linux/block-devices"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/partitions"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/fstab"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/disk-full"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/archives"
             }
           ]
@@ -4576,43 +4580,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/interfaces"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/listening"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "linux/file-transfer"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "linux/kernel-parameters"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "linux/firewall"
             }
           ]
@@ -4625,31 +4629,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "linux/service-privileges"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "linux/login-auth"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "linux/mac-policies"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "linux/namespaces"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "linux/cgroups"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "linux/veth-bridge"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "linux/handmade-container"
             }
           ]
@@ -4662,19 +4666,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "72",
+              "id": "73",
               "ref": "linux/hotplug"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "linux/bottlenecks"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "linux/memory-pressure"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "linux/kernel-panic"
             }
           ]
@@ -15687,6 +15691,22 @@ const courseCatalog = {
             "os/hypervisor"
           ],
           "page": "linux/handmade-container.html"
+        },
+        {
+          "id": "capstone-rescue",
+          "title": "멈춘 서버 되살리기",
+          "titleEn": "Bringing back a stopped server",
+          "question": "다시 부팅한 뒤 비상 모드에서 멈춘 서버를 되살려, 웹 서비스가 다시 200 을 돌려주게 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/targets",
+            "linux/system-logs",
+            "linux/fstab",
+            "linux/disk-full",
+            "linux/network-diagnosis",
+            "linux/memory-pressure"
+          ],
+          "page": "linux/capstone-rescue.html"
         }
       ]
     },
@@ -17078,6 +17098,7 @@ const courseCatalog = {
     "linux/command-syntax": "linux",
     "linux/manual-pages": "linux",
     "linux/command-lookup": "linux",
+    "linux/capstone-rescue": "linux",
     "linux/paths": "linux",
     "linux/long-listing": "linux",
     "linux/copy-move-remove": "linux",

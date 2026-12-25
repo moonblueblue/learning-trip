@@ -4348,6 +4348,9 @@ Stage.objects = (() => {
     // Vertical slot board (D12). cells are ordered from the bottom to the top; marked: the indexes of cells marked green;
     // name, sub, tone: its name plate beside its right corner, with a second line and its tone as for a slot row;
     // nameSide 'below' puts it under the front corner. A height line ends on cell i at z = Stage.objects.size.stack.z(i).
+    // hollow: the indexes of cells with nothing in them (room set free), drawn as a dashed outline with no block in it;
+    // a marked hollow cell has a green outline (linux/capstone-rescue: the space a deleted file gave back).
+    // gone: true leaves only a dashed outline of the whole stack where it stood (a disk taken out); its name plate stays.
     'slots-stack': {
       footprint: 5.5,
       outlines: e => [boxOutline(e.x, e.y, STACK.w, STACK.d, STACK.base + STACK.pitch * e.cells.length)],
@@ -4358,10 +4361,24 @@ Stage.objects = (() => {
         const {cells} = e;
         if (!Array.isArray(cells) || !cells.length || cells.length > 8) throw new Error('Stage.objects.slots-stack: give 1 to 8 cells.');
         const {w, d, base, pitch} = STACK;
-        rimBlock(g, 0, 0, {w, d, h: base, color: 'tripBase', r: 5});
-        for (const [i, value] of cells.entries()) {
+        const corners = points => 'M' + points.map(point => P(...point).join(' ')).join('L');
+        if (e.gone) {
+          const hw = (w - .5) / 2, hd = (d - .5) / 2, top = base + pitch * cells.length - 4;
+          make('path', {fill: 'none', stroke: '#7c8a92', 'stroke-width': 1.8, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round',
+            d: corners([[-hw, -hd, 0], [hw, -hd, 0], [hw, hd, 0], [hw, hd, top], [-hw, hd, top], [-hw, -hd, top]]) + 'Z'
+              + corners([[-hw, -hd, top], [hw, -hd, top], [hw, hd, top]]) + corners([[hw, -hd, 0], [hw, -hd, top]])}, g);
+        } else rimBlock(g, 0, 0, {w, d, h: base, color: 'tripBase', r: 5});
+        for (const [i, value] of e.gone ? [] : cells.entries()) {
           const z = base + i * pitch, selected = (e.marked ?? []).includes(i);
-          block(g, 0, 0, {w: w - .5, d: d - .5, h: pitch - 4, z, color: selected ? 'tripOn' : 'tripKey', r: 4, shadow: false});
+          if ([].concat(e.hollow ?? []).includes(i)) {
+            const hw = (w - .5) / 2, hd = (d - .5) / 2, top = z + pitch - 4;
+            // The faces are a pale veil, so that the cell below does not show through the words and the icon has a top to stand on.
+            // One path for the outline and the inner edges: check-frame reads a stroke without a fill as a line.
+            make('path', {stroke: selected ? Stage.tones.green[1] : '#7c8a92', 'stroke-width': 1.8, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round',
+              fill: '#fffdf8', 'fill-opacity': .94,
+              d: corners([[-hw, -hd, z], [hw, -hd, z], [hw, hd, z], [hw, hd, top], [-hw, hd, top], [-hw, -hd, top]]) + 'Z'
+                + corners([[-hw, -hd, top], [hw, -hd, top], [hw, hd, top]]) + corners([[hw, -hd, z], [hw, -hd, top]])}, g);
+          } else block(g, 0, 0, {w: w - .5, d: d - .5, h: pitch - 4, z, color: selected ? 'tripOn' : 'tripKey', r: 4, shadow: false});
           if (value === '' || value == null) continue;
           const height = pitch - 4;
           const plane = make('g', {class: 'cg-face', transform: faceMatrix(0, -(d - .5) / 2, z + height / 2)}, g);
@@ -4387,7 +4404,7 @@ Stage.objects = (() => {
           if (lines.length === 1) text.textContent = said;
           else lines.forEach((line, k) => (make('tspan', {x: 0, dy: k ? 13 : 0}, text).textContent = line));
         }
-        if (e.icon) icon(g, ...P(0, 0, base + pitch * cells.length), iconOf(e.icon, 'slots-stack'), .8);
+        if (e.icon && !e.gone) icon(g, ...P(0, 0, base + pitch * cells.length), iconOf(e.icon, 'slots-stack'), .8);
         // nameSide 'below': the plate under the front corner, for a stack whose right side a line climbs past.
         if (e.name && e.nameSide === 'below') pill(g, ...plus(P(w / 2, -d / 2), 0, e.sub ? 30 : 22), e.name, {size: e.nameSize ?? 13.5, sub: e.sub, tone: e.tone ?? 'paper'});
         else if (e.name) pill(g, ...plus(P(w / 2, d / 2, base), 10, 3), e.name, {align: 'left', size: e.nameSize ?? 13.5, sub: e.sub, tone: e.tone ?? 'paper'});
