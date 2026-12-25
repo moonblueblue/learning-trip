@@ -3530,6 +3530,10 @@ const courseCatalog = {
             },
             {
               "id": "51",
+              "ref": "security/ddos-defense"
+            },
+            {
+              "id": "52",
               "ref": "security/forged-routes"
             }
           ]
@@ -3542,31 +3546,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "security/malware-types"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "security/social-engineering"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "security/kill-chain"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "security/reverse-engineering"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "security/privacy-control"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "security/anonymization"
             }
           ]
@@ -3579,27 +3583,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "security/security-requirements"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "security/governance"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "security/quantum"
             }
           ]
@@ -12741,6 +12745,21 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "security/intrusion-detection.html"
+        },
+        {
+          "id": "ddos-defense",
+          "title": "수만 대가 한꺼번에 보낸 요청 걸러 내기",
+          "titleEn": "Filtering requests sent by tens of thousands at once",
+          "question": "수많은 기기가 한꺼번에 보내는 요청을 어디서 걸러 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/netdefense",
+            "network/dos",
+            "network/mitm",
+            "computer-architecture/faults",
+            "computing-basics/malware"
+          ],
+          "page": "security/ddos-defense.html"
         }
       ]
     },
@@ -15498,6 +15517,7 @@ const courseCatalog = {
     "security/secure-hardware": "security",
     "security/netdefense": "security",
     "security/intrusion-detection": "security",
+    "security/ddos-defense": "security",
     "security/forged-routes": "security",
     "security/malware-types": "security",
     "security/social-engineering": "security",
