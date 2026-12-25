@@ -4847,6 +4847,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "ai-intro/explainability"
+            },
+            {
+              "id": "36",
+              "ref": "ai-intro/human-oversight"
             }
           ]
         }
@@ -15905,6 +15909,20 @@ const courseCatalog = {
           "page": "ai-intro/explainability.html"
         },
         {
+          "id": "human-oversight",
+          "title": "AI가 매긴 순위를 사람이 다시 보기",
+          "titleEn": "A person looks again at the AI’s ranking",
+          "question": "채용 AI 가 매긴 지원자 순위를 그대로 합격·불합격으로 쓰는 회사와, 사람이 순위를 검토해 바꿀 수 있게 한 회사에서, 잘못된 탈락이 생기면 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/decision-owner",
+            "ai-intro/explainability",
+            "ai-intro/evaluation-bias",
+            "algorithms/accountability"
+          ],
+          "page": "ai-intro/human-oversight.html"
+        },
+        {
           "id": "expert-systems",
           "title": "전문가 시스템의 전성기와 몰락",
           "titleEn": "The rise and fall of expert systems",
@@ -16843,6 +16861,7 @@ const courseCatalog = {
     "ai-intro/ai-winter": "ai-intro",
     "ai-intro/expert-systems": "ai-intro",
     "ai-intro/evaluation-bias": "ai-intro",
-    "ai-intro/explainability": "ai-intro"
+    "ai-intro/explainability": "ai-intro",
+    "ai-intro/human-oversight": "ai-intro"
   }
 };
