@@ -1585,7 +1585,8 @@ Stage.objects = (() => {
     if (e.name) {
       // A two-line pill stands further out, clear of the foot's corner, where a line leaving the foot is already
       // further down (linux/terminal 1st blind review F: it touched the foot's corner when lifted).
-      const look = {sub: e.sub, tone: e.tone}, y = -3, out = e.sub ? 24 : 12;
+      // nameDrop (linux/memory-pressure): px it stands lower, a two-line pill off the frame above it.
+      const look = {sub: e.sub, tone: e.tone}, y = -3 + (e.nameDrop ?? 0), out = e.sub ? 24 : 12;
       if (e.nameSide === 'left') pill(g, -foot - out, y, e.name, {align: 'right', ...look});
       else pill(g, foot + out, y, e.name, {align: 'left', ...look});
     }
@@ -3014,6 +3015,10 @@ Stage.objects = (() => {
           // cells do, so they read apart from the rest by shape and not by the words' ink alone (guide 5.3). Left out, as before.
           for (const i of e.rowMarked ?? []) make('rect', {x: -half + 9.5, y: y + 18 + i * (SHEET.row + (e.rowGap ?? 0)) - (e.rowMarkedLow ? 15.5 : 16.5), width: w - 15.5, height: e.rowMarkedLow ? 24 : 22, rx: 4,
             fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 1.6, class: 'cg-mark'}, face);
+          // rowBand (linux/handmade-container): the same rows on a pale green ground from edge to edge, with no frame: rows picked
+          // out one after another grow into one band, where frames would crowd the words and each other.
+          for (const i of e.rowBand ?? []) make('rect', {x: -half + 5, y: y + 13 + (i - .5) * (SHEET.row + (e.rowGap ?? 0)), width: w - 6, height: SHEET.row + (e.rowGap ?? 0),
+            fill: Stage.tones.green[0], class: 'cg-mark'}, face);
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750,
             e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : e.rowMarked?.includes(i) ? Stage.tones.green[1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
           // before: the line that stands there until the new one arrives, by row (database/tuning: '찾기 100번: 90초' stays

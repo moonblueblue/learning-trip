@@ -3953,6 +3953,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "software-engineering/equivalence-partitioning"
+            },
+            {
+              "id": "51",
+              "ref": "software-engineering/coverage-mutation"
             }
           ]
         },
@@ -3964,11 +3968,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "software-engineering/builds"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "software-engineering/configuration-management"
             }
           ]
@@ -13945,6 +13949,19 @@ const courseCatalog = {
             "math/sum-product-rules"
           ],
           "page": "software-engineering/equivalence-partitioning.html"
+        },
+        {
+          "id": "coverage-mutation",
+          "title": "다 지나갔는데 놓친 잘못",
+          "titleEn": "Every line run, one fault missed",
+          "question": "테스트가 코드를 얼마나 지났고, 지난 곳의 잘못을 정말 잡아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/equivalence-partitioning",
+            "software-engineering/testing",
+            "programming/conditionals"
+          ],
+          "page": "software-engineering/coverage-mutation.html"
         }
       ]
     },
@@ -16656,6 +16673,7 @@ const courseCatalog = {
     "software-engineering/verification-validation": "software-engineering",
     "software-engineering/test-levels": "software-engineering",
     "software-engineering/equivalence-partitioning": "software-engineering",
+    "software-engineering/coverage-mutation": "software-engineering",
     "software-engineering/builds": "software-engineering",
     "software-engineering/configuration-management": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
