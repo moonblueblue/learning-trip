@@ -4193,6 +4193,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "확장과 캐시",
+          "titleEn": "Scaling & caches",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "24",
+              "ref": "parallel-distributed/app-cache"
+            }
+          ]
+        },
+        {
           "id": "06",
           "title": "분할과 고장",
           "titleEn": "Sharding & faults",
@@ -4200,7 +4213,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -14993,6 +15006,22 @@ const courseCatalog = {
           "page": "parallel-distributed/memory-ordering.html"
         },
         {
+          "id": "app-cache",
+          "title": "없을 때만 데이터베이스에서 읽기",
+          "titleEn": "Reading the database only on a miss",
+          "question": "상품 A, A, B, A 를 차례로 읽으면 데이터베이스는 몇 번 조회될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cache",
+            "computer-architecture/locality",
+            "computer-architecture/hierarchy",
+            "network/web-caching",
+            "network/video-cdn",
+            "database/dbms"
+          ],
+          "page": "parallel-distributed/app-cache.html"
+        },
+        {
           "id": "transparency",
           "title": "이름만 부르면 되는 서버",
           "titleEn": "Servers you call by name",
@@ -18319,6 +18348,7 @@ const courseCatalog = {
     "parallel-distributed/system-architectures": "parallel-distributed",
     "parallel-distributed/transparency": "parallel-distributed",
     "parallel-distributed/dht": "parallel-distributed",
+    "parallel-distributed/app-cache": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
