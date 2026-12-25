@@ -4578,6 +4578,19 @@ const courseCatalog = {
               "ref": "ai-intro/decision-owner"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "접근법과 머신러닝·딥러닝",
+          "titleEn": "Approaches",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "28",
+              "ref": "ai-intro/representations"
+            }
+          ]
         }
       ]
     }
@@ -14905,6 +14918,20 @@ const courseCatalog = {
             "algorithms/accountability"
           ],
           "page": "ai-intro/decision-owner.html"
+        },
+        {
+          "id": "representations",
+          "title": "상황을 적는 세 방식",
+          "titleEn": "Three representations",
+          "question": "택시 에이전트가 '지금 상황'을 '서울역 앞' 한 마디로, '연료 40%, 시속 30km' 같은 값 몇 개로, '트럭이 길을 막고 후진 중'처럼 적을 때, 각각 무엇을 알고 무엇을 놓칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/model-based",
+            "programming/objects",
+            "programming/dictionaries",
+            "math/relations"
+          ],
+          "page": "ai-intro/representations.html"
         }
       ]
     },
@@ -15779,6 +15806,7 @@ const courseCatalog = {
     "ai-intro/goal-based": "ai-intro",
     "ai-intro/utility-based": "ai-intro",
     "ai-intro/learning-agent": "ai-intro",
-    "ai-intro/decision-owner": "ai-intro"
+    "ai-intro/decision-owner": "ai-intro",
+    "ai-intro/representations": "ai-intro"
   }
 };
