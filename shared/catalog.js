@@ -4030,14 +4030,18 @@ const courseCatalog = {
             },
             {
               "id": "65",
-              "ref": "software-engineering/project-initiation"
+              "ref": "software-engineering/dependability"
             },
             {
               "id": "66",
-              "ref": "software-engineering/estimation"
+              "ref": "software-engineering/project-initiation"
             },
             {
               "id": "67",
+              "ref": "software-engineering/estimation"
+            },
+            {
+              "id": "68",
               "ref": "software-engineering/scheduling-risk"
             }
           ]
@@ -14353,6 +14357,20 @@ const courseCatalog = {
             "math/exponential"
           ],
           "page": "software-engineering/reliability.html"
+        },
+        {
+          "id": "dependability",
+          "title": "게임 앱과 심장 박동기",
+          "titleEn": "A game app and a pacemaker",
+          "question": "게임 앱과 심장 박동기 프로그램은 얼마나 믿을 만해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/reliability",
+            "software-engineering/functional-nonfunctional",
+            "computer-architecture/faults",
+            "security/risk"
+          ],
+          "page": "software-engineering/dependability.html"
         }
       ]
     },
@@ -16697,6 +16715,12 @@ const courseCatalog = {
       "lessons": []
     },
     {
+      "id": "parallel-distributed",
+      "title": "병렬·분산 시스템",
+      "titleEn": "Parallel & distributed",
+      "lessons": []
+    },
+    {
       "id": "platforms",
       "title": "웹·모바일 앱",
       "titleEn": "Web and mobile apps",
@@ -17457,6 +17481,7 @@ const courseCatalog = {
     "software-engineering/legacy-change": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
     "software-engineering/reliability": "software-engineering",
+    "software-engineering/dependability": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
     "software-engineering/scheduling-risk": "software-engineering",
