@@ -3572,6 +3572,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "security/anonymization"
+            },
+            {
+              "id": "60",
+              "ref": "security/metadata-anonymity"
             }
           ]
         },
@@ -3583,27 +3587,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "security/security-requirements"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "security/governance"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "security/quantum"
             }
           ]
@@ -12688,6 +12692,20 @@ const courseCatalog = {
           "page": "security/secure-hardware.html"
         },
         {
+          "id": "metadata-anonymity",
+          "title": "누구와 통하는지까지 감추는 길",
+          "titleEn": "A way that hides even whom you talk to",
+          "question": "메시지 내용을 암호화해도 누구와 언제 연락했는지는 드러날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/end-to-end",
+            "security/privacy-control",
+            "computing-basics/metadata",
+            "network/sniffing"
+          ],
+          "page": "security/metadata-anonymity.html"
+        },
+        {
           "id": "secure-sdlc",
           "title": "만드는 단계마다 넣는 보안",
           "titleEn": "Security built into every stage",
@@ -15590,6 +15608,7 @@ const courseCatalog = {
     "security/privacy-principles": "security",
     "security/privacy-control": "security",
     "security/anonymization": "security",
+    "security/metadata-anonymity": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
     "security/penetration-testing": "security",
