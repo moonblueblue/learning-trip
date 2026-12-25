@@ -4482,6 +4482,10 @@ const courseCatalog = {
             },
             {
               "id": "51",
+              "ref": "linux/disk-full"
+            },
+            {
+              "id": "52",
               "ref": "linux/archives"
             }
           ]
@@ -4494,43 +4498,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/interfaces"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/listening"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "linux/file-transfer"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/kernel-parameters"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "linux/firewall"
             }
           ]
@@ -4543,11 +4547,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "linux/service-privileges"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "linux/login-auth"
             }
           ]
@@ -4560,7 +4564,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "linux/hotplug"
             }
           ]
@@ -15171,6 +15175,21 @@ const courseCatalog = {
             "network/tcp-states"
           ],
           "page": "linux/firewall.html"
+        },
+        {
+          "id": "disk-full",
+          "title": "디스크 가득",
+          "titleEn": "Disk full",
+          "question": "df 는 디스크가 100% 찼다는데, du 로 폴더 크기를 모두 더하면 절반뿐이라면 나머지는 어디에 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/fstab",
+            "linux/updates",
+            "os/links",
+            "os/fd",
+            "os/observe"
+          ],
+          "page": "linux/disk-full.html"
         }
       ]
     },
@@ -16469,6 +16488,7 @@ const courseCatalog = {
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/fstab": "linux",
+    "linux/disk-full": "linux",
     "linux/archives": "linux",
     "linux/interfaces": "linux",
     "linux/name-lookup": "linux",
