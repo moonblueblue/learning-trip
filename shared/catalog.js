@@ -4148,6 +4148,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "parallel-distributed/false-sharing"
+            },
+            {
+              "id": "16",
+              "ref": "parallel-distributed/memory-ordering"
             }
           ]
         },
@@ -4159,15 +4163,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "parallel-distributed/rpc"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "parallel-distributed/serialization"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "parallel-distributed/backpressure"
             }
           ]
@@ -14912,6 +14916,22 @@ const courseCatalog = {
             "os/threads"
           ],
           "page": "parallel-distributed/false-sharing.html"
+        },
+        {
+          "id": "memory-ordering",
+          "title": "깃발은 섰는데 값은 옛것",
+          "titleEn": "The flag is up, but the value is old",
+          "question": "한 스레드가 값을 쓰고 ‘준비됨’ 깃발을 세운 뒤, 다른 스레드가 깃발을 보고 값을 읽으면 늘 새 값을 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/false-sharing",
+            "computer-architecture/out-of-order",
+            "computer-architecture/words",
+            "os/peterson",
+            "computer-architecture/atomic-instructions",
+            "computer-architecture/cache-coherence"
+          ],
+          "page": "parallel-distributed/memory-ordering.html"
         }
       ]
     },
@@ -18187,6 +18207,7 @@ const courseCatalog = {
     "parallel-distributed/barriers": "parallel-distributed",
     "parallel-distributed/safety-liveness": "parallel-distributed",
     "parallel-distributed/false-sharing": "parallel-distributed",
+    "parallel-distributed/memory-ordering": "parallel-distributed",
     "parallel-distributed/rpc": "parallel-distributed",
     "parallel-distributed/serialization": "parallel-distributed",
     "parallel-distributed/backpressure": "parallel-distributed",

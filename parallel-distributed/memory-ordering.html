@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 스레드가 값을 쓰고 ‘준비됨’ 깃발을 세운 뒤, 다른 스레드가 깃발을 보고 값을 읽으면 늘 새 값을 읽을까요?">
+<title>깃발은 섰는데 값은 옛것</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=82cdef0f078b3473"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=282208dfefd3f44e"></script>
+<script defer blocking="render" src="./memory-ordering.en.js?v=9ad2a21b036c8fba"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 같은 값을 여럿이 만지면</p>
+    <h1>깃발은 섰는데 값은 옛것</h1>
+    <p>한 스레드가 값을 쓰고 ‘준비됨’ 깃발을 세운 뒤, 다른 스레드가 깃발을 보고 값을 읽으면 늘 새 값을 읽을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">적힌 차례와 일어난 차례</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">적힌 차례와 일어난 차례</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/memory-ordering.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽의 코드 한 장에서 실행 1과 실행 2로 갈라진다. 실행마다 읽기와 쓰기가 일어난 차례를 칸 줄로 보이고, 그 끝에서 스레드 B가 읽은 값을 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "한 스레드가 값을 쓰고 ‘준비됨’ 깃발을 세운 뒤, 다른 스레드가 깃발을 보고 값을 읽으면 늘 새 값을 읽을까요?",
+ "terms": [
+  {
+   "term": "순차 일관성",
+   "meaning": "모든 스레드의 읽기와 쓰기가 한 줄로 늘어선 어떤 차례로 일어난 것처럼 보이고, 그 줄 안에서 스레드마다 제 프로그램의 차례를 지킨다는 약속.",
+   "step": 2
+  },
+  {
+   "term": "메모리 펜스",
+   "meaning": "그 명령 앞뒤의 메모리 읽기와 쓰기 차례를 CPU와 컴파일러가 바꾸지 못하게 막는 명령.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 돌리기",
+   "role": "문제",
+   "title": "같은 코드인데 가끔 옛 값 0을 읽습니다",
+   "body": "처음에 값과 깃발은 둘 다 0입니다. 스레드 A는 값에 42를 쓰고 깃발을 1로 세웁니다. 스레드 B는 깃발이 1이 될 때까지 기다렸다가 값을 읽는데, 42가 아니라 0을 읽는 때가 있습니다.",
+   "takeaway": "같은 코드에서 나온 두 스레드 B의 값을 견주어 보세요.",
+   "chips": [
+    [
+     "A1과 A2",
+     "?"
+    ],
+    [
+     "읽은 값",
+     "42 · 0"
+    ],
+    [
+     "막는 것",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "두 스레드의 코드",
+      "rows": [
+       "A1  값 = 42",
+       "A2  깃발 = 1",
+       "B1  깃발 1 기다림",
+       "B2  값 읽기"
+      ],
+      "w": 150,
+      "topPad": true,
+      "rowGap": -3
+     },
+     "o1": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 1의 차례",
+      "nameSide": "below",
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o2": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 2의 차례",
+      "nameSide": "below",
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "b2": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "0 읽음",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "a1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "?",
+      "tagTone": "gray",
+      "done": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "g1": {
+      "from": "s",
+      "to": "o1",
+      "via": [
+       [
+        -8.4,
+        -6
+       ],
+       [
+        -8.4,
+        7.2
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "v1": {
+      "from": "o1",
+      "to": "b1",
+      "carry": {
+       "value": "42",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "w1": {
+      "from": "o1",
+      "to": "a1",
+      "reference": true
+     },
+     "g2": {
+      "from": "s",
+      "to": "o2",
+      "via": [
+       [
+        -16.5,
+        -12.6
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "v2": {
+      "from": "o2",
+      "to": "b2",
+      "carry": {
+       "value": "0",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 두 스레드의 코드에는 A1 값 = 42, A2 깃발 = 1, B1 깃발 1 기다림, B2 값 읽기가 적혀 있습니다. 여기서 실행 1과 실행 2로 갈라지고, 두 실행의 차례는 모두 물음표입니다. 실행 1의 스레드 A에는 물음표가 붙어 있습니다. 실행 1의 스레드 B는 초록이 되어 42를 읽고, 실행 2의 스레드 B는 붉은색이 되어 0을 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "적힌 대로",
+   "role": "해 보기",
+   "title": "적힌 차례대로 일어나면 42를 읽습니다",
+   "body": "실행 1을 열어 봅니다. 네 가지 읽기와 쓰기가 한 줄로 늘어서 있고, 그 안에서 A1은 A2보다, B1은 B2보다 먼저입니다. 스레드 A도 스레드 B도 이 한 줄을 똑같이 본다는 약속이 순차 일관성입니다.",
+   "takeaway": "줄에서 A1과 A2, B1과 B2의 앞뒤를 코드와 견주어 보세요.",
+   "chips": [
+    [
+     "A1과 A2",
+     "적힌 대로"
+    ],
+    [
+     "읽은 값",
+     "42"
+    ],
+    [
+     "막는 것",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "두 스레드의 코드",
+      "rows": [
+       "A1  값 = 42",
+       "A2  깃발 = 1",
+       "B1  깃발 1 기다림",
+       "B2  값 읽기"
+      ],
+      "w": 150,
+      "topPad": true,
+      "rowGap": -3
+     },
+     "o1": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 1의 차례",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "a1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "같은 차례 봄",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "g1": {
+      "from": "s",
+      "to": "o1",
+      "via": [
+       [
+        -8.4,
+        -6
+       ],
+       [
+        -8.4,
+        7.2
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "v1": {
+      "from": "o1",
+      "to": "b1",
+      "carry": {
+       "value": "42",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "w1": {
+      "from": "o1",
+      "to": "a1",
+      "carry": {
+       "value": "한 줄의 차례",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "실행 1의 차례가 A1, A2, B1, B2로 열리고 이름 아래에 순차 일관성이라고 적힙니다. 이 줄에서 스레드 A와 스레드 B로 갈라져, 스레드 A는 같은 차례를 보고 스레드 B는 42를 읽습니다. 둘 다 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끼어들기",
+   "role": "해 보기",
+   "title": "사이에 끼어들어도 앞뒤만 지키면 42입니다",
+   "body": "실행 2에서는 B가 먼저 깃발을 봅니다. 아직 0이라 기다렸다가 A1과 A2가 끝난 뒤 다시 보고 값을 읽습니다. 섞인 모양은 달라도 스레드마다 제 차례를 지켰으므로 이것도 순차 일관성이고, 읽은 값은 42입니다.",
+   "takeaway": "두 줄 모두 A1이 A2보다 앞인지 보세요.",
+   "chips": [
+    [
+     "A1과 A2",
+     "적힌 대로"
+    ],
+    [
+     "읽은 값",
+     "42 · 42"
+    ],
+    [
+     "막는 것",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "두 스레드의 코드",
+      "rows": [
+       "A1  값 = 42",
+       "A2  깃발 = 1",
+       "B1  깃발 1 기다림",
+       "B2  값 읽기"
+      ],
+      "w": 150,
+      "topPad": true,
+      "rowGap": -3
+     },
+     "o1": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 1의 차례",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "a1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "같은 차례 봄",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o2": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 2의 차례",
+      "nameSide": "below",
+      "cells": [
+       "B1",
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b2": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "g1": {
+      "from": "s",
+      "to": "o1",
+      "via": [
+       [
+        -8.4,
+        -6
+       ],
+       [
+        -8.4,
+        7.2
+       ]
+      ],
+      "reference": true
+     },
+     "v1": {
+      "from": "o1",
+      "to": "b1",
+      "reference": true
+     },
+     "w1": {
+      "from": "o1",
+      "to": "a1",
+      "reference": true
+     },
+     "g2": {
+      "from": "s",
+      "to": "o2",
+      "via": [
+       [
+        -16.5,
+        -12.6
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "v2": {
+      "from": "o2",
+      "to": "b2",
+      "carry": {
+       "value": "42",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "실행 2의 차례가 B1, A1, A2, B1, B2로 나타나고 이름 아래에 순차 일관성이라고 적힙니다. 실행 2의 스레드 B도 초록이 되어 42를 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 바꾸기",
+   "role": "답",
+   "title": "A2가 A1을 앞지르면 옛 값 0을 읽습니다",
+   "body": "A1과 A2는 서로 다른 칸에 쓰므로 스레드 A 혼자 보면 어느 쪽이 먼저여도 같습니다. 그래서 CPU나 컴파일러는 먼저 끝나는 A2를 앞세우기도 합니다. 그러면 B는 깃발 1을 보고도 A1보다 먼저 값을 읽어 0을 얻습니다.",
+   "takeaway": "실행 2의 줄에서 붉은 A1이 어디로 갔는지 보세요.",
+   "chips": [
+    [
+     "A1과 A2",
+     "대로 · 바뀜"
+    ],
+    [
+     "읽은 값",
+     "42 · 0"
+    ],
+    [
+     "막는 것",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "두 스레드의 코드",
+      "rows": [
+       "A1  값 = 42",
+       "A2  깃발 = 1",
+       "B1  깃발 1 기다림",
+       "B2  값 읽기"
+      ],
+      "w": 150,
+      "topPad": true,
+      "rowGap": -3
+     },
+     "o1": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 1의 차례",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "a1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "같은 차례 봄",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o2": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 2의 차례",
+      "nameSide": "below",
+      "cells": [
+       "B1",
+       "A2",
+       "B1",
+       "B2",
+       "A1"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "sub": "CPU·컴파일러가 바꿈",
+      "harmed": [
+       4
+      ]
+     },
+     "b2": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "0 읽음",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "g1": {
+      "from": "s",
+      "to": "o1",
+      "via": [
+       [
+        -8.4,
+        -6
+       ],
+       [
+        -8.4,
+        7.2
+       ]
+      ],
+      "reference": true
+     },
+     "v1": {
+      "from": "o1",
+      "to": "b1",
+      "reference": true
+     },
+     "w1": {
+      "from": "o1",
+      "to": "a1",
+      "reference": true
+     },
+     "g2": {
+      "from": "s",
+      "to": "o2",
+      "via": [
+       [
+        -16.5,
+        -12.6
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "v2": {
+      "from": "o2",
+      "to": "b2",
+      "carry": {
+       "value": "0",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "실행 2의 차례가 B1, A2, B1, B2, A1로 바뀌고 마지막 칸의 A1이 붉습니다. 이름 아래에는 CPU·컴파일러가 바꿈이라고 적힙니다. 실행 2의 스레드 B는 붉은색이 되어 0을 읽고, 실행 1은 순차 일관성 그대로 42입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "명령 끼우기",
+   "role": "사례",
+   "title": "메모리 펜스는 앞뒤의 차례를 막아 줍니다",
+   "body": "값을 쓰는 A1과 깃발을 세우는 A2 사이에 메모리 펜스를 넣으면, A1이 끝나야 A2가 일어납니다. 읽는 쪽도 차례가 바뀔 수 있으므로 B1과 B2 사이에도 넣습니다. 이제 실행 2에서도 42를 읽습니다.",
+   "takeaway": "코드에 새로 들어간 두 줄과 제자리로 돌아온 A1을 보세요.",
+   "chips": [
+    [
+     "A1과 A2",
+     "적힌 대로"
+    ],
+    [
+     "읽은 값",
+     "42 · 42"
+    ],
+    [
+     "막는 것",
+     "메모리 펜스"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "두 스레드의 코드",
+      "rows": [
+       "A1  값 = 42",
+       "메모리 펜스",
+       "A2  깃발 = 1",
+       "B1  깃발 1 기다림",
+       "메모리 펜스",
+       "B2  값 읽기"
+      ],
+      "w": 150,
+      "topPad": true,
+      "rowGap": -3,
+      "rowTone": {
+       "1": "teal",
+       "4": "teal"
+      }
+     },
+     "o1": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 1의 차례",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "a1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "같은 차례 봄",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o2": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 2의 차례",
+      "nameSide": "below",
+      "cells": [
+       "B1",
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b2": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     }
+    },
+    "links": {
+     "g1": {
+      "from": "s",
+      "to": "o1",
+      "via": [
+       [
+        -8.4,
+        -6
+       ],
+       [
+        -8.4,
+        7.2
+       ]
+      ],
+      "reference": true
+     },
+     "v1": {
+      "from": "o1",
+      "to": "b1",
+      "reference": true
+     },
+     "w1": {
+      "from": "o1",
+      "to": "a1",
+      "reference": true
+     },
+     "g2": {
+      "from": "s",
+      "to": "o2",
+      "via": [
+       [
+        -16.5,
+        -12.6
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "v2": {
+      "from": "o2",
+      "to": "b2",
+      "carry": {
+       "value": "42",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "코드가 여섯 줄이 됩니다. A1과 A2 사이, B1과 B2 사이에 청록색으로 메모리 펜스가 적혀 있습니다. 실행 2의 차례는 B1, A1, A2, B1, B2로 돌아오고 스레드 B는 초록이 되어 42를 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잠금으로 감싸기",
+   "role": "사례",
+   "title": "잠금 안에는 펜스가 함께 들어 있습니다",
+   "body": "이번에는 펜스 대신 잠금으로 감쌉니다. 잠그고 푸는 명령이 펜스 일도 함께 하므로, A가 풀기 전에 쓴 것을 B는 잠근 뒤에 모두 봅니다. B가 먼저 들어와 깃발이 0이면 풀고 나갔다가 다시 잠급니다.",
+   "takeaway": "잠그기와 풀기 사이에 든 A1, A2와 실행 2의 줄을 짝지어 보세요.",
+   "chips": [
+    [
+     "A1과 A2",
+     "적힌 대로"
+    ],
+    [
+     "읽은 값",
+     "42 · 42"
+    ],
+    [
+     "막는 것",
+     "잠금"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "두 스레드의 코드",
+      "rows": [
+       "잠그기 (펜스)",
+       "A1, A2",
+       "풀기 (펜스)",
+       "잠그기 (펜스)",
+       "B1이 1이면 B2",
+       "풀기 (펜스)"
+      ],
+      "w": 150,
+      "topPad": true,
+      "rowGap": -3,
+      "rowTone": {
+       "0": "teal",
+       "2": "teal",
+       "3": "teal",
+       "5": "teal"
+      }
+     },
+     "o1": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 1의 차례",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "a1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "같은 차례 봄",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o2": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 2의 차례",
+      "nameSide": "below",
+      "cells": [
+       "B1",
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b2": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     }
+    },
+    "links": {
+     "g1": {
+      "from": "s",
+      "to": "o1",
+      "via": [
+       [
+        -8.4,
+        -6
+       ],
+       [
+        -8.4,
+        7.2
+       ]
+      ],
+      "reference": true
+     },
+     "v1": {
+      "from": "o1",
+      "to": "b1",
+      "reference": true
+     },
+     "w1": {
+      "from": "o1",
+      "to": "a1",
+      "reference": true
+     },
+     "g2": {
+      "from": "s",
+      "to": "o2",
+      "via": [
+       [
+        -16.5,
+        -12.6
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "v2": {
+      "from": "o2",
+      "to": "b2",
+      "carry": {
+       "value": "42",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "코드가 잠그기 (펜스), A1, A2, 풀기 (펜스), 잠그기 (펜스), B1이 1이면 B2, 풀기 (펜스)로 바뀝니다. 실행 2의 차례는 B1, A1, A2, B1, B2이고 스레드 B는 42를 읽습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "막아 두어야 적힌 차례를 믿을 수 있습니다",
+   "body": "메모리 펜스나 잠금으로 막으면 순차 일관성처럼 적힌 차례대로 보여 42를 읽습니다. 막지 않으면 차례가 바뀌어 옛 값 0을 읽을 수 있습니다. 깃발을 보았다는 것만으로는 새 값이라고 믿을 수 없습니다.",
+   "takeaway": "같은 코드에서 갈라진 두 길의 글자와 A1의 자리를 견주어 보세요.",
+   "chips": [
+    [
+     "A1과 A2",
+     "대로 · 바뀜"
+    ],
+    [
+     "읽은 값",
+     "42 · 0"
+    ],
+    [
+     "막는 것",
+     "펜스 · 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "두 스레드의 코드",
+      "rows": [
+       "A1  값 = 42",
+       "A2  깃발 = 1",
+       "B1  깃발 1 기다림",
+       "B2  값 읽기"
+      ],
+      "w": 150,
+      "topPad": true,
+      "rowGap": -3
+     },
+     "o1": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 1의 차례",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2",
+       "B1",
+       "B2"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "sub": "순차 일관성",
+      "tone": "teal"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "42 읽음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "a1": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 A",
+      "nameSide": "below",
+      "tag": "같은 차례 봄",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o2": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "실행 2의 차례",
+      "nameSide": "below",
+      "cells": [
+       "B1",
+       "A2",
+       "B1",
+       "B2",
+       "A1"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "sub": "CPU·컴파일러가 바꿈",
+      "harmed": [
+       4
+      ]
+     },
+     "b2": {
+      "type": "device",
+      "size": "part",
+      "icon": "spline",
+      "name": "스레드 B",
+      "nameSide": "below",
+      "tag": "0 읽음",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     }
+    },
+    "links": {
+     "g1": {
+      "from": "s",
+      "to": "o1",
+      "via": [
+       [
+        -8.4,
+        -6
+       ],
+       [
+        -8.4,
+        7.2
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "메모리 펜스",
+      "labelTone": "teal"
+     },
+     "v1": {
+      "from": "o1",
+      "to": "b1",
+      "carry": {
+       "value": "42",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "w1": {
+      "from": "o1",
+      "to": "a1",
+      "reference": true
+     },
+     "g2": {
+      "from": "s",
+      "to": "o2",
+      "via": [
+       [
+        -16.5,
+        -12.6
+       ]
+      ],
+      "carry": {
+       "value": "실행",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "펜스 없이"
+     },
+     "v2": {
+      "from": "o2",
+      "to": "b2",
+      "carry": {
+       "value": "0",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "막으면 42 · 안 막으면 0일 수도"
+   },
+   "description": "네 줄짜리 코드에서 두 길로 갈라집니다. 메모리 펜스라고 적힌 길은 A1, A2, B1, B2를 지나 초록 스레드 B의 42로 가고, 펜스 없이라고 적힌 길은 A1이 맨 뒤에 붉게 놓인 줄을 지나 붉은 스레드 B의 0으로 갑니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-16.5, -6], "o1": [1.1, 7.2], "b1": [17, 7.2], "o2": [-2, -12.6], "b2": [13, -12.6], "a1": [1.1, 23.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
