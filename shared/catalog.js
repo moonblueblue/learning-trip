@@ -4181,6 +4181,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "programming-languages/scanner-automata"
+            },
+            {
+              "id": "10",
+              "ref": "programming-languages/grammars"
             }
           ]
         }
@@ -14819,6 +14823,21 @@ const courseCatalog = {
             "algorithms/backtracking"
           ],
           "page": "programming-languages/scanner-automata.html"
+        },
+        {
+          "id": "grammars",
+          "title": "규칙 몇 줄로 식을 만든다",
+          "titleEn": "A few rules build an expression",
+          "question": "'식은 수이거나, 식 + 식이거나, 식 * 식이다' 같은 규칙 몇 줄로, 1 + 2 * 3 이 올바른 식인지 어떻게 가릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/scanning",
+            "algorithms/context-free",
+            "algorithms/chomsky",
+            "programming/syntax-errors",
+            "algorithms/regular-languages"
+          ],
+          "page": "programming-languages/grammars.html"
         }
       ]
     },
@@ -17915,6 +17934,7 @@ const courseCatalog = {
     "programming-languages/references": "programming-languages",
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
+    "programming-languages/grammars": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
