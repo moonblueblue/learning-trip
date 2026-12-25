@@ -4038,14 +4038,18 @@ const courseCatalog = {
             },
             {
               "id": "67",
-              "ref": "software-engineering/project-initiation"
+              "ref": "software-engineering/measurement"
             },
             {
               "id": "68",
-              "ref": "software-engineering/estimation"
+              "ref": "software-engineering/project-initiation"
             },
             {
               "id": "69",
+              "ref": "software-engineering/estimation"
+            },
+            {
+              "id": "70",
               "ref": "software-engineering/scheduling-risk"
             }
           ]
@@ -14279,6 +14283,19 @@ const courseCatalog = {
           "page": "software-engineering/performance-testing.html"
         },
         {
+          "id": "measurement",
+          "title": "무엇을 재야 알 수 있을까",
+          "titleEn": "What to measure to find out",
+          "question": "테스트를 잘하고 있는지 알고 싶다면 무엇을 재야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/quality-assurance",
+            "software-engineering/quality-attributes",
+            "software-engineering/coverage-mutation"
+          ],
+          "page": "software-engineering/measurement.html"
+        },
+        {
           "id": "test-automation",
           "title": "빠른 테스트는 커밋 전에 돌려요",
           "titleEn": "Quick tests run before a commit",
@@ -17501,6 +17518,7 @@ const courseCatalog = {
     "software-engineering/quality-assurance": "software-engineering",
     "software-engineering/reliability": "software-engineering",
     "software-engineering/dependability": "software-engineering",
+    "software-engineering/measurement": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",
     "software-engineering/estimation": "software-engineering",
     "software-engineering/scheduling-risk": "software-engineering",
