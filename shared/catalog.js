@@ -4287,6 +4287,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "linux/io-priority"
+            },
+            {
+              "id": "37",
+              "ref": "linux/resource-limits"
             }
           ]
         },
@@ -4298,7 +4302,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "linux/service-state"
             }
           ]
@@ -4311,11 +4315,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "linux/block-devices"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "linux/partitions"
             }
           ]
@@ -4328,19 +4332,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "linux/interfaces"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "linux/listening"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "linux/packet-capture"
             }
           ]
@@ -14243,6 +14247,20 @@ const courseCatalog = {
             "programming/exceptions"
           ],
           "page": "linux/script-failures.html"
+        },
+        {
+          "id": "resource-limits",
+          "title": "자원 한도",
+          "titleEn": "Resource limits",
+          "question": "사용자가 셸에서 돌린 일괄 작업이 파일 수천 개를 열다가 'Too many open files'를 남기고 멈췄다면, 무엇이 모자란 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/process-hunt",
+            "linux/startup-files",
+            "os/fd",
+            "os/pipes"
+          ],
+          "page": "linux/resource-limits.html"
         }
       ]
     },
@@ -15433,6 +15451,7 @@ const courseCatalog = {
     "linux/process-hunt": "linux",
     "linux/job-control": "linux",
     "linux/io-priority": "linux",
+    "linux/resource-limits": "linux",
     "linux/service-state": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
