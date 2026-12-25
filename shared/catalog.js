@@ -4087,6 +4087,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "parallel-distributed/dependencies"
+            },
+            {
+              "id": "3",
+              "ref": "parallel-distributed/task-graph"
             }
           ]
         },
@@ -4098,7 +4102,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "3",
+              "id": "4",
               "ref": "parallel-distributed/tail-latency"
             }
           ]
@@ -14553,6 +14557,22 @@ const courseCatalog = {
           "page": "parallel-distributed/dependencies.html"
         },
         {
+          "id": "task-graph",
+          "title": "일손이 많아도 줄지 않는 시간",
+          "titleEn": "The time more hands cannot cut",
+          "question": "요리 열 가지를 앞뒤 관계에 따라 화살표로 이으면, 일손이 아무리 많아도 다 끝나는 시각은 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/dependencies",
+            "math/dags",
+            "software-engineering/scheduling-risk",
+            "algorithms/topological-sort",
+            "os/epoll",
+            "computing-basics/parallel"
+          ],
+          "page": "parallel-distributed/task-graph.html"
+        },
+        {
           "id": "tail-latency",
           "title": "평균이 숨긴 느린 요청",
           "titleEn": "The slow requests the mean hides",
@@ -17741,6 +17761,7 @@ const courseCatalog = {
     "software-engineering/scheduling-risk": "software-engineering",
     "parallel-distributed/why-distribute": "parallel-distributed",
     "parallel-distributed/dependencies": "parallel-distributed",
+    "parallel-distributed/task-graph": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
