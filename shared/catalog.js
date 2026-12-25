@@ -4235,6 +4235,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "parallel-distributed/multi-leader"
+            },
+            {
+              "id": "31",
+              "ref": "parallel-distributed/quorum"
             }
           ]
         },
@@ -4246,7 +4250,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
@@ -4259,7 +4263,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "parallel-distributed/retry-backoff"
             }
           ]
@@ -15196,6 +15200,20 @@ const courseCatalog = {
           "page": "parallel-distributed/replication-lag.html"
         },
         {
+          "id": "quorum",
+          "title": "두 대에 쓰고 두 대에서 읽기",
+          "titleEn": "Write to two, read from two",
+          "question": "복제본 세 대 가운데 두 대에 쓰고 두 대에서 읽으면, 읽은 값 가운데 최신 값이 꼭 들어 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/leader-follower",
+            "parallel-distributed/sync-async-replication",
+            "math/pigeonhole",
+            "math/inclusion-exclusion"
+          ],
+          "page": "parallel-distributed/quorum.html"
+        },
+        {
           "id": "multi-leader",
           "title": "두 곳에서 동시에 고친 글",
           "titleEn": "A post edited in two places at once",
@@ -18497,6 +18515,7 @@ const courseCatalog = {
     "parallel-distributed/sync-async-replication": "parallel-distributed",
     "parallel-distributed/replication-lag": "parallel-distributed",
     "parallel-distributed/multi-leader": "parallel-distributed",
+    "parallel-distributed/quorum": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
