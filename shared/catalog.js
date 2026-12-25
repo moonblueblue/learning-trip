@@ -4790,6 +4790,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "ai-intro/ai-birth"
+            },
+            {
+              "id": "32",
+              "ref": "ai-intro/ai-winter"
             }
           ]
         }
@@ -15685,6 +15689,19 @@ const courseCatalog = {
             "algorithms/turing-machines"
           ],
           "page": "ai-intro/ai-birth.html"
+        },
+        {
+          "id": "ai-winter",
+          "title": "큰 약속이 꺾인 AI 겨울",
+          "titleEn": "The AI winter, when big promises broke",
+          "question": "'머지않아 기계가 사람만큼 생각한다'고 했던 1960년대의 연구가, 왜 1970년대에 돈과 관심을 잃었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/ai-birth",
+            "algorithms/tractable",
+            "ai-intro/narrow-general"
+          ],
+          "page": "ai-intro/ai-winter.html"
         }
       ]
     },
@@ -16599,6 +16616,7 @@ const courseCatalog = {
     "ai-intro/representations": "ai-intro",
     "ai-intro/rules-and-examples": "ai-intro",
     "ai-intro/ai-ml-dl": "ai-intro",
-    "ai-intro/ai-birth": "ai-intro"
+    "ai-intro/ai-birth": "ai-intro",
+    "ai-intro/ai-winter": "ai-intro"
   }
 };
