@@ -4127,14 +4127,18 @@ const courseCatalog = {
             },
             {
               "id": "10",
-              "ref": "parallel-distributed/tail-latency"
+              "ref": "parallel-distributed/bottlenecks"
             },
             {
               "id": "11",
-              "ref": "parallel-distributed/lock-avoidance"
+              "ref": "parallel-distributed/tail-latency"
             },
             {
               "id": "12",
+              "ref": "parallel-distributed/lock-avoidance"
+            },
+            {
+              "id": "13",
               "ref": "parallel-distributed/barriers"
             }
           ]
@@ -4147,11 +4151,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "parallel-distributed/rpc"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "parallel-distributed/backpressure"
             }
           ]
@@ -14804,6 +14808,21 @@ const courseCatalog = {
           "page": "parallel-distributed/speedup-laws.html"
         },
         {
+          "id": "bottlenecks",
+          "title": "코어를 늘려도 그대로인 까닭",
+          "titleEn": "Why more cores may not help",
+          "question": "코어를 늘려도 빨라지지 않는 프로그램은 계산, 메모리에서 값 실어 오기, 기다림 가운데 무엇에 막혀 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/speedup-laws",
+            "computer-architecture/profiling",
+            "computer-architecture/hierarchy",
+            "computer-architecture/latency-numbers",
+            "computing-basics/networks"
+          ],
+          "page": "parallel-distributed/bottlenecks.html"
+        },
+        {
           "id": "backpressure",
           "title": "느린 서버에 메시지 보내기",
           "titleEn": "Sending to a slow server",
@@ -18102,6 +18121,7 @@ const courseCatalog = {
     "parallel-distributed/reduction": "parallel-distributed",
     "parallel-distributed/speedup-laws": "parallel-distributed",
     "parallel-distributed/overheads": "parallel-distributed",
+    "parallel-distributed/bottlenecks": "parallel-distributed",
     "parallel-distributed/tail-latency": "parallel-distributed",
     "parallel-distributed/lock-avoidance": "parallel-distributed",
     "parallel-distributed/barriers": "parallel-distributed",
