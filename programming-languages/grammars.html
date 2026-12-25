@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'식은 수이거나, 식 + 식이거나, 식 * 식이다' 같은 규칙 몇 줄로, 1 + 2 * 3 이 올바른 식인지 어떻게 가릴까요?">
+<title>규칙 몇 줄로 식을 만든다</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=e8548cdcdf61a6bd"></script>
+<script src="../shared/stage/stage-objects.js?v=a22233662b468cd2"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c887ffb35ea4da94"></script>
+<script defer blocking="render" src="./grammars.en.js?v=a2ca338cf74dfacb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 문법과 구문 분석</p>
+    <h1>규칙 몇 줄로 식을 만든다</h1>
+    <p>'식은 수이거나, 식 + 식이거나, 식 * 식이다' 같은 규칙 몇 줄로, 1 + 2 * 3 이 올바른 식인지 어떻게 가릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">규칙을 하나씩 써서 1 + 2 * 3 에 이르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">규칙을 하나씩 써서 1 + 2 * 3 에 이르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/grammars.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 식 ::= 수 에서 수는 수 토큰 하나를 뜻한다. 그림에서는 그 자리에 실제 토큰 1, 2, 3 을 바로 적었다. 1 + 2 * 3 은 규칙 셋을 다른 차례로 써도 나온다. 그 차이는 다음 레슨들이 다룬다. 확장 BNF 의 적는 법은 책마다 조금씩 다르다. 여기서는 { } 를 0번 이상 되풀이, [ ] 를 생략할 수 있음으로 썼다. if 문과 while 문의 모양은 파이썬에서 줄 바꿈과 들여쓰기를 빼고 줄인 것이다. 문장의 다른 규칙은 그림에서 뺐다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "'식은 수이거나, 식 + 식이거나, 식 * 식이다' 같은 규칙 몇 줄로, 1 + 2 * 3 이 올바른 식인지 어떻게 가릴까요?",
+ "terms": [
+  {
+   "term": "단말 기호",
+   "meaning": "더 바꿔 쓰지 않는 기호. 프로그래밍 언어에서는 토큰 하나하나이다",
+   "step": 3
+  },
+  {
+   "term": "비단말 기호",
+   "meaning": "규칙에 따라 다른 기호들로 다시 바꿔 쓰는 기호",
+   "step": 3
+  },
+  {
+   "term": "유도",
+   "meaning": "시작 기호에서 규칙을 하나씩 써서 단말 기호만 남은 줄에 이르는 과정",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 세 줄",
+   "role": "문제",
+   "title": "규칙 세 줄로 이 식이 맞는지 가려야 합니다",
+   "body": "1 + 2 * 3 은 토큰 다섯입니다. 이것이 올바른 식인지 알려 주는 것은 규칙 세 줄뿐입니다. 그런데 규칙에는 1 도 2 도 없고, 식을 설명하는 말에 또 식이 나옵니다. 어떻게 써야 할까요?",
+   "takeaway": "규칙마다 식이라는 말이 몇 번 나오는지 세어 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "0"
+    ],
+    [
+     "남은 비단말",
+     "?"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "규칙",
+      "topPad": true,
+      "rows": [
+       "식은 수",
+       "식은 식 + 식",
+       "식은 식 * 식"
+      ],
+      "rowMarked": [],
+      "w": 166
+     },
+     "t": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "토큰",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "1 + 2 * 3"
+      ],
+      "rowMarked": []
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 규칙 세 줄이 적힌 종이가 있고, 물음표가 붙은 점선이 오른쪽 위의 종이에 적힌 토큰 1 + 2 * 3 으로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "BNF 로 적기",
+   "role": "해 보기",
+   "title": "말로 된 규칙을 기호로 줄여 적습니다",
+   "body": "'은' 대신 ::= 를 씁니다. 왼쪽의 기호를 오른쪽으로 바꿔 쓸 수 있다는 뜻입니다. 기호 하나를 무엇으로 바꿔 쓸지 적은 이 규칙들이 문맥 자유 문법이고, 이렇게 적는 방법을 BNF 라고 합니다.",
+   "takeaway": "::= 의 왼쪽에 있는 기호가 모두 같은지 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "0"
+    ],
+    [
+     "남은 비단말",
+     "?"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "문맥 자유 문법 (BNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "식 ::= 식 + 식",
+       "식 ::= 식 * 식"
+      ],
+      "rowMarked": [],
+      "w": 166,
+      "nameTone": "teal",
+      "lineTag": {
+       "row": 0,
+       "gap": 8,
+       "text": "::= 바꿔 쓴다",
+       "tone": "paper"
+      }
+     },
+     "t": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "토큰",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "1 + 2 * 3"
+      ],
+      "rowMarked": []
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 종이의 세 줄이 식 ::= 수, 식 ::= 식 + 식, 식 ::= 식 * 식 으로 바뀌고, 종이에 문맥 자유 문법(BNF)이라는 표가 붙으며, 첫 줄 옆에 ::= 는 바꿔 쓴다는 뜻이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기호 가르기",
+   "role": "해 보기",
+   "title": "더 바꿀 기호와 그대로 둘 기호를 가릅니다",
+   "body": "식은 ::= 의 왼쪽에 있으니 다시 바꿔 씁니다. 이런 기호가 비단말 기호입니다. 수, +, * 는 왼쪽에 나오지 않아 더 바꿔 쓰지 않습니다. 이런 기호가 단말 기호이고, 토큰이 바로 단말 기호입니다.",
+   "takeaway": "규칙의 왼쪽에 한 번도 나오지 않는 기호를 찾아보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "0"
+    ],
+    [
+     "남은 비단말",
+     "?"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "문맥 자유 문법 (BNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "식 ::= 식 + 식",
+       "식 ::= 식 * 식"
+      ],
+      "rowMarked": [],
+      "w": 166,
+      "nameTone": "teal",
+      "lineTag": {
+       "row": 0,
+       "gap": 8,
+       "text": "::= 바꿔 쓴다",
+       "tone": "paper"
+      }
+     },
+     "t": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "토큰",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "1 + 2 * 3"
+      ],
+      "rowMarked": []
+     },
+     "s": {
+      "type": "sheet",
+      "name": "기호 두 가지",
+      "topPad": true,
+      "w": 168,
+      "rows": [
+       "비단말 기호",
+       "식 → 다시 바꾼다",
+       "단말 기호",
+       "수, +, * → 그대로"
+      ],
+      "rowTone": {
+       "0": "teal",
+       "2": "teal"
+      },
+      "reveal": [
+       1,
+       3
+      ]
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "waiting": true,
+      "label": "?"
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "식, 수, +, *",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 종이에서 기호들이 선을 따라 새 표로 갑니다. 표에는 비단말 기호 칸에 다시 바꾸는 식, 단말 기호 칸에 그대로 두는 수, +, * 가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "식에서 시작",
+   "role": "해 보기",
+   "title": "식 하나에서 출발해 첫 규칙을 씁니다",
+   "body": "맨 처음에는 식 하나만 적습니다. 바꿔 쓰기를 시작하는 이 기호가 시작 기호입니다. 찾는 줄에 + 가 있으니 둘째 규칙을 골라, 식을 식 + 식 으로 바꿔 씁니다.",
+   "takeaway": "초록 틀이 둘린 규칙의 오른쪽과 새로 생긴 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "1"
+    ],
+    [
+     "남은 비단말",
+     "2"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "문맥 자유 문법 (BNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "식 ::= 식 + 식",
+       "식 ::= 식 * 식"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "w": 166,
+      "nameTone": "teal"
+     },
+     "t": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "토큰",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "1 + 2 * 3"
+      ],
+      "rowMarked": []
+     },
+     "s": {
+      "type": "sheet",
+      "name": "기호 두 가지",
+      "topPad": true,
+      "w": 168,
+      "rows": [
+       "비단말 기호",
+       "식 → 다시 바꾼다",
+       "단말 기호",
+       "수, +, * → 그대로"
+      ],
+      "rowTone": {
+       "0": "teal",
+       "2": "teal"
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "tab": "바꿔 쓴 줄",
+      "tabTone": "paper",
+      "topPad": true,
+      "w": 160,
+      "rows": [
+       "식 (시작 기호)",
+       "식 + 식",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "d",
+      "to": "t",
+      "waiting": true
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "reference": true
+     },
+     "gd": {
+      "from": "g",
+      "to": "d",
+      "carry": {
+       "value": "식 + 식",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙과 토큰 사이에 새 종이가 서고 첫 줄은 식, 둘째 줄은 식 + 식 입니다. 첫 줄에 시작 기호라고 적혀 있습니다. 규칙 종이에서는 둘째 줄에 초록 틀이 둘렸습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나씩 바꾸기",
+   "role": "해 보기",
+   "title": "한 번에 식 하나씩, 규칙 하나로 바꿉니다",
+   "body": "왼쪽 식을 첫 규칙으로 수 1 로 바꿉니다. 남은 식은 셋째 규칙으로 식 * 식 으로 바꿉니다. 이렇게 시작 기호에서 규칙을 하나씩 써서 바꿔 가는 과정을 유도라고 합니다.",
+   "takeaway": "윗줄과 아랫줄을 견주어 바뀐 자리가 하나뿐인지 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "3"
+    ],
+    [
+     "남은 비단말",
+     "2"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "문맥 자유 문법 (BNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "식 ::= 식 + 식",
+       "식 ::= 식 * 식"
+      ],
+      "rowMarked": [
+       0,
+       2
+      ],
+      "w": 166,
+      "nameTone": "teal",
+      "lineTag": {
+       "row": 0,
+       "gap": 8,
+       "text": "수 = 1, 2, 3",
+       "tone": "paper"
+      }
+     },
+     "t": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "토큰",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "1 + 2 * 3"
+      ],
+      "rowMarked": []
+     },
+     "s": {
+      "type": "sheet",
+      "name": "기호 두 가지",
+      "topPad": true,
+      "w": 168,
+      "rows": [
+       "비단말 기호",
+       "식 → 다시 바꾼다",
+       "단말 기호",
+       "수, +, * → 그대로"
+      ],
+      "rowTone": {
+       "0": "teal",
+       "2": "teal"
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "tab": "유도",
+      "tabTone": "teal",
+      "topPad": true,
+      "w": 160,
+      "rows": [
+       "식 (시작 기호)",
+       "식 + 식",
+       "1 + 식",
+       "1 + 식 * 식",
+       "",
+       ""
+      ],
+      "reveal": [
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "d",
+      "to": "t",
+      "waiting": true
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "reference": true
+     },
+     "gd": {
+      "from": "g",
+      "to": "d",
+      "carry": {
+       "value": "수, 식 * 식",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 이름이 유도가 되고 1 + 식, 1 + 식 * 식 두 줄이 이어집니다. 규칙 종이에서는 첫째와 셋째 줄에 초록 틀이 둘렸고, 첫 줄 옆에 수 = 1, 2, 3 이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "토큰에 이르기",
+   "role": "답",
+   "title": "토큰만 남은 줄이 찾던 식과 같습니다",
+   "body": "남은 식 둘도 첫 규칙으로 2 와 3 이 됩니다. 이제 바꿔 쓸 비단말 기호가 없고, 줄은 1 + 2 * 3 입니다. 시작 기호에서 규칙만으로 이 줄에 이르렀으니 올바른 식입니다. 1 + * 3 은 어떤 차례로도 이를 수 없습니다.",
+   "takeaway": "마지막 줄과 토큰을 하나씩 견주어 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "5"
+    ],
+    [
+     "남은 비단말",
+     "0"
+    ],
+    [
+     "판정",
+     "올바름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "문맥 자유 문법 (BNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "식 ::= 식 + 식",
+       "식 ::= 식 * 식"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "w": 166,
+      "nameTone": "teal",
+      "lineTag": {
+       "row": 0,
+       "gap": 8,
+       "text": "수 = 1, 2, 3",
+       "tone": "paper"
+      }
+     },
+     "t": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "토큰: 올바름",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "1 + 2 * 3"
+      ],
+      "rowMarked": [
+       0
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "기호 두 가지",
+      "topPad": true,
+      "w": 168,
+      "rows": [
+       "비단말 기호",
+       "식 → 다시 바꾼다",
+       "단말 기호",
+       "수, +, * → 그대로"
+      ],
+      "rowTone": {
+       "0": "teal",
+       "2": "teal"
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "tab": "유도",
+      "tabTone": "teal",
+      "topPad": true,
+      "w": 160,
+      "rows": [
+       "식 (시작 기호)",
+       "식 + 식",
+       "1 + 식",
+       "1 + 식 * 식",
+       "1 + 2 * 식",
+       "1 + 2 * 3"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "reveal": [
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "d",
+      "to": "t",
+      "carry": {
+       "value": "1 + 2 * 3",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "reference": true
+     },
+     "gd": {
+      "from": "g",
+      "to": "d",
+      "carry": {
+       "value": "수, 수",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "유도 종이에 1 + 2 * 식, 1 + 2 * 3 이 이어지고 마지막 줄에 초록 틀이 둘립니다. 같은 줄이 선을 따라 토큰 종이로 가고 그 줄에도 초록 틀이 둘리고 이름이 토큰: 올바름이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "생략할 수 있음",
+   "role": "사례",
+   "title": "if 문의 else 는 있어도 되고 없어도 됩니다",
+   "body": "if 문도 규칙으로 적습니다. else 부분은 없어도 되니, BNF 로는 있는 것과 없는 것 두 줄이 필요합니다. 확장 BNF, 곧 EBNF 는 생략할 수 있는 부분을 [ ] 로 묶어 한 규칙에 적습니다.",
+   "takeaway": "규칙 하나에서 나온 두 가지 문장을 견주어 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "1"
+    ],
+    [
+     "남은 비단말",
+     "문장, 식"
+    ],
+    [
+     "판정",
+     "더 바꿔야 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "확장 BNF (EBNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "문장 ::= if 식 : 문장",
+       "[ else : 문장 ]"
+      ],
+      "rowMarked": [],
+      "w": 166,
+      "nameTone": "teal",
+      "rowBand": [
+       1,
+       2
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "기호 두 가지",
+      "topPad": true,
+      "w": 168,
+      "rows": [
+       "비단말 기호",
+       "문장, 식 → 다시 바꾼다",
+       "단말 기호",
+       "if, else, : → 그대로"
+      ],
+      "rowTone": {
+       "0": "teal",
+       "2": "teal"
+      },
+      "reveal": [
+       1,
+       3
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "tab": "유도",
+      "tabTone": "teal",
+      "topPad": true,
+      "w": 160,
+      "rows": [
+       "문장 (시작 기호)",
+       "else 없이 쓰면",
+       "if 식 : 문장",
+       "else 도 쓰면",
+       "if 식 : 문장",
+       "else : 문장"
+      ],
+      "rowMarked": [],
+      "rowTone": {
+       "1": "gray",
+       "3": "gray"
+      },
+      "reveal": [
+       2,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "if, else",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gd": {
+      "from": "g",
+      "to": "d",
+      "carry": {
+       "value": "[ ]",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 종이의 표가 확장 BNF(EBNF)로 바뀌고 식 ::= 수 아래에 문장 ::= if 식 : 문장 [ else : 문장 ] 이 적힙니다. 유도 종이에는 else 없이 바꿔 쓴 줄과 else 를 넣어 바꿔 쓴 줄이 있습니다. 토큰 종이는 없어지고, 표에는 비단말 기호 문장, 식과 단말 기호 if, else, : 가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되풀이",
+   "role": "사례",
+   "title": "몇 번이든 되풀이하는 것은 { } 로 적습니다",
+   "body": "while 문 안에는 문장이 하나일 수도, 여럿일 수도 있습니다. { } 로 묶은 부분은 0번 이상 되풀이할 수 있다는 뜻입니다. 문장 { 문장 } 이라고 적으면 문장이 하나 이상 이어집니다. 사전이나 코드 블록의 { } 와는 다른 뜻입니다.",
+   "takeaway": "{ } 를 2번 쓴 아래쪽 두 줄에서 문장이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "1"
+    ],
+    [
+     "남은 비단말",
+     "문장, 식"
+    ],
+    [
+     "판정",
+     "더 바꿔야 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "확장 BNF (EBNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "문장 ::= while 식 :",
+       "문장 { 문장 }"
+      ],
+      "rowMarked": [],
+      "w": 166,
+      "nameTone": "teal",
+      "rowBand": [
+       1,
+       2
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "name": "기호 두 가지",
+      "topPad": true,
+      "w": 168,
+      "rows": [
+       "비단말 기호",
+       "문장, 식 → 다시 바꾼다",
+       "단말 기호",
+       "while, : → 그대로"
+      ],
+      "rowTone": {
+       "0": "teal",
+       "2": "teal"
+      },
+      "reveal": [
+       3
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "tab": "유도",
+      "tabTone": "teal",
+      "topPad": true,
+      "w": 160,
+      "rows": [
+       "문장 (시작 기호)",
+       "{ } 를 0번 쓰면",
+       "while 식 : 문장",
+       "{ } 를 2번 쓰면",
+       "while 식 : 문장",
+       "문장 문장"
+      ],
+      "rowMarked": [],
+      "rowTone": {
+       "1": "gray",
+       "3": "gray"
+      },
+      "reveal": [
+       2,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "carry": {
+       "value": "while",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gd": {
+      "from": "g",
+      "to": "d",
+      "carry": {
+       "value": "{ }",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 종이의 if 규칙 자리에 문장 ::= while 식 : 문장 { 문장 } 이 적힙니다. 유도 종이에는 { } 를 0번 쓴 줄 while 식 : 문장 과, 2번 써서 문장 둘이 더 붙은 줄이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "규칙으로 이를 수 있는 줄만 올바릅니다",
+   "body": "시작 기호에서 출발해 비단말 기호를 규칙대로 하나씩 바꿔 쓰고, 단말 기호만 남으면 끝입니다. EBNF 는 생략을 [ ] 로, 되풀이를 { } 로 줄여 적습니다. 다음 레슨에서는 이 유도를 트리로 그립니다.",
+   "takeaway": "유도의 첫 줄부터 마지막 줄까지, 줄마다 바뀐 자리를 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "쓴 규칙",
+     "5"
+    ],
+    [
+     "남은 비단말",
+     "0"
+    ],
+    [
+     "판정",
+     "올바름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "문맥 자유 문법 (BNF)",
+      "topPad": true,
+      "rows": [
+       "식 ::= 수",
+       "식 ::= 식 + 식",
+       "식 ::= 식 * 식"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "w": 166,
+      "nameTone": "teal",
+      "rowBand": [],
+      "lineTag": {
+       "row": 0,
+       "gap": 8,
+       "text": "수 = 1, 2, 3",
+       "tone": "paper"
+      }
+     },
+     "s": {
+      "type": "sheet",
+      "name": "기호 두 가지",
+      "topPad": true,
+      "w": 168,
+      "rows": [
+       "비단말 기호",
+       "식 → 다시 바꾼다",
+       "단말 기호",
+       "수, +, * → 그대로"
+      ],
+      "rowTone": {
+       "0": "teal",
+       "2": "teal"
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "tab": "유도",
+      "tabTone": "teal",
+      "topPad": true,
+      "w": 160,
+      "rows": [
+       "식 (시작 기호)",
+       "식 + 식",
+       "1 + 식",
+       "1 + 식 * 식",
+       "1 + 2 * 식",
+       "1 + 2 * 3"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "rowTone": {}
+     },
+     "t": {
+      "type": "sheet",
+      "rowMarkedLow": true,
+      "name": "토큰: 올바름",
+      "topPad": true,
+      "w": 104,
+      "rows": [
+       "1 + 2 * 3"
+      ],
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "gs": {
+      "from": "g",
+      "to": "s",
+      "reference": true
+     },
+     "gd": {
+      "from": "g",
+      "to": "d",
+      "reference": true
+     },
+     "gt": {
+      "from": "d",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": "시작 기호 → 규칙 하나씩 → 단말 기호만"
+   },
+   "description": "식 하나에서 1 + 2 * 3 에 이른 그림으로 돌아옵니다. 규칙 종이, 기호의 표, 여섯 줄의 유도, 토큰: 올바름이라는 종이가 있고 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, -14.6], "s": [-20.6, -14.6], "d": [0, 0], "t": [0, 12.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
