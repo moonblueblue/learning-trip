@@ -4499,6 +4499,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "ai-intro/utility-based"
+            },
+            {
+              "id": "26",
+              "ref": "ai-intro/learning-agent"
             }
           ]
         }
@@ -14569,6 +14573,20 @@ const courseCatalog = {
             "math/expectation"
           ],
           "page": "ai-intro/utility-based.html"
+        },
+        {
+          "id": "learning-agent",
+          "title": "학습 에이전트",
+          "titleEn": "Learning agent",
+          "question": "처음에는 가구 사이에서 헤매던 로봇청소기가 한 달 뒤 더 빨리 끝내게 되려면, 청소기의 어느 부분이 무엇을 보고 고쳐져야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/utility-based",
+            "ai-intro/performance-measure",
+            "ai-intro/autonomy-adaptivity",
+            "ai-intro/classify-environments"
+          ],
+          "page": "ai-intro/learning-agent.html"
         }
       ]
     },
@@ -15426,6 +15444,7 @@ const courseCatalog = {
     "ai-intro/simple-reflex": "ai-intro",
     "ai-intro/model-based": "ai-intro",
     "ai-intro/goal-based": "ai-intro",
-    "ai-intro/utility-based": "ai-intro"
+    "ai-intro/utility-based": "ai-intro",
+    "ai-intro/learning-agent": "ai-intro"
   }
 };
