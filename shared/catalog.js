@@ -4283,6 +4283,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "부팅·서비스·기록",
+          "titleEn": "Boot & services",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "37",
+              "ref": "linux/service-state"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "디스크",
           "titleEn": "Disks",
@@ -4290,11 +4303,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "linux/block-devices"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "linux/partitions"
             }
           ]
@@ -4307,19 +4320,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "linux/interfaces"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "linux/listening"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "linux/packet-capture"
             }
           ]
@@ -14084,6 +14097,18 @@ const courseCatalog = {
           "page": "linux/access-denied.html"
         },
         {
+          "id": "service-state",
+          "title": "서비스 상태",
+          "titleEn": "Service state",
+          "question": "웹 서버를 켜고 끄고, 다시 부팅해도 저절로 켜지게 하려면 어떤 명령을 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/process-hunt",
+            "os/signals"
+          ],
+          "page": "linux/service-state.html"
+        },
+        {
           "id": "startup-files",
           "title": "셸이 뜰 때 읽는 파일",
           "titleEn": "Files the shell reads as it starts",
@@ -15352,6 +15377,7 @@ const courseCatalog = {
     "linux/process-hunt": "linux",
     "linux/job-control": "linux",
     "linux/io-priority": "linux",
+    "linux/service-state": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/interfaces": "linux",
