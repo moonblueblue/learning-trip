@@ -4829,6 +4829,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "ai-intro/ai-ml-dl"
+            },
+            {
+              "id": "31",
+              "ref": "ai-intro/learning-kinds"
             }
           ]
         },
@@ -4840,15 +4844,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-intro/ai-birth"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-intro/ai-winter"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-intro/expert-systems"
             }
           ]
@@ -4861,15 +4865,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-intro/evaluation-bias"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-intro/explainability"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-intro/human-oversight"
             }
           ]
@@ -15994,6 +15998,18 @@ const courseCatalog = {
           "page": "ai-intro/ai-winter.html"
         },
         {
+          "id": "learning-kinds",
+          "title": "배우는 세 방식",
+          "titleEn": "Three ways to learn",
+          "question": "컴퓨터에게 '고양이'·'강아지'가 적힌 사진을 주면, 아무것도 적지 않은 사진만 주면, 해 볼 때마다 점수만 주면, 각각 무엇을 배울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/ai-ml-dl",
+            "ai-intro/method-fit"
+          ],
+          "page": "ai-intro/learning-kinds.html"
+        },
+        {
           "id": "explainability",
           "title": "AI가 본 곳을 보고 믿을지 정하기",
           "titleEn": "See where the AI looked, then decide",
@@ -16960,6 +16976,7 @@ const courseCatalog = {
     "ai-intro/representations": "ai-intro",
     "ai-intro/rules-and-examples": "ai-intro",
     "ai-intro/ai-ml-dl": "ai-intro",
+    "ai-intro/learning-kinds": "ai-intro",
     "ai-intro/ai-birth": "ai-intro",
     "ai-intro/ai-winter": "ai-intro",
     "ai-intro/expert-systems": "ai-intro",
