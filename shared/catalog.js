@@ -4230,6 +4230,19 @@ const courseCatalog = {
               "ref": "parallel-distributed/unreliable-network"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "느린 호출과 순서",
+          "titleEn": "Calls & ordering",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "27",
+              "ref": "parallel-distributed/retry-backoff"
+            }
+          ]
         }
       ]
     },
@@ -15092,6 +15105,21 @@ const courseCatalog = {
             "network/tcp"
           ],
           "page": "parallel-distributed/unreliable-network.html"
+        },
+        {
+          "id": "retry-backoff",
+          "title": "한꺼번에 몰리지 않게 다시 보내기",
+          "titleEn": "Trying again without crowding in",
+          "question": "답이 없어 같은 요청을 다시 보낼 때, 바로 보낼까요, 기다렸다 보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/unreliable-network",
+            "parallel-distributed/lock-avoidance",
+            "network/ack-retransmit",
+            "network/aimd",
+            "programming/random"
+          ],
+          "page": "parallel-distributed/retry-backoff.html"
         }
       ]
     },
@@ -18378,6 +18406,7 @@ const courseCatalog = {
     "parallel-distributed/app-cache": "parallel-distributed",
     "parallel-distributed/leader-follower": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
+    "parallel-distributed/retry-backoff": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
