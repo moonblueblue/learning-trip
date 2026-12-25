@@ -3522,6 +3522,10 @@ const courseCatalog = {
             },
             {
               "id": "49",
+              "ref": "security/netdefense"
+            },
+            {
+              "id": "50",
               "ref": "security/forged-routes"
             }
           ]
@@ -3534,31 +3538,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "security/malware-types"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "security/social-engineering"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "security/kill-chain"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "security/reverse-engineering"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "security/privacy-control"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "security/anonymization"
             }
           ]
@@ -3571,27 +3575,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "security/security-requirements"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "security/governance"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "security/quantum"
             }
           ]
@@ -12668,6 +12672,21 @@ const courseCatalog = {
             "programming/code-responsibility"
           ],
           "page": "security/penetration-testing.html"
+        },
+        {
+          "id": "netdefense",
+          "title": "깊이 읽을수록 더 막는 방화벽",
+          "titleEn": "Firewalls that block more the deeper they read",
+          "question": "패킷 하나만 보는 방화벽, 연결을 기억하는 방화벽, 내용까지 읽는 방화벽은 각각 무엇을 막을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/defense-in-depth",
+            "network/netfilter",
+            "network/tcp-handshake",
+            "network/web-caching",
+            "network/middleboxes"
+          ],
+          "page": "security/netdefense.html"
         }
       ]
     },
@@ -15279,6 +15298,7 @@ const courseCatalog = {
     "security/secure-boot": "security",
     "security/side-channels": "security",
     "security/secure-hardware": "security",
+    "security/netdefense": "security",
     "security/forged-routes": "security",
     "security/malware-types": "security",
     "security/social-engineering": "security",

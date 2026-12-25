@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="패킷 하나만 보는 방화벽, 연결을 기억하는 방화벽, 내용까지 읽는 방화벽은 각각 무엇을 막을 수 있을까요?">
+<title>깊이 읽을수록 더 막는 방화벽</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ff4e269e5130f665"></script>
+<script defer blocking="render" src="./netdefense.en.js?v=738ffe6dafd8ee53"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 네트워크 방어</p>
+    <h1>깊이 읽을수록 더 막는 방화벽</h1>
+    <p>패킷 하나만 보는 방화벽, 연결을 기억하는 방화벽, 내용까지 읽는 방화벽은 각각 무엇을 막을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 패킷을 세 방화벽에 보내기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 패킷을 세 방화벽에 보내기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/netdefense.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가운데의 칸 쌓기는 공격 패킷에서 알 수 있는 것을 아래부터 주소와 포트, 연결, 내용으로 쌓은 것이다. 초록 칸은 그 단계에서 가장 깊이 보는 방화벽이 읽은 칸이다. 막음과 지나감은 이 레슨의 예에서 나온 결과다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-stack",
+ "question": "패킷 하나만 보는 방화벽, 연결을 기억하는 방화벽, 내용까지 읽는 방화벽은 각각 무엇을 막을 수 있을까요?",
+ "terms": [
+  {
+   "term": "상태 추적 방화벽",
+   "meaning": "오간 연결을 기억해 두고, 맺은 연결에 속하지 않는 패킷을 막는 방화벽.",
+   "step": 3
+  },
+  {
+   "term": "응용 수준 게이트웨이",
+   "meaning": "응용 프로그램의 말을 대신 받아 내용까지 읽어 보고, 괜찮은 것만 넘겨 주는 방화벽.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지나간 공격",
+   "role": "문제",
+   "title": "첫 방화벽은 공격을 놓쳤습니다",
+   "body": "같은 공격 패킷을 세 방화벽에 차례로 보내 봅니다. 포트만 보는 첫 방화벽은 그대로 들여보냈습니다. 연결도 보는 방화벽과 내용도 보는 방화벽은 막을 수 있을까요?",
+   "takeaway": "패킷의 세 칸이 아직 물음표인 것과 첫 방화벽의 색을 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "공격 하나"
+    ],
+    [
+     "읽은 칸",
+     "?"
+    ],
+    [
+     "막은 방화벽",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": []
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "harmed": true,
+      "tag": "지나감",
+      "tagTone": "red"
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽"
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽"
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "waiting": true
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 물음표 세 칸이 쌓인 공격 패킷이 있고, 오른쪽에 방화벽 셋이 위에서 아래로 있습니다. 맨 위의 포트만 보는 방화벽은 붉고 지나감이라고 적혀 있습니다. 나머지 둘로는 점선이 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "포트만 보기",
+   "role": "해 보기",
+   "title": "열어 둔 포트로 오면 들여보냅니다",
+   "body": "첫 방화벽은 패킷 하나에 적힌 주소와 포트만 봅니다. 웹 서버를 쓰려고 443번 포트는 열어 두었습니다. 443번으로 왔으니 규칙대로 지나갑니다.",
+   "takeaway": "초록으로 바뀐 칸이 몇째 칸인지 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "포트 443"
+    ],
+    [
+     "읽은 칸",
+     "1칸"
+    ],
+    [
+     "막은 방화벽",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "포트 443",
+       "?",
+       "?"
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "harmed": true,
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽"
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽"
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "waiting": true
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공격 패킷의 맨 아래 칸이 초록이 되고 포트 443이라고 적힙니다. 진한 선이 포트만 보는 방화벽으로 가고, 방화벽은 붉고 지나감입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연결도 보기",
+   "role": "해 보기",
+   "title": "부르지 않은 답을 골라냅니다",
+   "body": "이 패킷은 답인 척했지만, 안에서 먼저 부른 적이 없습니다. 연결도 보는 방화벽은 누가 누구와 연결을 맺었는지 기억해 두었다가, 맺은 적 없는 패킷을 버립니다. 이런 방화벽을 상태 추적 방화벽이라고 합니다.",
+   "takeaway": "둘째 칸을 읽은 방화벽과 읽지 않은 방화벽의 색을 견주어 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "연결 없음"
+    ],
+    [
+     "읽은 칸",
+     "2칸"
+    ],
+    [
+     "막은 방화벽",
+     "연결도 봄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "포트 443",
+       "연결 없음",
+       "?"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "harmed": true,
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽",
+      "done": true,
+      "tag": "막음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "상태 추적 방화벽"
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽"
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공격 패킷의 둘째 칸도 초록이 되고 연결 없음이라고 적힙니다. 연결도 보는 방화벽으로 진한 선이 가고, 그 방화벽은 초록이 되며 막음이라고 적힙니다. 둘째 줄에 상태 추적 방화벽이 붙습니다. 포트만 보는 방화벽은 그대로 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연결 안 공격",
+   "role": "해 보기",
+   "title": "연결을 제대로 맺고 온 공격은 지나갑니다",
+   "body": "공격자가 이번에는 손님처럼 연결을 제대로 맺습니다. 그러고 나서 그 안에 공격을 실어 보냅니다. 포트도 맞고 연결도 있으니 상태 추적 방화벽도 들여보냅니다.",
+   "takeaway": "둘째 칸이 바뀌자 둘째 방화벽이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "맺은 연결"
+    ],
+    [
+     "읽은 칸",
+     "2칸"
+    ],
+    [
+     "막은 방화벽",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "포트 443",
+       "맺은 연결",
+       "?"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "harmed": true,
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽",
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "sub": "상태 추적 방화벽",
+      "harmed": true
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽"
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공격 패킷의 둘째 칸이 맺은 연결로 바뀝니다. 진한 선이 연결도 보는 방화벽으로 가고, 이번에는 붉어지며 지나감이라고 적힙니다. 맨 위 칸은 아직 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "내용도 보기",
+   "role": "답",
+   "title": "깊이 읽는 만큼 더 막습니다",
+   "body": "내용도 보는 방화벽은 프락시처럼 말을 대신 받아 내용까지 읽고, 괜찮은 것만 서버에 넘깁니다. 공격이 보이니 버립니다. 이런 방화벽을 응용 수준 게이트웨이라고 합니다.",
+   "takeaway": "세 방화벽이 읽은 칸 수와 색을 차례로 견주어 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "공격"
+    ],
+    [
+     "읽은 칸",
+     "3칸"
+    ],
+    [
+     "막은 방화벽",
+     "내용도 봄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "포트 443",
+       "맺은 연결",
+       "공격"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "harmed": true,
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽",
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "sub": "상태 추적 방화벽",
+      "harmed": true
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽",
+      "done": true,
+      "tag": "막음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "응용 수준 게이트웨이"
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "reference": true
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공격 패킷의 맨 위 칸도 초록이 되고 공격이라고 적힙니다. 내용도 보는 방화벽으로 진한 선이 가고, 그 방화벽은 초록이 되며 막음입니다. 둘째 줄에 응용 수준 게이트웨이가 붙습니다. 앞의 두 방화벽은 붉고 지나감입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "닫힌 문",
+   "role": "사례",
+   "title": "닫힌 문은 얕게 봐도 막습니다",
+   "body": "이번에는 열어 두지 않은 22번 포트로 로그인을 시도합니다. 맨 아래 칸만 봐도 막을 수 있으니 세 방화벽이 모두 막습니다. 얕게 보는 방화벽은 빠르므로, 이런 패킷을 먼저 걸러 내는 데 좋습니다.",
+   "takeaway": "맨 아래 칸이 바뀌자 세 방화벽의 색이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "포트 22"
+    ],
+    [
+     "읽은 칸",
+     "3칸"
+    ],
+    [
+     "막은 방화벽",
+     "셋 다"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "포트 22",
+       "처음 옴",
+       "로그인"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "tag": "막음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽",
+      "tag": "막음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "상태 추적 방화벽",
+      "done": true
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽",
+      "done": true,
+      "tag": "막음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "응용 수준 게이트웨이"
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공격 패킷의 칸이 아래부터 포트 22, 처음 옴, 로그인으로 바뀝니다. 진한 선 셋이 세 방화벽으로 가고, 셋 모두 초록이며 막음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잠긴 내용",
+   "role": "사례",
+   "title": "잠긴 내용은 깊이 봐도 모릅니다",
+   "body": "웹 주소 앞에 자물쇠가 붙는 연결처럼 내용을 잠가 보내면 어떨까요? 내용도 보는 방화벽이 열어 봐도 뜻 없는 글자뿐이라, 공격이 들어 있어도 지나갑니다. 그래서 이 방화벽이 잠금을 대신 풀고 읽게 해 두기도 합니다.",
+   "takeaway": "맨 위 칸에 적힌 것과 셋째 방화벽의 색을 함께 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "잠긴 글"
+    ],
+    [
+     "읽은 칸",
+     "3칸"
+    ],
+    [
+     "막은 방화벽",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "포트 443",
+       "맺은 연결",
+       "잠긴 글"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽",
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "sub": "상태 추적 방화벽",
+      "harmed": true
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽",
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "sub": "응용 수준 게이트웨이",
+      "harmed": true
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "패킷",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공격 패킷의 칸이 아래부터 포트 443, 맺은 연결, 잠긴 글로 바뀝니다. 진한 선 셋이 세 방화벽으로 가고, 셋 모두 붉으며 지나감입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "보는 깊이가 막을 공격을 정합니다",
+   "body": "포트만 보면 닫힌 문을, 연결까지 보면 답인 척한 패킷을, 내용까지 보면 연결 안의 공격을 막습니다. 깊이 볼수록 할 일이 많아 느려집니다. 그래서 얕은 것과 깊은 것을 겹쳐 둡니다.",
+   "takeaway": "방화벽마다 몇 칸을 읽었고 결과가 어땠는지 짝지어 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "공격"
+    ],
+    [
+     "읽은 칸",
+     "3칸"
+    ],
+    [
+     "막은 방화벽",
+     "내용도 봄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "name": false,
+      "cells": [
+       "포트 443",
+       "맺은 연결",
+       "공격"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "pn": {
+      "type": "label",
+      "at": "pn",
+      "text": "공격 패킷",
+      "align": "center"
+     },
+     "f1": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "포트만 보는 방화벽",
+      "sub": "패킷 필터링",
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "f2": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "연결도 보는 방화벽",
+      "tag": "지나감",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "sub": "상태 추적 방화벽",
+      "harmed": true
+     },
+     "f3": {
+      "type": "device",
+      "size": "small",
+      "icon": "brick-wall",
+      "nameSide": "right",
+      "name": "내용도 보는 방화벽",
+      "tag": "막음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "응용 수준 게이트웨이",
+      "done": true
+     }
+    },
+    "links": {
+     "p1": {
+      "from": "p",
+      "to": "f1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "p2": {
+      "from": "p",
+      "to": "f2",
+      "reference": true
+     },
+     "p3": {
+      "from": "p",
+      "to": "f3",
+      "via": [
+       [
+        13,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "깊이 볼수록 더 막고 더 느리다"
+   },
+   "description": "움직이는 값은 없습니다. 연결 안에 공격이 든 패킷에서 세 방화벽으로 선이 이어져 있습니다. 위의 둘은 붉고 지나감, 맨 아래의 내용도 보는 방화벽만 초록이고 막음입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "slots-stack"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 0], "pn": [4.8, -4.1], "f1": [-15, 28], "f2": [0, 21], "f3": [13, 15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
