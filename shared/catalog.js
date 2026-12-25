@@ -3868,6 +3868,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "software-engineering/async"
+            },
+            {
+              "id": "43",
+              "ref": "software-engineering/construction-principles"
             }
           ]
         }
@@ -13455,6 +13459,21 @@ const courseCatalog = {
             "os/blocking-io"
           ],
           "page": "software-engineering/async.html"
+        },
+        {
+          "id": "construction-principles",
+          "title": "열 명이 함께 고칠 코드",
+          "titleEn": "Code for ten people",
+          "question": "같은 기능을 하는 두 코드 가운데 열 명이 함께 고치고 확인하기 쉬운 쪽은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/quality-attributes",
+            "software-engineering/modules",
+            "software-engineering/collaboration",
+            "programming/testing",
+            "programming/readable-code"
+          ],
+          "page": "software-engineering/construction-principles.html"
         }
       ]
     },
@@ -15833,6 +15852,7 @@ const courseCatalog = {
     "software-engineering/webapp": "software-engineering",
     "software-engineering/mobile": "software-engineering",
     "software-engineering/async": "software-engineering",
+    "software-engineering/construction-principles": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
