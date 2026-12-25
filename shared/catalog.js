@@ -4976,6 +4976,10 @@ const courseCatalog = {
             },
             {
               "id": "47",
+              "ref": "ai-intro/social-impact"
+            },
+            {
+              "id": "48",
               "ref": "ai-intro/capstone-design"
             }
           ]
@@ -16464,6 +16468,22 @@ const courseCatalog = {
             "math/sampling-bias"
           ],
           "page": "ai-intro/data-check.html"
+        },
+        {
+          "id": "social-impact",
+          "title": "누구에게 이익이고 누구에게 피해일까",
+          "titleEn": "Who gains and who is harmed?",
+          "question": "자전거 경보 AI 가 언덕 위 동네 대여소를 늘 뒤로 미룬다면, 그 결정은 누구에게 이익이고 누구에게 피해가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/data-check",
+            "ai-intro/evaluation-bias",
+            "ai-intro/human-oversight",
+            "ai-intro/decision-owner",
+            "algorithms/fair-algorithms",
+            "computing-basics/personal-data"
+          ],
+          "page": "ai-intro/social-impact.html"
         }
       ]
     },
@@ -17418,6 +17438,7 @@ const courseCatalog = {
     "ai-intro/future-and-safety": "ai-intro",
     "ai-intro/formulate-problem": "ai-intro",
     "ai-intro/data-check": "ai-intro",
+    "ai-intro/social-impact": "ai-intro",
     "ai-intro/capstone-design": "ai-intro"
   }
 };
