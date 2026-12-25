@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="매일 새벽 2시에 백업 스크립트가 저절로 돌게 하려면, 어디에 어떻게 적을까요?">
+<title>예약 작업</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=a7c31e8397a2be50"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=49b7d5d45434ead6"></script>
+<script defer blocking="render" src="./scheduled-jobs.en.js?v=741eb4bee244d914"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 기록과 시간</p>
+    <h1>예약 작업</h1>
+    <p>매일 새벽 2시에 백업 스크립트가 저절로 돌게 하려면, 어디에 어떻게 적을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">시각표대로 도는 백업</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">시각표대로 도는 백업</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/scheduled-jobs.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림의 환경은 데비안 계열 cron 의 기본값이다. 시각은 서버의 시간대로 센다. 한 번만 돌릴 일은 at 02:00 으로 맡긴다. /etc/cron.d 의 파일에는 다섯 칸 뒤에 돌릴 계정을 하나 더 적는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "매일 새벽 2시에 백업 스크립트가 저절로 돌게 하려면, 어디에 어떻게 적을까요?",
+ "terms": [
+  {
+   "term": "크론탭",
+   "meaning": "되풀이할 때와 명령을 한 줄씩 적는 표. 앞의 다섯 칸이 분, 시, 일, 월, 요일이다",
+   "step": 2
+  },
+  {
+   "term": "타이머 유닛",
+   "meaning": "정한 때가 되면 다른 유닛을 띄우는 유닛. 때를 OnCalendar= 에 적는다",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새벽 2시",
+   "role": "문제",
+   "title": "매일 새벽 2시에 사람이 칠 수는 없습니다",
+   "body": "백업 스크립트 /opt/backup.sh 는 손으로 치면 잘 돕니다. 이것을 매일 새벽 2시에 돌려야 합니다. 사람이 그때마다 일어나 칠 수는 없습니다. 언제 무엇을 돌릴지 어디에 적어 두면 될까요?",
+   "takeaway": "종이에서 아직 정하지 못한 줄이 무엇인지 보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "?"
+    ],
+    [
+     "언제",
+     "?"
+    ],
+    [
+     "백업",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "적을 표",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "",
+       "언제 ?",
+       "",
+       "/opt/backup.sh"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low"
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 적을 표라는 종이가 있고 언제 ? 와 /opt/backup.sh 가 적혀 있습니다. 거기서 가운데의 회색 백업 프로세스로 선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다섯 칸",
+   "role": "해 보기",
+   "title": "때는 다섯 칸으로 적습니다",
+   "body": "crontab -e 를 치고 0 2 * * * /opt/backup.sh 한 줄을 적습니다. 이 표가 크론탭입니다. 앞의 다섯 칸은 분, 시, 일, 월, 요일이고 별표는 모두라는 뜻입니다. 요일은 일요일이 0, 월요일이 1 입니다. 첫 칸이 */5 라면 5분마다입니다.",
+   "takeaway": "0 2 * * * 의 다섯 글자가 크론탭의 분, 시, 일, 월, 요일 가운데 어느 말 옆에 있는지 짝지어 보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "crontab -e"
+    ],
+    [
+     "언제",
+     "0 2 * * *"
+    ],
+    [
+     "백업",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "/opt/backup.sh"
+      ],
+      "reveal": [
+       1,
+       2
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low"
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 이름이 크론탭으로 바뀌고 가운데 두 줄에 분 0, 시 2 와 일 *, 월 *, 요일 * 이 적힙니다. 아래 줄은 /opt/backup.sh 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "저절로 돎",
+   "role": "답",
+   "title": "2시가 되면 cron 이 띄웁니다",
+   "body": "cron 이라는 프로그램이 늘 돌면서 크론탭을 봅니다. 시각이 맞으면 명령을 띄웁니다. 이제 매일 새벽 2시 0분에 백업이 돕니다. 적힌 것은 crontab -l 로 봅니다. /etc/cron.daily 폴더에 스크립트를 넣어도 날마다 돕니다.",
+   "takeaway": "무엇이 백업을 띄웠는지 화살표가 떠난 곳을 보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "crontab -e"
+    ],
+    [
+     "언제",
+     "0 2 * * *"
+    ],
+    [
+     "백업",
+     "돎"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "/opt/backup.sh"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low",
+      "run": "running",
+      "reveal": [
+       "run"
+      ]
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "02:00"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "크론탭에서 백업 프로세스로 02:00 이 가고 프로세스가 초록이 되며 도는 표시가 켜집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "타이머 유닛",
+   "role": "사례",
+   "title": "서비스 관리자에게 맡길 수도 있습니다",
+   "body": "같은 일을 유닛으로도 적습니다. backup.timer 라는 타이머 유닛에 OnCalendar=02:00 을 적으면 그때마다 backup.service 를 띄웁니다. 할 일은 서비스 파일에, 때는 타이머에 나누어 적습니다. systemctl enable --now backup.timer 로 켭니다.",
+   "takeaway": "두 종이에서 2시를 적은 줄을 하나씩 찾아보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "backup.timer"
+    ],
+    [
+     "언제",
+     "02:00"
+    ],
+    [
+     "백업",
+     "돎"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "/opt/backup.sh"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low",
+      "run": "running"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "타이머 유닛",
+      "icon": "timer",
+      "w": 158,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "OnCalendar=02:00",
+       "Persistent=true",
+       ""
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "reference": true
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "02:00"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위에 타이머 유닛이라는 종이가 나타나고 거기서 백업 프로세스로 02:00 이 갑니다. 종이에는 OnCalendar=02:00 과 Persistent=true 가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "놓친 실행",
+   "role": "사례",
+   "title": "꺼져 있던 밤의 백업은 다릅니다",
+   "body": "새벽 2시에 서버가 꺼져 있었고 아침 8시 10분에 켰습니다. 크론탭의 줄은 그 시각이 지나면 그냥 건너뜁니다. 타이머 유닛에는 Persistent=true 가 있어서, 다음에 켜졌을 때 놓친 것을 알고 곧바로 한 번 돕니다.",
+   "takeaway": "두 종이 가운데 어느 쪽에서 화살표가 나오는지 보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "backup.timer"
+    ],
+    [
+     "언제",
+     "08:10 부팅"
+    ],
+    [
+     "백업",
+     "돌았음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "/opt/backup.sh"
+      ],
+      "lineTag": {
+       "row": 1,
+       "text": "02:00 놓침",
+       "tone": "red",
+       "gap": 6
+      }
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low",
+      "tag": "08:10 에 돌았음",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "타이머 유닛",
+      "icon": "timer",
+      "w": 158,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "OnCalendar=02:00",
+       "Persistent=true",
+       "놓치면 부팅 뒤 돎"
+      ],
+      "reveal": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "cut": true
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "carry": {
+       "value": "부팅 뒤"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "크론탭의 분 0, 시 2 줄에 빨간 02:00 놓침이 붙고 거기서 가는 선은 끊깁니다. 타이머 유닛의 아래 줄에 놓치면 부팅 뒤 돎이 적히고, 거기서 백업 프로세스로 부팅 뒤가 갑니다. 백업 프로세스에는 초록 08:10 에 돌았음이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보는 곳",
+   "role": "사례",
+   "title": "다음 때와 지난 결과를 봅니다",
+   "body": "systemctl list-timers 를 치면 타이머마다 다음 실행 시각과 지난 실행 시각이 나옵니다. 잘 끝났는지는 journalctl -u backup 의 기록으로 봅니다. cron 은 띄웠다는 것만 시스템 로그에 남기므로, 출력은 따로 파일에 적게 해 둡니다.",
+   "takeaway": "새 종이에서 다음 때와 지난 결과를 어느 명령이 알려 주는지 찾아보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "backup.timer"
+    ],
+    [
+     "언제",
+     "다음 02:00"
+    ],
+    [
+     "백업",
+     "성공"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "/opt/backup.sh"
+      ],
+      "lineTag": {
+       "row": 1,
+       "text": "02:00 놓침",
+       "tone": "red",
+       "gap": 6
+      }
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low",
+      "tag": "08:10 에 돌았음",
+      "tagTone": "green"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "타이머 유닛",
+      "icon": "timer",
+      "w": 158,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "OnCalendar=02:00",
+       "Persistent=true",
+       "놓치면 부팅 뒤 돎"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "확인한 것",
+      "icon": "clipboard-list",
+      "w": 216,
+      "dx": 0,
+      "rowGap": 2,
+      "topPad": true,
+      "rows": [
+       "list-timers: 다음 02:00",
+       "journalctl: 08:10 성공",
+       "",
+       ""
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "cut": true
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "carry": {
+       "value": "결과"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽에 확인한 것이라는 종이가 나타나고 백업 프로세스에서 거기로 결과가 갑니다. 종이에는 list-timers: 다음 02:00, journalctl: 08:10 성공이 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 환경",
+   "role": "사례",
+   "title": "손으로는 되는데 cron 에서는 안 됩니다",
+   "body": "새 스크립트 /opt/dump.sh 는 pg_dump 를 부르고 같은 폴더의 db.conf 를 읽습니다. 셸에서는 되는데 크론탭에 적으니 둘 다 못 찾습니다. cron 은 시작 파일을 읽지 않아 PATH 가 짧고, 작업 폴더도 /opt 가 아니라 계정의 홈입니다.",
+   "takeaway": "셸과 cron 의 PATH 와 작업 폴더를 견주어, 못 찾은 둘이 어느 것 때문인지 짝지어 보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "crontab -e"
+    ],
+    [
+     "언제",
+     "0 2 * * *"
+    ],
+    [
+     "백업",
+     "실패"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "/opt/dump.sh"
+      ],
+      "reveal": [
+       3
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low",
+      "tag": "셸과 다른 환경",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "타이머 유닛",
+      "icon": "timer",
+      "w": 158,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "OnCalendar=02:00",
+       "Persistent=true",
+       "놓치면 부팅 뒤 돎"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "확인한 것",
+      "icon": "clipboard-list",
+      "w": 216,
+      "dx": 0,
+      "rowGap": 2,
+      "topPad": true,
+      "rows": [
+       "셸: PATH=…:/usr/local/bin",
+       "cron: PATH=/usr/bin:/bin",
+       "작업 폴더: 셸 /opt, cron /root",
+       "못 찾음: pg_dump, db.conf"
+      ],
+      "rowTone": {
+       "3": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "02:00"
+      },
+      "phase": 0
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "carry": {
+       "value": "오류"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "크론탭의 명령이 /opt/dump.sh 로 바뀝니다. 거기서 02:00 이 가고 백업 프로세스가 빨강이 되며 셸과 다른 환경이라고 적힙니다. 확인한 것의 줄이 셸: PATH=…:/usr/local/bin, cron: PATH=/usr/bin:/bin, 작업 폴더: 셸 /opt, cron /root, 못 찾음: pg_dump, db.conf 로 바뀌고 마지막 줄은 빨강입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길을 적기",
+   "role": "사례",
+   "title": "PATH 와 작업 폴더를 직접 적습니다",
+   "body": "크론탭의 맨 위에 PATH 를 적고, 명령 앞에 cd /opt 를 붙입니다. 스크립트 안에서 명령을 전체 경로로 적어도 됩니다. 다음 날 새 백업 파일이 생겼는지 봅니다. 타이머 유닛이라면 서비스 파일의 WorkingDirectory= 에 적습니다.",
+   "takeaway": "크론탭에서 새로 적힌 두 가지를 찾아보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "crontab -e"
+    ],
+    [
+     "언제",
+     "0 2 * * *"
+    ],
+    [
+     "백업",
+     "성공"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "PATH=…:/usr/local/bin",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "cd /opt; ./dump.sh"
+      ],
+      "rowTone": {
+       "0": "green",
+       "3": "green"
+      },
+      "reveal": [
+       0,
+       3
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low",
+      "tag": "고친 뒤 성공",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "타이머 유닛",
+      "icon": "timer",
+      "w": 158,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "OnCalendar=02:00",
+       "Persistent=true",
+       "놓치면 부팅 뒤 돎"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "확인한 것",
+      "icon": "clipboard-list",
+      "w": 216,
+      "dx": 0,
+      "rowGap": 2,
+      "topPad": true,
+      "rows": [
+       "셸: PATH=…:/usr/local/bin",
+       "cron: PATH=…:/usr/local/bin",
+       "작업 폴더: 셸 /opt, cron /opt",
+       "새 백업 파일 있음"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "reveal": [
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "02:00"
+      },
+      "phase": 0
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "carry": {
+       "value": "결과"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "크론탭의 맨 위에 PATH=…:/usr/local/bin 이, 맨 아래에 cd /opt; ./dump.sh 가 적히고 02:00 이 백업 프로세스로 갑니다. 프로세스의 빨강이 사라지고 고친 뒤 성공이라고 초록으로 적힙니다. 확인한 것의 cron 줄도 같은 PATH 와 작업 폴더 /opt 로 바뀌고 마지막 줄은 초록 글자 새 백업 파일 있음이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "때, 할 일, 환경, 결과를 챙깁니다",
+   "body": "간단한 일은 크론탭 한 줄로 됩니다. 놓친 실행을 챙기고 결과를 한곳에서 보려면 타이머 유닛이 낫습니다. 어느 쪽이든 사람의 셸과 환경이 다르다는 것을 잊지 않습니다. 다음 장에서는 백업을 담을 디스크를 봅니다.",
+   "takeaway": "매주 월요일 아침 9시 30분에 한 번 돌리려면 다섯 칸에 무엇을 적을지 말해 보세요.",
+   "chips": [
+    [
+     "적는 곳",
+     "crontab -e"
+    ],
+    [
+     "언제",
+     "0 2 * * *"
+    ],
+    [
+     "백업",
+     "성공"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "크론탭",
+      "icon": "calendar-clock",
+      "w": 201,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "PATH=…:/usr/local/bin",
+       "분 0, 시 2",
+       "일 *, 월 *, 요일 *",
+       "cd /opt; ./dump.sh"
+      ],
+      "rowTone": {
+       "0": "green",
+       "3": "green"
+      }
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "백업 프로세스",
+      "nameSide": "right-low",
+      "tag": "고친 뒤 성공",
+      "tagTone": "green"
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "타이머 유닛",
+      "icon": "timer",
+      "w": 158,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "OnCalendar=02:00",
+       "Persistent=true",
+       "놓치면 부팅 뒤 돎"
+      ]
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "확인한 것",
+      "icon": "clipboard-list",
+      "w": 216,
+      "dx": 0,
+      "rowGap": 2,
+      "topPad": true,
+      "rows": [
+       "셸: PATH=…:/usr/local/bin",
+       "cron: PATH=…:/usr/local/bin",
+       "작업 폴더: 셸 /opt, cron /opt",
+       "새 백업 파일 있음"
+      ],
+      "rowTone": {
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "reference": true
+     },
+     "tp": {
+      "from": "t",
+      "to": "p",
+      "reference": true
+     },
+     "pl": {
+      "from": "p",
+      "to": "l",
+      "reference": true
+     }
+    },
+    "memo": "분 시 일 월 요일 명령"
+   },
+   "description": "앞 단계의 그림이 그대로 있고 아래에 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 0], "c": [-18, 0], "t": [0, 15], "l": [0, -18.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

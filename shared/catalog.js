@@ -4540,6 +4540,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "linux/time"
+            },
+            {
+              "id": "51",
+              "ref": "linux/scheduled-jobs"
             }
           ]
         },
@@ -4551,23 +4555,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "linux/block-devices"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "linux/partitions"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "linux/fstab"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "linux/disk-full"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "linux/archives"
             }
           ]
@@ -4580,43 +4584,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "linux/interfaces"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "linux/listening"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "linux/packet-capture"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "linux/network-diagnosis"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "linux/ssh-host-keys"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "linux/ssh-keys"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "linux/file-transfer"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "linux/kernel-parameters"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "linux/firewall"
             }
           ]
@@ -4629,31 +4633,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "linux/service-privileges"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "linux/login-auth"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "linux/mac-policies"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "linux/namespaces"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "linux/cgroups"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "linux/veth-bridge"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "linux/handmade-container"
             }
           ]
@@ -4666,19 +4670,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "73",
+              "id": "74",
               "ref": "linux/hotplug"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "linux/bottlenecks"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "linux/memory-pressure"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "linux/kernel-panic"
             }
           ]
@@ -15706,6 +15710,22 @@ const courseCatalog = {
           "page": "linux/handmade-container.html"
         },
         {
+          "id": "scheduled-jobs",
+          "title": "예약 작업",
+          "titleEn": "Schedules",
+          "question": "매일 새벽 2시에 백업 스크립트가 저절로 돌게 하려면, 어디에 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/time",
+            "linux/system-logs",
+            "linux/units",
+            "linux/startup-files",
+            "linux/scripts",
+            "os/exec"
+          ],
+          "page": "linux/scheduled-jobs.html"
+        },
+        {
           "id": "capstone-rescue",
           "title": "멈춘 서버 되살리기",
           "titleEn": "Bringing back a stopped server",
@@ -17169,6 +17189,7 @@ const courseCatalog = {
     "linux/system-logs": "linux",
     "linux/log-retention": "linux",
     "linux/time": "linux",
+    "linux/scheduled-jobs": "linux",
     "linux/block-devices": "linux",
     "linux/partitions": "linux",
     "linux/fstab": "linux",
