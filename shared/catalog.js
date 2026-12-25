@@ -4965,6 +4965,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "ai-intro/data-check"
+            },
+            {
+              "id": "45",
+              "ref": "ai-intro/capstone-design"
             }
           ]
         }
@@ -16394,6 +16398,23 @@ const courseCatalog = {
           "page": "ai-intro/formulate-problem.html"
         },
         {
+          "id": "capstone-design",
+          "title": "급식 AI의 설계서 아홉 줄",
+          "titleEn": "Nine lines for a meal AI",
+          "question": "학교 급식실이 '내일 몇 인분을 준비할지' 알려 주는 AI 도우미를 만든다면, 설계서 아홉 줄을 모두 채우고 통과할까요?",
+          "format": "과제",
+          "requires": [
+            "ai-intro/peas",
+            "ai-intro/classify-environments",
+            "ai-intro/method-fit",
+            "ai-intro/utility-based",
+            "ai-intro/learning-agent",
+            "ai-intro/learning-kinds",
+            "ai-intro/formulate-problem"
+          ],
+          "page": "ai-intro/capstone-design.html"
+        },
+        {
           "id": "data-check",
           "title": "이 데이터로 어디까지 맡길까",
           "titleEn": "How far can this data be trusted?",
@@ -17357,6 +17378,7 @@ const courseCatalog = {
     "ai-intro/changing-work": "ai-intro",
     "ai-intro/future-and-safety": "ai-intro",
     "ai-intro/formulate-problem": "ai-intro",
-    "ai-intro/data-check": "ai-intro"
+    "ai-intro/data-check": "ai-intro",
+    "ai-intro/capstone-design": "ai-intro"
   }
 };
