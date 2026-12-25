@@ -4160,6 +4160,10 @@ const courseCatalog = {
             },
             {
               "id": "16",
+              "ref": "parallel-distributed/serialization"
+            },
+            {
+              "id": "17",
               "ref": "parallel-distributed/backpressure"
             }
           ]
@@ -14858,6 +14862,23 @@ const courseCatalog = {
           "page": "parallel-distributed/overheads.html"
         },
         {
+          "id": "serialization",
+          "title": "객체를 바이트로 보내기",
+          "titleEn": "Sending an object as bytes",
+          "question": "메모리 안의 주문 객체를 다른 기계로 보내려면 무엇으로 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/rpc",
+            "programming/objects",
+            "computing-basics/text",
+            "computer-architecture/data-layout",
+            "programming/input-validation",
+            "computing-basics/compress-lossless",
+            "database/semi-structured"
+          ],
+          "page": "parallel-distributed/serialization.html"
+        },
+        {
           "id": "false-sharing",
           "title": "따로 세는데도 더 느린 두 스레드",
           "titleEn": "Two threads, two counters, still slower",
@@ -18145,6 +18166,7 @@ const courseCatalog = {
     "parallel-distributed/barriers": "parallel-distributed",
     "parallel-distributed/false-sharing": "parallel-distributed",
     "parallel-distributed/rpc": "parallel-distributed",
+    "parallel-distributed/serialization": "parallel-distributed",
     "parallel-distributed/backpressure": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
