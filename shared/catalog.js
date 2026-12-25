@@ -3580,10 +3580,14 @@ const courseCatalog = {
             },
             {
               "id": "59",
-              "ref": "security/zero-knowledge"
+              "ref": "security/governance"
             },
             {
               "id": "60",
+              "ref": "security/zero-knowledge"
+            },
+            {
+              "id": "61",
               "ref": "security/quantum"
             }
           ]
@@ -12602,6 +12606,19 @@ const courseCatalog = {
           "page": "security/secure-sdlc.html"
         },
         {
+          "id": "governance",
+          "title": "회사 전체가 따르게 하는 보안 규칙",
+          "titleEn": "Security rules the whole company follows",
+          "question": "회사 전체가 같은 보안 규칙을 지키게 하려면 누가 무엇을 정해 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/access-checks",
+            "security/security-controls",
+            "security/risk"
+          ],
+          "page": "security/governance.html"
+        },
+        {
           "id": "reverse-engineering",
           "title": "실행 파일을 거꾸로 읽어 하는 일 알아내기",
           "titleEn": "Reading an executable backwards to see what it does",
@@ -15195,6 +15212,7 @@ const courseCatalog = {
     "security/anonymization": "security",
     "security/security-requirements": "security",
     "security/secure-sdlc": "security",
+    "security/governance": "security",
     "security/zero-knowledge": "security",
     "security/quantum": "security",
     "software-engineering/why-software-engineering": "software-engineering",
