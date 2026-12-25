@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 서버에서 도는데도 다른 프로세스를 하나도 못 보고 자기가 1번인 줄 아는 셸을, 명령 한 줄로 띄울 수 있을까요?">
+<title>네임스페이스</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=15cfca8741e19fb6"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9d2ce845281d9677"></script>
+<script defer blocking="render" src="./namespaces.en.js?v=e8545bdae47b2b7f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 컨테이너의 재료</p>
+    <h1>네임스페이스</h1>
+    <p>같은 서버에서 도는데도 다른 프로세스를 하나도 못 보고 자기가 1번인 줄 아는 셸을, 명령 한 줄로 띄울 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">안에서 본 목록과 밖에서 본 목록</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">안에서 본 목록과 밖에서 본 목록</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/namespaces.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림의 번호 4321은 예다. 안의 1번이 끝나면 커널은 그 PID 네임스페이스의 다른 프로세스도 모두 끝낸다. 배포판에 따라 일반 사용자가 사용자 네임스페이스를 만드는 것을 막아 두기도 한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "같은 서버에서 도는데도 다른 프로세스를 하나도 못 보고 자기가 1번인 줄 아는 셸을, 명령 한 줄로 띄울 수 있을까요?",
+ "terms": [
+  {
+   "term": "PID 네임스페이스",
+   "meaning": "프로세스 번호의 목록을 따로 갖는 칸막이. 안의 첫 프로세스가 1번이다",
+   "step": 2
+  },
+  {
+   "term": "마운트 네임스페이스",
+   "meaning": "무엇이 어느 폴더에 붙었는지의 목록을 따로 갖는 칸막이",
+   "step": 5
+  },
+  {
+   "term": "사용자 네임스페이스",
+   "meaning": "사용자 번호를 따로 갖는 칸막이. 안에서만 root 인 일반 사용자를 만들 수 있다",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다 보이는 셸",
+   "role": "문제",
+   "title": "보통 셸은 서버의 모든 프로세스를 봅니다",
+   "body": "서버에서 셸을 하나 띄우고 ps 를 치면 다른 사람의 것까지 모든 프로세스가 나옵니다. 1번은 서비스 관리자이고 이 셸은 4300번입니다. 이 셸에게 다른 것을 하나도 안 보이게 할 수 있을까요?",
+   "takeaway": "목록에서 셸(bash)이 몇 번인지 찾아보세요.",
+   "chips": [
+    [
+     "명령",
+     "ps -ef"
+    ],
+    [
+     "안에서",
+     "–"
+    ],
+    [
+     "밖에서",
+     "4300"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "812 nginx",
+       "4300 bash",
+       "",
+       ""
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4300",
+      "nameSide": "left",
+      "nameDrop": -24,
+      "run": "running",
+      "runSnug": true
+     }
+    },
+    "links": {
+     "co": {
+      "from": "c",
+      "to": "o",
+      "reference": true,
+      "bend": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위에 밖에서 본 목록이 있고 1 systemd, 812 nginx, 4300 bash 가 적혀 있습니다. 거기서 왼쪽의 셸 4300으로 선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸막이 치기",
+   "role": "해 보기",
+   "title": "unshare 로 새 목록을 가진 셸을 띄웁니다",
+   "body": "sudo unshare --pid --fork --mount-proc bash 를 칩니다. unshare 는 함께 쓰던 것을 따로 쓰게 하는 명령입니다. --pid 는 프로세스 번호의 목록을 새로 만듭니다. 이렇게 번호를 따로 갖는 칸막이가 PID 네임스페이스입니다.",
+   "takeaway": "셸 둘레에 새로 생긴 칸막이의 이름과 셸의 새 번호를 읽어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "unshare"
+    ],
+    [
+     "안에서",
+     "?"
+    ],
+    [
+     "밖에서",
+     "4321"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "812 nginx",
+       "4300 bash",
+       "4320 unshare --pid",
+       "4321 bash"
+      ],
+      "reveal": [
+       3,
+       4
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "밖의 셸 4300",
+      "nameSide": "left",
+      "nameDrop": -24,
+      "run": "running",
+      "runSnug": true
+     },
+     "z": {
+      "type": "zone",
+      "name": "PID 네임스페이스",
+      "around": [
+       "b"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4321",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "unshare"
+      },
+      "phase": 0
+     },
+     "ob": {
+      "from": "b",
+      "to": "o",
+      "carry": {
+       "value": "4321"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "밖의 셸 4300에서 unshare 가 가고, 가운데에 새 셸과 그것을 두른 칸막이가 나타나 PID 네임스페이스라고 적힙니다. 이어서 새 셸에서 밖에서 본 목록으로 4321 이 가고 4320 unshare --pid 줄과 4321 bash 줄이 새로 생깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안에서 보기",
+   "role": "해 보기",
+   "title": "안에서는 자기가 1번이고 혼자입니다",
+   "body": "새 셸에서 ps -ef 를 칩니다. bash 가 1번이고, 방금 친 ps 말고는 아무것도 없습니다. ps 는 /proc 폴더를 읽습니다. --mount-proc 가 새 목록에 맞는 /proc 를 안에 붙여 주었기 때문에 이렇게 보입니다.",
+   "takeaway": "두 목록의 줄 수와 bash 의 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ps -ef"
+    ],
+    [
+     "안에서",
+     "1"
+    ],
+    [
+     "밖에서",
+     "4321"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "812 nginx",
+       "4300 bash",
+       "4320 unshare --pid",
+       "4321 bash"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "밖의 셸 4300",
+      "nameSide": "left",
+      "nameDrop": -24,
+      "run": "running",
+      "runSnug": true
+     },
+     "z": {
+      "type": "zone",
+      "name": "PID 네임스페이스",
+      "around": [
+       "b"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4321",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "안에서 본 목록",
+      "icon": "list",
+      "w": 126,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 bash",
+       "8 ps",
+       ""
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true
+     },
+     "ob": {
+      "from": "b",
+      "to": "o",
+      "reference": true
+     },
+     "bi": {
+      "from": "b",
+      "to": "i",
+      "carry": {
+       "value": "ps -ef"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 안에서 본 목록이 나타나고 셸에서 거기로 ps -ef 가 갑니다. 목록에는 초록 테두리의 1 bash 와 8 ps 만 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 셸 둘",
+   "role": "답",
+   "title": "프로세스는 하나이고 번호가 둘입니다",
+   "body": "바깥의 다른 창에서 ps 를 치면 같은 셸이 여전히 4321번입니다. 두 목록의 bash 는 한 프로세스입니다. 칸막이는 새 컴퓨터를 만든 것이 아니라 안에서 볼 목록을 따로 준 것입니다. 바깥의 root 는 안의 것을 모두 봅니다.",
+   "takeaway": "초록 테두리 둘이 가리키는 셸이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ps -ef"
+    ],
+    [
+     "안에서",
+     "1"
+    ],
+    [
+     "밖에서",
+     "4321"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "812 nginx",
+       "4300 bash",
+       "4320 unshare --pid",
+       "4321 bash"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       4
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "밖의 셸 4300",
+      "nameSide": "left",
+      "nameDrop": -24,
+      "run": "running",
+      "runSnug": true
+     },
+     "z": {
+      "type": "zone",
+      "name": "PID 네임스페이스",
+      "around": [
+       "b"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4321",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "안에서 본 목록",
+      "icon": "list",
+      "w": 126,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 bash",
+       "8 ps",
+       ""
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true
+     },
+     "ob": {
+      "from": "b",
+      "to": "o",
+      "carry": {
+       "value": "4321"
+      },
+      "phase": 0
+     },
+     "bi": {
+      "from": "b",
+      "to": "i",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "셸에서 밖에서 본 목록으로 4321 이 가고, 그 목록의 4321 bash 줄도 안에서 본 목록의 1 bash 줄처럼 초록 테두리에 듭니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "마운트도 따로",
+   "role": "사례",
+   "title": "붙인 폴더의 목록도 따로 가질 수 있습니다",
+   "body": "--mount-proc 는 안에만 /proc 를 새로 붙였습니다. 바깥의 /proc 가 바뀌지 않은 것은 붙인 목록도 따로 만들었기 때문입니다. 이것이 마운트 네임스페이스입니다. unshare --mount 를 쓰면 안에서 붙인 디스크도 밖에서는 안 보입니다.",
+   "takeaway": "안과 밖의 /proc 가 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "명령",
+     "--mount-proc"
+    ],
+    [
+     "안에서",
+     "새 /proc"
+    ],
+    [
+     "밖에서",
+     "옛 /proc"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "812 nginx",
+       "4300 bash",
+       "4320 unshare --pid",
+       "4321 bash"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       4
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "밖의 셸 4300",
+      "nameSide": "left",
+      "nameDrop": -24,
+      "run": "running",
+      "runSnug": true
+     },
+     "z": {
+      "type": "zone",
+      "name": "PID 네임스페이스와 마운트 네임스페이스",
+      "around": [
+       "b"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4321",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "안에서 본 목록",
+      "icon": "list",
+      "w": 126,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 bash",
+       "8 ps",
+       ""
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ]
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "붙인 /proc",
+      "icon": "list",
+      "w": 184,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "안 /proc 새것",
+       "밖 /proc 옛것"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true
+     },
+     "ob": {
+      "from": "b",
+      "to": "o",
+      "reference": true
+     },
+     "bi": {
+      "from": "b",
+      "to": "i",
+      "reference": true
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "carry": {
+       "value": "/proc"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "칸막이 이름에 마운트 네임스페이스가 더해지고, 셸 앞에 붙인 /proc 라는 종이가 나타나고 거기에 초록 테두리의 안 /proc 새것과 밖 /proc 옛것이 적혀 있습니다. 셸에서 종이로 /proc 가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸막이 찾기",
+   "role": "사례",
+   "title": "어느 칸막이에 들었는지 번호로 압니다",
+   "body": "밖에서 lsns 를 치면 서버의 네임스페이스가 모두 나옵니다. 프로세스 하나가 든 것만 보려면 ls -l /proc/4321/ns 를 칩니다. 네임스페이스마다 번호가 있어서, 번호가 같으면 같은 칸막이입니다. 그림에는 끝 두 자리만 적었습니다. PID 와 마운트의 번호가 모두 systemd 와 다릅니다.",
+   "takeaway": "PID 네임스페이스 줄에서 systemd 와 4321번의 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "ls -l"
+    ],
+    [
+     "안에서",
+     "86"
+    ],
+    [
+     "밖에서",
+     "36"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "812 nginx",
+       "4300 bash",
+       "4320 unshare --pid",
+       "4321 bash"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       4
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "밖의 셸 4300",
+      "nameSide": "left",
+      "nameDrop": -24,
+      "run": "running",
+      "runSnug": true
+     },
+     "z": {
+      "type": "zone",
+      "name": "PID 네임스페이스와 마운트 네임스페이스",
+      "around": [
+       "b"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4321",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "안에서 본 목록",
+      "icon": "list",
+      "w": 126,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 bash",
+       "8 ps",
+       ""
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "/proc 의 ns",
+      "icon": "list",
+      "w": 214,
+      "dx": 0,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "순서: systemd, 4321",
+       "PID 네임스페이스: 36, 86",
+       "마운트 네임스페이스: 41, 85",
+       ""
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "reference": true
+     },
+     "ob": {
+      "from": "b",
+      "to": "o",
+      "reference": true
+     },
+     "bi": {
+      "from": "b",
+      "to": "i",
+      "reference": true
+     },
+     "bn": {
+      "from": "b",
+      "to": "n",
+      "carry": {
+       "value": "4321"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "셸 앞의 종이가 /proc 의 ns 라는 표로 바뀌고 셸에서 거기로 4321 이 갑니다. 표에서 PID 네임스페이스는 systemd 가 36, 4321번이 86 이고, 마운트 네임스페이스는 systemd 가 41, 4321번이 85 입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안으로 들기",
+   "role": "사례",
+   "title": "도는 칸막이 안으로 들어갈 수 있습니다",
+   "body": "안을 살펴보려면 밖에서 sudo nsenter -t 4321 -p -m bash 를 칩니다. -p 와 -m 은 4321번이 든 PID 와 마운트 네임스페이스로 들어가라는 뜻입니다. 거기서 새로 도는 셸은 안에서 15번, 밖에서 4400번입니다. 그래서 두 목록에 모두 새 줄이 생겼습니다.",
+   "takeaway": "두 목록에서 셸 4400의 줄을 하나씩 찾아보세요.",
+   "chips": [
+    [
+     "명령",
+     "nsenter"
+    ],
+    [
+     "안에서",
+     "15"
+    ],
+    [
+     "밖에서",
+     "4400"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "…",
+       "4321 bash",
+       "4399 nsenter",
+       "4400 bash"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       4
+      ],
+      "reveal": [
+       3,
+       4
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "밖의 셸 4300",
+      "nameSide": "left",
+      "nameDrop": -24,
+      "run": "running",
+      "runSnug": true
+     },
+     "i": {
+      "type": "sheet",
+      "tab": "안에서 본 목록",
+      "icon": "list",
+      "w": 126,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 bash",
+       "15 bash",
+       ""
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4321",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "셸 4400",
+      "nameSide": "below",
+      "nameDrop": 2,
+      "nameShift": -8,
+      "run": "running",
+      "runSnug": true
+     },
+     "v": {
+      "type": "zone",
+      "name": "PID 네임스페이스와 마운트 네임스페이스",
+      "around": [
+       "d",
+       "e"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "carry": {
+       "value": "nsenter"
+      },
+      "phase": 0
+     },
+     "do": {
+      "from": "d",
+      "to": "o",
+      "carry": {
+       "value": "4400"
+      },
+      "phase": 1
+     },
+     "di": {
+      "from": "d",
+      "to": "i",
+      "carry": {
+       "value": "15"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "밖의 셸 4300에서 칸막이 안으로 nsenter 가 들어가고, 가운데에 셸 4400이 새로 나타납니다. 셸 4321은 그 앞에 있습니다. 이어서 들어온 셸에서 밖에서 본 목록으로 4400 이, 안에서 본 목록으로 15 가 갑니다. 목록에는 4399 nsenter, 4400 bash 와 15 bash 줄이 새로 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안에서만 root",
+   "role": "사례",
+   "title": "일반 사용자가 안에서만 root 가 됩니다",
+   "body": "hana 는 root 가 아니지만 unshare --user --map-root-user bash 를 칠 수 있습니다. 안에서 id 를 치면 0번, 곧 root 입니다. 이것이 사용자 네임스페이스입니다. 바깥에서는 여전히 1000번이어서 서버의 다른 파일은 못 건드립니다.",
+   "takeaway": "안의 번호와 밖의 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "명령",
+     "--user"
+    ],
+    [
+     "안에서",
+     "0 root"
+    ],
+    [
+     "밖에서",
+     "1000 hana"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "…",
+       "4321 bash",
+       "…",
+       "4500 bash"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       4
+      ],
+      "reveal": [
+       4
+      ]
+     },
+     "h": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "hana 의 셸",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     },
+     "y": {
+      "type": "zone",
+      "name": "사용자 네임스페이스",
+      "around": [
+       "h"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "u": {
+      "type": "sheet",
+      "tab": "사용자 번호",
+      "icon": "list",
+      "w": 166,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "안 0 root",
+       "밖 1000 hana"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "/proc 의 ns",
+      "icon": "list",
+      "w": 214,
+      "dx": 0,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "순서: systemd, hana",
+       "PID 네임스페이스: 36, 36",
+       "마운트 네임스페이스: 41, 41",
+       "사용자 네임스페이스: 37, 90"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "hn": {
+      "from": "h",
+      "to": "n",
+      "reference": true
+     },
+     "hu": {
+      "from": "h",
+      "to": "u",
+      "carry": {
+       "value": "id"
+      },
+      "phase": 0
+     },
+     "ho": {
+      "from": "h",
+      "to": "o",
+      "carry": {
+       "value": "4500"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데가 사용자 네임스페이스라는 칸막이에 든 hana 의 셸로 바뀌고, 거기서 밖에서 본 목록으로 4500 이, 사용자 번호 종이로 id 가 갑니다. 목록에 4500 bash 줄이 새로 생깁니다. 종이에는 안 0 root, 밖 1000 hana 가 적혀 있습니다. /proc 의 ns 표에서 PID 와 마운트의 번호는 systemd 와 hana 가 같고, 사용자 네임스페이스의 번호만 37 과 90 으로 다릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "보이는 목록을 종류마다 나눕니다",
+   "body": "네임스페이스는 프로세스 번호, 마운트, 사용자 같은 목록을 따로 보게 하는 칸막이입니다. unshare 로 만들고, nsenter 로 들어가고, lsns 로 봅니다. 다만 메모리와 CPU 는 여전히 함께 씁니다. 그것을 나누는 법은 다음 레슨에서 봅니다.",
+   "takeaway": "hana 가 안에서 만든 파일을 밖에서 보면 주인이 몇 번일지 말해 보세요.",
+   "chips": [
+    [
+     "명령",
+     "--user"
+    ],
+    [
+     "안에서",
+     "0 root"
+    ],
+    [
+     "밖에서",
+     "1000 hana"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "sheet",
+      "tab": "밖에서 본 목록",
+      "icon": "list",
+      "w": 162,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "1 systemd",
+       "…",
+       "4321 bash",
+       "…",
+       "4500 bash"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       4
+      ]
+     },
+     "h": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "hana 의 셸",
+      "nameSide": "below",
+      "run": "running",
+      "runSnug": true
+     },
+     "y": {
+      "type": "zone",
+      "name": "사용자 네임스페이스",
+      "around": [
+       "h"
+      ],
+      "tone": "teal",
+      "clear": "all"
+     },
+     "u": {
+      "type": "sheet",
+      "tab": "사용자 번호",
+      "icon": "list",
+      "w": 166,
+      "dx": 0,
+      "rowGap": 5,
+      "topPad": true,
+      "rows": [
+       "안 0 root",
+       "밖 1000 hana"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "/proc 의 ns",
+      "icon": "list",
+      "w": 214,
+      "dx": 0,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "순서: systemd, hana",
+       "PID 네임스페이스: 36, 36",
+       "마운트 네임스페이스: 41, 41",
+       "사용자 네임스페이스: 37, 90"
+      ],
+      "rowMarkedLow": true,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "hn": {
+      "from": "h",
+      "to": "n",
+      "reference": true
+     },
+     "hu": {
+      "from": "h",
+      "to": "u",
+      "reference": true
+     },
+     "ho": {
+      "from": "h",
+      "to": "o",
+      "reference": true
+     }
+    },
+    "memo": "unshare, nsenter, lsns"
+   },
+   "description": "앞 단계의 그림이 그대로 있고 아래에 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"b": [0, 0], "o": [0, 14.8], "i": [17.5, 0], "m": [0, -18.5], "n": [0, -18.5], "c": [-12.5, 0], "d": [0, 0], "e": [0, -9.4], "h": [0, 0], "u": [18.75, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -4578,6 +4578,14 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "linux/login-auth"
+            },
+            {
+              "id": "65",
+              "ref": "linux/namespaces"
+            },
+            {
+              "id": "66",
+              "ref": "linux/cgroups"
             }
           ]
         },
@@ -4589,7 +4597,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "67",
               "ref": "linux/hotplug"
             }
           ]
@@ -15288,6 +15296,38 @@ const courseCatalog = {
             "os/observe"
           ],
           "page": "linux/disk-full.html"
+        },
+        {
+          "id": "namespaces",
+          "title": "네임스페이스",
+          "titleEn": "Namespaces",
+          "question": "같은 서버에서 도는데도 다른 프로세스를 하나도 못 보고 자기가 1번인 줄 아는 셸을, 명령 한 줄로 띄울 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/process-hunt",
+            "linux/superuser",
+            "os/virtualization",
+            "os/process",
+            "os/lifecycle",
+            "os/mount"
+          ],
+          "page": "linux/namespaces.html"
+        },
+        {
+          "id": "cgroups",
+          "title": "cgroups",
+          "titleEn": "cgroups",
+          "question": "메모리를 512MB 로 묶은 서비스가 그보다 더 쓰려 하면, 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/namespaces",
+            "linux/units",
+            "linux/resource-limits",
+            "os/virtualization",
+            "os/pagecache",
+            "math/trees-math"
+          ],
+          "page": "linux/cgroups.html"
         }
       ]
     },
@@ -16632,6 +16672,8 @@ const courseCatalog = {
     "linux/firewall": "linux",
     "linux/service-privileges": "linux",
     "linux/login-auth": "linux",
+    "linux/namespaces": "linux",
+    "linux/cgroups": "linux",
     "linux/hotplug": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
