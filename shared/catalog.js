@@ -4006,6 +4006,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "software-engineering/technical-debt"
+            },
+            {
+              "id": "62",
+              "ref": "software-engineering/legacy-change"
             }
           ]
         },
@@ -4017,19 +4021,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "software-engineering/quality-assurance"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "software-engineering/reliability"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "software-engineering/project-initiation"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "software-engineering/estimation"
             }
           ]
@@ -14304,6 +14308,20 @@ const courseCatalog = {
           "page": "software-engineering/estimation.html"
         },
         {
+          "id": "legacy-change",
+          "title": "오래된 코드 한 줄이 미치는 곳",
+          "titleEn": "How far one old line reaches",
+          "question": "처음 보는 오래된 코드에서 한 줄을 고치면 어디까지 영향이 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/technical-debt",
+            "software-engineering/requirements-change",
+            "software-engineering/coupling-cohesion",
+            "software-engineering/testing"
+          ],
+          "page": "software-engineering/legacy-change.html"
+        },
+        {
           "id": "reliability",
           "title": "1000시간에 네 번 멈춘 프로그램",
           "titleEn": "The program that stopped four times",
@@ -17417,6 +17435,7 @@ const courseCatalog = {
     "software-engineering/dependency-management": "software-engineering",
     "software-engineering/maintenance-types": "software-engineering",
     "software-engineering/technical-debt": "software-engineering",
+    "software-engineering/legacy-change": "software-engineering",
     "software-engineering/quality-assurance": "software-engineering",
     "software-engineering/reliability": "software-engineering",
     "software-engineering/project-initiation": "software-engineering",

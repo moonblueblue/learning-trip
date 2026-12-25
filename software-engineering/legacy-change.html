@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="처음 보는 오래된 코드에서 한 줄을 고치면 어디까지 영향이 갈까요?">
+<title>오래된 코드 한 줄이 미치는 곳</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=7b14ce43565d5e8c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=da6a9617503dfbda"></script>
+<script defer blocking="render" src="./legacy-change.en.js?v=df0e863907409417"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 유지보수와 진화</p>
+    <h1>오래된 코드 한 줄이 미치는 곳</h1>
+    <p>처음 보는 오래된 코드에서 한 줄을 고치면 어디까지 영향이 갈까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가게 앱의 배송비 코드</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가게 앱의 배송비 코드</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/legacy-change.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 4만 원 주문 하나를 끝까지 따라간다. 무료 기준이 3만 원이면 배송비는 0원, 5만 원이면 3천 원이다. 화살표는 쓰는 쪽에서 쓰이는 쪽으로 가고, 값은 그것을 거슬러 간다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "처음 보는 오래된 코드에서 한 줄을 고치면 어디까지 영향이 갈까요?",
+ "terms": [
+  {
+   "term": "레거시 코드",
+   "meaning": "오래전에 만들어져 지금도 쓰이지만, 테스트가 없고 만든 사람도 떠나 고치기 어렵고 위험한 코드.",
+   "step": 2
+  },
+  {
+   "term": "영향 분석",
+   "meaning": "바꾸려는 곳이 다른 어느 코드에 영향을 미치는지 찾아, 할 일이 얼마나 되는지 어림하는 일.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 줄 고치기",
+   "role": "문제",
+   "title": "배송비를 고쳤는데 반품이 틀렸습니다",
+   "body": "오래된 가게 앱에서 무료 배송 기준을 한 줄 고쳤습니다. 그런데 손대지 않은 반품이 지난주 4만 원 주문에 받지도 않은 배송비 3천 원까지 얹어 돌려줍니다. 영향은 여기서 끝일까요?",
+   "takeaway": "주황이 된 줄과 붉은 반품 사이의 물음표를 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "5만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "?곳"
+    ],
+    [
+     "테스트",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "5만 원부터: 0원",
+       "그 밖: 3천 원",
+       "테스트: 없음"
+      ],
+      "rowTone": {
+       "2": "gray",
+       "0": "amber"
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만 3천",
+      "tagTone": "red",
+      "harmed": true,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "q": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "c",
+      "to": "r",
+      "label": "?",
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "배송비 코드의 첫 줄이 5만 원부터 0원이라고 주황으로 적혀 있고, 마지막 줄은 테스트 없음이다. 거기서 뒤쪽 반품까지 물음표가 붙은 점선이 있고, 붉은 반품 위에 환불 4만 3천이라고 떠 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되돌리기",
+   "role": "해 보기",
+   "title": "되돌려도 어디가 이어졌는지 모릅니다",
+   "body": "줄을 되돌리니 반품도 제값입니다. 반품이 배송비 코드를 쓰고 있었는데, 만든 사람은 떠났고 테스트도 없어 또 어디가 쓰는지 알 수 없습니다. 이렇게 지금도 쓰이지만 고치기 위험한 옛 코드를 레거시 코드라고 합니다.",
+   "takeaway": "배송비 코드의 마지막 줄에 무엇이 없는지 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "3만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "?곳"
+    ],
+    [
+     "테스트",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "3만 원부터: 0원",
+       "그 밖: 3천 원",
+       "테스트: 없음"
+      ],
+      "rowTone": {
+       "2": "gray"
+      },
+      "sub": "레거시 코드"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "rc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "r",
+      "to": "c",
+      "bend": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "배송비 코드의 첫 줄이 3만 원부터 0원으로 돌아오고, 이름표 둘째 줄에 레거시 코드라고 적힌다. 점선은 반품에서 배송비 코드로 가는 화살표가 되고, 반품은 붉은색이 사라져 환불 4만이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰는 곳 찾기",
+   "role": "해 보기",
+   "title": "쓰는 쪽에서 화살표를 긋습니다",
+   "body": "배송비라는 이름으로 코드를 뒤져 그것을 쓰는 모듈마다 화살표를 긋습니다. 결제와 반품이 배송비 코드를 쓰고, 영수증은 그 결제를 씁니다. 결제는 로그인도 씁니다.",
+   "takeaway": "배송비 코드로 들어오는 화살표를 세어 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "3만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "?곳"
+    ],
+    [
+     "테스트",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "3만 원부터: 0원",
+       "그 밖: 3천 원",
+       "테스트: 없음"
+      ],
+      "rowTone": {
+       "2": "gray"
+      },
+      "sub": "레거시 코드"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만",
+      "tagTone": "gray"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "낼 돈 4만",
+      "tagTone": "gray",
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "receipt",
+      "name": "영수증",
+      "tag": "배송비 0원",
+      "tagTone": "gray",
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "l": {
+      "type": "device",
+      "size": "small",
+      "icon": "log-in",
+      "name": "로그인",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "rc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "r",
+      "to": "c",
+      "bend": "y"
+     },
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "c"
+     },
+     "bp": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "p"
+     },
+     "pl": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "l"
+     }
+    },
+    "memo": null
+   },
+   "description": "결제, 영수증, 로그인이 새로 선다. 화살표는 결제와 반품에서 배송비 코드로, 영수증에서 결제로, 결제에서 로그인으로 간다. 결제 위에는 낼 돈 4만, 영수증 위에는 배송비 0원이라고 떠 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거슬러 따라가기",
+   "role": "해 보기",
+   "title": "영향은 화살표를 거슬러 세 곳에 갑니다",
+   "body": "배송비가 달라지면 그것을 쓰는 결제와 반품이 달라지고, 결제를 쓰는 영수증도 달라집니다. 결제가 쓰는 로그인은 배송비를 쓰지 않으니 그대로입니다. 바꿀 곳이 미치는 데를 이렇게 찾는 일이 영향 분석입니다.",
+   "takeaway": "값이 닿은 모듈과 닿지 않은 모듈을 갈라 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "3만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "3곳"
+    ],
+    [
+     "테스트",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "3만 원부터: 0원",
+       "그 밖: 3천 원",
+       "테스트: 없음"
+      ],
+      "rowTone": {
+       "2": "gray"
+      },
+      "sub": "레거시 코드"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만",
+      "tagTone": "amber",
+      "tint": "yellow",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "낼 돈 4만",
+      "tagTone": "amber",
+      "tint": "yellow",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "receipt",
+      "name": "영수증",
+      "tag": "배송비 0원",
+      "tagTone": "amber",
+      "tint": "yellow",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "device",
+      "size": "small",
+      "icon": "log-in",
+      "name": "로그인",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "r",
+       "b"
+      ],
+      "name": "영향 분석",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "rc": {
+      "carry": {
+       "value": "바뀌면?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "r",
+      "bend": "x"
+     },
+     "pc": {
+      "carry": {
+       "value": "바뀌면?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "p"
+     },
+     "bp": {
+      "carry": {
+       "value": "바뀌면?",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "p",
+      "to": "b"
+     },
+     "pl": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "l"
+     }
+    },
+    "memo": null
+   },
+   "description": "바뀌면이라는 값이 배송비 코드에서 결제와 반품으로, 이어서 결제에서 영수증으로 간다. 닿은 세 모듈이 노랗게 바뀌고, 그 셋을 두른 구역에 영향 분석이라고 적힌다. 로그인은 구역 밖에 파란 그대로 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지금 값 적기",
+   "role": "해 보기",
+   "title": "고치기 전에 지금 값을 테스트로 적습니다",
+   "body": "아직 한 줄도 고치지 않습니다. 4만 원 주문을 넣어 세 곳이 지금 내는 값을 그대로 테스트에 적습니다. 맞는 값인지 따지는 것이 아니라, 달라지면 알아채려는 것입니다.",
+   "takeaway": "테스트의 세 줄과 모듈 위의 세 값을 짝지어 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "3만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "3곳"
+    ],
+    [
+     "테스트",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "3만 원부터: 0원",
+       "그 밖: 3천 원",
+       "테스트: 3개"
+      ],
+      "rowTone": {
+       "2": "green"
+      },
+      "sub": "레거시 코드",
+      "reveal": [
+       2
+      ]
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만",
+      "tagTone": "amber",
+      "tint": "yellow",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "낼 돈 4만",
+      "tagTone": "amber",
+      "tint": "yellow",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "receipt",
+      "name": "영수증",
+      "tag": "배송비 0원",
+      "tagTone": "amber",
+      "tint": "yellow",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "device",
+      "size": "small",
+      "icon": "log-in",
+      "name": "로그인",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "r",
+       "b"
+      ],
+      "name": "영향 분석",
+      "tone": "teal",
+      "clear": "all"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "4만 원 주문 테스트",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "✓ 낼 돈 4만",
+       "✓ 배송비 0원",
+       "✓ 환불 4만"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "rc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "r",
+      "to": "c",
+      "bend": "y"
+     },
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "c"
+     },
+     "bp": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "p"
+     },
+     "pl": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "l"
+     },
+     "tc": {
+      "carry": {
+       "value": "4만 원 주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "t",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 4만 원 주문 테스트가 서고, 낼 돈 4만, 배송비 0원, 환불 4만이 초록 체크와 함께 적혀 있다. 거기서 4만 원 주문이 배송비 코드로 가고, 코드의 마지막 줄은 테스트 3개가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 고치기",
+   "role": "해 보기",
+   "title": "테스트가 뜻밖의 변화를 짚습니다",
+   "body": "이제 기준을 5만 원으로 고치고 테스트를 돌립니다. 결제와 영수증은 바라던 대로 3천 원이 붙어, 적은 값도 함께 고쳤습니다. 그대로여야 할 지난주 주문의 환불이 달라진 것은 테스트가 붉게 짚습니다.",
+   "takeaway": "테스트의 붉은 줄이 어느 모듈의 값인지 찾아보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "5만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "3곳"
+    ],
+    [
+     "테스트",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "5만 원부터: 0원",
+       "그 밖: 3천 원",
+       "테스트: 3개"
+      ],
+      "rowTone": {
+       "2": "green",
+       "0": "amber"
+      },
+      "sub": "레거시 코드"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만 3천",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "낼 돈 4만 3천",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "receipt",
+      "name": "영수증",
+      "tag": "배송비 3천",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "l": {
+      "type": "device",
+      "size": "small",
+      "icon": "log-in",
+      "name": "로그인",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "r",
+       "b"
+      ],
+      "name": "영향 분석",
+      "tone": "teal",
+      "clear": "all"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "4만 원 주문 테스트",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "✓ 낼 돈 4만 3천",
+       "✓ 배송비 3천",
+       "✕ 환불 4만"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "✓ 낼 돈 4만",
+       "✓ 배송비 0원",
+       "✓ 환불 4만"
+      ]
+     }
+    },
+    "links": {
+     "rc": {
+      "carry": {
+       "value": "3천 원",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "r",
+      "bend": "x"
+     },
+     "pc": {
+      "carry": {
+       "value": "3천 원",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "p"
+     },
+     "bp": {
+      "carry": {
+       "value": "3천 원",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "p",
+      "to": "b"
+     },
+     "pl": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "l"
+     },
+     "tc": {
+      "carry": {
+       "value": "3천 원",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "t"
+     }
+    },
+    "memo": null
+   },
+   "description": "배송비 코드의 첫 줄이 5만 원부터 0원으로 바뀌고, 배송비 3천 원이 화살표를 거슬러 결제, 반품, 테스트로, 이어서 영수증으로 간다. 결제는 낼 돈 4만 3천, 영수증은 배송비 3천이 초록으로 뜨고, 반품은 붉어지며 환불 4만 3천이 된다. 테스트의 환불 4만 줄은 붉은 ✕다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반품 바로잡기",
+   "role": "답",
+   "title": "한 줄은 세 곳에 미쳤고 모두 확인했습니다",
+   "body": "옛 주문에는 옛 기준을 쓰도록 한 줄을 더합니다. 환불이 4만 원으로 돌아오고 세 테스트가 모두 통과합니다. 한 줄의 영향은 그것을 쓰는 곳과, 그곳을 다시 쓰는 곳까지였습니다.",
+   "takeaway": "붉던 두 곳이 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "5만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "3곳"
+    ],
+    [
+     "테스트",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "5만 원부터: 0원",
+       "그 밖: 3천 원",
+       "옛 주문: 옛 기준",
+       "테스트: 3개"
+      ],
+      "rowTone": {
+       "3": "green",
+       "2": "amber"
+      },
+      "sub": "레거시 코드"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "낼 돈 4만 3천",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "receipt",
+      "name": "영수증",
+      "tag": "배송비 3천",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "l": {
+      "type": "device",
+      "size": "small",
+      "icon": "log-in",
+      "name": "로그인",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "r",
+       "b"
+      ],
+      "name": "영향 분석",
+      "tone": "teal",
+      "clear": "all"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "4만 원 주문 테스트",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "✓ 낼 돈 4만 3천",
+       "✓ 배송비 3천",
+       "✓ 환불 4만"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       2
+      ],
+      "before": [
+       null,
+       null,
+       "✕ 환불 4만"
+      ]
+     }
+    },
+    "links": {
+     "rc": {
+      "carry": {
+       "value": "0원",
+       "tone": "green"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "r",
+      "bend": "x"
+     },
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "c"
+     },
+     "bp": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "p"
+     },
+     "pl": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "l"
+     },
+     "tc": {
+      "carry": {
+       "value": "0원",
+       "tone": "green"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "t"
+     }
+    },
+    "memo": null
+   },
+   "description": "배송비 코드에 옛 주문은 옛 기준이라는 줄이 더해지고, 0원이 반품과 테스트로 간다. 반품의 붉은색이 사라져 환불 4만이 초록으로 뜨고, 테스트의 세 줄이 모두 초록 체크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "영수증 고치기",
+   "role": "사례",
+   "title": "아무도 쓰지 않는 곳에서는 거기서 끝납니다",
+   "body": "이번에는 영수증의 글자 크기만 키웁니다. 영수증으로 들어오는 화살표가 없으니 영향은 영수증 한 곳에서 끝납니다. 같은 한 줄이라도 어디를 고치느냐에 따라 미치는 곳이 다릅니다.",
+   "takeaway": "영수증으로 들어오는 화살표가 있는지 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "5만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "1곳"
+    ],
+    [
+     "테스트",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "5만 원부터: 0원",
+       "그 밖: 3천 원",
+       "옛 주문: 옛 기준",
+       "테스트: 3개"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "sub": "레거시 코드"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "낼 돈 4만 3천",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "receipt",
+      "name": "영수증",
+      "tag": "큰 글자",
+      "tagTone": "amber",
+      "tint": "yellow"
+     },
+     "l": {
+      "type": "device",
+      "size": "small",
+      "icon": "log-in",
+      "name": "로그인",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "t": {
+      "type": "sheet",
+      "name": "4만 원 주문 테스트",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "✓ 낼 돈 4만 3천",
+       "✓ 배송비 3천",
+       "✓ 환불 4만"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "영향 분석",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "rc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "r",
+      "to": "c",
+      "bend": "y"
+     },
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "c"
+     },
+     "bp": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "p"
+     },
+     "pl": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "l"
+     },
+     "tc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "t",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "영수증 위의 표가 큰 글자라는 주황으로 바뀌고, 영향 분석이라고 적힌 구역이 영수증 하나만 두른다. 나머지 모듈과 테스트는 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "찾고, 붙잡고, 그다음에 고칩니다",
+   "body": "한 줄의 영향은 그것을 쓰는 쪽으로 화살표를 거슬러 퍼집니다. 미치는 곳을 먼저 찾고, 지금 값을 테스트로 붙잡은 다음에 고칩니다. 그러면 뜻밖에 달라진 곳이 붉은 줄로 드러납니다.",
+   "takeaway": "구역 안의 세 모듈과 테스트의 세 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "무료 배송",
+     "5만 원부터"
+    ],
+    [
+     "영향 받는 곳",
+     "3곳"
+    ],
+    [
+     "테스트",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "name": "배송비 코드",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "5만 원부터: 0원",
+       "그 밖: 3천 원",
+       "옛 주문: 옛 기준",
+       "테스트: 3개"
+      ],
+      "rowTone": {
+       "3": "green"
+      },
+      "sub": "레거시 코드"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "package",
+      "name": "반품",
+      "nameSide": "left",
+      "tag": "환불 4만",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "credit-card",
+      "name": "결제",
+      "nameSide": "below",
+      "tag": "낼 돈 4만 3천",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "receipt",
+      "name": "영수증",
+      "tag": "배송비 3천",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "l": {
+      "type": "device",
+      "size": "small",
+      "icon": "log-in",
+      "name": "로그인",
+      "tag": null,
+      "tagTone": null,
+      "harmed": null,
+      "done": null,
+      "tint": null,
+      "reveal": null
+     },
+     "t": {
+      "type": "sheet",
+      "name": "4만 원 주문 테스트",
+      "nameSide": "below",
+      "topPad": true,
+      "rowGap": -4,
+      "w": 111,
+      "rows": [
+       "✓ 낼 돈 4만 3천",
+       "✓ 배송비 3천",
+       "✓ 환불 4만"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p",
+       "r",
+       "b"
+      ],
+      "name": "영향 분석",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "rc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "r",
+      "to": "c",
+      "bend": "y"
+     },
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "c"
+     },
+     "bp": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "p"
+     },
+     "pl": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "p",
+      "to": "l"
+     },
+     "tc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "t",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "구역이 다시 결제, 반품, 영수증을 두르고 영향 분석이라고 적혀 있다. 왼쪽 아래 테스트의 세 줄은 초록 체크이고, 로그인은 구역 밖에 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0.2, -2.5], "p": [0.2, 12.3], "r": [-11.8, 12.3], "b": [0.2, 24.3], "l": [12.9, 12.3], "t": [0.2, -14.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
