@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="함수 하나를 떼어 시험하는 테스트를 코드보다 먼저 쓰면 무엇이 달라질까요?">
+<title>답부터 정하고 쓰는 코드</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=dea12e381984e358"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6277dfc5ef7c989a"></script>
+<script defer blocking="render" src="./tdd.en.js?v=5df0210b941e7f3e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 테스트의 바탕</p>
+    <h1>답부터 정하고 쓰는 코드</h1>
+    <p>함수 하나를 떼어 시험하는 테스트를 코드보다 먼저 쓰면 무엇이 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">도서관 앱의 연체료 함수</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">도서관 앱의 연체료 함수</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/software-engineering/tdd.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 하루 늦을 때마다 연체료 100원이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "함수 하나를 떼어 시험하는 테스트를 코드보다 먼저 쓰면 무엇이 달라질까요?",
+ "terms": [
+  {
+   "term": "단위 테스트",
+   "meaning": "함수나 모듈처럼 떼어 낼 수 있는 작은 부분 하나만 따로 시험하는 테스트",
+   "step": 2
+  },
+  {
+   "term": "테스트 주도 개발",
+   "meaning": "실패하는 테스트를 먼저 쓰고, 통과할 만큼만 코드를 쓰고, 다듬기를 짧게 되풀이하는 개발 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다 쓰고 시험하기",
+   "role": "문제",
+   "title": "다 쓰고 시험하니 틀린 곳을 모릅니다",
+   "body": "도서관 앱의 코드 네 줄을 다 쓴 뒤에 처음 시험했습니다. 사흘 늦은 책 한 권에 300원이 나와야 하는데 1,300원이 나옵니다. 네 줄 가운데 어디가 틀렸을까요?",
+   "takeaway": "한 일 차례에서 실패 앞에 코드가 몇 번 있는지 세어 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "코드"
+    ],
+    [
+     "테스트",
+     "실패"
+    ],
+    [
+     "의심할 줄",
+     "4줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a1": {
+      "at": "t1",
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "앱 전체 시험",
+      "nameTone": null
+     },
+     "a": {
+      "at": "f",
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "✕ 1,300원",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "ac": {
+      "at": "c",
+      "type": "sheet",
+      "rows": [
+       "책 찾기",
+       "빌리기",
+       "연체료",
+       "회비"
+      ],
+      "name": "앱 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": null
+     },
+     "ah": {
+      "at": "h",
+      "type": "slots-row",
+      "cells": [
+       "코드",
+       "코드",
+       "코드",
+       "코드",
+       "✕ 실패",
+       "",
+       ""
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [],
+      "reveal": [
+       4
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "ah"
+      ],
+      "name": "한 일 차례"
+     }
+    },
+    "links": {
+     "af": {
+      "from": "a1",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "3일",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "acf": {
+      "from": "ac",
+      "to": "a",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "aah": {
+      "from": "a",
+      "to": "ah",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "결과",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 앱 전체 시험 카드에서 가운데 앱으로 선이 가고, 앱은 붉으며 ✕ 1,300원이라고 떠 있습니다. 오른쪽 위에는 네 줄짜리 앱 코드가 있습니다. 오른쪽 아래의 한 일 차례는 코드 네 칸 뒤에 ✕ 실패 한 칸입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테스트 먼저 쓰기",
+   "role": "해 보기",
+   "title": "함수 하나만 떼어 답부터 적습니다",
+   "body": "이번에는 연체료 함수만 앱에서 떼어 냈습니다. 코드를 쓰기 전에, 3일이면 300원이라는 답부터 테스트로 적습니다. 이렇게 작은 부분 하나만 따로 시험하는 것이 단위 테스트이고, 코드가 없으니 지금은 실패하는 것이 맞습니다.",
+   "takeaway": "함수 코드가 비어 있는데 무엇이 먼저 적혀 있는지 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "테스트"
+    ],
+    [
+     "테스트",
+     "실패"
+    ],
+    [
+     "의심할 줄",
+     "0줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "h"
+      ],
+      "name": "한 일 차례"
+     },
+     "t1": {
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "함수",
+      "nameSide": "below",
+      "tag": "✕ 답 없음",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "rows": [
+       "fee(days):",
+       "(아직 없음)"
+      ],
+      "name": "함수 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": null
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "✕ 실패",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "f1": {
+      "from": "t1",
+      "to": "f",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "3일",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "fh": {
+      "from": "f",
+      "to": "h",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "결과",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 카드가 단위 테스트가 되고 3 → 300이라고 적혀 있습니다. 가운데는 함수로 바뀌어 ✕ 답 없음이라고 붉게 뜹니다. 함수 코드에는 아직 없음이라고 적혀 있고, 한 일 차례는 첫 칸만 ✕ 실패입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "통과만 시키기",
+   "role": "해 보기",
+   "title": "통과할 만큼만 코드를 씁니다",
+   "body": "테스트를 통과시키는 가장 짧은 코드를 씁니다. 지금은 300을 그대로 돌려주기만 해도 통과합니다. 엉터리 같지만, 테스트가 요구하지 않은 것은 아직 쓰지 않습니다.",
+   "takeaway": "이 코드에 5일을 물으면 얼마라고 답할지 셈해 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "테스트"
+    ],
+    [
+     "테스트",
+     "통과"
+    ],
+    [
+     "의심할 줄",
+     "1줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "h"
+      ],
+      "name": "한 일 차례"
+     },
+     "t1": {
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "함수",
+      "nameSide": "below",
+      "tag": "✓ 300원",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "rows": [
+       "fee(days):",
+       "return 300"
+      ],
+      "name": "함수 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": {
+       "1": "amber"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "✕ 실패",
+       "통과",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "f1": {
+      "from": "t1",
+      "to": "f",
+      "carry": {
+       "value": "3일",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "carry": {
+       "value": "고친 코드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fh": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "결과",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "함수 코드에 return 300이 살구색으로 생기고 함수로 갑니다. 이어서 단위 테스트가 다시 가고, 함수는 초록이 되며 ✓ 300원이라고 뜹니다. 한 일 차례의 둘째 칸이 초록 통과입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 더 돌기",
+   "role": "해 보기",
+   "title": "둘째 테스트가 코드를 고치게 합니다",
+   "body": "5일이면 500원이라는 테스트를 더하니 300만 돌려주던 코드는 실패합니다. 이번에는 날수에 100을 곱하게 고쳐 둘 다 통과시킵니다. 실패와 통과를 한 번 더 되풀이한 것입니다.",
+   "takeaway": "한 일 차례에서 같은 짝이 몇 번 나왔는지 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "테스트"
+    ],
+    [
+     "테스트",
+     "통과"
+    ],
+    [
+     "의심할 줄",
+     "1줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "h"
+      ],
+      "name": "한 일 차례"
+     },
+     "t1": {
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "함수",
+      "nameSide": "below",
+      "tag": "✓ 300, 500",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "rows": [
+       "fee(days):",
+       "return days × 100"
+      ],
+      "name": "함수 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": {
+       "1": "amber"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "✕ 실패",
+       "통과",
+       "✕ 실패",
+       "통과",
+       "",
+       "",
+       ""
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       2,
+       3
+      ]
+     },
+     "t2": {
+      "type": "card",
+      "value": "5 → 500",
+      "caption": "5일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     }
+    },
+    "links": {
+     "f1": {
+      "from": "t1",
+      "to": "f",
+      "relation": true
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "carry": {
+       "value": "고친 코드",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "fh": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "결과",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "f2": {
+      "from": "t2",
+      "to": "f",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "5일",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위에 5 → 500이라는 단위 테스트가 하나 더 생겨 함수로 갑니다. 함수 코드의 둘째 줄이 return days × 100으로 바뀌고 함수에는 ✓ 300, 500이라고 뜹니다. 한 일 차례에 실패, 통과가 한 번 더 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다듬기",
+   "role": "해 보기",
+   "title": "통과한 채로 코드를 다듬습니다",
+   "body": "100이 무슨 수인지 알 수 있게 perDay라는 이름을 붙였습니다. 하는 일은 그대로라 두 테스트가 또 통과합니다. 실패하는 테스트, 통과할 만큼의 코드, 다듬기를 짧게 되풀이하는 이 방법이 테스트 주도 개발, 줄여서 TDD입니다.",
+   "takeaway": "테스트 두 장은 그대로인데 무엇이 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "테스트"
+    ],
+    [
+     "테스트",
+     "통과"
+    ],
+    [
+     "의심할 줄",
+     "2줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t1": {
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "함수",
+      "nameSide": "below",
+      "tag": "✓ 300, 500",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "rows": [
+       "perDay = 100",
+       "fee(days):",
+       "return days × perDay"
+      ],
+      "name": "함수 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": {
+       "0": "amber",
+       "2": "amber"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "✕ 실패",
+       "통과",
+       "✕ 실패",
+       "통과",
+       "다듬기",
+       "",
+       ""
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       4
+      ]
+     },
+     "t2": {
+      "type": "card",
+      "value": "5 → 500",
+      "caption": "5일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     },
+     "z2": {
+      "type": "zone",
+      "around": [
+       "h"
+      ],
+      "name": "테스트 주도 개발"
+     }
+    },
+    "links": {
+     "f1": {
+      "from": "t1",
+      "to": "f",
+      "carry": {
+       "value": "3일",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "carry": {
+       "value": "고친 코드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fh": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "결과",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "f2": {
+      "from": "t2",
+      "to": "f",
+      "carry": {
+       "value": "5일",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "함수 코드가 perDay = 100, fee(days):, return days × perDay의 세 줄이 됩니다. 두 단위 테스트가 다시 가고 함수는 초록 그대로 ✓ 300, 500입니다. 한 일 차례에 다듬기가 붙고, 그 구역의 이름이 테스트 주도 개발로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "틀린 곳 찾기",
+   "role": "답",
+   "title": "틀리면 방금 고친 한 줄을 봅니다",
+   "body": "100을 10으로 잘못 적었더니 곧바로 두 테스트가 실패합니다. 조금 전까지 통과했으니 방금 고친 한 줄만 보면 됩니다. 테스트를 먼저 쓰고 조금씩 나아가면, 네 줄을 모두 의심하던 처음과 달리 틀린 곳이 바로 드러납니다.",
+   "takeaway": "처음 그림과 견주어 실패 바로 앞에 한 일이 몇 가지인지 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "테스트"
+    ],
+    [
+     "테스트",
+     "실패"
+    ],
+    [
+     "의심할 줄",
+     "1줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t1": {
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "함수",
+      "nameSide": "below",
+      "tag": "✕ 30, 50",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "rows": [
+       "✕ perDay = 10",
+       "fee(days):",
+       "return days × perDay"
+      ],
+      "name": "함수 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": {
+       "0": "red"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "✕ 실패",
+       "통과",
+       "✕ 실패",
+       "통과",
+       "다듬기",
+       "✕ 실패",
+       ""
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [
+       1,
+       3
+      ],
+      "reveal": [
+       5
+      ]
+     },
+     "t2": {
+      "type": "card",
+      "value": "5 → 500",
+      "caption": "5일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal"
+     },
+     "z2": {
+      "type": "zone",
+      "around": [
+       "h"
+      ],
+      "name": "테스트 주도 개발"
+     }
+    },
+    "links": {
+     "f1": {
+      "from": "t1",
+      "to": "f",
+      "carry": {
+       "value": "3일",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "carry": {
+       "value": "고친 코드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fh": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "결과",
+       "tone": "red"
+      },
+      "phase": 2
+     },
+     "f2": {
+      "from": "t2",
+      "to": "f",
+      "carry": {
+       "value": "5일",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "함수 코드의 첫 줄이 ✕ perDay = 10으로 붉게 바뀝니다. 두 단위 테스트가 가자 함수가 붉어지며 ✕ 30, 50이라고 뜨고, 한 일 차례에 ✕ 실패가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테스트의 중복",
+   "role": "사례",
+   "title": "테스트끼리는 되풀이를 조금 둡니다",
+   "body": "값을 되돌려 다시 통과한 두 테스트에는 책 1권을 빌렸다는 같은 준비가 되풀이됩니다. 코드의 중복은 한곳에 모으지만 테스트의 중복은 조금 둡니다. 실패한 카드 한 장만 읽고도 무슨 경우인지 알아야 하기 때문입니다.",
+   "takeaway": "카드 한 장을 가리고 다른 한 장만으로 무슨 경우인지 말해 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "테스트"
+    ],
+    [
+     "테스트",
+     "통과"
+    ],
+    [
+     "의심할 줄",
+     "1줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t1": {
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal",
+      "head": "책 1권"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "함수",
+      "nameSide": "below",
+      "tag": "✓ 300, 500",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "rows": [
+       "perDay = 100",
+       "fee(days):",
+       "return days × perDay"
+      ],
+      "name": "함수 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": {
+       "0": "amber"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "✕ 실패",
+       "통과",
+       "✕ 실패",
+       "통과",
+       "다듬기",
+       "✕ 실패",
+       "통과"
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [
+       1,
+       3,
+       6
+      ],
+      "reveal": [
+       6
+      ]
+     },
+     "t2": {
+      "type": "card",
+      "value": "5 → 500",
+      "caption": "5일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal",
+      "head": "책 1권"
+     },
+     "z2": {
+      "type": "zone",
+      "around": [
+       "h"
+      ],
+      "name": "테스트 주도 개발"
+     }
+    },
+    "links": {
+     "f1": {
+      "from": "t1",
+      "to": "f",
+      "carry": {
+       "value": "3일",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "carry": {
+       "value": "고친 코드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fh": {
+      "from": "f",
+      "to": "h",
+      "carry": {
+       "value": "결과",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "f2": {
+      "from": "t2",
+      "to": "f",
+      "carry": {
+       "value": "5일",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "한 장만 읽어도 아는 테스트"
+   },
+   "description": "두 단위 테스트 카드 위쪽에 똑같이 책 1권이라는 머리글이 생깁니다. 함수 코드의 첫 줄은 perDay = 100으로 돌아오고 함수는 초록 ✓ 300, 500입니다. 한 일 차례의 일곱째 칸은 초록 통과입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "작게 실패하고 작게 고칩니다",
+   "body": "함수 하나를 떼어 답부터 테스트로 적고, 통과할 만큼만 쓰고, 다듬습니다. 한 바퀴가 짧아 틀린 곳이 늘 가까이 있습니다. 화면 모양처럼 답을 먼저 적기 어려운 일에는 맞지 않을 때도 있습니다.",
+   "takeaway": "끝난 뒤가 아니라 시작 전에 답을 정해 두면 좋을 일을 하나 떠올려 보세요.",
+   "chips": [
+    [
+     "먼저 쓴 것",
+     "테스트"
+    ],
+    [
+     "테스트",
+     "통과"
+    ],
+    [
+     "의심할 줄",
+     "1줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t1": {
+      "type": "card",
+      "value": "3 → 300",
+      "caption": "3일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal",
+      "head": "책 1권"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "함수",
+      "nameSide": "below",
+      "tag": "✓ 300, 500",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "rows": [
+       "perDay = 100",
+       "fee(days):",
+       "return days × perDay"
+      ],
+      "name": "함수 코드",
+      "nameSide": "right",
+      "w": 168,
+      "topPad": true,
+      "rowTone": null
+     },
+     "h": {
+      "type": "slots-row",
+      "cells": [
+       "✕ 실패",
+       "통과",
+       "✕ 실패",
+       "통과",
+       "다듬기",
+       "✕ 실패",
+       "통과"
+      ],
+      "cellW": 6.2,
+      "cellSize": 15,
+      "name": false,
+      "marked": [
+       1,
+       3,
+       6
+      ],
+      "reveal": [
+       6
+      ]
+     },
+     "t2": {
+      "type": "card",
+      "value": "5 → 500",
+      "caption": "5일 늦음",
+      "w": 118,
+      "name": "단위 테스트",
+      "nameTone": "teal",
+      "head": "책 1권"
+     },
+     "z2": {
+      "type": "zone",
+      "around": [
+       "h"
+      ],
+      "name": "테스트 주도 개발"
+     }
+    },
+    "links": {
+     "f1": {
+      "from": "t1",
+      "to": "f",
+      "relation": true
+     },
+     "cf": {
+      "from": "c",
+      "to": "f",
+      "relation": true
+     },
+     "fh": {
+      "from": "f",
+      "to": "h",
+      "relation": true
+     },
+     "f2": {
+      "from": "t2",
+      "to": "f",
+      "relation": true
+     }
+    },
+    "memo": "짧게 되풀이"
+   },
+   "description": "두 단위 테스트, 함수, 함수 코드, 테스트 주도 개발 구역의 한 일 차례가 그대로 서고 선은 모두 회색입니다. 메모에 짧게 되풀이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"f": [0, 0], "t1": [0, -15.8], "t2": [-14.6, 0], "c": [0, 14], "h": [13.3, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

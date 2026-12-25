@@ -3913,6 +3913,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "software-engineering/testing"
+            },
+            {
+              "id": "47",
+              "ref": "software-engineering/tdd"
             }
           ]
         }
@@ -13645,6 +13649,19 @@ const courseCatalog = {
             "programming/testing"
           ],
           "page": "software-engineering/testing.html"
+        },
+        {
+          "id": "tdd",
+          "title": "답부터 정하고 쓰는 코드",
+          "titleEn": "Code written after its answer",
+          "question": "함수 하나를 떼어 시험하는 테스트를 코드보다 먼저 쓰면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/testing",
+            "software-engineering/code-smells",
+            "programming/design-recipe"
+          ],
+          "page": "software-engineering/tdd.html"
         }
       ]
     },
@@ -16121,6 +16138,7 @@ const courseCatalog = {
     "software-engineering/defensive-programming": "software-engineering",
     "software-engineering/debugging": "software-engineering",
     "software-engineering/testing": "software-engineering",
+    "software-engineering/tdd": "software-engineering",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
