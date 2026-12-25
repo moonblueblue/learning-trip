@@ -4177,6 +4177,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "parallel-distributed/backpressure"
+            },
+            {
+              "id": "21",
+              "ref": "parallel-distributed/transparency"
             }
           ]
         }
@@ -14949,6 +14953,21 @@ const courseCatalog = {
             "computer-architecture/cache-coherence"
           ],
           "page": "parallel-distributed/memory-ordering.html"
+        },
+        {
+          "id": "transparency",
+          "title": "이름만 부르면 되는 서버",
+          "titleEn": "Servers you call by name",
+          "question": "여러 건물에 흩어진 서버를 사용자는 어떻게 한 대처럼 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/why-distribute",
+            "computing-basics/os-layers",
+            "computing-basics/internet",
+            "network/dns-names",
+            "network/dns"
+          ],
+          "page": "parallel-distributed/transparency.html"
         }
       ]
     },
@@ -18229,6 +18248,7 @@ const courseCatalog = {
     "parallel-distributed/serialization": "parallel-distributed",
     "parallel-distributed/schema-evolution": "parallel-distributed",
     "parallel-distributed/backpressure": "parallel-distributed",
+    "parallel-distributed/transparency": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
