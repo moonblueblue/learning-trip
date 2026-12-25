@@ -1709,12 +1709,18 @@ Stage.objects = (() => {
   // wide: 2 gives wider cells still, for a word of four or five Korean letters or six Latin ones ('학교에서는',
   // '[MASK]', 'kimchi') at 11.5 px or more (nlp-language-models request R1: 8.6 px in the wide cells).
   // wide: 3 (os/kernel) gives the widest cells, for a word of about eleven Latin letters ('Boot loader', 'New kernel').
-  const slotW = e => e.wide === 3 ? SLOT.widest : e.wide === 2 ? SLOT.wider : (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
+  // cellW (linux/boot-stages): the width of the cells in floor units, for a word between the wider and the widest cells
+  // ('initramfs'), so the board is no wider than its words need. Left out, as before.
+  const slotW = e => e.cellW ? e.cellW : e.wide === 3 ? SLOT.widest : e.wide === 2 ? SLOT.wider : (e.wide ?? slotLong(e)) ? SLOT.wide : SLOT.w;
   // The column of words printed in front of the cells (labels): as wide as SLOT.label, or wider when a word is wider than
   // that column (a slot's name such as 이름 or score), so the word keeps 4 px of the board's top on each side (guide 5.2,
   // 2026-12-08). Numbers such as 0 and 10 fit the column and keep it.
   const slotLabel = e => {
     if (!e.labels) return 0;
+    // labelW (linux/boot-stages): the column's width in floor units, one for every step, so the board keeps its size when
+    // the words change. Every word then starts at one distance from its cell, not in the middle of the column, so a short
+    // word stays by its own cell. Left out, as before.
+    if (e.labelW) return e.labelW;
     const words = e.labels === true ? [] : e.labels.filter(w => w != null).map(String);
     const widest = Math.max(0, ...words.map(w => Stage.textWidth(w, 15, 800)));
     return widest > SLOT.label * 14 ? (widest + 8) / 14 : SLOT.label;
@@ -2992,8 +2998,12 @@ Stage.objects = (() => {
         const tagOf = i => tags.find(t => t.row === i);
         if (!isTable(e)) {
           if (e.topPad) y += SHEET_TOP_PAD;
+          // rowMarked (linux/system-logs): the plain rows picked out (found, kept) stand in a green frame, as a table's marked
+          // cells do, so they read apart from the rest by shape and not by the words' ink alone (guide 5.3). Left out, as before.
+          for (const i of e.rowMarked ?? []) make('rect', {x: -half + 6, y: y + 18 + i * (SHEET.row + (e.rowGap ?? 0)) - 16.5, width: w - 12, height: 22, rx: 4,
+            fill: Stage.tones.green[0], stroke: Stage.tones.green[1], 'stroke-width': 1.6, class: 'cg-mark'}, face);
           (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750,
-            e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
+            e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : e.rowMarked?.includes(i) ? Stage.tones.green[1] : tagOf(i) ? Stage.tones[tagOf(i).tone ?? 'teal'][1] : INK));
           // before: the line that stands there until the new one arrives, by row (database/tuning: '찾기 100번: 90초' stays
           // readable until '1초' lands on it). A row without one waits empty, as before.
           (e.before ?? []).forEach((line, i) => { if (line != null && hidden(i, 0)) faceText(board, Stage.until(words), 0, y + 18 + i * (SHEET.row + (e.rowGap ?? 0)), line, 14.5, 750, INK); });
@@ -3701,7 +3711,7 @@ Stage.objects = (() => {
             const print = make('g', {transform: topMatrix(cx + cw / 2 + slotLabel(e) / 2 + .05, y, SLOT.board.h)}, g);
             // labelTones: {index: tone} paints one cell's label in a tone, as a term that names that cell (guide 5.3 teal).
             const tone = e.labelTones?.[i];
-            if (word != null) make('text', {x: 0, y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: tone ? Stage.tones[tone][1] : Stage.tones.gray[1]}, print).textContent = word;
+            if (word != null) make('text', {x: e.labelW ? 9 - e.labelW * 7 : 0, y: 5.5, 'text-anchor': e.labelW ? 'start' : 'middle', 'font-size': 15, 'font-weight': 800, fill: tone ? Stage.tones[tone][1] : Stage.tones.gray[1]}, print).textContent = word;
           }
         }
         if (e.head != null) {

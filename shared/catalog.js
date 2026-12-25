@@ -3621,14 +3621,18 @@ const courseCatalog = {
             },
             {
               "id": "67",
-              "ref": "security/zero-knowledge"
+              "ref": "security/compliance"
             },
             {
               "id": "68",
-              "ref": "security/multiparty-computation"
+              "ref": "security/zero-knowledge"
             },
             {
               "id": "69",
+              "ref": "security/multiparty-computation"
+            },
+            {
+              "id": "70",
               "ref": "security/quantum"
             }
           ]
@@ -12915,6 +12919,19 @@ const courseCatalog = {
             "algorithms/rice-theorem"
           ],
           "page": "security/assurance.html"
+        },
+        {
+          "id": "compliance",
+          "title": "남의 피해를 내 일로 만드는 표준과 감사",
+          "titleEn": "Making others’ losses count",
+          "question": "피해는 고객이 입는데 회사가 보안에 제대로 돈을 쓰게 하려면, 누가 어떤 기준으로 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/governance",
+            "security/risk",
+            "security/assurance"
+          ],
+          "page": "security/compliance.html"
         }
       ]
     },
@@ -15862,6 +15879,7 @@ const courseCatalog = {
     "security/penetration-testing": "security",
     "security/assurance": "security",
     "security/governance": "security",
+    "security/compliance": "security",
     "security/zero-knowledge": "security",
     "security/multiparty-computation": "security",
     "security/quantum": "security",
