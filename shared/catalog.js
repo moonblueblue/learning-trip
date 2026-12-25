@@ -4212,7 +4212,28 @@ const courseCatalog = {
             },
             {
               "id": "27",
+              "ref": "linux/startup-files"
+            },
+            {
+              "id": "28",
               "ref": "linux/locale"
+            }
+          ]
+        },
+        {
+          "id": "04",
+          "title": "셸 스크립트",
+          "titleEn": "Scripts",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "29",
+              "ref": "linux/scripts"
+            },
+            {
+              "id": "30",
+              "ref": "linux/script-arguments"
             }
           ]
         },
@@ -4224,15 +4245,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "31",
               "ref": "linux/process-hunt"
             },
             {
-              "id": "29",
+              "id": "32",
               "ref": "linux/job-control"
             },
             {
-              "id": "30",
+              "id": "33",
               "ref": "linux/io-priority"
             }
           ]
@@ -4245,11 +4266,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "34",
               "ref": "linux/block-devices"
             },
             {
-              "id": "32",
+              "id": "35",
               "ref": "linux/partitions"
             }
           ]
@@ -4262,19 +4283,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "36",
               "ref": "linux/interfaces"
             },
             {
-              "id": "34",
+              "id": "37",
               "ref": "linux/name-lookup"
             },
             {
-              "id": "35",
+              "id": "38",
               "ref": "linux/listening"
             },
             {
-              "id": "36",
+              "id": "39",
               "ref": "linux/packet-capture"
             }
           ]
@@ -13998,6 +14019,52 @@ const courseCatalog = {
             "os/read-path"
           ],
           "page": "linux/access-denied.html"
+        },
+        {
+          "id": "startup-files",
+          "title": "셸이 뜰 때 읽는 파일",
+          "titleEn": "Files the shell reads as it starts",
+          "question": "어제 만든 별칭이 SSH 로 새로 들어온 창에서는 왜 보이지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/shell-variables",
+            "linux/command-lookup",
+            "linux/sysadmin",
+            "linux/accounts"
+          ],
+          "page": "linux/startup-files.html"
+        },
+        {
+          "id": "scripts",
+          "title": "명령을 파일에 적어 실행하기",
+          "titleEn": "Running commands written in a file",
+          "question": "매일 치는 점검 명령 다섯 줄을 check.sh 에 적어 두었다면, 이 파일을 어떻게 한 번에 실행할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/startup-files",
+            "linux/mode-numbers",
+            "linux/access-denied",
+            "linux/command-lookup",
+            "programming/interpreter-run",
+            "programming/readable-code",
+            "os/exec",
+            "os/os-kinds"
+          ],
+          "page": "linux/scripts.html"
+        },
+        {
+          "id": "script-arguments",
+          "title": "스크립트에 값 넘기기",
+          "titleEn": "Passing values to a script",
+          "question": "같은 점검 스크립트로 서버 이름만 바꿔 열 대를 점검하려면, 스크립트는 바뀌는 이름을 어디서 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/scripts",
+            "linux/quoting",
+            "programming/parameters-return",
+            "os/lifecycle"
+          ],
+          "page": "linux/script-arguments.html"
         }
       ]
     },
@@ -15159,7 +15226,10 @@ const courseCatalog = {
     "linux/shell-variables": "linux",
     "linux/expansions": "linux",
     "linux/quoting": "linux",
+    "linux/startup-files": "linux",
     "linux/locale": "linux",
+    "linux/scripts": "linux",
+    "linux/script-arguments": "linux",
     "linux/process-hunt": "linux",
     "linux/job-control": "linux",
     "linux/io-priority": "linux",

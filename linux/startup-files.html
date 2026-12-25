@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="어제 만든 별칭이 SSH 로 새로 들어온 창에서는 왜 보이지 않을까요?">
+<title>셸이 뜰 때 읽는 파일</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=255fb47f01a6e9f0"></script>
+<script defer blocking="render" src="./startup-files.en.js?v=d1c07e320e0288f7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 셸이 명령을 읽는 법</p>
+    <h1>셸이 뜰 때 읽는 파일</h1>
+    <p>어제 만든 별칭이 SSH 로 새로 들어온 창에서는 왜 보이지 않을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">셸마다 다른 시작 파일</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">셸마다 다른 시작 파일</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/startup-files.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// ~/.bash_profile 이 없으면 bash 는 ~/.profile 을 읽는다. 데비안과 우분투에서는 처음부터 있는 ~/.profile 이 ~/.bashrc 를 불러 주므로 이 문제가 드러나지 않을 때가 많다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "어제 만든 별칭이 SSH 로 새로 들어온 창에서는 왜 보이지 않을까요?",
+ "terms": [
+  {
+   "term": "시작 파일",
+   "meaning": "셸이 뜰 때 저절로 읽어 한 줄씩 실행하는 파일",
+   "step": 2
+  },
+  {
+   "term": "대화형 셸",
+   "meaning": "사람이 명령을 치고 답을 보는 셸",
+   "step": 2
+  },
+  {
+   "term": "로그인 셸",
+   "meaning": "로그인하며 처음 뜬 셸",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사라진 별칭",
+   "role": "문제",
+   "title": "여기서는 되는데 저기서는 없습니다",
+   "body": "어제 ~/.bashrc 에 alias ll 을 적었고, 책상의 서버에서 새로 연 창에서는 ll 이 됩니다. 그런데 노트북에서 SSH 로 들어오면 ll: command not found 가 나옵니다. 같은 서버, 같은 사용자인데 왜일까요?",
+   "takeaway": "두 셸 위에 붙은 말을 견줘 보세요.",
+   "chips": [
+    [
+     "연 셸",
+     "?"
+    ],
+    [
+     "읽은 파일",
+     "?"
+    ],
+    [
+     "별칭 ll",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "열린 창",
+      "tone": "paper",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "SSH 창",
+      "tone": "paper",
+      "nameSide": "below",
+      "tag": "ll 없음",
+      "tagTone": "red"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       " "
+      ]
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "waiting": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽에 열린 창의 셸, 뒤쪽에 SSH 로 들어온 셸이 있습니다. 열린 창에는 초록으로 ll 됨, SSH 쪽에는 붉게 ll 없음이라고 붙어 있습니다. 열린 창 왼쪽에 ~/.bashrc 종이가 있고 alias ll 이 적혀 있습니다. SSH 쪽 셸 왼쪽의 ~/.bash_profile 종이에는 export PATH 만 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "열린 창의 셸",
+   "role": "해 보기",
+   "title": "새로 연 창의 셸은 ~/.bashrc 를 읽습니다",
+   "body": "사람이 명령을 치는 셸을 대화형 셸이라고 합니다. 화면에서 새 창을 열면 뜨는 셸은 시작하면서 ~/.bashrc 를 한 줄씩 실행합니다. 이렇게 뜰 때 저절로 읽는 파일이 시작 파일입니다.",
+   "takeaway": "alias ll 이 어디에서 어디로 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "연 셸",
+     "대화형"
+    ],
+    [
+     "읽은 파일",
+     "~/.bashrc"
+    ],
+    [
+     "별칭 ll",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "대화형 셸",
+      "sub": "열린 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "SSH 창",
+      "tone": "paper",
+      "nameSide": "below",
+      "tag": "ll 없음",
+      "tagTone": "red"
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       " "
+      ]
+     },
+     "t": {
+      "type": "label",
+      "at": "r",
+      "dx": 2.4,
+      "dy": -4.1,
+      "text": "시작 파일",
+      "tone": "teal",
+      "align": "center"
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "carry": {
+       "value": "alias ll"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "alias ll 이 ~/.bashrc 에서 열린 창의 셸로 갑니다. 셸의 이름이 대화형 셸로 바뀌고, ~/.bashrc 아래에 시작 파일이라는 이름이 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "로그인한 셸",
+   "role": "답",
+   "title": "SSH 로 뜬 셸은 다른 파일을 읽습니다",
+   "body": "SSH 로 들어오며 처음 뜬 셸은 로그인 셸입니다. bash 는 로그인 셸로 뜨면 /etc/profile 을 읽고 이어서 ~/.bash_profile 을 읽습니다. ~/.bashrc 는 이 차례에 없습니다. 그래서 거기 적은 별칭이 없습니다.",
+   "takeaway": "로그인 셸로 오는 선 둘에서 ~/.bashrc 를 찾아보세요. 있나요?",
+   "chips": [
+    [
+     "연 셸",
+     "로그인"
+    ],
+    [
+     "읽은 파일",
+     "다른 둘"
+    ],
+    [
+     "별칭 ll",
+     "안 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "대화형 셸",
+      "sub": "열린 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "로그인 셸",
+      "sub": "SSH 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 없음",
+      "tagTone": "red",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       " "
+      ]
+     },
+     "t": {
+      "type": "label",
+      "at": "r",
+      "dx": 2.4,
+      "dy": -4.1,
+      "text": "시작 파일",
+      "tone": "teal",
+      "align": "center"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "/etc/profile",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "모든 사용자",
+       "profile.d/ 읽기"
+      ]
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "export PATH"
+      },
+      "phase": 1
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "carry": {
+       "value": "PATH"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "로그인 셸 뒤에 /etc/profile 종이가 생기고, 1번으로 /etc/profile, 2번으로 ~/.bash_profile 에서 로그인 셸로 선이 갑니다. ll 없음은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 줄 더하기",
+   "role": "사례",
+   "title": "~/.bash_profile 이 ~/.bashrc 를 부르게 합니다",
+   "body": "별칭을 두 곳에 적지 않고 ~/.bash_profile 에 source ~/.bashrc 한 줄을 더합니다. source 는 그 파일을 지금 셸에서 그대로 실행하라는 명령입니다. 다시 들어오면 SSH 창에서도 ll 이 됩니다.",
+   "takeaway": "alias ll 이 거쳐 가는 두 선을 차례로 보세요.",
+   "chips": [
+    [
+     "연 셸",
+     "로그인"
+    ],
+    [
+     "읽은 파일",
+     "셋 다"
+    ],
+    [
+     "별칭 ll",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "대화형 셸",
+      "sub": "열린 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "로그인 셸",
+      "sub": "SSH 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       "source ~/.bashrc"
+      ]
+     },
+     "t": {
+      "type": "label",
+      "at": "r",
+      "dx": 2.4,
+      "dy": -4.1,
+      "text": "시작 파일",
+      "tone": "teal",
+      "align": "center"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "/etc/profile",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "모든 사용자",
+       "profile.d/ 읽기"
+      ]
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "alias ll"
+      },
+      "phase": 1
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "rp": {
+      "from": "r",
+      "to": "p",
+      "carry": {
+       "value": "alias ll"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "~/.bash_profile 의 둘째 줄에 source ~/.bashrc 가 생기고, alias ll 이 ~/.bashrc 에서 ~/.bash_profile 을 거쳐 로그인 셸로 갑니다. 로그인 셸 위의 말이 초록 ll 됨으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스크립트의 셸",
+   "role": "사례",
+   "title": "스크립트를 돌리는 셸은 둘 다 읽지 않습니다",
+   "body": "bash check.sh 를 치면 파일을 읽어 줄 셸이 하나 더 뜹니다. 사람이 치는 셸도 로그인 셸도 아니어서 시작 파일을 읽지 않습니다. 그래서 스크립트 안에서는 별칭 ll 이 없습니다.",
+   "takeaway": "새로 뜬 셸에 이어진 종이가 있는지 보세요.",
+   "chips": [
+    [
+     "연 셸",
+     "스크립트"
+    ],
+    [
+     "읽은 파일",
+     "없음"
+    ],
+    [
+     "별칭 ll",
+     "안 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "대화형 셸",
+      "sub": "열린 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "로그인 셸",
+      "sub": "SSH 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       "source ~/.bashrc"
+      ]
+     },
+     "t": {
+      "type": "label",
+      "at": "r",
+      "dx": 2.4,
+      "dy": -4.1,
+      "text": "시작 파일",
+      "tone": "teal",
+      "align": "center"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "/etc/profile",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "모든 사용자",
+       "profile.d/ 읽기"
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "check.sh 실행",
+      "tone": "paper",
+      "nameSide": "below",
+      "tag": "ll 없음",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "rp": {
+      "from": "r",
+      "to": "p",
+      "reference": true
+     },
+     "sx": {
+      "from": "s",
+      "to": "x",
+      "carry": {
+       "value": "bash check.sh"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "로그인 셸 앞쪽에 check.sh 를 실행하는 셸이 생기고 로그인 셸에서 선이 갑니다. 이 셸에는 붉게 ll 없음이라고 붙고, 이어진 종이가 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물려받는 값",
+   "role": "사례",
+   "title": "환경 변수는 한 번 넣으면 물려줍니다",
+   "body": "export 한 PATH 는 환경 변수라 자식 셸이 물려받습니다. 그래서 PATH 는 로그인할 때 한 번 읽는 ~/.bash_profile 에, 물려주지 못하는 별칭은 셸마다 읽는 ~/.bashrc 에 둡니다.",
+   "takeaway": "스크립트의 셸에 무엇이 왔고 무엇이 아직 없는지 보세요.",
+   "chips": [
+    [
+     "연 셸",
+     "스크립트"
+    ],
+    [
+     "읽은 파일",
+     "물려받음"
+    ],
+    [
+     "별칭 ll",
+     "안 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "대화형 셸",
+      "sub": "열린 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "로그인 셸",
+      "sub": "SSH 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       "source ~/.bashrc"
+      ]
+     },
+     "t": {
+      "type": "label",
+      "at": "r",
+      "dx": 2.4,
+      "dy": -4.1,
+      "text": "시작 파일",
+      "tone": "teal",
+      "align": "center"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "/etc/profile",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "모든 사용자",
+       "profile.d/ 읽기"
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "check.sh 실행",
+      "tone": "paper",
+      "nameSide": "below",
+      "tag": "PATH 만 옴",
+      "tagTone": "amber"
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "export PATH"
+      },
+      "phase": 0
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "rp": {
+      "from": "r",
+      "to": "p",
+      "reference": true
+     },
+     "sx": {
+      "from": "s",
+      "to": "x",
+      "carry": {
+       "value": "PATH"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "export PATH 가 ~/.bash_profile 에서 로그인 셸로, 이어서 스크립트의 셸로 갑니다. 스크립트의 셸 위의 말이 PATH 만 옴으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두의 자리",
+   "role": "사례",
+   "title": "/etc 에 두면 모든 사용자에게 닿습니다",
+   "body": "~ 로 시작하는 파일은 한 사람의 것입니다. 모두에게 같은 값을 주려면 /etc/profile.d/ 에 파일을 하나 넣습니다. /etc/profile 이 그 안의 파일을 차례로 부릅니다. 모두의 별칭은 /etc/bash.bashrc 나 /etc/bashrc 에 둡니다.",
+   "takeaway": "종이 이름이 ~ 로 시작하는지 /etc 로 시작하는지 갈라 보세요.",
+   "chips": [
+    [
+     "연 셸",
+     "로그인"
+    ],
+    [
+     "읽은 파일",
+     "profile.d"
+    ],
+    [
+     "별칭 ll",
+     "됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "대화형 셸",
+      "sub": "열린 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "로그인 셸",
+      "sub": "SSH 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       "source ~/.bashrc"
+      ]
+     },
+     "t": {
+      "type": "label",
+      "at": "r",
+      "dx": 2.4,
+      "dy": -4.1,
+      "text": "시작 파일",
+      "tone": "teal",
+      "align": "center"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "/etc/profile",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "모든 사용자",
+       "profile.d/ 읽기"
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "check.sh 실행",
+      "tone": "paper",
+      "nameSide": "below",
+      "tag": "PATH 만 옴",
+      "tagTone": "amber"
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "carry": {
+       "value": "EDITOR"
+      },
+      "phase": 0
+     },
+     "rp": {
+      "from": "r",
+      "to": "p",
+      "reference": true
+     },
+     "sx": {
+      "from": "s",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 사용자, profile.d/ 읽기라고 적힌 /etc/profile 에서 EDITOR 가 로그인 셸로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "어떤 셸이 떴는지부터 봅니다",
+   "body": "설정이 안 먹으면 그 셸이 로그인 셸인지, 사람이 치는 셸인지, 스크립트의 셸인지부터 가립니다. 별칭은 ~/.bashrc, PATH 는 ~/.bash_profile 입니다. 다음 장은 이 셸에게 파일째 일을 맡기는 스크립트입니다.",
+   "takeaway": "세 셸에서 거꾸로 선을 따라가 읽은 파일을 말해 보세요.",
+   "chips": [
+    [
+     "연 셸",
+     "셋"
+    ],
+    [
+     "읽은 파일",
+     "셸마다 다름"
+    ],
+    [
+     "별칭 ll",
+     ".bashrc 에"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bashrc",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "alias ll"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "대화형 셸",
+      "sub": "열린 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "로그인 셸",
+      "sub": "SSH 창",
+      "tone": "teal",
+      "nameSide": "below",
+      "tag": "ll 됨",
+      "tagTone": "green",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "한 사람 ~/.bash_profile",
+      "tabTone": "paper",
+      "w": 152,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "export PATH",
+       "source ~/.bashrc"
+      ]
+     },
+     "t": {
+      "type": "label",
+      "at": "r",
+      "dx": 2.4,
+      "dy": -4.1,
+      "text": "시작 파일",
+      "tone": "teal",
+      "align": "center"
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "/etc/profile",
+      "tabTone": "paper",
+      "w": 126,
+      "rowGap": 4,
+      "topPad": true,
+      "rows": [
+       "모든 사용자",
+       "profile.d/ 읽기"
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-terminal",
+      "name": "셸",
+      "sub": "check.sh 실행",
+      "tone": "paper",
+      "nameSide": "below",
+      "tag": "PATH 만 옴",
+      "tagTone": "amber"
+     }
+    },
+    "links": {
+     "rw": {
+      "from": "r",
+      "to": "w",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true
+     },
+     "es": {
+      "from": "e",
+      "to": "s",
+      "reference": true
+     },
+     "rp": {
+      "from": "r",
+      "to": "p",
+      "reference": true
+     },
+     "sx": {
+      "from": "s",
+      "to": "x",
+      "reference": true
+     }
+    },
+    "memo": "별칭은 .bashrc, PATH 는 .bash_profile"
+   },
+   "description": "흐름이 멈추고 세 셸과 종이 셋이 회색 선으로 이어져 있습니다. 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "w": [15.8, 0], "p": [0, 15.6], "s": [15.8, 15.6], "e": [15.8, 31.2], "x": [31.6, 15.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
