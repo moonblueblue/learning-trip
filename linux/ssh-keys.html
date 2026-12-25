@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="비밀번호를 훔쳐 간 사람도 들어오지 못하게, 비밀번호 없이 서버에 들어가려면 무엇을 어디에 두어야 할까요?">
+<title>비밀번호 없이 들어가기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d3b73f35302d2400"></script>
+<script defer blocking="render" src="./ssh-keys.en.js?v=ad1d8d61acffb1e6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 원격 접속과 서버 보안</p>
+    <h1>비밀번호 없이 들어가기</h1>
+    <p>비밀번호를 훔쳐 간 사람도 들어오지 못하게, 비밀번호 없이 서버에 들어가려면 무엇을 어디에 두어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">줄 키는 서버에, 숨길 키는 나에게</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">줄 키는 서버에, 숨길 키는 나에게</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/ssh-keys.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 숨길 키 파일을 도둑맞을 때를 대비해 ssh-keygen 이 물을 때 암호를 걸어 둔다. ssh-agent 는 한 번 푼 키를 기억해 매번 묻지 않게 한다. 서버 쪽 ~/.ssh 폴더와 authorized_keys 는 나만 고칠 수 있어야 하고, 남이 고칠 수 있으면 SSH 서버가 그 목록을 쓰지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "비밀번호를 훔쳐 간 사람도 들어오지 못하게, 비밀번호 없이 서버에 들어가려면 무엇을 어디에 두어야 할까요?",
+ "terms": [
+  {
+   "term": "SSH 키 인증",
+   "meaning": "서버의 허락 목록에 줄 키를 두고, 숨길 키로만 만들 수 있는 답을 보내 들어가는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새어 나간 것",
+   "role": "문제",
+   "title": "비밀번호만 알면 누구나 들어옵니다",
+   "body": "서버에 비밀번호로 들어갑니다. 그런데 다른 사이트에서 새어 나간 비밀번호를 똑같이 쓰고 있었습니다. 그것을 훔친 사람도 들어옵니다. 서버에는 키로 들어올 사람을 적는 허락 목록도 있지만 비어 있습니다. 여기에 무엇을 적어야 할까요?",
+   "takeaway": "서버로 들어가는 사람이 몇 명인지 보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "비밀번호"
+    ],
+    [
+     "비밀번호 로그인",
+     "켜짐"
+    ],
+    [
+     "훔친 사람",
+     "들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "(비어 있음)"
+      ]
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "carry": {
+       "value": "hunter2"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 내 컴퓨터, 오른쪽에 서버가 있고 앞쪽에 비밀번호를 아는 훔친 사람이 있습니다. 서버 뒤쪽의 허락 목록은 비어 있습니다. 훔친 사람에게서 서버로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "키 만들기",
+   "role": "해 보기",
+   "title": "내 컴퓨터에서 키 쌍을 만듭니다",
+   "body": "ssh-keygen -t ed25519 를 치면 ~/.ssh 에 파일 두 개가 생깁니다. id_ed25519 는 숨길 키이고 id_ed25519.pub 은 줄 키입니다. 앞 레슨에서 서버가 가졌던 것과 같은 두 쪽짜리 키를 이번에는 내가 갖습니다.",
+   "takeaway": "새로 생긴 카드에 적힌 두 쪽을 읽어 보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "비밀번호"
+    ],
+    [
+     "비밀번호 로그인",
+     "켜짐"
+    ],
+    [
+     "훔친 사람",
+     "들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "(비어 있음)"
+      ]
+     },
+     "p": {
+      "type": "card",
+      "icon": "key",
+      "tab": "키 쌍",
+      "tabTone": "paper",
+      "head": "숨길 키",
+      "value": "줄 키",
+      "w": 104
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "내 컴퓨터 뒤쪽에 키 쌍 카드가 생기고 숨길 키와 줄 키가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "허락 목록",
+   "role": "해 보기",
+   "title": "줄 키만 서버의 허락 목록에 둡니다",
+   "body": "ssh-copy-id kim@web01 을 치면 줄 키가 서버로 가서 kim 의 ~/.ssh/authorized_keys 에 한 줄로 적힙니다. 이 파일이 바로 허락 목록입니다. 이 한 번은 아직 비밀번호로 들어갑니다. chmod 600 으로 나만 읽고 쓰게 해 둡니다.",
+   "takeaway": "두 쪽 가운데 서버로 간 것이 어느 쪽인지 보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "비밀번호"
+    ],
+    [
+     "비밀번호 로그인",
+     "켜짐"
+    ],
+    [
+     "훔친 사람",
+     "들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "줄 키"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "icon": "key-round"
+     },
+     "p": {
+      "type": "card",
+      "icon": "key",
+      "tab": "키 쌍",
+      "tabTone": "paper",
+      "head": "숨길 키",
+      "value": "줄 키",
+      "w": 104
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "줄 키"
+      },
+      "phase": 1
+     },
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "carry": {
+       "value": "줄 키"
+      },
+      "phase": 2
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "줄 키"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "비어 있던 허락 목록에 줄 키가 초록으로 적히고 이름표에 열쇠 그림이 붙습니다. 키 쌍에서 내 컴퓨터와 서버를 지나 허락 목록까지 줄 키가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버의 문제",
+   "role": "답",
+   "title": "서버는 이 키로만 풀 문제를 냅니다",
+   "body": "이제 접속하면 서버는 비밀번호를 묻지 않습니다. 허락 목록에 있는 줄 키를 보고, 그 짝인 숨길 키로만 답을 만들 수 있는 문제를 내 컴퓨터로 보냅니다. 문제는 접속할 때마다 새로 만듭니다.",
+   "takeaway": "이번에는 화살표가 어느 쪽으로 가는지 보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "?"
+    ],
+    [
+     "비밀번호 로그인",
+     "켜짐"
+    ],
+    [
+     "훔친 사람",
+     "들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "줄 키"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "icon": "key-round"
+     },
+     "p": {
+      "type": "card",
+      "icon": "key",
+      "tab": "키 쌍",
+      "tabTone": "paper",
+      "head": "숨길 키",
+      "value": "줄 키",
+      "w": 104
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "s",
+      "to": "m",
+      "label": "낸 문제",
+      "carry": {
+       "value": "83"
+      },
+      "phase": 1
+     },
+     "sl": {
+      "from": "l",
+      "to": "s",
+      "carry": {
+       "value": "줄 키"
+      },
+      "phase": 0
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "허락 목록에서 서버를 지나 내 컴퓨터로 화살표가 가고 낸 문제라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나의 답",
+   "role": "답",
+   "title": "숨길 키로 답을 만들어 들어갑니다",
+   "body": "내 컴퓨터는 숨길 키로 답을 만들어 답만 보냅니다. 서버는 줄 키로 그 답이 맞는지 보고 들여보냅니다. 비밀번호도 숨길 키도 길 위로 나가지 않았습니다. 이렇게 들어가는 것이 SSH 키 인증입니다.",
+   "takeaway": "답을 만든 것과 답을 확인한 것이 저마다 어느 쪽 키인지 보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "숨길 키의 답"
+    ],
+    [
+     "비밀번호 로그인",
+     "켜짐"
+    ],
+    [
+     "훔친 사람",
+     "들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "답이 맞음",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "줄 키"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "icon": "key-round"
+     },
+     "p": {
+      "type": "card",
+      "icon": "key",
+      "tab": "키 쌍",
+      "tabTone": "paper",
+      "head": "숨길 키",
+      "value": "줄 키",
+      "w": 104
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "name": "SSH 키 인증",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "label": "숨길 키의 답",
+      "carry": {
+       "value": "숨길 키의 답"
+      },
+      "phase": 1
+     },
+     "sl": {
+      "from": "l",
+      "to": "s",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "숨길 키"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "키 쌍에서 내 컴퓨터를 지나 서버로 화살표가 가고 숨길 키의 답이라고 적혀 있습니다. 서버에 초록 답이 맞음이 붙습니다. 내 컴퓨터와 서버를 두르는 SSH 키 인증 구역이 생깁니다. 훔친 사람은 그 밖에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 창 확인",
+   "role": "사례",
+   "title": "끄기 전에 새 창에서 들어가 봅니다",
+   "body": "비밀번호 길은 아직 열려 있습니다. 끄기 전에 지금 창은 그대로 두고 새 창에서 키로 들어가지는지 봅니다. 설정을 고친 뒤에는 sshd -t 로 틀린 곳이 없는지 검사합니다. 이것을 건너뛰면 나까지 밖에 갇힐 수 있습니다.",
+   "takeaway": "내 컴퓨터에 새로 붙은 표시를 읽어 보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "숨길 키의 답"
+    ],
+    [
+     "비밀번호 로그인",
+     "켜짐"
+    ],
+    [
+     "훔친 사람",
+     "들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "새 창에서도 됨",
+      "tagTone": "green",
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "답이 맞음",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "줄 키"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "icon": "key-round"
+     },
+     "p": {
+      "type": "card",
+      "icon": "key",
+      "tab": "키 쌍",
+      "tabTone": "paper",
+      "head": "숨길 키",
+      "value": "줄 키",
+      "w": 104
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "name": "SSH 키 인증",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "label": "숨길 키의 답",
+      "carry": {
+       "value": "숨길 키의 답"
+      },
+      "phase": 0
+     },
+     "sl": {
+      "from": "l",
+      "to": "s",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "내 컴퓨터에 초록 새 창에서도 됨이 붙고 서버로 다시 답 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비밀번호 끄기",
+   "role": "사례",
+   "title": "비밀번호 길을 닫으면 훔친 것이 쓸모없습니다",
+   "body": "/etc/ssh/sshd_config 에 PasswordAuthentication no 를 적고 ssh 를 다시 읽힙니다. 이제 비밀번호를 알아도 숨길 키가 없으면 못 들어옵니다. PermitRootLogin no 도 적어, 누구나 이름을 아는 root 로 곧장 들어오는 길을 닫습니다.",
+   "takeaway": "훔친 사람에게서 가는 길이 어떻게 됐는지 보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "숨길 키의 답"
+    ],
+    [
+     "비밀번호 로그인",
+     "꺼짐"
+    ],
+    [
+     "훔친 사람",
+     "못 들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "새 창에서도 됨",
+      "tagTone": "green",
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "답이 맞음",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "줄 키"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "icon": "key-round"
+     },
+     "p": {
+      "type": "card",
+      "icon": "key",
+      "tab": "키 쌍",
+      "tabTone": "paper",
+      "head": "숨길 키",
+      "value": "줄 키",
+      "w": 104
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "name": "SSH 키 인증",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": true,
+      "label": "숨길 키의 답"
+     },
+     "sl": {
+      "from": "l",
+      "to": "s",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "cut": true,
+      "label": "꺼짐",
+      "labelTone": "red"
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "훔친 사람에게서 서버로 가는 길이 붉게 끊기고 꺼짐이라고 적힙니다. 내 컴퓨터에서 가는 길은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "줄 키를 두고, 확인하고, 끕니다",
+   "body": "줄 키는 서버의 허락 목록에, 숨길 키는 내 컴퓨터에만 둡니다. 새 창에서 들어가지는지 본 뒤에 비밀번호 로그인을 끕니다. 다음 레슨은 이 길로 파일을 옮기는 법을 다룹니다.",
+   "takeaway": "숨길 키가 어느 단계에서 내 컴퓨터를 떠났는지 찾아보세요.",
+   "chips": [
+    [
+     "내가 내는 것",
+     "숨길 키의 답"
+    ],
+    [
+     "비밀번호 로그인",
+     "꺼짐"
+    ],
+    [
+     "훔친 사람",
+     "못 들어옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "computer",
+      "name": "내 컴퓨터",
+      "nameSide": "below",
+      "tag": "새 창에서도 됨",
+      "tagTone": "green",
+      "nameDrop": 5,
+      "nameShift": -5
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "답이 맞음",
+      "tagTone": "green"
+     },
+     "x": {
+      "type": "device",
+      "size": "small",
+      "icon": "user-round",
+      "name": "훔친 사람",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "sub": "비밀번호를 앎"
+     },
+     "l": {
+      "type": "sheet",
+      "tab": "허락 목록",
+      "tabTone": "paper",
+      "w": 104,
+      "topPad": true,
+      "rows": [
+       "줄 키"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "icon": "key-round"
+     },
+     "p": {
+      "type": "card",
+      "icon": "key",
+      "tab": "키 쌍",
+      "tabTone": "paper",
+      "head": "숨길 키",
+      "value": "줄 키",
+      "w": 104
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "name": "SSH 키 인증",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": true,
+      "label": "숨길 키의 답"
+     },
+     "sl": {
+      "from": "l",
+      "to": "s",
+      "reference": true
+     },
+     "xs": {
+      "from": "x",
+      "to": "s",
+      "cut": true,
+      "label": "꺼짐",
+      "labelTone": "red"
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": "새 창 확인 뒤에 비밀번호 끄기"
+   },
+   "description": "흐름이 멈추고 선이 회색으로 남습니다. 훔친 사람의 길은 끊긴 채입니다. 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "s": [20, 0], "p": [0, 14], "l": [20, 14], "x": [20, -12.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

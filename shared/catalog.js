@@ -4382,6 +4382,23 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "linux/ssh-host-keys"
+            },
+            {
+              "id": "51",
+              "ref": "linux/ssh-keys"
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "title": "커널과 자원 문제",
+          "titleEn": "Kernel & resources",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "52",
+              "ref": "linux/hotplug"
             }
           ]
         }
@@ -14446,6 +14463,35 @@ const courseCatalog = {
             "network/sockets"
           ],
           "page": "linux/ssh-host-keys.html"
+        },
+        {
+          "id": "ssh-keys",
+          "title": "비밀번호 없이 들어가기",
+          "titleEn": "Getting in without a password",
+          "question": "비밀번호를 훔쳐 간 사람도 들어오지 못하게, 비밀번호 없이 서버에 들어가려면 무엇을 어디에 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/ssh-host-keys",
+            "linux/mode-numbers",
+            "computing-basics/authentication",
+            "computing-basics/public-key"
+          ],
+          "page": "linux/ssh-keys.html"
+        },
+        {
+          "id": "hotplug",
+          "title": "꽂으면 바로 되는 까닭",
+          "titleEn": "Why it works as soon as you plug it in",
+          "question": "서버에 USB 랜카드를 꽂으면, 그 장치에 맞는 드라이버는 누가 언제 커널에 붙일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/block-devices",
+            "linux/long-listing",
+            "os/kernel-structures",
+            "os/device-drivers",
+            "os/interrupts"
+          ],
+          "page": "linux/hotplug.html"
         }
       ]
     },
@@ -15667,6 +15713,8 @@ const courseCatalog = {
     "linux/packet-capture": "linux",
     "linux/network-diagnosis": "linux",
     "linux/ssh-host-keys": "linux",
+    "linux/ssh-keys": "linux",
+    "linux/hotplug": "linux",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
