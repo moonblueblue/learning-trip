@@ -3526,6 +3526,10 @@ const courseCatalog = {
             },
             {
               "id": "50",
+              "ref": "security/intrusion-detection"
+            },
+            {
+              "id": "51",
               "ref": "security/forged-routes"
             }
           ]
@@ -3538,31 +3542,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "security/malware-types"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "security/social-engineering"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "security/kill-chain"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "security/reverse-engineering"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "security/privacy-principles"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "security/privacy-control"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "security/anonymization"
             }
           ]
@@ -3575,27 +3579,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "security/security-requirements"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "security/secure-sdlc"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "security/penetration-testing"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "security/governance"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "security/zero-knowledge"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "security/quantum"
             }
           ]
@@ -12707,6 +12711,20 @@ const courseCatalog = {
             "network/middleboxes"
           ],
           "page": "security/netdefense.html"
+        },
+        {
+          "id": "intrusion-detection",
+          "title": "아는 공격과 처음 보는 공격 알아채기",
+          "titleEn": "Noticing known attacks and new ones",
+          "question": "이미 알려진 공격과 처음 보는 공격을 네트워크에서 각각 어떻게 알아챌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/netdefense",
+            "security/security-controls",
+            "algorithms/substring-search",
+            "math/bayes"
+          ],
+          "page": "security/intrusion-detection.html"
         }
       ]
     },
@@ -15395,6 +15413,7 @@ const courseCatalog = {
     "security/side-channels": "security",
     "security/secure-hardware": "security",
     "security/netdefense": "security",
+    "security/intrusion-detection": "security",
     "security/forged-routes": "security",
     "security/malware-types": "security",
     "security/social-engineering": "security",

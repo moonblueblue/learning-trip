@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="이미 알려진 공격과 처음 보는 공격을 네트워크에서 각각 어떻게 알아챌까요?">
+<title>아는 공격과 처음 보는 공격 알아채기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=59dda762c9aed230"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0b3bdb8d9cb0eebf"></script>
+<script defer blocking="render" src="./intrusion-detection.en.js?v=bfa23358fda09322"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 네트워크 방어</p>
+    <h1>아는 공격과 처음 보는 공격 알아채기</h1>
+    <p>이미 알려진 공격과 처음 보는 공격을 네트워크에서 각각 어떻게 알아챌까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 패킷을 두 탐지 장치가 보기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 패킷을 두 탐지 장치가 보기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/security/intrusion-detection.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 패킷 카드의 위 칸은 1분에 온 개수, 가운데는 누가 보낸 것인지, 아래는 그 패킷에서 보이는 공격의 특징이다. 누가 보냈는지는 독자에게만 보이고 장치는 모른다. 초록 장치는 공격에 바르게 경보를 울린 것, 파란 장치는 조용한 것, 붉은 장치는 틀린 것, 흰 장치는 아직 쓰지 않은 것이다. 개수와 기준, 특징의 이름은 이 레슨에서 정한 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "이미 알려진 공격과 처음 보는 공격을 네트워크에서 각각 어떻게 알아챌까요?",
+ "terms": [
+  {
+   "term": "침입 탐지 시스템",
+   "meaning": "네트워크를 지나는 것을 살펴 공격의 낌새가 있으면 경보를 울리는 장치.",
+   "step": 1
+  },
+  {
+   "term": "시그니처 기반 탐지",
+   "meaning": "알려진 공격의 특징을 목록으로 모아 두고, 지나가는 패킷과 견주어 알아채는 방식.",
+   "step": 2
+  },
+  {
+   "term": "이상 탐지",
+   "meaning": "평소 모습을 재 두고, 거기서 크게 벗어나면 알아채는 방식.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조용한 장치",
+   "role": "문제",
+   "title": "공격이 왔는데 경보가 없습니다",
+   "body": "방화벽을 지나온 것을 살펴 경보를 울리는 장치를 침입 탐지 시스템(IDS)이라고 합니다. 그런데 새 공격이 왔는데도 첫째 장치는 조용했습니다. 공격인데 경보가 없는 이런 거짓 음성은 왜 생겼을까요?",
+   "takeaway": "붉은 장치에 적힌 글과 패킷에 적힌 글을 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "새 공격"
+    ],
+    [
+     "이상 탐지 기준",
+     "?"
+    ],
+    [
+     "결과",
+     "거짓 음성"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "새 공격",
+      "caption": "특징 X",
+      "head": "1분에 70개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "첫째 장치",
+      "nameSide": "right",
+      "harmed": true,
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "거짓 음성"
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "둘째 장치",
+      "nameSide": "right",
+      "tint": "paper"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 1분에 70개, 새 공격, 특징 X 라고 적힌 패킷 카드가 있습니다. 위의 침입 탐지 시스템으로 선이 이어지고, 그 장치는 붉고 거짓 음성이라고 적혀 있습니다. 아래의 흰 침입 탐지 시스템으로는 점선이 이어집니다. 이름표 둘째 줄에 첫째 장치, 둘째 장치라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아는 공격",
+   "role": "해 보기",
+   "title": "목록에 있는 공격은 바로 알아챕니다",
+   "body": "첫째 장치는 알려진 공격의 특징을 목록으로 갖고 있습니다. 특징 A가 있는 패킷이 오자 목록의 A와 맞아 경보가 울립니다. 이렇게 견주는 방식을 시그니처 기반 탐지라고 합니다.",
+   "takeaway": "패킷의 특징을 장치 위의 공격 목록에서 찾아보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "아는 공격"
+    ],
+    [
+     "이상 탐지 기준",
+     "?"
+    ],
+    [
+     "결과",
+     "경보"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "아는 공격",
+      "caption": "특징 A",
+      "head": "1분에 90개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "경보",
+      "done": true,
+      "role": "공격 목록: A, B, C"
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "둘째 장치",
+      "nameSide": "right",
+      "tint": "paper"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "아는 공격",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷 카드가 1분에 90개, 아는 공격, 특징 A 로 바뀝니다. 진한 선이 위의 장치로 가고, 장치는 초록이 되며 경보라고 적힙니다. 장치 위에 공격 목록 A, B, C 가 적히고, 이름표 둘째 줄은 시그니처 기반 탐지로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 공격",
+   "role": "해 보기",
+   "title": "목록에 없는 공격은 놓칩니다",
+   "body": "처음의 새 공격을 다시 보냅니다. 아직 아무도 본 적이 없는 특징 X는 목록에 없습니다. 맞는 것이 없으니 이 장치는 조용합니다.",
+   "takeaway": "특징 X가 공격 목록에 있는지 찾고, 장치의 색을 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "새 공격"
+    ],
+    [
+     "이상 탐지 기준",
+     "?"
+    ],
+    [
+     "결과",
+     "거짓 음성"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "새 공격",
+      "caption": "특징 X",
+      "head": "1분에 70개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "거짓 음성",
+      "role": "공격 목록: A, B, C",
+      "harmed": true
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "둘째 장치",
+      "nameSide": "right",
+      "tint": "paper"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "새 공격",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷 카드가 다시 1분에 70개, 새 공격, 특징 X 가 됩니다. 진한 선이 위의 장치로 가고, 장치는 붉어지며 거짓 음성이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평소 재기",
+   "role": "해 보기",
+   "title": "둘째 장치는 평소 개수를 재 둡니다",
+   "body": "둘째 장치에는 공격 목록이 없습니다. 대신 며칠 동안 세어 보니 평소 손님은 1분에 20개쯤 보냈습니다. 여유를 조금 두어, 30개를 넘으면 경보를 울리기로 기준을 정합니다.",
+   "takeaway": "패킷의 20개가 장치 위에 평소로 적힌 것을 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "평소 손님"
+    ],
+    [
+     "이상 탐지 기준",
+     "30개"
+    ],
+    [
+     "결과",
+     "경보 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "평소 손님",
+      "caption": "특징 없음",
+      "head": "1분에 20개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "gray",
+      "reveal": [
+       "tag"
+      ],
+      "tag": "경보 없음",
+      "role": "공격 목록: A, B, C"
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "둘째 장치",
+      "nameSide": "right",
+      "tag": "경보 없음",
+      "tagTone": "gray",
+      "reveal": [
+       "tag"
+      ],
+      "role": "평소 20개, 기준 30개"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "평소 손님",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "평소 손님",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷 카드가 1분에 20개, 평소 손님, 특징 없음으로 바뀝니다. 진한 선 둘이 두 장치로 가고, 두 장치 모두 파란색이 되며 경보 없음입니다. 아래 장치 위에 평소 20개, 기준 30개가 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평소와 견주기",
+   "role": "답",
+   "title": "새 공격은 평소와 달라서 알아챕니다",
+   "body": "새 공격이 다시 왔습니다. 평소 20개이던 것이 70개로 늘어 기준 30개를 넘으니, 둘째 장치가 경보를 울립니다. 이렇게 평소와 견주는 방식을 이상 탐지라고 합니다.",
+   "takeaway": "패킷의 70개를 장치 위의 평소 20개, 기준 30개와 견주고, 두 장치의 색을 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "새 공격"
+    ],
+    [
+     "이상 탐지 기준",
+     "30개"
+    ],
+    [
+     "결과",
+     "경보"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "새 공격",
+      "caption": "특징 X",
+      "head": "1분에 70개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "거짓 음성",
+      "role": "공격 목록: A, B, C",
+      "harmed": true
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "이상 탐지",
+      "nameSide": "right",
+      "tag": "경보",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "평소 20개, 기준 30개",
+      "done": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "새 공격",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "새 공격",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷 카드가 1분에 70개, 새 공격, 특징 X 가 됩니다. 진한 선 둘이 두 장치로 갑니다. 위의 장치는 붉어지며 거짓 음성이고, 아래의 장치는 초록이 되며 경보입니다. 아래 장치의 이름표 둘째 줄은 이상 탐지로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손님이 몰린 날",
+   "role": "사례",
+   "title": "손님이 몰려도 경보가 울립니다",
+   "body": "할인하는 날이라 진짜 손님이 1분에 60개를 보냅니다. 기준 30개를 넘으니 이상 탐지는 공격이 아닌데도 경보를 울립니다. 이것이 거짓 양성입니다.",
+   "takeaway": "손님의 60개와 기준 30개를 견주어 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "할인 손님"
+    ],
+    [
+     "이상 탐지 기준",
+     "30개"
+    ],
+    [
+     "결과",
+     "거짓 양성"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "할인 손님",
+      "caption": "특징 없음",
+      "head": "1분에 60개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "gray",
+      "reveal": [
+       "tag"
+      ],
+      "tag": "경보 없음",
+      "role": "공격 목록: A, B, C"
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "이상 탐지",
+      "nameSide": "right",
+      "tag": "거짓 양성",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "role": "평소 20개, 기준 30개",
+      "harmed": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "할인 손님",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "할인 손님",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷 카드가 1분에 60개, 할인 손님, 특징 없음으로 바뀝니다. 진한 선 둘이 두 장치로 갑니다. 위의 장치는 파란색이고 경보 없음, 아래의 장치는 붉어지며 거짓 양성입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기준 높이기",
+   "role": "사례",
+   "title": "기준을 높이면 손님은 지나갑니다",
+   "body": "거짓 양성이 잦으면 사람은 경보를 믿지 않게 됩니다. 그래서 기준을 30개에서 80개로 높입니다. 손님의 60개는 이제 기준보다 적어 조용합니다.",
+   "takeaway": "아래 장치의 기준과 색이 함께 바뀐 것을 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "할인 손님"
+    ],
+    [
+     "이상 탐지 기준",
+     "80개"
+    ],
+    [
+     "결과",
+     "경보 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "할인 손님",
+      "caption": "특징 없음",
+      "head": "1분에 60개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "gray",
+      "reveal": [
+       "tag"
+      ],
+      "tag": "경보 없음",
+      "role": "공격 목록: A, B, C"
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "이상 탐지",
+      "nameSide": "right",
+      "tag": "경보 없음",
+      "tagTone": "gray",
+      "reveal": [
+       "tag"
+      ],
+      "role": "평소 20개, 기준 80개"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "할인 손님",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 장치의 기준이 80개로 바뀝니다. 평소 20개는 그대로입니다. 진한 선이 할인 손님 패킷에서 그 장치로 가고, 장치는 파란색이 되며 경보 없음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 새 공격",
+   "role": "사례",
+   "title": "그 대신 새 공격을 놓칩니다",
+   "body": "앞에서 알아챘던 새 공격을 다시 보냅니다. 70개는 기준 80개보다 적어 이번에는 조용합니다. 거짓 양성을 줄였더니 거짓 음성이 생겼습니다.",
+   "takeaway": "패킷의 70개를 기준 80개와 견주어 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "새 공격"
+    ],
+    [
+     "이상 탐지 기준",
+     "80개"
+    ],
+    [
+     "결과",
+     "거짓 음성"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "새 공격",
+      "caption": "특징 X",
+      "head": "1분에 70개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "거짓 음성",
+      "role": "공격 목록: A, B, C",
+      "harmed": true
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "이상 탐지",
+      "nameSide": "right",
+      "tag": "거짓 음성",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "role": "평소 20개, 기준 80개",
+      "harmed": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "새 공격",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "새 공격",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "패킷 카드가 다시 1분에 70개, 새 공격, 특징 X 가 됩니다. 진한 선 둘이 두 장치로 가고, 두 장치 모두 붉어지며 거짓 음성입니다. 아래 장치의 기준은 80개입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "두 방식을 함께 쓰고 기준을 고릅니다",
+   "body": "아는 공격은 목록으로, 처음 보는 공격은 평소와의 차이로 알아챕니다. 기준을 낮추면 거짓 양성이, 높이면 거짓 음성이 늘어납니다. 알아채고 바로 막기까지 하는 장치는 침입 방지 시스템(IPS)이라고 합니다.",
+   "takeaway": "같은 새 공격에 두 장치의 색이 왜 다른지 짚어 보세요.",
+   "chips": [
+    [
+     "온 패킷",
+     "새 공격"
+    ],
+    [
+     "이상 탐지 기준",
+     "30개"
+    ],
+    [
+     "결과",
+     "경보"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "name": "패킷",
+      "w": 176,
+      "value": "새 공격",
+      "caption": "특징 X",
+      "head": "1분에 70개"
+     },
+     "d1": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "시그니처 기반 탐지",
+      "nameSide": "right",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "거짓 음성",
+      "role": "공격 목록: A, B, C",
+      "harmed": true
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "tagGap": 32,
+      "icon": "radar",
+      "name": "침입 탐지 시스템",
+      "sub": "이상 탐지",
+      "nameSide": "right",
+      "tag": "경보",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "평소 20개, 기준 30개",
+      "done": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "d1",
+      "via": [
+       [
+        -15,
+        0
+       ]
+      ],
+      "reference": true
+     },
+     "b": {
+      "from": "p",
+      "to": "d2",
+      "via": [
+       [
+        9.5,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "낮은 기준 = 거짓 양성, 높은 기준 = 거짓 음성"
+   },
+   "description": "움직이는 값은 없습니다. 새 공격 패킷에서 두 장치로 선이 이어져 있습니다. 공격 목록 A, B, C 를 가진 위의 장치는 붉고 거짓 음성, 평소 20개와 기준 30개를 가진 아래의 장치는 초록이고 경보입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 0], "d1": [-15, 23.5], "d2": [9.5, 15.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
