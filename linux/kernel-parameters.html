@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다시 부팅하지 않고 커널의 동작 하나(패킷 넘겨주기)를 켜고, 다시 부팅해도 그 값이 남게 하려면 어떻게 할까요?">
+<title>끄지 않고 커널의 동작 바꾸기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=11e8f1179172b54c"></script>
+<script src="../shared/stage/stage-objects.js?v=dea12e381984e358"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=25e0b3857b4bbe3f"></script>
+<script defer blocking="render" src="./kernel-parameters.en.js?v=2537527abd2e8f37"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 원격 접속과 커널 네트워크 설정</p>
+    <h1>끄지 않고 커널의 동작 바꾸기</h1>
+    <p>다시 부팅하지 않고 커널의 동작 하나(패킷 넘겨주기)를 켜고, 다시 부팅해도 그 값이 남게 하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">지금 값과 파일의 값은 따로다</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">지금 값과 파일의 값은 따로다</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/linux/kernel-parameters.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 값의 온전한 이름은 net.ipv4.ip_forward 와 vm.swappiness 다. /proc/sys/net/ipv4/ip_forward 파일을 cat 으로 읽어도 같은 값이다. sysctl -a 는 모든 값을, sysctl --system 은 /etc/sysctl.d 의 파일을 지금 다시 읽어 넣는다. 부팅할 때만 넘길 수 있는 값은 /etc/default/grub 의 GRUB_CMDLINE_LINUX 에 적는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "다시 부팅하지 않고 커널의 동작 하나(패킷 넘겨주기)를 켜고, 다시 부팅해도 그 값이 남게 하려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "커널 매개변수",
+   "meaning": "커널이 도는 동안 읽고 바꿀 수 있게 /proc/sys 아래에 파일처럼 열어 둔 동작 값",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안 넘어감",
+   "role": "문제",
+   "title": "서버가 남의 패킷을 버립니다",
+   "body": "노트북이 서버를 거쳐 뒤쪽 DB 로 패킷을 보내게 했습니다. 서버는 두 네트워크에 모두 이어져 있는데 패킷이 넘어가지 않습니다. 리눅스는 자기에게 온 것이 아닌 패킷을 넘기지 않게 되어 있기 때문입니다. 이 동작을 어디서 켤까요?",
+   "takeaway": "패킷이 어디까지 가고 어디서 끊기는지 따라가 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "?"
+    ],
+    [
+     "파일의 값",
+     "없음"
+    ],
+    [
+     "패킷",
+     "버려짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 0번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞쪽 노트북에서 서버로 화살표가 가고, 서버에서 DB 로 가는 선은 붉게 끊겨 있습니다. 서버 위에 재부팅 0번이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지금 값 읽기",
+   "role": "해 보기",
+   "title": "커널이 열어 둔 값을 읽습니다",
+   "body": "커널은 도는 동안 바꿀 수 있는 값들을 /proc/sys 아래에 파일처럼 열어 둡니다. 이것이 커널 매개변수입니다. sysctl net.ipv4.ip_forward 를 치니 0, 곧 넘기지 않음입니다. 바꾸기 전에 이 값을 적어 둡니다.",
+   "takeaway": "새 판에서 ip_forward 칸의 값을 읽어 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "0"
+    ],
+    [
+     "파일의 값",
+     "없음"
+    ],
+    [
+     "패킷",
+     "버려짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 0번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "k": {
+      "type": "slots-row",
+      "icon": "sliders-horizontal",
+      "name": "커널 매개변수",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "60"
+      ],
+      "labels": [
+       "ip_forward",
+       "swappiness"
+      ],
+      "wide": true,
+      "labelW": 7.4,
+      "marked": [],
+      "harmed": []
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "cut": true
+     },
+     "km": {
+      "from": "k",
+      "to": "m",
+      "carry": {
+       "value": "0"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 앞쪽에 커널 매개변수 칸 판이 생기고 ip_forward 는 0, swappiness 는 60 입니다. 판에서 서버로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지금만 바꾸기",
+   "role": "해 보기",
+   "title": "sysctl -w 는 바로 듣습니다",
+   "body": "sysctl -w net.ipv4.ip_forward=1 을 치면 도는 커널의 값이 바로 1 이 됩니다. 서비스를 다시 시작하지도, 부팅하지도 않았는데 다음 패킷부터 DB 로 넘어갑니다.",
+   "takeaway": "재부팅 0번인데 끊겼던 선이 어떻게 됐는지 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "1"
+    ],
+    [
+     "파일의 값",
+     "없음"
+    ],
+    [
+     "패킷",
+     "넘어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 0번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "k": {
+      "type": "slots-row",
+      "icon": "sliders-horizontal",
+      "name": "커널 매개변수",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "60"
+      ],
+      "labels": [
+       "ip_forward",
+       "swappiness"
+      ],
+      "wide": true,
+      "labelW": 7.4,
+      "marked": [
+       0
+      ],
+      "harmed": []
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 1
+     },
+     "km": {
+      "from": "k",
+      "to": "m",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "ip_forward 칸이 초록 1 이 됩니다. 판에서 서버로, 서버에서 DB 로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 부팅",
+   "role": "해 보기",
+   "title": "다시 부팅하면 0 으로 돌아갑니다",
+   "body": "며칠 뒤 서버를 다시 부팅했더니 패킷이 또 안 넘어갑니다. 바꾼 값은 도는 커널의 메모리에만 있었습니다. 커널이 새로 켜지면서 처음 값 0 으로 시작했습니다. 고쳐 둔 줄 알았던 서버가 부팅 뒤에 멈추는 흔한 까닭입니다.",
+   "takeaway": "ip_forward 칸이 몇으로 돌아갔는지 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "0"
+    ],
+    [
+     "파일의 값",
+     "없음"
+    ],
+    [
+     "패킷",
+     "버려짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 1번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "k": {
+      "type": "slots-row",
+      "icon": "sliders-horizontal",
+      "name": "커널 매개변수",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "60"
+      ],
+      "labels": [
+       "ip_forward",
+       "swappiness"
+      ],
+      "wide": true,
+      "labelW": 7.4,
+      "marked": [],
+      "harmed": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "cut": true
+     },
+     "km": {
+      "from": "k",
+      "to": "m",
+      "carry": {
+       "value": "0"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "ip_forward 칸이 붉은 0 이 되고 서버에서 DB 로 가는 선이 다시 끊깁니다. 서버의 표시는 재부팅 1번이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파일에 적기",
+   "role": "답",
+   "title": "같은 줄을 파일에 적어 둡니다",
+   "body": "/etc/sysctl.d/99-forward.conf 파일을 만들고 net.ipv4.ip_forward=1 한 줄을 적습니다. 적기만 했으니 도는 커널의 값은 아직 0 입니다. 파일과 커널은 따로이고, 누가 읽어 넣어야 이어집니다.",
+   "takeaway": "파일에 적힌 값과 칸의 값을 견줘 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "0"
+    ],
+    [
+     "파일의 값",
+     "1"
+    ],
+    [
+     "패킷",
+     "버려짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 1번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "k": {
+      "type": "slots-row",
+      "icon": "sliders-horizontal",
+      "name": "커널 매개변수",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "60"
+      ],
+      "labels": [
+       "ip_forward",
+       "swappiness"
+      ],
+      "wide": true,
+      "labelW": 7.4,
+      "marked": [],
+      "harmed": [
+       0
+      ]
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "설정 파일",
+      "tabTone": "paper",
+      "w": 134,
+      "topPad": true,
+      "rows": [
+       "ip_forward=1"
+      ]
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "cut": true
+     },
+     "km": {
+      "from": "k",
+      "to": "m",
+      "reference": true
+     },
+     "fk": {
+      "from": "f",
+      "to": "k",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "커널 매개변수 판 옆에 설정 파일 종이가 생기고 ip_forward=1 이 적힙니다. 종이에서 판으로 점선이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "부팅 때 읽기",
+   "role": "답",
+   "title": "부팅할 때마다 파일을 읽어 넣습니다",
+   "body": "부팅하는 동안 systemd 가 /etc/sysctl.d 의 파일들을 읽어 커널에 넣습니다. 이제 다시 부팅해도 1 입니다. 기다리지 않고 지금 넣으려면 sysctl --system 을 칩니다.",
+   "takeaway": "값 1 이 어디서 와서 어디까지 가는지 짚어 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "1"
+    ],
+    [
+     "파일의 값",
+     "1"
+    ],
+    [
+     "패킷",
+     "넘어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 2번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "k": {
+      "type": "slots-row",
+      "icon": "sliders-horizontal",
+      "name": "커널 매개변수",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "60"
+      ],
+      "labels": [
+       "ip_forward",
+       "swappiness"
+      ],
+      "wide": true,
+      "labelW": 7.4,
+      "marked": [
+       0
+      ],
+      "harmed": []
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "설정 파일",
+      "tabTone": "paper",
+      "w": 134,
+      "topPad": true,
+      "rows": [
+       "ip_forward=1"
+      ]
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "패킷"
+      },
+      "phase": 2
+     },
+     "km": {
+      "from": "k",
+      "to": "m",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 1
+     },
+     "fk": {
+      "from": "f",
+      "to": "k",
+      "carry": {
+       "value": "1"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "설정 파일에서 커널 매개변수로, 거기서 서버로, 서버에서 DB 로 화살표가 갑니다. ip_forward 칸이 초록 1 이고 서버의 표시는 재부팅 2번입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 값도",
+   "role": "사례",
+   "title": "swappiness 도 같은 길로 바꿉니다",
+   "body": "vm.swappiness 는 메모리가 모자랄 때 스왑을 얼마나 쓸지 정하는 값입니다. DB 서버라 줄이기로 했습니다. 먼저 60 을 읽어 적어 두고 파일에 10 을 적습니다. 다음 재부팅 때 두 줄이 함께 들어가 ip_forward 는 그대로 1, swappiness 는 10 입니다. 나빠지면 적어 둔 60 으로 되돌립니다.",
+   "takeaway": "파일의 두 줄이 어느 칸에 들어갔는지 짝지어 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "1, 10"
+    ],
+    [
+     "파일의 값",
+     "1, 10"
+    ],
+    [
+     "패킷",
+     "넘어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 3번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "k": {
+      "type": "slots-row",
+      "icon": "sliders-horizontal",
+      "name": "커널 매개변수",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "10"
+      ],
+      "labels": [
+       "ip_forward",
+       "swappiness"
+      ],
+      "wide": true,
+      "labelW": 7.4,
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "reveal": [
+       1
+      ]
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "설정 파일",
+      "tabTone": "paper",
+      "w": 134,
+      "topPad": true,
+      "rows": [
+       "ip_forward=1",
+       "swappiness=10"
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "reference": true
+     },
+     "km": {
+      "from": "k",
+      "to": "m",
+      "carry": {
+       "value": "10"
+      },
+      "phase": 1
+     },
+     "fk": {
+      "from": "f",
+      "to": "k",
+      "carry": {
+       "value": "10"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "설정 파일에 swappiness=10 줄이 더해지고 거기서 커널 매개변수로 화살표가 갑니다. swappiness 칸이 초록 10 이 되고 ip_forward 는 그대로 1 입니다. 거기서 서버로도 화살표가 가고 서버의 표시는 재부팅 3번이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "명령은 지금, 파일은 다음 부팅까지입니다",
+   "body": "시험할 때는 sysctl -w 로 지금만 바꾸고, 괜찮으면 파일에 적습니다. 바꾸기 전에는 늘 지금 값을 읽어 둡니다. 다음 레슨은 서버로 오가는 패킷을 규칙으로 막고 넘깁니다.",
+   "takeaway": "파일의 두 줄과 판의 두 칸이 같은지 확인해 보세요.",
+   "chips": [
+    [
+     "지금 값",
+     "1, 10"
+    ],
+    [
+     "파일의 값",
+     "1, 10"
+    ],
+    [
+     "패킷",
+     "넘어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "small",
+      "icon": "laptop",
+      "name": "노트북",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "tag": "재부팅 3번",
+      "tagTone": "paper",
+      "nameDrop": 5.75
+     },
+     "o": {
+      "type": "device",
+      "size": "small",
+      "icon": "database",
+      "name": "DB",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.75
+     },
+     "k": {
+      "type": "slots-row",
+      "icon": "sliders-horizontal",
+      "name": "커널 매개변수",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "10"
+      ],
+      "labels": [
+       "ip_forward",
+       "swappiness"
+      ],
+      "wide": true,
+      "labelW": 7.4,
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "reveal": [
+       1
+      ]
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "설정 파일",
+      "tabTone": "paper",
+      "w": 134,
+      "topPad": true,
+      "rows": [
+       "ip_forward=1",
+       "swappiness=10"
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "nm": {
+      "from": "n",
+      "to": "m",
+      "reference": true
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "reference": true
+     },
+     "km": {
+      "from": "k",
+      "to": "m",
+      "reference": true
+     },
+     "fk": {
+      "from": "f",
+      "to": "k",
+      "reference": true
+     }
+    },
+    "memo": "시험은 명령, 남길 것은 파일"
+   },
+   "description": "흐름이 멈추고 선이 회색으로 남습니다. 메모가 붙습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"n": [0, 0], "m": [17, 0], "o": [17, 17], "k": [17, -18], "f": [35.2, -18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
