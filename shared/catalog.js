@@ -4414,14 +4414,18 @@ const courseCatalog = {
             },
             {
               "id": "66",
-              "ref": "parallel-distributed/queue"
+              "ref": "parallel-distributed/saga"
             },
             {
               "id": "67",
-              "ref": "parallel-distributed/event-streams"
+              "ref": "parallel-distributed/queue"
             },
             {
               "id": "68",
+              "ref": "parallel-distributed/event-streams"
+            },
+            {
+              "id": "69",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4434,11 +4438,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "69",
+              "id": "70",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15978,6 +15982,21 @@ const courseCatalog = {
             "software-engineering/event-driven"
           ],
           "page": "parallel-distributed/outbox.html"
+        },
+        {
+          "id": "saga",
+          "title": "배송 실패 뒤 결제를 무르는 순서",
+          "titleEn": "Reversing payment after shipping fails",
+          "question": "주문과 결제가 이미 끝났는데 배송을 시작하지 못했습니다. 빠져나간 만 원은 어떻게 돌려줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/outbox",
+            "parallel-distributed/idempotency-key",
+            "database/commit-rollback",
+            "database/isolation-levels",
+            "software-engineering/monolith-microservices"
+          ],
+          "page": "parallel-distributed/saga.html"
         }
       ]
     },
@@ -19348,6 +19367,7 @@ const courseCatalog = {
     "parallel-distributed/byzantine": "parallel-distributed",
     "parallel-distributed/coordinator-failure": "parallel-distributed",
     "parallel-distributed/outbox": "parallel-distributed",
+    "parallel-distributed/saga": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
