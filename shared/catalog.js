@@ -4421,6 +4421,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "패러다임과 동시성",
+          "titleEn": "Paradigms & concurrency",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "12",
+              "ref": "programming-languages/channels-actors"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "런타임 메모리",
           "titleEn": "Runtime memory",
@@ -4428,7 +4441,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "programming-languages/runtime-layout"
             }
           ]
@@ -15689,6 +15702,22 @@ const courseCatalog = {
             "programming/scope"
           ],
           "page": "programming-languages/runtime-layout.html"
+        },
+        {
+          "id": "channels-actors",
+          "title": "보내고 받아 함께 일하기",
+          "titleEn": "Working together by sending and receiving",
+          "question": "값을 함께 쓰지 않고 '보내기'와 '받기'만으로 두 작업이 협력하게 하려면, 언어는 무엇을 주어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/ipc",
+            "os/race",
+            "os/semaphores",
+            "os/condvar",
+            "parallel-distributed/lock-avoidance",
+            "parallel-distributed/backpressure"
+          ],
+          "page": "programming-languages/channels-actors.html"
         }
       ]
     },
@@ -18826,6 +18855,7 @@ const courseCatalog = {
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
+    "programming-languages/channels-actors": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",

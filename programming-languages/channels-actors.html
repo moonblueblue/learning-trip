@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="값을 함께 쓰지 않고 '보내기'와 '받기'만으로 두 작업이 협력하게 하려면, 언어는 무엇을 주어야 할까요?">
+<title>보내고 받아 함께 일하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9d80486222f86548"></script>
+<script defer blocking="render" src="./channels-actors.en.js?v=057b90b21a891cf6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 언어로 동시성 쓰기</p>
+    <h1>보내고 받아 함께 일하기</h1>
+    <p>값을 함께 쓰지 않고 '보내기'와 '받기'만으로 두 작업이 협력하게 하려면, 언어는 무엇을 주어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">팔린 수를 세는 작업들</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">팔린 수를 세는 작업들</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/channels-actors.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 작업은 언어가 동시에 돌려 주는 일 하나로, 앞에서 배운 스레드처럼 그렸다. Go 는 채널을, Erlang 은 우편함을 언어에 넣어 두었다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "값을 함께 쓰지 않고 '보내기'와 '받기'만으로 두 작업이 협력하게 하려면, 언어는 무엇을 주어야 할까요?",
+ "terms": [
+  {
+   "term": "채널",
+   "meaning": "동시에 도는 두 작업 사이에서 한쪽이 값을 보내고 다른 쪽이 받게 잇는 통로로, 받을 값이 아직 없으면 받는 쪽이 기다린다",
+   "step": 5
+  },
+  {
+   "term": "액터 모델",
+   "meaning": "저마다 상태와 우편함을 가진 작업들이 메시지만 주고받고, 각 작업은 우편함에서 메시지를 하나씩 꺼내 자기 상태만 고치는 방식",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 고치기",
+   "role": "문제",
+   "title": "다섯 개를 팔았는데 셋만 셌습니다",
+   "body": "판매 1은 2개, 판매 2는 3개를 팔고 같은 합계를 고칩니다. 둘 다 0을 읽고 더해 쓰면, 나중에 쓴 3이 먼저 쓴 2를 덮습니다. 앞에서 배운 경쟁 상태입니다.",
+   "takeaway": "두 화살표가 한 칸으로 모이는 곳을 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "함께 고침"
+    ],
+    [
+     "합계",
+     "3"
+    ],
+    [
+     "잠금",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "s": {
+      "type": "slots-row",
+      "icon": "variable",
+      "cells": [
+       "3"
+      ],
+      "harmed": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "name": "합계",
+      "nameSide": "right"
+     },
+     "say": {
+      "type": "label",
+      "at": "s",
+      "dx": -4.2,
+      "dy": 4.2,
+      "text": "5여야 함",
+      "tone": "red"
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "+2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bs": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "+3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위의 판매 1과 왼쪽 아래의 판매 2에서 +2와 +3이 가운데 합계 칸으로 간다. 합계 판에는 변수 표식이 있고, 칸은 붉은 3이며 5여야 함이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잠그고 고치기",
+   "role": "해 보기",
+   "title": "잠그면 맞지만 한쪽이 기다립니다",
+   "body": "합계를 잠그고 한 작업씩 들어가면 덮어쓰는 일은 없습니다. 그 대신 판매 1이 쥔 동안 판매 2는 멈춥니다. 합계를 고치는 코드가 늘 때마다 잠그기도 빠뜨리지 않아야 합니다.",
+   "takeaway": "자물쇠 앞에서 멈춘 판매 2를 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "잠그고 고침"
+    ],
+    [
+     "합계",
+     "2"
+    ],
+    [
+     "잠금",
+     "판매 1이 쥠"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tag": "기다림",
+      "tagGap": 32,
+      "run": "stopped",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "slots-row",
+      "icon": "variable",
+      "cells": [
+       "2"
+      ],
+      "reveal": [
+       0
+      ],
+      "name": "합계",
+      "nameSide": "right",
+      "marked": [
+       0
+      ],
+      "locked": true
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "+2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bs": {
+      "from": "b",
+      "to": "s",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "합계 판의 표식이 자물쇠로 바뀌고, 판매 1의 +2만 들어가 합계가 초록 2가 된다. 판매 2는 회색으로 멈춰 위에 기다림이라고 적히고 합계로 가는 선이 끊겨 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 작업에 맡기기",
+   "role": "해 보기",
+   "title": "합계는 한 작업만 갖고 값을 기다립니다",
+   "body": "합계를 합계 작업 하나에만 맡깁니다. 판매 작업은 합계를 만지지 못하고, 통로에 값을 넣을 수만 있습니다. 판매 1의 2까지 받은 지금은 통로가 모두 비어, 합계 작업이 멈춰 기다립니다.",
+   "takeaway": "빈 통로 둘과 그 앞에 멈춘 합계 작업을 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "맡기고 보내기"
+    ],
+    [
+     "합계",
+     "2"
+    ],
+    [
+     "잠금",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tagGap": 32,
+      "run": "running",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "device",
+      "cells": [
+       "2"
+      ],
+      "name": "합계 작업",
+      "nameSide": "below",
+      "run": "stopped"
+     },
+     "pa": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 1",
+      "nameSide": "left"
+     },
+     "pb": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 2",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "pa",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "pb",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "ps": {
+      "from": "pa",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "qs": {
+      "from": "pb",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     }
+    },
+    "memo": null
+   },
+   "description": "판매 1과 합계 작업 사이에 통로 1이, 판매 2와 합계 작업 사이에 통로 2가 생긴다. 두 통로의 칸은 비어 있고 선은 점선이다. 합계 작업은 회색으로 멈춰 있고 위의 칸은 2이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 온 쪽",
+   "role": "해 보기",
+   "title": "먼저 값이 온 통로에서 받습니다",
+   "body": "합계 작업은 두 통로를 함께 기다리다가 먼저 값이 온 쪽에서 받습니다. 이번에는 판매 2가 보낸 3이 통로 2에 먼저 왔고, 통로 1은 아직 비어 있습니다. Go 에서는 이렇게 고르는 구문을 select 라고 합니다.",
+   "takeaway": "3이 놓인 통로 2와 빈 통로 1을 견주어 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "맡기고 보내기"
+    ],
+    [
+     "합계",
+     "2"
+    ],
+    [
+     "잠금",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tagGap": 32,
+      "run": "running",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "device",
+      "cells": [
+       "2"
+      ],
+      "name": "합계 작업",
+      "nameSide": "below",
+      "run": "stopped"
+     },
+     "pa": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 1",
+      "nameSide": "left"
+     },
+     "pb": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       "3"
+      ],
+      "name": "통로 2",
+      "nameSide": "below",
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "pa",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "pb",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "pa",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "qs": {
+      "from": "pb",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     }
+    },
+    "memo": null
+   },
+   "description": "3이 판매 2에서 통로 2로 가서 그 칸에 초록으로 놓인다. 통로 1의 칸은 비어 있고, 합계 작업은 아직 회색으로 멈춰 있으며 위의 칸은 2이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "받아서 고치기",
+   "role": "해 보기",
+   "title": "빈 통로는 두고 온 값부터 받습니다",
+   "body": "합계 작업은 통로 2의 3을 받자 깨어나 합계를 5로 고칩니다. 통로 1에 값이 올 때까지 기다리지 않았습니다. 보내는 쪽과 받는 쪽을 잇고 받을 값이 올 때까지 기다리게 하는 이런 통로가 채널입니다.",
+   "takeaway": "통로 1은 비어 있는데 합계가 바뀐 것을 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "맡기고 보내기"
+    ],
+    [
+     "합계",
+     "5"
+    ],
+    [
+     "잠금",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tagGap": 32,
+      "run": "running",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "device",
+      "cells": [
+       "5"
+      ],
+      "name": "합계 작업",
+      "nameSide": "below",
+      "run": "running",
+      "reveal": [
+       "cells"
+      ]
+     },
+     "pa": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 1",
+      "nameSide": "left"
+     },
+     "pb": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 2",
+      "nameSide": "below",
+      "sub": "채널",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "pa",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "pb",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "ps": {
+      "from": "pa",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "qs": {
+      "from": "pb",
+      "to": "s",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "통로 2의 3이 합계 작업으로 간다. 합계 작업은 초록이 되어 움직이고 위의 칸은 5가 된다. 통로 2의 칸은 비고 이름 아래에 채널이라고 적힌다. 통로 1은 여전히 비어 있고 선은 점선이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "우편함에 쌓기",
+   "role": "해 보기",
+   "title": "작업마다 제 우편함을 둘 수도 있습니다",
+   "body": "이번에는 재고 작업에 우편함을 하나 답니다. 합계 작업은 팔린 수 2와 3을 메시지로 보내고, 재고를 직접 고치지는 못합니다. 메시지는 온 차례대로 우편함에 쌓입니다.",
+   "takeaway": "우편함에 쌓인 두 메시지와 아직 7인 재고를 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "맡기고 보내기"
+    ],
+    [
+     "합계",
+     "5"
+    ],
+    [
+     "잠금",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tagGap": 32,
+      "run": "running",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "device",
+      "cells": [
+       "5"
+      ],
+      "name": "합계 작업",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "pa": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 1",
+      "nameSide": "left"
+     },
+     "pb": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 2",
+      "nameSide": "below",
+      "sub": "채널",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       "2",
+       "3"
+      ],
+      "name": "우편함",
+      "nameSide": "right",
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "k": {
+      "type": "device",
+      "icon": null,
+      "name": false,
+      "role": "재고 작업",
+      "tag": null,
+      "tagGap": 32,
+      "cells": [
+       "7"
+      ],
+      "run": "running"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "k"
+      ],
+      "name": "재고를 맡은 쪽",
+      "tone": null,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "pa",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "pb",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "ps": {
+      "from": "pa",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "qs": {
+      "from": "pb",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "2, 3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mk": {
+      "from": "m",
+      "to": "k",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위 구역 안에 우편함과 재고 작업이 생긴다. 합계 작업에서 2와 3이 우편함으로 가서 두 칸에 차례로 놓인다. 우편함에서 재고 작업으로 가는 선은 점선이고 재고 작업 위의 칸은 7이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나씩 꺼내기",
+   "role": "답",
+   "title": "고치는 작업이 하나뿐이라 끼어들지 못합니다",
+   "body": "재고 작업은 메시지를 하나씩 꺼내 자기 재고만 고칩니다. 이렇게 저마다 우편함과 상태를 가진 작업들이 메시지로만 일하는 방식이 액터 모델입니다. 합계도 재고도 고치는 작업이 하나뿐이라, 잠그지 않아도 경쟁 상태가 생기지 않습니다.",
+   "takeaway": "합계와 재고로 들어가는 화살표가 각각 어디서 오는지 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "맡기고 보내기"
+    ],
+    [
+     "합계",
+     "5"
+    ],
+    [
+     "잠금",
+     "필요 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tagGap": 32,
+      "run": "running",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "device",
+      "cells": [
+       "5"
+      ],
+      "name": "합계 작업",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "pa": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 1",
+      "nameSide": "left"
+     },
+     "pb": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 2",
+      "nameSide": "below",
+      "sub": "채널",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       "",
+       "3"
+      ],
+      "name": "우편함",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "device",
+      "name": false,
+      "role": "재고 작업",
+      "tagGap": 32,
+      "cells": [
+       "5"
+      ],
+      "run": "running",
+      "reveal": [
+       "cells"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "k"
+      ],
+      "name": "액터 모델: 재고",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "pa",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "pb",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "ps": {
+      "from": "pa",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "qs": {
+      "from": "pb",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "reference": true,
+      "cut": null
+     },
+     "mk": {
+      "from": "m",
+      "to": "k",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "우편함의 첫 메시지 2가 재고 작업으로 가서 재고가 7에서 5가 된다. 첫 칸은 비고 둘째 칸에는 3이 남아 있다. 구역의 이름이 액터 모델로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "마지막 하나",
+   "role": "사례",
+   "title": "하나 남은 물건도 두 번 팔리지 않습니다",
+   "body": "재고가 1개 남았는데 1개를 달라는 메시지가 둘 쌓였습니다. 재고 작업은 첫 메시지를 처리해 재고를 0으로 만든 다음에야 둘째를 꺼냅니다. 둘째는 0을 보고 품절로 답하므로, 하나를 두 사람에게 파는 일이 없습니다.",
+   "takeaway": "재고 0과 우편함에 남은 1을 함께 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "맡기고 보내기"
+    ],
+    [
+     "합계",
+     "5"
+    ],
+    [
+     "잠금",
+     "필요 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tagGap": 32,
+      "run": "running",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "device",
+      "cells": [
+       "5"
+      ],
+      "name": "합계 작업",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "pa": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 1",
+      "nameSide": "left"
+     },
+     "pb": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 2",
+      "nameSide": "below",
+      "sub": "채널",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       "",
+       "1"
+      ],
+      "name": "우편함",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "device",
+      "name": false,
+      "role": "재고 작업",
+      "tagGap": 32,
+      "cells": [
+       "0"
+      ],
+      "run": "running",
+      "tag": "다음은 품절",
+      "tagTone": "gray",
+      "reveal": [
+       "cells",
+       "tag"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "k"
+      ],
+      "name": "액터 모델: 재고",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "pa",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "pb",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "ps": {
+      "from": "pa",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "qs": {
+      "from": "pb",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "reference": true,
+      "cut": null
+     },
+     "mk": {
+      "from": "m",
+      "to": "k",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "우편함의 첫 1이 재고 작업으로 가서 재고가 0이 된다. 재고 작업 위에 다음은 품절이라고 적히고, 우편함 둘째 칸에는 1이 남아 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "함께 고치지 않고 보내고 받습니다",
+   "body": "값은 한 작업만 갖고, 나머지는 채널이나 우편함으로 부탁합니다. 언어가 보내기와 받기, 그리고 받을 때까지 기다리기를 주면 잠금 없이도 여러 작업이 맞게 협력합니다.",
+   "takeaway": "값을 가진 두 작업과 그 앞에 놓인 채널, 우편함을 짝지어 보세요.",
+   "chips": [
+    [
+     "고치는 방식",
+     "맡기고 보내기"
+    ],
+    [
+     "합계",
+     "5"
+    ],
+    [
+     "잠금",
+     "필요 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 1",
+      "tag": null,
+      "tagGap": 32,
+      "run": "running"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "spline",
+      "name": false,
+      "role": "판매 2",
+      "tagGap": 32,
+      "run": "running",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "device",
+      "cells": [
+       "5"
+      ],
+      "name": "합계 작업",
+      "nameSide": "below",
+      "run": "running"
+     },
+     "pa": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 1",
+      "nameSide": "left"
+     },
+     "pb": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       ""
+      ],
+      "name": "통로 2",
+      "nameSide": "below",
+      "sub": "채널",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "cellSnug": true,
+      "cells": [
+       "",
+       "3"
+      ],
+      "name": "우편함",
+      "nameSide": "right"
+     },
+     "k": {
+      "type": "device",
+      "name": false,
+      "role": "재고 작업",
+      "tagGap": 32,
+      "cells": [
+       "5"
+      ],
+      "run": "running"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "k"
+      ],
+      "name": "액터 모델: 재고",
+      "tone": "teal",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "pa",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "bp": {
+      "from": "b",
+      "to": "pb",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "ps": {
+      "from": "pa",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "qs": {
+      "from": "pb",
+      "to": "s",
+      "carry": null,
+      "phase": null,
+      "waiting": true,
+      "reference": null,
+      "cut": null
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": null,
+      "phase": null,
+      "waiting": null,
+      "reference": true,
+      "cut": null
+     },
+     "mk": {
+      "from": "m",
+      "to": "k",
+      "reference": true
+     }
+    },
+    "memo": "값은 한 작업만 + 나머지는 메시지"
+   },
+   "description": "왼쪽의 판매 작업 둘이 채널을 거쳐 합계 작업에, 합계 작업이 우편함을 거쳐 재고 작업에 이어진다. 합계는 5, 재고는 5이고 우편함에는 3이 남아 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-20.8, 0], "b": [0, -20], "pa": [-10.9, 0], "pb": [0, -10.3], "s": [0, 0], "m": [0, 14.2], "k": [-11.8, 14.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
