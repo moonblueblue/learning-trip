@@ -4209,14 +4209,18 @@ const courseCatalog = {
             },
             {
               "id": "26",
-              "ref": "parallel-distributed/app-cache"
+              "ref": "parallel-distributed/loadbalancing"
             },
             {
               "id": "27",
-              "ref": "parallel-distributed/cache-writes"
+              "ref": "parallel-distributed/app-cache"
             },
             {
               "id": "28",
+              "ref": "parallel-distributed/cache-writes"
+            },
+            {
+              "id": "29",
               "ref": "parallel-distributed/stale-cache"
             }
           ]
@@ -4229,23 +4233,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "parallel-distributed/leader-follower"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "parallel-distributed/sync-async-replication"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "parallel-distributed/replication-lag"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "parallel-distributed/multi-leader"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "parallel-distributed/quorum"
             }
           ]
@@ -4258,15 +4262,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "parallel-distributed/sharding-tradeoffs"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "parallel-distributed/unreliable-network"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "parallel-distributed/clocks"
             }
           ]
@@ -4279,19 +4283,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4304,11 +4308,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4321,15 +4325,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4342,11 +4346,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15510,6 +15514,21 @@ const courseCatalog = {
           "page": "parallel-distributed/scaling-out.html"
         },
         {
+          "id": "loadbalancing",
+          "title": "요청을 서버 셋에 나누는 규칙",
+          "titleEn": "Rules for sharing requests among three servers",
+          "question": "요청 열두 개를 서버 세 대에 나눌 때, 어떤 규칙이어야 한 대에만 몰리지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/scaling-out",
+            "os/round-robin",
+            "algorithms/hash",
+            "network/http",
+            "computing-basics/client-server"
+          ],
+          "page": "parallel-distributed/loadbalancing.html"
+        },
+        {
           "id": "sharding-tradeoffs",
           "title": "통째로 나눌까, 고르게 흩을까",
           "titleEn": "Whole customers, or spread evenly?",
@@ -18822,6 +18841,7 @@ const courseCatalog = {
     "parallel-distributed/transparency": "parallel-distributed",
     "parallel-distributed/dht": "parallel-distributed",
     "parallel-distributed/scaling-out": "parallel-distributed",
+    "parallel-distributed/loadbalancing": "parallel-distributed",
     "parallel-distributed/app-cache": "parallel-distributed",
     "parallel-distributed/cache-writes": "parallel-distributed",
     "parallel-distributed/stale-cache": "parallel-distributed",
