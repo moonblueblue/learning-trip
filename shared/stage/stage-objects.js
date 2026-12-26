@@ -1277,10 +1277,10 @@ Stage.objects = (() => {
     const w = e.w ?? (compact ? 60 : FACING.w), h = e.h ?? (compact ? 32 : FACING.h);
     const bezel = compact ? 5 : FACING.bezel, rim = compact ? 3 : FACING.rim;
     const W = w + bezel * 2, H = h + bezel * 2;
-    const foot = W * .15;
-    const scale = W / 340;
+    const foot = W * (compact ? .30 : .15);
+    const scale = W / 340 * (compact ? 2 : 1);
     const stand = {depth: FACING.foot.depth * scale, h: FACING.foot.h * scale, neck: FACING.foot.neck * scale,
-      rise: FACING.neck * scale, radius: 8 * scale, scale};
+      rise: (compact ? 30 : FACING.neck) * scale, radius: 8 * scale, scale};
     return {w, h, W, H, top: -stand.rise - H, foot, bezel, rim, compact, stand};
   }
   function facingOutlines(e) {
