@@ -4545,6 +4545,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "programming-languages/bottom-up-parsing"
+            },
+            {
+              "id": "16",
+              "ref": "programming-languages/error-recovery"
             }
           ]
         },
@@ -4556,11 +4560,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4573,15 +4577,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4594,11 +4598,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4611,23 +4615,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16508,6 +16512,19 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "programming-languages/bottom-up-parsing.html"
+        },
+        {
+          "id": "error-recovery",
+          "title": "구문 오류 복구",
+          "titleEn": "Error recovery",
+          "question": "첫 줄에 괄호를 빠뜨렸는데 왜 뒤의 줄까지 검사할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/recursive-descent",
+            "programming-languages/scanner-automata",
+            "programming/syntax-errors"
+          ],
+          "page": "programming-languages/error-recovery.html"
         }
       ]
     },
@@ -19677,6 +19694,7 @@ const courseCatalog = {
     "programming-languages/ambiguity": "programming-languages",
     "programming-languages/recursive-descent": "programming-languages",
     "programming-languages/bottom-up-parsing": "programming-languages",
+    "programming-languages/error-recovery": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
