@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="꺼내면 지우는 큐와 지우지 않고 쌓아 두는 로그는, 새로 읽는 쪽이 붙을 때 무엇이 다를까요?">
+<title>지우지 않고 쌓아 두는 로그</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a0d7f50caaa0c9a0"></script>
+<script defer blocking="render" src="./event-streams.en.js?v=4531e83b781abd4d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 맡겨 두고 나중에 처리하기</p>
+    <h1>지우지 않고 쌓아 두는 로그</h1>
+    <p>꺼내면 지우는 큐와 지우지 않고 쌓아 두는 로그는, 새로 읽는 쪽이 붙을 때 무엇이 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">새로 붙은 통계 서버</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">새로 붙은 통계 서버</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/event-streams.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// A-1은 주문 A의 첫 이벤트, A-2는 주문 A의 둘째 이벤트다. B도 같다. 자리 번호는 0부터 센다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "꺼내면 지우는 큐와 지우지 않고 쌓아 두는 로그는, 새로 읽는 쪽이 붙을 때 무엇이 다를까요?",
+ "terms": [
+  {
+   "term": "이벤트 스트림",
+   "meaning": "일어난 이벤트를 차례대로 끝없이 이어 붙인 흐름. 읽는 쪽이 읽어도 지워지지 않는다.",
+   "step": 2
+  },
+  {
+   "term": "로그 기반 메시지 브로커",
+   "meaning": "메시지를 꺼내도 지우지 않고 로그로 덧붙여 두며, 읽는 쪽마다 어디까지 읽었는지만 적어 두는 메시지 브로커.",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늦게 붙기",
+   "role": "문제",
+   "title": "큐에서는 늦게 붙으면 읽을 것이 없습니다",
+   "body": "주문에서 생긴 이벤트 A-1, B-1, A-2가 큐에 있었고 배송 서버가 셋을 모두 꺼내 갔습니다. 큐는 꺼낸 것을 지웁니다. 그 뒤에 통계 서버가 새로 붙었는데, 큐가 비어 있어 읽을 것이 없습니다.",
+   "takeaway": "점선만 남은 큐와 두 서버로 가는 선을 견주어 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "0개"
+    ],
+    [
+     "읽는 쪽",
+     "배송"
+    ],
+    [
+     "다음 자리",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "메시지 큐",
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "labels": [
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "labelW": 3.2
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "배송 서버",
+      "nameSide": "left",
+      "tag": "셋 읽음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "통계 서버",
+      "nameSide": "below",
+      "tag": "새로 붙음",
+      "tagTone": "gray",
+      "done": null
+     }
+    },
+    "links": {
+     "qb": {
+      "from": "q",
+      "to": "b",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "A-1, B-1, A-2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": null,
+      "fromPart": "cell-3",
+      "toPart": null
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "waiting": true,
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "bend": null,
+      "fromPart": "cell-0",
+      "toPart": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 메시지 큐의 다섯 칸이 모두 점선입니다. 거기서 A-1, B-1, A-2가 뒤쪽의 배송 서버로 가고, 배송 서버는 초록이며 셋 읽음이라고 적혀 있습니다. 앞쪽의 통계 서버로 가는 선은 점선이고 새로 붙음이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남겨 두기",
+   "role": "해 보기",
+   "title": "읽어도 지우지 않으면 셋이 그대로 남습니다",
+   "body": "이번에는 같은 이벤트를 지우지 않는 판에 쌓아 둡니다. 배송 서버가 셋을 읽어도 칸은 그대로이고, 배송 서버는 다음에 읽을 자리만 적습니다. 이렇게 일어난 이벤트를 차례대로 이어 붙인 흐름이 이벤트 스트림이고, 칸 옆의 자리 번호를 offset이라고 씁니다.",
+   "takeaway": "배송 서버가 읽은 뒤에도 차 있는 세 칸을 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "3개"
+    ],
+    [
+     "읽는 쪽",
+     "배송"
+    ],
+    [
+     "다음 자리",
+     "3번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "배송 서버",
+      "nameSide": "left",
+      "tag": "다음 3번",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "통계 서버",
+      "nameSide": "below",
+      "tag": "새로 붙음",
+      "tagTone": "gray",
+      "done": null
+     },
+     "s": {
+      "type": "slots-row",
+      "name": "이벤트 스트림",
+      "tone": "teal",
+      "cells": [
+       "A-1",
+       "B-1",
+       "A-2",
+       null,
+       null
+      ],
+      "labels": [
+       "0번",
+       "1번",
+       "2번",
+       "3번",
+       "4번"
+      ],
+      "labelW": 3.2
+     }
+    },
+    "links": {
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "A-1, B-1, A-2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": null,
+      "fromPart": "cell-3",
+      "toPart": null
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "waiting": true,
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "bend": null,
+      "fromPart": "cell-0",
+      "toPart": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 이벤트 스트림의 앞 세 칸에 A-1, B-1, A-2가 차 있고 뒤 두 칸은 점선입니다. 칸 옆에 0번부터 4번까지 적혀 있습니다. A-1, B-1, A-2가 배송 서버로 가고 배송 서버에는 다음 3번이라고 적혀 있습니다. 통계 서버로 가는 선은 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝에 덧붙이기",
+   "role": "해 보기",
+   "title": "새 이벤트는 끝에 붙고, 위치만 옮겨 갑니다",
+   "body": "새 이벤트 B-2가 생기면 중간 서버가 스트림의 맨 끝 칸에 덧붙입니다. 배송 서버는 적어 둔 3번부터 읽고 위치를 4번으로 옮깁니다. 메시지를 지우지 않고 읽는 쪽마다 위치만 적는 이런 서버가 로그 기반 메시지 브로커이고, Kafka가 그 예입니다.",
+   "takeaway": "B-2가 들어간 칸과 배송 서버의 다음 번호를 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "4개"
+    ],
+    [
+     "읽는 쪽",
+     "배송"
+    ],
+    [
+     "다음 자리",
+     "4번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "배송 서버",
+      "nameSide": "left",
+      "tag": "다음 4번",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "통계 서버",
+      "nameSide": "below",
+      "tag": "새로 붙음",
+      "tagTone": "gray",
+      "done": null
+     },
+     "s": {
+      "type": "slots-row",
+      "name": "이벤트 스트림",
+      "tone": "teal",
+      "cells": [
+       "A-1",
+       "B-1",
+       "A-2",
+       "B-2",
+       null
+      ],
+      "labels": [
+       "0번",
+       "1번",
+       "2번",
+       "3번",
+       "4번"
+      ],
+      "labelW": 3.2,
+      "reveal": [
+       3
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "중간 서버",
+      "nameSide": "right",
+      "tag": "로그 기반 메시지 브로커",
+      "tagTone": "teal"
+     }
+    },
+    "links": {
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "B-2",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "fromPart": "cell-3"
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "waiting": true,
+      "reference": null,
+      "carry": null,
+      "phase": null,
+      "bend": null,
+      "fromPart": "cell-0",
+      "toPart": null
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "B-2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위의 중간 서버에서 B-2가 스트림의 넷째 칸으로 들어가고, 거기서 배송 서버로 갑니다. 앞의 세 칸은 그대로입니다. 배송 서버에는 다음 4번이라고 적혀 있고, 중간 서버 위에는 로그 기반 메시지 브로커라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음부터 읽기",
+   "role": "답",
+   "title": "늦게 붙어도 처음부터 모두 읽습니다",
+   "body": "통계 서버는 자기 위치를 0번에 두고 넷을 처음부터 읽습니다. 배송 서버의 위치는 그대로 4번입니다. 큐에서는 비어 있던 것이 로그에는 남아 있어, 여러 서버가 같은 흐름을 서로 방해하지 않고 따로 읽습니다.",
+   "takeaway": "통계 서버로 가는 선이 몇 번 칸에서 나오는지 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "4개"
+    ],
+    [
+     "읽는 쪽",
+     "통계"
+    ],
+    [
+     "다음 자리",
+     "4번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "배송 서버",
+      "nameSide": "left",
+      "tag": "다음 4번",
+      "tagTone": "green",
+      "done": true
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "통계 서버",
+      "nameSide": "below",
+      "tag": "다음 4번",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "s": {
+      "type": "slots-row",
+      "name": "이벤트 스트림",
+      "tone": "teal",
+      "cells": [
+       "A-1",
+       "B-1",
+       "A-2",
+       "B-2",
+       null
+      ],
+      "labels": [
+       "0번",
+       "1번",
+       "2번",
+       "3번",
+       "4번"
+      ],
+      "labelW": 3.2
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "중간 서버",
+      "nameSide": "right",
+      "tag": "로그 기반 메시지 브로커",
+      "tagTone": "teal"
+     }
+    },
+    "links": {
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "fromPart": "cell-3",
+      "reference": true
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "carry": {
+       "value": "A-1 ~ B-2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "fromPart": "cell-0"
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "스트림의 0번 칸에서 나온 선을 따라 A-1부터 B-2까지가 통계 서버로 갑니다. 통계 서버는 초록이 되고 다음 4번이라고 적힙니다. 스트림의 네 칸과 배송 서버의 다음 4번은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되감기",
+   "role": "사례",
+   "title": "위치를 앞으로 되돌리면 다시 읽습니다",
+   "body": "배송 서버가 1번부터 주소를 잘못 처리한 것을 알았습니다. 위치를 4번에서 1번으로 되돌리면 B-1부터 다시 읽을 수 있습니다. 통계 서버의 위치는 배송 서버와 따로라서 바뀌지 않습니다.",
+   "takeaway": "배송 서버로 가는 선이 어느 칸으로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "4개"
+    ],
+    [
+     "읽는 쪽",
+     "배송"
+    ],
+    [
+     "다음 자리",
+     "1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "배송 서버",
+      "nameSide": "left",
+      "tag": "1번부터 다시",
+      "tagTone": "amber",
+      "done": true
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "통계 서버",
+      "nameSide": "below",
+      "tag": "다음 4번",
+      "tagTone": "green",
+      "done": true
+     },
+     "s": {
+      "type": "slots-row",
+      "name": "이벤트 스트림",
+      "tone": "teal",
+      "cells": [
+       "A-1",
+       "B-1",
+       "A-2",
+       "B-2",
+       null
+      ],
+      "labels": [
+       "0번",
+       "1번",
+       "2번",
+       "3번",
+       "4번"
+      ],
+      "labelW": 3.2
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "중간 서버",
+      "nameSide": "right",
+      "tag": "로그 기반 메시지 브로커",
+      "tagTone": "teal"
+     }
+    },
+    "links": {
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "fromPart": "cell-1",
+      "carry": {
+       "value": "B-1, A-2, B-2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "sc": {
+      "from": "s",
+      "to": "c",
+      "fromPart": "cell-0",
+      "reference": true
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "배송 서버로 가는 선이 스트림의 1번 칸에서 나와 B-1, A-2, B-2를 다시 나릅니다. 배송 서버에는 1번부터 다시라고 적혀 있습니다. 통계 서버의 다음 4번은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나눠 쌓기",
+   "role": "사례",
+   "title": "이벤트가 많으면 주문마다 나눠 쌓습니다",
+   "body": "이벤트가 많아지면 스트림을 분할 둘로 나눠 쌓습니다. 주문 A의 이벤트는 모두 분할 A로, 주문 B의 이벤트는 모두 분할 B로 갑니다. 칸 옆의 시간은 그 이벤트가 쌓인 때이고, 자리 번호는 분할마다 0번부터 따로 셉니다.",
+   "takeaway": "분할마다 시간이 어떤 차례로 놓였는지 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "4개"
+    ],
+    [
+     "읽는 쪽",
+     "아직 없음"
+    ],
+    [
+     "다음 자리",
+     "0번 · 0번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "중간 서버",
+      "nameSide": "right",
+      "tag": "로그 기반 메시지 브로커",
+      "tagTone": "teal",
+      "at": "mm"
+     },
+     "pa": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "A-1",
+       "A-2"
+      ],
+      "labels": [
+       "1초",
+       "3초"
+      ],
+      "labelW": 3.2,
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "pb": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "B-1",
+       "B-2"
+      ],
+      "labels": [
+       "2초",
+       "4초"
+      ],
+      "labelW": 3.2,
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "na": {
+      "type": "label",
+      "at": "pa",
+      "dx": -8.8,
+      "dy": 1.7,
+      "text": "이벤트 스트림",
+      "sub": "분할 A"
+     },
+     "nb": {
+      "type": "label",
+      "at": "pb",
+      "dx": 8.4,
+      "dy": -2.8,
+      "text": "이벤트 스트림",
+      "sub": "분할 B"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "pa",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "A-1, A-2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x",
+      "fromPart": null,
+      "toPart": null
+     },
+     "mb": {
+      "from": "m",
+      "to": "pb",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "B-1, B-2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x",
+      "fromPart": null,
+      "toPart": null
+     }
+    },
+    "memo": null
+   },
+   "description": "중간 서버에서 A-1과 A-2가 분할 A로, B-1과 B-2가 분할 B로 갈라져 들어갑니다. 분할 A의 칸에는 1초와 3초, 분할 B의 칸에는 2초와 4초가 적혀 있습니다. 두 판의 이름은 모두 이벤트 스트림이고 둘째 줄에 분할 A, 분할 B라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘 다 읽기",
+   "role": "사례",
+   "title": "차례는 분할 안에서만 지켜집니다",
+   "body": "통계 서버가 두 분할을 읽으며, 읽은 차례대로 자기 판에 적었습니다. A-1 다음에 A-2, B-1 다음에 B-2가 오는 차례는 지켜졌습니다. 그런데 4초에 쌓인 B-2를 1초에 쌓인 A-1보다 먼저 읽어, 분할 사이의 차례는 섞였습니다.",
+   "takeaway": "통계가 읽은 차례 판의 시간과 분할 안의 시간을 견주어 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "4개"
+    ],
+    [
+     "읽는 쪽",
+     "통계"
+    ],
+    [
+     "다음 자리",
+     "2번 · 2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "중간 서버",
+      "nameSide": "right",
+      "tag": "로그 기반 메시지 브로커",
+      "tagTone": "teal",
+      "at": "mm"
+     },
+     "pa": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "A-1",
+       "A-2"
+      ],
+      "labels": [
+       "1초",
+       "3초"
+      ],
+      "labelW": 3.2
+     },
+     "pb": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "B-1",
+       "B-2"
+      ],
+      "labels": [
+       "2초",
+       "4초"
+      ],
+      "labelW": 3.2
+     },
+     "na": {
+      "type": "label",
+      "at": "pa",
+      "dx": -8.8,
+      "dy": 1.7,
+      "text": "이벤트 스트림",
+      "sub": "분할 A"
+     },
+     "nb": {
+      "type": "label",
+      "at": "pb",
+      "dx": 8.4,
+      "dy": -2.8,
+      "text": "이벤트 스트림",
+      "sub": "분할 B"
+     },
+     "r": {
+      "type": "slots-row",
+      "name": "통계가 읽은 차례",
+      "nameSide": "below",
+      "cells": [
+       "B-1",
+       "B-2",
+       "A-1",
+       "A-2"
+      ],
+      "labels": [
+       "2초",
+       "4초",
+       "1초",
+       "3초"
+      ],
+      "labelW": 3.2,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "pa",
+      "reference": true,
+      "bend": "x"
+     },
+     "mb": {
+      "from": "m",
+      "to": "pb",
+      "reference": true,
+      "bend": "x"
+     },
+     "ar": {
+      "from": "pa",
+      "to": "r",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "A-1, A-2",
+       "tone": "green"
+      },
+      "phase": 0,
+      "bend": "y",
+      "fromPart": null,
+      "toPart": null
+     },
+     "br": {
+      "from": "pb",
+      "to": "r",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "B-1, B-2",
+       "tone": "green"
+      },
+      "phase": 0,
+      "bend": "y",
+      "fromPart": null,
+      "toPart": null
+     }
+    },
+    "memo": null
+   },
+   "description": "분할 A와 분할 B에서 이벤트가 앞쪽의 통계가 읽은 차례 판으로 갑니다. 판에는 B-1, B-2, A-1, A-2가 차례로 있고 옆에 2초, 4초, 1초, 3초가 적혀 있습니다. 두 분할의 칸은 그대로 차 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "지우지 않고 쌓고, 읽는 쪽마다 위치만 옮깁니다",
+   "body": "통계 서버가 처음으로 되감아 다시 읽으니 이번에는 다르게 섞였지만, A-1은 여전히 A-2보다 앞이고 B-1은 B-2보다 앞입니다. 큐는 꺼내면 지워서 늦게 온 쪽이 읽을 것이 없습니다. 로그는 그대로 두고 위치만 옮겨서, 누구든 처음부터 읽고 다시 읽을 수 있습니다.",
+   "takeaway": "다시 읽은 차례에서 A끼리, B끼리의 앞뒤를 보세요.",
+   "chips": [
+    [
+     "남은 이벤트",
+     "4개"
+    ],
+    [
+     "읽는 쪽",
+     "통계"
+    ],
+    [
+     "다음 자리",
+     "2번 · 2번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "중간 서버",
+      "nameSide": "right",
+      "tag": "로그 기반 메시지 브로커",
+      "tagTone": "teal",
+      "at": "mm"
+     },
+     "pa": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "A-1",
+       "A-2"
+      ],
+      "labels": [
+       "1초",
+       "3초"
+      ],
+      "labelW": 3.2
+     },
+     "pb": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "B-1",
+       "B-2"
+      ],
+      "labels": [
+       "2초",
+       "4초"
+      ],
+      "labelW": 3.2
+     },
+     "na": {
+      "type": "label",
+      "at": "pa",
+      "dx": -8.8,
+      "dy": 1.7,
+      "text": "이벤트 스트림",
+      "sub": "분할 A"
+     },
+     "nb": {
+      "type": "label",
+      "at": "pb",
+      "dx": 8.4,
+      "dy": -2.8,
+      "text": "이벤트 스트림",
+      "sub": "분할 B"
+     },
+     "r": {
+      "type": "slots-row",
+      "name": "통계가 읽은 차례",
+      "nameSide": "below",
+      "cells": [
+       "A-1",
+       "B-1",
+       "B-2",
+       "A-2"
+      ],
+      "labels": [
+       "1초",
+       "2초",
+       "4초",
+       "3초"
+      ],
+      "labelW": 3.2,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "pa",
+      "reference": true,
+      "bend": "x"
+     },
+     "mb": {
+      "from": "m",
+      "to": "pb",
+      "reference": true,
+      "bend": "x"
+     },
+     "ar": {
+      "from": "pa",
+      "to": "r",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "A-1, A-2",
+       "tone": "green"
+      },
+      "phase": 0,
+      "bend": "y",
+      "fromPart": null,
+      "toPart": null
+     },
+     "br": {
+      "from": "pb",
+      "to": "r",
+      "waiting": null,
+      "reference": null,
+      "carry": {
+       "value": "B-1, B-2",
+       "tone": "green"
+      },
+      "phase": 0,
+      "bend": "y",
+      "fromPart": null,
+      "toPart": null
+     }
+    },
+    "memo": "큐는 꺼내면 지움, 로그는 두고 위치만 옮김"
+   },
+   "description": "두 분할의 칸은 그대로이고 이벤트가 다시 통계가 읽은 차례 판으로 갑니다. 이번에는 A-1, B-1, B-2, A-2의 차례이고 옆에 1초, 2초, 4초, 3초가 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [0, 0], "s": [0, 0], "b": [-13, 3.4], "c": [14.5, -6.8], "m": [0, 17.6], "pa": [-7.5, 0], "pb": [7.5, 0], "mm": [0, 13.4], "r": [0, -17.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

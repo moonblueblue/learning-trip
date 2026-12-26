@@ -4311,6 +4311,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "parallel-distributed/queue"
+            },
+            {
+              "id": "41",
+              "ref": "parallel-distributed/event-streams"
             }
           ]
         },
@@ -4322,7 +4326,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "parallel-distributed/mapreduce"
             }
           ]
@@ -15371,6 +15375,20 @@ const courseCatalog = {
           "page": "parallel-distributed/logical-clocks.html"
         },
         {
+          "id": "event-streams",
+          "title": "지우지 않고 쌓아 두는 로그",
+          "titleEn": "A log that keeps everything",
+          "question": "꺼내면 지우는 큐와 지우지 않고 쌓아 두는 로그는, 새로 읽는 쪽이 붙을 때 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/queue",
+            "database/write-ahead-log",
+            "database/partitioning",
+            "software-engineering/event-driven"
+          ],
+          "page": "parallel-distributed/event-streams.html"
+        },
+        {
           "id": "vector-clocks",
           "title": "서버마다 한 칸씩 세어 견주기",
           "titleEn": "A cell for each server",
@@ -18697,6 +18715,7 @@ const courseCatalog = {
     "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
+    "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/mapreduce": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
