@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="준비됐다고 답한 뒤 조정자가 멈췄습니다. 참여 서버가 스스로 커밋하거나 롤백해도 될까요?">
+<title>준비 뒤에 멈춘 조정자</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a6ae36ca7d9e6a00"></script>
+<script defer blocking="render" src="./coordinator-failure.en.js?v=54c496116960790c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 여러 곳의 변경을 한 묶음으로</p>
+    <h1>준비 뒤에 멈춘 조정자</h1>
+    <p>준비됐다고 답한 뒤 조정자가 멈췄습니다. 참여 서버가 스스로 커밋하거나 롤백해도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">좌석 7의 잠금</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">좌석 7의 잠금</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/coordinator-failure.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 보라는 잠근 채 대기, 초록은 커밋, 주황은 롤백, 빨강은 멈춤입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "준비됐다고 답한 뒤 조정자가 멈췄습니다. 참여 서버가 스스로 커밋하거나 롤백해도 될까요?",
+ "terms": [
+  {
+   "term": "불확실 상태",
+   "meaning": "준비됐다고 답하고 최종 결정을 모르는 동안",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "질문",
+   "role": "문제",
+   "title": "좌석과 결제를 함께 처리합니다",
+   "body": "좌석 예약과 결제를 서로 다른 서버가 맡습니다. 둘 다 반영하거나 둘 다 취소해야 합니다. 2단계 커밋의 첫 단계에서 조정자는 각 서버에 준비할 수 있는지 묻습니다. 그림에서는 좌석 쪽을 따라갑니다.",
+   "takeaway": "좌석 쪽이 준비한 뒤 답이 끊기면 어떻게 될까요?",
+   "chips": [
+    [
+     "상황",
+     "좌석과 결제"
+    ],
+    [
+     "조건",
+     "2단계 커밋"
+    ],
+    [
+     "결과",
+     "준비 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "좌석 7 확인",
+      "tint": "tripBase",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자",
+      "name": false,
+      "tagGap": 36,
+      "tag": "준비 요청",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "준비",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "좌석과 결제 · 2단계 커밋 · 준비 확인 · 참여 서버 · 좌석 7 확인 · 조정자 · 준비 요청"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "준비",
+   "role": "해 보기",
+   "title": "준비됐다는 답은 약속입니다",
+   "body": "참여 서버는 좌석 7을 잠그고 복구에 필요한 준비 기록을 남긴 뒤 준비됐다고 답합니다. 이제 조정자가 커밋을 정하면 반드시 반영해야 합니다. 아직 좌석 예약을 확정한 것은 아닙니다.",
+   "takeaway": "준비 기록과 최종 결정을 구별하세요.",
+   "chips": [
+    [
+     "상황",
+     "첫 단계"
+    ],
+    [
+     "조건",
+     "좌석 7 잠금"
+    ],
+    [
+     "결과",
+     "결정 전"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "잠금, 준비됨",
+      "tint": "yellow"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자",
+      "name": false,
+      "tagGap": 36,
+      "tag": "준비 답 수신",
+      "tint": "tripBase",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "path": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "준비됨",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 단계 · 좌석 7 잠금 · 결정 전 · 참여 서버 · 잠금, 준비됨 · 조정자 · 준비 답 수신"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "단절",
+   "role": "해 보기",
+   "title": "결정을 받기 전에 연락이 끊깁니다",
+   "body": "조정자가 멈췄습니다. 결제 쪽이 이미 커밋했다면 좌석만 취소할 수 없습니다. 반대로 결제가 실패해 롤백이 정해졌다면 좌석만 확정할 수도 없습니다. 이렇게 준비한 뒤 결정을 모르는 동안이 불확실 상태입니다.",
+   "takeaway": "결정을 못 받은 서버가 잠금을 쥐고 있습니다.",
+   "chips": [
+    [
+     "상황",
+     "결정 미수신"
+    ],
+    [
+     "조건",
+     "임의 결정 금지"
+    ],
+    [
+     "결과",
+     "잠금 유지, 대기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "불확실 상태",
+      "tint": "purple"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자",
+      "name": false,
+      "tagGap": 36,
+      "tag": "멈춤",
+      "tint": "red"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "결정 미수신 · 임의 결정 금지 · 잠금 유지, 대기 · 참여 서버 · 불확실 상태 · 조정자 · 멈춤"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "대기",
+   "role": "답",
+   "title": "시간이 지나도 결과를 확인해야 합니다",
+   "body": "결정을 아는 다른 서버도 없다면 잠금을 쥐고 기다립니다. 그동안 다른 주문은 좌석 7을 잡지 못합니다. 조정자가 돌아오자 참여 서버가 기록된 결정을 묻습니다. 응답을 받기 전까지는 기다립니다.",
+   "takeaway": "조정자가 돌아온 것만으로는 잠금을 풀 수 없습니다.",
+   "chips": [
+    [
+     "상황",
+     "결정 조회"
+    ],
+    [
+     "조건",
+     "다른 주문 대기"
+    ],
+    [
+     "결과",
+     "잠금 그대로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "불확실 상태",
+      "tint": "purple"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자",
+      "name": false,
+      "tagGap": 36,
+      "tag": "복귀, 기록 확인",
+      "tint": "yellow",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "path": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "결정 요청",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "결정 조회 · 다른 주문 대기 · 잠금 그대로 · 참여 서버 · 불확실 상태 · 조정자 · 복귀, 기록 확인"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확정",
+   "role": "사례",
+   "title": "커밋을 받으면 예약을 반영합니다",
+   "body": "모두 준비했고 조정자에 커밋이 기록된 경우입니다. 두 번째 단계에서 그 결정을 받은 참여 서버는 예약을 반영하고 결과를 기록한 뒤 잠금을 풉니다.",
+   "takeaway": "잠금을 푼 뒤에도 좌석 7은 예약돼 있습니다.",
+   "chips": [
+    [
+     "상황",
+     "둘째 단계"
+    ],
+    [
+     "조건",
+     "커밋 수신"
+    ],
+    [
+     "결과",
+     "예약, 잠금 해제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "불확실 상태 끝",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자",
+      "name": false,
+      "tagGap": 36,
+      "tag": "커밋 기록",
+      "tint": "green"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "커밋",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 단계 · 커밋 수신 · 예약, 잠금 해제 · 참여 서버 · 불확실 상태 끝 · 조정자 · 커밋 기록"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "취소",
+   "role": "사례",
+   "title": "롤백을 받으면 좌석을 돌려놓습니다",
+   "body": "이번에는 같은 준비 시점에서 결제 쪽이 거절한 경우를 봅니다. 조정자는 롤백을 기록합니다. 그 결정을 받은 좌석 쪽도 준비한 변경을 취소하고 잠금을 풉니다.",
+   "takeaway": "앞의 커밋 사례와 좌석의 결과를 비교하세요.",
+   "chips": [
+    [
+     "상황",
+     "다른 경우"
+    ],
+    [
+     "조건",
+     "롤백 수신"
+    ],
+    [
+     "결과",
+     "빈자리, 잠금 해제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "불확실 상태 해소",
+      "tint": "orange",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자",
+      "name": false,
+      "tagGap": 36,
+      "tag": "롤백 기록",
+      "tint": "orange"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "롤백",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 경우 · 롤백 수신 · 빈자리, 잠금 해제 · 참여 서버 · 불확실 상태 해소 · 조정자 · 롤백 기록"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복제",
+   "role": "사례",
+   "title": "결정 기록을 세 곳에 맡깁니다",
+   "body": "4단계처럼 참여 서버가 결정을 기다립니다. 이번 조정자는 세 기계로 이루어집니다. 준비 답을 모은 뒤 세 대 중 두 대 이상이 합의 절차로 같은 커밋 결정을 확정해 둡니다. 참여 서버는 아직 그 결정을 모릅니다.",
+   "takeaway": "결정 복제와 결정 전달은 다른 일입니다.",
+   "chips": [
+    [
+     "상황",
+     "합의로 복제"
+    ],
+    [
+     "조건",
+     "3대 중 2대"
+    ],
+    [
+     "결과",
+     "좌석 잠금 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "불확실 상태",
+      "tint": "purple"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 2",
+      "name": false,
+      "tagGap": 36,
+      "tag": "기록 대기",
+      "tint": "yellow"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 3",
+      "name": false,
+      "tagGap": 36,
+      "tag": "커밋 기록",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "leader": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 1",
+      "name": false,
+      "tagGap": 36,
+      "tag": "대표, 커밋",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "path": {
+      "from": "a",
+      "to": "leader",
+      "carry": {
+       "value": "준비됨",
+       "tone": "amber"
+      }
+     },
+     "copy": {
+      "from": "leader",
+      "to": "d",
+      "carry": {
+       "value": "커밋",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "peer": {
+      "from": "d",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "합의로 복제 · 3대 중 2대 · 좌석 잠금 유지 · 참여 서버 · 불확실 상태 · 조정자 · 대표, 커밋"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고장",
+   "role": "사례",
+   "title": "대표 한 대가 멈춥니다",
+   "body": "기록을 전할 대표가 멈춰도 남은 두 대가 통신할 수 있습니다. 새 대표는 합의한 기록을 지켜야 합니다. 참여 서버는 여전히 스스로 결정할 수 없습니다.",
+   "takeaway": "멈춘 한 대와 남은 두 대를 구별하세요.",
+   "chips": [
+    [
+     "상황",
+     "대표 멈춤"
+    ],
+    [
+     "조건",
+     "2대 통신 가능"
+    ],
+    [
+     "결과",
+     "잠금, 응답 대기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "불확실 상태",
+      "tint": "purple"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 2",
+      "name": false,
+      "tagGap": 36,
+      "tag": "수신",
+      "tint": "tripBlue",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 3",
+      "name": false,
+      "tagGap": 36,
+      "tag": "커밋 기록",
+      "tint": "green"
+     },
+     "leader": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 1",
+      "name": false,
+      "tagGap": 36,
+      "tag": "대표 멈춤",
+      "tint": "red"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "leader",
+      "to": "a",
+      "cut": true
+     },
+     "peer": {
+      "from": "d",
+      "to": "c",
+      "carry": {
+       "value": "커밋",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "대표 멈춤 · 2대 통신 가능 · 잠금, 응답 대기 · 참여 서버 · 불확실 상태 · 조정자 · 대표 멈춤"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "전달",
+   "role": "정리",
+   "title": "결정을 알면 기다림이 끝납니다",
+   "body": "새 대표가 같은 커밋 결정을 보내면 좌석 쪽은 예약을 반영하고 잠금을 풉니다. 처음 대표의 복구까지 기다릴 필요가 없어집니다. 과반이 통신하지 못하면 기다림이 길어질 수 있습니다.",
+   "takeaway": "한 대뿐인 조정자가 멈췄을 때와 비교하세요.",
+   "chips": [
+    [
+     "상황",
+     "커밋 전달"
+    ],
+    [
+     "조건",
+     "원래 대표는 멈춤"
+    ],
+    [
+     "결과",
+     "대기 끝, 잠금 해제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "참여 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "불확실 상태 끝",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 2",
+      "name": false,
+      "tagGap": 36,
+      "tag": "새 대표",
+      "tint": "green"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 3",
+      "name": false,
+      "tagGap": 36,
+      "tag": "커밋 기록",
+      "tint": "green"
+     },
+     "leader": {
+      "type": "device",
+      "size": "part",
+      "icon": "git-pull-request",
+      "iconSnug": true,
+      "role": "조정자 1",
+      "name": false,
+      "tagGap": 36,
+      "tag": "대표 멈춤",
+      "tint": "red"
+     }
+    },
+    "links": {
+     "path": {
+      "from": "leader",
+      "to": "a",
+      "cut": true
+     },
+     "peer": {
+      "from": "d",
+      "to": "c",
+      "reference": true
+     },
+     "notify": {
+      "from": "c",
+      "to": "a",
+      "carry": {
+       "value": "커밋",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "커밋 전달 · 원래 대표는 멈춤 · 대기 끝, 잠금 해제 · 참여 서버 · 불확실 상태 끝 · 조정자 · 대표 멈춤"
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [13, 0], "leader": [13, 0], "c": [0, 13], "d": [13, 13]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

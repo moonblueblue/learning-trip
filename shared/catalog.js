@@ -4406,14 +4406,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "64",
-              "ref": "parallel-distributed/queue"
+              "ref": "parallel-distributed/coordinator-failure"
             },
             {
               "id": "65",
-              "ref": "parallel-distributed/event-streams"
+              "ref": "parallel-distributed/queue"
             },
             {
               "id": "66",
+              "ref": "parallel-distributed/event-streams"
+            },
+            {
+              "id": "67",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4426,11 +4430,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15941,6 +15945,20 @@ const courseCatalog = {
             "security/signatures"
           ],
           "page": "parallel-distributed/byzantine.html"
+        },
+        {
+          "id": "coordinator-failure",
+          "title": "준비 뒤에 멈춘 조정자",
+          "titleEn": "When the coordinator stops after prepare",
+          "question": "준비됐다고 답한 뒤 조정자가 멈췄습니다. 참여 서버가 스스로 커밋하거나 롤백해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/agreement",
+            "database/two-phase-commit",
+            "database/two-phase-locking",
+            "database/timestamp-optimistic"
+          ],
+          "page": "parallel-distributed/coordinator-failure.html"
         }
       ]
     },
@@ -19309,6 +19327,7 @@ const courseCatalog = {
     "parallel-distributed/consensus": "parallel-distributed",
     "parallel-distributed/coordination-service": "parallel-distributed",
     "parallel-distributed/byzantine": "parallel-distributed",
+    "parallel-distributed/coordinator-failure": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
