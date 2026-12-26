@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="시계를 맞추지 않은 기계들이 주고받은 메시지의 앞뒤를 어떻게 정할까요?">
+<title>시각 대신 수를 실어 보내기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=caaa9290885efe89"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=013d4d10c54dfc5f"></script>
+<script defer blocking="render" src="./logical-clocks.en.js?v=3cd3e93a61c299f5"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 시계 없이 순서와 대표 정하기</p>
+    <h1>시각 대신 수를 실어 보내기</h1>
+    <p>시계를 맞추지 않은 기계들이 주고받은 메시지의 앞뒤를 어떻게 정할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 서버에서 일어난 일</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 서버에서 일어난 일</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/logical-clocks.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 칸 하나가 일 하나이고, 한 서버 안에서는 왼쪽 아래의 칸이 먼저 일어났다. 같은 수를 이름으로 가르는 것은 줄을 세우는 약속일 뿐, 어느 일이 정말 먼저였는지 알려 주지는 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "시계를 맞추지 않은 기계들이 주고받은 메시지의 앞뒤를 어떻게 정할까요?",
+ "terms": [
+  {
+   "term": "선행 발생 관계",
+   "meaning": "같은 기계 안의 앞뒤 차례와, 메시지를 보낸 일이 그것을 받은 일보다 앞선다는 차례를 이어 만든 순서",
+   "step": 2
+  },
+  {
+   "term": "논리 시계",
+   "meaning": "시각이 아니라 일어난 일을 세는 수를 매겨, 앞선 일이 늘 더 작은 수를 갖게 하는 시계",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "찍힌 시각",
+   "role": "문제",
+   "title": "받은 시각이 보낸 시각보다 이릅니다",
+   "body": "서버 A가 5초에 보낸 메시지를 서버 B는 3초에 받았다고 적었습니다. 두 서버의 시계가 어긋나 있기 때문입니다. 시각을 믿을 수 없다면 무엇으로 앞뒤를 정할까요?",
+   "takeaway": "A의 보냄 칸과 B의 받음 칸에 적힌 시각을 견주어 보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "시각"
+    ],
+    [
+     "견준 수",
+     "5 → 3"
+    ],
+    [
+     "앞뒤",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A",
+      "cells": [
+       "1초",
+       "5초",
+       "6초",
+       ""
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1
+      ],
+      "harmed": null,
+      "reveal": null
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B",
+      "cells": [
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       0
+      ],
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A의 칸에 제 일 1초, 보냄 5초, 제 일 6초가, 서버 B의 칸에 받음 3초, 제 일 4초, 보냄 5초가 적혔습니다. A의 보냄에서 B의 받음으로 점선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "메시지 따라가기",
+   "role": "해 보기",
+   "title": "받으려면 먼저 보냈어야 합니다",
+   "body": "시각이 뭐라고 하든 메시지는 보낸 뒤에야 받을 수 있습니다. 한 서버 안에서는 일어난 차례도 분명합니다. 이 두 가지 앞뒤를 화살표처럼 이은 것이 선행 발생 관계입니다.",
+   "takeaway": "메시지가 어느 칸에서 나와 어느 칸에 닿는지 보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "시각"
+    ],
+    [
+     "견준 수",
+     "5 → 3"
+    ],
+    [
+     "앞뒤",
+     "보냄이 먼저"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A",
+      "cells": [
+       "1초",
+       "5초",
+       "6초",
+       ""
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B",
+      "cells": [
+       "3초",
+       "4초",
+       "5초"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 발생 관계",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "메시지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A의 보냄 칸에서 서버 B의 받음 칸으로 메시지가 갑니다. 두 서버를 두른 구역의 이름은 선행 발생 관계입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "저마다 세기",
+   "role": "해 보기",
+   "title": "저마다 세면 아직 거꾸로입니다",
+   "body": "시각을 버리고 일이 일어날 때마다 1씩 세어 봅니다. 한 서버 안에서는 1, 2, 3으로 차례가 맞습니다. 그런데 보낸 일은 2이고 받은 일은 1이라, 서버 사이에서는 거꾸로입니다.",
+   "takeaway": "화살표 양 끝의 두 수 가운데 어느 쪽이 큰지 보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "저마다 센 수"
+    ],
+    [
+     "견준 수",
+     "2 → 1"
+    ],
+    [
+     "앞뒤",
+     "거꾸로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       ""
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [],
+      "reveal": [
+       0
+      ],
+      "harmed": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 발생 관계",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "메시지",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A의 칸은 1, 2, 3으로, 서버 B의 칸도 1, 2, 3으로 바뀝니다. A의 2에서 B로 메시지가 가고, 받은 칸의 1이 붉어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수 실어 보내기",
+   "role": "해 보기",
+   "title": "온 수보다 1 큰 수를 적으면 맞습니다",
+   "body": "이번에는 메시지에 보낸 쪽의 수 2를 싣습니다. 받은 서버는 제 수와 온 수 가운데 큰 쪽에 1을 더해 3을 적습니다. 이렇게 세는 것이 논리 시계이고, 처음 낸 사람의 이름을 따 램포트 시계(Lamport)라고 합니다.",
+   "takeaway": "메시지에 실린 수와 받은 칸의 수를 견주어 보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "실어 온 수 + 1"
+    ],
+    [
+     "견준 수",
+     "2 → 3"
+    ],
+    [
+     "앞뒤",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       ""
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1
+      ],
+      "sub": "논리 시계",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B",
+      "cells": [
+       "3",
+       "4",
+       "5"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "논리 시계",
+      "tone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 발생 관계",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "받은 서버가 할 셈",
+     "lines": [
+      "제 수 0, 온 수 2",
+      "큰 쪽 2 + 1 = 3"
+     ]
+    }
+   },
+   "description": "서버 A의 보냄 칸에서 2가 서버 B의 받음 칸으로 가고, 그 칸은 초록 3, 다음 칸들은 4와 5가 됩니다. 두 서버의 이름 아래에 논리 시계라고 적히고, 카드에 큰 쪽 2 + 1 = 3이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답장 받기",
+   "role": "해 보기",
+   "title": "답장을 받아도 앞선 일이 더 작습니다",
+   "body": "B가 5를 실어 답장을 보냅니다. A는 그사이 제 일을 3까지 세었지만, 온 수 5가 더 크므로 6을 적습니다. 칸의 차례를 따라가도, 화살표를 따라가도 수가 늘 커집니다.",
+   "takeaway": "칸의 차례와 화살표 둘을 따라가며 수가 작아지는 곳이 있는지 찾아보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "실어 온 수 + 1"
+    ],
+    [
+     "견준 수",
+     "5 → 6"
+    ],
+    [
+     "앞뒤",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "6"
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1,
+       3
+      ],
+      "sub": "논리 시계",
+      "tone": "teal",
+      "reveal": [
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B",
+      "cells": [
+       "3",
+       "4",
+       "5"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       0,
+       2
+      ],
+      "sub": "논리 시계",
+      "tone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 발생 관계",
+      "clear": "all",
+      "room": 8
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "relation": true
+     },
+     "r": {
+      "from": "b",
+      "to": "a",
+      "fromPart": "cell-2",
+      "toPart": "cell-3",
+      "carry": {
+       "value": "5",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "받은 서버가 할 셈",
+     "lines": [
+      "제 수 3, 온 수 5",
+      "큰 쪽 5 + 1 = 6"
+     ]
+    }
+   },
+   "description": "서버 B의 보냄 칸에서 5가 서버 A의 받음 칸으로 가고, 그 칸은 초록 6이 됩니다. A의 칸은 1, 2, 3, 6이고 B의 칸은 3, 4, 5입니다. 카드에 큰 쪽 5 + 1 = 6이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 줄로 세우기",
+   "role": "답",
+   "title": "수가 같으면 기계 번호로 가릅니다",
+   "body": "A의 셋째 일과 B의 첫 일은 둘 다 3입니다. 수 뒤에 기계마다 정해 둔 번호, 여기서는 A와 B를 붙여 3A를 3B보다 앞에 둡니다. 그러면 겹치는 것 없이 모든 일이 한 줄로 섭니다.",
+   "takeaway": "새 줄에서 3이 적힌 두 칸이 무엇으로 갈렸는지 보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "수와 이름"
+    ],
+    [
+     "견준 수",
+     "3A, 3B"
+    ],
+    [
+     "앞뒤",
+     "한 줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "6"
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1,
+       3
+      ],
+      "sub": "논리 시계",
+      "tone": "teal",
+      "reveal": [
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B",
+      "cells": [
+       "3",
+       "4",
+       "5"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       0,
+       2
+      ],
+      "sub": "논리 시계",
+      "tone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 발생 관계",
+      "clear": "all",
+      "room": 8
+     },
+     "t": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "list-ordered",
+      "name": "전체 차례",
+      "nameSide": "below",
+      "cells": [
+       "1A",
+       "2A",
+       "3A",
+       "3B",
+       "4B",
+       "5B",
+       "6A"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "relation": true
+     },
+     "r": {
+      "from": "b",
+      "to": "a",
+      "fromPart": "cell-2",
+      "toPart": "cell-3",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "fromPart": "cell-2",
+      "toPart": "cell-4",
+      "carry": {
+       "value": "1, 2, 3, 6",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "via": [
+       [
+        14.2,
+        12.9
+       ],
+       [
+        -14.6,
+        12.9
+       ]
+      ],
+      "carry": {
+       "value": "3, 4, 5",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A에서 1, 2, 3, 6이, 서버 B에서 3, 4, 5가 왼쪽 위의 전체 차례로 갑니다. 일곱 칸은 1A, 2A, 3A, 3B, 4B, 5B, 6A이고 3A와 3B가 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호로 바꾸기",
+   "role": "사례",
+   "title": "이름 대신 기계 번호를 붙여도 갈립니다",
+   "body": "서버 A를 1번, 서버 B를 2번으로 부르면 일마다 숫자로 된 고유한 번호가 생깁니다. 소셜 서비스에서 글마다 번호를 매기는 Snowflake라는 방식도 이렇게 기계 번호를 붙입니다. 다만 센 수 대신 시각을 앞에 두어, 서버끼리 묻지 않아도 번호가 대략 시간 차례로 섭니다.",
+   "takeaway": "두 서버의 3이 고유 번호에서 무엇으로 갈렸는지 보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "수와 번호"
+    ],
+    [
+     "견준 수",
+     "3-1, 3-2"
+    ],
+    [
+     "앞뒤",
+     "한 줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A = 1",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "6"
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1,
+       3
+      ],
+      "sub": "논리 시계",
+      "tone": "teal",
+      "reveal": [
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B = 2",
+      "cells": [
+       "3",
+       "4",
+       "5"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       0,
+       2
+      ],
+      "sub": "논리 시계",
+      "tone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 발생 관계",
+      "clear": "all",
+      "room": 8
+     },
+     "t": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "list-ordered",
+      "name": "고유 번호",
+      "nameSide": "below",
+      "cells": [
+       "1-1",
+       "2-1",
+       "3-1",
+       "3-2",
+       "4-2",
+       "5-2",
+       "6-1"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "relation": true
+     },
+     "r": {
+      "from": "b",
+      "to": "a",
+      "fromPart": "cell-2",
+      "toPart": "cell-3",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "fromPart": "cell-2",
+      "toPart": "cell-4",
+      "carry": {
+       "value": "1, 2, 3, 6",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "via": [
+       [
+        14.2,
+        12.9
+       ],
+       [
+        -14.6,
+        12.9
+       ]
+      ],
+      "carry": {
+       "value": "3, 4, 5",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A의 이름표에 1, 서버 B의 이름표에 2라는 번호가 더해집니다. 서버 A에서 1, 2, 3, 6이, 서버 B에서 3, 4, 5가 왼쪽 위의 고유 번호로 가서 1-1, 2-1, 3-1, 3-2, 4-2, 5-2, 6-1로 섭니다. 3-1과 3-2가 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "시각이 없어도 앞뒤를 정할 수 있습니다",
+   "body": "선행 발생 관계로 이어진 두 일은 앞선 쪽이 더 작은 수를 갖습니다. 논리 시계가 메시지에 수를 싣고 큰 쪽에 1을 더하기 때문입니다. 수가 같은 일은 기계 번호로 갈라 한 줄로 세웁니다.",
+   "takeaway": "화살표 둘의 양 끝을 새 줄에서 찾아 앞뒤를 확인해 보세요.",
+   "chips": [
+    [
+     "적은 것",
+     "수와 이름"
+    ],
+    [
+     "견준 수",
+     "2 → 3, 5 → 6"
+    ],
+    [
+     "앞뒤",
+     "한 줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "6"
+      ],
+      "labels": [
+       "제 일",
+       "보냄",
+       "제 일",
+       "받음"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       1,
+       3
+      ],
+      "sub": "논리 시계",
+      "tone": "teal",
+      "reveal": [
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "서버 B",
+      "cells": [
+       "3",
+       "4",
+       "5"
+      ],
+      "labels": [
+       "받음",
+       "제 일",
+       "보냄"
+      ],
+      "labelW": 2.78,
+      "marked": [
+       0,
+       2
+      ],
+      "sub": "논리 시계",
+      "tone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "선행 발생 관계",
+      "clear": "all",
+      "room": 8
+     },
+     "t": {
+      "type": "slots-row",
+      "wide": true,
+      "icon": "list-ordered",
+      "name": "전체 차례",
+      "nameSide": "below",
+      "cells": [
+       "1A",
+       "2A",
+       "3A",
+       "3B",
+       "4B",
+       "5B",
+       "6A"
+      ],
+      "marked": [
+       2,
+       3
+      ],
+      "reveal": null
+     }
+    },
+    "links": {
+     "m": {
+      "from": "a",
+      "to": "b",
+      "fromPart": "cell-1",
+      "toPart": "cell-0",
+      "relation": true
+     },
+     "r": {
+      "from": "b",
+      "to": "a",
+      "fromPart": "cell-2",
+      "toPart": "cell-3",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "fromPart": "cell-2",
+      "toPart": "cell-4",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "via": [
+       [
+        14.2,
+        12.9
+       ],
+       [
+        -14.6,
+        12.9
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": "받으면 큰 수 + 1"
+   },
+   "description": "서버 A의 칸은 1, 2, 3, 6, 서버 B의 칸은 3, 4, 5이고, 왼쪽 위의 전체 차례는 1A, 2A, 3A, 3B, 4B, 5B, 6A입니다. 두 메시지의 화살표가 2에서 3으로, 5에서 6으로 이어집니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [14.2, 1.45], "t": [-14.6, -1.45]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

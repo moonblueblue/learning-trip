@@ -4273,6 +4273,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "parallel-distributed/idempotency-key"
+            },
+            {
+              "id": "36",
+              "ref": "parallel-distributed/logical-clocks"
             }
           ]
         }
@@ -15260,6 +15264,19 @@ const courseCatalog = {
             "network/sliding-window"
           ],
           "page": "parallel-distributed/clocks.html"
+        },
+        {
+          "id": "logical-clocks",
+          "title": "시각 대신 수를 실어 보내기",
+          "titleEn": "Sending a number instead of the time",
+          "question": "시계를 맞추지 않은 기계들이 주고받은 메시지의 앞뒤를 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/clocks",
+            "math/orders",
+            "math/degree-direction"
+          ],
+          "page": "parallel-distributed/logical-clocks.html"
         }
       ]
     },
@@ -18555,6 +18572,7 @@ const courseCatalog = {
     "parallel-distributed/clocks": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
+    "parallel-distributed/logical-clocks": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
