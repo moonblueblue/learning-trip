@@ -4585,6 +4585,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "programming-languages/garbage-collection"
+            },
+            {
+              "id": "17",
+              "ref": "programming-languages/reference-counting"
             }
           ]
         }
@@ -16318,6 +16322,18 @@ const courseCatalog = {
             "math/graphs"
           ],
           "page": "programming-languages/garbage-collection.html"
+        },
+        {
+          "id": "reference-counting",
+          "title": "참조 계수",
+          "titleEn": "Reference counting",
+          "question": "객체마다 자기를 가리키는 참조 수를 세어 0이 되면 바로 돌려주면, 서로를 가리키는 두 객체는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/garbage-collection",
+            "math/paths-cycles"
+          ],
+          "page": "programming-languages/reference-counting.html"
         }
       ]
     },
@@ -19488,6 +19504,7 @@ const courseCatalog = {
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
     "programming-languages/garbage-collection": "programming-languages",
+    "programming-languages/reference-counting": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
