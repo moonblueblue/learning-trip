@@ -4570,6 +4570,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "programming-languages/control-flow"
+            },
+            {
+              "id": "20",
+              "ref": "programming-languages/desugaring"
             }
           ]
         },
@@ -4581,11 +4585,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4598,15 +4602,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4619,11 +4623,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4636,23 +4640,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16592,6 +16596,20 @@ const courseCatalog = {
             "programming/parameters-return"
           ],
           "page": "programming-languages/control-flow.html"
+        },
+        {
+          "id": "desugaring",
+          "title": "구문 설탕",
+          "titleEn": "Desugaring",
+          "question": "인터프리터를 고치지 않고 for 문을 돌게 하려면, 구문 분석기는 for 문을 어떤 트리로 바꿔 넘겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/control-flow",
+            "programming-languages/parse-trees",
+            "programming-languages/declarations",
+            "programming/loops"
+          ],
+          "page": "programming-languages/desugaring.html"
         }
       ]
     },
@@ -19765,6 +19783,7 @@ const courseCatalog = {
     "programming-languages/tree-walk": "programming-languages",
     "programming-languages/environments": "programming-languages",
     "programming-languages/control-flow": "programming-languages",
+    "programming-languages/desugaring": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
