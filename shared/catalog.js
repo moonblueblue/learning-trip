@@ -4607,6 +4607,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "programming-languages/type-safety"
+            },
+            {
+              "id": "27",
+              "ref": "programming-languages/static-dynamic-typing"
             }
           ]
         },
@@ -4618,15 +4622,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4639,11 +4643,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4656,23 +4660,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16682,6 +16686,20 @@ const courseCatalog = {
             "computer-architecture/assembler"
           ],
           "page": "programming-languages/name-resolution.html"
+        },
+        {
+          "id": "static-dynamic-typing",
+          "title": "정적·동적 형 검사",
+          "titleEn": "Type checking",
+          "question": "자료형이 틀린 줄을 실행하기 전에 알려 주는 언어와 그 줄에 이르렀을 때 알려 주는 언어는 각각 무엇을 얻고 무엇을 잃을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/type-safety",
+            "programming-languages/tree-walk",
+            "programming-languages/translation-pipeline",
+            "software-engineering/analysis-tools"
+          ],
+          "page": "programming-languages/static-dynamic-typing.html"
         }
       ]
     },
@@ -19862,6 +19880,7 @@ const courseCatalog = {
     "programming-languages/name-resolution": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
+    "programming-languages/static-dynamic-typing": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/visibility": "programming-languages",
     "programming-languages/inheritance": "programming-languages",
