@@ -4562,6 +4562,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "programming-languages/tree-walk"
+            },
+            {
+              "id": "18",
+              "ref": "programming-languages/environments"
             }
           ]
         },
@@ -4573,11 +4577,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4590,15 +4594,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4611,11 +4615,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4628,23 +4632,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16553,6 +16557,21 @@ const courseCatalog = {
             "programming/error-kinds"
           ],
           "page": "programming-languages/tree-walk.html"
+        },
+        {
+          "id": "environments",
+          "title": "환경",
+          "titleEn": "Environments",
+          "question": "x를 1로 선언하고 x = x + 1을 실행하면 어디에 2를 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/tree-walk",
+            "programming-languages/declarations",
+            "programming-languages/binding-scope",
+            "programming/dictionaries",
+            "programming/state-trace"
+          ],
+          "page": "programming-languages/environments.html"
         }
       ]
     },
@@ -19724,6 +19743,7 @@ const courseCatalog = {
     "programming-languages/bottom-up-parsing": "programming-languages",
     "programming-languages/error-recovery": "programming-languages",
     "programming-languages/tree-walk": "programming-languages",
+    "programming-languages/environments": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
