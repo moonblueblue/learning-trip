@@ -4374,6 +4374,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "parallel-distributed/causal-consistency"
+            },
+            {
+              "id": "59",
+              "ref": "parallel-distributed/cap"
             }
           ]
         },
@@ -4385,15 +4389,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4406,11 +4410,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15849,6 +15853,20 @@ const courseCatalog = {
             "parallel-distributed/election"
           ],
           "page": "parallel-distributed/linearizability.html"
+        },
+        {
+          "id": "cap",
+          "title": "끊긴 두 서버의 답",
+          "titleEn": "Two servers cut apart",
+          "question": "두 서버 사이가 끊겼을 때 모든 요청에 답하면서 늘 최신 값을 보여 줄 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/consistency",
+            "parallel-distributed/linearizability",
+            "parallel-distributed/unreliable-network",
+            "computer-architecture/faults"
+          ],
+          "page": "parallel-distributed/cap.html"
         }
       ]
     },
@@ -19212,6 +19230,7 @@ const courseCatalog = {
     "parallel-distributed/consistency": "parallel-distributed",
     "parallel-distributed/linearizability": "parallel-distributed",
     "parallel-distributed/causal-consistency": "parallel-distributed",
+    "parallel-distributed/cap": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
