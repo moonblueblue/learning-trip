@@ -4529,6 +4529,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "programming-languages/grammars"
+            },
+            {
+              "id": "12",
+              "ref": "programming-languages/parse-trees"
             }
           ]
         },
@@ -4540,11 +4544,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4557,15 +4561,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4578,11 +4582,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4595,23 +4599,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16439,6 +16443,19 @@ const courseCatalog = {
             "software-engineering/models"
           ],
           "page": "programming-languages/inheritance.html"
+        },
+        {
+          "id": "parse-trees",
+          "title": "추상 구문 트리",
+          "titleEn": "Abstract syntax tree",
+          "question": "(1 + 2) * 3을 트리로 그릴 때 규칙과 괄호를 모두 남긴 트리와 계산에 필요한 것만 남긴 트리는 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/grammars",
+            "algorithms/binary-trees",
+            "math/trees-math"
+          ],
+          "page": "programming-languages/parse-trees.html"
         }
       ]
     },
@@ -19604,6 +19621,7 @@ const courseCatalog = {
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
+    "programming-languages/parse-trees": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
