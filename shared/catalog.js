@@ -4563,6 +4563,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "programming-languages/visibility"
+            },
+            {
+              "id": "16",
+              "ref": "programming-languages/inheritance"
             }
           ]
         },
@@ -4574,11 +4578,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4591,23 +4595,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16423,6 +16427,18 @@ const courseCatalog = {
             "computer-architecture/float"
           ],
           "page": "programming-languages/type-safety.html"
+        },
+        {
+          "id": "inheritance",
+          "title": "상속",
+          "titleEn": "Inheritance",
+          "question": "저축 계좌가 일반 계좌의 코드를 그대로 물려받고 이자 계산만 더하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/visibility",
+            "software-engineering/models"
+          ],
+          "page": "programming-languages/inheritance.html"
         }
       ]
     },
@@ -19592,6 +19608,7 @@ const courseCatalog = {
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/visibility": "programming-languages",
+    "programming-languages/inheritance": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
