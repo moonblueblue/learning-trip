@@ -4349,6 +4349,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "parallel-distributed/vector-clocks"
+            },
+            {
+              "id": "55",
+              "ref": "parallel-distributed/election"
             }
           ]
         },
@@ -4360,11 +4364,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4377,15 +4381,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4398,11 +4402,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15810,6 +15814,22 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "parallel-distributed/breaker.html"
+        },
+        {
+          "id": "election",
+          "title": "한 번에 하나만 일하려면",
+          "titleEn": "One machine at a time",
+          "question": "기계 다섯 대 가운데 한 대만 일을 맡게 하려면, 누가 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/logical-clocks",
+            "parallel-distributed/leader-follower",
+            "parallel-distributed/leader-failure",
+            "parallel-distributed/unreliable-network",
+            "parallel-distributed/fencing",
+            "os/peterson"
+          ],
+          "page": "parallel-distributed/election.html"
         }
       ]
     },
@@ -19169,6 +19189,7 @@ const courseCatalog = {
     "parallel-distributed/breaker": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
     "parallel-distributed/vector-clocks": "parallel-distributed",
+    "parallel-distributed/election": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",
     "parallel-distributed/causal-consistency": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
