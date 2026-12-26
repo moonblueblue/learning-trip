@@ -4336,6 +4336,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "parallel-distributed/mapreduce"
+            },
+            {
+              "id": "45",
+              "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
         }
@@ -15411,6 +15415,22 @@ const courseCatalog = {
           "page": "parallel-distributed/vector-clocks.html"
         },
         {
+          "id": "parallel-algorithms",
+          "title": "다른 기계에게 받는 값 세기",
+          "titleEn": "Counting what others send",
+          "question": "행렬 곱셈, 정렬, 그래프 탐색, 날씨 시뮬레이션 가운데 기계를 늘릴수록 잘 빨라지는 것은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/overheads",
+            "parallel-distributed/bottlenecks",
+            "math/matrices",
+            "algorithms/merge-sort",
+            "algorithms/bfs",
+            "programming/simulation"
+          ],
+          "page": "parallel-distributed/parallel-algorithms.html"
+        },
+        {
           "id": "causal-consistency",
           "title": "질문보다 먼저 보인 답",
           "titleEn": "The reply seen before the question",
@@ -18757,6 +18777,7 @@ const courseCatalog = {
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/mapreduce": "parallel-distributed",
+    "parallel-distributed/parallel-algorithms": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
