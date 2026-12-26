@@ -4324,10 +4324,14 @@ const courseCatalog = {
             },
             {
               "id": "48",
-              "ref": "parallel-distributed/logical-clocks"
+              "ref": "parallel-distributed/ratelimit"
             },
             {
               "id": "49",
+              "ref": "parallel-distributed/logical-clocks"
+            },
+            {
+              "id": "50",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4340,11 +4344,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4357,15 +4361,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4378,11 +4382,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15629,6 +15633,20 @@ const courseCatalog = {
           "page": "parallel-distributed/rebalancing.html"
         },
         {
+          "id": "ratelimit",
+          "title": "사용자마다 하나씩 놓는 토큰 통",
+          "titleEn": "A bucket of tokens for each user",
+          "question": "한 사용자가 요청을 한꺼번에 쏟아 내도, 다른 사용자가 처리받을 몫을 어떻게 남길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/loadbalancing",
+            "network/http",
+            "network/router-inside",
+            "security/ddos-defense"
+          ],
+          "page": "parallel-distributed/ratelimit.html"
+        },
+        {
           "id": "failure-detection",
           "title": "답 없는 서버를 언제 멈췄다고 볼까",
           "titleEn": "When to call a silent server stopped",
@@ -19068,6 +19086,7 @@ const courseCatalog = {
     "parallel-distributed/fencing": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
+    "parallel-distributed/ratelimit": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
     "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",

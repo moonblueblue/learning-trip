@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 사용자가 요청을 한꺼번에 쏟아 내도, 다른 사용자가 처리받을 몫을 어떻게 남길까요?">
+<title>사용자마다 하나씩 놓는 토큰 통</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1406b2db10a9959b"></script>
+<script defer blocking="render" src="./ratelimit.en.js?v=ba0336030e3b75e0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 부른 상대가 느리거나 멈추면</p>
+    <h1>사용자마다 하나씩 놓는 토큰 통</h1>
+    <p>한 사용자가 요청을 한꺼번에 쏟아 내도, 다른 사용자가 처리받을 몫을 어떻게 남길까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">1초마다 처리한 요청</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">1초마다 처리한 요청</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/parallel-distributed/ratelimit.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 서버는 1초에 요청 6개까지 먼저 온 차례대로 처리하고, A의 요청이 늘 B보다 먼저 온다고 정한 예다. 통에는 토큰이 4개까지 들어가고 1초마다 3개씩 찬다. 토큰은 초가 시작할 때 찬다고 보았다. 실제로는 조금씩 이어서 채우는 때가 많다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(2);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "한 사용자가 요청을 한꺼번에 쏟아 내도, 다른 사용자가 처리받을 몫을 어떻게 남길까요?",
+ "terms": [
+  {
+   "term": "토큰 버킷",
+   "meaning": "정한 속도로 토큰이 차고 담을 수 있는 수가 정해진 통에서 요청마다 하나씩 꺼내 쓰고, 없으면 거절하는 방식",
+   "step": 2
+  },
+  {
+   "term": "처리율 제한",
+   "meaning": "사용자마다 정한 시간에 받아 줄 요청 수의 상한을 두고 넘치는 요청은 거절하는 일",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쏟아진 요청",
+   "role": "문제",
+   "title": "A가 쏟아 내자 B는 하나도 처리받지 못합니다",
+   "body": "서버는 1초에 요청 6개까지 처리합니다. A가 1초마다 6개씩 쏟아 내자 서버의 6개가 모두 차서, 1초에 하나씩만 보낸 B는 하나도 처리받지 못했습니다. B의 몫을 어떻게 남길까요?",
+   "takeaway": "화면에서 A의 네모와 B의 동그라미가 어느 높이에 있는지 견주어 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "18"
+    ],
+    [
+     "A 통과",
+     "18"
+    ],
+    [
+     "B 처리",
+     "0 / 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           6
+          ],
+          [
+           3,
+           6
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "name": "B",
+         "tone": "sky",
+         "mark": "round"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "v",
+      "bend": "y",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "6개씩",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null
+     },
+     "bs": {
+      "from": "b",
+      "to": "v",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 사용자 A와 사용자 B가 있습니다. A에게서 오른쪽 위 서버 화면으로 진한 화살표가, B에게서 화면으로 점선이 갑니다. 화면 이름 아래에는 1초에 6개까지라고 적혔습니다. 화면에는 1, 2, 3초마다 A의 네모가 6에, B의 동그라미가 0에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "통 놓기",
+   "role": "해 보기",
+   "title": "A의 길에 토큰 4개가 든 통을 놓습니다",
+   "body": "A와 서버 사이에 통을 하나 놓습니다. 통에는 토큰이 4개까지 들어갑니다. 요청 하나가 지나가려면 토큰 하나를 내야 하는 이 방식을 토큰 버킷이라고 합니다.",
+   "takeaway": "통에 토큰이 몇 개 들었는지 세어 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "18"
+    ],
+    [
+     "A 통과",
+     "18"
+    ],
+    [
+     "B 처리",
+     "0 / 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           6
+          ],
+          [
+           3,
+           6
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "name": "B",
+         "tone": "sky",
+         "mark": "round"
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷",
+      "nameSide": "below",
+      "cells": [
+       "토큰",
+       "토큰",
+       "토큰",
+       "토큰"
+      ]
+     }
+    },
+    "links": {
+     "bs": {
+      "from": "b",
+      "to": "v",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자 A와 서버 화면 사이에 칸 넷짜리 판이 놓였습니다. 네 칸에 모두 토큰이 있고, 이름 아래에 토큰 버킷이라고 적혔습니다. A에게서 통을 거쳐 화면으로 점선이 이어집니다. 화면은 앞과 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "꺼내 쓰기",
+   "role": "해 보기",
+   "title": "6개가 와도 토큰만큼 4개만 지나갑니다",
+   "body": "첫 1초에 A가 다시 6개를 보냅니다. 요청마다 토큰을 하나씩 꺼내니 4개가 지나가고 통이 빕니다. 서버에는 이제 2개를 더 처리할 자리가 남습니다.",
+   "takeaway": "통의 점선 빈자리 수와 화면의 네모 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "6"
+    ],
+    [
+     "A 통과",
+     "4"
+    ],
+    [
+     "B 처리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "was": [
+       "토큰",
+       "토큰",
+       "토큰",
+       "토큰"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "bs": {
+      "from": "b",
+      "to": "v",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "carry": {
+       "value": "6개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "carry": {
+       "value": "4개",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "A에게서 통으로 6개가, 통에서 서버 화면으로 4개가 갑니다. 통의 토큰 네 개가 모두 빠지고 점선 빈자리만 남았습니다. 화면에는 1초에 A의 네모 하나가 4에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넘친 요청",
+   "role": "해 보기",
+   "title": "토큰이 없는 2개는 거절합니다",
+   "body": "남은 요청 2개는 낼 토큰이 없습니다. 통은 이 둘을 서버로 보내지 않고 바로 429로 답합니다. 429는 너무 많이 보냈다는 뜻의 상태 코드입니다.",
+   "takeaway": "통에서 나온 화살표가 이번에는 어느 쪽으로 가는지 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "6"
+    ],
+    [
+     "A 통과",
+     "4"
+    ],
+    [
+     "B 처리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9,
+      "mark": "no",
+      "sub": "429 받음",
+      "reveal": "mark"
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square"
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    },
+    "links": {
+     "bs": {
+      "from": "b",
+      "to": "v",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "reference": true
+     },
+     "ka": {
+      "from": "k",
+      "to": "a",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "429 두 번",
+       "tone": "red"
+      },
+      "phase": 0,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "빈 통에서 사용자 A에게로 화살표가 돌아가고, A의 몸에 붉은 가위표가 붙고 이름 아래에 429 받음이라고 적힙니다. 통에서 화면으로 가는 길은 회색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 채우기",
+   "role": "해 보기",
+   "title": "1초마다 토큰이 3개씩 다시 찹니다",
+   "body": "통에는 시간이 지나면 토큰이 다시 찹니다. 여기서는 1초에 3개씩으로 정했습니다. A가 얼마나 많이 보내든 차는 속도는 그대로입니다.",
+   "takeaway": "빈자리 넷 가운데 몇 자리에 토큰이 찼는지 세어 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "6"
+    ],
+    [
+     "A 통과",
+     "4"
+    ],
+    [
+     "B 처리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9,
+      "mark": "no",
+      "sub": "429 받음"
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square"
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       "토큰",
+       "토큰",
+       "토큰",
+       null
+      ]
+     }
+    },
+    "links": {
+     "bs": {
+      "from": "b",
+      "to": "v",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A의 통에서 네 자리 가운데 세 자리에 토큰이 다시 찼습니다. 나머지 한 자리는 점선으로 비어 있습니다. 통의 이름 아래에 1초 +3이라고 적혔습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되풀이하기",
+   "role": "해 보기",
+   "title": "계속 쏟아 내도 1초에 3개씩만 지나갑니다",
+   "body": "2초와 3초에도 A는 6개씩 보냅니다. 그때마다 새로 찬 3개만큼만 지나가, 18개 가운데 10개가 통과합니다. 이렇게 정한 시간에 받아 줄 수를 묶는 일이 처리율 제한입니다.",
+   "takeaway": "점선이 첫 1초 뒤에 어느 높이로 이어지는지 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "18"
+    ],
+    [
+     "A 통과",
+     "4+3+3 = 10"
+    ],
+    [
+     "B 처리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9,
+      "mark": "no",
+      "sub": "429 받음"
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3.6,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "7 5",
+         "name": "처리율 제한",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "was": [
+       "토큰",
+       "토큰",
+       "토큰",
+       null
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "bs": {
+      "from": "b",
+      "to": "v",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "carry": {
+       "value": "6개씩",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "carry": {
+       "value": "3개씩",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "A에게서 통으로 6개씩, 통에서 화면으로 3개씩 갑니다. 통은 다시 비었습니다. 화면에 2초와 3초의 네모가 3에 더해지고, 4에서 3으로 내려와 이어지는 점선에 처리율 제한이라고 적혔습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B의 통",
+   "role": "답",
+   "title": "통이 따로라 B의 몫이 남습니다",
+   "body": "B에게도 똑같은 통을 놓습니다. A가 제 통을 비워도 B의 토큰은 그대로입니다. 서버에도 자리가 남아, B가 1초에 하나씩 보낸 요청이 모두 처리됩니다.",
+   "takeaway": "1단계에서 0에 있던 동그라미가 지금 어디에 있는지 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "18"
+    ],
+    [
+     "A 통과",
+     "4+3+3 = 10"
+    ],
+    [
+     "B 처리",
+     "3 / 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9,
+      "mark": "no",
+      "sub": "429 받음"
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9,
+      "mark": "ok"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3.6,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "7 5",
+         "name": "처리율 제한"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ]
+         ],
+         "name": "B",
+         "tone": "sky",
+         "mark": "round",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "B의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       "토큰",
+       "토큰",
+       "토큰",
+       "토큰"
+      ]
+     }
+    },
+    "links": {
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "1개씩",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qs": {
+      "from": "q",
+      "to": "v",
+      "carry": {
+       "value": "1개씩",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자 B와 서버 화면 사이에 토큰 네 개가 찬 통이 놓였습니다. B에게서 통을 거쳐 화면으로 화살표가 갑니다. 화면에는 1, 2, 3초마다 B의 동그라미가 1에 있고, A의 네모는 4, 3, 3에 있습니다. B의 몸에 초록 확인 표시가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쉬다가 한꺼번에",
+   "role": "사례",
+   "title": "잠깐 몰리는 요청은 모두 받아 줍니다",
+   "body": "다른 날 A는 한참 쉬다가 앱을 열어 사진 4장을 한꺼번에 부릅니다. 쉬는 동안 통이 가득 찼으니 4개가 모두 지나갑니다. 토큰을 모아 두게 한 덕에 보통 사용자는 거절당하지 않습니다.",
+   "takeaway": "A의 네모가 점선보다 위에 있는지 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "4"
+    ],
+    [
+     "A 통과",
+     "4"
+    ],
+    [
+     "B 처리",
+     "3 / 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9,
+      "mark": "ok",
+      "reveal": "mark"
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9,
+      "mark": "ok"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3.6,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "7 5",
+         "name": "처리율 제한"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           4
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ]
+         ],
+         "name": "B",
+         "tone": "sky",
+         "mark": "round"
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "was": [
+       "토큰",
+       "토큰",
+       "토큰",
+       "토큰"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "B의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       "토큰",
+       "토큰",
+       "토큰",
+       "토큰"
+      ]
+     }
+    },
+    "links": {
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "carry": {
+       "value": "사진 4장",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "carry": {
+       "value": "4개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "qs": {
+      "from": "q",
+      "to": "v",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": null
+   },
+   "description": "A에게서 통으로 4개가, 통에서 화면으로 4개가 갑니다. A의 몸에는 초록 확인 표시가 있습니다. 화면에는 A의 네모가 1초에 4 하나뿐이고 점선 위에 놓였습니다. B의 동그라미는 그대로 1에 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "제 토큰만 쓰니 남의 몫이 남습니다",
+   "body": "통의 크기는 한꺼번에 받아 줄 수를, 차는 속도는 오래도록 받아 줄 수를 정합니다. 통이 사용자마다 따로 있어 한 사람이 쏟아 내도 그 사람의 요청만 거절됩니다.",
+   "takeaway": "점선의 처음 높이와 그 뒤 높이가 통의 무엇에서 왔는지 짚어 보세요.",
+   "chips": [
+    [
+     "A가 보냄",
+     "18"
+    ],
+    [
+     "A 통과",
+     "4+3+3 = 10"
+    ],
+    [
+     "B 처리",
+     "3 / 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "person",
+      "label": "사용자 A",
+      "color": PERSON_COLORS[0],
+      "labelLift": 9,
+      "mark": "no",
+      "sub": "429 받음"
+     },
+     "b": {
+      "type": "person",
+      "label": "사용자 B",
+      "color": PERSON_COLORS[1],
+      "labelLift": 9,
+      "mark": "ok"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 290,
+      "h": 200,
+      "name": "서버 화면",
+      "sub": "1초에 6개까지",
+      "nameSide": "left",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "처리한 요청 (개)",
+        "min": -1.5,
+        "max": 6.5,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3.6,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "7 5",
+         "name": "처리율 제한"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "name": "A",
+         "tone": "amber",
+         "mark": "square"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ]
+         ],
+         "name": "B",
+         "tone": "sky",
+         "mark": "round"
+        }
+       ]
+      }
+     },
+     "k": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "A의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSize": 17,
+      "name": "B의 통",
+      "sub": "토큰 버킷 · 1초 +3",
+      "nameSide": "below",
+      "cells": [
+       "토큰",
+       "토큰",
+       "토큰",
+       "토큰"
+      ]
+     }
+    },
+    "links": {
+     "ak": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "ks": {
+      "from": "k",
+      "to": "v",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     },
+     "qs": {
+      "from": "q",
+      "to": "v",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null
+     }
+    },
+    "memo": "통과 = 든 토큰 4 + 1초마다 3"
+   },
+   "description": "7단계의 그림에서 움직임이 멎고 선이 모두 회색입니다. A의 통은 비고 B의 통은 차 있으며, 화면의 A는 4, 3, 3에, B는 1에 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "screen", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-12, -22.4], "k": [-12, -8], "b": [11, -46.8], "q": [11, -32.4], "v": [11, -8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
