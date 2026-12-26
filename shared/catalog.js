@@ -4574,6 +4574,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "programming-languages/desugaring"
+            },
+            {
+              "id": "21",
+              "ref": "programming-languages/parameter-passing"
             }
           ]
         },
@@ -4585,11 +4589,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4602,15 +4606,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4623,11 +4627,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4640,23 +4644,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16610,6 +16614,21 @@ const courseCatalog = {
             "programming/loops"
           ],
           "page": "programming-languages/desugaring.html"
+        },
+        {
+          "id": "parameter-passing",
+          "title": "매개변수 전달",
+          "titleEn": "Parameter passing",
+          "question": "함수 안에서 매개변수에 새 값을 넣으면, 부른 쪽의 변수도 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/environments",
+            "programming-languages/references",
+            "programming/list-aliasing",
+            "programming-languages/evaluation-order",
+            "programming/parameters-return"
+          ],
+          "page": "programming-languages/parameter-passing.html"
         }
       ]
     },
@@ -19784,6 +19803,7 @@ const courseCatalog = {
     "programming-languages/environments": "programming-languages",
     "programming-languages/control-flow": "programming-languages",
     "programming-languages/desugaring": "programming-languages",
+    "programming-languages/parameter-passing": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
