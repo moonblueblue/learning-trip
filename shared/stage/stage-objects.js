@@ -69,10 +69,8 @@ Stage.objects = (() => {
     for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
     return Array.from({length: n}, (_, i) => keys[i % keys.length]);
   }
-  // Paper standing on the floor (sheet, card): a thin board along the floor's x axis, drawn like every other solid
-  // (rounded silhouette, shaded faces, ground shadow), so it sits on the grid with the rest of the scene. Its writing
-  // lies on the front face and follows the grid the way a screen's picture does in 0.1 (faceMatrix): a row of a table
-  // slants with the board, so its cells read as one line. The face group is marked .cg-face for the checks.
+  // Paper and cards keep their thickness, shading and floor shadow. The front panel
+  // and all its contents face the reader, including the rules between table rows.
   // w is the board's width on the screen; one floor unit along x is 14 screen units, so the board is w / 14 units long.
   // The templates use their own face colours. A physical object such as a keyboard keeps its materials.
   Stage.palette.paper = [['#ffffff', '#d0f2e9'], ['#ffffff', '#f6fcfa']];
@@ -130,7 +128,17 @@ Stage.objects = (() => {
     const given = keys.filter(k => e[k]);
     if (given.length > 1) throw new Error(`Stage.objects.${who}: ${given.join(' and ')} both name it (guide 5.2: name it once). Give it one of ${keys.join(', ')}.`);
   }
+  // Cancel the floor projection's slope about the board centre. Keep the thickness,
+  // shading and all marks together. Apply the same projection to line endpoints.
+  function frontPanel(parent, dx) {
+    return make('g', {class: 'cg-front-panel', transform: `matrix(1 -.5 0 1 0 ${dx / 2})`}, parent);
+  }
+  function panelOutline(e, width, height, dx, depth = SHEET.depth) {
+    const x = e.x + dx / 14, cx = P(x, e.y)[0];
+    return [boxOutline(x, e.y, width / 14, depth, height).map(([u, v]) => [u, v - (u - cx) / 2])];
+  }
   function standingSheet(g, width, height, dx, card = false, color = null, later = false) {
+    g = frontPanel(g, dx);
     const x = dx / 14, body = {w: width / 14, d: SHEET.depth, h: height, r: card ? 8 : 5}, plain = card ? 'tripCard' : 'paper';
     block(g, x, 0, {...body, color: later ? plain : color ?? plain});
     // later: the colour waits for the flowing value; the board stands in its plain colour until then.
@@ -146,10 +154,7 @@ Stage.objects = (() => {
     }
     return {face, words: face};
   }
-  // A name given to the board itself ('특징'): a plate level with the screen like every name plate, over the left
-  // end of the board's top edge like a tab, so a longer name (English) grows over the board, not toward its
-  // neighbours. The edge rises to the left (half a unit up per unit across), so the plate keeps 8 clear of the edge
-  // under its left end, where the edge is highest.
+  // Centre the complete title pill (including the icon) over the panel in either language.
   // icon: an icon's name drawn at the front of the plate (docs/stage-objects.md 2.1 T3), or alone on a round plate when
   // the board has no tab (its name is under its foot).
   // tone: a pill tone; given none, teal when the tab is one of the lesson's terms and paper otherwise (guide 5.3).
@@ -157,11 +162,11 @@ Stage.objects = (() => {
   // tab and the board, for a sheet that spreads one line's fields over its rows. Left out, as before.
   function sheetTag(g, width, height, dx, text, tone, iconName, who = 'sheet', line) {
     tone = Stage.tones[tone] ? tone : Stage.nameTone(text);
-    const [cx, cy] = P(dx / 14, SHEET.depth / 2, height), left = cx - width / 2 + 8;
-    let edge = cy + .5 * (left - cx);
-    if (line) { pill(g, left, edge - 8 - 11.5, line, {size: 14.5, align: 'left'}); edge -= 35; }
-    if (iconName) return iconPill(g, left, edge - 8 - (text ? 11.5 : 13.5), text, iconName, who, {tone, size: 14.5, align: 'left'});
-    pill(g, left, edge - 8 - 11.5, text, {tone, size: 14.5, align: 'left'});
+    const [cx, cy] = P(dx / 14, 0, height);
+    let edge = cy - 7 * SHEET.depth;
+    if (line) { pill(g, cx, edge - 19.5, line, {size: 14.5}); edge -= 35; }
+    if (iconName) return iconPill(g, cx, edge - 8 - (text ? 11.5 : 13.5), text, iconName, who, {tone, size: 14.5});
+    pill(g, cx, edge - 19.5, text, {tone, size: 14.5});
   }
   // A word at (u, v) on a face (anchor: where u is on the word, its middle by default).
   const faceText = (sheet, holder, u, v, text, size, weight, fill, anchor = 'middle') => {
@@ -210,23 +215,16 @@ Stage.objects = (() => {
     if (e.name) sheetName(g, e, w, dx);
   }
 
-  // A standing sheet's outline on the screen, for lines to keep clear of it.
-  const sheetOutline = (e, width, height, dx) => [boxOutline(e.x + dx / 14, e.y, width / 14, SHEET.depth, height)];
-  // Where a sheet's name stands: under the middle of its foot, or beside its left or right foot corner. Under the
-  // middle, the level plate drops a quarter of its width more, since the foot runs down to the right under it.
-  // A sheet's or card's name plate. sub: a second line on it (what the object does, guide 3.3: a process named on the
-  // plate of the object its lines leave from); the plate is then teal when the name or the sub is a lesson term.
   function sheetName(g, e, width, dx) {
-    const half = width / 28, x = dx / 14;
+    const x = dx / 14;
     // nameTone: the plate's colour when the object's state shows on it (a claim found false: red; guide 5.3).
     const look = e.sub ? {sub: e.sub, tone: e.nameTone ?? Stage.nameTone(e.name, e.sub)} : e.nameTone ? {tone: e.nameTone} : {};
     const below = e.sub ? 8 : 0;
-    if (e.nameSide === 'left') pill(g, ...plus(P(x - half, -SHEET.depth / 2), -10, -12), e.name, {align: 'right', ...look});
-    else if (e.nameSide === 'right') pill(g, ...plus(P(x + half, SHEET.depth / 2), 10, -12), e.name, {align: 'left', ...look});
-    // Under the front edge, low enough to clear its slant (it falls 1 in 2 to the right): a quarter of the plate's width,
-    // but no more than a quarter of the sheet's, where the edge ends. A name wider than its card used to drop by its own
-    // width and stand off, read as floating (v2.55, check-objects.py: '인터넷 제어 메시지 프로토콜(ICMP)' 38 units off).
-    else pill(g, ...plus(P(x, -SHEET.depth / 2), 0, 26 + below + Math.min(Stage.textWidth(e.name, 13.5, 750) + 22, width) / 4), e.name, look);
+    const [cx, cy] = P(x, 0);
+    const offset = width / 2 + SHEET.depth * 7 + 10;
+    if (e.nameSide === 'left') pill(g, cx - offset, cy - 12, e.name, {align: 'right', ...look});
+    else if (e.nameSide === 'right') pill(g, cx + offset, cy - 12, e.name, {align: 'left', ...look});
+    else pill(g, cx, cy + 26 + below, e.name, look);
   }
 
   const KEYBOARD = size.keyboard, BASE = size.photo.half, HALF = size.computer.half, STAND = size.screen.stand;
@@ -1274,15 +1272,21 @@ Stage.objects = (() => {
   // the shared screen and on a real monitor: a taller box there read as a separate machine (a speaker, a recorder) in
   // the blind gate of 2026-12-02, and a line reaching it as sound coming out of it.
   function facingSize(e) {
-    const w = e.w ?? FACING.w, h = e.h ?? FACING.h, W = w + FACING.bezel * 2;
-    // The foot is about a third of the frame's width, as a monitor's foot is.
-    const foot = Math.round(Math.min(130, Math.max(60, W * .3)) / 2);
-    return {w, h, W, H: h + FACING.bezel * 2, top: -FACING.neck - h - FACING.bezel * 2, foot};
+    // Existing small monitors retain their 60 × 32 content area and a proportionate stand.
+    const compact = e.facing !== 'viewer' && !e.plot && !e.ui;
+    const w = e.w ?? (compact ? 60 : FACING.w), h = e.h ?? (compact ? 32 : FACING.h);
+    const bezel = compact ? 5 : FACING.bezel, rim = compact ? 3 : FACING.rim;
+    const W = w + bezel * 2, H = h + bezel * 2;
+    const foot = W * .15;
+    const scale = W / 340;
+    const stand = {depth: FACING.foot.depth * scale, h: FACING.foot.h * scale, neck: FACING.foot.neck * scale,
+      rise: FACING.neck * scale, radius: 8 * scale, scale};
+    return {w, h, W, H, top: -stand.rise - H, foot, bezel, rim, compact, stand};
   }
   function facingOutlines(e) {
-    const [X, Y] = P(e.x, e.y), {W, top, foot} = facingSize(e), F = FACING.foot;
+    const [X, Y] = P(e.x, e.y), {W, top, foot, rim, stand: F} = facingSize(e);
     const rect = (l, t, r, b) => [[X + l, Y + t], [X + r, Y + t], [X + r, Y + b], [X + l, Y + b]];
-    return [rect(-foot, -F.depth - F.h, foot, F.depth), rect(-F.neck / 2, -FACING.neck - 2, F.neck / 2, -F.h), rect(-W / 2, top - FACING.rim, W / 2, -FACING.neck)];
+    return [rect(-foot, -F.depth - F.h, foot, F.depth), rect(-F.neck / 2, -F.rise - 2, F.neck / 2, -F.h), rect(-W / 2, top - rim, W / 2, -F.rise)];
   }
   function screenButton(face, button, gx, gy, w, h) {
     const {label, icon: mark, pressed = false} = button;
@@ -1561,29 +1565,33 @@ Stage.objects = (() => {
   }
 
   function facingScreen(g, e) {
-    const {w, h, W, H, top, foot} = facingSize(e), F = FACING.foot, rim = FACING.rim;
-    make('rect', {x: -foot - 2, y: -F.depth + 3, width: foot * 2 + 4, height: F.depth * 2, rx: 10, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
+    const {w, h, W, H, top, foot, bezel, rim, compact, stand: F} = facingSize(e);
+    make('rect', {x: -foot - 2, y: -F.depth + 3, width: foot * 2 + 4, height: F.depth * 2, rx: F.radius + 1, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
     // The stand, in the stand colour of the shared screen: the foot (its top and its front edge), then the neck on it.
-    const stand = make('g', {class: 'cg-solid'}, g);
-    make('rect', {x: -foot, y: -F.depth - F.h, width: foot * 2, height: F.depth * 2 + F.h, rx: 8, fill: 'url(#cg-stand-side)', class: 'cg-outline'}, stand);
-    make('rect', {x: -foot + .9, y: -F.depth - F.h + .9, width: foot * 2 - 1.8, height: F.depth * 2 - 1.8, rx: 7, fill: 'url(#cg-stand-top)'}, stand);
-    make('path', {d: `M${-foot + 6} ${F.depth - F.h + .4}H${foot - 6}`, fill: 'none', stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 1.2, 'stroke-linecap': 'round'}, stand);
-    make('rect', {x: -foot, y: -F.depth - F.h, width: foot * 2, height: F.depth * 2 + F.h, rx: 8, fill: 'none', stroke: INK, 'stroke-width': 1.8}, stand);
-    make('rect', {x: -F.neck / 2, y: -FACING.neck - 2, width: F.neck, height: FACING.neck - F.h + 2, rx: 2, fill: 'url(#cg-stand-side)', stroke: INK, 'stroke-width': 1.6, class: 'cg-outline'}, stand);
+    const stand = make('g', {class: 'cg-solid cg-monitor-stand'}, g);
+    const stroke = Math.max(.6, F.scale);
+    make('rect', {x: -foot, y: -F.depth - F.h, width: foot * 2, height: F.depth * 2 + F.h, rx: F.radius, fill: 'url(#cg-stand-side)', class: 'cg-outline'}, stand);
+    make('rect', {x: -foot + .9 * F.scale, y: -F.depth - F.h + .9 * F.scale, width: foot * 2 - 1.8 * F.scale, height: F.depth * 2 - 1.8 * F.scale, rx: F.radius * .875, fill: 'url(#cg-stand-top)'}, stand);
+    make('path', {d: `M${-foot + 6 * F.scale} ${F.depth - F.h + .4}H${foot - 6 * F.scale}`, fill: 'none', stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 1.2 * F.scale, 'stroke-linecap': 'round'}, stand);
+    make('rect', {x: -foot, y: -F.depth - F.h, width: foot * 2, height: F.depth * 2 + F.h, rx: F.radius, fill: 'none', stroke: INK, 'stroke-width': 1.8 * stroke}, stand);
+    make('rect', {x: -F.neck / 2, y: -F.rise - 2, width: F.neck, height: F.rise - F.h + 2, rx: 2 * F.scale, fill: 'url(#cg-stand-side)', stroke: INK, 'stroke-width': 1.6 * stroke, class: 'cg-outline'}, stand);
     // The frame: its top (a light band) and its front, in the screen colour; the glass inside the bezel.
     const frame = make('g', {class: 'cg-solid'}, g);
     make('rect', {x: -W / 2, y: top - rim, width: W, height: H + rim, rx: 8, fill: 'url(#cg-screen-side)', class: 'cg-outline'}, frame);
     make('rect', {x: -W / 2 + 1, y: top - rim + 1, width: W - 2, height: rim + 4, rx: 6, fill: 'url(#cg-screen-top)'}, frame);
     make('path', {d: `M${-W / 2 + 6} ${top + .8}H${W / 2 - 6}`, fill: 'none', stroke: '#fff', 'stroke-opacity': .35, 'stroke-width': 1.2}, frame);
     make('rect', {x: -W / 2, y: top - rim, width: W, height: H + rim, rx: 8, fill: 'none', stroke: INK, 'stroke-width': 1.8}, frame);
-    const gx = -w / 2, gy = top + FACING.bezel;
+    const gx = -w / 2, gy = top + bezel;
     const face = make('g', {class: 'cg-face'}, g);
-    make('rect', {x: gx, y: gy, width: w, height: h, rx: 4, fill: 'url(#cg-glass)', class: 'cg-face-area'}, face);
-    if (e.plot) plot(face, e.plot, gx, gy, w, h);
+    make('rect', {x: gx, y: gy, width: w, height: h, rx: 4, fill: e.off ? '#2c3135' : compact ? '#a4c6e6' : 'url(#cg-glass)', class: 'cg-face-area', ...(e.off ? {'data-answer': 'off'} : {})}, face);
+    if (e.photo) {
+      const holder = make('g', {transform: `translate(0 ${gy + h / 2})`}, e.revealOnArrival === false ? face : Stage.result(face));
+      picture(holder, 23 * (e.photo.scale ?? 1), {gray: e.photo.gray});
+    } else if (e.plot) plot(face, e.plot, gx, gy, w, h);
     else if (e.ui) screenUi(face, e.ui, gx, gy, w, h);
     else if (e.result !== undefined && e.result !== null) {
       const holder = e.revealOnArrival === false ? face : Stage.result(face);
-      make('text', {x: 0, y: gy + h / 2 + 11, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 850, fill: '#fff'}, holder).textContent = plain(e.result, 'result');
+      make('text', {x: 0, y: gy + h / 2 + (compact ? 9 : 11), 'text-anchor': 'middle', 'font-size': compact ? 24 : 32, 'font-weight': 850, fill: '#fff'}, holder).textContent = plain(e.result, 'result');
     }
     // Its name beside the foot, as on the shared screen (not on the glass: the glass holds the plot's own name).
     // sub, tone: the pill's second line and tone, as the side screen's (linux/terminal: '터미널' teal, its second line
@@ -1592,7 +1600,7 @@ Stage.objects = (() => {
       // A two-line pill stands further out, clear of the foot's corner, where a line leaving the foot is already
       // further down (linux/terminal 1st blind review F: it touched the foot's corner when lifted).
       // nameDrop (linux/memory-pressure): px it stands lower, a two-line pill off the frame above it.
-      const look = {sub: e.sub, tone: e.tone}, y = -3 + (e.nameDrop ?? 0), out = e.sub ? 24 : 12;
+      const look = {sub: e.sub, tone: e.tone}, y = -3 + (e.nameDrop ?? 0), out = F.rise < (e.sub ? 30 : 21) ? W / 2 - foot + 10 : e.sub ? 24 : 12;
       if (e.nameSide === 'left') pill(g, -foot - out, y, e.name, {align: 'right', ...look});
       else pill(g, foot + out, y, e.name, {align: 'left', ...look});
     }
@@ -2428,7 +2436,7 @@ Stage.objects = (() => {
     // A box's carton is the colour of its state ('box' is idle brown). With reveal it is brown until the value lands,
     // and OVERLAYS.box lays the state's picture over it in the result layer.
     box: e => { const state = e.reveal ? 'idle' : e.state ?? 'idle'; return state === 'idle' ? undefined : state; },
-    screen: e => e.facing === 'viewer' ? null : 'side',
+    screen: () => null, // Always use the live frame and rectangular foot, including compact monitors.
     // A tile floor of a given count is the code drawing (math request 140): the picture is the one 3 × 3 floor.
     tile: e => e.grid != null ? null : undefined,
   };
@@ -2508,16 +2516,6 @@ Stage.objects = (() => {
         }
         make('path', {d: `M${pts.join('L')}`, fill: 'none', stroke: '#8f2a22', 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, lines);
       }
-    },
-    // What the screen shows, on its glass: a photo or a result, scaled from the code drawing's 60 by 32 glass.
-    screen(g, e, {glass}) {
-      const face = make('g', {transform: `scale(${Math.min(glass.w / 60, glass.h / 32).toFixed(3)})`}, onSpot(g, glass));
-      // off: the glass is dark, a screen that shows nothing (final review of computing-basics/troubleshooting, B: a blank
-      // light-blue glass read as a screen that is on).
-      if (e.off) make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 2, fill: '#2c3135', opacity: .88, 'data-answer': 'off'}, face);
-      const result = e.revealOnArrival === false ? face : Stage.result(face);
-      if (e.photo) picture(result, 23 * e.photo.scale, {gray: e.photo.gray});
-      else if (e.result !== undefined && e.result !== null) make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;
     },
     // The digits 1 to 6 on the back row's keys; a typed key is green and framed (guide 5.3: it reads without colour).
     // The green is multiplied over the picture, so the key keeps its own shading; the frame is 15 units a side at
@@ -2873,7 +2871,7 @@ Stage.objects = (() => {
     // Shown content waits for the flowing value. A source screen sets revealOnArrival: false to keep its copy visible.
     // name: its name pill right of the stand's right corner ('화면'); a lone screen is named (guide 5.2).
     // sub, tone: the pill's second line and the pill's tone (a state the reader names: '안 켜짐' in gray).
-    // facing: 'viewer' turns it to face the reader (docs/stage-objects.md 2.1 T4, guide 3.1 좌표 평면): the same flat
+    // facing: 'viewer' selects the larger display (docs/stage-objects.md 2.1 T4, guide 3.1 좌표 평면): the same flat
     // foot, thin neck and frame, a level glass w by h (screen units, 340 by 190), and on it a plot drawn face on, or
     // result in big words. Its name is beside its foot (nameSide: 'left' for the other side). A screen is where a flow
     // arrives: values come to it, its lines meet its foot from the front (the -y or +x side; behind it a line would
@@ -2910,22 +2908,8 @@ Stage.objects = (() => {
     // No word in a plot has a superscript or subscript letter: the screen stops with an error naming it.
     screen: {
       footprint: e => e.facing === 'viewer' ? 4.6 : STAND * 2 + 1.4,
-      outlines: e => e.facing === 'viewer' ? facingOutlines(e) : [boxOutline(e.x, e.y + .5, STAND * 2, STAND * 2, 5), boxOutline(e.x, e.y, 5, .45, 40, 26)],
-      draw(g, e) {
-        if (e.facing === 'viewer') return facingScreen(g, e);
-        if (e.ui) throw new Error('Stage.objects.screen: ui needs facing: viewer.');
-        if (e.facing) throw new Error(`Stage.objects.screen: no facing "${e.facing}". Use 'viewer', or leave it out.`);
-        block(g, 0, .5, {w: STAND * 2, d: STAND * 2, h: 5, color: 'stand', r: 4});
-        block(g, 0, .5, {w: .5, d: .5, h: 24, z: 5, color: 'stand', r: 1, shadow: false});
-        block(g, 0, 0, {w: 5, d: .45, h: 40, z: 26, color: 'screen', r: 4, shadow: false});
-        const face = make('g', {transform: faceMatrix(0, -.225, 26 + 20)}, g);
-        make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: 'url(#cg-glass)'}, face);
-        make('path', {d: 'M-30 -16 H3 L-16 16 H-30 Z', fill: '#fff', opacity: .06}, face);
-        const result = e.revealOnArrival === false ? face : Stage.result(face);
-        if (e.photo) picture(result, 23 * e.photo.scale, {gray: e.photo.gray});
-        else if (e.result !== undefined && e.result !== null) make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;
-        if (e.name) pill(g, ...plus(P(STAND, .5 + STAND), 12, 2), e.name, {align: 'left', sub: e.sub, tone: e.sub ? e.tone ?? 'paper' : undefined});
-      },
+      outlines: facingOutlines,
+      draw: facingScreen,
     },
 
     // A name laid over the scene (a region's name in a recap step). at: [X, Y] on the screen, text, sub (a second
@@ -2951,7 +2935,7 @@ Stage.objects = (() => {
     // floor point (screen units; -w / 2 puts the point at the board's right end, w / 2 at its left end, so a line can
     // leave from an end); reveal: what shows only when a flowing value arrives — a row index for the whole row (a
     // table's column), or [row, cell] for one cell. Its one name (guide 5.2; two stop with an error): tab, on a plate
-    // over the left end of its top edge (tabTone: a pill tone; by default teal for a term's name, paper otherwise; the place of a standing object's name,
+    // centred above its top edge (tabTone: a pill tone; by default teal for a term's name, paper otherwise; the place of a standing object's name,
     // docs/stage-objects.md 2.1 T3), name, under the foot or beside it with nameSide: 'left' | 'right' (when a line
     // comes in from below), or title, its first line. rowTone: {index: tone} writes a plain row's words in that pill tone's ink (a row
     // to point at, such as the line a run stopped on; guide 5.3). marked: a table's row indexes (its columns as drawn)
@@ -2982,7 +2966,7 @@ Stage.objects = (() => {
     // shows its old words until then instead of standing empty (database/timestamp-optimistic, 2026-12-24).
     sheet: {
       footprint: 5,
-      outlines: e => { const {w, h} = sheetSize(e); return sheetOutline(e, w, h, e.dx ?? 0); },
+      outlines: e => { const {w, h} = sheetSize(e); return panelOutline(e, w, h, e.dx ?? 0); },
       draw(g, e) {
         oneName('sheet', e, ['title', 'tab', 'name']);
         for (const gone of ['cols', 'edge']) if (e[gone] != null) throw new Error(`Stage.objects.sheet: no ${gone} any more. A table sizes its columns by their words; give w for a wider board.`);
@@ -3039,7 +3023,7 @@ Stage.objects = (() => {
           // 'elif' and '함수 정의' beside or under a code sheet read as the sheet's name in seven lessons' reviews).
           const [ox, oy] = P(dx / 14, -SHEET.depth / 2, h / 2);
           // gap: more room between the board and the tag (database/write-ahead-log: 1.5 px read as touching).
-          for (const t of tags) pill(t.reveal ? Stage.result(g) : g, ox + half + 10 + (t.gap ?? 0), oy + half / 2 + y + 18 + t.row * (SHEET.row + (e.rowGap ?? 0)) - 5, t.text, {tone: t.tone ?? 'teal', align: 'left'});
+          for (const t of tags) pill(t.reveal ? Stage.result(g) : g, ox + half + 10 + (t.gap ?? 0), oy + SHEET.depth * 3.5 + y + 18 + t.row * (SHEET.row + (e.rowGap ?? 0)) - 5, t.text, {tone: t.tone ?? 'teal', align: 'left'});
         } else {
           const body = fields * SHEET.field, marked = [].concat(e.marked ?? []), wrong = [].concat(e.wrong ?? []);
           // Under the words: the header column's fill, a thin rule between two data columns, and a rule between the
@@ -3076,14 +3060,14 @@ Stage.objects = (() => {
     // A small card standing on the floor: one big value and a caption under it (a price tag, a rule, a count).
     // Same paper and edges as a sheet. w: width (default: the value's width with room, at least 96); dx, name and
     // nameSide as for a sheet; reveal: the value shows only when a flowing value arrives; tab, tabTone: a name given
-    // to the card itself, on a plate over the left end of its top edge, as for a sheet (tab or name, not both). The caption is name-plate
+    // to the card itself, on a plate centred above its top edge, as for a sheet (tab or name, not both). The caption is name-plate
     // size (13.5), so it stays 11.5px on the screen wherever the plates do. icon: an icon's name (icons) at the front of
     // the tab only, never on the face (a big icon beside the value read as part of it, 'T A'); headers: inner packet
     // header labels from outside to inside (D22).
     // locked: true draws a big padlock on the face left of the value (a locked note, a ciphertext, CARD_ICON).
     card: {
       footprint: 4,
-      outlines: e => sheetOutline(e, cardWidth(e), cardHeight(e), e.dx ?? 0),
+      outlines: e => panelOutline(e, cardWidth(e), cardHeight(e), e.dx ?? 0),
       draw(g, e) {
         oneName('card', e, ['tab', 'name']);
         const w = cardWidth(e), h = cardHeight(e), dx = e.dx ?? 0;
@@ -3935,14 +3919,16 @@ Stage.objects = (() => {
 
     // A folder (docs/stage-objects.md 2.2 D1): a standing folder board, its tab up at the left of the back, a sheet
     // peeking out over the front, in the manila of a folder as file managers draw it. w, h: its size on the screen (110
-    // by 74). open: true, an opened folder (its front board folded down). Its name as a sheet's: tab (the plate over its left end, with icon at its front) or name (under its foot,
+    // by 74). open: true, an opened folder (its front board folded down). Its name as a sheet's: tab (the plate centred above it, with icon at its front) or name (under its foot,
     // nameSide). A file tree places folders and sheets as a tree (T5, D1) and joins them with the stage's lines.
     folder: {
       footprint: 5,
       // One floor unit more at each end: a value that comes in along x stops clear of the board's end (check-flow).
-      outlines: e => [boxOutline(e.x, e.y, (e.w ?? 110) / 14 + 2, .6, (e.h ?? 74) + 10)],
+      outlines: e => panelOutline(e, (e.w ?? 110) + 28, (e.h ?? 74) + 10, 0, .6),
       draw(g, e) {
         oneName('folder', e, ['tab', 'name']);
+        const parent = g;
+        g = frontPanel(parent, 0);
         const w = e.w ?? 110, h = e.h ?? 74, W = w / 14, tab = Math.min(48, w * .4) / 14;
         // The back: its tab, then the back board over the tab's foot.
         block(g, -W / 2 + tab / 2 + .25, .15, {w: tab, d: .25, h: 12, z: h - 4, color: 'folder', r: 4, shadow: false});
@@ -3975,8 +3961,8 @@ Stage.objects = (() => {
         // The front board, lower than the back. open: true folds it down to under half the back, so the sheet inside
         // shows: a folder that was opened reads apart from a closed one without its plate (files-folders round 2 B 3).
         block(g, 0, -.15, {w: W, d: .25, h: e.open ? Math.round(h * .45) : h - 14, color: 'folder', r: 6, shadow: false});
-        if (e.tab || e.icon) sheetTag(g, w, h + 12, 0, e.tab, e.tabTone, e.icon, 'folder');
-        if (e.name) sheetName(g, e, w, 0);
+        if (e.tab || e.icon) sheetTag(parent, w, h + 12, 0, e.tab, e.tabTone, e.icon, 'folder');
+        if (e.name) sheetName(parent, e, w, 0);
       },
     },
 
