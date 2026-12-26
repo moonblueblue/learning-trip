@@ -4568,6 +4568,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "15",
+              "ref": "programming-languages/memory-models"
             }
           ]
         },
@@ -4579,19 +4583,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/copying-generational"
             }
           ]
@@ -16351,6 +16355,21 @@ const courseCatalog = {
             "computer-architecture/locality"
           ],
           "page": "programming-languages/copying-generational.html"
+        },
+        {
+          "id": "memory-models",
+          "title": "메모리 모델",
+          "titleEn": "Memory model",
+          "question": "두 스레드가 한 변수를 함께 쓰는 프로그램 가운데, 언어가 '적은 차례대로 실행된 것처럼 보인다'고 약속해 주는 것은 어떤 프로그램일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/channels-actors",
+            "parallel-distributed/memory-ordering",
+            "os/race",
+            "computer-architecture/atomic-instructions",
+            "computer-architecture/out-of-order"
+          ],
+          "page": "programming-languages/memory-models.html"
         }
       ]
     },
@@ -19519,6 +19538,7 @@ const courseCatalog = {
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
+    "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
     "programming-languages/garbage-collection": "programming-languages",
     "programming-languages/reference-counting": "programming-languages",
