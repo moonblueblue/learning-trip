@@ -4285,6 +4285,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "08",
+          "title": "일관성과 합의",
+          "titleEn": "Consistency & consensus",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "38",
+              "ref": "parallel-distributed/consistency"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "분산 트랜잭션과 큐",
           "titleEn": "Sagas & queues",
@@ -4292,7 +4305,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "parallel-distributed/queue"
             }
           ]
@@ -15256,6 +15269,20 @@ const courseCatalog = {
           "page": "parallel-distributed/multi-leader.html"
         },
         {
+          "id": "consistency",
+          "title": "언제부터 보인다고 약속할까",
+          "titleEn": "When to promise it can be seen",
+          "question": "복제본이 세 대일 때, 한 사용자가 쓴 값을 다른 사용자가 언제부터 보게 된다고 약속할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/sync-async-replication",
+            "parallel-distributed/replication-lag",
+            "parallel-distributed/memory-ordering",
+            "database/consistency-isolation"
+          ],
+          "page": "parallel-distributed/consistency.html"
+        },
+        {
           "id": "idempotency-key",
           "title": "다시 보내도 한 번만 빠지는 돈",
           "titleEn": "Send it again, pay only once",
@@ -18620,6 +18647,7 @@ const courseCatalog = {
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
     "parallel-distributed/vector-clocks": "parallel-distributed",
+    "parallel-distributed/consistency": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
