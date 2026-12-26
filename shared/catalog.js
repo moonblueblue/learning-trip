@@ -4615,6 +4615,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "programming-languages/type-equivalence"
+            },
+            {
+              "id": "29",
+              "ref": "programming-languages/typing-rules"
             }
           ]
         },
@@ -4626,15 +4630,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4647,11 +4651,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4664,23 +4668,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16717,6 +16721,22 @@ const courseCatalog = {
             "math/relations"
           ],
           "page": "programming-languages/type-equivalence.html"
+        },
+        {
+          "id": "typing-rules",
+          "title": "형 규칙",
+          "titleEn": "Typing rules",
+          "question": "형 검사기는 (if c then 1 else 2) + 3을 실행하지 않고 어떻게 정수라고 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/static-dynamic-typing",
+            "programming-languages/declarations",
+            "programming-languages/parse-trees",
+            "math/inference",
+            "algorithms/limits",
+            "algorithms/rice-theorem"
+          ],
+          "page": "programming-languages/typing-rules.html"
         }
       ]
     },
@@ -19899,6 +19919,7 @@ const courseCatalog = {
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/static-dynamic-typing": "programming-languages",
     "programming-languages/type-equivalence": "programming-languages",
+    "programming-languages/typing-rules": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/visibility": "programming-languages",
     "programming-languages/inheritance": "programming-languages",
