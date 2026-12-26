@@ -4369,6 +4369,10 @@ const courseCatalog = {
             },
             {
               "id": "57",
+              "ref": "parallel-distributed/linearizability"
+            },
+            {
+              "id": "58",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4381,15 +4385,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4402,11 +4406,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15830,6 +15834,21 @@ const courseCatalog = {
             "os/peterson"
           ],
           "page": "parallel-distributed/election.html"
+        },
+        {
+          "id": "linearizability",
+          "title": "친구가 본 경매 가격",
+          "titleEn": "The price a friend saw",
+          "question": "경매 결과를 친구에게 알렸는데 친구 화면에는 왜 옛값이 뜰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/consistency",
+            "parallel-distributed/memory-ordering",
+            "parallel-distributed/quorum",
+            "parallel-distributed/fencing",
+            "parallel-distributed/election"
+          ],
+          "page": "parallel-distributed/linearizability.html"
         }
       ]
     },
@@ -19191,6 +19210,7 @@ const courseCatalog = {
     "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/election": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",
+    "parallel-distributed/linearizability": "parallel-distributed",
     "parallel-distributed/causal-consistency": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
