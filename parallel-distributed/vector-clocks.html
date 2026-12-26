@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 복제본이 같은 키를 따로 고쳤는지, 하나가 다른 하나를 보고 이어 고쳤는지 어떻게 가를까요?">
+<title>서버마다 한 칸씩 세어 견주기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=caaa9290885efe89"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=655465b92182b44c"></script>
+<script defer blocking="render" src="./vector-clocks.en.js?v=dd2b38b65ed4a18d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 시계 없이 순서와 대표 정하기</p>
+    <h1>서버마다 한 칸씩 세어 견주기</h1>
+    <p>두 복제본이 같은 키를 따로 고쳤는지, 하나가 다른 하나를 보고 이어 고쳤는지 어떻게 가를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">내용이 다른 장바구니 둘</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">내용이 다른 장바구니 둘</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/vector-clocks.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 여기서는 값을 고친 일만 센다. 메시지를 보내고 받은 일까지 세는 방식도 있지만, 칸마다 견주는 법은 같다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "두 복제본이 같은 키를 따로 고쳤는지, 하나가 다른 하나를 보고 이어 고쳤는지 어떻게 가를까요?",
+ "terms": [
+  {
+   "term": "버전 벡터",
+   "meaning": "값에 붙여, 서버마다 그 값을 몇 번 고쳤는지 센 수 목록",
+   "step": 2
+  },
+  {
+   "term": "벡터 시계",
+   "meaning": "서버마다 칸을 하나씩 둔 수 목록으로, 칸마다 견주어 앞뒤를 가를 수 있게 한 논리 시계",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 두 장바구니",
+   "role": "문제",
+   "title": "어느 쪽을 남겨야 할지 모릅니다",
+   "body": "같은 손님의 장바구니인데 서버 A에는 빵이, 서버 B에는 달걀이 들어 있습니다. 빵을 보고 달걀로 바꾼 것이라면 달걀만 남기면 됩니다. 서로 모르고 따로 담은 것이라면 하나를 버릴 때 손님이 담은 것이 사라집니다.",
+   "takeaway": "두 장바구니 사이와 칸마다 있는 물음표를 보세요.",
+   "chips": [
+    [
+     "빵",
+     "?"
+    ],
+    [
+     "달걀",
+     "?"
+    ],
+    [
+     "고친 방식",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null,
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null,
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.43,
+      "dy": 0.86,
+      "align": "right"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.46,
+      "dy": 2.18,
+      "align": "left"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "아래에 서버 A와 서버 B가, 위에 장바구니 빵과 장바구니 달걀이 있고 칸 A와 B는 모두 물음표입니다. 두 장바구니 사이의 점선에도 물음표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빵 담기",
+   "role": "해 보기",
+   "title": "고친 서버의 칸만 1 늘어납니다",
+   "body": "서버마다 칸을 하나씩 둔 수 목록을 만듭니다. 서버 A가 빵을 담으면 A 칸만 1이 됩니다. 이 목록을 장바구니에 함께 적어 두며, 값에 붙은 이런 목록을 버전 벡터라고 합니다.",
+   "takeaway": "서버 A의 두 칸과 장바구니 빵의 두 칸을 견주어 보세요.",
+   "chips": [
+    [
+     "빵",
+     "1, 0"
+    ],
+    [
+     "달걀",
+     "?"
+    ],
+    [
+     "고친 방식",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null,
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.46,
+      "dy": 2.18,
+      "align": "left"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "1, 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "waiting": true,
+      "label": "?"
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A의 칸은 A 1, B 0입니다. 그 목록이 장바구니 빵으로 가서 같은 칸이 1, 0이 되고, 이름 아래에 버전 벡터라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보고 이어 고치기",
+   "role": "해 보기",
+   "title": "본 것은 목록에 남습니다",
+   "body": "서버 A가 빵과 목록을 서버 B로 보냅니다. B는 받은 1을 A 칸에 그대로 두고, 달걀로 고치면서 제 칸에 1을 더합니다. 이렇게 서버마다 들고 다니는 목록이 벡터 시계입니다.",
+   "takeaway": "서버 B의 A 칸에 있는 1이 어디서 왔는지 보세요.",
+   "chips": [
+    [
+     "빵",
+     "1, 0"
+    ],
+    [
+     "달걀",
+     "?"
+    ],
+    [
+     "고친 방식",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "1",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.46,
+      "dy": 2.18,
+      "align": "left"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "waiting": true,
+      "label": "?"
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "1, 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A에서 1, 0이 서버 B로 가고, 서버 B의 칸은 A 1, B 1이 됩니다. 두 서버의 이름 아래에 벡터 시계라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸마다 견주기",
+   "role": "해 보기",
+   "title": "작은 칸이 하나도 없으면 나중입니다",
+   "body": "달걀의 목록은 1, 1입니다. 빵의 1, 0과 견주면 A 칸은 같고 B 칸은 달걀이 큽니다. 어느 칸에서도 작지 않으므로 빵을 보고 이어 고친 것이고, 달걀만 남기면 됩니다.",
+   "takeaway": "A 칸끼리, B 칸끼리 짝지어 큰 쪽이 어디 있는지 보세요.",
+   "chips": [
+    [
+     "빵",
+     "1, 0"
+    ],
+    [
+     "달걀",
+     "1, 1"
+    ],
+    [
+     "고친 방식",
+     "이어 고침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "1",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.75,
+      "dy": 1.89,
+      "align": "left",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "1, 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "label": "이어 고침",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 B에서 1, 1이 장바구니 달걀로 갑니다. 달걀의 B 칸이 초록이고, 장바구니 빵에서 장바구니 달걀로 이어 고침이라고 적힌 화살표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "못 보고 고치기",
+   "role": "해 보기",
+   "title": "보지 못한 것은 0으로 남습니다",
+   "body": "이번에는 두 서버 사이가 끊겨 빵이 B에 닿지 못했습니다. B는 빵이 있는 줄 모르고 달걀을 담아 제 칸만 1로 늘립니다. 그래서 달걀의 목록은 0, 1입니다.",
+   "takeaway": "달걀의 A 칸이 앞 단계와 어떻게 달라졌는지 보세요.",
+   "chips": [
+    [
+     "빵",
+     "1, 0"
+    ],
+    [
+     "달걀",
+     "0, 1"
+    ],
+    [
+     "고친 방식",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.75,
+      "dy": 1.89,
+      "align": "left",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "carry": {
+       "value": "0, 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "label": "?",
+      "waiting": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A와 서버 B 사이의 선이 끊겼습니다. 서버 B의 칸은 0, 1이고, 그 목록이 장바구니 달걀로 가서 0, 1이 됩니다. 두 장바구니 사이는 다시 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 견주기",
+   "role": "답",
+   "title": "큰 칸이 엇갈리면 따로 고친 것입니다",
+   "body": "A 칸은 빵이 크고 B 칸은 달걀이 큽니다. 어느 쪽도 모든 칸에서 크거나 같지 않으니, 서로 보지 못하고 따로 고친 것입니다. 이때는 하나를 버리지 않고 둘 다 남깁니다.",
+   "takeaway": "초록 칸이 두 장바구니에 하나씩 있는지 보세요.",
+   "chips": [
+    [
+     "빵",
+     "1, 0"
+    ],
+    [
+     "달걀",
+     "0, 1"
+    ],
+    [
+     "고친 방식",
+     "따로 고침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       0
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.75,
+      "dy": 1.89,
+      "align": "left",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "reference": true
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "label": "따로 고침",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "장바구니 빵의 A 칸과 장바구니 달걀의 B 칸이 초록입니다. 둘 사이의 선에는 화살촉이 없고 따로 고침이라고 적혔습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합치기",
+   "role": "사례",
+   "title": "합친 장바구니는 둘 모두보다 나중입니다",
+   "body": "쇼핑몰은 이럴 때 빵과 달걀을 모두 담은 장바구니로 합칩니다. 목록은 칸마다 큰 수인 1, 1을 고르고, 합쳐 고친 서버 A의 칸에 1을 더해 2, 1이 됩니다. 어느 칸도 앞의 둘보다 작지 않아, 다음에는 이것만 남기면 됩니다.",
+   "takeaway": "합친 장바구니의 칸을 아래 두 장바구니의 같은 칸과 견주어 보세요.",
+   "chips": [
+    [
+     "빵",
+     "1, 0"
+    ],
+    [
+     "달걀",
+     "0, 1"
+    ],
+    [
+     "고친 방식",
+     "합침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       0
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.75,
+      "dy": 1.89,
+      "align": "left",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "2",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "ml": {
+      "type": "label",
+      "at": "m",
+      "text": "장바구니 빵, 달걀",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "reference": true
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "label": "따로 고침",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "1, 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "via": [
+       [
+        16,
+        31.8
+       ]
+      ],
+      "carry": {
+       "value": "0, 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "A가 합칠 때",
+     "lines": [
+      "칸마다 큰 수 1, 1",
+      "A 칸에 + 1 = 2, 1"
+     ]
+    }
+   },
+   "description": "장바구니 빵과 장바구니 달걀에서 화살표가 위쪽의 장바구니 빵, 달걀로 가고, 그 칸은 2, 1이 됩니다. 카드에 칸마다 큰 수 1, 1, A 칸에 + 1 = 2, 1이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "칸마다 견주면 본 것과 못 본 것이 갈립니다",
+   "body": "벡터 시계는 서버마다 칸을 두어 무엇을 보았는지 남기고, 버전 벡터는 그것을 값에 붙입니다. 한쪽이 어느 칸에서도 작지 않으면 이어 고친 것이라 그쪽만 남깁니다. 큰 칸이 엇갈리면 따로 고친 것이라 둘을 합칩니다.",
+   "takeaway": "장바구니 셋을 둘씩 짝지어 칸마다 견주어 보세요.",
+   "chips": [
+    [
+     "빵",
+     "1, 0"
+    ],
+    [
+     "달걀",
+     "0, 1"
+    ],
+    [
+     "고친 방식",
+     "합침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 A",
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "clock",
+      "name": "서버 B",
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "nameSide": "below",
+      "sub": "벡터 시계",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "1",
+       "0"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       0
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "0",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "pl": {
+      "type": "label",
+      "at": "p",
+      "text": "장바구니 빵",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "ql": {
+      "type": "label",
+      "at": "q",
+      "text": "장바구니 달걀",
+      "dx": 4.75,
+      "dy": 1.89,
+      "align": "left",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     },
+     "m": {
+      "type": "slots-row",
+      "name": false,
+      "cells": [
+       "2",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 1.8,
+      "marked": [],
+      "reveal": null
+     },
+     "ml": {
+      "type": "label",
+      "at": "m",
+      "text": "장바구니 빵, 달걀",
+      "dx": -5.86,
+      "dy": 1.29,
+      "align": "right",
+      "sub": "버전 벡터",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true
+     },
+     "bq": {
+      "from": "b",
+      "to": "q",
+      "reference": true
+     },
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "label": "따로 고침",
+      "reference": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "via": [
+       [
+        16,
+        31.8
+       ]
+      ],
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": "큰 칸이 엇갈리면 따로 고침"
+   },
+   "description": "장바구니 빵 1, 0과 장바구니 달걀 0, 1 사이에는 따로 고침이라고 적힌 선이 있고, 두 장바구니에서 장바구니 빵, 달걀 2, 1로 화살표가 이어집니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["label", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [16, 0], "p": [0, 15.9], "q": [16, 15.9], "m": [0, 31.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -4277,6 +4277,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "parallel-distributed/logical-clocks"
+            },
+            {
+              "id": "37",
+              "ref": "parallel-distributed/vector-clocks"
             }
           ]
         },
@@ -4288,7 +4292,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "parallel-distributed/queue"
             }
           ]
@@ -15305,6 +15309,20 @@ const courseCatalog = {
             "math/degree-direction"
           ],
           "page": "parallel-distributed/logical-clocks.html"
+        },
+        {
+          "id": "vector-clocks",
+          "title": "서버마다 한 칸씩 세어 견주기",
+          "titleEn": "A cell for each server",
+          "question": "두 복제본이 같은 키를 따로 고쳤는지, 하나가 다른 하나를 보고 이어 고쳤는지 어떻게 가를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/logical-clocks",
+            "parallel-distributed/multi-leader",
+            "parallel-distributed/quorum",
+            "math/vectors"
+          ],
+          "page": "parallel-distributed/vector-clocks.html"
         }
       ]
     },
@@ -18601,6 +18619,7 @@ const courseCatalog = {
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
+    "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
