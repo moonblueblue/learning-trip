@@ -4542,6 +4542,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "programming-languages/types-as-sets"
+            },
+            {
+              "id": "13",
+              "ref": "programming-languages/type-safety"
             }
           ]
         },
@@ -4553,11 +4557,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "programming-languages/visibility"
             }
           ]
@@ -4570,11 +4574,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4587,23 +4591,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16405,6 +16409,20 @@ const courseCatalog = {
             "programming/methods-encapsulation"
           ],
           "page": "programming-languages/visibility.html"
+        },
+        {
+          "id": "type-safety",
+          "title": "형 안전성",
+          "titleEn": "Type safety",
+          "question": "“3” - 1을 받은 언어는 멈출까요, 2를 낼까요, 아무 값이나 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/types-as-sets",
+            "programming/error-kinds",
+            "security/memorybug",
+            "computer-architecture/float"
+          ],
+          "page": "programming-languages/type-safety.html"
         }
       ]
     },
@@ -19571,6 +19589,7 @@ const courseCatalog = {
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
+    "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/visibility": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
