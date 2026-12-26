@@ -4410,14 +4410,18 @@ const courseCatalog = {
             },
             {
               "id": "65",
-              "ref": "parallel-distributed/queue"
+              "ref": "parallel-distributed/outbox"
             },
             {
               "id": "66",
-              "ref": "parallel-distributed/event-streams"
+              "ref": "parallel-distributed/queue"
             },
             {
               "id": "67",
+              "ref": "parallel-distributed/event-streams"
+            },
+            {
+              "id": "68",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4430,11 +4434,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "68",
+              "id": "69",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15959,6 +15963,21 @@ const courseCatalog = {
             "database/timestamp-optimistic"
           ],
           "page": "parallel-distributed/coordinator-failure.html"
+        },
+        {
+          "id": "outbox",
+          "title": "주문과 알림을 함께 기록하기",
+          "titleEn": "Recording an order and its alert together",
+          "question": "주문 7을 저장한 직후 서버가 멈췄습니다. 주문은 남았는데 알림이 사라지는 일을 어떻게 막을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/coordinator-failure",
+            "parallel-distributed/one-or-many",
+            "parallel-distributed/idempotency-key",
+            "database/commit-rollback",
+            "software-engineering/event-driven"
+          ],
+          "page": "parallel-distributed/outbox.html"
         }
       ]
     },
@@ -19328,6 +19347,7 @@ const courseCatalog = {
     "parallel-distributed/coordination-service": "parallel-distributed",
     "parallel-distributed/byzantine": "parallel-distributed",
     "parallel-distributed/coordinator-failure": "parallel-distributed",
+    "parallel-distributed/outbox": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",

@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="주문 7을 저장한 직후 서버가 멈췄습니다. 주문은 남았는데 알림이 사라지는 일을 어떻게 막을까요?">
+<title>주문과 알림을 함께 기록하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2e128f5a5f76159f"></script>
+<script defer blocking="render" src="./outbox.en.js?v=854c5a4216678f04"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 여러 곳의 변경을 한 묶음으로</p>
+    <h1>주문과 알림을 함께 기록하기</h1>
+    <p>주문 7을 저장한 직후 서버가 멈췄습니다. 주문은 남았는데 알림이 사라지는 일을 어떻게 막을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주문 7의 알림</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주문 7의 알림</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/outbox.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가위표는 끊긴 길이고 회색 선은 연결만 나타냅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "주문 7을 저장한 직후 서버가 멈췄습니다. 주문은 남았는데 알림이 사라지는 일을 어떻게 막을까요?",
+ "terms": [
+  {
+   "term": "아웃박스 패턴",
+   "meaning": "보낼 알림을 업무 데이터와 같은 거래로 적고 나중에 읽어 보내는 방법",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "누락",
+   "role": "문제",
+   "title": "저장과 발송 사이에 틈이 있습니다",
+   "body": "주문 서버가 주문 7을 데이터베이스에 저장합니다. 알림 서버에 주문됨을 보내기 직전에 주문 서버가 멈춥니다. 다시 켜도 무엇을 보내야 할지 알려 주는 기록이 없습니다.",
+   "takeaway": "왼쪽에 남은 주문과 오른쪽에 닿지 못한 알림을 보세요.",
+   "chips": [
+    [
+     "상황",
+     "따로 처리"
+    ],
+    [
+     "조건",
+     "저장 뒤 멈춤"
+    ],
+    [
+     "결과",
+     "알림 누락"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 7만 저장",
+      "tint": "yellow",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "발송 전 멈춤",
+      "tint": "red"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "알림 없음",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "left": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "주문 7",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "따로 처리 · 저장 뒤 멈춤 · 알림 누락 · 주문 저장 서버 · 주문 7만 저장 · 주문 서버 · 발송 전 멈춤 · 알림 서버 · 알림 없음"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "내부",
+   "role": "해 보기",
+   "title": "한 제품 안에서는 함께 결정합니다",
+   "body": "먼저 한 데이터베이스의 두 기계에 주문과 재고를 나눠 적는 경우입니다. 제품에 내장된 조정 절차로 한 트랜잭션을 처리합니다. 둘 다 준비되면 함께 확정하고 하나라도 거절하면 모두 취소합니다.",
+   "takeaway": "같은 제품의 두 기계가 받은 결정을 비교하세요.",
+   "chips": [
+    [
+     "상황",
+     "한 데이터베이스"
+    ],
+    [
+     "조건",
+     "내장된 절차"
+    ],
+    [
+     "결과",
+     "함께 확정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "저장 서버 1",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 확정",
+      "tint": "tripBase",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "조정 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "커밋 결정",
+      "tint": "green"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "저장 서버 2",
+      "name": false,
+      "tagGap": 36,
+      "tag": "재고 확정",
+      "tint": "tripBase",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "left": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "커밋",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "커밋",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "한 데이터베이스 · 내장된 절차 · 함께 확정 · 저장 서버 1 · 주문 확정 · 조정 서버 · 커밋 결정 · 저장 서버 2 · 재고 확정"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "외부",
+   "role": "해 보기",
+   "title": "다른 제품은 공통 약속이 필요합니다",
+   "body": "주문 데이터베이스와 알림 시스템은 서로 다른 제품입니다. 둘 다 공통 절차를 지원해야 한 트랜잭션에 참여할 수 있습니다. 두 곳이 준비한 뒤 유일한 조정 서버가 결정을 전하지 못하면 양쪽 모두 기다릴 수 있습니다.",
+   "takeaway": "한 곳의 고장으로 두 곳이 기다립니다.",
+   "chips": [
+    [
+     "상황",
+     "다른 두 제품"
+    ],
+    [
+     "조건",
+     "공통 절차 필요"
+    ],
+    [
+     "결과",
+     "둘 다 대기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "준비 뒤 대기",
+      "tint": "purple"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "조정 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "조정자 멈춤",
+      "tint": "red"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "준비 뒤 대기",
+      "tint": "purple"
+     }
+    },
+    "links": {
+     "left": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 두 제품 · 공통 절차 필요 · 둘 다 대기 · 주문 저장 서버 · 준비 뒤 대기 · 조정 서버 · 조정자 멈춤 · 알림 서버 · 준비 뒤 대기"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 쓰기",
+   "role": "답",
+   "title": "보낼 일까지 한 거래로 적습니다",
+   "body": "아웃박스 패턴은 주문 표에 주문 7을, 같은 데이터베이스의 발송 표에 주문됨 알림 7을 씁니다. 한 트랜잭션으로 두 행을 함께 확정합니다. 가운데는 이 방식으로 동작하는 주문 서버입니다. 아직 외부로 보내지는 않았습니다.",
+   "takeaway": "두 기록이 모두 왼쪽 한 곳에 있습니다.",
+   "chips": [
+    [
+     "상황",
+     "같은 데이터베이스"
+    ],
+    [
+     "조건",
+     "한 트랜잭션"
+    ],
+    [
+     "결과",
+     "두 행 확정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 7, 알림 7",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 서버(아웃박스 패턴)",
+      "name": false,
+      "tagGap": 36,
+      "tag": "두 표에 함께 쓰기",
+      "tint": "tripBlue"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "아직 안 받음",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "left": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "두 행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 데이터베이스 · 한 트랜잭션 · 두 행 확정 · 주문 저장 서버 · 주문 7, 알림 7 · 주문 서버(아웃박스 패턴) · 두 표에 함께 쓰기 · 알림 서버 · 아직 안 받음"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "취소",
+   "role": "사례",
+   "title": "두 번째 쓰기가 실패하면 어떻게 될까요?",
+   "body": "같은 주문을 처음부터 다시 가정합니다. 발송 표에 적지 못하면 전체를 롤백합니다. 앞서 쓴 주문도 남지 않습니다. 취소된 주문의 알림이 나갈 일도 없습니다.",
+   "takeaway": "두 행을 남긴 경우와 한 행도 남기지 않은 경우를 견주세요.",
+   "chips": [
+    [
+     "상황",
+     "실패한 경우"
+    ],
+    [
+     "조건",
+     "발송 표 쓰기 실패"
+    ],
+    [
+     "결과",
+     "두 행 모두 취소"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 0, 알림 0",
+      "tint": "orange",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 서버(아웃박스 패턴)",
+      "name": false,
+      "tagGap": 36,
+      "tag": "롤백",
+      "tint": "purple"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "아직 안 받음",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "left": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "취소",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실패한 경우 · 발송 표 쓰기 실패 · 두 행 모두 취소 · 주문 저장 서버 · 주문 0, 알림 0 · 주문 서버(아웃박스 패턴) · 롤백 · 알림 서버 · 아직 안 받음"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보존",
+   "role": "사례",
+   "title": "발송 전에 멈춰도 할 일이 남습니다",
+   "body": "두 행을 확정한 경우로 돌아갑니다. 주문 서버에서 따로 도는 발송 프로그램이 발송 표를 읽다가 멈춥니다. 아직 보내지 않은 알림 7은 주문과 함께 저장돼 있습니다.",
+   "takeaway": "첫 장면과 달리 다시 읽을 수 있는 번호를 찾으세요.",
+   "chips": [
+    [
+     "상황",
+     "두 행 확정 뒤"
+    ],
+    [
+     "조건",
+     "발송 전 멈춤"
+    ],
+    [
+     "결과",
+     "알림 기록 남음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 7, 알림 7",
+      "tint": "green"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 서버(아웃박스 패턴)",
+      "name": false,
+      "tagGap": 36,
+      "tag": "발송기 멈춤",
+      "tint": "red"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "아직 안 받음",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 행 확정 뒤 · 발송 전 멈춤 · 알림 기록 남음 · 주문 저장 서버 · 주문 7, 알림 7 · 주문 서버(아웃박스 패턴) · 발송기 멈춤 · 알림 서버 · 아직 안 받음"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "발송",
+   "role": "사례",
+   "title": "다시 켜진 발송기가 표를 읽습니다",
+   "body": "발송기는 미발송 행에서 알림 7을 읽어 알림 서버로 보냅니다. 받는 쪽은 번호 7을 처리한 기록과 화면 알림 한 건을 한 트랜잭션으로 저장합니다.",
+   "takeaway": "두 화살표를 따라 같은 번호가 어디까지 가는지 보세요.",
+   "chips": [
+    [
+     "상황",
+     "발송기 재시작"
+    ],
+    [
+     "조건",
+     "발송 표 읽기"
+    ],
+    [
+     "결과",
+     "첫 처리 1건"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 7, 알림 7",
+      "tint": "green"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 서버(아웃박스 패턴)",
+      "name": false,
+      "tagGap": 36,
+      "tag": "발송기, 7 발송",
+      "tint": "tripBlue",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "7 처리 기록",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "알림 7",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "알림 7",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "발송기 재시작 · 발송 표 읽기 · 첫 처리 1건 · 주문 저장 서버 · 주문 7, 알림 7 · 주문 서버(아웃박스 패턴) · 발송기, 7 발송 · 알림 서버 · 7 처리 기록"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재시도",
+   "role": "사례",
+   "title": "받은 뒤에도 다시 올 수 있습니다",
+   "body": "받는 쪽은 처리했지만 발송기가 완료 표시 전에 멈췄습니다. 다시 켜면 같은 행을 읽고 또 보냅니다. 알림 서버는 이미 처리한 번호 7을 찾아 화면 알림을 더 만들지 않습니다.",
+   "takeaway": "보낸 횟수와 실제로 처리한 횟수를 따로 세세요.",
+   "chips": [
+    [
+     "상황",
+     "완료 표시 전 멈춤"
+    ],
+    [
+     "조건",
+     "7 두 번째 수신"
+    ],
+    [
+     "결과",
+     "처리는 1건"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 7, 알림 7",
+      "tint": "green"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 서버(아웃박스 패턴)",
+      "name": false,
+      "tagGap": 36,
+      "tag": "7 다시 발송",
+      "tint": "yellow",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "7 중복 제외",
+      "tint": "tripBlue",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "알림 7",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "right": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "알림 7",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "완료 표시 전 멈춤 · 7 두 번째 수신 · 처리는 1건 · 주문 저장 서버 · 주문 7, 알림 7 · 주문 서버(아웃박스 패턴) · 7 다시 발송 · 알림 서버 · 7 중복 제외"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위",
+   "role": "정리",
+   "title": "무엇을 함께 보장할까요?",
+   "body": "알림 서버가 성공을 알리면 발송기는 발송 표에 완료를 표시합니다. 주문과 함께 확정한 것은 보낼 기록입니다. 실제 발송은 나중에 이뤄지므로 발송기가 계속 재시도할 수 있어야 하고 받는 쪽은 중복을 걸러야 합니다.",
+   "takeaway": "함께 저장한 두 행과 나중에 한 번 처리한 알림을 구별하세요.",
+   "chips": [
+    [
+     "상황",
+     "같이 저장"
+    ],
+    [
+     "조건",
+     "발송은 나중에"
+    ],
+    [
+     "결과",
+     "중복 제거"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 저장 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "주문 7, 발송 완료",
+      "tint": "tripBlue",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "주문 서버(아웃박스 패턴)",
+      "name": false,
+      "tagGap": 36,
+      "tag": "발송기가 완료 표시",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "알림 서버",
+      "name": false,
+      "tagGap": 36,
+      "tag": "7 한 번 처리",
+      "tint": "green"
+     }
+    },
+    "links": {
+     "left": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "완료",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "right": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "확인",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "같이 저장 · 발송은 나중에 · 중복 제거 · 주문 저장 서버 · 주문 7, 발송 완료 · 주문 서버(아웃박스 패턴) · 발송기가 완료 표시 · 알림 서버 · 7 한 번 처리"
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -13], "b": [0, 0], "c": [13, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
