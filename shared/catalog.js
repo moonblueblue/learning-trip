@@ -4390,6 +4390,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "parallel-distributed/coordination-service"
+            },
+            {
+              "id": "63",
+              "ref": "parallel-distributed/byzantine"
             }
           ]
         },
@@ -4401,15 +4405,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4422,11 +4426,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15923,6 +15927,20 @@ const courseCatalog = {
             "network/dhcp"
           ],
           "page": "parallel-distributed/coordination-service.html"
+        },
+        {
+          "id": "byzantine",
+          "title": "두 결정에 겹치는 표",
+          "titleEn": "Votes shared by two decisions",
+          "question": "네 대 중 한 대가 서로 다른 말을 해도 나머지가 같은 값에 동의하려면 몇 표를 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/agreement",
+            "parallel-distributed/failure-models",
+            "security/blockchain",
+            "security/signatures"
+          ],
+          "page": "parallel-distributed/byzantine.html"
         }
       ]
     },
@@ -19290,6 +19308,7 @@ const courseCatalog = {
     "parallel-distributed/agreement": "parallel-distributed",
     "parallel-distributed/consensus": "parallel-distributed",
     "parallel-distributed/coordination-service": "parallel-distributed",
+    "parallel-distributed/byzantine": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
