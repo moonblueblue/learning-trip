@@ -4555,6 +4555,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "programming-languages/objects-classes"
+            },
+            {
+              "id": "14",
+              "ref": "programming-languages/visibility"
             }
           ]
         },
@@ -4566,11 +4570,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4583,23 +4587,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16388,6 +16392,19 @@ const courseCatalog = {
             "programming/scope"
           ],
           "page": "programming-languages/ownership.html"
+        },
+        {
+          "id": "visibility",
+          "title": "접근 제어",
+          "titleEn": "Access control",
+          "question": "계좌의 잔액을 바깥 코드가 바로 고치지 못하게 하려면, 언어는 무엇을 주어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/objects-classes",
+            "software-engineering/modules",
+            "programming/methods-encapsulation"
+          ],
+          "page": "programming-languages/visibility.html"
         }
       ]
     },
@@ -19555,6 +19572,7 @@ const courseCatalog = {
     "programming-languages/grammars": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
+    "programming-languages/visibility": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
