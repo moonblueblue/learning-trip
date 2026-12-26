@@ -4279,6 +4279,19 @@ const courseCatalog = {
               "ref": "parallel-distributed/logical-clocks"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "분산 트랜잭션과 큐",
+          "titleEn": "Sagas & queues",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "37",
+              "ref": "parallel-distributed/queue"
+            }
+          ]
         }
       ]
     },
@@ -15266,6 +15279,21 @@ const courseCatalog = {
           "page": "parallel-distributed/clocks.html"
         },
         {
+          "id": "queue",
+          "title": "큐에 맡기고 바로 답하기",
+          "titleEn": "Leave it in a queue, answer at once",
+          "question": "가입 축하 메일 보내기를 큐에 맡기면, 사용자는 언제 답을 받고 메일은 누가 보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/rpc",
+            "parallel-distributed/backpressure",
+            "programming/queues",
+            "software-engineering/async",
+            "software-engineering/event-driven"
+          ],
+          "page": "parallel-distributed/queue.html"
+        },
+        {
           "id": "logical-clocks",
           "title": "시각 대신 수를 실어 보내기",
           "titleEn": "Sending a number instead of the time",
@@ -18573,6 +18601,7 @@ const courseCatalog = {
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
+    "parallel-distributed/queue": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
