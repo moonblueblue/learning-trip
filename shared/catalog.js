@@ -4581,6 +4581,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "programming-languages/runtime-layout"
+            },
+            {
+              "id": "16",
+              "ref": "programming-languages/garbage-collection"
             }
           ]
         }
@@ -16298,6 +16302,22 @@ const courseCatalog = {
             "parallel-distributed/backpressure"
           ],
           "page": "programming-languages/channels-actors.html"
+        },
+        {
+          "id": "garbage-collection",
+          "title": "쓰레기 수집",
+          "titleEn": "Garbage collection",
+          "question": "함수가 끝나면 지역 변수는 저절로 사라지는데, 힙 영역에 만든 객체는 언제 돌려줘도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/runtime-layout",
+            "programming-languages/references",
+            "os/memory-api",
+            "os/heap",
+            "algorithms/dfs",
+            "math/graphs"
+          ],
+          "page": "programming-languages/garbage-collection.html"
         }
       ]
     },
@@ -19467,6 +19487,7 @@ const courseCatalog = {
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
+    "programming-languages/garbage-collection": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
