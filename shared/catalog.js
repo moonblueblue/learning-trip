@@ -4254,14 +4254,18 @@ const courseCatalog = {
             },
             {
               "id": "35",
-              "ref": "parallel-distributed/replication-lag"
+              "ref": "parallel-distributed/leader-failure"
             },
             {
               "id": "36",
-              "ref": "parallel-distributed/multi-leader"
+              "ref": "parallel-distributed/replication-lag"
             },
             {
               "id": "37",
+              "ref": "parallel-distributed/multi-leader"
+            },
+            {
+              "id": "38",
               "ref": "parallel-distributed/quorum"
             }
           ]
@@ -4274,19 +4278,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "parallel-distributed/sharding-tradeoffs"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "parallel-distributed/rebalancing"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "parallel-distributed/unreliable-network"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "parallel-distributed/clocks"
             }
           ]
@@ -4299,19 +4303,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4324,11 +4328,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4341,15 +4345,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4362,11 +4366,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15642,6 +15646,19 @@ const courseCatalog = {
             "network/dhcp"
           ],
           "page": "parallel-distributed/service-discovery.html"
+        },
+        {
+          "id": "leader-failure",
+          "title": "리더를 바꿀 때 꼬이는 일",
+          "titleEn": "What goes wrong when the leader changes",
+          "question": "리더가 답하지 않을 때 폴로어 하나를 새 리더로 올리면, 무엇이 꼬일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/sync-async-replication",
+            "parallel-distributed/failover",
+            "network/ack-retransmit"
+          ],
+          "page": "parallel-distributed/leader-failure.html"
         }
       ]
     },
@@ -18981,6 +18998,7 @@ const courseCatalog = {
     "parallel-distributed/stale-cache": "parallel-distributed",
     "parallel-distributed/leader-follower": "parallel-distributed",
     "parallel-distributed/sync-async-replication": "parallel-distributed",
+    "parallel-distributed/leader-failure": "parallel-distributed",
     "parallel-distributed/replication-lag": "parallel-distributed",
     "parallel-distributed/multi-leader": "parallel-distributed",
     "parallel-distributed/quorum": "parallel-distributed",
