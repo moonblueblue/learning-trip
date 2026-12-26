@@ -4644,6 +4644,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "programming-languages/dynamic-binding"
+            },
+            {
+              "id": "34",
+              "ref": "programming-languages/mixins-composition"
             }
           ]
         },
@@ -4655,11 +4659,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4672,23 +4676,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16754,6 +16758,19 @@ const courseCatalog = {
             "programming-languages/static-dynamic-typing"
           ],
           "page": "programming-languages/dynamic-binding.html"
+        },
+        {
+          "id": "mixins-composition",
+          "title": "믹스인과 합성",
+          "titleEn": "Mixins and composition",
+          "question": "날기와 헤엄치기를 함께 하는 오리 클래스를 만들 때 둘 다 물려받기, 기능 묶음을 섞어 넣기, 부품 객체로 갖기는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/dynamic-binding",
+            "software-engineering/coupling-cohesion",
+            "software-engineering/design-patterns"
+          ],
+          "page": "programming-languages/mixins-composition.html"
         }
       ]
     },
@@ -19941,6 +19958,7 @@ const courseCatalog = {
     "programming-languages/visibility": "programming-languages",
     "programming-languages/inheritance": "programming-languages",
     "programming-languages/dynamic-binding": "programming-languages",
+    "programming-languages/mixins-composition": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
