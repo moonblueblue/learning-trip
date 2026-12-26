@@ -4578,6 +4578,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "programming-languages/parameter-passing"
+            },
+            {
+              "id": "22",
+              "ref": "programming-languages/first-class-functions"
             }
           ]
         },
@@ -4589,11 +4593,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4606,15 +4610,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4627,11 +4631,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4644,23 +4648,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16629,6 +16633,19 @@ const courseCatalog = {
             "programming/parameters-return"
           ],
           "page": "programming-languages/parameter-passing.html"
+        },
+        {
+          "id": "first-class-functions",
+          "title": "일급 함수",
+          "titleEn": "First-class functions",
+          "question": "함수를 변수에 담고, 리스트에 넣고, 다른 함수가 만들어 돌려주게 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/parameter-passing",
+            "programming/higher-order",
+            "software-engineering/async"
+          ],
+          "page": "programming-languages/first-class-functions.html"
         }
       ]
     },
@@ -19804,6 +19821,7 @@ const courseCatalog = {
     "programming-languages/control-flow": "programming-languages",
     "programming-languages/desugaring": "programming-languages",
     "programming-languages/parameter-passing": "programming-languages",
+    "programming-languages/first-class-functions": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
