@@ -4308,6 +4308,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "parallel-distributed/failure-models"
+            },
+            {
+              "id": "47",
+              "ref": "parallel-distributed/testing-distributed"
             }
           ]
         },
@@ -4319,23 +4323,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "parallel-distributed/ratelimit"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4348,11 +4352,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4365,15 +4369,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4386,11 +4390,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15752,6 +15756,22 @@ const courseCatalog = {
             "security/assets-threats"
           ],
           "page": "parallel-distributed/failure-models.html"
+        },
+        {
+          "id": "testing-distributed",
+          "title": "드문 고장을 찾아 다시 일으키기",
+          "titleEn": "Finding and replaying rare failures",
+          "question": "고장이 드물게 겹칠 때만 나는 분산 시스템의 버그를 어떻게 미리 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/failure-models",
+            "security/assurance",
+            "software-engineering/debugging",
+            "software-engineering/analysis-tools",
+            "programming/random",
+            "computing-basics/bugs"
+          ],
+          "page": "parallel-distributed/testing-distributed.html"
         }
       ]
     },
@@ -19103,6 +19123,7 @@ const courseCatalog = {
     "parallel-distributed/clocks": "parallel-distributed",
     "parallel-distributed/fencing": "parallel-distributed",
     "parallel-distributed/failure-models": "parallel-distributed",
+    "parallel-distributed/testing-distributed": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/ratelimit": "parallel-distributed",
