@@ -4442,6 +4442,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "객체와 다형성",
+          "titleEn": "Objects & generics",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "13",
+              "ref": "programming-languages/objects-classes"
+            }
+          ]
+        },
+        {
           "id": "06",
           "title": "패러다임과 동시성",
           "titleEn": "Paradigms & concurrency",
@@ -4449,7 +4462,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "programming-languages/channels-actors"
             }
           ]
@@ -4462,7 +4475,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "programming-languages/runtime-layout"
             }
           ]
@@ -15754,6 +15767,20 @@ const courseCatalog = {
           "page": "programming-languages/runtime-layout.html"
         },
         {
+          "id": "objects-classes",
+          "title": "잔액을 스스로 지키는 계좌",
+          "titleEn": "An account that guards its own balance",
+          "question": "은행 계좌 프로그램을 '계좌를 다루는 함수 묶음'으로 짤 때와 '스스로 잔액을 지키는 계좌 객체'로 짤 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/paradigms",
+            "programming/objects",
+            "programming/methods-encapsulation",
+            "software-engineering/design-methods"
+          ],
+          "page": "programming-languages/objects-classes.html"
+        },
+        {
           "id": "types-as-sets",
           "title": "자료형과 값",
           "titleEn": "Types as sets",
@@ -18923,6 +18950,7 @@ const courseCatalog = {
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
+    "programming-languages/objects-classes": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
