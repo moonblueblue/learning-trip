@@ -4298,6 +4298,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "parallel-distributed/consistency"
+            },
+            {
+              "id": "40",
+              "ref": "parallel-distributed/causal-consistency"
             }
           ]
         },
@@ -4309,11 +4313,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "parallel-distributed/event-streams"
             }
           ]
@@ -4326,7 +4330,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "parallel-distributed/mapreduce"
             }
           ]
@@ -15403,6 +15407,21 @@ const courseCatalog = {
           "page": "parallel-distributed/vector-clocks.html"
         },
         {
+          "id": "causal-consistency",
+          "title": "질문보다 먼저 보인 답",
+          "titleEn": "The reply seen before the question",
+          "question": "질문보다 답이 먼저 보이는 일을 막으려면, 복제본은 어떤 차례를 지켜야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/consistency",
+            "parallel-distributed/logical-clocks",
+            "parallel-distributed/vector-clocks",
+            "parallel-distributed/replication-lag",
+            "parallel-distributed/unreliable-network"
+          ],
+          "page": "parallel-distributed/causal-consistency.html"
+        },
+        {
           "id": "one-or-many",
           "title": "큰 가게 하나, 작은 지점 둘",
           "titleEn": "One big shop, two small branches",
@@ -18714,6 +18733,7 @@ const courseCatalog = {
     "parallel-distributed/logical-clocks": "parallel-distributed",
     "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",
+    "parallel-distributed/causal-consistency": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/mapreduce": "parallel-distributed",
