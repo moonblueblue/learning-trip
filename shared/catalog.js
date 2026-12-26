@@ -4291,26 +4291,30 @@ const courseCatalog = {
             },
             {
               "id": "42",
-              "ref": "parallel-distributed/unreliable-network"
+              "ref": "parallel-distributed/sharding"
             },
             {
               "id": "43",
-              "ref": "parallel-distributed/failure-detection"
+              "ref": "parallel-distributed/unreliable-network"
             },
             {
               "id": "44",
-              "ref": "parallel-distributed/clocks"
+              "ref": "parallel-distributed/failure-detection"
             },
             {
               "id": "45",
-              "ref": "parallel-distributed/fencing"
+              "ref": "parallel-distributed/clocks"
             },
             {
               "id": "46",
-              "ref": "parallel-distributed/failure-models"
+              "ref": "parallel-distributed/fencing"
             },
             {
               "id": "47",
+              "ref": "parallel-distributed/failure-models"
+            },
+            {
+              "id": "48",
               "ref": "parallel-distributed/testing-distributed"
             }
           ]
@@ -4323,35 +4327,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/ratelimit"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/overload"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/breaker"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/vector-clocks"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/election"
             }
           ]
@@ -4364,35 +4368,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "parallel-distributed/linearizability"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "parallel-distributed/causal-consistency"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "parallel-distributed/cap"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "parallel-distributed/agreement"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "parallel-distributed/consensus"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "parallel-distributed/coordination-service"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "parallel-distributed/byzantine"
             }
           ]
@@ -4405,31 +4409,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "parallel-distributed/coordinator-failure"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "parallel-distributed/outbox"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "parallel-distributed/saga"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "parallel-distributed/delivery-guarantees"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4442,15 +4446,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "71",
+              "id": "72",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "parallel-distributed/stream-processing"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -16034,6 +16038,20 @@ const courseCatalog = {
             "database/undo-redo"
           ],
           "page": "parallel-distributed/stream-processing.html"
+        },
+        {
+          "id": "sharding",
+          "title": "지역 인덱스와 전역 인덱스",
+          "titleEn": "Local and global indexes",
+          "question": "사용자 번호로 나눈 데이터베이스에서 이메일로 사용자를 찾으면, 어느 기계에 물어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/request-routing",
+            "database/indexing",
+            "database/clustered-index",
+            "database/partitioning"
+          ],
+          "page": "parallel-distributed/sharding.html"
         }
       ]
     },
@@ -19380,6 +19398,7 @@ const courseCatalog = {
     "parallel-distributed/sharding-tradeoffs": "parallel-distributed",
     "parallel-distributed/rebalancing": "parallel-distributed",
     "parallel-distributed/request-routing": "parallel-distributed",
+    "parallel-distributed/sharding": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/failure-detection": "parallel-distributed",
     "parallel-distributed/clocks": "parallel-distributed",
