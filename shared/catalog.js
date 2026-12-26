@@ -4541,6 +4541,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "programming-languages/recursive-descent"
+            },
+            {
+              "id": "15",
+              "ref": "programming-languages/bottom-up-parsing"
             }
           ]
         },
@@ -4552,11 +4556,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4569,15 +4573,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4590,11 +4594,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4607,23 +4611,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16491,6 +16495,19 @@ const courseCatalog = {
             "algorithms/tree-traversal"
           ],
           "page": "programming-languages/recursive-descent.html"
+        },
+        {
+          "id": "bottom-up-parsing",
+          "title": "상향식 분석",
+          "titleEn": "Bottom-up parsing",
+          "question": "1 + 2 * 3을 스택에 쌓고 줄이면 어떤 차례로 트리가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/recursive-descent",
+            "algorithms/context-free",
+            "programming/stack"
+          ],
+          "page": "programming-languages/bottom-up-parsing.html"
         }
       ]
     },
@@ -19659,6 +19676,7 @@ const courseCatalog = {
     "programming-languages/parse-trees": "programming-languages",
     "programming-languages/ambiguity": "programming-languages",
     "programming-languages/recursive-descent": "programming-languages",
+    "programming-languages/bottom-up-parsing": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
