@@ -4300,6 +4300,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "parallel-distributed/clocks"
+            },
+            {
+              "id": "45",
+              "ref": "parallel-distributed/fencing"
             }
           ]
         },
@@ -4311,19 +4315,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4336,11 +4340,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4353,15 +4357,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4374,11 +4378,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15671,6 +15675,22 @@ const courseCatalog = {
           "page": "parallel-distributed/service-discovery.html"
         },
         {
+          "id": "fencing",
+          "title": "늦게 깨어난 서버의 쓰기 막기",
+          "titleEn": "Stopping a write from a server that woke late",
+          "question": "잠금을 쥔 서버가 잠깐 멈춘 사이 잠금이 다른 서버로 넘어갔다면, 깨어난 서버의 쓰기를 어떻게 막을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/leader-failure",
+            "parallel-distributed/failure-detection",
+            "parallel-distributed/clocks",
+            "network/dhcp",
+            "os/locks",
+            "os/process"
+          ],
+          "page": "parallel-distributed/fencing.html"
+        },
+        {
           "id": "leader-failure",
           "title": "리더를 바꿀 때 꼬이는 일",
           "titleEn": "What goes wrong when the leader changes",
@@ -19045,6 +19065,7 @@ const courseCatalog = {
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/failure-detection": "parallel-distributed",
     "parallel-distributed/clocks": "parallel-distributed",
+    "parallel-distributed/fencing": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
