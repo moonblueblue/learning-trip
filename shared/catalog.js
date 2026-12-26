@@ -4566,6 +4566,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "programming-languages/environments"
+            },
+            {
+              "id": "19",
+              "ref": "programming-languages/control-flow"
             }
           ]
         },
@@ -4577,11 +4581,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4594,15 +4598,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4615,11 +4619,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4632,23 +4636,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16572,6 +16576,22 @@ const courseCatalog = {
             "programming/state-trace"
           ],
           "page": "programming-languages/environments.html"
+        },
+        {
+          "id": "control-flow",
+          "title": "제어 흐름",
+          "titleEn": "Control flow",
+          "question": "인터프리터는 while 문을 만나면 트리의 어느 가지를 몇 번 다시 걸을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/environments",
+            "programming/conditionals",
+            "programming/loops",
+            "programming/exceptions",
+            "programming/loop-termination",
+            "programming/parameters-return"
+          ],
+          "page": "programming-languages/control-flow.html"
         }
       ]
     },
@@ -19744,6 +19764,7 @@ const courseCatalog = {
     "programming-languages/error-recovery": "programming-languages",
     "programming-languages/tree-walk": "programming-languages",
     "programming-languages/environments": "programming-languages",
+    "programming-languages/control-flow": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
