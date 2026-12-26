@@ -4597,6 +4597,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "programming-languages/copying-generational"
+            },
+            {
+              "id": "20",
+              "ref": "programming-languages/ownership"
             }
           ]
         }
@@ -16370,6 +16374,20 @@ const courseCatalog = {
             "computer-architecture/out-of-order"
           ],
           "page": "programming-languages/memory-models.html"
+        },
+        {
+          "id": "ownership",
+          "title": "소유권",
+          "titleEn": "Ownership",
+          "question": "쓰레기 수집 없이도, 돌려주기를 잊거나 두 번 돌려주는 실수를 컴파일러가 막을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/garbage-collection",
+            "programming-languages/memory-models",
+            "os/memory-api",
+            "programming/scope"
+          ],
+          "page": "programming-languages/ownership.html"
         }
       ]
     },
@@ -19543,6 +19561,7 @@ const courseCatalog = {
     "programming-languages/garbage-collection": "programming-languages",
     "programming-languages/reference-counting": "programming-languages",
     "programming-languages/copying-generational": "programming-languages",
+    "programming-languages/ownership": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",

@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="쓰레기 수집 없이도, 돌려주기를 잊거나 두 번 돌려주는 실수를 컴파일러가 막을 수 있을까요?">
+<title>소유권</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0b0036df7969558f"></script>
+<script defer blocking="render" src="./ownership.en.js?v=9cd139e2d643a6e3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 다 쓴 메모리는 누가 돌려주나</p>
+    <h1>소유권</h1>
+    <p>쓰레기 수집 없이도, 돌려주기를 잊거나 두 번 돌려주는 실수를 컴파일러가 막을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">V의 주인과 수정 참조</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">V의 주인과 수정 참조</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/ownership.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가로줄은 빈칸입니다. 빌림 경로는 참조가 없어도 보입니다. 안전한 Rust에서 단순히 범위를 벗어나는 경우를 봅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "쓰레기 수집 없이도, 돌려주기를 잊거나 두 번 돌려주는 실수를 컴파일러가 막을 수 있을까요?",
+ "terms": [
+  {
+   "term": "소유권",
+   "meaning": "값을 관리하고 돌려줄 책임",
+   "step": 1
+  },
+  {
+   "term": "빌림",
+   "meaning": "주인이 바뀌지 않는 잠깐의 참조 사용",
+   "step": 3
+  },
+  {
+   "term": "아레나 할당",
+   "meaning": "여러 자리를 한 덩어리로 잡아 함께 돌려주는 방법",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시작",
+   "role": "문제",
+   "title": "누가 V를 돌려줄까요?",
+   "body": "Rust에서 복사되지 않는 값 V를 변수 A에 담습니다. V를 관리할 주인은 A 하나입니다. 이 책임을 소유권이라고 합니다. 주인의 유효 범위가 끝나면 V를 자동으로 돌려줍니다.",
+   "takeaway": "소유권 판에서 V가 든 칸을 찾으세요. 위의 X, Y, Z는 나중에 견줄 예입니다.",
+   "chips": [
+    [
+     "작업",
+     "생성"
+    ],
+    [
+     "주인",
+     "A"
+    ],
+    [
+     "수정자",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "V",
+       "–"
+      ],
+      "marked": [
+       0
+      ],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "marked": [],
+      "dropped": [],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "주인 한 명",
+       "범위 끝 → 반납",
+       "수정 참조 최대 1"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "A에만 V가 있고 규칙에 주인 한 명과 범위 끝 반납이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넘기기",
+   "role": "해 보기",
+   "title": "A에서 B로 주인이 바뀝니다",
+   "body": "V를 B에 넘기면 A로는 더 이상 V를 쓸 수 없습니다. 주인이 둘이 되면 각자 같은 값을 돌려줄 위험이 있습니다. 컴파일러가 이전 주인의 사용을 거부합니다.",
+   "takeaway": "A가 빈칸으로 바뀌고 B에만 V가 있습니다.",
+   "chips": [
+    [
+     "작업",
+     "A → B"
+    ],
+    [
+     "주인",
+     "B"
+    ],
+    [
+     "수정자",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "–",
+       "V"
+      ],
+      "marked": [
+       1
+      ],
+      "dropped": [
+       0
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "marked": [],
+      "dropped": [],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "주인 한 명",
+       "범위 끝 → 반납",
+       "수정 참조 최대 1"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "A 칸이 비고 B 칸에 V가 나타난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수정",
+   "role": "해 보기",
+   "title": "C가 잠시 고칩니다",
+   "body": "주인을 바꾸지 않고 참조로 잠시 값을 쓰는 일을 빌림이라고 합니다. C가 V를 고칠 수 있게 빌립니다. 이 참조를 쓰는 동안에는 B도 V를 직접 고칠 수 없습니다.",
+   "takeaway": "C의 V는 같은 값을 가리킵니다. 주인 칸은 그대로입니다.",
+   "chips": [
+    [
+     "작업",
+     "C 허용"
+    ],
+    [
+     "주인",
+     "B"
+    ],
+    [
+     "수정자",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "–",
+       "V"
+      ],
+      "marked": [
+       1
+      ],
+      "dropped": [
+       0
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "V",
+       "–"
+      ],
+      "marked": [
+       0
+      ],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "marked": [],
+      "dropped": [],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "주인 한 명",
+       "범위 끝 → 반납",
+       "수정 참조 최대 1"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "C에서 소유권 판으로 향한 수정 빌림 선과 B의 V가 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "충돌",
+   "role": "사례",
+   "title": "D도 함께 고칠 수 있을까요?",
+   "body": "C의 수정 참조를 계속 쓰면서 D에도 수정 참조를 주려 하면 컴파일할 때 거부됩니다. 두 스레드가 같은 값을 동시에 고치는 데이터 경쟁을 이렇게 막습니다.",
+   "takeaway": "두 번째 수정이 거부되어 D는 여전히 비었습니다.",
+   "chips": [
+    [
+     "작업",
+     "D 거부"
+    ],
+    [
+     "주인",
+     "B"
+    ],
+    [
+     "수정자",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "–",
+       "V"
+      ],
+      "marked": [
+       1
+      ],
+      "dropped": [
+       0
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "V",
+       "–"
+      ],
+      "marked": [
+       0
+      ],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "marked": [],
+      "dropped": [],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "두 번째 수정 거부",
+       "데이터 경쟁 방지",
+       "수정 참조 최대 1"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙에 두 번째 수정 거부와 데이터 경쟁 방지가 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수명",
+   "role": "사례",
+   "title": "C가 쓰기 전에 V를 버리려 합니다",
+   "body": "B의 범위가 끝난 뒤 C의 참조를 쓰려 하면 이미 돌려준 자리를 가리키게 됩니다. 이런 허상 포인터가 생길 코드를 컴파일러가 거부합니다.",
+   "takeaway": "거부된 예라서 B의 V와 C의 참조가 둘 다 남았습니다.",
+   "chips": [
+    [
+     "작업",
+     "반납 거부"
+    ],
+    [
+     "주인",
+     "B"
+    ],
+    [
+     "수정자",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "–",
+       "V"
+      ],
+      "marked": [
+       1
+      ],
+      "dropped": [
+       0
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "V",
+       "–"
+      ],
+      "marked": [
+       0
+      ],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "marked": [],
+      "dropped": [],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "참조 사용 중 반납",
+       "컴파일 때 거부",
+       "허상 포인터 방지"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "참조 사용 중 반납은 컴파일 때 거부되며 V가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "종료",
+   "role": "사례",
+   "title": "C가 참조를 다 썼습니다",
+   "body": "C가 마지막으로 참조를 쓰고 나면 빌림이 끝납니다. 이제 B는 V를 다시 직접 고칠 수 있습니다. V 자체를 돌려준 것은 아닙니다.",
+   "takeaway": "C는 비었고 B의 V는 남았습니다.",
+   "chips": [
+    [
+     "작업",
+     "빌림 종료"
+    ],
+    [
+     "주인",
+     "B"
+    ],
+    [
+     "수정자",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "–",
+       "V"
+      ],
+      "marked": [
+       1
+      ],
+      "dropped": [
+       0
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "marked": [],
+      "dropped": [],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "참조 사용 중 반납",
+       "컴파일 때 거부",
+       "허상 포인터 방지"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "C 칸이 비고 빌림 경로만 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반납",
+   "role": "사례",
+   "title": "B의 범위가 끝납니다",
+   "body": "이제 B의 유효 범위가 끝나면 V가 한 번만 자동으로 반납됩니다. A에서 넘긴 뒤 주인이 B 하나였고 남은 참조도 없기 때문입니다.",
+   "takeaway": "B까지 비었습니다. 위쪽 세 칸은 아직 차 있습니다.",
+   "chips": [
+    [
+     "작업",
+     "B 범위 끝"
+    ],
+    [
+     "주인",
+     "–"
+    ],
+    [
+     "수정자",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "marked": [],
+      "dropped": [],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "참조 사용 중 반납",
+       "컴파일 때 거부",
+       "허상 포인터 방지"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 범위가 끝나 V가 사라지고 A와 B가 모두 빈다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "정리",
+   "title": "세 자리를 한꺼번에 돌려줍니다",
+   "body": "아레나 할당은 큰 메모리 한 덩어리에 X, Y, Z를 차례로 담고 마지막에 통째로 돌려줍니다. 각각의 주인에 맞춰 돌려줄 때와 달리 먼저 다 쓴 X의 자리도 그때까지 남습니다. 아레나 자체에 주인을 둘 수도 있습니다.",
+   "takeaway": "직전의 X, Y, Z가 같은 단계에서 모두 사라졌습니다.",
+   "chips": [
+    [
+     "작업",
+     "일괄 반납"
+    ],
+    [
+     "주인",
+     "–"
+    ],
+    [
+     "수정자",
+     "–"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "소유권",
+      "cells": [
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "A",
+       "B"
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "수정 참조",
+      "cells": [
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "C",
+       "D"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "name": "아레나 할당",
+      "cells": [
+       "–",
+       "–",
+       "–"
+      ],
+      "marked": [],
+      "dropped": [
+       0,
+       1,
+       2
+      ],
+      "labels": false,
+      "nameSide": "above",
+      "icon": "memory-stick"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "컴파일 규칙",
+      "rows": [
+       "참조 사용 중 반납",
+       "컴파일 때 거부",
+       "허상 포인터 방지"
+      ],
+      "w": 195,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "rowGap": -1,
+      "topPad": true,
+      "nameSide": "above"
+     },
+     "tests": {
+      "type": "zone",
+      "around": [
+       "g",
+       "t"
+      ],
+      "name": "메모리 관리",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "빌림 경로"
+     }
+    },
+    "memo": null
+   },
+   "description": "아레나 할당의 세 칸이 한 번에 비어 V 하나의 반납과 대비된다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [19, 0], "g": [0, 22.5], "t": [16, 22.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
