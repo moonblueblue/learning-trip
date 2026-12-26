@@ -4589,6 +4589,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "programming-languages/reference-counting"
+            },
+            {
+              "id": "18",
+              "ref": "programming-languages/copying-generational"
             }
           ]
         }
@@ -16334,6 +16338,19 @@ const courseCatalog = {
             "math/paths-cycles"
           ],
           "page": "programming-languages/reference-counting.html"
+        },
+        {
+          "id": "copying-generational",
+          "title": "세대별 수집",
+          "titleEn": "Generational collection",
+          "question": "대부분의 객체가 만들어지자마자 버려진다면, 쓰레기 수집은 어디를 자주 살펴야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/garbage-collection",
+            "os/segmentation",
+            "computer-architecture/locality"
+          ],
+          "page": "programming-languages/copying-generational.html"
         }
       ]
     },
@@ -19505,6 +19522,7 @@ const courseCatalog = {
     "programming-languages/runtime-layout": "programming-languages",
     "programming-languages/garbage-collection": "programming-languages",
     "programming-languages/reference-counting": "programming-languages",
+    "programming-languages/copying-generational": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
