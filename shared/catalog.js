@@ -4386,6 +4386,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "parallel-distributed/consensus"
+            },
+            {
+              "id": "62",
+              "ref": "parallel-distributed/coordination-service"
             }
           ]
         },
@@ -4397,15 +4401,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4418,11 +4422,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15904,6 +15908,21 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "parallel-distributed/consensus.html"
+        },
+        {
+          "id": "coordination-service",
+          "title": "서버들이 함께 보는 기록",
+          "titleEn": "Records shared by servers",
+          "question": "수백 대가 리더와 설정을 각자 기억하면 답이 다를 수 있습니다. 같은 답을 얻으려면 어디에 물어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/consensus",
+            "parallel-distributed/fencing",
+            "parallel-distributed/service-discovery",
+            "parallel-distributed/request-routing",
+            "network/dhcp"
+          ],
+          "page": "parallel-distributed/coordination-service.html"
         }
       ]
     },
@@ -19270,6 +19289,7 @@ const courseCatalog = {
     "parallel-distributed/cap": "parallel-distributed",
     "parallel-distributed/agreement": "parallel-distributed",
     "parallel-distributed/consensus": "parallel-distributed",
+    "parallel-distributed/coordination-service": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
