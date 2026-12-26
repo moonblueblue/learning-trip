@@ -4291,6 +4291,10 @@ const courseCatalog = {
             },
             {
               "id": "42",
+              "ref": "parallel-distributed/failure-detection"
+            },
+            {
+              "id": "43",
               "ref": "parallel-distributed/clocks"
             }
           ]
@@ -4303,19 +4307,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4328,11 +4332,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4345,15 +4349,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4366,11 +4370,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15617,6 +15621,21 @@ const courseCatalog = {
           "page": "parallel-distributed/rebalancing.html"
         },
         {
+          "id": "failure-detection",
+          "title": "답 없는 서버를 언제 멈췄다고 볼까",
+          "titleEn": "When to call a silent server stopped",
+          "question": "답하지 않는 서버를 몇 초 만에 멈췄다고 판정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/unreliable-network",
+            "parallel-distributed/loadbalancing",
+            "network/sliding-window",
+            "network/tcp",
+            "math/center"
+          ],
+          "page": "parallel-distributed/failure-detection.html"
+        },
+        {
           "id": "reverse-proxy",
           "title": "요청을 열어 보고 나누는 앞 서버",
           "titleEn": "A front server that opens requests to share them",
@@ -19005,6 +19024,7 @@ const courseCatalog = {
     "parallel-distributed/sharding-tradeoffs": "parallel-distributed",
     "parallel-distributed/rebalancing": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
+    "parallel-distributed/failure-detection": "parallel-distributed",
     "parallel-distributed/clocks": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
