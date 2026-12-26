@@ -4304,6 +4304,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "parallel-distributed/fencing"
+            },
+            {
+              "id": "46",
+              "ref": "parallel-distributed/failure-models"
             }
           ]
         },
@@ -4315,23 +4319,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "parallel-distributed/ratelimit"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4344,11 +4348,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4361,15 +4365,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4382,11 +4386,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15734,6 +15738,20 @@ const courseCatalog = {
             "computing-basics/internet"
           ],
           "page": "parallel-distributed/request-routing.html"
+        },
+        {
+          "id": "failure-models",
+          "title": "고장 모델",
+          "titleEn": "Fault models",
+          "question": "멈춰 버린 서버와 틀린 값을 그럴듯하게 보내는 서버 가운데, 다른 서버들이 알아채기 더 어려운 것은 어느 쪽일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/failure-detection",
+            "parallel-distributed/why-hard",
+            "computer-architecture/faults",
+            "security/assets-threats"
+          ],
+          "page": "parallel-distributed/failure-models.html"
         }
       ]
     },
@@ -19084,6 +19102,7 @@ const courseCatalog = {
     "parallel-distributed/failure-detection": "parallel-distributed",
     "parallel-distributed/clocks": "parallel-distributed",
     "parallel-distributed/fencing": "parallel-distributed",
+    "parallel-distributed/failure-models": "parallel-distributed",
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/ratelimit": "parallel-distributed",
