@@ -4422,10 +4422,14 @@ const courseCatalog = {
             },
             {
               "id": "68",
-              "ref": "parallel-distributed/event-streams"
+              "ref": "parallel-distributed/delivery-guarantees"
             },
             {
               "id": "69",
+              "ref": "parallel-distributed/event-streams"
+            },
+            {
+              "id": "70",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4438,11 +4442,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "70",
+              "id": "71",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15997,6 +16001,20 @@ const courseCatalog = {
             "software-engineering/monolith-microservices"
           ],
           "page": "parallel-distributed/saga.html"
+        },
+        {
+          "id": "delivery-guarantees",
+          "title": "완료를 알리는 순서와 중복 처리",
+          "titleEn": "When to acknowledge a message",
+          "question": "일꾼이 10점을 더하고 완료를 알리기 전에 멈추면 메시지 7이 다시 올까요? 점수가 또 오를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/queue",
+            "parallel-distributed/idempotency-key",
+            "parallel-distributed/outbox",
+            "network/ack-retransmit"
+          ],
+          "page": "parallel-distributed/delivery-guarantees.html"
         }
       ]
     },
@@ -19369,6 +19387,7 @@ const courseCatalog = {
     "parallel-distributed/outbox": "parallel-distributed",
     "parallel-distributed/saga": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
+    "parallel-distributed/delivery-guarantees": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
     "parallel-distributed/mapreduce": "parallel-distributed",

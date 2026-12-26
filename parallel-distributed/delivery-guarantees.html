@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="일꾼이 10점을 더하고 완료를 알리기 전에 멈추면 메시지 7이 다시 올까요? 점수가 또 오를까요?">
+<title>완료를 알리는 순서와 중복 처리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c9c45abadfbf5bda"></script>
+<script defer blocking="render" src="./delivery-guarantees.en.js?v=dd1cca9ecb167e2d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 맡겨 두고 나중에 처리하기</p>
+    <h1>완료를 알리는 순서와 중복 처리</h1>
+    <p>일꾼이 10점을 더하고 완료를 알리기 전에 멈추면 메시지 7이 다시 올까요? 점수가 또 오를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">번호 7과 10점</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">번호 7과 10점</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/delivery-guarantees.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 회색 선은 앞 시험입니다. 세 시험은 각각 0점에서 시작합니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "일꾼이 10점을 더하고 완료를 알리기 전에 멈추면 메시지 7이 다시 올까요? 점수가 또 오를까요?",
+ "terms": [
+  {
+   "term": "최대 한 번 전달",
+   "meaning": "같은 메시지를 다시 보내지 않아 누락이 가능한 방식",
+   "step": 2
+  },
+  {
+   "term": "최소 한 번 전달",
+   "meaning": "완료 응답까지 재시도해 중복이 가능한 방식",
+   "step": 4
+  },
+  {
+   "term": "정확히 한 번 처리",
+   "meaning": "여러 번 받아도 한 번 처리한 결과만 남기는 방식",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점수",
+   "role": "문제",
+   "title": "메시지 하나가 10점입니다",
+   "body": "메시지 브로커가 일꾼에게 번호 7을 보냅니다. 할 일은 0점인 계정에 10점을 더하는 것입니다. 같은 일을 세 방식으로 따로 시험합니다. 각 시험은 0점에서 시작합니다.",
+   "takeaway": "메시지 번호와 더할 점수를 구별하세요.",
+   "chips": [
+    [
+     "시험",
+     "메시지 7"
+    ],
+    [
+     "조건",
+     "10점 더하기"
+    ],
+    [
+     "결과",
+     "시작 0점"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "첫 전달 7",
+      "tint": "tripBlue"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1",
+      "tagGap": 35,
+      "tag": "7 수신, 0점",
+      "tint": "yellow",
+      "nameSide": "below",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "메시지 7 · 10점 더하기 · 시작 0점 · 첫 전달 7 · 7 수신, 0점"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 알림",
+   "role": "해 보기",
+   "title": "처리하기 전에 완료를 알립니다",
+   "body": "일꾼 1은 점수를 바꾸기 전에 완료 응답을 보냅니다. 브로커는 받은 응답을 기록하고 7을 다시 보내지 않습니다. 이렇게 한 번만 보내고 재전송하지 않는 방식을 최대 한 번 전달이라고 합니다.",
+   "takeaway": "화살표가 브로커로 돌아가도 점수는 그대로입니다.",
+   "chips": [
+    [
+     "시험",
+     "일꾼 1"
+    ],
+    [
+     "조건",
+     "처리 전 완료 응답"
+    ],
+    [
+     "결과",
+     "재전송 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "7 완료 수신",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "먼저 응답, 0점",
+      "tint": "tripBlue",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "완료",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "일꾼 1 · 처리 전 완료 응답 · 재전송 없음 · 7 완료 수신 · 먼저 응답, 0점"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "누락",
+   "role": "해 보기",
+   "title": "그 틈에 멈추면 일이 사라집니다",
+   "body": "응답이 도착한 뒤 점수를 더하기 전에 일꾼이 멈춥니다. 브로커의 기록에는 이미 끝난 일입니다. 일꾼이 돌아와도 같은 메시지를 받지 못해 10점이 빠집니다.",
+   "takeaway": "완료 기록과 실제 0점을 견주어 보세요.",
+   "chips": [
+    [
+     "시험",
+     "처리 전 멈춤"
+    ],
+    [
+     "조건",
+     "다시 안 보냄"
+    ],
+    [
+     "결과",
+     "처리 0번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "번호 7",
+      "tint": "orange"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 0점",
+      "tint": "red",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "처리 전 멈춤 · 다시 안 보냄 · 처리 0번 · 번호 7 · 멈춤, 0점"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 처리",
+   "role": "해 보기",
+   "title": "이번에는 처리한 뒤 알립니다",
+   "body": "두 번째 시험에서 일꾼 2는 7을 받고 10점을 먼저 더합니다. 브로커는 완료 응답이 올 때까지 메시지를 보관하고 필요하면 다시 보냅니다. 재시도가 이어지고 결국 처리할 수 있으면 최소 한 번 전달됩니다.",
+   "takeaway": "왼쪽은 끝난 첫 시험입니다. 새 시험의 점수만 보세요.",
+   "chips": [
+    [
+     "시험",
+     "일꾼 2"
+    ],
+    [
+     "조건",
+     "처리 뒤 응답 예정"
+    ],
+    [
+     "결과",
+     "첫 처리 10점"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "번호 7",
+      "tint": "orange"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 0점",
+      "tint": "red",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 2(최소 한 번 전달)",
+      "tagGap": 35,
+      "tag": "7 처리, 10점",
+      "tint": "green",
+      "nameSide": "below",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "일꾼 2 · 처리 뒤 응답 예정 · 첫 처리 10점 · 번호 7 · 7 처리, 10점"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "응답 누락",
+   "role": "해 보기",
+   "title": "점수는 올랐지만 응답이 없습니다",
+   "body": "점수를 저장한 일꾼 2가 응답 직전에 멈춥니다. 브로커는 아직 일하지 못한 경우와 이미 처리한 경우를 구별할 수 없습니다. 보관 중인 7을 다시 보낼 차례입니다.",
+   "takeaway": "첫 시험의 0점과 두 번째 시험의 10점을 비교하세요.",
+   "chips": [
+    [
+     "시험",
+     "처리 뒤 멈춤"
+    ],
+    [
+     "조건",
+     "완료 응답 없음"
+    ],
+    [
+     "결과",
+     "7 재전송 예정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "7 보관",
+      "tint": "purple"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 0점",
+      "tint": "red",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 2(최소 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 10점",
+      "tint": "red",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "처리 뒤 멈춤 · 완료 응답 없음 · 7 재전송 예정 · 7 보관 · 멈춤, 10점"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "중복",
+   "role": "답",
+   "title": "같은 7이 다시 옵니다",
+   "body": "기다리던 브로커가 7을 다시 보냅니다. 되살아난 일꾼 2는 처리한 번호를 따로 보관하지 않아 10점을 또 더합니다. 한 번의 요청에 10점과 10점이 더해져 20점이 됩니다.",
+   "takeaway": "두 번 온 번호가 같아도 두 번 더했습니다.",
+   "chips": [
+    [
+     "시험",
+     "7 재전송"
+    ],
+    [
+     "조건",
+     "중복 검사 없음"
+    ],
+    [
+     "결과",
+     "10점 더해 20점"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "7 발송",
+      "tint": "green"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 0점",
+      "tint": "red",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 2(최소 한 번 전달)",
+      "tagGap": 35,
+      "tag": "두 번, 20점",
+      "tint": "purple",
+      "nameSide": "below",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "7 재전송 · 중복 검사 없음 · 10점 더해 20점 · 7 발송 · 두 번, 20점"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 기록",
+   "role": "사례",
+   "title": "번호와 점수를 함께 저장합니다",
+   "body": "세 번째 시험도 응답은 처리 뒤에 보냅니다. 일꾼 3은 번호 7을 처음 기록할 때만 점수를 더합니다. 중복을 막는 번호 기록과 점수 변경을 한 트랜잭션으로 확정해 결과를 정확히 한 번 처리한 것과 같게 만듭니다.",
+   "takeaway": "처리 번호와 10점이 함께 남습니다.",
+   "chips": [
+    [
+     "시험",
+     "일꾼 3"
+    ],
+    [
+     "조건",
+     "번호와 점수 한 거래"
+    ],
+    [
+     "결과",
+     "7 기록과 10점"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "7 발송",
+      "tint": "green"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 0점",
+      "tint": "red",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 2(최소 한 번 전달)",
+      "tagGap": 35,
+      "tag": "두 번, 20점",
+      "tint": "purple",
+      "nameSide": "below",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "일꾼 3(정확히 한 번 처리)",
+      "name": false,
+      "tagGap": 35,
+      "tag": "7 기록, 10점",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "일꾼 3 · 번호와 점수 한 거래 · 7 기록과 10점 · 7 발송 · 7 기록, 10점"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 멈춤",
+   "role": "사례",
+   "title": "다시 응답 전에 멈춥니다",
+   "body": "일꾼 3도 처리 뒤 완료를 알리기 전에 멈춥니다. 브로커에는 답이 없지만 데이터베이스에는 번호와 점수가 함께 남아 있습니다. 브로커는 앞 시험처럼 다시 보냅니다.",
+   "takeaway": "이번에는 10점 외에 무엇이 남았나요?",
+   "chips": [
+    [
+     "시험",
+     "처리 뒤 멈춤"
+    ],
+    [
+     "조건",
+     "완료 응답 없음"
+    ],
+    [
+     "결과",
+     "번호 기록 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "7 보관",
+      "tint": "purple"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 0점",
+      "tint": "red",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 2(최소 한 번 전달)",
+      "tagGap": 35,
+      "tag": "두 번, 20점",
+      "tint": "purple",
+      "nameSide": "below",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "일꾼 3(정확히 한 번 처리)",
+      "name": false,
+      "tagGap": 35,
+      "tag": "멈춤, 7 기록",
+      "tint": "red"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "처리 뒤 멈춤 · 완료 응답 없음 · 번호 기록 유지 · 7 보관 · 멈춤, 7 기록"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과",
+   "role": "정리",
+   "title": "두 번 받아도 한 번만 더합니다",
+   "body": "7이 다시 오면 일꾼 3은 같은 번호가 있어 점수를 더하지 않고 완료를 알립니다. 세 시험의 최종 점수는 0점, 20점, 10점입니다. 마지막 시험에서 한 번인 것은 점수 변경입니다. 메시지는 두 번 왔습니다.",
+   "takeaway": "메시지를 받은 횟수와 점수를 바꾼 횟수를 따로 세세요.",
+   "chips": [
+    [
+     "시험",
+     "7 재전송"
+    ],
+    [
+     "조건",
+     "기록된 7 제외"
+    ],
+    [
+     "결과",
+     "수신 2회 처리 1회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "messages-square",
+      "iconSnug": true,
+      "role": "메시지 브로커",
+      "name": false,
+      "tagGap": 35,
+      "tag": "7 발송",
+      "tint": "green"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 1(최대 한 번 전달)",
+      "tagGap": 35,
+      "tag": "멈춤, 0점",
+      "tint": "red",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "name": "일꾼 2(최소 한 번 전달)",
+      "tagGap": 35,
+      "tag": "두 번, 20점",
+      "tint": "purple",
+      "nameSide": "below",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "iconSnug": true,
+      "role": "일꾼 3(정확히 한 번 처리)",
+      "name": false,
+      "tagGap": 35,
+      "tag": "한 번, 10점",
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "b",
+      "to": "a",
+      "cut": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     },
+     "d": {
+      "from": "b",
+      "to": "d",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "7 재전송 · 기록된 7 제외 · 수신 2회 처리 1회 · 7 발송 · 한 번, 10점"
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -15], "b": [0, 0], "c": [15, 0], "d": [0, 15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
