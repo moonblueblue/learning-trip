@@ -4382,6 +4382,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "parallel-distributed/agreement"
+            },
+            {
+              "id": "61",
+              "ref": "parallel-distributed/consensus"
             }
           ]
         },
@@ -4393,15 +4397,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4414,11 +4418,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15886,6 +15890,20 @@ const courseCatalog = {
             "math/orders"
           ],
           "page": "parallel-distributed/agreement.html"
+        },
+        {
+          "id": "consensus",
+          "title": "저장된 점수를 지키는 법",
+          "titleEn": "Keeping a saved score",
+          "question": "점수를 저장했다고 답한 리더가 멈춰도 새 리더가 그 점수를 지키려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/agreement",
+            "parallel-distributed/leader-follower",
+            "parallel-distributed/failure-detection",
+            "math/state-machines"
+          ],
+          "page": "parallel-distributed/consensus.html"
         }
       ]
     },
@@ -19251,6 +19269,7 @@ const courseCatalog = {
     "parallel-distributed/causal-consistency": "parallel-distributed",
     "parallel-distributed/cap": "parallel-distributed",
     "parallel-distributed/agreement": "parallel-distributed",
+    "parallel-distributed/consensus": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
