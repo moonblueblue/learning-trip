@@ -4323,6 +4323,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "parallel-distributed/event-streams"
+            },
+            {
+              "id": "44",
+              "ref": "parallel-distributed/change-data-capture"
             }
           ]
         },
@@ -4334,11 +4338,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15460,6 +15464,20 @@ const courseCatalog = {
           "page": "parallel-distributed/one-or-many.html"
         },
         {
+          "id": "change-data-capture",
+          "title": "변경을 빠짐없이 다른 곳에 옮기기",
+          "titleEn": "Carrying every change to other places",
+          "question": "주문 데이터베이스의 변경을 검색 색인과 캐시에 빠짐없이 같은 차례로 옮기려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/event-streams",
+            "parallel-distributed/cache-writes",
+            "database/write-ahead-log",
+            "database/indexing"
+          ],
+          "page": "parallel-distributed/change-data-capture.html"
+        },
+        {
           "id": "scaling-out",
           "title": "더 큰 서버, 더 많은 서버",
           "titleEn": "A bigger server or more servers",
@@ -18776,6 +18794,7 @@ const courseCatalog = {
     "parallel-distributed/causal-consistency": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
+    "parallel-distributed/change-data-capture": "parallel-distributed",
     "parallel-distributed/mapreduce": "parallel-distributed",
     "parallel-distributed/parallel-algorithms": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
