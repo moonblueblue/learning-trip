@@ -4340,10 +4340,14 @@ const courseCatalog = {
             },
             {
               "id": "52",
-              "ref": "parallel-distributed/logical-clocks"
+              "ref": "parallel-distributed/breaker"
             },
             {
               "id": "53",
+              "ref": "parallel-distributed/logical-clocks"
+            },
+            {
+              "id": "54",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4356,11 +4360,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4373,15 +4377,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4394,11 +4398,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15791,6 +15795,21 @@ const courseCatalog = {
             "network/queueing-delay"
           ],
           "page": "parallel-distributed/overload.html"
+        },
+        {
+          "id": "breaker",
+          "title": "추천이 멈춘 상품 페이지",
+          "titleEn": "A product page without recommendations",
+          "question": "추천 서비스가 멈춰도 상품 페이지는 어떻게 보여 줄 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/overload",
+            "parallel-distributed/loadbalancing",
+            "os/thread-pools",
+            "software-engineering/monolith-microservices",
+            "math/state-machines"
+          ],
+          "page": "parallel-distributed/breaker.html"
         }
       ]
     },
@@ -19147,6 +19166,7 @@ const courseCatalog = {
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/ratelimit": "parallel-distributed",
     "parallel-distributed/overload": "parallel-distributed",
+    "parallel-distributed/breaker": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
     "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",
