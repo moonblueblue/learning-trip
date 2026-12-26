@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="기계 100대에 흩어진 웹 기록에서 페이지마다 방문 수를 세려면, 각 기계는 무엇을 하고 결과는 어떻게 모일까요?">
+<title>기계 100대가 함께 세는 방법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a0d7f50caaa0c9a0"></script>
+<script defer blocking="render" src="./mapreduce.en.js?v=0176201b0ae0df7d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 큰 데이터를 여러 기계로 한꺼번에</p>
+    <h1>기계 100대가 함께 세는 방법</h1>
+    <p>기계 100대에 흩어진 웹 기록에서 페이지마다 방문 수를 세려면, 각 기계는 무엇을 하고 결과는 어떻게 모일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">흩어진 기록에서 방문 수 세기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">흩어진 기록에서 방문 수 세기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/mapreduce.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 기록과 시간은 지어낸 예이고, 기계 100대 가운데 넷과 기록 여섯 줄만 그렸다. 실제로는 보내기 전에 제 짝을 먼저 더해 줄이기도 한다. 디스크는 초당 100MB, 메모리는 초당 10GB를 읽고 쓴다고 두었다. 끝없이 들어오는 입력은 18.2에서 다룬다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "기계 100대에 흩어진 웹 기록에서 페이지마다 방문 수를 세려면, 각 기계는 무엇을 하고 결과는 어떻게 모일까요?",
+ "terms": [
+  {
+   "term": "셔플",
+   "meaning": "기계들이 낸 (키, 값) 짝을 키에 따라 나눠, 같은 키의 짝이 모두 같은 기계로 가도록 옮기는 단계",
+   "step": 3
+  },
+  {
+   "term": "맵리듀스",
+   "meaning": "기계마다 제 입력을 (키, 값) 짝으로 바꾸고(맵), 같은 키끼리 한 기계로 모아 합치는(리듀스) 두 단계로 큰 데이터를 나눠 처리하는 방법",
+   "step": 4
+  },
+  {
+   "term": "일괄 처리",
+   "meaning": "처리할 데이터를 하루치처럼 일정량 모아 두었다가 한꺼번에 처리하는 방식. 입력에 끝이 있다.",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흩어진 기록",
+   "role": "문제",
+   "title": "기록이 기계마다 흩어져 있습니다",
+   "body": "어제의 방문 기록이 기계 100대에 조각조각 저장되어 있습니다. 그림에는 네 대와 기록 조각 둘만 그렸습니다. 한 기계도 전체를 보지 못하는데, 페이지마다 방문 수는 어떻게 셀까요?",
+   "takeaway": "홈이 적힌 줄이 어느 기록에 있는지 찾아보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "?"
+    ],
+    [
+     "책 방문",
+     "?"
+    ],
+    [
+     "하는 일",
+     "아직"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m1": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "run": null,
+      "reveal": null
+     },
+     "m2": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "run": null,
+      "reveal": null
+     },
+     "rt": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "run": null,
+      "reveal": null
+     },
+     "rb": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "run": null,
+      "reveal": null
+     },
+     "s1": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:01 홈",
+       "9:02 책",
+       "9:05 홈",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "s2": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:03 홈",
+       "9:04 홈",
+       "9:06 책",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "q1": {
+      "type": "label",
+      "at": "s1",
+      "dx": 2.71,
+      "dy": -2.43,
+      "align": "center",
+      "text": "어제 기록 1",
+      "sub": null,
+      "tone": "paper"
+     },
+     "q2": {
+      "type": "label",
+      "at": "s2",
+      "dx": 2.43,
+      "dy": -2.71,
+      "align": "center",
+      "text": "어제 기록 2",
+      "sub": null,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "q1",
+       "q2",
+       "m1",
+       "m2",
+       "rt",
+       "rb"
+      ],
+      "name": "기계 100대 가운데 넷",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "i1": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "s1",
+      "to": "m1"
+     },
+     "i2": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "s2",
+      "to": "m2"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 어제 기록 1에는 홈, 책, 홈이, 오른쪽 아래 어제 기록 2에는 홈, 홈, 책이 적혀 있고, 두 기록 모두 끝이라는 줄로 끝납니다. 기록 1은 왼쪽 기계에, 기록 2는 오른쪽 기계에 점선으로 이어집니다. 위와 아래의 기계까지 넷을 두른 구역에 기계 100대 가운데 넷이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "짝으로 바꾸기",
+   "role": "해 보기",
+   "title": "기계마다 제 기록을 짝으로 바꿉니다",
+   "body": "왼쪽과 오른쪽 기계는 제 기록을 읽어 한 줄을 (키, 값) 짝 하나로 바꿉니다. 키는 페이지 이름, 값은 방문 한 번을 뜻하는 1입니다.",
+   "takeaway": "기록에서 홈이 적힌 줄의 수와, 그 기계 위 홈 짝의 수를 견주어 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "?"
+    ],
+    [
+     "책 방문",
+     "?"
+    ],
+    [
+     "하는 일",
+     "짝 만들기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m1": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber",
+      "reveal": [
+       "tag",
+       "role"
+      ]
+     },
+     "m2": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber",
+      "reveal": [
+       "tag",
+       "role"
+      ]
+     },
+     "rt": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "run": null,
+      "reveal": null
+     },
+     "rb": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": null,
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "run": null,
+      "reveal": null
+     },
+     "s1": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:01 홈",
+       "9:02 책",
+       "9:05 홈",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "s2": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:03 홈",
+       "9:04 홈",
+       "9:06 책",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "q1": {
+      "type": "label",
+      "at": "s1",
+      "dx": 2.71,
+      "dy": -2.43,
+      "align": "center",
+      "text": "어제 기록 1",
+      "sub": null,
+      "tone": "paper"
+     },
+     "q2": {
+      "type": "label",
+      "at": "s2",
+      "dx": 2.43,
+      "dy": -2.71,
+      "align": "center",
+      "text": "어제 기록 2",
+      "sub": null,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "q1",
+       "q2",
+       "m1",
+       "m2",
+       "rt",
+       "rb"
+      ],
+      "name": "기계 100대 가운데 넷",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "i1": {
+      "from": "s1",
+      "to": "m1",
+      "carry": {
+       "value": "3줄",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "i2": {
+      "from": "s2",
+      "to": "m2",
+      "carry": {
+       "value": "3줄",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "어제 기록 1에서 왼쪽 기계로 세 줄이 가고, 그 위에 (홈,1) 2개와 (책,1) 1개가 나타납니다. 어제 기록 2에서 오른쪽 기계로도 세 줄이 가고, 같은 수의 짝이 나타납니다. 두 기록의 줄은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 더하기",
+   "role": "해 보기",
+   "title": "같은 키의 짝은 같은 기계로 갑니다",
+   "body": "두 기계가 홈의 짝은 모두 위의 기계로, 책의 짝은 모두 아래의 기계로 보냅니다. 이렇게 키에 따라 짝을 옮기는 단계가 셔플이고, 어디로 갈지는 키의 해시 값이 정합니다. 받은 기계가 1을 모두 더하면 그 페이지의 방문 수입니다.",
+   "takeaway": "위의 기계와 아래의 기계에 어느 기계에서 온 선이 닿는지 따라가 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "4번"
+    ],
+    [
+     "책 방문",
+     "2번"
+    ],
+    [
+     "하는 일",
+     "모으기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m1": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber"
+     },
+     "m2": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber"
+     },
+     "rt": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "홈 2+2=4",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "rb": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "책 1+1=2",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:01 홈",
+       "9:02 책",
+       "9:05 홈",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "s2": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:03 홈",
+       "9:04 홈",
+       "9:06 책",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "q1": {
+      "type": "label",
+      "at": "s1",
+      "dx": 2.71,
+      "dy": -2.43,
+      "align": "center",
+      "text": "어제 기록 1",
+      "sub": null,
+      "tone": "paper"
+     },
+     "q2": {
+      "type": "label",
+      "at": "s2",
+      "dx": 2.43,
+      "dy": -2.71,
+      "align": "center",
+      "text": "어제 기록 2",
+      "sub": null,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "q1",
+       "q2",
+       "m1",
+       "m2",
+       "rt",
+       "rb"
+      ],
+      "name": "기계 100대 가운데 넷",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "i1": {
+      "reference": true,
+      "from": "s1",
+      "to": "m1"
+     },
+     "i2": {
+      "reference": true,
+      "from": "s2",
+      "to": "m2"
+     },
+     "h1": {
+      "carry": {
+       "value": "(홈,1) 2개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "m1",
+      "to": "rt",
+      "label": "셔플"
+     },
+     "b1": {
+      "carry": {
+       "value": "(책,1) 1개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "m1",
+      "to": "rb",
+      "label": "셔플"
+     },
+     "h2": {
+      "carry": {
+       "value": "(홈,1) 2개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "m2",
+      "to": "rt",
+      "label": "셔플"
+     },
+     "b2": {
+      "carry": {
+       "value": "(책,1) 1개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "m2",
+      "to": "rb",
+      "label": "셔플"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 기계와 오른쪽 기계에서 셔플이라고 적힌 화살표가 둘씩 나갑니다. 위의 기계는 홈의 짝을 2개씩 받아 초록이 되고 홈 2+2=4, 아래의 기계는 책의 짝을 1개씩 받아 초록이 되고 책 1+1=2가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "짝으로 바꾸고, 키마다 모아 더합니다",
+   "body": "기계마다 제 기록을 짝으로 바꾸는 것이 맵, 같은 키의 짝을 받아 합치는 것이 리듀스입니다. 이 두 단계로 큰 데이터를 나눠 처리하는 방법이 맵리듀스입니다. 기계가 100대여도 기록은 제자리에 있고 짝만 오갑니다.",
+   "takeaway": "구역 안에서 기록이 닿는 두 기계와, 짝이 모이는 두 기계를 나눠 짚어 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "4번"
+    ],
+    [
+     "책 방문",
+     "2번"
+    ],
+    [
+     "하는 일",
+     "맵, 리듀스"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m1": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber"
+     },
+     "m2": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber"
+     },
+     "rt": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "홈 2+2=4",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "rb": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "책 1+1=2",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:01 홈",
+       "9:02 책",
+       "9:05 홈",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "s2": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:03 홈",
+       "9:04 홈",
+       "9:06 책",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "q1": {
+      "type": "label",
+      "at": "s1",
+      "dx": 2.71,
+      "dy": -2.43,
+      "align": "center",
+      "text": "어제 기록 1",
+      "sub": null,
+      "tone": "paper"
+     },
+     "q2": {
+      "type": "label",
+      "at": "s2",
+      "dx": 2.43,
+      "dy": -2.71,
+      "align": "center",
+      "text": "어제 기록 2",
+      "sub": null,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "q1",
+       "q2",
+       "m1",
+       "m2",
+       "rt",
+       "rb"
+      ],
+      "name": "맵리듀스 · 기계 100대 가운데 넷",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "i1": {
+      "reference": true,
+      "from": "s1",
+      "to": "m1"
+     },
+     "i2": {
+      "reference": true,
+      "from": "s2",
+      "to": "m2"
+     },
+     "h1": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m1",
+      "to": "rt",
+      "label": "셔플"
+     },
+     "b1": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m1",
+      "to": "rb",
+      "label": "셔플"
+     },
+     "h2": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m2",
+      "to": "rt",
+      "label": "셔플"
+     },
+     "b2": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m2",
+      "to": "rb",
+      "label": "셔플"
+     }
+    },
+    "memo": null
+   },
+   "description": "네 기계와 두 기록을 두른 구역의 이름 앞에 맵리듀스가 붙습니다. 안에서는 두 기록이 왼쪽과 오른쪽의 파란 기계로, 두 기계가 셔플 선 넷으로 위와 아래의 초록 기계로 이어져 있고, 초록 기계에는 홈 2+2=4와 책 1+1=2가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 대가 멈추면",
+   "role": "사례",
+   "title": "기계 한 대가 도중에 멈췄습니다",
+   "body": "이번에는 오른쪽 기계가 짝을 보내기 전에 멈췄습니다. 위와 아래의 기계는 왼쪽 기계의 짝만 받아 답이 모자랍니다. 100대 전부를 처음부터 다시 돌려야 할까요?",
+   "takeaway": "끊긴 선이 어느 기계에서 나오는지, 어제 기록 2는 어떤지 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "2번뿐"
+    ],
+    [
+     "책 방문",
+     "1번뿐"
+    ],
+    [
+     "하는 일",
+     "멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m1": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber"
+     },
+     "m2": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "멈춤",
+      "roleTone": "amber",
+      "tagTone": "gray",
+      "run": "stopped"
+     },
+     "rt": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "홈 2+?"
+     },
+     "rb": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "책 1+?"
+     },
+     "s1": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:01 홈",
+       "9:02 책",
+       "9:05 홈",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "s2": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:03 홈",
+       "9:04 홈",
+       "9:06 책",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "q1": {
+      "type": "label",
+      "at": "s1",
+      "dx": 2.71,
+      "dy": -2.43,
+      "align": "center",
+      "text": "어제 기록 1",
+      "sub": null,
+      "tone": "paper"
+     },
+     "q2": {
+      "type": "label",
+      "at": "s2",
+      "dx": 2.43,
+      "dy": -2.71,
+      "align": "center",
+      "text": "어제 기록 2",
+      "sub": null,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "q1",
+       "q2",
+       "m1",
+       "m2",
+       "rt",
+       "rb"
+      ],
+      "name": "맵리듀스 · 기계 100대 가운데 넷",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "i1": {
+      "reference": true,
+      "from": "s1",
+      "to": "m1"
+     },
+     "i2": {
+      "from": "s2",
+      "to": "m2",
+      "waiting": true
+     },
+     "h1": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m1",
+      "to": "rt",
+      "label": "셔플"
+     },
+     "b1": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m1",
+      "to": "rb",
+      "label": "셔플"
+     },
+     "h2": {
+      "cut": true,
+      "from": "m2",
+      "to": "rt"
+     },
+     "b2": {
+      "cut": true,
+      "from": "m2",
+      "to": "rb"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 기계가 멈춘 표시와 함께 회색이 되고, 거기서 위와 아래의 기계로 가던 선이 빨간 ✕로 끊깁니다. 위의 기계는 홈 2+?, 아래의 기계는 책 1+?로 파랗게 돌아갑니다. 어제 기록 2의 세 줄은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조각만 다시",
+   "role": "사례",
+   "title": "멈춘 조각만 다른 기계가 다시 돌립니다",
+   "body": "맵은 기록을 읽기만 하고 고치지 않아 어제 기록 2가 그대로 있으니, 다른 기계가 그것만 다시 읽어 같은 짝을 보냅니다. 왼쪽 기계는 다시 일하지 않습니다. 이렇게 하루치처럼 끝이 있는 데이터를 모아 두었다가 한꺼번에 처리하는 방식이 일괄 처리입니다.",
+   "takeaway": "이번에 값이 지나간 선은 어디에서 시작하는지 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "4번"
+    ],
+    [
+     "책 방문",
+     "2번"
+    ],
+    [
+     "하는 일",
+     "다시 돌리기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m1": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "roleTone": "amber"
+     },
+     "rt": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "홈 2+2=4",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "rb": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "tag": "책 1+1=2",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:01 홈",
+       "9:02 책",
+       "9:05 홈",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "s2": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 91,
+      "rows": [
+       "9:03 홈",
+       "9:04 홈",
+       "9:06 책",
+       "— 끝 —"
+      ],
+      "rowTone": {
+       "3": "gray"
+      },
+      "rowGap": -2
+     },
+     "q1": {
+      "type": "label",
+      "at": "s1",
+      "dx": 2.71,
+      "dy": -2.43,
+      "align": "center",
+      "text": "어제 기록 1",
+      "sub": null,
+      "tone": "paper"
+     },
+     "q2": {
+      "type": "label",
+      "at": "s2",
+      "dx": 2.43,
+      "dy": -2.71,
+      "align": "center",
+      "text": "어제 기록 2",
+      "sub": null,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "q1",
+       "q2",
+       "m1",
+       "m5",
+       "rt",
+       "rb"
+      ],
+      "name": "맵리듀스로 하는 일괄 처리",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "m5": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "(책,1) 1개",
+      "tag": "(홈,1) 2개",
+      "reveal": [
+       "tag",
+       "role"
+      ],
+      "roleTone": "amber"
+     }
+    },
+    "links": {
+     "i1": {
+      "reference": true,
+      "from": "s1",
+      "to": "m1"
+     },
+     "i2": {
+      "from": "s2",
+      "to": "m5",
+      "carry": {
+       "value": "3줄",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "h1": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m1",
+      "to": "rt",
+      "label": "셔플"
+     },
+     "b1": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "m1",
+      "to": "rb",
+      "label": "셔플"
+     },
+     "h2": {
+      "from": "m5",
+      "to": "rt",
+      "label": "셔플",
+      "carry": {
+       "value": "(홈,1) 2개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "b2": {
+      "from": "m5",
+      "to": "rb",
+      "label": "셔플",
+      "carry": {
+       "value": "(책,1) 1개",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "멈춘 기계가 있던 자리에 다른 기계가 섭니다. 어제 기록 2에서 다른 기계로 세 줄이 다시 가고, 거기서 위와 아래의 기계로 짝이 갑니다. 위의 기계는 홈 2+2=4, 아래의 기계는 책 1+1=2로 초록이 됩니다. 왼쪽 기계에서 나가는 선은 흐린 채 쉬고, 구역의 이름은 맵리듀스로 하는 일괄 처리입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "디스크로 잇기",
+   "role": "사례",
+   "title": "다음 단계에 디스크로 넘기면 오래 걸립니다",
+   "body": "순위를 매기려고 단계를 하나 더 잇습니다. 그림에는 기계를 하는 일마다 하나로 줄였습니다. 맵리듀스를 구현한 하둡(Hadoop)은 단계마다 결과를 디스크에 쓰고 다음 단계가 읽어서, 1GB를 초당 100MB로 쓰고 읽는 데 20초가 듭니다.",
+   "takeaway": "구역을 나온 결과가 어디를 거쳐 순위 기계에 닿는지 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "4번"
+    ],
+    [
+     "책 방문",
+     "2번"
+    ],
+    [
+     "하는 일",
+     "디스크 거치기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "in": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 78,
+      "rowGap": -3,
+      "rows": [
+       "기록 1",
+       "기록 2",
+       "…",
+       "기록 100"
+      ]
+     },
+     "qi": {
+      "type": "label",
+      "at": "in",
+      "dx": 2.57,
+      "dy": -2.57,
+      "align": "center",
+      "text": "어제 기록",
+      "sub": null,
+      "tone": "paper"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "맵 기계"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "리듀스 기계",
+      "tag": "결과 1GB",
+      "tagTone": "green",
+      "done": true
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "right",
+      "tag": "1GB",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "순위 기계",
+      "tag": "1등: 홈",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "zz": {
+      "type": "zone",
+      "around": [
+       "in",
+       "qi",
+       "a",
+       "b"
+      ],
+      "name": "맵리듀스로 하는 일괄 처리",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "ia": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "in",
+      "to": "a"
+     },
+     "ab": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "a",
+      "to": "b",
+      "label": "셔플"
+     },
+     "bd": {
+      "carry": {
+       "value": "1GB",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "b",
+      "to": "d",
+      "label": "10초"
+     },
+     "dn": {
+      "carry": {
+       "value": "1GB",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "n",
+      "label": "10초"
+     }
+    },
+    "memo": null
+   },
+   "description": "아래의 어제 기록에서 왼쪽의 맵 기계로, 셔플을 거쳐 리듀스 기계로 이어지고, 이 셋은 맵리듀스로 하는 일괄 처리라는 구역 안에 있습니다. 리듀스 기계의 결과 1GB가 위의 디스크로 10초, 디스크에서 순위 기계로 10초에 가고, 디스크는 초록이 되어 1GB를 갖고 순위 기계에 1등: 홈이 나타납니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "메모리로 잇기",
+   "role": "사례",
+   "title": "메모리로 넘기면 백 배 빠릅니다",
+   "body": "스파크(Spark)는 중간 결과를 디스크 대신 메모리에 두고 다음 단계로 넘깁니다. 메모리가 초당 10GB라면 같은 1GB를 쓰고 읽는 데 0.2초입니다. 단계를 여럿 이을수록 아끼는 시간이 늘어납니다.",
+   "takeaway": "위로 가는 길과 아래로 가는 길에 적힌 시간을 견주어 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "4번"
+    ],
+    [
+     "책 방문",
+     "2번"
+    ],
+    [
+     "하는 일",
+     "메모리 거치기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "in": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 78,
+      "rowGap": -3,
+      "rows": [
+       "기록 1",
+       "기록 2",
+       "…",
+       "기록 100"
+      ]
+     },
+     "qi": {
+      "type": "label",
+      "at": "in",
+      "dx": 2.57,
+      "dy": -2.57,
+      "align": "center",
+      "text": "어제 기록",
+      "sub": null,
+      "tone": "paper"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "맵 기계"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "리듀스 기계",
+      "tag": "결과 1GB",
+      "tagTone": "green",
+      "done": true
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "right",
+      "tag": "1GB",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "순위 기계",
+      "tag": "1등: 홈",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "zz": {
+      "type": "zone",
+      "around": [
+       "in",
+       "qi",
+       "a",
+       "b"
+      ],
+      "name": "맵리듀스로 하는 일괄 처리",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "e": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "1GB"
+      ],
+      "cellW": 3.6,
+      "cellSnug": true,
+      "cellSize": 16,
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "ia": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "in",
+      "to": "a"
+     },
+     "ab": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "a",
+      "to": "b",
+      "label": "셔플"
+     },
+     "bd": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "d",
+      "label": "10초"
+     },
+     "dn": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "d",
+      "to": "n",
+      "label": "10초"
+     },
+     "be": {
+      "carry": {
+       "value": "1GB",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "b",
+      "to": "e",
+      "label": "0.1초"
+     },
+     "en": {
+      "carry": {
+       "value": "1GB",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "e",
+      "to": "n",
+      "label": "0.1초"
+     }
+    },
+    "memo": null
+   },
+   "description": "리듀스 기계에서 아래의 메모리로 0.1초, 메모리에서 순위 기계로 0.1초인 길이 새로 생깁니다. 메모리 칸에 1GB가 들어갑니다. 위의 디스크 길은 10초를 둘 단 채 흐리게 남습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "짝으로 바꾸고, 모으고, 합칩니다",
+   "body": "기계마다 제 기록을 짝으로 바꾸고, 셔플이 같은 키를 한 기계로 모으면, 그 기계가 합쳐 페이지마다 답을 냅니다. 입력을 고치지 않으니 실패한 조각만 다시 돌리면 됩니다. 단계를 이을 때는 중간 결과를 메모리로 넘기면 빠릅니다.",
+   "takeaway": "어제 기록에서 1등까지, 선을 따라 세 가지 일을 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "홈 방문",
+     "4번"
+    ],
+    [
+     "책 방문",
+     "2번"
+    ],
+    [
+     "하는 일",
+     "세 가지 일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "in": {
+      "type": "sheet",
+      "topPad": true,
+      "w": 78,
+      "rowGap": -3,
+      "rows": [
+       "기록 1",
+       "기록 2",
+       "…",
+       "기록 100"
+      ]
+     },
+     "qi": {
+      "type": "label",
+      "at": "in",
+      "dx": 2.57,
+      "dy": -2.57,
+      "align": "center",
+      "text": "어제 기록",
+      "sub": null,
+      "tone": "paper"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "맵 기계"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "리듀스 기계",
+      "tag": "결과 1GB",
+      "tagTone": "green",
+      "done": true
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "디스크",
+      "nameSide": "right",
+      "tag": "1GB",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": false,
+      "tagGap": 31,
+      "role": "순위 기계",
+      "tag": "1등: 홈",
+      "tagTone": "green",
+      "done": true,
+      "reveal": null
+     },
+     "zz": {
+      "type": "zone",
+      "around": [
+       "in",
+       "qi",
+       "a",
+       "b"
+      ],
+      "name": "맵리듀스로 하는 일괄 처리",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "e": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "메모리",
+      "nameSide": "below",
+      "cells": [
+       "1GB"
+      ],
+      "cellW": 3.6,
+      "cellSnug": true,
+      "cellSize": 16,
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "ia": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "in",
+      "to": "a"
+     },
+     "ab": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "a",
+      "to": "b",
+      "label": "셔플"
+     },
+     "bd": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "d",
+      "label": "10초"
+     },
+     "dn": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "d",
+      "to": "n",
+      "label": "10초"
+     },
+     "be": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "b",
+      "to": "e",
+      "label": "0.1초"
+     },
+     "en": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "e",
+      "to": "n",
+      "label": "0.1초"
+     }
+    },
+    "memo": "바꾸고, 모으고, 합치기"
+   },
+   "description": "어제 기록, 맵 기계, 리듀스 기계가 차례로 이어지고, 디스크와 메모리로 갈라진 두 길이 순위 기계에서 만납니다. 모든 선이 쉽니다. 메모는 바꾸고, 모으고, 합치기입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m1": [0, 0], "rt": [0, 15.3], "rb": [15.3, 0], "m2": [15.3, 15.3], "m5": [15.3, 15.3], "s1": [0, -9.4], "s2": [25, 15.3], "in": [13.4, -15], "a": [0, -15], "b": [0, 0], "d": [0, 14.4], "e": [15, 0], "n": [15, 14.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
