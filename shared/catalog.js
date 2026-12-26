@@ -4640,6 +4640,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "programming-languages/inheritance"
+            },
+            {
+              "id": "33",
+              "ref": "programming-languages/dynamic-binding"
             }
           ]
         },
@@ -4651,11 +4655,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4668,23 +4672,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16737,6 +16741,19 @@ const courseCatalog = {
             "algorithms/rice-theorem"
           ],
           "page": "programming-languages/typing-rules.html"
+        },
+        {
+          "id": "dynamic-binding",
+          "title": "동적 바인딩",
+          "titleEn": "Dynamic binding",
+          "question": "계좌 목록을 돌며 a.monthly()를 부를 때 어느 클래스의 monthly가 실행될지는 언제 정해질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/inheritance",
+            "programming-languages/binding-scope",
+            "programming-languages/static-dynamic-typing"
+          ],
+          "page": "programming-languages/dynamic-binding.html"
         }
       ]
     },
@@ -19923,6 +19940,7 @@ const courseCatalog = {
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/visibility": "programming-languages",
     "programming-languages/inheritance": "programming-languages",
+    "programming-languages/dynamic-binding": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
