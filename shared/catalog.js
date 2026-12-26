@@ -4429,6 +4429,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "자료형",
+          "titleEn": "Types",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "12",
+              "ref": "programming-languages/types-as-sets"
+            }
+          ]
+        },
+        {
           "id": "06",
           "title": "패러다임과 동시성",
           "titleEn": "Paradigms & concurrency",
@@ -4436,7 +4449,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "programming-languages/channels-actors"
             }
           ]
@@ -4449,7 +4462,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "programming-languages/runtime-layout"
             }
           ]
@@ -15741,6 +15754,21 @@ const courseCatalog = {
           "page": "programming-languages/runtime-layout.html"
         },
         {
+          "id": "types-as-sets",
+          "title": "자료형과 값",
+          "titleEn": "Types as sets",
+          "question": "‘논릿값’, ‘0~255의 정수’, ‘점 (x, y)’ 자료형에는 각각 값이 몇 가지 있고, 어떤 연산을 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/values-types",
+            "math/product-power-set",
+            "math/functions-math",
+            "programming-languages/references",
+            "algorithms/arrays"
+          ],
+          "page": "programming-languages/types-as-sets.html"
+        },
+        {
           "id": "channels-actors",
           "title": "보내고 받아 함께 일하기",
           "titleEn": "Working together by sending and receiving",
@@ -18894,6 +18922,7 @@ const courseCatalog = {
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
+    "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
     "hci-graphics/not-the-user": "hci-graphics",
