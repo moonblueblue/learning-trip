@@ -4336,10 +4336,14 @@ const courseCatalog = {
             },
             {
               "id": "51",
-              "ref": "parallel-distributed/logical-clocks"
+              "ref": "parallel-distributed/overload"
             },
             {
               "id": "52",
+              "ref": "parallel-distributed/logical-clocks"
+            },
+            {
+              "id": "53",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4352,11 +4356,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4369,15 +4373,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4390,11 +4394,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15772,6 +15776,21 @@ const courseCatalog = {
             "computing-basics/bugs"
           ],
           "page": "parallel-distributed/testing-distributed.html"
+        },
+        {
+          "id": "overload",
+          "title": "다 받으면 늦어지는 요청",
+          "titleEn": "When accepting everything slows requests",
+          "question": "들어오는 요청이 처리할 수 있는 양의 두 배가 되면, 모두 받아 줄 때와 일부를 거절할 때 처리되는 요청 수는 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/retry-backoff",
+            "parallel-distributed/ratelimit",
+            "parallel-distributed/backpressure",
+            "network/congestion",
+            "network/queueing-delay"
+          ],
+          "page": "parallel-distributed/overload.html"
         }
       ]
     },
@@ -19127,6 +19146,7 @@ const courseCatalog = {
     "parallel-distributed/retry-backoff": "parallel-distributed",
     "parallel-distributed/idempotency-key": "parallel-distributed",
     "parallel-distributed/ratelimit": "parallel-distributed",
+    "parallel-distributed/overload": "parallel-distributed",
     "parallel-distributed/logical-clocks": "parallel-distributed",
     "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",
