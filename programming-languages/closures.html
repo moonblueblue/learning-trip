@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="make_counter()가 돌려준 함수는 make_counter가 끝난 뒤에도 어떻게 count를 기억할까요?">
+<title>클로저</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bd47cb4c1cca0355"></script>
+<script defer blocking="render" src="./closures.en.js?v=67a3c51b4323eabc"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 함수와 클로저</p>
+    <h1>클로저</h1>
+    <p>make_counter()가 돌려준 함수는 make_counter가 끝난 뒤에도 어떻게 count를 기억할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">함수와 함께 남는 환경</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">함수와 함께 남는 환경</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/closures.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// inc는 count에 1을 더하고 새 값을 돌려준다. 선은 함수가 참조하는 환경을 가리킨다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "make_counter()가 돌려준 함수는 make_counter가 끝난 뒤에도 어떻게 count를 기억할까요?",
+ "terms": [
+  {
+   "term": "클로저",
+   "meaning": "함수와 그 함수를 만든 환경의 묶음",
+   "step": 2
+  },
+  {
+   "term": "자유 변수",
+   "meaning": "함수 안에서 쓰지만 그 안에서 선언하지 않은 변수",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시작",
+   "role": "문제",
+   "title": "호출이 끝나면 0도 사라질까요?",
+   "body": "make_counter는 호출 횟수를 세는 함수를 만들어 돌려줍니다. 먼저 make_counter 안에서 count를 0으로 둡니다. 이 호출이 끝난 뒤에도 횟수를 세려면 무엇이 남아야 할까요?",
+   "takeaway": "환경 표에서 count를 찾으세요.",
+   "chips": [
+    [
+     "바깥 호출",
+     "실행 중"
+    ],
+    [
+     "동작",
+     "make_counter()"
+    ],
+    [
+     "상태",
+     "count = 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [],
+      "rows": [
+       "이름      값",
+       "count      0"
+      ]
+     },
+     "outer": {
+      "type": "zone",
+      "name": "make_counter 실행 중",
+      "around": [
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 16,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "환경에 count가 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "생성",
+   "role": "해 보기",
+   "title": "함수가 만들어진 곳을 기억합니다",
+   "body": "make_counter 안에 inc를 만듭니다. inc는 호출될 때마다 count에 1을 더하고 새 값을 돌려줍니다. inc 안에서 쓰지만 그 안에 선언하지 않은 count는 inc의 자유 변수입니다. 함수와 그 함수를 만들 때의 환경을 함께 묶은 것이 클로저입니다.",
+   "takeaway": "클로저 안에서 inc와 환경을 잇는 선을 보세요.",
+   "chips": [
+    [
+     "바깥 호출",
+     "실행 중"
+    ],
+    [
+     "동작",
+     "inc 정의"
+    ],
+    [
+     "상태",
+     "count = 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경 · 자유 변수",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [],
+      "rows": [
+       "이름      값",
+       "count      0"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "함수 inc",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "클로저 · inc와 환경",
+      "around": [
+       "f",
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 20,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "capture": {
+      "from": "f",
+      "to": "env",
+      "relation": true,
+      "bend": "x",
+      "label": "count"
+     }
+    },
+    "memo": null
+   },
+   "description": "inc와 환경이 한 구역에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반환",
+   "role": "해 보기",
+   "title": "호출은 끝나도 환경은 남습니다",
+   "body": "make_counter가 inc를 돌려주고 끝납니다. 돌려받은 inc가 여전히 그 환경을 가리키므로 count를 다시 쓸 수 있습니다. 아직 inc를 부르지는 않았습니다.",
+   "takeaway": "위에는 종료가 보이고 표에는 0이 남습니다.",
+   "chips": [
+    [
+     "바깥 호출",
+     "make_counter 종료"
+    ],
+    [
+     "동작",
+     "return inc"
+    ],
+    [
+     "상태",
+     "count = 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경 · 자유 변수",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [],
+      "rows": [
+       "이름      값",
+       "count      0"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "함수 inc",
+      "nameSide": "below",
+      "done": true,
+      "tag": "반환한 함수",
+      "tagTone": "green"
+     },
+     "z": {
+      "type": "zone",
+      "name": "클로저 · inc와 환경",
+      "around": [
+       "f",
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 20,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "capture": {
+      "from": "f",
+      "to": "env",
+      "relation": true,
+      "bend": "x",
+      "label": "count"
+     }
+    },
+    "memo": null
+   },
+   "description": "inc가 초록으로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 호출",
+   "role": "해 보기",
+   "title": "남아 있는 0을 읽습니다",
+   "body": "inc를 부르면 만들 때 붙잡은 환경에서 0을 읽습니다. 같은 칸에 1을 쓰고 1을 돌려줍니다.",
+   "takeaway": "count가 있는 줄을 보세요.",
+   "chips": [
+    [
+     "바깥 호출",
+     "make_counter 종료"
+    ],
+    [
+     "동작",
+     "inc() → 1"
+    ],
+    [
+     "상태",
+     "count 0 → 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경 · 자유 변수",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "rows": [
+       "이름      값",
+       "count      1"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "함수 inc",
+      "nameSide": "below",
+      "done": true,
+      "tag": "반환한 함수",
+      "tagTone": "green"
+     },
+     "z": {
+      "type": "zone",
+      "name": "클로저 · inc와 환경",
+      "around": [
+       "f",
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 20,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "capture": {
+      "from": "f",
+      "to": "env",
+      "relation": true,
+      "bend": "x",
+      "label": "count"
+     }
+    },
+    "memo": null
+   },
+   "description": "count 값은 1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재호출",
+   "role": "해 보기",
+   "title": "다시 부르면 1에서 시작합니다",
+   "body": "같은 inc를 한 번 더 부릅니다. 이번에는 앞서 적어 둔 1을 읽고 2를 씁니다. 매번 0의 복사본을 읽었다면 두 번째에도 1이 나왔을 겁니다.",
+   "takeaway": "count가 있는 줄을 보세요.",
+   "chips": [
+    [
+     "바깥 호출",
+     "make_counter 종료"
+    ],
+    [
+     "동작",
+     "inc() → 2"
+    ],
+    [
+     "상태",
+     "count 1 → 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경 · 자유 변수",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "rows": [
+       "이름      값",
+       "count      2"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "함수 inc",
+      "nameSide": "below",
+      "done": true,
+      "tag": "반환한 함수",
+      "tagTone": "green"
+     },
+     "z": {
+      "type": "zone",
+      "name": "클로저 · inc와 환경",
+      "around": [
+       "f",
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 20,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "capture": {
+      "from": "f",
+      "to": "env",
+      "relation": true,
+      "bend": "x",
+      "label": "count"
+     }
+    },
+    "memo": null
+   },
+   "description": "count 값은 2입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보호",
+   "role": "사례",
+   "title": "밖에서 직접 고칠 수 있을까요?",
+   "body": "밖에 같은 이름의 변수가 없다고 합시다. 바깥 코드에서 count를 찾으면 실패합니다. inc는 자신이 만들어진 곳에서 count를 찾을 수 있습니다. 이렇게 값을 감추고 값을 바꾸는 일만 함수로 내줄 수 있습니다.",
+   "takeaway": "밖에서 읽지 못해도 안에는 2가 남아 있습니다.",
+   "chips": [
+    [
+     "바깥 호출",
+     "make_counter 종료"
+    ],
+    [
+     "동작",
+     "밖에서 count"
+    ],
+    [
+     "상태",
+     "접근 불가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경 · 자유 변수",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [],
+      "rows": [
+       "이름      값",
+       "count      2"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "함수 inc",
+      "nameSide": "below",
+      "done": true,
+      "tag": "반환한 함수",
+      "tagTone": "green"
+     },
+     "z": {
+      "type": "zone",
+      "name": "클로저 · inc와 환경",
+      "around": [
+       "f",
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 20,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "capture": {
+      "from": "f",
+      "to": "env",
+      "relation": true,
+      "bend": "x",
+      "label": "count"
+     }
+    },
+    "memo": null
+   },
+   "description": "강조가 사라져도 2가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "등록",
+   "role": "사례",
+   "title": "버튼에는 함수만 넘깁니다",
+   "body": "버튼을 누를 때 호출할 함수로 inc를 등록합니다. 나중에 어떤 일이 일어날 때 부르도록 넘긴 함수를 콜백이라고 합니다. inc가 환경을 붙잡고 있으므로 버튼에 횟수를 따로 넘길 필요가 없습니다.",
+   "takeaway": "버튼 콜백에 붙은 같은 환경을 보세요.",
+   "chips": [
+    [
+     "바깥 호출",
+     "make_counter 종료"
+    ],
+    [
+     "동작",
+     "버튼에 inc 등록"
+    ],
+    [
+     "상태",
+     "count = 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경 · 자유 변수",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [],
+      "rows": [
+       "이름      값",
+       "count      2"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "함수 inc",
+      "nameSide": "below",
+      "done": false,
+      "tag": "버튼 콜백 inc",
+      "tagTone": "green",
+      "run": "running"
+     },
+     "z": {
+      "type": "zone",
+      "name": "클로저 · inc와 환경",
+      "around": [
+       "f",
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 20,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "capture": {
+      "from": "f",
+      "to": "env",
+      "relation": true,
+      "bend": "x",
+      "label": "count"
+     }
+    },
+    "memo": null
+   },
+   "description": "inc에 버튼 콜백 표시가 생긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "클릭",
+   "role": "정리",
+   "title": "클릭하면 2 다음으로 이어집니다",
+   "body": "버튼을 누르면 inc가 같은 환경에서 2를 읽고 3을 씁니다. make_counter가 끝나도 클로저가 그 환경을 붙잡고 있어서 밖에 count를 드러내지 않고도 횟수를 이어 갈 수 있습니다.",
+   "takeaway": "처음에 0이 있던 자리에 3이 보입니다.",
+   "chips": [
+    [
+     "바깥 호출",
+     "make_counter 종료"
+    ],
+    [
+     "동작",
+     "클릭 → inc()"
+    ],
+    [
+     "상태",
+     "count 2 → 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "env": {
+      "type": "sheet",
+      "tab": "환경 · 자유 변수",
+      "icon": "table",
+      "w": 160,
+      "topPad": true,
+      "tabTone": "teal",
+      "rowGap": 7,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       1
+      ],
+      "rows": [
+       "이름      값",
+       "count      3"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "icon": "square-function",
+      "name": "함수 inc",
+      "nameSide": "below",
+      "done": false,
+      "tag": "버튼 콜백 inc",
+      "tagTone": "green",
+      "run": "running"
+     },
+     "z": {
+      "type": "zone",
+      "name": "클로저 · inc와 환경",
+      "around": [
+       "f",
+       "env"
+      ],
+      "nameSide": "above",
+      "room": 20,
+      "cut": true,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "capture": {
+      "from": "f",
+      "to": "env",
+      "relation": true,
+      "bend": "x",
+      "label": "count"
+     }
+    },
+    "memo": null
+   },
+   "description": "count가 3으로 바뀐다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"f": [-10, -10], "env": [10, 10]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

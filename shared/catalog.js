@@ -4582,6 +4582,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "programming-languages/first-class-functions"
+            },
+            {
+              "id": "23",
+              "ref": "programming-languages/closures"
             }
           ]
         },
@@ -4593,11 +4597,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4610,15 +4614,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4631,11 +4635,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4648,23 +4652,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16646,6 +16650,20 @@ const courseCatalog = {
             "software-engineering/async"
           ],
           "page": "programming-languages/first-class-functions.html"
+        },
+        {
+          "id": "closures",
+          "title": "클로저",
+          "titleEn": "Closures",
+          "question": "make_counter()가 돌려준 함수는 make_counter가 끝난 뒤에도 어떻게 count를 기억할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/first-class-functions",
+            "programming-languages/environments",
+            "programming-languages/binding-scope",
+            "programming/methods-encapsulation"
+          ],
+          "page": "programming-languages/closures.html"
         }
       ]
     },
@@ -19822,6 +19840,7 @@ const courseCatalog = {
     "programming-languages/desugaring": "programming-languages",
     "programming-languages/parameter-passing": "programming-languages",
     "programming-languages/first-class-functions": "programming-languages",
+    "programming-languages/closures": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
