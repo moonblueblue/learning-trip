@@ -1,0 +1,1492 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="끝없이 들어오는 클릭에서 최근 1분의 순위를 매길 때 70초에 도착한 50초 클릭은 어느 분에 넣고, 멈춘 뒤에는 어디서 다시 읽을까요?">
+<title>늦게 도착한 클릭과 지난 1분</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=98844e12e380f20d"></script>
+<script defer blocking="render" src="./stream-processing.en.js?v=bad29cbb4bce33d8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 큰 데이터를 여러 기계로 한꺼번에</p>
+    <h1>늦게 도착한 클릭과 지난 1분</h1>
+    <p>끝없이 들어오는 클릭에서 최근 1분의 순위를 매길 때 70초에 도착한 50초 클릭은 어느 분에 넣고, 멈춘 뒤에는 어디서 다시 읽을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">책 한 권의 클릭 수</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">책 한 권의 클릭 수</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/stream-processing.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 번호는 0부터 셉니다. 서버와 저장한 표는 첫 분과 둘째 분 순서입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "끝없이 들어오는 클릭에서 최근 1분의 순위를 매길 때 70초에 도착한 50초 클릭은 어느 분에 넣고, 멈춘 뒤에는 어디서 다시 읽을까요?",
+ "terms": [
+  {
+   "term": "스트림 처리",
+   "meaning": "기록이 올 때마다 결과를 갱신하는 방식",
+   "step": 1
+  },
+  {
+   "term": "이벤트 시간",
+   "meaning": "기록된 일이 일어난 시각",
+   "step": 1
+  },
+  {
+   "term": "워터마크",
+   "meaning": "그보다 이른 기록이 더 오지 않으리라 보는 시각",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경계",
+   "role": "문제",
+   "title": "60초에서 구간을 나눕니다",
+   "body": "책을 10초와 65초에 눌렀습니다. 끝없이 오는 클릭을 그때그때 세는 스트림 처리로 매분 순위를 냅니다. 첫 분은 0초부터 60초 직전까지라 65초는 둘째 분에 넣습니다.",
+   "takeaway": "0번의 10과 1번의 65를 보세요. 위 막대는 마지막에 읽은 시각입니다.",
+   "chips": [
+    [
+     "처리 시각",
+     "68초"
+    ],
+    [
+     "30초마다 저장",
+     "아직 없음"
+    ],
+    [
+     "결과",
+     "둘째 분 1회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "65",
+       "",
+       ""
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "1회 1회, 다음 2번",
+      "tagGap": 34,
+      "tint": "tripBlue",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           65,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           45,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "65",
+       "tone": "amber"
+      }
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "phase": 1,
+      "carry": {
+       "value": "65",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "68초 · 65초 클릭 · 둘째 분 1회 · 1회 1회, 다음 2번 · 위 65초, 아래 45초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지각",
+   "role": "해 보기",
+   "title": "50초에 누른 기록이 늦게 옵니다",
+   "body": "이벤트 시간은 실제로 누른 시각입니다. 서버가 이 클릭을 처리한 시각은 70초입니다. 처리 시각으로 세면 둘째 분에 한 번을 더합니다. 누른 시각으로 세면 어떨까요?",
+   "takeaway": "65 뒤에 붙은 50과 아래 막대의 끝을 보세요.",
+   "chips": [
+    [
+     "처리 시각",
+     "70초"
+    ],
+    [
+     "30초마다 저장",
+     "아직 없음"
+    ],
+    [
+     "결과",
+     "50초, 기준 48초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "65",
+       "50",
+       ""
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "2회 1회, 다음 3번",
+      "tagGap": 34,
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           50,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           48,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "50",
+       "tone": "amber"
+      }
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "phase": 1,
+      "carry": {
+       "value": "50",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "70초 · 50초, 기준 48초 · 첫 분 2회 · 2회 1회, 다음 3번 · 위 50초, 아래 48초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "마감",
+   "role": "답",
+   "title": "첫 분을 두 번으로 확정합니다",
+   "body": "워터마크는 그 시각보다 이른 기록이 더 오지 않으리라 보는 기준입니다. 50초 기록이 왔을 때는 48초여서 첫 분에 넣었습니다. 이제 기준이 60초에 닿아 첫 분을 닫습니다. 이후에 오는 첫 분 기록은 여기서는 따로 뺍니다.",
+   "takeaway": "10과 50만 60보다 작습니다. 아래 막대가 60에 닿았는지 보세요.",
+   "chips": [
+    [
+     "처리 시각",
+     "80초"
+    ],
+    [
+     "30초마다 저장",
+     "아직 없음"
+    ],
+    [
+     "결과",
+     "첫 분 2회 확정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "65",
+       "50",
+       ""
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "2회 1회, 다음 3번",
+      "tagGap": 34,
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           50,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           60,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "carry": {
+       "value": "60",
+       "tone": "teal"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "80초 · 기준 60초 · 첫 분 2회 확정 · 2회 1회, 다음 3번 · 위 50초, 아래 60초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "저장",
+   "role": "사례",
+   "title": "표와 다음 칸을 함께 저장합니다",
+   "body": "끝이 없는 기록을 매번 처음부터 다시 셀 수는 없습니다. 30초마다 두 분의 표와 마감 기준, 다음에 읽을 번호를 한 묶음으로 저장합니다. 첫 분은 두 번, 둘째 분은 한 번입니다.",
+   "takeaway": "보라색 서버의 저장 아이콘을 보세요. 저장한 표의 2회는 첫 분입니다. 다음 번호 3은 아직 비었습니다.",
+   "chips": [
+    [
+     "처리 시각",
+     "81초"
+    ],
+    [
+     "30초마다 저장",
+     "2회 1회, 다음 3번"
+    ],
+    [
+     "결과",
+     "둘째 분 1회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "65",
+       "50",
+       ""
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "save",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "사본, 다음 3번",
+      "tagGap": 34,
+      "tint": "purple",
+      "reveal": [
+       "tag",
+       "tint"
+      ],
+      "tagTone": "green"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           50,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           60,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "81초 · 2회 1회, 다음 3번 · 둘째 분 1회 · 사본, 다음 3번 · 위 50초, 아래 60초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "추가",
+   "role": "사례",
+   "title": "3번 칸에서 하나를 더 읽습니다",
+   "body": "85초에 책을 누른 기록이 붙었습니다. 둘째 분은 한 번에서 두 번이 됩니다. 다음에 읽을 번호는 4지만 아직 새로 저장하지 않았습니다.",
+   "takeaway": "서버의 다음 번호와 저장한 다음 번호를 견주세요.",
+   "chips": [
+    [
+     "처리 시각",
+     "90초"
+    ],
+    [
+     "30초마다 저장",
+     "2회 1회, 다음 3번"
+    ],
+    [
+     "결과",
+     "둘째 분 2회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "10",
+       "65",
+       "50",
+       "85"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal"
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "2회 2회, 다음 4번",
+      "tagGap": 34,
+      "tint": "tripBlue",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           85,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           60,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "85",
+       "tone": "amber"
+      }
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "phase": 1,
+      "carry": {
+       "value": "85",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "90초 · 2회 1회, 다음 3번 · 둘째 분 2회 · 2회 2회, 다음 4번 · 위 85초, 아래 60초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈춤",
+   "role": "사례",
+   "title": "서버가 멈춰 세던 표가 사라집니다",
+   "body": "서버가 멈췄습니다. 기록은 끝없이 늘어 오래된 칸을 지웁니다. 빨간 0번 칸은 이미 만료돼 처음부터 다시 셀 수 없습니다. 저장한 표와 3번은 남았습니다. 저장한 표에 새 위치 4를 붙이면 85초 클릭을 건너뜁니다.",
+   "takeaway": "위의 저장한 값에서 다음 번호를 찾으세요.",
+   "chips": [
+    [
+     "처리 시각",
+     "91초"
+    ],
+    [
+     "30초마다 저장",
+     "2회 1회, 다음 3번"
+    ],
+    [
+     "결과",
+     "0번 만료"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "만료",
+       "65",
+       "50",
+       "85"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal",
+      "harmed": [
+       0
+      ]
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "멈춤, 표 소실",
+      "tagGap": 34,
+      "tint": "red",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           85,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           60,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "cut": true
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "91초 · 2회 1회, 다음 3번 · 0번 만료 · 멈춤, 표 소실 · 위 85초, 아래 60초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복구",
+   "role": "사례",
+   "title": "저장한 두 값을 함께 되돌립니다",
+   "body": "저장한 시점으로 돌아가면 둘째 분은 다시 한 번이고 다음 번호는 3입니다. 두 번까지 센 표를 그대로 두고 3번만 다시 읽으면 세 번이 됩니다.",
+   "takeaway": "저장한 표와 서버의 다음 번호 3을 견주세요.",
+   "chips": [
+    [
+     "처리 시각",
+     "94초"
+    ],
+    [
+     "30초마다 저장",
+     "2회 1회, 다음 3번"
+    ],
+    [
+     "결과",
+     "3번부터 복구"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "만료",
+       "65",
+       "50",
+       "85"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal",
+      "harmed": [
+       0
+      ]
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "2회 1회, 다음 3번",
+      "tagGap": 34,
+      "tint": "green",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           50,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           60,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "carry": {
+       "value": "50",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "94초 · 2회 1회, 다음 3번 · 3번부터 복구 · 2회 1회, 다음 3번 · 위 50초, 아래 60초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재생",
+   "role": "사례",
+   "title": "다시 읽어도 한 번만 더합니다",
+   "body": "3번을 다시 읽으면 둘째 분은 한 번에서 두 번이 됩니다. 첫 분은 그대로 두 번입니다. 각 상품에 이 셈을 적용해 마감한 분의 횟수로 순위를 매깁니다. 매초 갱신하려면 매초 직전 60초를 새 구간으로 잡습니다.",
+   "takeaway": "첫 분은 사본의 두 번을 유지합니다. 둘째 분의 65와 85를 세세요.",
+   "chips": [
+    [
+     "처리 시각",
+     "95초"
+    ],
+    [
+     "30초마다 저장",
+     "2회 1회, 다음 3번"
+    ],
+    [
+     "결과",
+     "둘째 분 2회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "만료",
+       "65",
+       "50",
+       "85"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal",
+      "harmed": [
+       0
+      ]
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "2회 2회, 다음 4번",
+      "tagGap": 34,
+      "tint": "tripBlue",
+      "reveal": [
+       "tag",
+       "tint"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           85,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           60,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "85",
+       "tone": "amber"
+      }
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "phase": 1,
+      "carry": {
+       "value": "85",
+       "tone": "amber"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "95초 · 2회 1회, 다음 3번 · 둘째 분 2회 · 2회 2회, 다음 4번 · 위 85초, 아래 60초"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "또 저장",
+   "role": "정리",
+   "title": "30초 뒤에 다음 사본을 남깁니다",
+   "body": "81초에 이어 111초에도 표와 다음 위치를 함께 저장합니다. 이제는 4번부터 읽습니다. 기록을 지우기 전에 복구에 필요한 사본과 그 뒤의 기록을 남겨야 합니다.",
+   "takeaway": "두 사본의 다음 번호가 3에서 4로 바뀌었습니다.",
+   "chips": [
+    [
+     "처리 시각",
+     "111초"
+    ],
+    [
+     "30초마다 저장",
+     "2회 2회, 다음 4번"
+    ],
+    [
+     "결과",
+     "두 번째 저장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "끝없는 기록(초)",
+      "nameSide": "below",
+      "cells": [
+       "만료",
+       "65",
+       "50",
+       "85"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "labelW": 3.2,
+      "tone": "teal",
+      "harmed": [
+       0
+      ]
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "save",
+      "name": "처리 서버",
+      "nameSide": "below",
+      "tag": "사본, 다음 4번",
+      "tagGap": 34,
+      "tint": "purple",
+      "reveal": [
+       "tag",
+       "tint"
+      ],
+      "tagTone": "green"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q",
+       "s",
+       "v"
+      ],
+      "name": "스트림 처리",
+      "clear": "all",
+      "cut": true
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 253,
+      "h": 128,
+      "name": false,
+      "plot": {
+       "title": "시작부터 지난 초",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         60,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "2": "이벤트 시간",
+         "1": "워터마크"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "tone": "amber",
+         "intervals": [
+          [
+           0,
+           85,
+           2
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "tone": "teal",
+         "intervals": [
+          [
+           0,
+           60,
+           1
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "chart": {
+      "from": "s",
+      "to": "v",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "111초 · 2회 2회, 다음 4번 · 두 번째 저장 · 사본, 다음 4번 · 위 85초, 아래 60초"
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [-15, 0], "s": [0, 0], "v": [0, 13.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -4447,6 +4447,10 @@ const courseCatalog = {
             },
             {
               "id": "72",
+              "ref": "parallel-distributed/stream-processing"
+            },
+            {
+              "id": "73",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -16015,6 +16019,21 @@ const courseCatalog = {
             "network/ack-retransmit"
           ],
           "page": "parallel-distributed/delivery-guarantees.html"
+        },
+        {
+          "id": "stream-processing",
+          "title": "늦게 도착한 클릭과 지난 1분",
+          "titleEn": "Late clicks and the last minute",
+          "question": "끝없이 들어오는 클릭에서 최근 1분의 순위를 매길 때 70초에 도착한 50초 클릭은 어느 분에 넣고, 멈춘 뒤에는 어디서 다시 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/mapreduce",
+            "parallel-distributed/event-streams",
+            "parallel-distributed/delivery-guarantees",
+            "parallel-distributed/clocks",
+            "database/undo-redo"
+          ],
+          "page": "parallel-distributed/stream-processing.html"
         }
       ]
     },
@@ -19391,6 +19410,7 @@ const courseCatalog = {
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
     "parallel-distributed/mapreduce": "parallel-distributed",
+    "parallel-distributed/stream-processing": "parallel-distributed",
     "parallel-distributed/parallel-algorithms": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
