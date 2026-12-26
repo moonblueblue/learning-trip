@@ -4553,6 +4553,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "03",
+          "title": "인터프리터와 함수",
+          "titleEn": "Interpreters",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "17",
+              "ref": "programming-languages/tree-walk"
+            }
+          ]
+        },
+        {
           "id": "04",
           "title": "자료형",
           "titleEn": "Types",
@@ -4560,11 +4573,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4577,15 +4590,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4598,11 +4611,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4615,23 +4628,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16525,6 +16538,21 @@ const courseCatalog = {
             "programming/syntax-errors"
           ],
           "page": "programming-languages/error-recovery.html"
+        },
+        {
+          "id": "tree-walk",
+          "title": "트리 순회 인터프리터",
+          "titleEn": "Tree-walk interpreter",
+          "question": "(1 + 2) * 3의 트리에서 어떤 차례로 값을 구해 9를 얻을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/parse-trees",
+            "programming-languages/evaluation-order",
+            "algorithms/tree-traversal",
+            "programming/interpreter-run",
+            "programming/error-kinds"
+          ],
+          "page": "programming-languages/tree-walk.html"
         }
       ]
     },
@@ -19695,6 +19723,7 @@ const courseCatalog = {
     "programming-languages/recursive-descent": "programming-languages",
     "programming-languages/bottom-up-parsing": "programming-languages",
     "programming-languages/error-recovery": "programming-languages",
+    "programming-languages/tree-walk": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
