@@ -4205,14 +4205,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "25",
-              "ref": "parallel-distributed/app-cache"
+              "ref": "parallel-distributed/scaling-out"
             },
             {
               "id": "26",
-              "ref": "parallel-distributed/cache-writes"
+              "ref": "parallel-distributed/app-cache"
             },
             {
               "id": "27",
+              "ref": "parallel-distributed/cache-writes"
+            },
+            {
+              "id": "28",
               "ref": "parallel-distributed/stale-cache"
             }
           ]
@@ -4225,23 +4229,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "parallel-distributed/leader-follower"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "parallel-distributed/sync-async-replication"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "parallel-distributed/replication-lag"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "parallel-distributed/multi-leader"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "parallel-distributed/quorum"
             }
           ]
@@ -4254,11 +4258,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "parallel-distributed/unreliable-network"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "parallel-distributed/clocks"
             }
           ]
@@ -4271,19 +4275,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4296,11 +4300,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4313,11 +4317,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "parallel-distributed/event-streams"
             }
           ]
@@ -4330,7 +4334,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "parallel-distributed/mapreduce"
             }
           ]
@@ -15434,6 +15438,21 @@ const courseCatalog = {
             "computer-architecture/warehouse-scale"
           ],
           "page": "parallel-distributed/one-or-many.html"
+        },
+        {
+          "id": "scaling-out",
+          "title": "더 큰 서버, 더 많은 서버",
+          "titleEn": "A bigger server or more servers",
+          "question": "주문이 열 배로 늘면, 서버를 더 큰 것으로 바꿀까요, 같은 서버를 더 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/one-or-many",
+            "parallel-distributed/overheads",
+            "network/cookies",
+            "database/parallel-architectures",
+            "computer-architecture/warehouse-scale"
+          ],
+          "page": "parallel-distributed/scaling-out.html"
         }
       ]
     },
@@ -18718,6 +18737,7 @@ const courseCatalog = {
     "parallel-distributed/system-architectures": "parallel-distributed",
     "parallel-distributed/transparency": "parallel-distributed",
     "parallel-distributed/dht": "parallel-distributed",
+    "parallel-distributed/scaling-out": "parallel-distributed",
     "parallel-distributed/app-cache": "parallel-distributed",
     "parallel-distributed/cache-writes": "parallel-distributed",
     "parallel-distributed/stale-cache": "parallel-distributed",
