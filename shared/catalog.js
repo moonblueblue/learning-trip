@@ -4533,6 +4533,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "programming-languages/parse-trees"
+            },
+            {
+              "id": "13",
+              "ref": "programming-languages/ambiguity"
             }
           ]
         },
@@ -4544,11 +4548,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "programming-languages/type-safety"
             }
           ]
@@ -4561,15 +4565,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4582,11 +4586,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4599,23 +4603,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16456,6 +16460,19 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "programming-languages/parse-trees.html"
+        },
+        {
+          "id": "ambiguity",
+          "title": "모호한 문법",
+          "titleEn": "Ambiguous grammar",
+          "question": "1 - 2 - 3을 트리로 두 가지로 그릴 수 있다면 답은 -4일까요, 2일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/parse-trees",
+            "programming/expressions",
+            "programming/conditionals"
+          ],
+          "page": "programming-languages/ambiguity.html"
         }
       ]
     },
@@ -19622,6 +19639,7 @@ const courseCatalog = {
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
     "programming-languages/parse-trees": "programming-languages",
+    "programming-languages/ambiguity": "programming-languages",
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
