@@ -4611,6 +4611,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "programming-languages/static-dynamic-typing"
+            },
+            {
+              "id": "28",
+              "ref": "programming-languages/type-equivalence"
             }
           ]
         },
@@ -4622,15 +4626,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/inheritance"
             }
           ]
@@ -4643,11 +4647,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4660,23 +4664,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16700,6 +16704,19 @@ const courseCatalog = {
             "software-engineering/analysis-tools"
           ],
           "page": "programming-languages/static-dynamic-typing.html"
+        },
+        {
+          "id": "type-equivalence",
+          "title": "형 동등성",
+          "titleEn": "Type equivalence",
+          "question": "칸 모양이 똑같은 Celsius와 Fahrenheit 자료형은 서로 바꿔 넣어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/static-dynamic-typing",
+            "programming-languages/types-as-sets",
+            "math/relations"
+          ],
+          "page": "programming-languages/type-equivalence.html"
         }
       ]
     },
@@ -19881,6 +19898,7 @@ const courseCatalog = {
     "programming-languages/types-as-sets": "programming-languages",
     "programming-languages/type-safety": "programming-languages",
     "programming-languages/static-dynamic-typing": "programming-languages",
+    "programming-languages/type-equivalence": "programming-languages",
     "programming-languages/objects-classes": "programming-languages",
     "programming-languages/visibility": "programming-languages",
     "programming-languages/inheritance": "programming-languages",
