@@ -4378,6 +4378,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "parallel-distributed/cap"
+            },
+            {
+              "id": "60",
+              "ref": "parallel-distributed/agreement"
             }
           ]
         },
@@ -4389,15 +4393,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4410,11 +4414,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15867,6 +15871,21 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "parallel-distributed/cap.html"
+        },
+        {
+          "id": "agreement",
+          "title": "마지막 좌석의 주인",
+          "titleEn": "Who gets the last seat?",
+          "question": "마지막 좌석의 주인을 정할 때 다섯 대 중 두 대가 멈춰도 남은 기계가 같은 답을 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/quorum",
+            "parallel-distributed/failure-models",
+            "parallel-distributed/election",
+            "database/two-phase-commit",
+            "math/orders"
+          ],
+          "page": "parallel-distributed/agreement.html"
         }
       ]
     },
@@ -19231,6 +19250,7 @@ const courseCatalog = {
     "parallel-distributed/linearizability": "parallel-distributed",
     "parallel-distributed/causal-consistency": "parallel-distributed",
     "parallel-distributed/cap": "parallel-distributed",
+    "parallel-distributed/agreement": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
     "parallel-distributed/event-streams": "parallel-distributed",
     "parallel-distributed/change-data-capture": "parallel-distributed",
