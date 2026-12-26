@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="고객사 백 곳의 데이터를 기계 네 대에 나눌 때, 고객사마다 통째로 나눌까요, 주문 번호로 고르게 흩을까요?">
+<title>통째로 나눌까, 고르게 흩을까</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ea411160e7f5d18a"></script>
+<script defer blocking="render" src="./sharding-tradeoffs.en.js?v=cd975182412a9142"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 한 기계에 다 안 들어가면</p>
+    <h1>통째로 나눌까, 고르게 흩을까</h1>
+    <p>고객사 백 곳의 데이터를 기계 네 대에 나눌 때, 고객사마다 통째로 나눌까요, 주문 번호로 고르게 흩을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 주문을 나누는 두 방법</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 주문을 나누는 두 방법</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/parallel-distributed/sharding-tradeoffs.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 고객사 백 곳 가운데 A, B, C, D 넷만 그렸다. 실제로는 기계 한 대에 고객사 스물다섯 곳쯤이 함께 있고, 같은 기계의 고객사끼리는 부하가 번질 수 있다. 칸의 글자는 그 기계에 어느 고객사의 주문이 있는지를 뜻한다. 칸 옆의 60은 그 기계에 1초에 60건이 온다는 뜻이다. 기계를 더할 때 다시 나누는 일은 다루지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "고객사 백 곳의 데이터를 기계 네 대에 나눌 때, 고객사마다 통째로 나눌까요, 주문 번호로 고르게 흩을까요?",
+ "terms": [
+  {
+   "term": "멀티테넌시",
+   "meaning": "한 시스템을 여러 고객사가 함께 쓰되, 저마다의 데이터와 부하가 서로 섞이거나 번지지 않게 나눠 두는 방식",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 대로는 부족",
+   "role": "문제",
+   "title": "주문을 기계 네 대에 어떻게 나눌까요?",
+   "body": "여러 고객사가 함께 쓰는 앱에 1초에 주문 240건이 옵니다. 기계 한 대는 100건까지만 감당하니 네 대에 나눠야 합니다. 고객사마다 통째로 둘 수도 있고, 주문 번호로 고르게 흩을 수도 있습니다.",
+   "takeaway": "앱에 오는 주문 수와 위쪽의 한 대 한도를 견주어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "240건"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "정하기 전"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "주문 240건",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [],
+      "harmed": [],
+      "dropped": [],
+      "dropLate": null,
+      "reveal": [],
+      "was": null
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [],
+      "harmed": [],
+      "dropped": [],
+      "dropLate": null,
+      "reveal": [],
+      "was": null
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true,
+      "reference": null,
+      "carry": null,
+      "phase": null
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "waiting": true,
+      "reference": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 앱 위에 주문 240건이라고 적혀 있습니다. 왼쪽 고객사마다 통째로 판과 오른쪽 주문 번호로 고르게 판으로 점선이 갑니다. 두 판은 기계 1부터 4까지 네 칸이고 칸마다 물음표가 있고, 위쪽 칩에는 한 대 한도가 초당 100건이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 방법으로",
+   "role": "해 보기",
+   "title": "어느 쪽이든 한 대의 몫은 60건입니다",
+   "body": "왼쪽은 고객사 A를 기계 1에, B를 기계 2에 통째로 둡니다. 오른쪽은 번호 차례로 기계 1부터 4까지 돌아가며 담아, 기계마다 네 고객사의 주문이 섞입니다. 이렇게 나눈 조각 하나를 샤드, 나누는 일을 샤딩이라고도 부르며, 저장과 쓰기를 네 대가 나눠 맡습니다.",
+   "takeaway": "두 판의 칸마다 어느 고객사가 들어 있는지 견주어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "240건"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "4대 : 4대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "주문 240건 담기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 60",
+       "기계 2: 60",
+       "기계 3: 60",
+       "기계 4: 60"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "ABCD",
+       "ABCD",
+       "ABCD",
+       "ABCD"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 60",
+       "기계 2: 60",
+       "기계 3: 60",
+       "기계 4: 60"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "주문이 앱에서 두 판으로 갑니다. 왼쪽 판의 네 칸에는 A, B, C, D가 하나씩 들어가고, 오른쪽 판의 네 칸에는 모두 ABCD가 들어갑니다. 여덟 칸이 모두 초록이고 옆에 60이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A사 합계",
+   "role": "해 보기",
+   "title": "한 고객사만 물으면 한 대와 네 대로 갈립니다",
+   "body": "A사의 주문 합계를 묻습니다. 왼쪽은 A사가 모두 있는 기계 1만 읽으면 됩니다. 오른쪽은 A사의 주문이 네 대에 흩어져 있어 네 대를 모두 읽고 모아야 하며, 가장 느린 기계를 기다립니다.",
+   "takeaway": "두 판에서 읽은 초록 칸의 수를 세어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "A사 합계"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "1대 : 4대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "A사 합계",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "A"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "ABCD",
+       "ABCD",
+       "ABCD",
+       "ABCD"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "ABCD",
+       "1": "ABCD",
+       "2": "ABCD",
+       "3": "ABCD"
+      }
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "A사 합계",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "carry": {
+       "value": "A사 합계",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A사 합계라는 요청이 앱에서 두 판으로 갑니다. 왼쪽 판은 A가 든 기계 1의 칸만 초록이고, 오른쪽 판은 네 칸이 모두 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 고치기",
+   "role": "해 보기",
+   "title": "함께 고칠 주문이 흩어지면 약속이 더 듭니다",
+   "body": "A사의 주문 둘을 함께 고칩니다. 왼쪽은 기계 1에 한 번 알리면 끝입니다. 오른쪽은 두 주문이 기계 1과 2에 있어 분산 트랜잭션이 되고, 준비됐는지 묻고 커밋하라고 알리느라 두 번 오갑니다.",
+   "takeaway": "초록 칸이 몇 개인지, 칸 옆에 1회인지 2회인지 견주어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "A 주문 둘"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "1대 : 2대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "A 주문 둘 고침",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 1회",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "A"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "ABCD",
+       "ABCD",
+       "ABCD",
+       "ABCD"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 2회",
+       "기계 2: 2회",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1
+      ],
+      "was": {
+       "0": "ABCD",
+       "1": "ABCD"
+      }
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "주문 둘",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "carry": {
+       "value": "주문 둘",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A 주문 둘 고침이라는 요청이 앱에서 두 판으로 갑니다. 왼쪽 판은 기계 1의 칸만 초록이고 옆에 1회라고 적힙니다. 오른쪽 판은 기계 1과 기계 2의 칸이 초록이고 옆에 2회라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두의 합계",
+   "role": "해 보기",
+   "title": "모든 고객사를 물으면 왼쪽도 네 대를 읽습니다",
+   "body": "이번에는 모든 고객사의 합계를 묻습니다. 통째로 나눈 왼쪽도 이제 네 대를 모두 읽어야 합니다. 어떻게 나누어도, 나눈 경계를 넘는 질의는 여러 대를 읽어 비쌉니다.",
+   "takeaway": "왼쪽 판의 초록 칸이 A사만 물었을 때와 어떻게 달라졌는지 보세요.",
+   "chips": [
+    [
+     "요청",
+     "모두 합계"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "4대 : 4대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "모두 합계",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "A",
+       "1": "B",
+       "2": "C",
+       "3": "D"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "ABCD",
+       "ABCD",
+       "ABCD",
+       "ABCD"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "ABCD",
+       "1": "ABCD",
+       "2": "ABCD",
+       "3": "ABCD"
+      }
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "모두 합계",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "carry": {
+       "value": "모두 합계",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모두 합계라는 요청이 앱에서 두 판으로 갑니다. 두 판의 네 칸이 모두 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A사의 사고",
+   "role": "답",
+   "title": "고객사마다 나누면 사고가 한 대에서 멈춥니다",
+   "body": "A사가 잘못된 주문을 잔뜩 보내, 그 주문을 받은 기계마다 멈춥니다. 왼쪽은 기계 1만 멈추고 B, C, D사는 그대로 일하지만, 오른쪽은 네 대가 모두 멈춥니다. 한 시스템을 함께 쓰되 이렇게 데이터와 부하를 나눠 두는 방식이 멀티테넌시입니다.",
+   "takeaway": "회색으로 멈춘 칸이 두 판에 몇 개씩인지 세어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "A사 사고"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "멈춤 1 : 4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "A사 잘못된 주문",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "B",
+       "C",
+       "D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 멈춤",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [],
+      "harmed": [],
+      "dropped": [
+       0
+      ],
+      "reveal": [
+       0
+      ],
+      "was": {
+       "0": "A"
+      },
+      "dropLate": true,
+      "sub": "멀티테넌시",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       "",
+       ""
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 멈춤",
+       "기계 2: 멈춤",
+       "기계 3: 멈춤",
+       "기계 4: 멈춤"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [],
+      "harmed": [],
+      "dropped": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "ABCD",
+       "1": "ABCD",
+       "2": "ABCD",
+       "3": "ABCD"
+      },
+      "dropLate": true
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "잘못된 주문",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "carry": {
+       "value": "잘못된 주문",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A사의 잘못된 주문이 앱에서 두 판으로 갑니다. 왼쪽 판은 A가 있던 기계 1의 칸만 낮은 회색 빈칸이 되고 멈춤이라고 적히며 B, C, D의 칸은 그대로입니다. 오른쪽 판은 네 칸이 모두 회색 빈칸이고 멈춤이라고 적힙니다. 왼쪽 판 이름 아래에 멀티테넌시라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "커진 A사",
+   "role": "사례",
+   "title": "큰 고객사 하나는 한 대에 다 안 들어갑니다",
+   "body": "A사가 자라 평소에도 1초에 120건을 보냅니다. 왼쪽은 A사가 모두 기계 1로 가니 그 한 대가 늘 넘치고, B, C, D사의 기계는 그대로입니다. 고르게 흩은 오른쪽은 네 대가 나눠 받아 75건씩이라 넘치지 않습니다.",
+   "takeaway": "이번에는 어느 판에 빨간 칸이 있는지 보세요.",
+   "chips": [
+    [
+     "요청",
+     "A사 120건"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "넘침 1 : 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "A사 120건",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 120",
+       "기계 2: 60",
+       "기계 3: 60",
+       "기계 4: 60"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [],
+      "harmed": [
+       0
+      ],
+      "dropped": [],
+      "reveal": [],
+      "was": {},
+      "sub": "멀티테넌시",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "ABCD",
+       "ABCD",
+       "ABCD",
+       "ABCD"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 75",
+       "기계 2: 75",
+       "기계 3: 75",
+       "기계 4: 75"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "ABCD",
+       "1": "ABCD",
+       "2": "ABCD",
+       "3": "ABCD"
+      }
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "A사 120건",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "carry": {
+       "value": "A사 120건",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A사 120건이 앱에서 두 판으로 갑니다. 왼쪽 판은 기계 1의 칸이 빨갛고 120이며 B, C, D의 칸은 60입니다. 오른쪽 판은 네 칸이 모두 초록이고 75입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "키 쪼개기",
+   "role": "사례",
+   "title": "몰린 키만 넷으로 쪼개 흩습니다",
+   "body": "A사의 키를 A1, A2, A3, A4로 쪼개 네 기계에 흩습니다. A사의 120건이 30건씩 나뉘어 넘치는 기계가 없습니다. 대신 A사의 합계를 물으면 이제 네 대를 읽어야 합니다.",
+   "takeaway": "하나이던 A가 몇 칸으로 나뉘었는지 보세요.",
+   "chips": [
+    [
+     "요청",
+     "A사 120건"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "넘침 0 : 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "A사 120건 쪼개기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2·B",
+       "A3·C",
+       "A4·D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 30",
+       "기계 2: 90",
+       "기계 3: 90",
+       "기계 4: 90"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "A",
+       "1": "B",
+       "2": "C",
+       "3": "D"
+      },
+      "sub": "멀티테넌시",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "ABCD",
+       "ABCD",
+       "ABCD",
+       "ABCD"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1: 75",
+       "기계 2: 75",
+       "기계 3: 75",
+       "기계 4: 75"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "ABCD",
+       "1": "ABCD",
+       "2": "ABCD",
+       "3": "ABCD"
+      }
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "A1, A2, A3, A4",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A사 120건이 앱에서 왼쪽 판으로 갑니다. 네 칸이 A1, A2·B, A3·C, A4·D가 되고 모두 초록이며 30, 90, 90, 90입니다. 오른쪽 판은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B사 합계",
+   "role": "정리",
+   "title": "자주 묻는 것을 한 대에 모아 둡니다",
+   "body": "A사를 쪼갠 뒤에도 B사의 합계는 왼쪽에서 한 대만 읽으면 되고, 오른쪽은 여전히 네 대를 읽습니다. 그래서 고객사마다 통째로 나누고, 한 대로 버거운 고객사만 키를 쪼갭니다. 고객사를 가리지 않는 일이 대부분이라면 고르게 흩는 쪽이 낫습니다.",
+   "takeaway": "B사 합계를 낼 때 두 판의 초록 칸 수를 견주어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "B사 합계"
+    ],
+    [
+     "한 대 한도",
+     "초당 100건"
+    ],
+    [
+     "통째로 : 고르게",
+     "1대 : 4대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "앱",
+      "nameSide": "below",
+      "tag": "B사 합계",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "고객사마다 통째로",
+      "nameSide": "below",
+      "cells": [
+       "A1",
+       "A2·B",
+       "A3·C",
+       "A4·D"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       1
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       1
+      ],
+      "was": {
+       "1": "A2·B"
+      },
+      "sub": "멀티테넌시",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "server",
+      "name": "주문 번호로 고르게",
+      "nameSide": "below",
+      "cells": [
+       "ABCD",
+       "ABCD",
+       "ABCD",
+       "ABCD"
+      ],
+      "wide": 2,
+      "labels": [
+       "기계 1",
+       "기계 2",
+       "기계 3",
+       "기계 4"
+      ],
+      "labelW": 5.9,
+      "cellSize": 13.45,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "harmed": [],
+      "dropped": [],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "was": {
+       "0": "ABCD",
+       "1": "ABCD",
+       "2": "ABCD",
+       "3": "ABCD"
+      }
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "B사 합계",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "carry": {
+       "value": "B사 합계",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "고객사마다 통째로, 큰 고객사만 쪼개기"
+   },
+   "description": "B사 합계라는 요청이 앱에서 두 판으로 갑니다. 왼쪽 판은 A2·B가 든 기계 2의 칸만 초록이고, 오른쪽 판은 네 칸이 모두 초록입니다. 메모에 고객사마다 통째로, 큰 고객사만 쪼개기라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "t": [-15.2, 0], "h": [15.2, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
