@@ -4287,14 +4287,18 @@ const courseCatalog = {
             },
             {
               "id": "41",
-              "ref": "parallel-distributed/unreliable-network"
+              "ref": "parallel-distributed/request-routing"
             },
             {
               "id": "42",
-              "ref": "parallel-distributed/failure-detection"
+              "ref": "parallel-distributed/unreliable-network"
             },
             {
               "id": "43",
+              "ref": "parallel-distributed/failure-detection"
+            },
+            {
+              "id": "44",
               "ref": "parallel-distributed/clocks"
             }
           ]
@@ -4307,19 +4311,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4332,11 +4336,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "parallel-distributed/consistency"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "parallel-distributed/causal-consistency"
             }
           ]
@@ -4349,15 +4353,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "parallel-distributed/queue"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "parallel-distributed/event-streams"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "parallel-distributed/change-data-capture"
             }
           ]
@@ -4370,11 +4374,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "parallel-distributed/mapreduce"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "parallel-distributed/parallel-algorithms"
             }
           ]
@@ -15678,6 +15682,20 @@ const courseCatalog = {
             "network/ack-retransmit"
           ],
           "page": "parallel-distributed/leader-failure.html"
+        },
+        {
+          "id": "request-routing",
+          "title": "키를 맡은 기계 찾아가기",
+          "titleEn": "Finding the machine that has the key",
+          "question": "클라이언트가 보낸 요청은 그 키를 맡은 기계를 어떻게 찾아갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/rebalancing",
+            "parallel-distributed/loadbalancing",
+            "parallel-distributed/service-discovery",
+            "computing-basics/internet"
+          ],
+          "page": "parallel-distributed/request-routing.html"
         }
       ]
     },
@@ -19023,6 +19041,7 @@ const courseCatalog = {
     "parallel-distributed/quorum": "parallel-distributed",
     "parallel-distributed/sharding-tradeoffs": "parallel-distributed",
     "parallel-distributed/rebalancing": "parallel-distributed",
+    "parallel-distributed/request-routing": "parallel-distributed",
     "parallel-distributed/unreliable-network": "parallel-distributed",
     "parallel-distributed/failure-detection": "parallel-distributed",
     "parallel-distributed/clocks": "parallel-distributed",
