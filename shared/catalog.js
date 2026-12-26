@@ -4086,26 +4086,30 @@ const courseCatalog = {
             },
             {
               "id": "2",
-              "ref": "parallel-distributed/why-hard"
+              "ref": "parallel-distributed/one-or-many"
             },
             {
               "id": "3",
-              "ref": "parallel-distributed/dependencies"
+              "ref": "parallel-distributed/why-hard"
             },
             {
               "id": "4",
-              "ref": "parallel-distributed/task-graph"
+              "ref": "parallel-distributed/dependencies"
             },
             {
               "id": "5",
-              "ref": "parallel-distributed/granularity"
+              "ref": "parallel-distributed/task-graph"
             },
             {
               "id": "6",
-              "ref": "parallel-distributed/work-stealing"
+              "ref": "parallel-distributed/granularity"
             },
             {
               "id": "7",
+              "ref": "parallel-distributed/work-stealing"
+            },
+            {
+              "id": "8",
               "ref": "parallel-distributed/reduction"
             }
           ]
@@ -4118,39 +4122,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "parallel-distributed/speedup-laws"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "parallel-distributed/overheads"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "parallel-distributed/bottlenecks"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "parallel-distributed/tail-latency"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "parallel-distributed/lock-avoidance"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "parallel-distributed/barriers"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "parallel-distributed/safety-liveness"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "parallel-distributed/false-sharing"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "parallel-distributed/memory-ordering"
             }
           ]
@@ -4163,31 +4167,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "parallel-distributed/rpc"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "parallel-distributed/serialization"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "parallel-distributed/schema-evolution"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "parallel-distributed/backpressure"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "parallel-distributed/system-architectures"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "parallel-distributed/transparency"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "parallel-distributed/dht"
             }
           ]
@@ -4200,15 +4204,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "parallel-distributed/app-cache"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "parallel-distributed/cache-writes"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "parallel-distributed/stale-cache"
             }
           ]
@@ -4221,23 +4225,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "parallel-distributed/leader-follower"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "parallel-distributed/sync-async-replication"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "parallel-distributed/replication-lag"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "parallel-distributed/multi-leader"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "parallel-distributed/quorum"
             }
           ]
@@ -4250,11 +4254,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "parallel-distributed/unreliable-network"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "parallel-distributed/clocks"
             }
           ]
@@ -4267,19 +4271,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "parallel-distributed/retry-backoff"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "parallel-distributed/idempotency-key"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "parallel-distributed/logical-clocks"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "parallel-distributed/vector-clocks"
             }
           ]
@@ -4292,7 +4296,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "parallel-distributed/consistency"
             }
           ]
@@ -4305,8 +4309,21 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "parallel-distributed/queue"
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "title": "큰 데이터 처리",
+          "titleEn": "Big data",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "parallel-distributed/mapreduce"
             }
           ]
         }
@@ -15310,6 +15327,22 @@ const courseCatalog = {
           "page": "parallel-distributed/clocks.html"
         },
         {
+          "id": "mapreduce",
+          "title": "기계 100대가 함께 세는 방법",
+          "titleEn": "How 100 machines count together",
+          "question": "기계 100대에 흩어진 웹 기록에서 페이지마다 방문 수를 세려면, 각 기계는 무엇을 하고 결과는 어떻게 모일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/task-graph",
+            "parallel-distributed/reduction",
+            "database/partitioning",
+            "database/oltp-olap",
+            "algorithms/hash",
+            "os/pipes"
+          ],
+          "page": "parallel-distributed/mapreduce.html"
+        },
+        {
           "id": "queue",
           "title": "큐에 맡기고 바로 답하기",
           "titleEn": "Leave it in a queue, answer at once",
@@ -15350,6 +15383,20 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "parallel-distributed/vector-clocks.html"
+        },
+        {
+          "id": "one-or-many",
+          "title": "큰 가게 하나, 작은 지점 둘",
+          "titleEn": "One big shop, two small branches",
+          "question": "손님이 지금의 열 배가 될 때까지는 큰 가게 한 곳과 작은 지점 여럿 가운데 어느 쪽이 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/why-distribute",
+            "computer-architecture/faults",
+            "computer-architecture/latency-numbers",
+            "computer-architecture/warehouse-scale"
+          ],
+          "page": "parallel-distributed/one-or-many.html"
         }
       ]
     },
@@ -18611,6 +18658,7 @@ const courseCatalog = {
     "software-engineering/estimation": "software-engineering",
     "software-engineering/scheduling-risk": "software-engineering",
     "parallel-distributed/why-distribute": "parallel-distributed",
+    "parallel-distributed/one-or-many": "parallel-distributed",
     "parallel-distributed/why-hard": "parallel-distributed",
     "parallel-distributed/dependencies": "parallel-distributed",
     "parallel-distributed/task-graph": "parallel-distributed",
@@ -18649,6 +18697,7 @@ const courseCatalog = {
     "parallel-distributed/vector-clocks": "parallel-distributed",
     "parallel-distributed/consistency": "parallel-distributed",
     "parallel-distributed/queue": "parallel-distributed",
+    "parallel-distributed/mapreduce": "parallel-distributed",
     "programming-languages/translate-or-interpret": "programming-languages",
     "programming-languages/bytecode-jit": "programming-languages",
     "programming-languages/translation-pipeline": "programming-languages",
