@@ -4811,6 +4811,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "09",
+          "title": "최적화(심화)",
+          "titleEn": "Optimization",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "68",
+              "ref": "programming-languages/local-optimization"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "의미론(심화)",
           "titleEn": "Semantics",
@@ -4818,23 +4831,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "68",
+              "id": "69",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -17461,6 +17474,20 @@ const courseCatalog = {
             "os/dynamic-linking"
           ],
           "page": "programming-languages/calling-conventions.html"
+        },
+        {
+          "id": "local-optimization",
+          "title": "국소 최적화",
+          "titleEn": "Local optimization",
+          "question": "x = 2 * 3; y = x + 0; z = 2 * 3 처럼 쓴 코드는 실행하기 전에 얼마나 줄일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/basic-blocks",
+            "programming-languages/intermediate-code",
+            "programming-languages/translation-pipeline",
+            "programming-languages/declarations"
+          ],
+          "page": "programming-languages/local-optimization.html"
         }
       ]
     },
@@ -21023,6 +21050,7 @@ const courseCatalog = {
     "programming-languages/basic-blocks": "programming-languages",
     "programming-languages/register-allocation": "programming-languages",
     "programming-languages/calling-conventions": "programming-languages",
+    "programming-languages/local-optimization": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
