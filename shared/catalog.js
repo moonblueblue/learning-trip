@@ -4820,6 +4820,10 @@ const courseCatalog = {
             {
               "id": "68",
               "ref": "programming-languages/local-optimization"
+            },
+            {
+              "id": "69",
+              "ref": "programming-languages/dataflow-analysis"
             }
           ]
         },
@@ -4831,23 +4835,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "69",
+              "id": "70",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -17496,6 +17500,20 @@ const courseCatalog = {
             "programming-languages/declarations"
           ],
           "page": "programming-languages/local-optimization.html"
+        },
+        {
+          "id": "dataflow-analysis",
+          "title": "데이터 흐름 분석",
+          "titleEn": "Dataflow analysis",
+          "question": "실행하지 않고, 어느 줄에서 x가 늘 5인지, 어느 줄의 계산 결과가 끝내 쓰이지 않는지 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/local-optimization",
+            "programming-languages/basic-blocks",
+            "programming-languages/register-allocation",
+            "math/orders"
+          ],
+          "page": "programming-languages/dataflow-analysis.html"
         }
       ]
     },
@@ -21087,6 +21105,7 @@ const courseCatalog = {
     "programming-languages/register-allocation": "programming-languages",
     "programming-languages/calling-conventions": "programming-languages",
     "programming-languages/local-optimization": "programming-languages",
+    "programming-languages/dataflow-analysis": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
