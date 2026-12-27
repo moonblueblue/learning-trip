@@ -5101,14 +5101,18 @@ const courseCatalog = {
             },
             {
               "id": "50",
-              "ref": "hci-graphics/triangle-rasterization"
+              "ref": "hci-graphics/coordinate-chain"
             },
             {
               "id": "51",
-              "ref": "hci-graphics/depth-buffer"
+              "ref": "hci-graphics/triangle-rasterization"
             },
             {
               "id": "52",
+              "ref": "hci-graphics/depth-buffer"
+            },
+            {
+              "id": "53",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5121,23 +5125,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5150,23 +5154,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -18098,6 +18102,19 @@ const courseCatalog = {
           "page": "hci-graphics/view-transform.html"
         },
         {
+          "id": "coordinate-chain",
+          "title": "좌표의 차례",
+          "titleEn": "Coordinate chain",
+          "question": "자동차 바퀴의 정점 하나는 화면의 어느 칸에 찍히기까지 어떤 좌표계들을 거칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/view-transform",
+            "hci-graphics/projection",
+            "math/rotation-translation"
+          ],
+          "page": "hci-graphics/coordinate-chain.html"
+        },
+        {
           "id": "press-to-pixels",
           "title": "입력에서 화면까지",
           "titleEn": "From input to screen",
@@ -20931,6 +20948,7 @@ const courseCatalog = {
     "hci-graphics/scene-graphs": "hci-graphics",
     "hci-graphics/projection": "hci-graphics",
     "hci-graphics/view-transform": "hci-graphics",
+    "hci-graphics/coordinate-chain": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
