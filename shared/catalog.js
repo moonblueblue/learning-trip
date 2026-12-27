@@ -4976,6 +4976,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "hci-graphics/affine-transforms"
+            },
+            {
+              "id": "40",
+              "ref": "hci-graphics/transform-order"
             }
           ]
         },
@@ -4987,15 +4991,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5008,23 +5012,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5037,23 +5041,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17660,6 +17664,19 @@ const courseCatalog = {
             "math/population-sample"
           ],
           "page": "hci-graphics/vis-pipeline.html"
+        },
+        {
+          "id": "transform-order",
+          "title": "합성 변환",
+          "titleEn": "Composition",
+          "question": "'제자리에서 45° 돌린 다음 오른쪽으로 3 옮기기'와 '오른쪽으로 3 옮긴 다음 45° 돌리기'는 같은 곳에 도착할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/affine-transforms",
+            "math/chain-rule",
+            "math/matrices"
+          ],
+          "page": "hci-graphics/transform-order.html"
         }
       ]
     },
@@ -20409,6 +20426,7 @@ const courseCatalog = {
     "hci-graphics/coordinate-systems": "hci-graphics",
     "hci-graphics/frame-rate": "hci-graphics",
     "hci-graphics/affine-transforms": "hci-graphics",
+    "hci-graphics/transform-order": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
