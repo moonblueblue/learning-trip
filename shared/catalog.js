@@ -4824,6 +4824,10 @@ const courseCatalog = {
             {
               "id": "69",
               "ref": "programming-languages/dataflow-analysis"
+            },
+            {
+              "id": "70",
+              "ref": "programming-languages/ssa"
             }
           ]
         },
@@ -4835,23 +4839,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "70",
+              "id": "71",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -17518,6 +17522,18 @@ const courseCatalog = {
             "math/orders"
           ],
           "page": "programming-languages/dataflow-analysis.html"
+        },
+        {
+          "id": "ssa",
+          "title": "정적 단일 대입",
+          "titleEn": "Static single assignment",
+          "question": "변수 x에 값을 세 번 넣는 코드를 x1, x2, x3으로 이름을 나눠 적으면 분석이 왜 쉬워질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/dataflow-analysis",
+            "programming/variables"
+          ],
+          "page": "programming-languages/ssa.html"
         }
       ]
     },
@@ -21124,6 +21140,7 @@ const courseCatalog = {
     "programming-languages/calling-conventions": "programming-languages",
     "programming-languages/local-optimization": "programming-languages",
     "programming-languages/dataflow-analysis": "programming-languages",
+    "programming-languages/ssa": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
