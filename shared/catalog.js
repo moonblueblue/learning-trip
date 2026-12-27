@@ -4747,6 +4747,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "programming-languages/stack-vm"
+            },
+            {
+              "id": "53",
+              "ref": "programming-languages/bytecode-compiler"
             }
           ]
         }
@@ -17005,6 +17009,22 @@ const courseCatalog = {
             "computer-architecture/registers"
           ],
           "page": "programming-languages/stack-vm.html"
+        },
+        {
+          "id": "bytecode-compiler",
+          "title": "바이트코드 컴파일",
+          "titleEn": "Bytecode compilation",
+          "question": "컴파일러는 while (i < 3) i = i + 1을 어떤 바이트코드로 바꾸고, 반복은 무엇으로 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/stack-vm",
+            "programming-languages/control-flow",
+            "programming-languages/name-resolution",
+            "computer-architecture/branches",
+            "algorithms/tree-traversal",
+            "algorithms/hash"
+          ],
+          "page": "programming-languages/bytecode-compiler.html"
         }
       ]
     },
@@ -20292,6 +20312,7 @@ const courseCatalog = {
     "programming-languages/ownership": "programming-languages",
     "programming-languages/intermediate-code": "programming-languages",
     "programming-languages/stack-vm": "programming-languages",
+    "programming-languages/bytecode-compiler": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",

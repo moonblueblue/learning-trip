@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="컴파일러는 while (i < 3) i = i + 1을 어떤 바이트코드로 바꾸고, 반복은 무엇으로 만들까요?">
+<title>바이트코드 컴파일</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c82365e7b96fcb11"></script>
+<script defer blocking="render" src="./bytecode-compiler.en.js?v=8095890b25fe70b8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 트리 대신 명령어 목록으로</p>
+    <h1>바이트코드 컴파일</h1>
+    <p>컴파일러는 while (i < 3) i = i + 1을 어떤 바이트코드로 바꾸고, 반복은 무엇으로 만들까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">i를 3까지 올리는 두 점프</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">i를 3까지 올리는 두 점프</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/bytecode-compiler.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 칸은 왼쪽부터 읽는다. 주소는 명령어 번호다. G는 전역, L은 지역을 뜻한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "컴파일러는 while (i < 3) i = i + 1을 어떤 바이트코드로 바꾸고, 반복은 무엇으로 만들까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름",
+   "role": "문제",
+   "title": "반복문 속 i를 어디서 읽을까요?",
+   "body": "while (i < 3) i = i + 1을 지난 시간의 가상 머신에서 돌리려고 합니다. 컴파일러는 먼저 i가 어느 변수인지 알아냅니다. 전역 변수라면 이름 i를 명령어에 남깁니다. 실행할 때 그 이름으로 전역 변수 표에서 값을 찾습니다.",
+   "takeaway": "전역 변수를 읽는 명령어의 마지막 칸을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "전역"
+    ],
+    [
+     "판단",
+     "이름"
+    ],
+    [
+     "결과",
+     "i"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "GET",
+       "G",
+       "i"
+      ],
+      "marked": [
+       2
+      ],
+      "cellW": 3.35,
+      "name": "전역 읽기 · 이름 i",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "전역 표에서 이름 i로 찾는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸",
+   "role": "해 보기",
+   "title": "이번 i는 지역 변수입니다",
+   "body": "이제 함수 안에서 지역 변수 i가 스택의 0번 칸에 배정된 경우를 택합니다. 컴파일러는 이름 대신 번호 0을 적습니다. 실행할 때 현재 함수의 시작 칸을 기준으로 값을 읽습니다. 앞으로 이 읽기를 L0로 줄여 씁니다.",
+   "takeaway": "위치 0과 그 자리에 든 값은 다릅니다. 번호를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "지역"
+    ],
+    [
+     "판단",
+     "스택 칸"
+    ],
+    [
+     "결과",
+     "L0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "GET",
+       "L",
+       "0"
+      ],
+      "marked": [
+       1,
+       2
+      ],
+      "cellW": 3.35,
+      "name": "지역 읽기 · 스택 0번",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지역 변수는 스택 0번 칸에서 읽는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "해 보기",
+   "title": "비교 기호가 맨 뒤로 갑니다",
+   "body": "조건 i < 3을 식의 양쪽부터 번역합니다. 주소 0에서 L0로 값을 쌓고 1에서 상수 3을 쌓습니다. 주소 2의 비교가 두 값을 꺼내 참이나 거짓을 올립니다. 트리의 두 자식을 먼저 읽고 뿌리를 마지막에 쓰는 순서입니다.",
+   "takeaway": "왼쪽부터 입력 두 개와 마지막 연산을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "0~2"
+    ],
+    [
+     "판단",
+     "i < 3"
+    ],
+    [
+     "결과",
+     "L0 3 <"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "L0",
+       "3",
+       "<"
+      ],
+      "marked": [
+       2
+      ],
+      "cellW": 3.35,
+      "name": "명령어 0~2 · 조건",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0~2번에 L0와 3과 비교가 놓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈자리",
+   "role": "해 보기",
+   "title": "나갈 곳을 아직 모릅니다",
+   "body": "주소 3에 JUMP_IF_FALSE를 씁니다. 이 명령어는 비교 결과를 꺼내 거짓이면 지정한 주소로 이동합니다. 참이면 바로 다음인 4로 갑니다. 아직 반복할 부분을 쓰기 전이라 거짓일 때 갈 주소에는 물음표를 남기고 고칠 위치 3을 기억합니다.",
+   "takeaway": "맨 왼쪽 3은 명령어 주소입니다. 오른쪽 물음표와 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "3"
+    ],
+    [
+     "판단",
+     "거짓"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "3",
+       "→",
+       "?"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellW": 3.35,
+      "name": "3 · JUMP_IF_FALSE",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "3번의 거짓 목적지는 미정이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "증가",
+   "role": "해 보기",
+   "title": "덧셈 뒤에 같은 칸에 씁니다",
+   "body": "주소 4부터 i + 1을 옮깁니다. 4에서 0번 칸을 읽고 5에서 상수 1을 올린 뒤 6에서 더합니다. 이어서 주소 7의 저장 명령어가 합을 꺼내 지역 변수 0번 칸에 씁니다. 그래야 다음 비교에서 증가한 값을 읽습니다.",
+   "takeaway": "세 칸을 읽고 아래의 7번 저장 위치를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "4~6"
+    ],
+    [
+     "판단",
+     "L0 1 +"
+    ],
+    [
+     "결과",
+     "7 저장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "L0",
+       "1",
+       "+"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "cellW": 3.35,
+      "name": "4~6 · 7에서 0번 칸에 저장",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "4~6번에서 더하고 7번에서 0번 칸에 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복귀",
+   "role": "해 보기",
+   "title": "조건을 다시 읽을 주소는 압니다",
+   "body": "본문 뒤인 주소 8에는 JUMP 0을 씁니다. JUMP는 조건을 묻지 않고 이동합니다. 0은 처음에 기록해 둔 비교 준비의 시작 주소입니다. 이 명령어를 한 번만 적어도 실행 중에는 같은 본문을 여러 번 지날 수 있습니다.",
+   "takeaway": "화살표 뒤의 0은 이번에는 명령어 주소입니다.",
+   "chips": [
+    [
+     "대상",
+     "8"
+    ],
+    [
+     "판단",
+     "JUMP"
+    ],
+    [
+     "결과",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "8",
+       "→",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellW": 3.35,
+      "name": "8 · JUMP 0",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "8번에서 0번으로 돌아간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "채우기",
+   "role": "해 보기",
+   "title": "기억한 3번으로 돌아가 9를 씁니다",
+   "body": "마지막으로 쓴 명령어가 8번이므로 반복문 다음 주소는 9입니다. 컴파일러가 3번 명령어의 물음표를 9로 바꿉니다. 이렇게 나중에 주소를 채우는 일을 백패칭이라고 합니다. 지금은 명령어를 고치는 중이고 점프는 실행할 때 일어납니다.",
+   "takeaway": "4단계의 물음표 자리에 들어온 주소를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "3"
+    ],
+    [
+     "판단",
+     "? → 9"
+    ],
+    [
+     "결과",
+     "백패칭"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "3",
+       "→",
+       "9"
+      ],
+      "marked": [
+       2
+      ],
+      "cellW": 3.35,
+      "name": "3 · JUMP_IF_FALSE 9",
+      "nameSide": "below",
+      "reveal": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "carry": {
+       "value": "9"
+      },
+      "label": "백패칭"
+     }
+    },
+    "memo": null
+   },
+   "description": "컴파일러가 목적지 9를 보낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "참",
+   "role": "사례",
+   "title": "i가 2라면 한 번 더 돕니다",
+   "body": "완성한 명령어를 실행해 봅시다. i가 2이면 2 < 3은 참입니다. 3번에서 점프하지 않고 4번부터 실행합니다. 7번에서 3이 저장되고 8번에서 0번으로 돌아갑니다. 세 칸에는 본문의 시작과 돌아가는 명령어와 그 목적지만 표시했습니다.",
+   "takeaway": "본문을 실행한 뒤 다시 조건으로 가는 마지막 0을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "i = 2"
+    ],
+    [
+     "판단",
+     "2 < 3 · 참"
+    ],
+    [
+     "결과",
+     "i = 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "4",
+       "8",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellW": 3.35,
+      "name": "참 · 4부터 8까지 실행 후 0",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "참이면 4번부터 실행하고 8번에서 0번으로 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거짓",
+   "role": "정리",
+   "title": "같은 조건이 이번에는 거짓입니다",
+   "body": "i가 3이면 3 < 3은 거짓입니다. 3번이 방금 채운 9번으로 보내서 4~8번은 실행하지 않습니다. 되돌아가는 점프가 반복을 만들고 앞으로 건너뛰는 점프가 반복을 끝냅니다. 처음부터 i가 3이었다면 한 번도 더하지 않습니다.",
+   "takeaway": "3에서 9로 가는 길 사이에 빠진 주소를 세어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "i = 3"
+    ],
+    [
+     "판단",
+     "3 < 3 · 거짓"
+    ],
+    [
+     "결과",
+     "종료"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-cog",
+      "name": "컴파일러",
+      "tag": "while (i < 3)",
+      "tagTone": "green",
+      "nameSide": "left"
+     },
+     "ops": {
+      "type": "slots-row",
+      "icon": "binary",
+      "cells": [
+       "3",
+       "→",
+       "9"
+      ],
+      "marked": [
+       2
+      ],
+      "cellW": 3.35,
+      "name": "거짓 · 4~8 건너뛰기",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "write": {
+      "from": "c",
+      "to": "ops",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "거짓이면 3번에서 9번으로 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "ops": [21, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
