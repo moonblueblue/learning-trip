@@ -4749,18 +4749,22 @@ const courseCatalog = {
             },
             {
               "id": "55",
-              "ref": "programming-languages/garbage-collection"
+              "ref": "programming-languages/runtime-objects"
             },
             {
               "id": "56",
-              "ref": "programming-languages/reference-counting"
+              "ref": "programming-languages/garbage-collection"
             },
             {
               "id": "57",
-              "ref": "programming-languages/copying-generational"
+              "ref": "programming-languages/reference-counting"
             },
             {
               "id": "58",
+              "ref": "programming-languages/copying-generational"
+            },
+            {
+              "id": "59",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4773,19 +4777,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -17217,6 +17221,22 @@ const courseCatalog = {
             "programming/recursion-vs-loop"
           ],
           "page": "programming-languages/tail-calls.html"
+        },
+        {
+          "id": "runtime-objects",
+          "title": "객체와 클로저 배치",
+          "titleEn": "Object layout",
+          "question": "객체와 클로저는 실행 중 메모리에 어떤 모양으로 놓여 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/nonlocal-access",
+            "programming-languages/dynamic-binding",
+            "programming-languages/closures",
+            "computer-architecture/operands",
+            "computer-architecture/pointers",
+            "algorithms/hash"
+          ],
+          "page": "programming-languages/runtime-objects.html"
         }
       ]
     },
@@ -20596,6 +20616,7 @@ const courseCatalog = {
     "programming-languages/stack-frames": "programming-languages",
     "programming-languages/nonlocal-access": "programming-languages",
     "programming-languages/tail-calls": "programming-languages",
+    "programming-languages/runtime-objects": "programming-languages",
     "programming-languages/garbage-collection": "programming-languages",
     "programming-languages/reference-counting": "programming-languages",
     "programming-languages/copying-generational": "programming-languages",
