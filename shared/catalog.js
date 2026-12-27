@@ -4660,6 +4660,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "programming-languages/subtyping"
+            },
+            {
+              "id": "38",
+              "ref": "programming-languages/algebraic-data-types"
             }
           ]
         },
@@ -4671,11 +4675,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4688,23 +4692,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16829,6 +16833,20 @@ const courseCatalog = {
             "math/orders"
           ],
           "page": "programming-languages/subtyping.html"
+        },
+        {
+          "id": "algebraic-data-types",
+          "title": "대수적 자료형",
+          "titleEn": "Algebraic data type",
+          "question": "'원 또는 사각형'인 도형 값을 받아 넓이를 구할 때, 빠뜨린 경우를 컴파일러가 알려 줄 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/subtyping",
+            "programming-languages/types-as-sets",
+            "programming/multi-branch",
+            "math/recursive-definitions"
+          ],
+          "page": "programming-languages/algebraic-data-types.html"
         }
       ]
     },
@@ -20033,6 +20051,7 @@ const courseCatalog = {
     "programming-languages/polymorphism": "programming-languages",
     "programming-languages/generics": "programming-languages",
     "programming-languages/subtyping": "programming-languages",
+    "programming-languages/algebraic-data-types": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
