@@ -5254,6 +5254,10 @@ const courseCatalog = {
             {
               "id": "74",
               "ref": "hci-graphics/ray-tracing"
+            },
+            {
+              "id": "75",
+              "ref": "hci-graphics/bvh"
             }
           ]
         }
@@ -18469,6 +18473,21 @@ const courseCatalog = {
           "page": "hci-graphics/ray-tracing.html"
         },
         {
+          "id": "bvh",
+          "title": "경계 볼륨 계층",
+          "titleEn": "Bounding volume hierarchy",
+          "question": "삼각형 100만 개짜리 장면에서, 광선 하나마다 모든 삼각형과 만나는지 검사해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/ray-tracing",
+            "hci-graphics/collisions",
+            "algorithms/binary-trees",
+            "algorithms/divide-conquer",
+            "algorithms/complexity"
+          ],
+          "page": "hci-graphics/bvh.html"
+        },
+        {
           "id": "capstone-design",
           "title": "화면 설계 과제",
           "titleEn": "UI capstone",
@@ -21303,6 +21322,7 @@ const courseCatalog = {
     "hci-graphics/fields": "hci-graphics",
     "hci-graphics/high-dimensional": "hci-graphics",
     "hci-graphics/ray-tracing": "hci-graphics",
+    "hci-graphics/bvh": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",
