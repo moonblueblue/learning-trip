@@ -5699,6 +5699,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "server-cloud/own-or-rent"
+            },
+            {
+              "id": "3",
+              "ref": "server-cloud/machines-fail"
             }
           ]
         }
@@ -19700,6 +19704,20 @@ const courseCatalog = {
           "page": "server-cloud/request-to-device.html"
         },
         {
+          "id": "machines-fail",
+          "title": "늘 어딘가는 고장",
+          "titleEn": "Something is always broken",
+          "question": "서버 1,000대를 둔 데이터 센터에서는, 한 해에 몇 대가 고장 날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/request-to-device",
+            "computer-architecture/faults",
+            "computing-basics/fault-tolerance",
+            "math/expectation"
+          ],
+          "page": "server-cloud/machines-fail.html"
+        },
+        {
           "id": "own-or-rent",
           "title": "산 서버와 빌린 서버",
           "titleEn": "A server bought and a server rented",
@@ -21504,6 +21522,7 @@ const courseCatalog = {
     "linux/capstone-setup": "linux",
     "server-cloud/request-to-device": "server-cloud",
     "server-cloud/own-or-rent": "server-cloud",
+    "server-cloud/machines-fail": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
