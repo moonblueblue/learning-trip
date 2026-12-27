@@ -4828,6 +4828,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "programming-languages/ssa"
+            },
+            {
+              "id": "71",
+              "ref": "programming-languages/analysis-limits"
             }
           ]
         },
@@ -4839,23 +4843,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "71",
+              "id": "72",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -17551,6 +17555,21 @@ const courseCatalog = {
             "programming/variables"
           ],
           "page": "programming-languages/ssa.html"
+        },
+        {
+          "id": "analysis-limits",
+          "title": "분석의 한계",
+          "titleEn": "Limits of analysis",
+          "question": "이 프로그램은 0으로 나누는 일이 절대 없다는 것을 늘 맞게 판정하는 분석기를 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/dataflow-analysis",
+            "programming-languages/typing-rules",
+            "programming/list-aliasing",
+            "algorithms/rice-theorem",
+            "software-engineering/analysis-tools"
+          ],
+          "page": "programming-languages/analysis-limits.html"
         }
       ]
     },
@@ -21204,6 +21223,7 @@ const courseCatalog = {
     "programming-languages/local-optimization": "programming-languages",
     "programming-languages/dataflow-analysis": "programming-languages",
     "programming-languages/ssa": "programming-languages",
+    "programming-languages/analysis-limits": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
