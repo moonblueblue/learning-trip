@@ -4745,18 +4745,22 @@ const courseCatalog = {
             },
             {
               "id": "54",
-              "ref": "programming-languages/garbage-collection"
+              "ref": "programming-languages/tail-calls"
             },
             {
               "id": "55",
-              "ref": "programming-languages/reference-counting"
+              "ref": "programming-languages/garbage-collection"
             },
             {
               "id": "56",
-              "ref": "programming-languages/copying-generational"
+              "ref": "programming-languages/reference-counting"
             },
             {
               "id": "57",
+              "ref": "programming-languages/copying-generational"
+            },
+            {
+              "id": "58",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4769,19 +4773,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -17191,6 +17195,20 @@ const courseCatalog = {
             "programming-languages/name-resolution"
           ],
           "page": "programming-languages/nonlocal-access.html"
+        },
+        {
+          "id": "tail-calls",
+          "title": "꼬리 호출",
+          "titleEn": "Tail call",
+          "question": "마지막 일로 자기를 부르는 함수는 왜 백만 번을 불러도 스택이 넘치지 않게 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/stack-frames",
+            "programming/recursion",
+            "programming/accumulator",
+            "programming/recursion-vs-loop"
+          ],
+          "page": "programming-languages/tail-calls.html"
         }
       ]
     },
@@ -20539,6 +20557,7 @@ const courseCatalog = {
     "programming-languages/runtime-layout": "programming-languages",
     "programming-languages/stack-frames": "programming-languages",
     "programming-languages/nonlocal-access": "programming-languages",
+    "programming-languages/tail-calls": "programming-languages",
     "programming-languages/garbage-collection": "programming-languages",
     "programming-languages/reference-counting": "programming-languages",
     "programming-languages/copying-generational": "programming-languages",
