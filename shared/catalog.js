@@ -4808,6 +4808,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "programming-languages/semantics-approaches"
+            },
+            {
+              "id": "66",
+              "ref": "programming-languages/hoare-logic"
             }
           ]
         }
@@ -17290,6 +17294,21 @@ const courseCatalog = {
             "programming-languages/environments"
           ],
           "page": "programming-languages/semantics-approaches.html"
+        },
+        {
+          "id": "hoare-logic",
+          "title": "호어 논리",
+          "titleEn": "Hoare logic",
+          "question": "x = x + 1 을 실행한 뒤 x > 5 이려면, 실행하기 전에 x 는 어떠해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/loop-invariants",
+            "math/correctness",
+            "software-engineering/defensive-programming",
+            "software-engineering/contracts",
+            "programming-languages/semantics-approaches"
+          ],
+          "page": "programming-languages/hoare-logic.html"
         }
       ]
     },
@@ -20712,6 +20731,7 @@ const courseCatalog = {
     "programming-languages/runtime-systems": "programming-languages",
     "programming-languages/code-generation": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
+    "programming-languages/hoare-logic": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
