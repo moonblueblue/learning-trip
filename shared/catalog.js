@@ -5121,6 +5121,10 @@ const courseCatalog = {
             },
             {
               "id": "55",
+              "ref": "hci-graphics/graphics-pipeline"
+            },
+            {
+              "id": "56",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5133,23 +5137,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5162,23 +5166,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17901,6 +17905,24 @@ const courseCatalog = {
           "page": "hci-graphics/depth-buffer.html"
         },
         {
+          "id": "graphics-pipeline",
+          "title": "그래픽스 파이프라인",
+          "titleEn": "Graphics pipeline",
+          "question": "정점 배열이 GPU 에 들어가 화면의 칸이 되기까지, 어떤 단계를 차례로 거칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/depth-buffer",
+            "hci-graphics/coordinate-chain",
+            "hci-graphics/meshes",
+            "computer-architecture/gpu",
+            "os/concurrency-parallelism",
+            "computer-architecture/pipelining",
+            "computer-architecture/flynn",
+            "programming/api"
+          ],
+          "page": "hci-graphics/graphics-pipeline.html"
+        },
+        {
           "id": "blending-framebuffer",
           "title": "알파 블렌딩",
           "titleEn": "Alpha blending",
@@ -20986,6 +21008,7 @@ const courseCatalog = {
     "hci-graphics/coordinate-chain": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
+    "hci-graphics/graphics-pipeline": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
     "hci-graphics/diffuse-light": "hci-graphics",
     "hci-graphics/specular-light": "hci-graphics",
