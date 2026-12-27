@@ -4913,6 +4913,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "hci-graphics/movement-targets"
+            },
+            {
+              "id": "9",
+              "ref": "hci-graphics/capstone-render"
             }
           ]
         },
@@ -4924,39 +4928,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "hci-graphics/affordances-signifiers"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "hci-graphics/mapping-feedback"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "hci-graphics/constraints-conventions"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "hci-graphics/conceptual-models"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "hci-graphics/gulfs"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "hci-graphics/slips-mistakes"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "hci-graphics/error-prevention"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "hci-graphics/undo"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "hci-graphics/error-messages"
             }
           ]
@@ -4969,39 +4973,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "hci-graphics/design-process"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "hci-graphics/user-research"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "hci-graphics/personas-journeys"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "hci-graphics/participatory-design"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/prototyping"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/gui-components"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/input-modalities"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/visual-design"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
@@ -5014,27 +5018,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/usability"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "hci-graphics/formative-summative"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "hci-graphics/heuristic-evaluation"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "hci-graphics/qualitative-quantitative"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "hci-graphics/study-design"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -5047,43 +5051,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "hci-graphics/accessibility"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/design-impact"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/persuasion-manipulation"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/wellbeing-ai"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/capstone-design"
             }
           ]
@@ -5096,39 +5100,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/vector-images"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/coordinate-systems"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/frame-rate"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/affine-transforms"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/transform-order"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/meshes"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/scene-graphs"
             }
           ]
@@ -5141,31 +5145,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/projection"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/view-transform"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/coordinate-chain"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/graphics-pipeline"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5178,27 +5182,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "hci-graphics/shadow-mapping"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5211,39 +5215,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "hci-graphics/rigging-skinning"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "hci-graphics/vis-pipeline"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "hci-graphics/encodings"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "hci-graphics/fields"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "hci-graphics/high-dimensional"
             }
           ]
@@ -5256,23 +5260,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "74",
+              "id": "75",
               "ref": "hci-graphics/ray-tracing"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "hci-graphics/bvh"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "hci-graphics/rendering-equation"
             },
             {
-              "id": "77",
+              "id": "78",
               "ref": "hci-graphics/pbr"
             },
             {
-              "id": "78",
+              "id": "79",
               "ref": "hci-graphics/real-time"
             }
           ]
@@ -18613,6 +18617,36 @@ const courseCatalog = {
           "page": "hci-graphics/real-time.html"
         },
         {
+          "id": "capstone-render",
+          "title": "상자 그리기 과제",
+          "titleEn": "Render a box",
+          "question": "정점 여덟 개짜리 상자 하나를 변환, 투영, 래스터화, 깊이 검사, 음영 처리를 거쳐 그리면, 기대한 그림과 칸마다 같아질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/raster-images",
+            "hci-graphics/vector-images",
+            "hci-graphics/color-models",
+            "hci-graphics/coordinate-systems",
+            "hci-graphics/frame-rate",
+            "hci-graphics/affine-transforms",
+            "hci-graphics/transform-order",
+            "hci-graphics/meshes",
+            "hci-graphics/scene-graphs",
+            "hci-graphics/projection",
+            "hci-graphics/view-transform",
+            "hci-graphics/coordinate-chain",
+            "hci-graphics/triangle-rasterization",
+            "hci-graphics/depth-buffer",
+            "hci-graphics/graphics-pipeline",
+            "hci-graphics/blending-framebuffer",
+            "hci-graphics/diffuse-light",
+            "hci-graphics/specular-light",
+            "hci-graphics/shadow-mapping",
+            "hci-graphics/gamma-tone"
+          ],
+          "page": "hci-graphics/capstone-render.html"
+        },
+        {
           "id": "capstone-design",
           "title": "화면 설계 과제",
           "titleEn": "UI capstone",
@@ -21479,6 +21513,7 @@ const courseCatalog = {
     "hci-graphics/attention-memory": "hci-graphics",
     "hci-graphics/recognition-recall": "hci-graphics",
     "hci-graphics/movement-targets": "hci-graphics",
+    "hci-graphics/capstone-render": "hci-graphics",
     "hci-graphics/affordances-signifiers": "hci-graphics",
     "hci-graphics/mapping-feedback": "hci-graphics",
     "hci-graphics/constraints-conventions": "hci-graphics",
