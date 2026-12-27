@@ -5750,6 +5750,19 @@ const courseCatalog = {
               "ref": "server-cloud/firmware"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "가상화",
+          "titleEn": "Virtualization",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "10",
+              "ref": "server-cloud/consolidation"
+            }
+          ]
         }
       ]
     },
@@ -19868,6 +19881,22 @@ const courseCatalog = {
           "page": "server-cloud/server-anatomy.html"
         },
         {
+          "id": "consolidation",
+          "title": "서버 열 대를 한 대에 모으면",
+          "titleEn": "Ten servers gathered onto one",
+          "question": "CPU를 평균 10%만 쓰는 서버 열 대를 가상 머신으로 바꿔 한 대에 모으면, 무엇을 얻고 무엇을 걸게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/machines-fail",
+            "os/hypervisor",
+            "computer-architecture/protection-virtualization",
+            "os/virtualization",
+            "os/process",
+            "linux/bottlenecks"
+          ],
+          "page": "server-cloud/consolidation.html"
+        },
+        {
           "id": "memory-errors",
           "title": "고쳤다는 줄이 늘 때",
           "titleEn": "When the fixed lines pile up",
@@ -21728,6 +21757,7 @@ const courseCatalog = {
     "server-cloud/parts-replacement": "server-cloud",
     "server-cloud/bmc": "server-cloud",
     "server-cloud/firmware": "server-cloud",
+    "server-cloud/consolidation": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
