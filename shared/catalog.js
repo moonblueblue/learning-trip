@@ -5043,6 +5043,10 @@ const courseCatalog = {
             },
             {
               "id": "40",
+              "ref": "hci-graphics/persuasion-manipulation"
+            },
+            {
+              "id": "41",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -5055,39 +5059,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/vector-images"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/coordinate-systems"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/frame-rate"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/affine-transforms"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/transform-order"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/meshes"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/scene-graphs"
             }
           ]
@@ -5100,31 +5104,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/projection"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/view-transform"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/coordinate-chain"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/graphics-pipeline"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5137,23 +5141,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5166,23 +5170,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -18228,6 +18232,21 @@ const courseCatalog = {
             "hci-graphics/attention-memory"
           ],
           "page": "hci-graphics/visual-design.html"
+        },
+        {
+          "id": "persuasion-manipulation",
+          "title": "다크 패턴",
+          "titleEn": "Dark pattern",
+          "question": "작은 회색 해지 단추와 깜빡이는 남은 시간은 설득일까요, 조작일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/social-engineering",
+            "hci-graphics/design-impact",
+            "hci-graphics/visual-design",
+            "hci-graphics/undo",
+            "hci-graphics/affordances-signifiers"
+          ],
+          "page": "hci-graphics/persuasion-manipulation.html"
         }
       ]
     },
@@ -20993,6 +21012,7 @@ const courseCatalog = {
     "hci-graphics/keyboard-access": "hci-graphics",
     "hci-graphics/inclusive-design": "hci-graphics",
     "hci-graphics/design-impact": "hci-graphics",
+    "hci-graphics/persuasion-manipulation": "hci-graphics",
     "hci-graphics/wellbeing-ai": "hci-graphics",
     "hci-graphics/raster-images": "hci-graphics",
     "hci-graphics/vector-images": "hci-graphics",

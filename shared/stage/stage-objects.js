@@ -1443,8 +1443,31 @@ Stage.objects = (() => {
           throw new Error('screen: weight must be an integer from 100 to 900.');
         const own = c.fill != null ? colourOf(c.fill, 'screen') : null;
         paint(left, row, cw, ch, own ?? (i === ui.selected ? '#bbd8cb' : '#fafcf9'), own ? INK : '#567f70');
-        text(left + cw / 2, row + ch / 2 + 5.5, c.label, 16, own && !light(own) ? '#ffffff' : INK, 'middle', face, c.weight ?? 750);
+        const size = c.fontSize ?? 16;
+        if (!Number.isInteger(size) || size < 16 || size > ch - 6) throw new Error('screen: invalid button font size.');
+        const ink = c.ink != null ? colourOf(c.ink, 'screen') : own && !light(own) ? '#ffffff' : INK;
+        text(left + cw / 2, row + ch / 2 + 5.5 + (size - 16) / 3, c.label, size, ink, 'middle', face, c.weight ?? 750);
+        // Fixed radiating marks stand for blinking, including in stills and reduced motion.
+        if (c.blinkMark) {
+          const mid = row + ch / 2;
+          for (const [x0, sign] of [[left, 1], [left + cw, -1]]) {
+            for (const dy of [-1, 0, 1]) line(`M${x0 + sign * 7} ${mid + dy * 8}l${sign * 6} ${-dy * 4}`, ink, 2);
+          }
+        }
       };
+      if (ui.stacked) {
+        const heights = controls.map(c => SIZE[c.size ?? 'normal'][1]);
+        const height = heights.reduce((a, b) => a + b, 0) + (controls.length - 1) * 9;
+        if (ui.groups || !controls.length || controls.length > 6 || height + 6 > h)
+          throw new Error('screen: stacked controls require enough height and no groups.');
+        let row = y + (h - height) / 2;
+        controls.forEach((c, i) => {
+          const width = (w - 20) * (c.size === 'small' ? .72 : 1);
+          draw(c, i, x + (w - width) / 2, row, width, heights[i]);
+          row += heights[i] + 9;
+        });
+        return;
+      }
       if (ui.groups) {
         const groups = ui.groups;
         if (!Array.isArray(groups) || groups.some(n => !Number.isInteger(n) || n < 1) || groups.reduce((a, b) => a + b, 0) !== controls.length || controls.length > 6)
