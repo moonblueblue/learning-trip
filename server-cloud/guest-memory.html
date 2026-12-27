@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가상 머신 다섯 대가 저마다 ‘내 메모리는 0번지부터’라고 믿는데, 64GB 서버는 16GB씩 80GB어치 요청을 어떻게 받아 낼까요?">
+<title>64GB로 80GB를 약속한 서버</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2fab68f4d1195438"></script>
+<script defer blocking="render" src="./guest-memory.en.js?v=762de91d5ddccff2"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 가상화로 서버 나누기</p>
+    <h1>64GB로 80GB를 약속한 서버</h1>
+    <p>가상 머신 다섯 대가 저마다 ‘내 메모리는 0번지부터’라고 믿는데, 64GB 서버는 16GB씩 80GB어치 요청을 어떻게 받아 낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">열 칸을 여덟 칸에 담기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">열 칸을 여덟 칸에 담기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/guest-memory.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 칸은 8GB다. 실제로는 훨씬 작은 페이지마다 이렇게 바꾸고 옮긴다. 판 앞의 0과 1은 가상 머신이 믿는 칸 번호이고, 표의 0 → 1 → 5는 셈하기 쉽게 정한 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "가상 머신 다섯 대가 저마다 ‘내 메모리는 0번지부터’라고 믿는데, 64GB 서버는 16GB씩 80GB어치 요청을 어떻게 받아 낼까요?",
+ "terms": [
+  {
+   "term": "2단계 주소 변환",
+   "meaning": "게스트의 가상 주소를 게스트의 페이지 테이블로 한 번, 하이퍼바이저의 표로 또 한 번 바꾸어 실제 메모리에 닿는 일. CPU가 직접 한다",
+   "step": 3
+  },
+  {
+   "term": "메모리 벌루닝",
+   "meaning": "게스트 안의 장치 드라이버가 남는 메모리를 받아 쥐고, 그만큼을 호스트에 돌려주는 방식",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "약속과 실제",
+   "role": "문제",
+   "title": "80GB를 약속했는데 실제로는 64GB입니다",
+   "body": "한 칸은 8GB입니다. 가상 머신 A에 2칸을 약속했고, 똑같은 약속을 모두 다섯 대에 했으니 10칸, 80GB입니다. 그런데 호스트에 있는 실제 메모리는 8칸, 64GB뿐이고 가상 머신은 저마다 제 칸이 0번부터라고 믿습니다.",
+   "takeaway": "A의 칸 앞에 적힌 번호와, 호스트 메모리의 칸 수를 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "?"
+    ],
+    [
+     "대가",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "at": "a1",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 A의 메모리",
+      "sub": "같은 약속 5대",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A"
+      ],
+      "marked": [],
+      "dropped": [],
+      "harmed": [],
+      "labels": [
+       "0",
+       "1"
+      ],
+      "labelTones": {}
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": [],
+      "reveal": []
+     }
+    },
+    "links": {
+     "th": {
+      "from": "a",
+      "to": "h",
+      "toPart": "cell-5",
+      "via": [
+       [
+        -11.6,
+        -8.8
+       ],
+       [
+        -11.6,
+        4.35
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": "2칸 × 5대 × 8GB = 80GB > 64GB"
+   },
+   "description": "왼쪽에 칸이 둘인 판 가상 머신 A의 메모리가 있고 칸 앞에 0과 1이 적혀 있습니다. 이름표 둘째 줄에는 같은 약속 5대라고 적혀 있습니다. 오른쪽 호스트 메모리에는 물음표가 적힌 칸 여덟이 있고, 둘 사이는 회색 점선입니다. 아래 메모에 2칸 × 5대 × 8GB = 80GB, 64GB보다 큼이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫째 표",
+   "role": "해 보기",
+   "title": "게스트의 표가 0번을 1번으로 바꿉니다",
+   "body": "A에서 도는 프로그램이 0번을 읽으려 합니다. 게스트 운영체제의 페이지 테이블에는 0번이 1번 칸에 있다고 적혀 있습니다. 게스트는 이 1번이 진짜 메모리의 번호라고 믿습니다.",
+   "takeaway": "A에서 나간 0번이 표의 첫 줄에서 몇 번이 되는지 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "?"
+    ],
+    [
+     "대가",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "at": "a1",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 A의 메모리",
+      "sub": "같은 약속 5대",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A"
+      ],
+      "marked": [],
+      "dropped": [],
+      "harmed": [],
+      "labels": [
+       "0",
+       "1"
+      ],
+      "labelTones": {}
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": [],
+      "reveal": []
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "CPU가 읽는 페이지 테이블",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 205,
+      "rows": [
+       "게스트의 표: 0 → 1",
+       "하이퍼바이저의 표: ?",
+       "두 단계를 거쳐: ?"
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "th": {
+      "from": "t",
+      "to": "h",
+      "toPart": "cell-5",
+      "waiting": true
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "0번",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 종이 CPU가 읽는 페이지 테이블로 0번이 갑니다. 종이의 첫 줄에 게스트의 표: 0 → 1이 나타나고 나머지 두 줄은 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째 표",
+   "role": "해 보기",
+   "title": "하이퍼바이저의 표가 1번을 5번으로 바꿉니다",
+   "body": "CPU는 이어서 하이퍼바이저의 표를 읽어 1번을 실제 메모리의 5번 칸으로 바꿉니다. 이렇게 표 두 장을 거치는 일이 2단계 주소 변환이고, CPU가 직접 합니다. 그래서 다섯 대가 모두 0번부터라고 믿어도 서로 다른 칸에 닿습니다.",
+   "takeaway": "표의 둘째 줄에서 나온 5번이 호스트 메모리의 어느 칸에 닿는지 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "8GB"
+    ],
+    [
+     "대가",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "at": "a1",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 A의 메모리",
+      "sub": "실제 칸 하나 받음",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A"
+      ],
+      "marked": [
+       1
+      ],
+      "dropped": [
+       0
+      ],
+      "harmed": [],
+      "labels": [
+       "아직",
+       "1"
+      ],
+      "labelTones": {
+       "0": "gray"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "A",
+       "",
+       ""
+      ],
+      "marked": [
+       5
+      ],
+      "reveal": [
+       5
+      ]
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "CPU가 읽는 페이지 테이블",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 205,
+      "rows": [
+       "게스트의 표: 0 → 1",
+       "하이퍼바이저의 표: 1 → 5",
+       "두 단계를 거쳐: 0 → 5"
+      ],
+      "reveal": [
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "th": {
+      "from": "t",
+      "to": "h",
+      "toPart": "cell-5",
+      "label": "2단계 주소 변환",
+      "labelTone": "teal",
+      "carry": {
+       "value": "5번",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "at": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "0번",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 둘째 줄이 하이퍼바이저의 표: 1 → 5, 셋째 줄이 두 단계를 거쳐: 0 → 5가 됩니다. A에서 0번이 종이로 가고, 종이에서 2단계 주소 변환이라고 적힌 선을 따라 5번이 호스트 메모리로 가고, 5번 칸이 초록 A가 됩니다. A의 1번 칸도 초록이 되고 이름표 둘째 줄이 실제 칸 하나 받음으로 바뀝니다. A의 0번 칸은 회색에 아직이라고 적힙니다. 호스트의 나머지 칸은 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰는 칸 세기",
+   "role": "답",
+   "title": "쓰는 칸에만 실제 메모리를 줍니다",
+   "body": "하이퍼바이저는 약속한 10칸을 미리 떼어 두지 않고, 가상 머신이 처음 쓸 때 실제 칸을 하나씩 줍니다. 다섯 대가 지금 쓰는 칸은 8칸이라 64GB에 꼭 맞습니다. A와 D의 회색 칸은 약속만 있고 실제 칸은 없습니다.",
+   "takeaway": "왼쪽의 초록 칸을 세어 호스트 메모리의 초록 칸 수와 견주어 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "64GB"
+    ],
+    [
+     "대가",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 5대 · 8GB × 10칸",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "D",
+       "D",
+       "E",
+       "E"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       8,
+       9
+      ],
+      "dropped": [
+       0,
+       7
+      ],
+      "harmed": [],
+      "labels": [
+       "아직",
+       "1",
+       "0",
+       "남음",
+       "0",
+       "1",
+       "0",
+       "아직",
+       "0",
+       "1"
+      ],
+      "labelTones": {
+       "3": "gray",
+       "7": "gray",
+       "0": "gray"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "B",
+       "C",
+       "E",
+       "D",
+       "C",
+       "A",
+       "E",
+       "B"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": []
+     }
+    },
+    "links": {
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "via": [
+       [
+        -16,
+        17.6
+       ],
+       [
+        0,
+        17.6
+       ]
+      ],
+      "label": "2단계 주소 변환",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 판이 다섯 대의 칸 열로 길어지고 이름표가 가상 머신 5대, 8GB × 10칸으로 바뀝니다. 칸 열 가운데 여덟이 초록이고 A와 D의 한 칸씩은 회색에 아직이라고 적혀 있습니다. B의 1번 옆에는 남음이라고 적혀 있습니다. 호스트 메모리의 칸 여덟이 모두 초록으로 B, C, E, D, C, A, E, B입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 칸 더",
+   "role": "사례",
+   "title": "A가 한 칸을 더 쓰려는데 빈 칸이 없습니다",
+   "body": "A가 약속받은 0번 칸도 쓰기 시작합니다. 약속한 것이니 줘야 하는데 호스트 메모리의 8칸은 모두 찼습니다. 하이퍼바이저는 어디선가 한 칸을 마련해야 하고, 그 방법이 셋 있습니다.",
+   "takeaway": "빨간 칸 A와, 빈 칸이 하나도 없는 호스트 메모리를 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "64GB"
+    ],
+    [
+     "대가",
+     "A가 기다림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 5대 · 8GB × 10칸",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "D",
+       "D",
+       "E",
+       "E"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       8,
+       9
+      ],
+      "dropped": [
+       7
+      ],
+      "harmed": [
+       0
+      ],
+      "labels": [
+       "대기",
+       "1",
+       "0",
+       "남음",
+       "0",
+       "1",
+       "0",
+       "아직",
+       "0",
+       "1"
+      ],
+      "labelTones": {
+       "3": "gray",
+       "7": "gray",
+       "0": "red"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "B",
+       "C",
+       "E",
+       "D",
+       "C",
+       "A",
+       "E",
+       "B"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": []
+     }
+    },
+    "links": {
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "via": [
+       [
+        -16,
+        17.6
+       ],
+       [
+        0,
+        17.6
+       ]
+      ],
+      "label": "2단계 주소 변환",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": null
+   },
+   "description": "A의 0번 칸이 빨강이 되고 대기라고 적힙니다. 호스트 메모리의 칸 여덟은 모두 초록이라 빈 칸이 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남는 칸 걷기",
+   "role": "사례",
+   "title": "B 안의 드라이버가 남는 칸을 돌려줍니다",
+   "body": "하이퍼바이저가 B 안의 장치 드라이버에 부탁합니다. 드라이버는 B에서 남는 칸을 풍선처럼 쥐어 B가 못 쓰게 하고, 그 칸을 호스트에 돌려줍니다. 이것이 메모리 벌루닝이고, 대가는 B가 쓸 메모리가 그만큼 좁아져 B가 느려질 수 있는 것입니다.",
+   "takeaway": "B의 어느 칸이 비고, 호스트 메모리의 7번 칸이 누구 것이 되는지 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "64GB"
+    ],
+    [
+     "대가",
+     "좁아져 B가 느림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 5대 · 8GB × 10칸",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A",
+       "B",
+       null,
+       "C",
+       "C",
+       "D",
+       "D",
+       "E",
+       "E"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6,
+       8,
+       9
+      ],
+      "dropped": [
+       7
+      ],
+      "harmed": [],
+      "labels": [
+       "0",
+       "1",
+       "0",
+       "풍선",
+       "0",
+       "1",
+       "0",
+       "아직",
+       "0",
+       "1"
+      ],
+      "labelTones": {
+       "3": "gray",
+       "7": "gray"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "B",
+       "C",
+       "E",
+       "D",
+       "C",
+       "A",
+       "E",
+       "A"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": [
+       7
+      ]
+     }
+    },
+    "links": {
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "via": [
+       [
+        -16,
+        17.6
+       ],
+       [
+        0,
+        17.6
+       ]
+      ],
+      "label": "2단계 주소 변환",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "b": {
+      "from": "a",
+      "to": "h",
+      "fromPart": "cell-3",
+      "toPart": "cell-6",
+      "via": [
+       [
+        -8.2,
+        -4.35
+       ],
+       [
+        -8.2,
+        7.25
+       ]
+      ],
+      "label": "메모리 벌루닝",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "7번",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "B 안의 드라이버가 남는 칸을 쥠 → 호스트에 돌려줌"
+   },
+   "description": "B의 1번 칸이 점선 빈자리가 되고 풍선이라고 적힙니다. B에서 메모리 벌루닝이라고 적힌 선을 따라 7번 칸이 호스트로 돌아가고, 호스트 메모리의 7번 칸이 B에서 A로 바뀝니다. A의 두 칸은 모두 초록입니다. 메모에 B 안의 드라이버가 남는 칸을 쥐어 호스트에 돌려준다고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 칸 합치기",
+   "role": "사례",
+   "title": "내용이 같은 두 칸을 하나로 합칩니다",
+   "body": "이번에는 B를 그대로 두고 C와 E를 봅니다. 두 대가 같은 운영체제를 써서 내용이 똑같은 칸이 있으면, 한 칸만 남겨 함께 읽게 합니다(KSM). 대가는 같은 칸을 찾느라 CPU가 메모리를 계속 훑어 다른 일이 느려지는 것이고, 한쪽이 고쳐 쓰면 다시 둘로 갈라집니다.",
+   "takeaway": "호스트 메모리의 1번 칸에 함께 적힌 두 이름과, 그래서 A가 받은 2번 칸을 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "64GB"
+    ],
+    [
+     "대가",
+     "훑느라 느림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 5대 · 8GB × 10칸",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "D",
+       "D",
+       "E",
+       "E"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       8,
+       9
+      ],
+      "dropped": [
+       7
+      ],
+      "harmed": [],
+      "labels": [
+       "0",
+       "1",
+       "0",
+       "남음",
+       "0",
+       "같음",
+       "0",
+       "아직",
+       "같음",
+       "1"
+      ],
+      "labelTones": {
+       "3": "gray",
+       "7": "gray",
+       "5": "gray",
+       "8": "gray"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "B",
+       "CE",
+       "A",
+       "D",
+       "C",
+       "A",
+       "E",
+       "B"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": [],
+      "sub": "KSM: 같은 칸 합치기"
+     }
+    },
+    "links": {
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "via": [
+       [
+        -16,
+        17.6
+       ],
+       [
+        0,
+        17.6
+       ]
+      ],
+      "label": "2단계 주소 변환",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "b7": {
+      "from": "a",
+      "to": "h",
+      "fromPart": "cell-3",
+      "toPart": "cell-6",
+      "via": [
+       [
+        -8.2,
+        -4.35
+       ],
+       [
+        -8.2,
+        7.25
+       ]
+      ],
+      "label": "메모리 벌루닝",
+      "labelTone": "teal",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     }
+    },
+    "memo": "같은 C, E → CE 한 칸, CPU가 훑음"
+   },
+   "description": "호스트 메모리의 1번 칸이 CE가 되고 2번 칸은 E에서 A로 바뀝니다. 이름표 둘째 줄에 KSM: 같은 칸 합치기라고 적힙니다. 왼쪽 판에서 C의 1번 칸과 E의 0번 칸에 같음이라고 적힙니다. B의 두 칸은 다시 초록이고, 메모리 벌루닝이라고 적힌 선은 점선입니다. 메모에 같은 칸을 찾느라 CPU가 훑는다고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "디스크로 내리기",
+   "role": "사례",
+   "title": "안 쓰던 칸을 디스크 스왑 공간으로 내립니다",
+   "body": "마지막 방법은 E가 한동안 안 쓴 칸을 호스트의 스왑 공간, 곧 디스크로 내보내는 것입니다. 언제든 한 칸을 만들 수 있습니다. 하지만 E가 그 칸을 다시 쓰려면 디스크에서 읽어 와야 해서 셋 가운데 가장 많이 느려집니다.",
+   "takeaway": "호스트 메모리의 6번 칸에서 나간 E가 어디에 놓였는지 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "64GB"
+    ],
+    [
+     "대가",
+     "디스크라 가장 느림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 5대 · 8GB × 10칸",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "D",
+       "D",
+       "E",
+       "E"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       8
+      ],
+      "dropped": [
+       7
+      ],
+      "harmed": [
+       9
+      ],
+      "labels": [
+       "0",
+       "1",
+       "0",
+       "남음",
+       "0",
+       "1",
+       "0",
+       "아직",
+       "0",
+       "나감"
+      ],
+      "labelTones": {
+       "3": "gray",
+       "7": "gray",
+       "9": "red"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "B",
+       "C",
+       "E",
+       "D",
+       "C",
+       "A",
+       "A",
+       "B"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": []
+     },
+     "s": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크 스왑 공간",
+      "nameSide": "below",
+      "cells": [
+       "E"
+      ],
+      "harmed": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "via": [
+       [
+        -16,
+        17.6
+       ],
+       [
+        0,
+        17.6
+       ]
+      ],
+      "label": "2단계 주소 변환",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "b7": {
+      "from": "a",
+      "to": "h",
+      "fromPart": "cell-3",
+      "toPart": "cell-6",
+      "via": [
+       [
+        -8.2,
+        -4.35
+       ],
+       [
+        -8.2,
+        7.25
+       ]
+      ],
+      "label": "메모리 벌루닝",
+      "labelTone": "teal",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "hs": {
+      "from": "h",
+      "to": "s",
+      "fromPart": "cell-6",
+      "via": [
+       [
+        9.2,
+        7.25
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "E",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "E를 다시 읽기: 가장 느림"
+   },
+   "description": "오른쪽에 판 디스크 스왑 공간이 나타납니다. 호스트 메모리의 6번 칸에서 E가 그리로 가 빨간 칸이 되고, 왼쪽 판의 E 한 칸도 빨강에 나감이라고 적힙니다. 6번 칸은 A가 됩니다. 1번과 2번 칸은 다시 C와 E입니다. 메모에 E를 다시 읽기가 가장 느리다고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "쓰는 만큼만 주고, 디스크는 마지막에 씁니다",
+   "body": "가상 머신은 제 번호만 알고, 실제 칸은 CPU가 표 두 장을 거쳐 찾습니다. 그래서 쓰는 만큼만 주고 뒤에서 칸을 옮길 수 있습니다. 모자랄 때는 남는 칸을 걷고, 같은 칸을 합치고, 그래도 안 되면 느려지는 것을 무릅쓰고 디스크로 내립니다.",
+   "takeaway": "왼쪽의 칸 열이 호스트 메모리의 여덟 칸과 스왑 공간의 한 칸으로 어떻게 나뉘었는지 짚어 보세요.",
+   "chips": [
+    [
+     "약속한 메모리",
+     "80GB"
+    ],
+    [
+     "실제로 준 것",
+     "64GB"
+    ],
+    [
+     "대가",
+     "디스크가 가장 큼"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "labelW": 2.8,
+      "icon": "memory-stick",
+      "name": "가상 머신 5대 · 8GB × 10칸",
+      "nameSide": "below",
+      "cells": [
+       "A",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "D",
+       "D",
+       "E",
+       "E"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       8
+      ],
+      "dropped": [
+       7
+      ],
+      "harmed": [
+       9
+      ],
+      "labels": [
+       "0",
+       "1",
+       "0",
+       "남음",
+       "0",
+       "1",
+       "0",
+       "아직",
+       "0",
+       "나감"
+      ],
+      "labelTones": {
+       "3": "gray",
+       "7": "gray",
+       "9": "red"
+      }
+     },
+     "h": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "호스트 메모리 · 8GB × 8칸",
+      "labels": true,
+      "cells": [
+       "B",
+       "C",
+       "E",
+       "D",
+       "C",
+       "A",
+       "A",
+       "B"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": []
+     },
+     "s": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "디스크 스왑 공간",
+      "nameSide": "below",
+      "cells": [
+       "E"
+      ],
+      "harmed": [
+       0
+      ],
+      "reveal": []
+     }
+    },
+    "links": {
+     "ah": {
+      "from": "a",
+      "to": "h",
+      "via": [
+       [
+        -16,
+        17.6
+       ],
+       [
+        0,
+        17.6
+       ]
+      ],
+      "label": "2단계 주소 변환",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "b7": {
+      "from": "a",
+      "to": "h",
+      "fromPart": "cell-3",
+      "toPart": "cell-6",
+      "via": [
+       [
+        -8.2,
+        -4.35
+       ],
+       [
+        -8.2,
+        7.25
+       ]
+      ],
+      "label": "메모리 벌루닝",
+      "labelTone": "teal",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "hs": {
+      "from": "h",
+      "to": "s",
+      "fromPart": "cell-6",
+      "via": [
+       [
+        9.2,
+        7.25
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "풍선, 합치기 → 모자라면 디스크(가장 느림)"
+   },
+   "description": "앞 단계의 그림에서 선이 모두 쉽니다. 메모에 풍선, 합치기 → 모자라면 디스크(가장 느림)라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-16, 0], "h": [0, 0], "a1": [-23.5, -8.8], "t": [-23.5, 4.35], "s": [9.2, -0.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

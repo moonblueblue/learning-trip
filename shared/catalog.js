@@ -5781,6 +5781,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "server-cloud/vcpu"
+            },
+            {
+              "id": "16",
+              "ref": "server-cloud/guest-memory"
             }
           ]
         },
@@ -5792,7 +5796,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "server-cloud/racks-cooling"
             }
           ]
@@ -20018,6 +20022,22 @@ const courseCatalog = {
           "page": "server-cloud/netboot.html"
         },
         {
+          "id": "guest-memory",
+          "title": "64GB로 80GB를 약속한 서버",
+          "titleEn": "A server that promises 80 GB from 64 GB",
+          "question": "가상 머신 다섯 대가 저마다 ‘내 메모리는 0번지부터’라고 믿는데, 64GB 서버는 16GB씩 80GB어치 요청을 어떻게 받아 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/vcpu",
+            "computer-architecture/address-translation",
+            "computer-architecture/page-tables",
+            "os/pte-bits",
+            "os/cow",
+            "os/demand-paging"
+          ],
+          "page": "server-cloud/guest-memory.html"
+        },
+        {
           "id": "imaging",
           "title": "디스크째 복사한 서버 99대",
           "titleEn": "99 servers copied disk and all",
@@ -21884,6 +21904,7 @@ const courseCatalog = {
     "server-cloud/provision-vs-config": "server-cloud",
     "server-cloud/consolidation": "server-cloud",
     "server-cloud/vcpu": "server-cloud",
+    "server-cloud/guest-memory": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
