@@ -4832,6 +4832,10 @@ const courseCatalog = {
             {
               "id": "71",
               "ref": "programming-languages/analysis-limits"
+            },
+            {
+              "id": "72",
+              "ref": "programming-languages/jit"
             }
           ]
         },
@@ -4843,23 +4847,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "72",
+              "id": "73",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -17594,6 +17598,20 @@ const courseCatalog = {
             "software-engineering/analysis-tools"
           ],
           "page": "programming-languages/analysis-limits.html"
+        },
+        {
+          "id": "jit",
+          "title": "JIT와 역최적화",
+          "titleEn": "JIT and deoptimization",
+          "question": "실행 중에 자주 도는 반복문을 찾아 그 자리에서 기계어로 바꾸면 미리 컴파일한 것보다 빠를 수도 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/bytecode-jit",
+            "programming-languages/stack-vm",
+            "programming-languages/static-dynamic-typing",
+            "computer-architecture/profiling"
+          ],
+          "page": "programming-languages/jit.html"
         }
       ]
     },
@@ -21287,6 +21305,7 @@ const courseCatalog = {
     "programming-languages/dataflow-analysis": "programming-languages",
     "programming-languages/ssa": "programming-languages",
     "programming-languages/analysis-limits": "programming-languages",
+    "programming-languages/jit": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
