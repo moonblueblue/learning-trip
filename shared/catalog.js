@@ -4688,10 +4688,14 @@ const courseCatalog = {
             },
             {
               "id": "42",
-              "ref": "programming-languages/channels-actors"
+              "ref": "programming-languages/persistent-structures"
             },
             {
               "id": "43",
+              "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "44",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4704,23 +4708,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16922,6 +16926,20 @@ const courseCatalog = {
             "os/concurrency-parallelism"
           ],
           "page": "programming-languages/functional-style.html"
+        },
+        {
+          "id": "persistent-structures",
+          "title": "영속 자료 구조",
+          "titleEn": "Persistent data structure",
+          "question": "값 100만 개가 든 트리에 값 하나를 넣은 새 트리를 만들 때, 옛 트리를 통째로 복사해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/functional-style",
+            "programming-languages/algebraic-data-types",
+            "algorithms/bst",
+            "algorithms/tree-balance"
+          ],
+          "page": "programming-languages/persistent-structures.html"
         }
       ]
     },
@@ -20198,6 +20216,7 @@ const courseCatalog = {
     "programming-languages/gradual-typing": "programming-languages",
     "programming-languages/type-inference": "programming-languages",
     "programming-languages/functional-style": "programming-languages",
+    "programming-languages/persistent-structures": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
