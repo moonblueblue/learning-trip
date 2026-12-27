@@ -4717,18 +4717,22 @@ const courseCatalog = {
             },
             {
               "id": "47",
-              "ref": "programming-languages/garbage-collection"
+              "ref": "programming-languages/stack-frames"
             },
             {
               "id": "48",
-              "ref": "programming-languages/reference-counting"
+              "ref": "programming-languages/garbage-collection"
             },
             {
               "id": "49",
-              "ref": "programming-languages/copying-generational"
+              "ref": "programming-languages/reference-counting"
             },
             {
               "id": "50",
+              "ref": "programming-languages/copying-generational"
+            },
+            {
+              "id": "51",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4741,19 +4745,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -17048,6 +17052,20 @@ const courseCatalog = {
             "os/threads"
           ],
           "page": "programming-languages/runtime-systems.html"
+        },
+        {
+          "id": "stack-frames",
+          "title": "스택 프레임",
+          "titleEn": "Stack frame",
+          "question": "f(3)을 부를 때 호출 스택에 쌓이는 칸 하나에는 무엇이 들어 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/runtime-layout",
+            "programming-languages/parameter-passing",
+            "computer-architecture/call-return",
+            "computer-architecture/registers"
+          ],
+          "page": "programming-languages/stack-frames.html"
         }
       ]
     },
@@ -20343,6 +20361,7 @@ const courseCatalog = {
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
+    "programming-languages/stack-frames": "programming-languages",
     "programming-languages/garbage-collection": "programming-languages",
     "programming-languages/reference-counting": "programming-languages",
     "programming-languages/copying-generational": "programming-languages",
