@@ -5266,6 +5266,10 @@ const courseCatalog = {
             {
               "id": "76",
               "ref": "hci-graphics/rendering-equation"
+            },
+            {
+              "id": "77",
+              "ref": "hci-graphics/pbr"
             }
           ]
         }
@@ -18554,6 +18558,19 @@ const courseCatalog = {
           "page": "hci-graphics/rendering-equation.html"
         },
         {
+          "id": "pbr",
+          "title": "물리 기반 렌더링",
+          "titleEn": "Physically based rendering",
+          "question": "같은 빨간색이라도 플라스틱 공과 금속 공은 빛을 어떻게 다르게 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/rendering-equation",
+            "hci-graphics/specular-light",
+            "hci-graphics/diffuse-light"
+          ],
+          "page": "hci-graphics/pbr.html"
+        },
+        {
           "id": "capstone-design",
           "title": "화면 설계 과제",
           "titleEn": "UI capstone",
@@ -21442,6 +21459,7 @@ const courseCatalog = {
     "hci-graphics/ray-tracing": "hci-graphics",
     "hci-graphics/bvh": "hci-graphics",
     "hci-graphics/rendering-equation": "hci-graphics",
+    "hci-graphics/pbr": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",

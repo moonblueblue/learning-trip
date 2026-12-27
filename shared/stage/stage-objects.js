@@ -2807,6 +2807,18 @@ Stage.objects = (() => {
       const body = make('g', {class: 'cg-solid cg-picture-body'});
       for (const poly of p.body ?? []) make('polygon', {points: poly.map((v, k) => k % 2 ? v - p.ay : v - p.ax).join(' '), fill: 'transparent', stroke: 'none'}, body);
       image.after(body);
+      // Material samples keep the ball silhouette. Short strokes magnify facet orientations.
+      if (name === 'ball' && e.facetSample != null) {
+        const {metal, tilt} = e.facetSample;
+        if (typeof metal !== 'boolean' || ![0, 1, 2].includes(tilt)) throw new Error('ball.facetSample: metal and tilt');
+        const layer = make('g', {class:'cg-solid', transform:'translate('+(.488*p.w-p.ax)+' '+(.427*p.h-p.ay)+') scale('+(p.w/86)+')'}, g);
+        make('circle', {r:39, fill:metal?'#691827':'#c6363a', opacity:0.94}, layer);
+        make('ellipse', {cx:-9, cy:-16, rx:11+5*tilt, ry:6+3*tilt, fill:metal?'#ff6455':'#fffdf8', opacity:1-.23*tilt}, layer);
+        for (let j=-1; j<=1; j++) {
+          const x=19*j, y=11*j*tilt/2;
+          make('line', {x1:x-7, x2:x+7, y1:13+y, y2:13-y, stroke:'#ffede0', 'stroke-width':4, 'stroke-linecap':'round'}, layer);
+        }
+      }
       // Rim witness mark, in fractions of the rendered wheel picture.
       if (name === 'wheel' && e.rimMark != null) {
         if (!['front', 'top'].includes(e.rimMark)) throw new Error('wheel.rimMark: front or top');
