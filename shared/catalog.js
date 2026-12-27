@@ -5673,6 +5673,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "server-cloud",
+      "title": "서버·클라우드 인프라",
+      "titleEn": "Servers & cloud",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "서비스와 인프라",
+          "titleEn": "Where services run",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "server-cloud/request-to-device"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ai-intro",
       "title": "AI 입문",
       "titleEn": "Intro to AI",
@@ -19616,6 +19636,30 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "server-cloud",
+      "title": "서버·클라우드 인프라",
+      "titleEn": "Servers & cloud",
+      "lessons": [
+        {
+          "id": "request-to-device",
+          "title": "주문 한 번이 닿는 기계",
+          "titleEn": "The machine one order reaches",
+          "question": "쇼핑 앱에서 '주문'을 누르면, 그 요청은 결국 어느 건물의 어느 기계에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/client-server",
+            "computing-basics/internet",
+            "computing-basics/computer",
+            "network/hosts-links",
+            "computer-architecture/warehouse-scale",
+            "computer-architecture/protection-virtualization",
+            "os/signals"
+          ],
+          "page": "server-cloud/request-to-device.html"
+        }
+      ]
+    },
+    {
       "id": "ai-intro",
       "title": "AI 입문",
       "titleEn": "Intro to AI",
@@ -21401,6 +21445,7 @@ const courseCatalog = {
     "linux/memory-pressure": "linux",
     "linux/kernel-panic": "linux",
     "linux/capstone-setup": "linux",
+    "server-cloud/request-to-device": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
