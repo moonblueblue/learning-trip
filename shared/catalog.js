@@ -5196,26 +5196,30 @@ const courseCatalog = {
             },
             {
               "id": "65",
-              "ref": "hci-graphics/time-step"
+              "ref": "hci-graphics/rigging-skinning"
             },
             {
               "id": "66",
-              "ref": "hci-graphics/collisions"
+              "ref": "hci-graphics/time-step"
             },
             {
               "id": "67",
-              "ref": "hci-graphics/animation-principles"
+              "ref": "hci-graphics/collisions"
             },
             {
               "id": "68",
-              "ref": "hci-graphics/vis-pipeline"
+              "ref": "hci-graphics/animation-principles"
             },
             {
               "id": "69",
-              "ref": "hci-graphics/encodings"
+              "ref": "hci-graphics/vis-pipeline"
             },
             {
               "id": "70",
+              "ref": "hci-graphics/encodings"
+            },
+            {
+              "id": "71",
               "ref": "hci-graphics/fields"
             }
           ]
@@ -18085,6 +18089,20 @@ const courseCatalog = {
           "page": "hci-graphics/keyframes.html"
         },
         {
+          "id": "rigging-skinning",
+          "title": "리깅과 스키닝",
+          "titleEn": "Rigging and skinning",
+          "question": "캐릭터의 팔꿈치를 굽히면, 팔의 살갗은 어떻게 따라 접힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/keyframes",
+            "hci-graphics/scene-graphs",
+            "hci-graphics/meshes",
+            "computing-basics/personal-data"
+          ],
+          "page": "hci-graphics/rigging-skinning.html"
+        },
+        {
           "id": "time-step",
           "title": "수치 적분과 시간 간격",
           "titleEn": "Numerical integration and time steps",
@@ -21138,6 +21156,7 @@ const courseCatalog = {
     "hci-graphics/texture-mapping": "hci-graphics",
     "hci-graphics/mipmaps": "hci-graphics",
     "hci-graphics/keyframes": "hci-graphics",
+    "hci-graphics/rigging-skinning": "hci-graphics",
     "hci-graphics/time-step": "hci-graphics",
     "hci-graphics/collisions": "hci-graphics",
     "hci-graphics/animation-principles": "hci-graphics",
