@@ -4696,18 +4696,22 @@ const courseCatalog = {
             },
             {
               "id": "44",
-              "ref": "programming-languages/logic-programming"
+              "ref": "programming-languages/generators"
             },
             {
               "id": "45",
-              "ref": "programming-languages/event-driven"
+              "ref": "programming-languages/logic-programming"
             },
             {
               "id": "46",
-              "ref": "programming-languages/channels-actors"
+              "ref": "programming-languages/event-driven"
             },
             {
               "id": "47",
+              "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "48",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4720,27 +4724,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "programming-languages/stack-frames"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4753,19 +4757,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -17005,6 +17009,20 @@ const courseCatalog = {
           "page": "programming-languages/lazy-evaluation.html"
         },
         {
+          "id": "generators",
+          "title": "제너레이터",
+          "titleEn": "Generator",
+          "question": "함수가 값을 하나 내놓고 멈췄다가, 다시 부르면 멈춘 자리부터 이어서 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/lazy-evaluation",
+            "programming/traversal",
+            "programming/loops",
+            "database/execution-models"
+          ],
+          "page": "programming-languages/generators.html"
+        },
+        {
           "id": "logic-programming",
           "title": "논리형 프로그래밍",
           "titleEn": "Logic programming",
@@ -20415,6 +20433,7 @@ const courseCatalog = {
     "programming-languages/functional-style": "programming-languages",
     "programming-languages/persistent-structures": "programming-languages",
     "programming-languages/lazy-evaluation": "programming-languages",
+    "programming-languages/generators": "programming-languages",
     "programming-languages/logic-programming": "programming-languages",
     "programming-languages/event-driven": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
