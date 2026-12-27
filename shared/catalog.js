@@ -4652,6 +4652,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "programming-languages/polymorphism"
+            },
+            {
+              "id": "36",
+              "ref": "programming-languages/generics"
             }
           ]
         },
@@ -4663,11 +4667,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4680,23 +4684,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16789,6 +16793,19 @@ const courseCatalog = {
             "programming-languages/dynamic-binding"
           ],
           "page": "programming-languages/polymorphism.html"
+        },
+        {
+          "id": "generics",
+          "title": "제네릭",
+          "titleEn": "Generics",
+          "question": "정수 상자, 문자열 상자, 사진 상자를 따로 만들지 않고, 꺼낸 값의 자료형까지 지키는 '무엇이든 담는 상자'를 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/polymorphism",
+            "programming/libraries",
+            "algorithms/abstract-data-types"
+          ],
+          "page": "programming-languages/generics.html"
         }
       ]
     },
@@ -19978,6 +19995,7 @@ const courseCatalog = {
     "programming-languages/dynamic-binding": "programming-languages",
     "programming-languages/mixins-composition": "programming-languages",
     "programming-languages/polymorphism": "programming-languages",
+    "programming-languages/generics": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
