@@ -4820,6 +4820,10 @@ const courseCatalog = {
             {
               "id": "68",
               "ref": "programming-languages/lambda-calculus"
+            },
+            {
+              "id": "69",
+              "ref": "programming-languages/type-soundness-proof"
             }
           ]
         }
@@ -17351,6 +17355,19 @@ const courseCatalog = {
             "programming-languages/lazy-evaluation"
           ],
           "page": "programming-languages/lambda-calculus.html"
+        },
+        {
+          "id": "type-soundness-proof",
+          "title": "진행·보존 정리",
+          "titleEn": "Progress and preservation",
+          "question": "형 검사를 통과한 모든 프로그램이 실행 중에 막히지 않는다는 것을, 프로그램을 하나도 돌려 보지 않고 어떻게 증명할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/recursive-definitions",
+            "programming-languages/semantics-approaches",
+            "programming-languages/typing-rules"
+          ],
+          "page": "programming-languages/type-soundness-proof.html"
         }
       ]
     },
@@ -20789,6 +20806,7 @@ const courseCatalog = {
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
+    "programming-languages/type-soundness-proof": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
