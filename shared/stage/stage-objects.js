@@ -2696,9 +2696,17 @@ Stage.objects = (() => {
     for (const plate of stacked) { const t = plate.stackOn.getAttribute('transform'); if (t) plate.setAttribute('transform', t); }
   }
   function pictured(name, type) {
+    // A scale model in an assembly diagram. Keep the car and its wheels
+    // at one ratio, including their floor anchors and connection outlines.
+    const model = (e, p) => {
+      if (!p || e.scaleModel !== true || (name !== 'car' && name !== 'wheel')) return p;
+      const k = .85;
+      return {...p, w:p.w*k, h:p.h*k, ax:p.ax*k, ay:p.ay*k, columns:null,
+        body:p.body.map(poly => poly.map(v => v*k))};
+    };
     const pictureOf = e => {
       const state = STATES[name]?.(e);
-      return state === null ? null : PICTURES[state === undefined ? name : `${name}.${state}`] ?? null;
+      return state === null ? null : model(e, PICTURES[state === undefined ? name : `${name}.${state}`] ?? null);
     };
     return {...type,
     // parts (v2.63): named floor points a line may leave from or come to (fromPart, toPart). A pictured type names
@@ -2734,7 +2742,7 @@ Stage.objects = (() => {
       type.draw(g, e);
       const state = STATES[name]?.(e);
       if (state === null) return;
-      const key = state === undefined ? name : `${name}.${state}`, p = PICTURES[key];
+      const key = state === undefined ? name : `${name}.${state}`, p = model(e, PICTURES[key]);
       if (!p) throw new Error(`Stage.objects.${name}: no picture "${key}" (dist/shared/stage/objects/${key}.png).`);
       keepPlates(g);
       const image = make('image', {href: `${PICTURE_DIR}${key}.png`, x: -p.ax, y: -p.ay, width: p.w, height: p.h, class: 'cg-picture'});
@@ -2743,6 +2751,13 @@ Stage.objects = (() => {
       const body = make('g', {class: 'cg-solid cg-picture-body'});
       for (const poly of p.body ?? []) make('polygon', {points: poly.map((v, k) => k % 2 ? v - p.ay : v - p.ax).join(' '), fill: 'transparent', stroke: 'none'}, body);
       image.after(body);
+      // Rim witness mark, in fractions of the rendered wheel picture.
+      if (name === 'wheel' && e.rimMark != null) {
+        if (!['front', 'top'].includes(e.rimMark)) throw new Error('wheel.rimMark: front or top');
+        const top = e.rimMark === 'top';
+        make('circle', {class:'cg-solid', cx:p.w*(top ? .39 : .75)-p.ax,
+          cy:p.h*(top ? .175 : .63)-p.ay, r:p.w*.079, fill:'#ffb434', stroke:INK, 'stroke-width':2}, g);
+      }
       clearPlates(g, p);
       if (OVERLAYS[name]) { const layer = make('g', {class: 'cg-solid'}); image.after(layer); OVERLAYS[name](layer, e, p.spots ?? {}); }
     }};

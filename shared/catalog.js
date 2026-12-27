@@ -5032,6 +5032,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "hci-graphics/meshes"
+            },
+            {
+              "id": "46",
+              "ref": "hci-graphics/scene-graphs"
             }
           ]
         },
@@ -5043,15 +5047,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5064,23 +5068,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5093,23 +5097,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17882,6 +17886,22 @@ const courseCatalog = {
           "page": "hci-graphics/meshes.html"
         },
         {
+          "id": "scene-graphs",
+          "title": "장면 그래프",
+          "titleEn": "Scene graph",
+          "question": "자동차를 옮기면 바퀴 네 개가 따라오고 바퀴는 제자리에서 돌게 하려면, 변환을 어떻게 엮어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/transform-order",
+            "hci-graphics/meshes",
+            "hci-graphics/coordinate-systems",
+            "math/trees-math",
+            "algorithms/binary-trees",
+            "algorithms/tree-traversal"
+          ],
+          "page": "hci-graphics/scene-graphs.html"
+        },
+        {
           "id": "press-to-pixels",
           "title": "입력에서 화면까지",
           "titleEn": "From input to screen",
@@ -20690,6 +20710,7 @@ const courseCatalog = {
     "hci-graphics/affine-transforms": "hci-graphics",
     "hci-graphics/transform-order": "hci-graphics",
     "hci-graphics/meshes": "hci-graphics",
+    "hci-graphics/scene-graphs": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
