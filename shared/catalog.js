@@ -5225,6 +5225,10 @@ const courseCatalog = {
             {
               "id": "71",
               "ref": "hci-graphics/fields"
+            },
+            {
+              "id": "72",
+              "ref": "hci-graphics/high-dimensional"
             }
           ]
         }
@@ -18382,6 +18386,20 @@ const courseCatalog = {
             "hci-graphics/color-models"
           ],
           "page": "hci-graphics/fields.html"
+        },
+        {
+          "id": "high-dimensional",
+          "title": "평행 좌표 그림",
+          "titleEn": "Parallel coordinates",
+          "question": "값이 열 가지씩 있는 자동차 1,000대의 데이터를 평면 그림 하나로 어떻게 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/correlation",
+            "math/basis-dimension",
+            "hci-graphics/fields",
+            "hci-graphics/encodings"
+          ],
+          "page": "hci-graphics/high-dimensional.html"
         }
       ]
     },
@@ -21182,6 +21200,7 @@ const courseCatalog = {
     "hci-graphics/vis-pipeline": "hci-graphics",
     "hci-graphics/encodings": "hci-graphics",
     "hci-graphics/fields": "hci-graphics",
+    "hci-graphics/high-dimensional": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",

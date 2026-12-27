@@ -1396,6 +1396,8 @@ Stage.objects = (() => {
   // Screen contents (D10, D16, D17) stay inside the existing glass. Text, controls and drawn scenes
   // share the same inset, and the ordinary monitor keeps its original output drawing.
   function screenUi(face, ui, gx, gy, width, height) {
+    // Opt in only for views computed from arriving values. Static comparisons remain visible.
+    if (ui.reveal === true && ['parallel', 'controls'].includes(ui.kind)) face = Stage.result(face);
     if (ui.kind === 'button') return screenButton(face, ui, gx, gy, width, height);
     if (ui.kind === 'photo') return screenPhoto(face, ui, gx, gy, width, height);
     const x = gx + 8, y = gy + 8, w = width - 16, h = height - 16;
@@ -1583,22 +1585,26 @@ Stage.objects = (() => {
           line(`M${left-12} ${top+5}l24 -${rise}m-9 0 9 0-6 7`,'#648e83',2.1);
         }
       } else {
-        // axes: the axes' names (two to six), written under them; lines: each line's value on every axis, 0 (bottom)
+        // axes: the axes' names (two to ten), written under them; lines: each line's value on every axis, 0 (bottom)
         // to 1 (top). The first three lines are coloured; past three the rest are faint grey, the crowd behind them
         // (hci-graphics request R6). Left out, the old sample.
         const seq = ui.lines ?? [[.65,.35,.62,.29],[.26,.54,.23,.6],[.44,.58,.51,.73]];
         const names = ui.axes ?? null, n = names ? names.length : 4;
-        if (names && (n < 2 || n > 6)) throw new Error('Stage.objects.screen: parallel needs two to six axes.');
+        if (names && (n < 2 || n > 10)) throw new Error('Stage.objects.screen: parallel needs two to ten axes.');
         if (seq.some(v => !Array.isArray(v) || v.length !== n || v.some(k => !(k >= 0 && k <= 1))))
           throw new Error('Stage.objects.screen: each parallel line gives a value from 0 to 1 on every axis.');
         const foot = names ? 22 : 0, axis = i => x + w * (.14 + i * .72 / (n - 1));
         const at = v => ui.lines ? y + 15 + (1 - v) * (h - 30 - foot) : y + v * h;
         for (let i=0;i<n;i++) line(`M${axis(i)} ${y+15}V${y+h-15-foot}`, '#96aa9d', 1.4);
         // Given lines are drawn crowd first, so the coloured three lie on top; the old sample keeps its old order.
+        // For large uniform series draw all subpaths with one stroke, retaining every observation.
         const order = ui.lines ? seq.map((v, i) => i).reverse() : seq.map((v, i) => i);
-        for (const i of order) line('M'+seq[i].map((v,k)=>`${axis(k).toFixed(1)} ${at(v).toFixed(1)}`).join('L'),
+        const trace = i => 'M'+seq[i].map((v,k)=>`${axis(k).toFixed(1)} ${at(v).toFixed(1)}`).join('L');
+        if (ui.uniform && order.length) {
+          line(order.map(trace).join(''), order.length > 1 ? '#75988d' : '#256455', order.length > 1 ? 1 : 2.5);
+        } else for (const i of order) line(trace(i),
           i < 3 ? ['#558c78','#758fa0','#a59073'][i] : '#b9c4bf', i < 3 ? 2.2 : 1.2);
-        if (names) names.forEach((name, i) => text(axis(i), y + h - 6, name, 13.5, INK, 'middle'));
+        if (names) names.forEach((name, i) => text(axis(i), y + h - 6, name, n > 6 || ui.uniform ? 18 : 13.5, INK, 'middle'));
       }
       return;
     }
