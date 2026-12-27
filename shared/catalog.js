@@ -4725,26 +4725,30 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "1",
-              "ref": "hci-graphics/not-the-user"
+              "ref": "hci-graphics/door-problem"
             },
             {
               "id": "2",
-              "ref": "hci-graphics/usability-elements"
+              "ref": "hci-graphics/not-the-user"
             },
             {
               "id": "3",
-              "ref": "hci-graphics/seeing-color"
+              "ref": "hci-graphics/usability-elements"
             },
             {
               "id": "4",
-              "ref": "hci-graphics/attention-memory"
+              "ref": "hci-graphics/seeing-color"
             },
             {
               "id": "5",
-              "ref": "hci-graphics/recognition-recall"
+              "ref": "hci-graphics/attention-memory"
             },
             {
               "id": "6",
+              "ref": "hci-graphics/recognition-recall"
+            },
+            {
+              "id": "7",
               "ref": "hci-graphics/movement-targets"
             }
           ]
@@ -4757,31 +4761,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "hci-graphics/affordances-signifiers"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "hci-graphics/mapping-feedback"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "hci-graphics/constraints-conventions"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "hci-graphics/conceptual-models"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "hci-graphics/error-prevention"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "hci-graphics/undo"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "hci-graphics/error-messages"
             }
           ]
@@ -4794,19 +4798,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "hci-graphics/user-research"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "hci-graphics/personas-journeys"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "hci-graphics/participatory-design"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
@@ -4819,27 +4823,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "hci-graphics/usability"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "hci-graphics/formative-summative"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "hci-graphics/heuristic-evaluation"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "hci-graphics/qualitative-quantitative"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/study-design"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -4852,27 +4856,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -4885,15 +4889,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "hci-graphics/frame-rate"
             }
           ]
@@ -4906,15 +4910,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -4927,23 +4931,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -4956,23 +4960,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -16834,6 +16838,19 @@ const courseCatalog = {
       "titleEn": "HCI & graphics",
       "lessons": [
         {
+          "id": "door-problem",
+          "title": "문 손잡이 문제",
+          "titleEn": "The door handle problem",
+          "question": "손잡이가 똑같이 생긴 문 앞에서 사람들이 자꾸 반대로 밀고 당긴다면, 잘못은 사람에게 있을까요, 문에게 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer-tasks",
+            "computing-basics/cpu-io",
+            "os/shell"
+          ],
+          "page": "hci-graphics/door-problem.html"
+        },
+        {
           "id": "not-the-user",
           "title": "인간 중심 설계",
           "titleEn": "Human-centered design",
@@ -20023,6 +20040,7 @@ const courseCatalog = {
     "programming-languages/reference-counting": "programming-languages",
     "programming-languages/copying-generational": "programming-languages",
     "programming-languages/ownership": "programming-languages",
+    "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
     "hci-graphics/seeing-color": "hci-graphics",
