@@ -4743,6 +4743,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "programming-languages/intermediate-code"
+            },
+            {
+              "id": "52",
+              "ref": "programming-languages/stack-vm"
             }
           ]
         }
@@ -16986,6 +16990,21 @@ const courseCatalog = {
             "computer-architecture/operands"
           ],
           "page": "programming-languages/intermediate-code.html"
+        },
+        {
+          "id": "stack-vm",
+          "title": "스택 기반 가상 머신",
+          "titleEn": "Stack-based virtual machine",
+          "question": "(1 + 2) × 3을 계산할 때 가상 머신은 값을 어디에 두며 계산할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/intermediate-code",
+            "programming-languages/bytecode-jit",
+            "programming/stack",
+            "computer-architecture/cpu",
+            "computer-architecture/registers"
+          ],
+          "page": "programming-languages/stack-vm.html"
         }
       ]
     },
@@ -20272,6 +20291,7 @@ const courseCatalog = {
     "programming-languages/copying-generational": "programming-languages",
     "programming-languages/ownership": "programming-languages",
     "programming-languages/intermediate-code": "programming-languages",
+    "programming-languages/stack-vm": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
