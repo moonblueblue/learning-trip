@@ -4648,6 +4648,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "programming-languages/mixins-composition"
+            },
+            {
+              "id": "35",
+              "ref": "programming-languages/polymorphism"
             }
           ]
         },
@@ -4659,11 +4663,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4676,23 +4680,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16771,6 +16775,20 @@ const courseCatalog = {
             "software-engineering/design-patterns"
           ],
           "page": "programming-languages/mixins-composition.html"
+        },
+        {
+          "id": "polymorphism",
+          "title": "다형성",
+          "titleEn": "Polymorphism",
+          "question": "+ 하나로 수도 더하고 글자도 잇고, print 하나로 무엇이든 찍는 일은 어떻게 가능할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/type-safety",
+            "programming-languages/static-dynamic-typing",
+            "programming-languages/tree-walk",
+            "programming-languages/dynamic-binding"
+          ],
+          "page": "programming-languages/polymorphism.html"
         }
       ]
     },
@@ -19959,6 +19977,7 @@ const courseCatalog = {
     "programming-languages/inheritance": "programming-languages",
     "programming-languages/dynamic-binding": "programming-languages",
     "programming-languages/mixins-composition": "programming-languages",
+    "programming-languages/polymorphism": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
