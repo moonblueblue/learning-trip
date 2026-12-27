@@ -5736,6 +5736,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "server-cloud/memory-errors"
+            },
+            {
+              "id": "7",
+              "ref": "server-cloud/parts-replacement"
             }
           ]
         }
@@ -19868,6 +19872,21 @@ const courseCatalog = {
             "linux/system-logs"
           ],
           "page": "server-cloud/memory-errors.html"
+        },
+        {
+          "id": "parts-replacement",
+          "title": "끄지 않고 바꿀 부품",
+          "titleEn": "Parts to swap while running",
+          "question": "디스크 하나에 고장 표시등이 켜졌을 때, 서버를 끄지 않고 바꿔 끼울 부품과 서버를 열어야 하는 부품은 어떻게 가를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/server-anatomy",
+            "server-cloud/memory-errors",
+            "server-cloud/machines-fail",
+            "linux/hotplug",
+            "computer-architecture/storage-devices"
+          ],
+          "page": "server-cloud/parts-replacement.html"
         }
       ]
     },
@@ -21668,6 +21687,7 @@ const courseCatalog = {
     "server-cloud/infra-work": "server-cloud",
     "server-cloud/server-anatomy": "server-cloud",
     "server-cloud/memory-errors": "server-cloud",
+    "server-cloud/parts-replacement": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
