@@ -5239,6 +5239,19 @@ const courseCatalog = {
               "ref": "hci-graphics/high-dimensional"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "빛 추적",
+          "titleEn": "Ray tracing",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "74",
+              "ref": "hci-graphics/ray-tracing"
+            }
+          ]
         }
       ]
     },
@@ -18422,6 +18435,21 @@ const courseCatalog = {
           "page": "hci-graphics/high-dimensional.html"
         },
         {
+          "id": "ray-tracing",
+          "title": "레이트레이싱",
+          "titleEn": "Ray tracing",
+          "question": "눈에서 화면의 칸마다 광선을 하나씩 쏘아 처음 닿는 물체를 찾으면, 깊이 버퍼 없이도 가린 것을 풀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/depth-buffer",
+            "hci-graphics/specular-light",
+            "hci-graphics/projection",
+            "math/dot-product",
+            "parallel-distributed/parallel-algorithms"
+          ],
+          "page": "hci-graphics/ray-tracing.html"
+        },
+        {
           "id": "capstone-design",
           "title": "화면 설계 과제",
           "titleEn": "UI capstone",
@@ -21254,6 +21282,7 @@ const courseCatalog = {
     "hci-graphics/encodings": "hci-graphics",
     "hci-graphics/fields": "hci-graphics",
     "hci-graphics/high-dimensional": "hci-graphics",
+    "hci-graphics/ray-tracing": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",

@@ -1,0 +1,2317 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="눈에서 화면의 칸마다 광선을 하나씩 쏘아 처음 닿는 물체를 찾으면, 깊이 버퍼 없이도 가린 것을 풀 수 있을까요?">
+<title>레이트레이싱</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=1d667f8788f1599a"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4cb11a860525fe88"></script>
+<script defer blocking="render" src="./ray-tracing.en.js?v=ef9ba58cf6226980"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 빛을 따라가기 (심화)</p>
+    <h1>레이트레이싱</h1>
+    <p>눈에서 화면의 칸마다 광선을 하나씩 쏘아 처음 닿는 물체를 찾으면, 깊이 버퍼 없이도 가린 것을 풀 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가장 가까운 점</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가장 가까운 점</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/hci-graphics/ray-tracing.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 눈은 원점에 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "눈에서 화면의 칸마다 광선을 하나씩 쏘아 처음 닿는 물체를 찾으면, 깊이 버퍼 없이도 가린 것을 풀 수 있을까요?",
+ "terms": [
+  {
+   "term": "레이트레이싱",
+   "meaning": "광선을 따라 색을 구하는 방법",
+   "step": 1
+  },
+  {
+   "term": "그림자 광선",
+   "meaning": "빛까지 막힘을 검사하는 광선",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "눈",
+   "role": "문제",
+   "title": "무엇이 앞을 가릴까요?",
+   "body": "벽 두 장이 겹쳐 보입니다. 사람의 눈에서 화면 한 칸의 중심을 지나는 반직선을 광선이라고 합시다. 이렇게 광선을 따라 장면을 그리는 방법이 레이트레이싱입니다. 오른쪽은 위에서 본 단면입니다. 눈은 원점에 있습니다. 광원 쪽의 그림자 광선은 뒤에서 살펴봅니다. 판의 작은 네모는 칸 표시이고 초록 테두리는 살펴볼 칸입니다.",
+   "takeaway": "가운데 칸을 지나 가로축을 따라 오른쪽을 보세요.",
+   "chips": [
+    [
+     "기준",
+     "눈"
+    ],
+    [
+     "검사",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "장면",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "A",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "A와 B가 같은 방향에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "교점",
+   "role": "해 보기",
+   "title": "각 표면까지의 거리를 구합니다",
+   "body": "눈에서 오른쪽으로 한 칸 갈 때마다 x가 1씩 늘고 y는 0입니다. 기울어진 벽은 x가 y보다 3만큼 크므로 y에 0을 넣으면 x는 3입니다. 세로 벽에서는 x가 늘 6입니다. 위쪽의 C는 이 길에 없습니다.",
+   "takeaway": "광선이 두 벽을 만나는 눈금을 읽으세요.",
+   "chips": [
+    [
+     "기준",
+     "거리"
+    ],
+    [
+     "검사",
+     "x = 0 + 3"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "A 3 < B 6",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           6,
+           0
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "A까지 3, B까지 6이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 점",
+   "role": "해 보기",
+   "title": "가장 가까운 점만 남깁니다",
+   "body": "불투명한 벽에서는 A 뒤의 B가 보이지 않습니다. B를 먼저 검사하더라도 6을 기억했다가 더 작은 3으로 바꾸면 됩니다. 이 광선을 계산하는 동안만 가장 가까운 거리를 기억하면 화면 전체의 깊이 버퍼는 필요 없습니다.",
+   "takeaway": "가운데 칸의 광선이 끝나는 곳을 보세요.",
+   "chips": [
+    [
+     "기준",
+     "가까운 점"
+    ],
+    [
+     "검사",
+     "A"
+    ],
+    [
+     "결과",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "2 → A · 3",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "A",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 칸의 광선이 A에서 멈춘다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빛",
+   "role": "해 보기",
+   "title": "A에 빛이 닿을까요?",
+   "body": "A에서 점 광원 쪽으로 그림자 광선을 보냅니다. 빛이 실제로 오는 길을 거꾸로 검사하는 셈입니다. 출발한 표면 자체는 빼고 광원보다 가까운 곳에 다른 불투명한 물체가 있는지 봅니다.",
+   "takeaway": "A에서 왼쪽 위로 간 선을 보세요.",
+   "chips": [
+    [
+     "기준",
+     "빛"
+    ],
+    [
+     "검사",
+     "A → 빛"
+    ],
+    [
+     "결과",
+     "밝음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "A → 빛",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3,
+           0
+          ],
+          [
+           0,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "A",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           3
+          ]
+         ],
+         "tag": "빛",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "광원까지 가는 길이 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가림",
+   "role": "해 보기",
+   "title": "작은 물체를 하나 놓습니다",
+   "body": "단면에서 D로 표시한 작은 공을 놓습니다. A에서 광원까지 왼쪽으로 세 칸, 위로 세 칸 갑니다. 두 칸씩 갔을 때 D를 만나므로 A는 이 광원의 그늘에 듭니다. 눈에서 A까지는 여전히 비어 있습니다.",
+   "takeaway": "빛으로 가던 선이 어디서 멈추나요?",
+   "chips": [
+    [
+     "기준",
+     "가림"
+    ],
+    [
+     "검사",
+     "A → D"
+    ],
+    [
+     "결과",
+     "그늘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "A → D",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3,
+           0
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "A",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           3
+          ]
+         ],
+         "tag": "빛",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "D는 A와 광원 사이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거울",
+   "role": "해 보기",
+   "title": "거울에는 무엇이 비칠까요?",
+   "body": "A의 벽에 거울처럼 반사하는 성질도 있습니다. 오른쪽으로 오던 광선은 45도 기울어진 벽에서 위쪽으로 꺾입니다. 벽에 수직인 선을 기준으로 들어오는 각과 나가는 각이 같습니다. 이 길에서 처음 만나는 C의 색이 A에 비칩니다.",
+   "takeaway": "A에서 위로 뻗은 선의 끝을 보세요.",
+   "chips": [
+    [
+     "기준",
+     "반사"
+    ],
+    [
+     "검사",
+     "A → C"
+    ],
+    [
+     "결과",
+     "C"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "반사 45°",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3,
+           0
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "A",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           3
+          ]
+         ],
+         "tag": "빛",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "반사 방향에 C가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 갈래",
+   "role": "답",
+   "title": "가림과 반사를 함께 계산합니다",
+   "body": "눈에서 가장 가까운 A가 칸의 표면입니다. A에서 광원으로 가는 길은 D가 막아 직접 빛은 빠집니다. 반사 방향에서는 빛나는 C가 보입니다. 그래서 A가 그늘이어도 거울 성분을 통해 C의 색이 가운데 칸에 남습니다.",
+   "takeaway": "A에서 갈라진 두 선의 끝을 비교하세요.",
+   "chips": [
+    [
+     "기준",
+     "두 갈래"
+    ],
+    [
+     "검사",
+     "D, C"
+    ],
+    [
+     "결과",
+     "2번 보라"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "2 → C",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3,
+           0
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3,
+           0
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "A",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           3
+          ]
+         ],
+         "tag": "빛",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "한쪽은 D, 다른 쪽은 C에 닿는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸 먼저",
+   "role": "사례",
+   "title": "세 칸에 드는 일을 세어 봅니다",
+   "body": "이제 아래부터 1, 2, 3번 칸을 지나는 첫 광선만 셉니다. 세 칸에서 광선 하나씩을 만들고 매번 네 물체를 전부 검사하면 만남을 검사하는 횟수는 12번입니다. 빗나간 검사도 셉니다. 각 칸의 첫 광선은 다른 칸의 답을 기다리지 않아 동시에 계산할 수 있습니다.",
+   "takeaway": "칸 수와 물체 수를 곱해 보세요.",
+   "chips": [
+    [
+     "기준",
+     "칸마다"
+    ],
+    [
+     "검사",
+     "3 × 4"
+    ],
+    [
+     "결과",
+     "12"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "세 광선",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           -1
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6,
+           -1
+          ],
+          [
+           6,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "violet",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           0
+          ]
+         ],
+         "tag": "A",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           6,
+           0
+          ]
+         ],
+         "tag": "B",
+         "mark": "round",
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           3,
+           3
+          ]
+         ],
+         "tag": "C",
+         "mark": "round",
+         "small": true,
+         "tone": "violet"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "tag": "D",
+         "mark": "round",
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           2.4,
+           -0.6
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "3 × 4는 12다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물체 먼저",
+   "role": "정리",
+   "title": "삼각형부터 그리면 순서가 바뀝니다",
+   "body": "다른 예로 삼각형 네 개를 화면에 옮겨 각각 후보 칸이 하나씩만 생긴다고 합시다. 후보는 네 번 검사하고 같은 칸에 겹치면 깊이 버퍼로 앞을 고릅니다. 큰 삼각형은 후보가 많고 광선도 먼 물체를 묶어 건너뛸 수 있어 항상 네 번과 열두 번이 되는 것은 아닙니다.",
+   "takeaway": "오른쪽 화면에서 삼각형과 가운데 점을 세어 보세요.",
+   "chips": [
+    [
+     "기준",
+     "삼각형마다"
+    ],
+    [
+     "검사",
+     "4 × 1"
+    ],
+    [
+     "결과",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "labelLift": 9
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "cell",
+      "name": "화면 칸",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1
+      ],
+      "nameSide": "below",
+      "upright": true
+     },
+     "o": {
+      "type": "screen",
+      "name": "물체",
+      "facing": "viewer",
+      "w": 195,
+      "h": 165,
+      "plot": {
+       "title": "△ → 1칸",
+       "x": {
+        "min": -1,
+        "max": 7,
+        "name": "x",
+        "ticks": [
+         0,
+         3,
+         6
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -2,
+        "max": 4,
+        "name": "y",
+        "ticks": [
+         0,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.6000000000000001,
+           1.5
+          ],
+          [
+           1,
+           3.9
+          ],
+          [
+           2.6,
+           1.5
+          ],
+          [
+           -0.6000000000000001,
+           1.5
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           2.5
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3.4,
+           1.5
+          ],
+          [
+           5,
+           3.9
+          ],
+          [
+           6.6,
+           1.5
+          ],
+          [
+           3.4,
+           1.5
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           5,
+           2.5
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.6000000000000001,
+           -1.5
+          ],
+          [
+           1,
+           0.8999999999999999
+          ],
+          [
+           2.6,
+           -1.5
+          ],
+          [
+           -0.6000000000000001,
+           -1.5
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           -0.5
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3.4,
+           -1.5
+          ],
+          [
+           5,
+           0.8999999999999999
+          ],
+          [
+           6.6,
+           -1.5
+          ],
+          [
+           3.4,
+           -1.5
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           5,
+           -0.5
+          ]
+         ],
+         "tag": "",
+         "mark": "round",
+         "small": true,
+         "tone": "teal"
+        }
+       ],
+       "equal": true
+      }
+     },
+     "z": {
+      "type": "zone",
+      "name": "레이트레이싱",
+      "around": [
+       "c"
+      ],
+      "room": 9,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "l": {
+      "type": "light-source",
+      "name": "",
+      "tag": "광원"
+     }
+    },
+    "links": {
+     "eye": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cast": {
+      "from": "c",
+      "to": "o",
+      "relation": true,
+      "label": "광선"
+     },
+     "light": {
+      "from": "o",
+      "to": "l",
+      "relation": true,
+      "label": "그림자 광선"
+     }
+    },
+    "memo": null
+   },
+   "description": "삼각형마다 점이 하나씩 있어 4 × 1은 4다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["light-source", "person", "screen", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 15], "c": [0, 0], "o": [24, 0], "l": [24, -22]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
