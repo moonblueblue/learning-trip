@@ -4930,6 +4930,10 @@ const courseCatalog = {
             },
             {
               "id": "37",
+              "ref": "hci-graphics/coordinate-systems"
+            },
+            {
+              "id": "38",
               "ref": "hci-graphics/frame-rate"
             }
           ]
@@ -4942,15 +4946,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -4963,23 +4967,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -4992,23 +4996,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17313,6 +17317,20 @@ const courseCatalog = {
           "page": "hci-graphics/color-models.html"
         },
         {
+          "id": "coordinate-systems",
+          "title": "절대·상대 좌표",
+          "titleEn": "Absolute and relative coordinates",
+          "question": "책상 위 컵의 자리를 '방 왼쪽 벽에서 2 m'라고 적어 둘 때와 '책상 왼쪽 앞 귀퉁이에서 30 cm'라고 적어 둘 때, 책상을 옮기면 무엇을 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/raster-images",
+            "math/vectors",
+            "math/basis-dimension",
+            "math/rotation-translation"
+          ],
+          "page": "hci-graphics/coordinate-systems.html"
+        },
+        {
           "id": "frame-rate",
           "title": "프레임률",
           "titleEn": "Frame rate",
@@ -20223,6 +20241,7 @@ const courseCatalog = {
     "hci-graphics/wellbeing-ai": "hci-graphics",
     "hci-graphics/raster-images": "hci-graphics",
     "hci-graphics/color-models": "hci-graphics",
+    "hci-graphics/coordinate-systems": "hci-graphics",
     "hci-graphics/frame-rate": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
