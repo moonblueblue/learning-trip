@@ -5783,6 +5783,19 @@ const courseCatalog = {
               "ref": "server-cloud/vcpu"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "데이터 센터",
+          "titleEn": "Data centers",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "16",
+              "ref": "server-cloud/racks-cooling"
+            }
+          ]
         }
       ]
     },
@@ -20048,6 +20061,20 @@ const courseCatalog = {
             "network/safe-idempotent"
           ],
           "page": "server-cloud/provision-vs-config.html"
+        },
+        {
+          "id": "racks-cooling",
+          "title": "랙이 먹는 전기와 내는 열",
+          "titleEn": "The power a rack eats and the heat it gives",
+          "question": "랙 하나에 서버 마흔 대를 꽂으면 전기를 얼마나 먹고, 그 열은 어디로 빼낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/server-anatomy",
+            "server-cloud/request-to-device",
+            "computing-basics/sustainability",
+            "computer-architecture/energy"
+          ],
+          "page": "server-cloud/racks-cooling.html"
         }
       ]
     },
@@ -21857,6 +21884,7 @@ const courseCatalog = {
     "server-cloud/provision-vs-config": "server-cloud",
     "server-cloud/consolidation": "server-cloud",
     "server-cloud/vcpu": "server-cloud",
+    "server-cloud/racks-cooling": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
