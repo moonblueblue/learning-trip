@@ -4733,18 +4733,22 @@ const courseCatalog = {
             },
             {
               "id": "51",
-              "ref": "programming-languages/garbage-collection"
+              "ref": "programming-languages/nonlocal-access"
             },
             {
               "id": "52",
-              "ref": "programming-languages/reference-counting"
+              "ref": "programming-languages/garbage-collection"
             },
             {
               "id": "53",
-              "ref": "programming-languages/copying-generational"
+              "ref": "programming-languages/reference-counting"
             },
             {
               "id": "54",
+              "ref": "programming-languages/copying-generational"
+            },
+            {
+              "id": "55",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4757,19 +4761,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -17128,6 +17132,19 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "programming-languages/event-driven.html"
+        },
+        {
+          "id": "nonlocal-access",
+          "title": "접근 링크",
+          "titleEn": "Access link",
+          "question": "함수 안에 함수가 있을 때, 안쪽 함수는 바깥 함수의 지역 변수를 스택의 어디서 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/stack-frames",
+            "programming-languages/binding-scope",
+            "programming-languages/name-resolution"
+          ],
+          "page": "programming-languages/nonlocal-access.html"
         }
       ]
     },
@@ -20440,6 +20457,7 @@ const courseCatalog = {
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
     "programming-languages/stack-frames": "programming-languages",
+    "programming-languages/nonlocal-access": "programming-languages",
     "programming-languages/garbage-collection": "programming-languages",
     "programming-languages/reference-counting": "programming-languages",
     "programming-languages/copying-generational": "programming-languages",
