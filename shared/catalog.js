@@ -5752,6 +5752,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "server-cloud/netboot"
+            },
+            {
+              "id": "11",
+              "ref": "server-cloud/imaging"
             }
           ]
         },
@@ -5763,11 +5767,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "server-cloud/consolidation"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "server-cloud/vcpu"
             }
           ]
@@ -19991,6 +19995,21 @@ const courseCatalog = {
             "linux/partitions"
           ],
           "page": "server-cloud/netboot.html"
+        },
+        {
+          "id": "imaging",
+          "title": "디스크째 복사한 서버 99대",
+          "titleEn": "99 servers copied disk and all",
+          "question": "잘 설치한 서버 한 대의 디스크를 통째로 99대에 복사하면, 무엇이 빨라지고 무엇이 꼬일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/netboot",
+            "linux/ssh-host-keys",
+            "os/data-protection",
+            "linux/archives",
+            "linux/repositories"
+          ],
+          "page": "server-cloud/imaging.html"
         }
       ]
     },
@@ -21795,6 +21814,7 @@ const courseCatalog = {
     "server-cloud/bmc": "server-cloud",
     "server-cloud/firmware": "server-cloud",
     "server-cloud/netboot": "server-cloud",
+    "server-cloud/imaging": "server-cloud",
     "server-cloud/consolidation": "server-cloud",
     "server-cloud/vcpu": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
