@@ -4819,6 +4819,10 @@ const courseCatalog = {
             },
             {
               "id": "19",
+              "ref": "hci-graphics/prototyping"
+            },
+            {
+              "id": "20",
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
@@ -4831,27 +4835,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "hci-graphics/usability"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "hci-graphics/formative-summative"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/heuristic-evaluation"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/qualitative-quantitative"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/study-design"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -4864,27 +4868,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -4897,15 +4901,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/frame-rate"
             }
           ]
@@ -4918,15 +4922,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -4939,23 +4943,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -4968,23 +4972,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17047,6 +17051,18 @@ const courseCatalog = {
           "page": "hci-graphics/design-tradeoffs.html"
         },
         {
+          "id": "prototyping",
+          "title": "프로토타입",
+          "titleEn": "Prototypes",
+          "question": "종이에 연필로 그린 화면으로도 사용자 시험을 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/design-process",
+            "software-engineering/requirements-analysis"
+          ],
+          "page": "hci-graphics/prototyping.html"
+        },
+        {
           "id": "usability",
           "title": "사용성 테스트",
           "titleEn": "Usability testing",
@@ -20094,6 +20110,7 @@ const courseCatalog = {
     "hci-graphics/user-research": "hci-graphics",
     "hci-graphics/personas-journeys": "hci-graphics",
     "hci-graphics/participatory-design": "hci-graphics",
+    "hci-graphics/prototyping": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
     "hci-graphics/usability": "hci-graphics",
     "hci-graphics/formative-summative": "hci-graphics",
