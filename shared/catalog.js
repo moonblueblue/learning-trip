@@ -4893,6 +4893,10 @@ const courseCatalog = {
             },
             {
               "id": "32",
+              "ref": "hci-graphics/design-impact"
+            },
+            {
+              "id": "33",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -4905,15 +4909,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/frame-rate"
             }
           ]
@@ -4926,15 +4930,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -4947,23 +4951,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -4976,23 +4980,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17203,6 +17207,22 @@ const courseCatalog = {
           "page": "hci-graphics/inclusive-design.html"
         },
         {
+          "id": "design-impact",
+          "title": "가치 민감 설계",
+          "titleEn": "Value sensitive design",
+          "question": "길 안내 앱이 '가장 빠른 길'로 차들을 학교 앞 골목으로 몰면, 그 대가는 누가 치를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/design-process",
+            "software-engineering/stakeholders",
+            "computing-basics/impact",
+            "computing-basics/sustainability",
+            "algorithms/fair-algorithms",
+            "security/risk"
+          ],
+          "page": "hci-graphics/design-impact.html"
+        },
+        {
           "id": "wellbeing-ai",
           "title": "디지털 웰빙",
           "titleEn": "Digital well-being",
@@ -20140,6 +20160,7 @@ const courseCatalog = {
     "hci-graphics/contrast-color": "hci-graphics",
     "hci-graphics/keyboard-access": "hci-graphics",
     "hci-graphics/inclusive-design": "hci-graphics",
+    "hci-graphics/design-impact": "hci-graphics",
     "hci-graphics/wellbeing-ai": "hci-graphics",
     "hci-graphics/raster-images": "hci-graphics",
     "hci-graphics/color-models": "hci-graphics",
