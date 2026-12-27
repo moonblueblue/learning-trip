@@ -4684,10 +4684,14 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "41",
-              "ref": "programming-languages/channels-actors"
+              "ref": "programming-languages/functional-style"
             },
             {
               "id": "42",
+              "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "43",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4700,23 +4704,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16896,6 +16900,24 @@ const courseCatalog = {
             "math/relations"
           ],
           "page": "programming-languages/type-inference.html"
+        },
+        {
+          "id": "functional-style",
+          "title": "순수 함수",
+          "titleEn": "Pure functions",
+          "question": "리스트의 값을 모두 두 배로 만들 때, 칸을 하나씩 고치는 반복문과 새 리스트를 만들어 돌려주는 함수는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/paradigms",
+            "programming-languages/evaluation-order",
+            "programming-languages/first-class-functions",
+            "programming/higher-order",
+            "programming/recursion-vs-loop",
+            "parallel-distributed/reduction",
+            "parallel-distributed/dependencies",
+            "os/concurrency-parallelism"
+          ],
+          "page": "programming-languages/functional-style.html"
         }
       ]
     },
@@ -20157,6 +20179,7 @@ const courseCatalog = {
     "programming-languages/algebraic-data-types": "programming-languages",
     "programming-languages/gradual-typing": "programming-languages",
     "programming-languages/type-inference": "programming-languages",
+    "programming-languages/functional-style": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
