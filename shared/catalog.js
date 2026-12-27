@@ -4968,6 +4968,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "hci-graphics/frame-rate"
+            },
+            {
+              "id": "39",
+              "ref": "hci-graphics/affine-transforms"
             }
           ]
         },
@@ -4979,15 +4983,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5000,23 +5004,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5029,23 +5033,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17466,6 +17470,20 @@ const courseCatalog = {
           "page": "hci-graphics/frame-rate.html"
         },
         {
+          "id": "affine-transforms",
+          "title": "아핀 변환",
+          "titleEn": "Affine transformation",
+          "question": "선으로 그린 오각별을 원점을 중심으로 두 배로 키우고 45° 돌리려면, 정점 다섯 개의 좌표를 하나하나 어떻게 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/rotation-translation",
+            "math/graphs",
+            "math/linear-maps",
+            "math/matrices"
+          ],
+          "page": "hci-graphics/affine-transforms.html"
+        },
+        {
           "id": "triangle-rasterization",
           "title": "삼각형 칸 고르기",
           "titleEn": "Rasterizing",
@@ -20371,6 +20389,7 @@ const courseCatalog = {
     "hci-graphics/color-models": "hci-graphics",
     "hci-graphics/coordinate-systems": "hci-graphics",
     "hci-graphics/frame-rate": "hci-graphics",
+    "hci-graphics/affine-transforms": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
