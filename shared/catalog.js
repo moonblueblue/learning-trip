@@ -5728,6 +5728,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "server-cloud/server-anatomy"
+            },
+            {
+              "id": "6",
+              "ref": "server-cloud/memory-errors"
             }
           ]
         }
@@ -19816,6 +19820,20 @@ const courseCatalog = {
             "linux/hotplug"
           ],
           "page": "server-cloud/server-anatomy.html"
+        },
+        {
+          "id": "memory-errors",
+          "title": "고쳤다는 줄이 늘 때",
+          "titleEn": "When the fixed lines pile up",
+          "question": "서버 기록에 '메모리 오류를 고쳤다'는 줄이 날마다 늘어나는데 서버는 멀쩡히 돈다면, 그냥 두어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/server-anatomy",
+            "computer-architecture/error-codes",
+            "linux/kernel-panic",
+            "linux/system-logs"
+          ],
+          "page": "server-cloud/memory-errors.html"
         }
       ]
     },
@@ -21614,6 +21632,7 @@ const courseCatalog = {
     "server-cloud/machines-fail": "server-cloud",
     "server-cloud/infra-work": "server-cloud",
     "server-cloud/server-anatomy": "server-cloud",
+    "server-cloud/memory-errors": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
