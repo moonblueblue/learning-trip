@@ -4664,6 +4664,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "programming-languages/algebraic-data-types"
+            },
+            {
+              "id": "39",
+              "ref": "programming-languages/gradual-typing"
             }
           ]
         },
@@ -4675,11 +4679,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4692,23 +4696,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16855,6 +16859,18 @@ const courseCatalog = {
             "math/recursive-definitions"
           ],
           "page": "programming-languages/algebraic-data-types.html"
+        },
+        {
+          "id": "gradual-typing",
+          "title": "점진적 형 검사",
+          "titleEn": "Gradual typing",
+          "question": "문자열 또는 null인 변수를 if (x != null) 안에서 쓰면 형 검사기는 x를 무엇으로 볼까요? 자료형을 적지 않은 옛 코드와는 어떻게 섞어 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/algebraic-data-types",
+            "programming-languages/static-dynamic-typing"
+          ],
+          "page": "programming-languages/gradual-typing.html"
         }
       ]
     },
@@ -20085,6 +20101,7 @@ const courseCatalog = {
     "programming-languages/generics": "programming-languages",
     "programming-languages/subtyping": "programming-languages",
     "programming-languages/algebraic-data-types": "programming-languages",
+    "programming-languages/gradual-typing": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
