@@ -4696,10 +4696,14 @@ const courseCatalog = {
             },
             {
               "id": "44",
-              "ref": "programming-languages/channels-actors"
+              "ref": "programming-languages/logic-programming"
             },
             {
               "id": "45",
+              "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "46",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4712,27 +4716,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "programming-languages/stack-frames"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4745,19 +4749,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -16997,6 +17001,22 @@ const courseCatalog = {
           "page": "programming-languages/lazy-evaluation.html"
         },
         {
+          "id": "logic-programming",
+          "title": "논리형 프로그래밍",
+          "titleEn": "Logic programming",
+          "question": "‘부모의 부모는 조부모다’라는 규칙과 가족 관계 몇 줄만 주면, 컴퓨터는 ‘민수의 조부모는 누구인가’에 어떻게 답할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/type-inference",
+            "programming-languages/paradigms",
+            "math/predicates",
+            "math/inference",
+            "math/quantifiers",
+            "algorithms/backtracking"
+          ],
+          "page": "programming-languages/logic-programming.html"
+        },
+        {
           "id": "intermediate-code",
           "title": "3주소 코드",
           "titleEn": "Three-address code",
@@ -20375,6 +20395,7 @@ const courseCatalog = {
     "programming-languages/functional-style": "programming-languages",
     "programming-languages/persistent-structures": "programming-languages",
     "programming-languages/lazy-evaluation": "programming-languages",
+    "programming-languages/logic-programming": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
