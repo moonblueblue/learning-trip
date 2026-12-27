@@ -4732,6 +4732,19 @@ const courseCatalog = {
               "ref": "programming-languages/ownership"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "바이트코드와 기계어",
+          "titleEn": "Code generation",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "51",
+              "ref": "programming-languages/intermediate-code"
+            }
+          ]
         }
       ]
     },
@@ -16958,6 +16971,21 @@ const courseCatalog = {
             "algorithms/dynamic"
           ],
           "page": "programming-languages/lazy-evaluation.html"
+        },
+        {
+          "id": "intermediate-code",
+          "title": "3주소 코드",
+          "titleEn": "Three-address code",
+          "question": "추상 구문 트리를 걸어 다니는 인터프리터와 명령어 목록을 차례로 실행하는 인터프리터는, 같은 반복문을 왜 다른 빠르기로 돌릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/translation-pipeline",
+            "programming-languages/bytecode-jit",
+            "programming-languages/tree-walk",
+            "computer-architecture/locality",
+            "computer-architecture/operands"
+          ],
+          "page": "programming-languages/intermediate-code.html"
         }
       ]
     },
@@ -20243,6 +20271,7 @@ const courseCatalog = {
     "programming-languages/reference-counting": "programming-languages",
     "programming-languages/copying-generational": "programming-languages",
     "programming-languages/ownership": "programming-languages",
+    "programming-languages/intermediate-code": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",

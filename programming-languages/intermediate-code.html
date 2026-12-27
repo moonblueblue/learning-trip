@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="추상 구문 트리를 걸어 다니는 인터프리터와 명령어 목록을 차례로 실행하는 인터프리터는, 같은 반복문을 왜 다른 빠르기로 돌릴까요?">
+<title>3주소 코드</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=75165e32b2a61bbf"></script>
+<script defer blocking="render" src="./intermediate-code.en.js?v=4fbe4219af59f974"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 트리 대신 명령어 목록으로</p>
+    <h1>3주소 코드</h1>
+    <p>추상 구문 트리를 걸어 다니는 인터프리터와 명령어 목록을 차례로 실행하는 인터프리터는, 같은 반복문을 왜 다른 빠르기로 돌릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">2와 3을 더하는 세 가지 표현</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">2와 3을 더하는 세 가지 표현</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/intermediate-code.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 각 표현은 따로 실행한다. 주소 0에서 시작해 네 자리씩 한 묶음이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "추상 구문 트리를 걸어 다니는 인터프리터와 명령어 목록을 차례로 실행하는 인터프리터는, 같은 반복문을 왜 다른 빠르기로 돌릴까요?",
+ "terms": [
+  {
+   "term": "3주소 코드",
+   "meaning": "한 연산에 두 입력과 결과 자리를 적는 중간 코드",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시작",
+   "role": "문제",
+   "title": "같은 덧셈을 천 번 한다면요?",
+   "body": "반복문이 돌 때마다 2와 3을 더합니다. 식을 미리 계산해 바꾸는 최적화는 하지 않습니다. 한 인터프리터는 추상 구문 트리를 따라갑니다. 다른 인터프리터는 같은 식을 명령어 목록으로 한 번 옮겨 두고 읽습니다. 답은 둘 다 5인데 읽으러 다니는 길도 같을까요?",
+   "takeaway": "위의 더하기가 가리키는 두 수를 찾으세요. 주소는 메모리에서 노드가 놓인 자리입니다.",
+   "chips": [
+    [
+     "대상",
+     "2 + 3"
+    ],
+    [
+     "읽기",
+     "주소 0"
+    ],
+    [
+     "결과",
+     "값 두 개 필요"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "주소 0의 더하기에서 두 갈래가 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "왼쪽",
+   "role": "해 보기",
+   "title": "가까이 그려도 멀리 놓일 수 있습니다",
+   "body": "더하기 노드에는 왼쪽 자식을 찾을 주소가 있습니다. 그 주소를 따라가니 8번 자리에 값 2가 있습니다. 그림에서 두 노드가 이웃해도 메모리에서 나란히 놓인다는 보장은 없습니다. 여기서는 노드 하나가 한 자리를 차지한다고 정했습니다.",
+   "takeaway": "노드의 값 2와 그 아래 주소 8을 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "왼쪽 자식"
+    ],
+    [
+     "읽기",
+     "0 → 8"
+    ],
+    [
+     "결과",
+     "값 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 2도 노랗게 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오른쪽",
+   "role": "해 보기",
+   "title": "다른 가지의 값을 읽습니다",
+   "body": "더하기 노드가 가리키는 오른쪽 자식은 주소 16에 있습니다. 거기서 3을 읽어 앞서 얻은 2와 더하면 5입니다. 처음 찾아간 자리만 순서대로 쓰면 0, 8, 16입니다. 반복문이 다음 번에 같은 식을 계산할 때도 두 자식을 찾아갑니다.",
+   "takeaway": "화살표 끝 두 곳에서 읽은 값을 더해 보세요.",
+   "chips": [
+    [
+     "대상",
+     "오른쪽 자식"
+    ],
+    [
+     "읽기",
+     "0, 8, 16"
+    ],
+    [
+     "결과",
+     "2 + 3 = 5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 노드가 모두 노랗다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쌓기",
+   "role": "해 보기",
+   "title": "같은 식을 한 줄씩 읽게 바꿉니다",
+   "body": "이번에는 같은 식을 실행할 중간 코드를 미리 만듭니다. 오른쪽 바이트코드는 스택을 씁니다. 왼쪽 숫자는 명령어의 주소이고 각 줄 위 대괄호 안은 그 줄을 실행한 뒤의 스택입니다. 첫 명령어 PUSH 2는 빈 스택에 2를 올립니다.",
+   "takeaway": "오른쪽은 별도 실행입니다. 첫 줄의 주소 0과 스택의 2를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "바이트코드"
+    ],
+    [
+     "읽기",
+     "주소 0"
+    ],
+    [
+     "결과",
+     "[2]"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "s0": {
+      "type": "sheet",
+      "tab": "스택 [2]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "0  PUSH 2"
+      ]
+     },
+     "codes": {
+      "type": "zone",
+      "name": "바이트코드",
+      "around": [
+       "s0"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 줄에 PUSH 2와 [2]가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음",
+   "role": "해 보기",
+   "title": "바로 다음 자리로 갑니다",
+   "body": "두 번째 명령어는 주소 1에 있습니다. 이제 다음 값을 얻으려고 트리의 자식 주소를 따라갈 필요가 없습니다. PUSH 3을 실행하면 2는 남고 그 위에 3이 놓입니다. 대괄호 안에서는 오른쪽 끝이 스택의 맨 위입니다.",
+   "takeaway": "첫 줄과 둘째 줄에서 달라진 숫자를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "PUSH 3"
+    ],
+    [
+     "읽기",
+     "0 → 1"
+    ],
+    [
+     "결과",
+     "[2, 3]"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "s0": {
+      "type": "sheet",
+      "tab": "스택 [2]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "0  PUSH 2"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "tab": "스택 [2, 3]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "1  PUSH 3"
+      ]
+     },
+     "codes": {
+      "type": "zone",
+      "name": "바이트코드",
+      "around": [
+       "s0",
+       "s1"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 줄의 스택에 2와 3이 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "더하기",
+   "role": "해 보기",
+   "title": "두 값을 꺼내고 합을 올립니다",
+   "body": "주소 2에서 ADD를 읽습니다. 이 명령어는 스택 위에서 3과 2를 꺼내 더한 뒤 5를 다시 올립니다. 어떤 수를 더할지 명령어에 적지 않아도 됩니다. 두 값이 어디 있는지 스택을 쓰는 약속으로 정해 두었기 때문입니다.",
+   "takeaway": "둘째 줄의 두 값이 셋째 줄에서 한 값이 됩니다.",
+   "chips": [
+    [
+     "대상",
+     "ADD"
+    ],
+    [
+     "읽기",
+     "0, 1, 2"
+    ],
+    [
+     "결과",
+     "[5]"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "s0": {
+      "type": "sheet",
+      "tab": "스택 [2]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "0  PUSH 2"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "tab": "스택 [2, 3]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "1  PUSH 3"
+      ]
+     },
+     "s2": {
+      "type": "sheet",
+      "tab": "스택 [5]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [],
+      "rows": [
+       "2  ADD"
+      ]
+     },
+     "codes": {
+      "type": "zone",
+      "name": "바이트코드",
+      "around": [
+       "s0",
+       "s1",
+       "s2"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "셋째 줄의 ADD 위에 [5]가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 자리",
+   "role": "사례",
+   "title": "두 입력과 결과 자리를 직접 씁니다",
+   "body": "중간 코드를 적는 다른 방법도 있습니다. 연산 하나에 피연산자 두 개와 결과를 둘 자리 하나를 적는 꼴을 3주소 코드라고 합니다. t = 2 + 3은 2와 3을 더해 임시로 쓰는 변수 t에 넣으라는 한 명령입니다. 아래의 t = 5는 실행 뒤의 값입니다.",
+   "takeaway": "등호 오른쪽에 두 입력이 있고 왼쪽에 결과를 둘 자리가 있습니다.",
+   "chips": [
+    [
+     "대상",
+     "3주소 코드"
+    ],
+    [
+     "읽기",
+     "2, 3 → t"
+    ],
+    [
+     "결과",
+     "t = 5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "s0": {
+      "type": "sheet",
+      "tab": "스택 [2]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "0  PUSH 2"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "tab": "스택 [2, 3]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "1  PUSH 3"
+      ]
+     },
+     "s2": {
+      "type": "sheet",
+      "tab": "스택 [5]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [],
+      "rows": [
+       "2  ADD"
+      ]
+     },
+     "codes": {
+      "type": "zone",
+      "name": "바이트코드",
+      "around": [
+       "s0",
+       "s1",
+       "s2"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     },
+     "tac": {
+      "type": "sheet",
+      "tab": "3주소 코드",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "t = 2 + 3"
+      ]
+     },
+     "temp": {
+      "type": "zone",
+      "name": "결과 t = 5",
+      "around": [
+       "tac"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 종이에 t = 2 + 3이 나타난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "묶음",
+   "role": "사례",
+   "title": "옆 명령어까지 한 번에 가져옵니다",
+   "body": "메모리에서 네 자리씩 묶어 가져온다고 합시다. 처음에는 캐시가 비어 있습니다. 바이트코드 한 줄이 한 자리라면 주소 0을 읽을 때 1과 2도 함께 들어옵니다. 이렇게 가까운 자리를 잇달아 쓰는 성질을 공간 지역성이라고 합니다.",
+   "takeaway": "같이 표시된 세 줄의 주소가 모두 0부터 3까지의 묶음 안에 있습니다.",
+   "chips": [
+    [
+     "대상",
+     "0, 1, 2"
+    ],
+    [
+     "읽기",
+     "0~3"
+    ],
+    [
+     "결과",
+     "한 묶음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "s0": {
+      "type": "sheet",
+      "tab": "스택 [2]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "0  PUSH 2"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "tab": "스택 [2, 3]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "1  PUSH 3"
+      ]
+     },
+     "s2": {
+      "type": "sheet",
+      "tab": "스택 [5]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "2  ADD"
+      ]
+     },
+     "codes": {
+      "type": "zone",
+      "name": "바이트코드",
+      "around": [
+       "s0",
+       "s1",
+       "s2"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     },
+     "tac": {
+      "type": "sheet",
+      "tab": "3주소 코드",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "t = 2 + 3"
+      ]
+     },
+     "temp": {
+      "type": "zone",
+      "name": "결과 t = 5",
+      "around": [
+       "tac"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 명령어가 함께 표시된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비용",
+   "role": "정리",
+   "title": "같은 답을 얻을 때 몇 묶음을 읽었나요?",
+   "body": "같은 조건에서 트리의 0, 8, 16은 서로 다른 세 묶음에 있습니다. 이어진 명령어는 한 묶음에 들어가므로 처음 읽는 비용을 줄일 수 있습니다. 캐시에 모두 남으면 다음 반복에서는 차이가 작아질 수 있습니다. 명령어를 미리 만드는 시간과 스택을 읽고 쓰는 비용도 있어 목록이 언제나 빠른 것은 아닙니다.",
+   "takeaway": "주소를 네 자리씩 나누어 세세요. 계산 결과 5와 읽은 묶음 수를 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "네 자리씩"
+    ],
+    [
+     "읽기",
+     "트리 3묶음"
+    ],
+    [
+     "결과",
+     "목록 1묶음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "op": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "+",
+      "sub": "주소 0 · 합 5",
+      "nameSide": "right",
+      "nameShift": -25,
+      "nameGap": 26,
+      "colour": "purple"
+     },
+     "a": {
+      "type": "node",
+      "icon": "circle",
+      "name": "2",
+      "sub": "주소 8",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "b": {
+      "type": "node",
+      "icon": "circle",
+      "name": "3",
+      "sub": "주소 16",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 26,
+      "colour": "yellow"
+     },
+     "tree": {
+      "type": "zone",
+      "name": "추상 구문 트리",
+      "around": [
+       "op",
+       "a",
+       "b"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above"
+     },
+     "s0": {
+      "type": "sheet",
+      "tab": "스택 [2]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "0  PUSH 2"
+      ]
+     },
+     "s1": {
+      "type": "sheet",
+      "tab": "스택 [2, 3]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "1  PUSH 3"
+      ]
+     },
+     "s2": {
+      "type": "sheet",
+      "tab": "스택 [5]",
+      "icon": "code",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "2  ADD"
+      ]
+     },
+     "codes": {
+      "type": "zone",
+      "name": "바이트코드",
+      "around": [
+       "s0",
+       "s1",
+       "s2"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     },
+     "tac": {
+      "type": "sheet",
+      "tab": "3주소 코드",
+      "w": 94,
+      "rowGap": 4,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rows": [
+       "t = 2 + 3"
+      ]
+     },
+     "temp": {
+      "type": "zone",
+      "name": "결과 t = 5",
+      "around": [
+       "tac"
+      ],
+      "cut": true,
+      "clear": "all",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "op",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "op",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "더하기와 두 자식은 세 묶음에 있고 세 줄은 한 묶음에 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"op": [0, 0], "a": [0, -10.5], "b": [10.5, 0], "s0": [18.5, 18.5], "s1": [26.5, 10.5], "s2": [34.5, 2.5], "tac": [19, -19]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
