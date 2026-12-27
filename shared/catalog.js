@@ -4803,6 +4803,10 @@ const courseCatalog = {
             {
               "id": "66",
               "ref": "programming-languages/register-allocation"
+            },
+            {
+              "id": "67",
+              "ref": "programming-languages/calling-conventions"
             }
           ]
         },
@@ -4814,23 +4818,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -17434,6 +17438,21 @@ const courseCatalog = {
             "programming-languages/algebraic-data-types"
           ],
           "page": "programming-languages/propositions-as-types.html"
+        },
+        {
+          "id": "calling-conventions",
+          "title": "호출 규약",
+          "titleEn": "Calling convention",
+          "question": "따로 컴파일한 두 파일의 함수가 서로를 부르려면, 인자와 반환 값을 어디에 둘지 미리 무엇을 약속해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/register-allocation",
+            "programming-languages/stack-frames",
+            "computer-architecture/toolchain",
+            "os/syscall",
+            "os/dynamic-linking"
+          ],
+          "page": "programming-languages/calling-conventions.html"
         }
       ]
     },
@@ -20968,6 +20987,7 @@ const courseCatalog = {
     "programming-languages/code-generation": "programming-languages",
     "programming-languages/basic-blocks": "programming-languages",
     "programming-languages/register-allocation": "programming-languages",
+    "programming-languages/calling-conventions": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
