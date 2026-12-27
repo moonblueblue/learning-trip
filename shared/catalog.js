@@ -4824,6 +4824,10 @@ const courseCatalog = {
             {
               "id": "69",
               "ref": "programming-languages/type-soundness-proof"
+            },
+            {
+              "id": "70",
+              "ref": "programming-languages/propositions-as-types"
             }
           ]
         }
@@ -17372,6 +17376,21 @@ const courseCatalog = {
             "programming-languages/typing-rules"
           ],
           "page": "programming-languages/type-soundness-proof.html"
+        },
+        {
+          "id": "propositions-as-types",
+          "title": "커리-하워드",
+          "titleEn": "Curry–Howard",
+          "question": "A이면 B를 증명하는 일과 A를 받아 B를 돌려주는 함수를 짜는 일은 왜 같을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/implication",
+            "math/inference",
+            "programming-languages/type-soundness-proof",
+            "programming-languages/types-as-sets",
+            "programming-languages/algebraic-data-types"
+          ],
+          "page": "programming-languages/propositions-as-types.html"
         }
       ]
     },
@@ -20825,6 +20844,7 @@ const courseCatalog = {
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
     "programming-languages/type-soundness-proof": "programming-languages",
+    "programming-languages/propositions-as-types": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
