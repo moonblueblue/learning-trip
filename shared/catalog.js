@@ -4803,18 +4803,22 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "15",
-              "ref": "hci-graphics/user-research"
+              "ref": "hci-graphics/design-process"
             },
             {
               "id": "16",
-              "ref": "hci-graphics/personas-journeys"
+              "ref": "hci-graphics/user-research"
             },
             {
               "id": "17",
-              "ref": "hci-graphics/participatory-design"
+              "ref": "hci-graphics/personas-journeys"
             },
             {
               "id": "18",
+              "ref": "hci-graphics/participatory-design"
+            },
+            {
+              "id": "19",
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
@@ -4827,27 +4831,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "hci-graphics/usability"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "hci-graphics/formative-summative"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "hci-graphics/heuristic-evaluation"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/qualitative-quantitative"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/study-design"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -4860,27 +4864,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -4893,15 +4897,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "hci-graphics/frame-rate"
             }
           ]
@@ -4914,15 +4918,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -4935,23 +4939,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -4964,23 +4968,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -16994,6 +16998,19 @@ const courseCatalog = {
           "page": "hci-graphics/error-messages.html"
         },
         {
+          "id": "design-process",
+          "title": "반복 설계",
+          "titleEn": "Iterative design",
+          "question": "자전거 대여 앱을 만들 때 화면부터 그리는 팀과, 사람들이 자전거를 빌리는 모습부터 지켜보는 팀은 어디서 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/not-the-user",
+            "software-engineering/iterative-incremental",
+            "software-engineering/requirements-analysis"
+          ],
+          "page": "hci-graphics/design-process.html"
+        },
+        {
           "id": "user-research",
           "title": "사용자 조사",
           "titleEn": "User research",
@@ -20073,6 +20090,7 @@ const courseCatalog = {
     "hci-graphics/error-prevention": "hci-graphics",
     "hci-graphics/undo": "hci-graphics",
     "hci-graphics/error-messages": "hci-graphics",
+    "hci-graphics/design-process": "hci-graphics",
     "hci-graphics/user-research": "hci-graphics",
     "hci-graphics/personas-journeys": "hci-graphics",
     "hci-graphics/participatory-design": "hci-graphics",
