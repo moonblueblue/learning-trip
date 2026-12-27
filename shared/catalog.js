@@ -5262,6 +5262,10 @@ const courseCatalog = {
             {
               "id": "75",
               "ref": "hci-graphics/bvh"
+            },
+            {
+              "id": "76",
+              "ref": "hci-graphics/rendering-equation"
             }
           ]
         }
@@ -18530,6 +18534,22 @@ const courseCatalog = {
           "page": "hci-graphics/bvh.html"
         },
         {
+          "id": "rendering-equation",
+          "title": "전역 조명",
+          "titleEn": "Global illumination",
+          "question": "빨간 벽 옆에 있는 흰 천장은 왜 살짝 붉게 보이고, 컴퓨터는 그것을 어떻게 계산할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/bvh",
+            "hci-graphics/specular-light",
+            "math/expectation",
+            "math/lln-clt",
+            "math/random-variables",
+            "software-engineering/quality-attributes"
+          ],
+          "page": "hci-graphics/rendering-equation.html"
+        },
+        {
           "id": "capstone-design",
           "title": "화면 설계 과제",
           "titleEn": "UI capstone",
@@ -21403,6 +21423,7 @@ const courseCatalog = {
     "hci-graphics/high-dimensional": "hci-graphics",
     "hci-graphics/ray-tracing": "hci-graphics",
     "hci-graphics/bvh": "hci-graphics",
+    "hci-graphics/rendering-equation": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",
