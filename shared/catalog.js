@@ -5192,6 +5192,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "hci-graphics/vis-pipeline"
+            },
+            {
+              "id": "68",
+              "ref": "hci-graphics/encodings"
             }
           ]
         }
@@ -18266,6 +18270,20 @@ const courseCatalog = {
             "hci-graphics/affordances-signifiers"
           ],
           "page": "hci-graphics/persuasion-manipulation.html"
+        },
+        {
+          "id": "encodings",
+          "title": "척도",
+          "titleEn": "Scale",
+          "question": "값 네 개의 차이를 막대 길이와 원 넓이 중 어느 쪽에서 더 정확히 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/vis-pipeline",
+            "hci-graphics/visual-design",
+            "hci-graphics/seeing-color",
+            "hci-graphics/contrast-color"
+          ],
+          "page": "hci-graphics/encodings.html"
         }
       ]
     },
@@ -21060,6 +21078,7 @@ const courseCatalog = {
     "hci-graphics/collisions": "hci-graphics",
     "hci-graphics/animation-principles": "hci-graphics",
     "hci-graphics/vis-pipeline": "hci-graphics",
+    "hci-graphics/encodings": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",
