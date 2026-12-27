@@ -4877,30 +4877,34 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "27",
-              "ref": "hci-graphics/wcag"
+              "ref": "hci-graphics/accessibility"
             },
             {
               "id": "28",
-              "ref": "hci-graphics/screen-readers"
+              "ref": "hci-graphics/wcag"
             },
             {
               "id": "29",
-              "ref": "hci-graphics/contrast-color"
+              "ref": "hci-graphics/screen-readers"
             },
             {
               "id": "30",
-              "ref": "hci-graphics/keyboard-access"
+              "ref": "hci-graphics/contrast-color"
             },
             {
               "id": "31",
-              "ref": "hci-graphics/inclusive-design"
+              "ref": "hci-graphics/keyboard-access"
             },
             {
               "id": "32",
-              "ref": "hci-graphics/design-impact"
+              "ref": "hci-graphics/inclusive-design"
             },
             {
               "id": "33",
+              "ref": "hci-graphics/design-impact"
+            },
+            {
+              "id": "34",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -4913,15 +4917,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/frame-rate"
             }
           ]
@@ -4934,15 +4938,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -4955,23 +4959,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -4984,23 +4988,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17172,6 +17176,19 @@ const courseCatalog = {
           "page": "hci-graphics/research-ethics.html"
         },
         {
+          "id": "accessibility",
+          "title": "접근성",
+          "titleEn": "Accessibility",
+          "question": "보도의 턱을 낮춘 경사로는 휠체어를 탄 사람만 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/not-the-user",
+            "computing-basics/digital-divide",
+            "software-engineering/team-decisions"
+          ],
+          "page": "hci-graphics/accessibility.html"
+        },
+        {
           "id": "wcag",
           "title": "웹 접근성 판정",
           "titleEn": "Checking web accessibility",
@@ -20173,6 +20190,7 @@ const courseCatalog = {
     "hci-graphics/qualitative-quantitative": "hci-graphics",
     "hci-graphics/study-design": "hci-graphics",
     "hci-graphics/research-ethics": "hci-graphics",
+    "hci-graphics/accessibility": "hci-graphics",
     "hci-graphics/wcag": "hci-graphics",
     "hci-graphics/screen-readers": "hci-graphics",
     "hci-graphics/contrast-color": "hci-graphics",
