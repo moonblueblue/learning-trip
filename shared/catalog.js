@@ -5154,14 +5154,18 @@ const courseCatalog = {
             },
             {
               "id": "60",
-              "ref": "hci-graphics/gamma-tone"
+              "ref": "hci-graphics/shadow-mapping"
             },
             {
               "id": "61",
-              "ref": "hci-graphics/texture-mapping"
+              "ref": "hci-graphics/gamma-tone"
             },
             {
               "id": "62",
+              "ref": "hci-graphics/texture-mapping"
+            },
+            {
+              "id": "63",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5174,27 +5178,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "hci-graphics/vis-pipeline"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "hci-graphics/encodings"
             }
           ]
@@ -17985,6 +17989,19 @@ const courseCatalog = {
           "page": "hci-graphics/specular-light.html"
         },
         {
+          "id": "shadow-mapping",
+          "title": "그림자 매핑",
+          "titleEn": "Shadow mapping",
+          "question": "바닥의 어느 칸이 공의 그림자 속에 있는지, 컴퓨터는 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/specular-light",
+            "hci-graphics/depth-buffer",
+            "hci-graphics/view-transform"
+          ],
+          "page": "hci-graphics/shadow-mapping.html"
+        },
+        {
           "id": "gamma-tone",
           "title": "감마 보정",
           "titleEn": "Gamma",
@@ -21070,6 +21087,7 @@ const courseCatalog = {
     "hci-graphics/blending-framebuffer": "hci-graphics",
     "hci-graphics/diffuse-light": "hci-graphics",
     "hci-graphics/specular-light": "hci-graphics",
+    "hci-graphics/shadow-mapping": "hci-graphics",
     "hci-graphics/gamma-tone": "hci-graphics",
     "hci-graphics/texture-mapping": "hci-graphics",
     "hci-graphics/mipmaps": "hci-graphics",
