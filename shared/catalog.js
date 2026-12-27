@@ -5270,6 +5270,10 @@ const courseCatalog = {
             {
               "id": "77",
               "ref": "hci-graphics/pbr"
+            },
+            {
+              "id": "78",
+              "ref": "hci-graphics/real-time"
             }
           ]
         }
@@ -18584,6 +18588,23 @@ const courseCatalog = {
           "page": "hci-graphics/pbr.html"
         },
         {
+          "id": "real-time",
+          "title": "실시간 렌더링",
+          "titleEn": "Real-time rendering",
+          "question": "영화의 한 장면은 몇 시간씩 걸려 그리는데, 게임은 왜 60분의 1초 안에 그려야 하고 그 대신 무엇을 포기할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/pbr",
+            "hci-graphics/frame-rate",
+            "hci-graphics/graphics-pipeline",
+            "hci-graphics/blending-framebuffer",
+            "hci-graphics/texture-mapping",
+            "computer-architecture/latency-numbers",
+            "computing-basics/units"
+          ],
+          "page": "hci-graphics/real-time.html"
+        },
+        {
           "id": "capstone-design",
           "title": "화면 설계 과제",
           "titleEn": "UI capstone",
@@ -21491,6 +21512,7 @@ const courseCatalog = {
     "hci-graphics/bvh": "hci-graphics",
     "hci-graphics/rendering-equation": "hci-graphics",
     "hci-graphics/pbr": "hci-graphics",
+    "hci-graphics/real-time": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",
