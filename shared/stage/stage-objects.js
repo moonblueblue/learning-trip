@@ -116,9 +116,17 @@ Stage.objects = (() => {
   // topPad: true puts this much room over the first line of words, in place of an empty first line that spread too far
   // (a first line 6 px from the top edge read as touching it, computing-basics request 128, data-cleaning).
   const SHEET_TOP_PAD = 10;
+  // A square sample at a specified scale, independent of its resolution.
+  function pictureHeight(e) {
+    if (e.sampleSpan == null) return SHEET.picture;
+    if (!Number.isInteger(e.sampleSpan) || e.sampleSpan < 1 || e.sampleSpan + 12 > (e.w ?? 124) ||
+        !Array.isArray(e.picture) || !e.picture.length || e.picture.some(row => row.length !== e.picture.length))
+      throw new Error('Stage.objects.sheet: sampleSpan requires a square picture that fits the sheet.');
+    return e.sampleSpan + 12;
+  }
   function sheetSize(e) {
     const top = e.title ? SHEET.title : 0;
-    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.picture ? SHEET.picture : 0) + (e.topPad ? SHEET_TOP_PAD : 0) + (e.rows?.length ?? 0) * (SHEET.row + (e.rowGap ?? 0)) + SHEET.pad};
+    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.picture ? pictureHeight(e) : 0) + (e.topPad ? SHEET_TOP_PAD : 0) + (e.rows?.length ?? 0) * (SHEET.row + (e.rowGap ?? 0)) + SHEET.pad};
     const columns = tableColumns(e), fields = Math.max(...columns.map(c => c.cells.length));
     const need = columns.reduce((sum, c) => sum + c.width, 0) + SHEET.edge * 2;
     return {w: Math.max(e.w ?? 0, need), h: top + fields * SHEET.field + SHEET.pad, columns, fields, spare: Math.max(0, (e.w ?? 0) - need) / columns.length};
@@ -2983,16 +2991,17 @@ Stage.objects = (() => {
         // as a slots-grid picture pasted onto the page ('white' cells are an empty slot; intellectual-property round 1 B).
         if (e.picture) {
           if (isTable(e)) throw new Error('Stage.objects.sheet: a picture goes on a sheet of lines, not on a table.');
-          const at = make('g', {transform: `translate(0 ${(y + SHEET.pad / 2 + SHEET.picture / 2).toFixed(1)})`}, words);
+          const height = pictureHeight(e);
+          const at = make('g', {transform: `translate(0 ${(y + SHEET.pad / 2 + height / 2).toFixed(1)})`}, words);
           if (Array.isArray(e.picture)) {
-            const rows = e.picture.length, cols = Math.max(...e.picture.map(r => r.length)), side = (SHEET.picture - 12) / rows;
+            const rows = e.picture.length, cols = Math.max(...e.picture.map(r => r.length)), side = (height - 12) / rows;
             const cells = make('g', {'data-answer': 'picture'}, at);
             e.picture.forEach((row, r) => row.forEach((name, c) => {
               make('rect', {x: ((c - cols / 2) * side).toFixed(1), y: ((r - rows / 2) * side).toFixed(1), width: side.toFixed(1), height: side.toFixed(1),
                 fill: colourOf(name, 'sheet'), stroke: '#8a9590', 'stroke-width': 1}, cells);
             }));
-          } else picture(at, SHEET.picture - 10);
-          y += SHEET.picture;
+          } else picture(at, height - 10);
+          y += height;
         }
         const reveal = e.reveal ?? [];
         const hidden = (i, c) => reveal.includes(i) || reveal.some(r => Array.isArray(r) && r[0] === i && r[1] === c);
@@ -3666,6 +3675,15 @@ Stage.objects = (() => {
       draw(g, e) {
         const n = e.cells.length;
         if (!n || n > 12) throw new Error(`Stage.objects.slots-row: ${n} cells. Give 1 to 12.`);
+        // Optional raster samples. Keep pixels separate from state colours and delayed arrivals.
+        let pixels;
+        if (e.pixelColours != null) {
+          if (!Array.isArray(e.pixelColours) || e.pixelColours.length !== n)
+            throw new Error('Stage.objects.slots-row: give one pixel colour per cell.');
+          if (['marked', 'reveal', 'was', 'dropped', 'harmed'].some(key => e[key] != null))
+            throw new Error('Stage.objects.slots-row: pixelColours needs plain cells.');
+          pixels = e.pixelColours.map(c => colourOf(c, 'slots-row'));
+        }
         const B = slotBoard(e), cap = B.cap, length = B.d, bw = B.w, br = slotBracket(e), cx = -(slotLabel(e) + br) / 2, cw = slotW(e);
         rimBlock(g, B.x, B.y, {w: B.w, d: B.d, h: SLOT.board.h, color: 'tripBase', r: 6});
         seatMark(g, 'cg-seat', B.x, B.y, B.w, B.d, SLOT.board.h);
@@ -3750,7 +3768,7 @@ Stage.objects = (() => {
             // and the cell stands there with it: a filled place reads apart from an empty one without its word.
             const filled = e.was?.[i] === null;
             if (filled) emptyPlace(make('g', {transform: topMatrix(cx, y, SLOT.board.h)}, g));
-            block(filled ? got(i) : g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: full && !late ? 'tripOn' : 'tripKey', shadow: false});
+            block(filled ? got(i) : g, C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: full && !late ? 'tripOn' : 'tripKey', topFill: pixels?.[i], shadow: false});
             if (full && late) block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'tripOn', shadow: false});
             if (harmed.includes(i)) block(got(i), C.x, C.y, {w: C.w, d: C.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: 'red', shadow: false});
             seatMark(g, 'cg-seated', C.x, C.y, C.w, C.d, SLOT.board.h + SLOT.h);
@@ -3770,7 +3788,7 @@ Stage.objects = (() => {
             // each side; the rule below, made for numbers, set it at 9.7 px. Left out, as before.
             const size = value === '' ? 18 : e.cellSnug ? Math.min(e.cellSize ?? 16, 18 * ((cw - SLOT.cell.inset) * 14 - 11) / Stage.textWidth(String(value), 18, 850)) : Math.min(e.cellSize ?? (cw >= SLOT.wide ? 16 : 18), 18 * (/^[\x20-\x7e]+$/.test(String(value)) ? .85 : .88) * room * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
             const face = e.upright ? make('g', {transform: lie(C.x, C.y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? got(i) : g) : top;
-            if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, face).textContent = String(value);
+            if (value !== '') make('text', {x: 0, y: (size * .36).toFixed(2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: pixels ? (light(pixels[i]) ? INK : '#fff') : on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, face).textContent = String(value);
             if (on) make('rect', {x: -14 - (room - 1) * 15, y: -13, width: 28 + (room - 1) * 30, height: 26, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           }
           if (e.labels) {

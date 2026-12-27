@@ -110,7 +110,7 @@ const Stage = (() => {
   // A block standing on the floor (or on another block at height z): rounded silhouette, gradient top and sides,
   // a light bevel on the front edges, an ink outline, and a soft ground shadow when it stands on the floor.
   // w runs along x, d along y (floor units); h and z are heights in screen units. Returns its top centre.
-  function block(parent, cx, cy, {w = 4, d = 4, h = 40, z = 0, color = 'computer', r = 7, shadow = z === 0} = {}) {
+  function block(parent, cx, cy, {w = 4, d = 4, h = 40, z = 0, color = 'computer', topFill, r = 7, shadow = z === 0} = {}) {
     // One group per solid: its faces, bevel and outline are the object's own shape, not lines of the diagram
     // (scripts/check-layout.py leaves `.cg-solid` strokes out of its line checks).
     const g = make('g', {class: 'cg-solid'}, parent);
@@ -122,7 +122,7 @@ const Stage = (() => {
     if (shadow) make('path', {d: outline, transform: `translate(0 ${Math.min(9, 3 + h * .15).toFixed(1)})`, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
     make('path', {d: outline, fill: `url(#cg-${color}-side)`, class: 'cg-outline'}, g);
     make('path', {d: rounded([B, R, R0, B0], [2, soft, soft, r]), fill: '#10201a', opacity: .08}, g);
-    make('path', {d: rounded([T, R, B, L], [r, soft, 3, soft]), fill: `url(#cg-${color}-top)`}, g);
+    make('path', {d: rounded([T, R, B, L], [r, soft, 3, soft]), fill: topFill ?? `url(#cg-${color}-top)`}, g);
     make('path', {d: `M${fmt(L)} L${fmt(B)} L${fmt(R)}`, transform: 'translate(0 1.4)', fill: 'none', stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
     make('path', {d: outline, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, g);
     return {top: P(cx, cy, z + h), group: g};

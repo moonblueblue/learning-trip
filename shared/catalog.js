@@ -4991,22 +4991,26 @@ const courseCatalog = {
             },
             {
               "id": "37",
-              "ref": "hci-graphics/color-models"
+              "ref": "hci-graphics/vector-images"
             },
             {
               "id": "38",
-              "ref": "hci-graphics/coordinate-systems"
+              "ref": "hci-graphics/color-models"
             },
             {
               "id": "39",
-              "ref": "hci-graphics/frame-rate"
+              "ref": "hci-graphics/coordinate-systems"
             },
             {
               "id": "40",
-              "ref": "hci-graphics/affine-transforms"
+              "ref": "hci-graphics/frame-rate"
             },
             {
               "id": "41",
+              "ref": "hci-graphics/affine-transforms"
+            },
+            {
+              "id": "42",
               "ref": "hci-graphics/transform-order"
             }
           ]
@@ -5019,15 +5023,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5040,23 +5044,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5069,23 +5073,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17571,6 +17575,23 @@ const courseCatalog = {
           "page": "hci-graphics/raster-images.html"
         },
         {
+          "id": "vector-images",
+          "title": "벡터 이미지",
+          "titleEn": "Vector image",
+          "question": "같은 로고를 아무리 키워도 매끈한 그림 파일과 계단이 지는 그림 파일은, 무엇을 저장해 둔 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/raster-images",
+            "computing-basics/compress-lossless",
+            "computing-basics/compress",
+            "computing-basics/sound",
+            "computing-basics/sound-depth",
+            "algorithms/space-time",
+            "software-engineering/quality-attributes"
+          ],
+          "page": "hci-graphics/vector-images.html"
+        },
+        {
           "id": "color-models",
           "title": "가법·감법 혼색",
           "titleEn": "Color models",
@@ -20562,6 +20583,7 @@ const courseCatalog = {
     "hci-graphics/design-impact": "hci-graphics",
     "hci-graphics/wellbeing-ai": "hci-graphics",
     "hci-graphics/raster-images": "hci-graphics",
+    "hci-graphics/vector-images": "hci-graphics",
     "hci-graphics/color-models": "hci-graphics",
     "hci-graphics/coordinate-systems": "hci-graphics",
     "hci-graphics/frame-rate": "hci-graphics",
