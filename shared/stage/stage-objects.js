@@ -1402,8 +1402,8 @@ Stage.objects = (() => {
     const paint = (left, top, wide, tall, fill, stroke = INK) => make('rect', {
       x: left, y: top, width: wide, height: tall, rx: 5, fill, stroke, 'stroke-width': 1.25,
     }, face);
-    const text = (left, top, value, size = 16, fill = INK, anchor = 'start', holder = face) => {
-      make('text', {x: left, y: top, 'font-size': size, 'font-weight': 750, fill, 'text-anchor': anchor},
+    const text = (left, top, value, size = 16, fill = INK, anchor = 'start', holder = face, weight = 750) => {
+      make('text', {x: left, y: top, 'font-size': size, 'font-weight': weight, fill, 'text-anchor': anchor},
         holder).textContent = plain(value, 'ui text');
     };
     const line = (d, stroke = INK, sw = 1.7, fill = 'none') => make('path', {d, fill, stroke,
@@ -1436,10 +1436,14 @@ Stage.objects = (() => {
       const controls = (ui.labels ?? []).map(c => typeof c === 'object' && c ? c : {label: c});
       const SIZE = {small: [.5, 26], normal: [1, 33], large: [1.5, 42]};
       for (const c of controls) if (c.size != null && !SIZE[c.size]) throw new Error(`Stage.objects.screen: a control size is small, normal or large, not "${c.size}".`);
+      // Optional common regions and type weight for comparisons of visual hierarchy.
+      if (ui.groupBorder && !ui.groups) throw new Error('screen: groupBorder needs groups.');
       const draw = (c, i, left, row, cw, ch) => {
+        if (c.weight != null && !(Number.isInteger(c.weight) && c.weight >= 100 && c.weight <= 900))
+          throw new Error('screen: weight must be an integer from 100 to 900.');
         const own = c.fill != null ? colourOf(c.fill, 'screen') : null;
         paint(left, row, cw, ch, own ?? (i === ui.selected ? '#bbd8cb' : '#fafcf9'), own ? INK : '#567f70');
-        text(left + cw / 2, row + ch / 2 + 5.5, c.label, 16, own && !light(own) ? '#ffffff' : INK, 'middle');
+        text(left + cw / 2, row + ch / 2 + 5.5, c.label, 16, own && !light(own) ? '#ffffff' : INK, 'middle', face, c.weight ?? 750);
       };
       if (ui.groups) {
         const groups = ui.groups;
@@ -1449,6 +1453,12 @@ Stage.objects = (() => {
         const unit = (w - 40 - IN * (controls.length - groups.length) - OUT * (groups.length - 1)) / controls.reduce((a, c) => a + weight(c), 0);
         let left = x + 20, i = 0;
         for (const n of groups) {
+          if (ui.groupBorder) {
+            const cells = controls.slice(i, i + n);
+            const width = cells.reduce((sum, c) => sum + unit * weight(c), 0) + IN * (n - 1);
+            const height = Math.max(...cells.map(c => SIZE[c.size ?? 'normal'][1]));
+            paint(left - 7, y + (h - height) / 2 - 7, width + 14, height + 14, 'none', INK);
+          }
           for (let k = 0; k < n; k++, i++) {
             const c = controls[i], cw = unit * weight(c), ch = SIZE[c.size ?? 'normal'][1];
             draw(c, i, left, y + (h - ch) / 2, cw, ch);
@@ -2460,6 +2470,23 @@ Stage.objects = (() => {
   };
   const EWASTE_HOLD = [22, -50];   // where the e-waste bin's held phone stands, from its floor point (1x picture units)
   const OVERLAYS = {
+    // The original rendering stays untouched for every lesson without a brewing state.
+    'coffee-machine'(g, e) {
+      if (e.state == null) return;
+      if (!['idle', 'one', 'pressed', 'done'].includes(e.state))
+        throw new Error('coffee-machine: expected idle, one, pressed or done.');
+      // The button follows the front panel. The cup opening is horizontal.
+      const panel = make('g', {transform: 'translate(50 -97) skewY(-26)'}, g);
+      const pressed = e.state === 'pressed', done = e.state === 'done';
+      const key = make('g', {transform: pressed ? 'translate(1 2) scale(.82)' : 'translate(0 0)'}, panel);
+      make('rect', {x:-11, y:-9, width:22, height:18, rx:4, fill:pressed ? INK : done ? '#baf2ce' : e.state === 'one' ? '#ffda65' : '#fff9de', stroke:INK, 'stroke-width':2}, key);
+      const line = (holder, d, stroke, width) => make('path', {d, fill:'none', stroke, 'stroke-width':width, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, holder);
+      if (done) line(key, 'M-6 0L-2 4L6-4', '#10512e', 3);
+      else if (e.state !== 'idle') line(key, 'M-6-4H3V1Q3 5-1 5H-2Q-6 5-6 1ZM3-3Q10-3 7 1L3 2', pressed ? '#fff' : INK, 2);
+      make('ellipse', {cx:14, cy:-27, rx:13.6, ry:6.2, fill:done ? '#61351e' : '#f7f2e9', stroke:'#756452', 'stroke-width':1}, g);
+      if (pressed) line(g, 'M14-46V-28', '#714129', 3);
+      if (done) line(g, 'M5-27Q10-31 17-30', '#dfa565', 1.8);
+    },
     // wifi: true, a washer on the network: a blue Wi-Fi sign (a dot and two arcs) on its plain right side, so a
     // connected washer is told from a plain one by its picture and not only by its name (os/os-kinds 8, blind review 2
     // B). The side is the 'right' face (rising 0.5 to the right); with reveal the sign waits for the value.
@@ -2759,7 +2786,7 @@ Stage.objects = (() => {
           cy:p.h*(top ? .175 : .63)-p.ay, r:p.w*.079, fill:'#ffb434', stroke:INK, 'stroke-width':2}, g);
       }
       clearPlates(g, p);
-      if (OVERLAYS[name]) { const layer = make('g', {class: 'cg-solid'}); image.after(layer); OVERLAYS[name](layer, e, p.spots ?? {}); }
+      if (OVERLAYS[name] && (name !== 'coffee-machine' || e.state != null)) { const layer = make('g', {class: 'cg-solid'}); image.after(layer); OVERLAYS[name](layer, e, p.spots ?? {}); }
     }};
   }
 
