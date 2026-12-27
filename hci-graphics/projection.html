@@ -1,0 +1,1949 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="길이가 같은 기둥 두 개가 사진에서는 먼 쪽이 더 작게 찍히는 것을, 계산 하나로 나타낼 수 있을까요?">
+<title>투시 투영</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=e5d5b57245d6770c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=33e47ed3a962d64a"></script>
+<script defer blocking="render" src="./projection.en.js?v=dd0fc353ea059b96"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 3차원을 화면으로</p>
+    <h1>투시 투영</h1>
+    <p>길이가 같은 기둥 두 개가 사진에서는 먼 쪽이 더 작게 찍히는 것을, 계산 하나로 나타낼 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">구멍 양쪽의 삼각형</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">구멍 양쪽의 삼각형</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/hci-graphics/projection.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 뒤판까지 거리는 1이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "길이가 같은 기둥 두 개가 사진에서는 먼 쪽이 더 작게 찍히는 것을, 계산 하나로 나타낼 수 있을까요?",
+ "terms": [
+  {
+   "term": "바늘구멍 사진기",
+   "meaning": "작은 구멍으로 빛을 받아 뒤판에 상을 맺는 상자",
+   "step": 2
+  },
+  {
+   "term": "투시 투영",
+   "meaning": "한 점을 지나는 선으로 판에 옮기는 방법",
+   "step": 5
+  },
+  {
+   "term": "평행 투영",
+   "meaning": "나란한 선으로 판에 옮기는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 높이",
+   "role": "문제",
+   "title": "높이가 같은데 사진은 다릅니다",
+   "body": "카메라로 높이가 2인 기둥 두 개를 찍습니다. 주황은 가까운 기둥이고 파랑은 먼 기둥입니다. 눈앞으로 곧게 잰 깊이는 각각 2와 4입니다. 사진에서 두 기둥의 높이를 어떻게 예측할까요?",
+   "takeaway": "사진의 두 선은 아래끝을 맞춰 놓았습니다.",
+   "chips": [
+    [
+     "주황 z=2",
+     "?"
+    ],
+    [
+     "파랑 z=4",
+     "?"
+    ],
+    [
+     "비교",
+     "사진"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "camera",
+      "name": "카메라",
+      "nameSide": "below"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "사진",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "2 : 1",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           1
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "주황 선이 파란 선의 두 배다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상자",
+   "role": "해 보기",
+   "title": "작은 구멍만 남겨 봅니다",
+   "body": "카메라를 어두운 상자로 바꿉니다. 앞면에 작은 구멍을 뚫고 맞은편에 빛이 닿는 판을 놓습니다. 이 바늘구멍 사진기로 두 높이가 달라지는 까닭을 찾아봅시다.",
+   "takeaway": "상자 앞의 작은 구멍을 찾으세요.",
+   "chips": [
+    [
+     "주황 z=2",
+     "?"
+    ],
+    [
+     "파랑 z=4",
+     "?"
+    ],
+    [
+     "비교",
+     "사진"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "사진",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "2 : 1",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           1
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "구멍 자리가 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "닮음",
+   "role": "해 보기",
+   "title": "작은 삼각형의 높이는 얼마일까요?",
+   "body": "구멍 0에서 앞쪽이 z의 양의 방향입니다. 깊이 2의 기둥 꼭대기에서 온 빛은 구멍을 지나 뒤판 −1에 거꾸로 맺힙니다. 가로선 양쪽의 직각삼각형은 구멍에서 마주 보는 각이 같아 닮았습니다.",
+   "takeaway": "높이를 밑변으로 나눈 두 값을 견주어 보세요.",
+   "chips": [
+    [
+     "주황 z=2",
+     "1"
+    ],
+    [
+     "파랑 z=4",
+     "?"
+    ],
+    [
+     "비교",
+     "1/1 = 2/2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "옆모습",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -1.6,
+        "max": 4.6,
+        "name": "z",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -1.6,
+        "max": 2.7,
+        "name": "y",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "뒤판 −1 · 구멍 0",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           -1.25
+          ],
+          [
+           -1,
+           0.45
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "small": true,
+         "tone": "teal"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2,
+           0
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           -1.0
+          ],
+          [
+           0,
+           0
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           -1.0
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           2,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "작은 쪽은 1을 1로, 큰 쪽은 2를 2로 나눈다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼 기둥",
+   "role": "해 보기",
+   "title": "깊이만 두 배로 바꿉니다",
+   "body": "이번에는 먼 기둥만 옆에서 봅니다. 파란 기둥은 높이 2에 깊이 4입니다. 구멍까지 기울기가 완만해져 뒤판에 닿는 점도 가로축에 가까워집니다.",
+   "takeaway": "뒤판에 닿은 점을 앞 단계와 비교하세요.",
+   "chips": [
+    [
+     "주황 z=2",
+     "1"
+    ],
+    [
+     "파랑 z=4",
+     "0.5"
+    ],
+    [
+     "비교",
+     "0.5/1 = 2/4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "옆모습",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -1.6,
+        "max": 4.6,
+        "name": "z",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -1.6,
+        "max": 2.7,
+        "name": "y",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "뒤판 −1 · 구멍 0",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           -1.25
+          ],
+          [
+           -1,
+           0.45
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "small": true,
+         "tone": "teal"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           4,
+           0
+          ],
+          [
+           4,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           -0.5
+          ],
+          [
+           0,
+           0
+          ],
+          [
+           4,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           -0.5
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           4,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤판에서 파란 점은 가로축 아래 0.5, 앞 단계의 주황 점은 1에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 좌표",
+   "role": "해 보기",
+   "title": "위에서 보아도 같은 비가 나옵니다",
+   "body": "옆에서는 높이 y를 깊이 z로 나눕니다. 위에서 보면 가로 위치 x에도 같은 닮음이 성립합니다. 여기서는 x가 2인 먼 점을 예로 듭니다. 뒤판에서 두 부호가 바뀐 상을 바로 세워 앞쪽 거리 1의 판에 나타내는 계산이 투시 투영입니다.",
+   "takeaway": "화면 위 식에서 공통으로 나누는 수를 찾으세요.",
+   "chips": [
+    [
+     "주황 z=2",
+     "1"
+    ],
+    [
+     "파랑 z=4",
+     "0.5"
+    ],
+    [
+     "비교",
+     "(x/z, y/z)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "위에서",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -1.6,
+        "max": 4.6,
+        "name": "z",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -1.6,
+        "max": 2.7,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "뒤판 −1 · 구멍 0",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           -1.25
+          ],
+          [
+           -1,
+           0.45
+          ]
+         ],
+         "tone": "teal",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "small": true,
+         "tone": "teal"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           4,
+           0
+          ],
+          [
+           4,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           -0.5
+          ],
+          [
+           0,
+           0
+          ],
+          [
+           4,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           -0.5
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           4,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true,
+      "label": "투시 투영",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "깊이 4에서 가로 2와 높이 2는 각각 0.5가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나누기",
+   "role": "답",
+   "title": "사진의 높이를 계산했습니다",
+   "body": "구멍을 원점으로 삼아 앞에 있는 점 (x, y, z)를 (x/z, y/z)로 옮깁니다. z는 양수입니다. 기둥 밑의 높이가 0이므로 꼭대기의 계산값이 그대로 사진 속 높이입니다.",
+   "takeaway": "사진에는 두 높이의 비를 그렸습니다.",
+   "chips": [
+    [
+     "주황 z=2",
+     "1"
+    ],
+    [
+     "파랑 z=4",
+     "0.5"
+    ],
+    [
+     "비교",
+     "사진"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "사진",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "2 : 1",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           1
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true,
+      "label": "투시 투영",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "가까운 높이 1과 먼 높이 0.5의 비는 2 대 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "도면",
+   "role": "사례",
+   "title": "도면에서 길이를 재려면요?",
+   "body": "서로 평행한 선을 따라 판에 옮기는 방식이 평행 투영입니다. 여기서는 판에 수직인 방향으로 내려 x와 y를 그대로 씁니다. 판과 나란한 기둥의 길이는 깊이에 따라 줄지 않습니다.",
+   "takeaway": "도면의 비와 사진의 비를 나란히 보세요.",
+   "chips": [
+    [
+     "주황 z=2",
+     "2"
+    ],
+    [
+     "파랑 z=4",
+     "2"
+    ],
+    [
+     "비교",
+     "도면"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "사진",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "2 : 1",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           1
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "plan": {
+      "type": "screen",
+      "w": 180,
+      "h": 140,
+      "facing": "viewer",
+      "name": "도면",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "equal": true,
+       "title": "길이 2 : 2",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true,
+      "label": "투시 투영",
+      "labelTone": "teal"
+     },
+     "parallel": {
+      "from": "posts",
+      "to": "plan",
+      "relation": true,
+      "label": "평행 투영",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "도면에서는 두 선이 모두 2다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 눈",
+   "role": "사례",
+   "title": "어느 점이 더 많이 어긋날까요?",
+   "body": "두 눈의 시선이 나란하고 각 눈에서 가상의 판까지 거리가 1이라고 합시다. 왼눈은 −1, 오른눈은 +1에 놓습니다. 눈 간격이 2이면 같은 점의 가로 좌표 차이는 2/z입니다. 오른눈에서는 점이 왼쪽에, 왼눈에서는 오른쪽에 보입니다. 기둥 하나의 두 상을 한 줄에 겹쳐 놓고 두 줄은 따로 봅니다.",
+   "takeaway": "주황 두 점 사이와 파랑 두 점 사이를 견주어 보세요.",
+   "chips": [
+    [
+     "주황 z=2",
+     "1"
+    ],
+    [
+     "파랑 z=4",
+     "0.5"
+    ],
+    [
+     "비교",
+     "간격 2 → 2/z"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "두 눈",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -1,
+        "max": 1,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.3,
+        "max": 2.6,
+        "name": "",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "왼눈 −1 · 오른눈 +1",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.5,
+           1.65
+          ],
+          [
+           -0.5,
+           2.15
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.5,
+           1.65
+          ],
+          [
+           0.5,
+           2.15
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -0.5,
+           2.15
+          ]
+         ],
+         "small": true,
+         "tone": "amber",
+         "tag": "오른"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           0.5,
+           2.15
+          ]
+         ],
+         "small": true,
+         "tone": "amber",
+         "tag": "왼"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.25,
+           0.65
+          ],
+          [
+           -0.25,
+           0.9
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.25,
+           0.65
+          ],
+          [
+           0.25,
+           0.9
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -0.25,
+           0.9
+          ]
+         ],
+         "small": true,
+         "tone": "sky",
+         "tag": "오른"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           0.25,
+           0.9
+          ]
+         ],
+         "small": true,
+         "tone": "sky",
+         "tag": "왼"
+        }
+       ]
+      }
+     },
+     "plan": {
+      "type": "screen",
+      "w": 180,
+      "h": 140,
+      "facing": "viewer",
+      "name": "도면",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "equal": true,
+       "title": "길이 2 : 2",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true,
+      "label": "투시 투영",
+      "labelTone": "teal"
+     },
+     "parallel": {
+      "from": "posts",
+      "to": "plan",
+      "relation": true,
+      "label": "평행 투영",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "깊이 2에서는 1, 깊이 4에서는 0.5만큼 어긋난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "정리",
+   "title": "높이를 잴까요, 거리를 느낄까요?",
+   "body": "같은 기둥에서 두 결과가 나왔습니다. 거리감이 필요한 거리 풍경에는 사진처럼 먼 것을 작게 그립니다. 제작 도면에서는 판에 나란한 두 기둥을 같은 축척으로 그려 길이를 비교합니다.",
+   "takeaway": "어느 화면에서 먼 기둥이 절반인지 찾으세요.",
+   "chips": [
+    [
+     "주황 z=2",
+     "1"
+    ],
+    [
+     "파랑 z=4",
+     "0.5"
+    ],
+    [
+     "비교",
+     "사진"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "posts": {
+      "type": "pillar",
+      "name": "기둥 h=2",
+      "tag": "왼 z=2 · 오른 z=4",
+      "nameSide": "below"
+     },
+     "box": {
+      "type": "pinhole-camera",
+      "name": "바늘구멍 사진기",
+      "nameSide": "below",
+      "tag": "구멍 0"
+     },
+     "photo": {
+      "type": "screen",
+      "w": 198,
+      "h": 170,
+      "facing": "viewer",
+      "name": "사진",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": false,
+        "zero": false
+       },
+       "equal": true,
+       "title": "2 : 1",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           1
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "plan": {
+      "type": "screen",
+      "w": 180,
+      "h": 140,
+      "facing": "viewer",
+      "name": "도면",
+      "nameSide": "left",
+      "plot": {
+       "x": {
+        "min": -2,
+        "max": 2,
+        "name": "x",
+        "ticks": false,
+        "zero": false
+       },
+       "y": {
+        "min": -0.7,
+        "max": 2.8,
+        "name": "y",
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "equal": true,
+       "title": "길이 2 : 2",
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4,
+           0
+          ],
+          [
+           1.4,
+           0
+          ]
+         ],
+         "tone": "gray",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1,
+           0
+          ],
+          [
+           -1,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "dash": "none"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "dash": "none"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           -1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "dots",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "small": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "source": {
+      "from": "posts",
+      "to": "box",
+      "relation": true
+     },
+     "persp": {
+      "from": "box",
+      "to": "photo",
+      "relation": true,
+      "label": "투시 투영",
+      "labelTone": "teal"
+     },
+     "parallel": {
+      "from": "posts",
+      "to": "plan",
+      "relation": true,
+      "label": "평행 투영",
+      "labelTone": "teal"
+     }
+    },
+    "memo": null
+   },
+   "description": "사진은 2 대 1, 도면은 2 대 2다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["camera", "pillar", "pinhole-camera", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"posts": [0, 0], "box": [18.5, 0], "photo": [18.5, 24.5], "plan": [0, 22.7]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

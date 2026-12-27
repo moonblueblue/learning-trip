@@ -5069,14 +5069,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "47",
-              "ref": "hci-graphics/triangle-rasterization"
+              "ref": "hci-graphics/projection"
             },
             {
               "id": "48",
-              "ref": "hci-graphics/depth-buffer"
+              "ref": "hci-graphics/triangle-rasterization"
             },
             {
               "id": "49",
+              "ref": "hci-graphics/depth-buffer"
+            },
+            {
+              "id": "50",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5089,23 +5093,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5118,23 +5122,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17966,6 +17970,19 @@ const courseCatalog = {
           "page": "hci-graphics/scene-graphs.html"
         },
         {
+          "id": "projection",
+          "title": "투시 투영",
+          "titleEn": "Perspective projection",
+          "question": "길이가 같은 기둥 두 개가 사진에서는 먼 쪽이 더 작게 찍히는 것을, 계산 하나로 나타낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/scene-graphs",
+            "math/rotation-translation",
+            "math/orthogonal-projection"
+          ],
+          "page": "hci-graphics/projection.html"
+        },
+        {
           "id": "press-to-pixels",
           "title": "입력에서 화면까지",
           "titleEn": "From input to screen",
@@ -20778,6 +20795,7 @@ const courseCatalog = {
     "hci-graphics/transform-order": "hci-graphics",
     "hci-graphics/meshes": "hci-graphics",
     "hci-graphics/scene-graphs": "hci-graphics",
+    "hci-graphics/projection": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
