@@ -5709,6 +5709,19 @@ const courseCatalog = {
               "ref": "server-cloud/machines-fail"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "서버 하드웨어와 설치",
+          "titleEn": "Servers & setup",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "4",
+              "ref": "server-cloud/server-anatomy"
+            }
+          ]
         }
       ]
     },
@@ -19746,6 +19759,24 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "server-cloud/own-or-rent.html"
+        },
+        {
+          "id": "server-anatomy",
+          "title": "둘씩 든 부품",
+          "titleEn": "Parts that come in twos",
+          "question": "같은 CPU 를 쓴 게임용 PC 와 데이터 센터의 서버를 열어 보면, 서버에만 둘씩 들어 있는 것은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/machines-fail",
+            "computing-basics/cpu-io",
+            "computer-architecture/io-basics",
+            "computer-architecture/error-codes",
+            "computer-architecture/raid",
+            "os/os-fault-tolerance",
+            "computer-architecture/faults",
+            "linux/hotplug"
+          ],
+          "page": "server-cloud/server-anatomy.html"
         }
       ]
     },
@@ -21541,6 +21572,7 @@ const courseCatalog = {
     "server-cloud/request-to-device": "server-cloud",
     "server-cloud/own-or-rent": "server-cloud",
     "server-cloud/machines-fail": "server-cloud",
+    "server-cloud/server-anatomy": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
