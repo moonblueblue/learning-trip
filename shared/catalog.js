@@ -5213,6 +5213,10 @@ const courseCatalog = {
             {
               "id": "69",
               "ref": "hci-graphics/encodings"
+            },
+            {
+              "id": "70",
+              "ref": "hci-graphics/fields"
             }
           ]
         }
@@ -18328,6 +18332,20 @@ const courseCatalog = {
             "hci-graphics/contrast-color"
           ],
           "page": "hci-graphics/encodings.html"
+        },
+        {
+          "id": "fields",
+          "title": "벡터장",
+          "titleEn": "Vector field",
+          "question": "태풍 주변의 바람이 어디로 얼마나 세게 부는지 지도에 어떻게 그릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/vectors",
+            "hci-graphics/encodings",
+            "hci-graphics/vis-pipeline",
+            "hci-graphics/color-models"
+          ],
+          "page": "hci-graphics/fields.html"
         }
       ]
     },
@@ -21125,6 +21143,7 @@ const courseCatalog = {
     "hci-graphics/animation-principles": "hci-graphics",
     "hci-graphics/vis-pipeline": "hci-graphics",
     "hci-graphics/encodings": "hci-graphics",
+    "hci-graphics/fields": "hci-graphics",
     "linux/linux-everywhere": "linux",
     "linux/distributions": "linux",
     "linux/free-software": "linux",
