@@ -4904,6 +4904,10 @@ const courseCatalog = {
             },
             {
               "id": "21",
+              "ref": "hci-graphics/gui-components"
+            },
+            {
+              "id": "22",
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
@@ -4916,27 +4920,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "hci-graphics/usability"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/formative-summative"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/heuristic-evaluation"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/qualitative-quantitative"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/study-design"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -4949,35 +4953,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "hci-graphics/accessibility"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/design-impact"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -4990,35 +4994,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/vector-images"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/coordinate-systems"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/frame-rate"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/affine-transforms"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/transform-order"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/meshes"
             }
           ]
@@ -5031,15 +5035,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5052,23 +5056,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5081,23 +5085,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17868,6 +17872,21 @@ const courseCatalog = {
             "computing-basics/intellectual-property"
           ],
           "page": "hci-graphics/press-to-pixels.html"
+        },
+        {
+          "id": "gui-components",
+          "title": "GUI 구성 요소",
+          "titleEn": "GUI components",
+          "question": "처음 쓰는 프로그램에서도 창을 닫는 X 단추와 '파일' 메뉴를 바로 찾는 것은 왜일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/prototyping",
+            "hci-graphics/constraints-conventions",
+            "hci-graphics/affordances-signifiers",
+            "os/shell",
+            "programming-languages/reactive"
+          ],
+          "page": "hci-graphics/gui-components.html"
         }
       ]
     },
@@ -20605,6 +20624,7 @@ const courseCatalog = {
     "hci-graphics/personas-journeys": "hci-graphics",
     "hci-graphics/participatory-design": "hci-graphics",
     "hci-graphics/prototyping": "hci-graphics",
+    "hci-graphics/gui-components": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
     "hci-graphics/usability": "hci-graphics",
     "hci-graphics/formative-summative": "hci-graphics",
