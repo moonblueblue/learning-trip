@@ -4751,6 +4751,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "programming-languages/bytecode-compiler"
+            },
+            {
+              "id": "54",
+              "ref": "programming-languages/runtime-systems"
             }
           ]
         }
@@ -17025,6 +17029,21 @@ const courseCatalog = {
             "algorithms/hash"
           ],
           "page": "programming-languages/bytecode-compiler.html"
+        },
+        {
+          "id": "runtime-systems",
+          "title": "런타임 시스템",
+          "titleEn": "Runtime system",
+          "question": "바이트코드 가상 머신은 명령어를 실행하는 일 말고 무엇을 더 맡을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/bytecode-compiler",
+            "programming-languages/garbage-collection",
+            "os/sandbox",
+            "os/syscall",
+            "os/threads"
+          ],
+          "page": "programming-languages/runtime-systems.html"
         }
       ]
     },
@@ -20313,6 +20332,7 @@ const courseCatalog = {
     "programming-languages/intermediate-code": "programming-languages",
     "programming-languages/stack-vm": "programming-languages",
     "programming-languages/bytecode-compiler": "programming-languages",
+    "programming-languages/runtime-systems": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
