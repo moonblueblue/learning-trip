@@ -4692,10 +4692,14 @@ const courseCatalog = {
             },
             {
               "id": "43",
-              "ref": "programming-languages/channels-actors"
+              "ref": "programming-languages/lazy-evaluation"
             },
             {
               "id": "44",
+              "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "45",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4708,23 +4712,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16940,6 +16944,20 @@ const courseCatalog = {
             "algorithms/tree-balance"
           ],
           "page": "programming-languages/persistent-structures.html"
+        },
+        {
+          "id": "lazy-evaluation",
+          "title": "지연 평가",
+          "titleEn": "Lazy evaluation",
+          "question": "끝없는 수열 1, 2, 3, … 에서 처음 다섯 개만 꺼내 쓰는 프로그램은 끝날 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/functional-style",
+            "programming-languages/parameter-passing",
+            "programming-languages/evaluation-order",
+            "algorithms/dynamic"
+          ],
+          "page": "programming-languages/lazy-evaluation.html"
         }
       ]
     },
@@ -20217,6 +20235,7 @@ const courseCatalog = {
     "programming-languages/type-inference": "programming-languages",
     "programming-languages/functional-style": "programming-languages",
     "programming-languages/persistent-structures": "programming-languages",
+    "programming-languages/lazy-evaluation": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
