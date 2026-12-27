@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="운영체제가 멈춰 SSH 로도 닿지 않는 서버를, 데이터 센터에 가지 않고 어떻게 다시 켤까요?">
+<title>운영체제가 멈춰도 닿는 길</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=139f74d6d72ec1cd"></script>
+<script defer blocking="render" src="./bmc.en.js?v=a47d1eb791c8c25d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 서버 한 대</p>
+    <h1>운영체제가 멈춰도 닿는 길</h1>
+    <p>운영체제가 멈춰 SSH 로도 닿지 않는 서버를, 데이터 센터에 가지 않고 어떻게 다시 켤까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">멈춘 서버로 가는 두 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">멈춘 서버로 가는 두 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/bmc.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 온도와 팬, 전압은 예로 든 값이다. 서버를 만든 회사마다 이 작은 컴퓨터를 저마다의 이름으로 부르지만 하는 일은 같다. 이 길이 뚫렸을 때의 위험은 보안 주제가, 이 길로 부팅 차례를 바꾸는 일은 뒤 레슨이 다룬다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "운영체제가 멈춰 SSH 로도 닿지 않는 서버를, 데이터 센터에 가지 않고 어떻게 다시 켤까요?",
+ "terms": [
+  {
+   "term": "베이스보드 관리 컨트롤러",
+   "meaning": "서버 보드 위에서 운영체제와 따로 전원을 받아 도는 작은 컴퓨터로, 온도·팬·전압을 재고 서버 전원을 켜고 끄며 화면과 키보드를 네트워크로 넘겨준다",
+   "step": 2
+  },
+  {
+   "term": "대역 외 관리",
+   "meaning": "서비스용 네트워크와 운영체제를 거치지 않고, 따로 둔 관리용 네트워크와 베이스보드 관리 컨트롤러로 서버를 살피고 다루는 일",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "접속해 보기",
+   "role": "문제",
+   "title": "SSH 로는 닿지 않습니다",
+   "body": "한밤에 서버의 운영체제가 멈췄습니다. SSH 는 운영체제 안에서 도는 프로그램이 받아 주는 원격 접속이라, 운영체제가 멈추면 함께 끊깁니다. 데이터 센터에 가지 않고 다시 켤 길이 있을까요?",
+   "takeaway": "관리자 화면에서 서버로 가는 길이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "안 됨"
+    ],
+    [
+     "서버",
+     "멈춤"
+    ],
+    [
+     "다른 길",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "접속 시도",
+       "응답 없음"
+      ],
+      "w": 150,
+      "rowTone": {
+       "1": "red"
+      }
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "stopped",
+      "tag": "운영체제 멈춤",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "q": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": "SSH",
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "s",
+      "to": "sv"
+     }
+    },
+    "memo": null
+   },
+   "description": "관리자 화면에서 서버로 가는 SSH 의 길이 끊겼습니다. 화면에는 접속 시도, 응답 없음이라고 적혀 있고, 서버는 회색으로 운영체제 멈춤입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보드 보기",
+   "role": "해 보기",
+   "title": "보드 위에 작은 컴퓨터가 따로 켜져 있습니다",
+   "body": "서버 보드에는 작은 컴퓨터가 하나 더 있습니다. 전원을 따로 받아, 운영체제가 멈춰도 서버가 꺼져도 돕니다. 서버 뒤의 관리 포트로 관리 네트워크에만 이어진 이것이 베이스보드 관리 컨트롤러(BMC)입니다.",
+   "takeaway": "멈춘 서버 옆에서 켜져 있는 것을 찾아보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "안 됨"
+    ],
+    [
+     "서버",
+     "멈춤"
+    ],
+    [
+     "다른 길",
+     "따로 켜짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "접속 시도",
+       "응답 없음"
+      ],
+      "w": 150,
+      "rowTone": {
+       "1": "red"
+      }
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "stopped",
+      "tag": "운영체제 멈춤",
+      "tagTone": "gray"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": false,
+      "done": true,
+      "tag": "따로 전원, 켜짐",
+      "tagTone": "green"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 3.9,
+      "dy": -3.4,
+      "align": "left",
+      "text": "베이스보드 관리 컨트롤러",
+      "sub": "서버 보드 위, 관리 네트워크에만"
+     }
+    },
+    "links": {
+     "q": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": "SSH",
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "s",
+      "to": "sv"
+     },
+     "m": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "sv",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "회색으로 멈춘 서버에 베이스보드 관리 컨트롤러가 이어져 있습니다. 이것은 초록이고 따로 전원, 켜짐, 서버 보드 위, 관리 네트워크에만이라고 적혀 있습니다. SSH 의 길은 끊긴 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상태 읽기",
+   "role": "해 보기",
+   "title": "따로 난 길로 온도와 팬을 읽습니다",
+   "body": "이 컨트롤러는 서버의 온도, 팬, 전압을 잽니다. 그 값을 관리 네트워크로 관리자에게 보냅니다. 운영체제를 거치지 않는 이 일이 대역 외 관리입니다.",
+   "takeaway": "서버에서 관리자 화면까지 값이 어느 길로 갔는지 따라가 보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "안 됨"
+    ],
+    [
+     "서버",
+     "멈춤"
+    ],
+    [
+     "다른 길",
+     "상태 읽음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "온도 62도",
+       "팬 정상",
+       "전압 정상"
+      ],
+      "w": 150,
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "stopped",
+      "tag": "운영체제 멈춤",
+      "tagTone": "gray"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": false,
+      "done": true,
+      "tag": "따로 전원, 켜짐",
+      "tagTone": "green"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 3.9,
+      "dy": -3.4,
+      "align": "left",
+      "text": "베이스보드 관리 컨트롤러",
+      "sub": "서버 보드 위, 관리 네트워크에만"
+     }
+    },
+    "links": {
+     "q": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": "SSH",
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "s",
+      "to": "sv"
+     },
+     "m": {
+      "carry": {
+       "value": "온도, 팬, 전압",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "sv",
+      "to": "b"
+     },
+     "o": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "읽은 값",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "대역 외 관리",
+      "labelTone": "teal",
+      "via": null,
+      "bend": "y",
+      "fromPart": null,
+      "toPart": null,
+      "from": "b",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "멈춘 서버에서 베이스보드 관리 컨트롤러로, 거기서 대역 외 관리라고 적힌 꺾인 길로 관리자 화면에 값이 갑니다. 화면에는 온도 62도, 팬 정상, 전압 정상이 뜹니다. SSH 의 길은 끊긴 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "화면 넘겨받기",
+   "role": "해 보기",
+   "title": "멈춘 서버의 화면도 볼 수 있습니다",
+   "body": "컨트롤러는 서버의 화면과 키보드도 네트워크로 넘겨줍니다. 글자 화면만 넘기는 것은 SOL이라고 합니다. 화면에 커널 패닉이 떠 있으니 멈춘 까닭을 알았습니다.",
+   "takeaway": "관리자 화면의 글이 앞 단계와 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "안 됨"
+    ],
+    [
+     "서버",
+     "멈춤"
+    ],
+    [
+     "다른 길",
+     "화면 봄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "서버의 화면",
+       "커널 패닉",
+       "키보드 이어짐"
+      ],
+      "w": 150,
+      "rowTone": {
+       "1": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "stopped",
+      "tag": "운영체제 멈춤",
+      "tagTone": "gray"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": false,
+      "done": true,
+      "tag": "따로 전원, 켜짐",
+      "tagTone": "green"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 3.9,
+      "dy": -3.4,
+      "align": "left",
+      "text": "베이스보드 관리 컨트롤러",
+      "sub": "서버 보드 위, 관리 네트워크에만"
+     }
+    },
+    "links": {
+     "q": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": "SSH",
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "s",
+      "to": "sv"
+     },
+     "m": {
+      "carry": {
+       "value": "화면, 키보드",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "sv",
+      "to": "b"
+     },
+     "o": {
+      "carry": {
+       "value": "화면, 키보드",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "대역 외 관리",
+      "labelTone": "teal",
+      "bend": "y",
+      "from": "b",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 길로 이번에는 서버의 화면이 관리자 화면에 갑니다. 관리자 화면에는 서버의 화면, 커널 패닉, 키보드 이어짐이라고 뜹니다. 서버는 여전히 회색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "전원 다루기",
+   "role": "답",
+   "title": "컨트롤러에 시켜 전원을 껐다 켭니다",
+   "body": "관리자가 컨트롤러에 전원을 껐다 켜라고 보냅니다. ipmitool 이라는 명령이 IPMI 표준으로 보내고, 새 표준 Redfish 는 HTTPS 요청으로 보냅니다. 컨트롤러가 전원을 다시 넣자 서버가 켜집니다.",
+   "takeaway": "명령이 거쳐 간 곳과 서버의 색을 보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "아직"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ],
+    [
+     "다른 길",
+     "전원 켬"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "전원",
+       "껐다 켜기"
+      ],
+      "w": 150
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "running",
+      "tag": "켜짐",
+      "tagTone": "green",
+      "reveal": [
+       "run",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": false,
+      "done": true,
+      "tag": "따로 전원, 켜짐",
+      "tagTone": "green"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 3.9,
+      "dy": -3.4,
+      "align": "left",
+      "text": "베이스보드 관리 컨트롤러",
+      "sub": "서버 보드 위, 관리 네트워크에만"
+     }
+    },
+    "links": {
+     "q": {
+      "reference": true,
+      "label": "SSH",
+      "from": "s",
+      "to": "sv"
+     },
+     "m": {
+      "carry": {
+       "value": "전원",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "b",
+      "to": "sv"
+     },
+     "o": {
+      "carry": {
+       "value": "명령",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "대역 외 관리",
+      "labelTone": "teal",
+      "bend": "x",
+      "from": "s",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "관리자 화면에서 대역 외 관리의 길로 베이스보드 관리 컨트롤러에 명령이 가고, 거기서 서버로 전원이 갑니다. 닿으면 회색이던 서버가 초록으로 켜집니다. 관리자 화면에는 전원 껐다 켜기라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평소의 길",
+   "role": "사례",
+   "title": "운영체제가 살아 있으면 SSH 로 갑니다",
+   "body": "이제 운영체제가 돌고 있으니 SSH 가 다시 이어집니다. 앱을 고치거나 로그를 보는 평소의 일은 SSH 로 합니다. 대역 외 관리는 운영체제가 받아 주지 못할 때를 위해 남겨 둡니다.",
+   "takeaway": "이번에는 두 길 가운데 어느 쪽에 화살표가 있는지 보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "됨"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ],
+    [
+     "다른 길",
+     "남겨 둠"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "접속 시도",
+       "됨"
+      ],
+      "w": 150,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "running",
+      "tag": "켜짐",
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": false,
+      "done": true,
+      "tag": "따로 전원, 켜짐",
+      "tagTone": "green"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 3.9,
+      "dy": -3.4,
+      "align": "left",
+      "text": "베이스보드 관리 컨트롤러",
+      "sub": "서버 보드 위, 관리 네트워크에만"
+     }
+    },
+    "links": {
+     "q": {
+      "label": "SSH",
+      "from": "s",
+      "to": "sv",
+      "carry": {
+       "value": "앱 고치기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "m": {
+      "from": "sv",
+      "to": "b",
+      "reference": true
+     },
+     "o": {
+      "label": "대역 외 관리",
+      "labelTone": "teal",
+      "bend": "x",
+      "from": "s",
+      "to": "b",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "관리자 화면에서 서버로 SSH 화살표가 갑니다. 화면에는 접속 시도, 됨이라고 적혀 있습니다. 대역 외 관리의 길은 옅은 선으로 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손님의 길",
+   "role": "사례",
+   "title": "손님은 이 컨트롤러에 닿지 못합니다",
+   "body": "이 길에 아무나 닿으면 서버의 전원도 끌 수 있습니다. 그래서 관리 네트워크를 손님이 쓰는 서비스 네트워크와 갈라 둡니다. 손님은 서버에 주문을 보낼 수 있어도 컨트롤러에는 닿지 못합니다.",
+   "takeaway": "손님에게서 나온 두 길의 끝을 견주어 보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "됨"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ],
+    [
+     "다른 길",
+     "손님 막힘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "접속 시도",
+       "됨"
+      ],
+      "w": 150,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "running",
+      "tag": "켜짐",
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": false,
+      "done": true,
+      "tag": "따로 전원, 켜짐",
+      "tagTone": "green"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 3.9,
+      "dy": -3.4,
+      "align": "left",
+      "text": "베이스보드 관리 컨트롤러",
+      "sub": "서버 보드 위, 관리 네트워크에만"
+     },
+     "g": {
+      "type": "person",
+      "color": "apricot",
+      "label": "손님"
+     }
+    },
+    "links": {
+     "q": {
+      "label": "SSH",
+      "from": "s",
+      "to": "sv",
+      "reference": true
+     },
+     "m": {
+      "from": "sv",
+      "to": "b",
+      "reference": true
+     },
+     "o": {
+      "label": "대역 외 관리",
+      "labelTone": "teal",
+      "bend": "x",
+      "from": "s",
+      "to": "b",
+      "reference": true
+     },
+     "c": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "서비스 네트워크",
+      "labelTone": null,
+      "via": null,
+      "bend": "x",
+      "fromPart": null,
+      "toPart": null,
+      "from": "g",
+      "to": "sv"
+     },
+     "d": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": "전원 끄기",
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "g",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위의 손님에게서 서비스 네트워크로 서버에 주문이 갑니다. 손님에게서 베이스보드 관리 컨트롤러로 가는 전원 끄기의 길은 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 멈추면",
+   "role": "정리",
+   "title": "운영체제와 다른 길이라 멈춰도 남습니다",
+   "body": "운영체제가 또 멈추면 SSH 도 손님의 주문도 함께 끊깁니다. 하지만 따로 전원을 받는 컨트롤러와 관리 네트워크는 그대로라, 관리자는 자리에서 전원을 다시 켤 수 있습니다.",
+   "takeaway": "끊긴 길과 남은 길을 갈라 보세요.",
+   "chips": [
+    [
+     "SSH 접속",
+     "안 됨"
+    ],
+    [
+     "서버",
+     "멈춤"
+    ],
+    [
+     "다른 길",
+     "그대로 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "관리자 화면",
+      "tabTone": "paper",
+      "rows": [
+       "전원",
+       "껐다 켜기"
+      ],
+      "w": 150
+     },
+     "sv": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "below",
+      "run": "stopped",
+      "tag": "운영체제 멈춤",
+      "tagTone": "gray"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": false,
+      "done": true,
+      "tag": "따로 전원, 켜짐",
+      "tagTone": "green"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 3.9,
+      "dy": -3.4,
+      "align": "left",
+      "text": "베이스보드 관리 컨트롤러",
+      "sub": "서버 보드 위, 관리 네트워크에만"
+     },
+     "g": {
+      "type": "person",
+      "color": "apricot",
+      "label": "손님"
+     }
+    },
+    "links": {
+     "q": {
+      "label": "SSH",
+      "from": "s",
+      "to": "sv",
+      "cut": true
+     },
+     "m": {
+      "from": "sv",
+      "to": "b",
+      "reference": true
+     },
+     "o": {
+      "label": "대역 외 관리",
+      "labelTone": "teal",
+      "bend": "x",
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "명령",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "cut": true,
+      "label": "서비스 네트워크",
+      "bend": "x",
+      "from": "g",
+      "to": "sv"
+     },
+     "d": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": "전원 끄기",
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "g",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "서버가 회색으로 멈춰 관리자 화면에서 서버로 가는 길과 손님에게서 서버로 가는 길이 끊겼습니다. 관리자 화면에서 대역 외 관리의 길로 베이스보드 관리 컨트롤러에 가는 화살표만 남아 있고, 컨트롤러는 초록입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, -18], "sv": [0, 0], "b": [12.5, 0], "g": [12.5, 15.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

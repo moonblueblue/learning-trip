@@ -5740,6 +5740,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "server-cloud/parts-replacement"
+            },
+            {
+              "id": "8",
+              "ref": "server-cloud/bmc"
             }
           ]
         }
@@ -19887,6 +19891,22 @@ const courseCatalog = {
             "computer-architecture/storage-devices"
           ],
           "page": "server-cloud/parts-replacement.html"
+        },
+        {
+          "id": "bmc",
+          "title": "운영체제가 멈춰도 닿는 길",
+          "titleEn": "A way in when the OS has stopped",
+          "question": "운영체제가 멈춰 SSH 로도 닿지 않는 서버를, 데이터 센터에 가지 않고 어떻게 다시 켤까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/parts-replacement",
+            "linux/sysadmin",
+            "linux/ssh-keys",
+            "network/vlan",
+            "network/dmz",
+            "os/os-fault-tolerance"
+          ],
+          "page": "server-cloud/bmc.html"
         }
       ]
     },
@@ -21688,6 +21708,7 @@ const courseCatalog = {
     "server-cloud/server-anatomy": "server-cloud",
     "server-cloud/memory-errors": "server-cloud",
     "server-cloud/parts-replacement": "server-cloud",
+    "server-cloud/bmc": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
