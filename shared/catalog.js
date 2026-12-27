@@ -4799,6 +4799,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "programming-languages/basic-blocks"
+            },
+            {
+              "id": "66",
+              "ref": "programming-languages/register-allocation"
             }
           ]
         },
@@ -4810,23 +4814,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -17321,6 +17325,21 @@ const courseCatalog = {
           "page": "programming-languages/basic-blocks.html"
         },
         {
+          "id": "register-allocation",
+          "title": "레지스터 할당",
+          "titleEn": "Register allocation",
+          "question": "변수는 열 개인데 레지스터가 네 개뿐이면, 어느 변수를 레지스터에 두고 어느 변수를 메모리로 내보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/basic-blocks",
+            "programming-languages/code-generation",
+            "computer-architecture/registers",
+            "math/coloring",
+            "computer-architecture/latency-numbers"
+          ],
+          "page": "programming-languages/register-allocation.html"
+        },
+        {
           "id": "semantics-approaches",
           "title": "의미론",
           "titleEn": "Semantics",
@@ -20840,6 +20859,7 @@ const courseCatalog = {
     "programming-languages/runtime-systems": "programming-languages",
     "programming-languages/code-generation": "programming-languages",
     "programming-languages/basic-blocks": "programming-languages",
+    "programming-languages/register-allocation": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "programming-languages/lambda-calculus": "programming-languages",
