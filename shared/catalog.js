@@ -4791,6 +4791,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "programming-languages/runtime-systems"
+            },
+            {
+              "id": "64",
+              "ref": "programming-languages/code-generation"
             }
           ]
         }
@@ -17245,6 +17249,20 @@ const courseCatalog = {
             "algorithms/hash"
           ],
           "page": "programming-languages/runtime-objects.html"
+        },
+        {
+          "id": "code-generation",
+          "title": "명령어 선택",
+          "titleEn": "Instruction selection",
+          "question": "a = b * 4 + c를 실제 CPU 명령어로 옮길 때, 곱하기 4는 어떤 명령어로 바꾸는 것이 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/intermediate-code",
+            "computer-architecture/isa",
+            "computer-architecture/multiply-divide",
+            "computer-architecture/hazards"
+          ],
+          "page": "programming-languages/code-generation.html"
         }
       ]
     },
@@ -20665,6 +20683,7 @@ const courseCatalog = {
     "programming-languages/stack-vm": "programming-languages",
     "programming-languages/bytecode-compiler": "programming-languages",
     "programming-languages/runtime-systems": "programming-languages",
+    "programming-languages/code-generation": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
