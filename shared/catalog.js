@@ -5756,6 +5756,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "server-cloud/imaging"
+            },
+            {
+              "id": "12",
+              "ref": "server-cloud/first-boot"
             }
           ]
         },
@@ -5767,11 +5771,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "server-cloud/consolidation"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "server-cloud/vcpu"
             }
           ]
@@ -20010,6 +20014,22 @@ const courseCatalog = {
             "linux/repositories"
           ],
           "page": "server-cloud/imaging.html"
+        },
+        {
+          "id": "first-boot",
+          "title": "처음 켜질 때 받아 오는 값",
+          "titleEn": "The values fetched at first boot",
+          "question": "같은 이미지로 켠 서버 100대가 첫 부팅 때 저마다 다른 이름·주소·SSH 키를 갖게 하려면, 그 값은 어디서 받아 올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/imaging",
+            "computing-basics/metadata",
+            "linux/ssh-keys",
+            "linux/accounts",
+            "linux/units",
+            "linux/system-logs"
+          ],
+          "page": "server-cloud/first-boot.html"
         }
       ]
     },
@@ -21815,6 +21835,7 @@ const courseCatalog = {
     "server-cloud/firmware": "server-cloud",
     "server-cloud/netboot": "server-cloud",
     "server-cloud/imaging": "server-cloud",
+    "server-cloud/first-boot": "server-cloud",
     "server-cloud/consolidation": "server-cloud",
     "server-cloud/vcpu": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
