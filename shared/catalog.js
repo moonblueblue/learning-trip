@@ -4716,6 +4716,10 @@ const courseCatalog = {
             },
             {
               "id": "49",
+              "ref": "programming-languages/async-await"
+            },
+            {
+              "id": "50",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4728,31 +4732,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "programming-languages/stack-frames"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "programming-languages/nonlocal-access"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4765,19 +4769,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -16530,6 +16534,20 @@ const courseCatalog = {
           "page": "programming-languages/channels-actors.html"
         },
         {
+          "id": "async-await",
+          "title": "비동기 함수",
+          "titleEn": "Async function",
+          "question": "서버 답을 기다리는 코드를 콜백 안에 콜백을 넣지 않고 위에서 아래로 읽히게 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/generators",
+            "software-engineering/async",
+            "os/epoll",
+            "os/blocking-io"
+          ],
+          "page": "programming-languages/async-await.html"
+        },
+        {
           "id": "garbage-collection",
           "title": "쓰레기 수집",
           "titleEn": "Garbage collection",
@@ -20475,6 +20493,7 @@ const courseCatalog = {
     "programming-languages/event-driven": "programming-languages",
     "programming-languages/reactive": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
+    "programming-languages/async-await": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
     "programming-languages/stack-frames": "programming-languages",
