@@ -4797,6 +4797,19 @@ const courseCatalog = {
               "ref": "programming-languages/code-generation"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "의미론(심화)",
+          "titleEn": "Semantics",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "65",
+              "ref": "programming-languages/semantics-approaches"
+            }
+          ]
         }
       ]
     },
@@ -17263,6 +17276,20 @@ const courseCatalog = {
             "computer-architecture/hazards"
           ],
           "page": "programming-languages/code-generation.html"
+        },
+        {
+          "id": "semantics-approaches",
+          "title": "의미론",
+          "titleEn": "Semantics",
+          "question": "'x = x + 1 의 뜻'을 말 대신 정확하게 적으려면 어떤 방법이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/functions-math",
+            "software-engineering/pre-postconditions",
+            "programming-languages/translation-pipeline",
+            "programming-languages/environments"
+          ],
+          "page": "programming-languages/semantics-approaches.html"
         }
       ]
     },
@@ -20684,6 +20711,7 @@ const courseCatalog = {
     "programming-languages/bytecode-compiler": "programming-languages",
     "programming-languages/runtime-systems": "programming-languages",
     "programming-languages/code-generation": "programming-languages",
+    "programming-languages/semantics-approaches": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
