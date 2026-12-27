@@ -4795,6 +4795,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "programming-languages/code-generation"
+            },
+            {
+              "id": "65",
+              "ref": "programming-languages/basic-blocks"
             }
           ]
         },
@@ -4806,11 +4810,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "programming-languages/hoare-logic"
             }
           ]
@@ -17286,6 +17290,21 @@ const courseCatalog = {
           "page": "programming-languages/code-generation.html"
         },
         {
+          "id": "basic-blocks",
+          "title": "기본 블록",
+          "titleEn": "Basic block",
+          "question": "3주소 코드 목록에서 '한 번 들어가면 끝까지 차례로 실행되는 덩어리'를 어떻게 잘라 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/code-generation",
+            "programming-languages/intermediate-code",
+            "programming-languages/control-flow",
+            "math/degree-direction",
+            "math/paths-cycles"
+          ],
+          "page": "programming-languages/basic-blocks.html"
+        },
+        {
           "id": "semantics-approaches",
           "title": "의미론",
           "titleEn": "Semantics",
@@ -20747,6 +20766,7 @@ const courseCatalog = {
     "programming-languages/bytecode-compiler": "programming-languages",
     "programming-languages/runtime-systems": "programming-languages",
     "programming-languages/code-generation": "programming-languages",
+    "programming-languages/basic-blocks": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
