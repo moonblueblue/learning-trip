@@ -4656,6 +4656,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "programming-languages/generics"
+            },
+            {
+              "id": "37",
+              "ref": "programming-languages/subtyping"
             }
           ]
         },
@@ -4667,11 +4671,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4684,23 +4688,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16806,6 +16810,21 @@ const courseCatalog = {
             "algorithms/abstract-data-types"
           ],
           "page": "programming-languages/generics.html"
+        },
+        {
+          "id": "subtyping",
+          "title": "하위 자료형",
+          "titleEn": "Subtype",
+          "question": "'동물'을 받는 함수에 '고양이'를 넘겨도 될까요? '고양이'를 받는 함수에 '동물'을 넘기면요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/polymorphism",
+            "programming-languages/inheritance",
+            "programming-languages/dynamic-binding",
+            "software-engineering/design-patterns",
+            "math/orders"
+          ],
+          "page": "programming-languages/subtyping.html"
         }
       ]
     },
@@ -19996,6 +20015,7 @@ const courseCatalog = {
     "programming-languages/mixins-composition": "programming-languages",
     "programming-languages/polymorphism": "programming-languages",
     "programming-languages/generics": "programming-languages",
+    "programming-languages/subtyping": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
