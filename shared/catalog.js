@@ -4708,10 +4708,14 @@ const courseCatalog = {
             },
             {
               "id": "47",
-              "ref": "programming-languages/channels-actors"
+              "ref": "programming-languages/reactive"
             },
             {
               "id": "48",
+              "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "49",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4724,31 +4728,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "programming-languages/stack-frames"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "programming-languages/nonlocal-access"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4761,19 +4765,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -17134,6 +17138,22 @@ const courseCatalog = {
           "page": "programming-languages/event-driven.html"
         },
         {
+          "id": "reactive",
+          "title": "반응형 프로그래밍",
+          "titleEn": "Reactive programming",
+          "question": "표에서 숫자 하나를 고치면, 그 숫자를 쓰는 합계와 그래프는 어떻게 저절로 바뀔까요? 그러려면 앱을 어떤 부분으로 나눠야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/event-driven",
+            "math/dags",
+            "algorithms/topological-sort",
+            "software-engineering/event-driven",
+            "software-engineering/modules",
+            "software-engineering/architecture-styles"
+          ],
+          "page": "programming-languages/reactive.html"
+        },
+        {
           "id": "nonlocal-access",
           "title": "접근 링크",
           "titleEn": "Access link",
@@ -20453,6 +20473,7 @@ const courseCatalog = {
     "programming-languages/generators": "programming-languages",
     "programming-languages/logic-programming": "programming-languages",
     "programming-languages/event-driven": "programming-languages",
+    "programming-languages/reactive": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",

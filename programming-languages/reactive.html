@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="표에서 숫자 하나를 고치면, 그 숫자를 쓰는 합계와 그래프는 어떻게 저절로 바뀔까요? 그러려면 앱을 어떤 부분으로 나눠야 할까요?">
+<title>반응형 프로그래밍</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=b9be6c0964603497"></script>
+<script src="../shared/stage/stage-objects.js?v=eaecff381c1528e9"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8a2f005452817dd2"></script>
+<script defer blocking="render" src="./reactive.en.js?v=a420332121bdf44d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 규칙으로 묻고, 이벤트에 답하기</p>
+    <h1>반응형 프로그래밍</h1>
+    <p>표에서 숫자 하나를 고치면, 그 숫자를 쓰는 합계와 그래프는 어떻게 저절로 바뀔까요? 그러려면 앱을 어떤 부분으로 나눠야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">읽은 쪽수와 그래프</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">읽은 쪽수와 그래프</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/reactive.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 첫 칸과 오늘 읽은 3쪽을 더한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "표에서 숫자 하나를 고치면, 그 숫자를 쓰는 합계와 그래프는 어떻게 저절로 바뀔까요? 그러려면 앱을 어떤 부분으로 나눠야 할까요?",
+ "terms": [
+  {
+   "term": "반응형 프로그래밍",
+   "meaning": "의존하는 값이 자동으로 갱신되는 방식",
+   "step": 6
+  },
+  {
+   "term": "모델·뷰·컨트롤러",
+   "meaning": "데이터와 표시와 입력 처리를 나누는 구성",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표",
+   "role": "문제",
+   "title": "두 날의 합계를 그립니다",
+   "body": "어제 책을 2쪽, 오늘 3쪽 읽었다고 적었습니다. 표의 첫 칸 A에는 어제 읽은 쪽수가 들어갑니다. 그래프는 합계만큼 막대를 채웁니다. 어제 실제로 읽은 분량이 5쪽이라면, 첫 칸만 고쳐도 그래프가 맞아지게 할 수 있을까요?",
+   "takeaway": "첫 칸에서 + 3을 지나 막대까지 따라가세요.",
+   "chips": [
+    [
+     "시작",
+     "A = 2"
+    ],
+    [
+     "관계",
+     "합계 5"
+    ],
+    [
+     "결과",
+     "5칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "키보드",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "blue",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 2",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "blue"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "2 + 3 = 5",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "blue",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "막대 5칸",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "blue"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "2와 3을 더한 5가 막대 5칸과 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "입력",
+   "role": "해 보기",
+   "title": "잘못 적은 값을 고칩니다",
+   "body": "키보드로 5를 입력합니다. 앞 레슨의 이벤트 처리기처럼 입력을 받아 무엇을 바꿀지 정하는 부분이 컨트롤러입니다. 여기서는 첫 칸을 고치라는 요청을 만듭니다. 한 번의 입력으로 일어날 일을 나누어 봅시다.",
+   "takeaway": "입력한 수와 저장된 수를 견주어 보세요.",
+   "chips": [
+    [
+     "시작",
+     "입력 5"
+    ],
+    [
+     "관계",
+     "저장 전"
+    ],
+    [
+     "결과",
+     "A = 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "입력 5",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "yellow",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 2",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "blue"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "2 + 3 = 5",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "blue",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "막대 5칸",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "blue"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "입력은 5지만 A는 아직 2다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "저장",
+   "role": "해 보기",
+   "title": "첫 칸의 값이 바뀝니다",
+   "body": "값과 계산 규칙을 맡는 부분을 모델이라고 합니다. 모델은 요청을 받아 A에 5를 저장합니다. 지금 보이는 옛 합계는 계산 순서를 살피려고 잠시 멈춘 값입니다. 실제 화면에 이 중간값을 보여 줄 필요는 없습니다.",
+   "takeaway": "합계 식의 첫 수가 새 A와 맞나요?",
+   "chips": [
+    [
+     "시작",
+     "A = 5"
+    ],
+    [
+     "관계",
+     "이전 합계"
+    ],
+    [
+     "결과",
+     "5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "입력 5",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "yellow",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 5",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "green"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "2 + 3 = 5",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "blue",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "막대 5칸",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "blue"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A는 5인데 합계에는 아직 2가 남았다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합계",
+   "role": "해 보기",
+   "title": "앞의 값부터 다시 계산합니다",
+   "body": "합계는 A에 오늘 읽은 3쪽을 더한 값입니다. A가 바뀌면 이 식을 다시 계산하도록 두 값의 관계를 미리 정해 둡니다. 그래프를 먼저 그리면 어떤 합계를 쓰게 될까요?",
+   "takeaway": "새 합계와 이전 막대 수를 비교하세요.",
+   "chips": [
+    [
+     "시작",
+     "A = 5"
+    ],
+    [
+     "관계",
+     "+ 3"
+    ],
+    [
+     "결과",
+     "합계 8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "입력 5",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "yellow",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 5",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "green"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "5 + 3 = 8",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "green",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "막대 5칸",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "blue"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "합계는 8이고 막대는 아직 5칸이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그리기",
+   "role": "해 보기",
+   "title": "합계만큼 막대를 그립니다",
+   "body": "모델의 값을 화면에 보여 주는 부분이 뷰입니다. 뷰는 바뀐 합계 8을 읽어 막대를 여덟 칸 그립니다. 첫 칸을 고치는 쪽은 화면에 몇 칸을 그릴지 따로 명령하지 않았습니다.",
+   "takeaway": "표시 화살표의 양 끝을 확인하세요.",
+   "chips": [
+    [
+     "시작",
+     "합계 8"
+    ],
+    [
+     "관계",
+     "표시"
+    ],
+    [
+     "결과",
+     "8칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "입력 5",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "yellow",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 5",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "green"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "5 + 3 = 8",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "green",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "막대 8칸",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "green"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "합계 8과 막대 8칸이 맞는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "의존",
+   "role": "답",
+   "title": "값의 관계를 따라 바뀝니다",
+   "body": "값 사이의 관계를 선언해 두고 한 값이 바뀌면 그 값에 기대는 계산과 표시가 자동으로 갱신되게 하는 방식을 반응형 프로그래밍이라고 합니다. 이 표에서는 화살표가 돌아오는 길이 없으므로 A, 합계, 그래프 순서가 정해집니다.",
+   "takeaway": "구역 안의 + 3과 표시 화살표를 차례로 읽어 보세요.",
+   "chips": [
+    [
+     "시작",
+     "A"
+    ],
+    [
+     "관계",
+     "합계"
+    ],
+    [
+     "결과",
+     "뷰"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "입력 5",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "yellow",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 5",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "green"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "5 + 3 = 8",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "green",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "막대 8칸",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "green"
+     },
+     "r": {
+      "type": "zone",
+      "name": "반응형 프로그래밍",
+      "around": [
+       "i",
+       "m",
+       "s",
+       "v"
+      ],
+      "room": 26,
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 합계를 거쳐 뷰로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "교체",
+   "role": "사례",
+   "title": "좁은 화면에는 숫자만 씁니다",
+   "body": "시계 화면에서는 막대 대신 숫자만 보여 주기로 했습니다. 뷰가 같은 합계를 읽어 8이라고 쓰면 됩니다. 입력을 해석하는 코드와 합계를 구하는 식은 그대로 둡니다.",
+   "takeaway": "보라색으로 바뀐 곳과 그대로인 식을 찾으세요.",
+   "chips": [
+    [
+     "시작",
+     "합계 8"
+    ],
+    [
+     "관계",
+     "막대 대신"
+    ],
+    [
+     "결과",
+     "숫자 8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "입력 5",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "yellow",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 5",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "green"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "5 + 3 = 8",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "green",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "숫자 8",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "purple"
+     },
+     "r": {
+      "type": "zone",
+      "name": "반응형 프로그래밍",
+      "around": [
+       "i",
+       "m",
+       "s",
+       "v"
+      ],
+      "room": 26,
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "막대 대신 숫자 8이 나오고 5 + 3은 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "분리",
+   "role": "정리",
+   "title": "세 역할을 나눕니다",
+   "body": "데이터와 규칙을 모델에, 표시를 뷰에, 입력 처리를 컨트롤러에 맡기는 구성을 모델·뷰·컨트롤러라고 합니다. 안쪽 구역은 무엇이 자동으로 바뀌는지, 바깥 구역은 누가 어느 일을 맡는지 보여 줍니다. 키보드를 음성 입력으로 바꾼다면 어디부터 고칠까요?",
+   "takeaway": "수정 화살표가 시작되는 곳을 찾으세요.",
+   "chips": [
+    [
+     "시작",
+     "입력"
+    ],
+    [
+     "관계",
+     "데이터"
+    ],
+    [
+     "결과",
+     "표시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "node",
+      "icon": "layout",
+      "name": "컨트롤러",
+      "sub": "입력 5",
+      "nameSide": "left",
+      "nameGap": 38,
+      "colour": "yellow",
+      "nameShift": -18
+     },
+     "m": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델",
+      "sub": "A = 5",
+      "nameSide": "below",
+      "nameGap": 28,
+      "colour": "green"
+     },
+     "s": {
+      "type": "node",
+      "icon": "layout",
+      "name": "모델의 합계",
+      "sub": "5 + 3 = 8",
+      "nameSide": "right",
+      "nameGap": 38,
+      "colour": "green",
+      "nameShift": 20
+     },
+     "v": {
+      "type": "node",
+      "icon": "layout",
+      "name": "뷰",
+      "sub": "숫자 8",
+      "nameSide": "above",
+      "nameGap": 38,
+      "colour": "purple"
+     },
+     "r": {
+      "type": "zone",
+      "name": "반응형 프로그래밍",
+      "around": [
+       "i",
+       "m",
+       "s",
+       "v"
+      ],
+      "room": 26,
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "mvc": {
+      "type": "zone",
+      "name": "모델·뷰·컨트롤러",
+      "around": [
+       "i",
+       "m",
+       "s",
+       "v"
+      ],
+      "room": 92,
+      "clear": "all",
+      "cut": true,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "edit": {
+      "from": "i",
+      "to": "m",
+      "label": "수정",
+      "relation": true
+     },
+     "calc": {
+      "from": "m",
+      "to": "s",
+      "label": "+ 3",
+      "relation": true
+     },
+     "draw": {
+      "from": "s",
+      "to": "v",
+      "label": "표시",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "컨트롤러에서 모델로 수정 요청이 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"i": [0, 0], "m": [0, -14], "s": [14, -14], "v": [14, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>
