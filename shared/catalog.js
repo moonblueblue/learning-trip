@@ -5760,6 +5760,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "server-cloud/first-boot"
+            },
+            {
+              "id": "13",
+              "ref": "server-cloud/provision-vs-config"
             }
           ]
         },
@@ -5771,11 +5775,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "server-cloud/consolidation"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "server-cloud/vcpu"
             }
           ]
@@ -20030,6 +20034,20 @@ const courseCatalog = {
             "linux/system-logs"
           ],
           "page": "server-cloud/first-boot.html"
+        },
+        {
+          "id": "provision-vs-config",
+          "title": "준비한 다음에도 맞추는 설정",
+          "titleEn": "Settings kept matched after setup",
+          "question": "준비를 마친 서버 100대 가운데 몇 대의 설정을 사람이 손으로 고치면, 석 달 뒤에는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/first-boot",
+            "server-cloud/infra-work",
+            "linux/fhs",
+            "network/safe-idempotent"
+          ],
+          "page": "server-cloud/provision-vs-config.html"
         }
       ]
     },
@@ -21836,6 +21854,7 @@ const courseCatalog = {
     "server-cloud/netboot": "server-cloud",
     "server-cloud/imaging": "server-cloud",
     "server-cloud/first-boot": "server-cloud",
+    "server-cloud/provision-vs-config": "server-cloud",
     "server-cloud/consolidation": "server-cloud",
     "server-cloud/vcpu": "server-cloud",
     "ai-intro/photo-search": "ai-intro",

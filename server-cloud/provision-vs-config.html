@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="준비를 마친 서버 100대 가운데 몇 대의 설정을 사람이 손으로 고치면, 석 달 뒤에는 어떻게 될까요?">
+<title>준비한 다음에도 맞추는 설정</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6ebc768856b5b5c0"></script>
+<script defer blocking="render" src="./provision-vs-config.en.js?v=c954694be78703e7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 서버에 운영체제 넣기</p>
+    <h1>준비한 다음에도 맞추는 설정</h1>
+    <p>준비를 마친 서버 100대 가운데 몇 대의 설정을 사람이 손으로 고치면, 석 달 뒤에는 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">적어 둔 설정과 실제 설정</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">적어 둔 설정과 실제 설정</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/provision-vs-config.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 서버 번호와 설정 값은 예로 든 것이다. Ansible 말고도 Puppet, Chef, Salt가 같은 일을 한다. 서버와 네트워크까지 모두 코드로 적는 일은 뒤에서 다룬다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "준비를 마친 서버 100대 가운데 몇 대의 설정을 사람이 손으로 고치면, 석 달 뒤에는 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "구성 드리프트",
+   "meaning": "손으로 고치거나 따로 바뀐 탓에 서버의 실제 설정이 적어 둔 설정에서 시간이 갈수록 조금씩 멀어지는 일",
+   "step": 4
+  },
+  {
+   "term": "구성 관리",
+   "meaning": "여러 서버의 설정(구성 파일, 깔린 패키지, 켜 둔 서비스)을 정해 둔 값에 계속 맞추고, 몇 번 적용해도 결과가 같게 지키는 일",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈 서버 둘",
+   "role": "문제",
+   "title": "아직 아무것도 없는 서버입니다",
+   "body": "새로 들인 서버 100대는 아직 비어 있어 쓸 수 없습니다. 서버마다 줄 값을 구성 파일에 적고, 그대로 한 번 준비하려고 합니다. 그러고 나면 100대는 그 뒤로도 계속 똑같을까요?",
+   "takeaway": "두 서버의 멈춤 표시와 아직 값이 가지 않은 점선을 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "첫날 전"
+    ],
+    [
+     "57번이 다른 곳",
+     "아직"
+    ],
+    [
+     "하는 일",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: ?",
+       "접속: ?",
+       "판: ?"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "run": "stopped",
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": "빈 서버",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "run": "stopped",
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": "빈 서버",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "w": 130,
+      "rowGap": -3
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.1,
+      "dy": 10.1
+     }
+    },
+    "links": {
+     "fa": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "f",
+      "to": "a"
+     },
+     "fb": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": "x",
+      "fromPart": null,
+      "toPart": null,
+      "from": "f",
+      "to": "b"
+     },
+     "br": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "b",
+      "to": "r"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 구성 파일의 포트, 접속, 판은 아직 물음표입니다. 1번 서버와 57번 서버는 멈춤 표시가 있는 빈 서버이고, 파일에서 두 서버로 가는 선은 점선입니다. 오른쪽 끝 종이는 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫날 준비",
+   "role": "해 보기",
+   "title": "첫날에는 모두 파일과 같습니다",
+   "body": "빈 서버마다 운영체제와 프로그램을 넣고 구성 파일에 적은 세 값을 줍니다. 이렇게 쓸 수 있게 마련하는 일이 프로비저닝이고, 서버마다 한 번이면 끝납니다. 첫날에는 100대가 모두 파일과 같습니다.",
+   "takeaway": "빈 서버가 무엇이 되었는지 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "첫날"
+    ],
+    [
+     "57번이 다른 곳",
+     "없음"
+    ],
+    [
+     "하는 일",
+     "프로비저닝"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       0
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.1,
+      "dy": 10.1
+     }
+    },
+    "links": {
+     "fa": {
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "프로비저닝",
+      "from": "f",
+      "to": "a"
+     },
+     "fb": {
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x",
+      "from": "f",
+      "to": "b"
+     },
+     "br": {
+      "carry": {
+       "value": "같음",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "b",
+      "to": "r"
+     }
+    },
+    "memo": null
+   },
+   "description": "구성 파일에 포트 443, 접속은 키만, 판 2.4가 적히고 거기서 1번 서버와 57번 서버로 프로비저닝이라는 화살표가 갑니다. 비어 있던 두 서버의 멈춤 표시가 없어지고 초록의 준비 끝: 같음이 됩니다. 오른쪽 끝 종이에는 57번이 첫날에 같음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손으로 고치기",
+   "role": "해 보기",
+   "title": "급해서 한 곳을 고쳤습니다",
+   "body": "일주일 뒤 누군가 시험을 하려고 57번의 포트를 8080으로 바꿨습니다. 서버는 잘 돌아가고 파일은 고치지 않았습니다. 이제 57번만 파일과 한 곳이 다릅니다.",
+   "takeaway": "오른쪽 종이에 늘어난 줄을 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "1주"
+    ],
+    [
+     "57번이 다른 곳",
+     "1곳"
+    ],
+    [
+     "하는 일",
+     "손으로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "tag": "손으로 고침",
+      "tagTone": "amber",
+      "tint": "orange"
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "1주: 포트",
+       "",
+       "",
+       ""
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       1
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.1,
+      "dy": 10.1
+     }
+    },
+    "links": {
+     "fa": {
+      "from": "f",
+      "to": "a",
+      "reference": true
+     },
+     "fb": {
+      "bend": "x",
+      "from": "f",
+      "to": "b",
+      "reference": true
+     },
+     "br": {
+      "carry": {
+       "value": "포트 8080",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "b",
+      "to": "r"
+     }
+    },
+    "memo": null
+   },
+   "description": "57번 서버가 살구색이 되고 손으로 고침이라고 적힙니다. 거기서 오른쪽 종이로 화살표가 가 1주: 포트라는 줄이 더해집니다. 1번 서버는 초록 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "석 달 뒤 보기",
+   "role": "해 보기",
+   "title": "석 달이 지나자 세 곳이 다릅니다",
+   "body": "두 달째에는 비밀번호 접속을 열고, 석 달째에는 새 판을 깔 때 57번을 빠뜨렸습니다. 다른 곳이 하나에서 셋이 되었고 까닭을 적은 사람은 없습니다. 이렇게 멀어지는 일을 구성 드리프트라고 합니다.",
+   "takeaway": "종이의 줄이 때마다 어떻게 길어졌는지 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "석 달"
+    ],
+    [
+     "57번이 다른 곳",
+     "3곳"
+    ],
+    [
+     "하는 일",
+     "손으로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "tag": "3곳 다름",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "1주: 포트",
+       "두 달: 접속",
+       "석 달: 판",
+       ""
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       2,
+       3
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.6,
+      "dy": 10.6,
+      "sub": "구성 드리프트",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "fa": {
+      "from": "f",
+      "to": "a",
+      "reference": true
+     },
+     "fb": {
+      "bend": "x",
+      "from": "f",
+      "to": "b",
+      "reference": true
+     },
+     "br": {
+      "carry": {
+       "value": "접속, 판",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "b",
+      "to": "r"
+     }
+    },
+    "memo": null
+   },
+   "description": "57번 서버가 붉어지고 3곳 다름이라고 적힙니다. 오른쪽 종이에 두 달: 접속, 석 달: 판이라는 두 줄이 더해지고 그 위 이름표에 구성 드리프트가 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "견주어 찾기",
+   "role": "해 보기",
+   "title": "도구가 파일과 서버를 견줍니다",
+   "body": "구성 관리 도구에 구성 파일과 서버의 지금 설정을 넘겨 견주게 합니다. Ansible이라면 할 일을 차례로 적은 플레이북에 --check를 붙여 돌립니다. 아무것도 바꾸지 않고 다른 곳만 알려 줍니다.",
+   "takeaway": "도구로 들어오는 화살표와 도구 위의 글을 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "석 달"
+    ],
+    [
+     "57번이 다른 곳",
+     "3곳"
+    ],
+    [
+     "하는 일",
+     "견주기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "tag": "3곳 다름",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "1주: 포트",
+       "두 달: 접속",
+       "석 달: 판",
+       ""
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       2,
+       3
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.6,
+      "dy": 10.6,
+      "sub": "구성 드리프트",
+      "tone": "teal"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "wrench",
+      "name": "도구",
+      "nameSide": "left",
+      "run": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": "--check: 57번만 다름",
+      "tagTone": "paper",
+      "reveal": [
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "br": {
+      "from": "b",
+      "to": "r",
+      "reference": true
+     },
+     "ft": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "f",
+      "to": "t"
+     },
+     "ta": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "지금 설정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "a",
+      "to": "t"
+     },
+     "tb": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "지금 설정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "b",
+      "to": "t"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 도구가 서고 구성 파일과 두 서버에서 그리로 화살표가 갑니다. 도구 위에는 --check: 57번만 다름이라고 적힙니다. 두 서버의 색은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 맞추기",
+   "role": "답",
+   "title": "파일에 적은 값으로 되돌립니다",
+   "body": "이번에는 도구가 파일의 값을 두 서버에 적용합니다. 57번의 세 곳이 돌아와 다시 같아집니다. 마련하는 일은 첫날 한 번이고, 이렇게 맞추는 구성 관리는 서버를 쓰는 동안 계속됩니다.",
+   "takeaway": "57번의 색과 종이의 맨 아래 줄을 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "석 달"
+    ],
+    [
+     "57번이 다른 곳",
+     "없음"
+    ],
+    [
+     "하는 일",
+     "맞추기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "tag": "다시 같음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "1주: 포트",
+       "두 달: 접속",
+       "석 달: 판",
+       "맞춤: 같음"
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       4
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.6,
+      "dy": 10.6,
+      "sub": "구성 드리프트",
+      "tone": "teal"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "wrench",
+      "name": "도구",
+      "nameSide": "left",
+      "done": true,
+      "tag": "파일대로 맞춤",
+      "tagTone": "green"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "f",
+       "t"
+      ],
+      "name": "구성 관리",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "br": {
+      "from": "b",
+      "to": "r",
+      "carry": {
+       "value": "같음",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "ft": {
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "f",
+      "to": "t"
+     },
+     "ta": {
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "t",
+      "to": "a"
+     },
+     "tb": {
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "t",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "구성 파일과 도구를 두른 구역에 구성 관리라는 이름이 붙습니다. 도구에서 두 서버로 화살표가 가고 붉던 57번이 초록의 다시 같음이 됩니다. 오른쪽 종이에 맞춤: 같음이라는 줄이 더해집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "줄 더하기 3번",
+   "role": "사례",
+   "title": "더하는 일은 돌릴 때마다 쌓입니다",
+   "body": "맞추는 일은 되풀이되니 적는 방법이 중요합니다. 할 일을 포트 줄을 하나 더한다로 적으면, 세 번 돌렸을 때 같은 줄이 세 개가 됩니다. 돌릴수록 서버가 달라지니 마음 놓고 돌릴 수 없습니다.",
+   "takeaway": "도구가 한 일과 57번에 남은 줄 수를 견주어 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "3번 적용"
+    ],
+    [
+     "57번이 다른 곳",
+     "1곳"
+    ],
+    [
+     "하는 일",
+     "더하기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "tag": "포트 줄 3개",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "1주: 포트",
+       "두 달: 접속",
+       "석 달: 판",
+       "더하기: 포트"
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       4
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.6,
+      "dy": 10.6,
+      "sub": "구성 드리프트",
+      "tone": "teal"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "wrench",
+      "name": "도구",
+      "nameSide": "left",
+      "tag": "줄 더하기 × 3번",
+      "tagTone": "amber",
+      "tint": "orange"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "f",
+       "t"
+      ],
+      "name": "구성 관리",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "br": {
+      "from": "b",
+      "to": "r",
+      "carry": {
+       "value": "포트 줄 3개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ft": {
+      "from": "f",
+      "to": "t",
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "reference": true
+     },
+     "tb": {
+      "carry": {
+       "value": "포트 줄 하나 더",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "t",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "도구 위에 한 줄 더하기 3번이라고 적히고 57번 서버로 화살표가 갑니다. 57번이 붉어지고 포트 줄 3개라고 적히며, 오른쪽 종이의 마지막 줄은 더하기: 포트가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값 정하기 3번",
+   "role": "사례",
+   "title": "값을 정해 두면 몇 번이든 같습니다",
+   "body": "이번에는 포트는 443이어야 한다로 적습니다. 이미 443이면 아무것도 하지 않으므로 세 번 돌려도 줄은 하나입니다. 멱등성이 있는 이 방식이라야 날마다 되풀이해도 안전합니다.",
+   "takeaway": "똑같이 세 번 돌렸는데 57번이 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "3번 적용"
+    ],
+    [
+     "57번이 다른 곳",
+     "없음"
+    ],
+    [
+     "하는 일",
+     "정하기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "tag": "포트 줄 1개",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "1주: 포트",
+       "두 달: 접속",
+       "석 달: 판",
+       "정하기: 같음"
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       4
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.6,
+      "dy": 10.6,
+      "sub": "구성 드리프트",
+      "tone": "teal"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "wrench",
+      "name": "도구",
+      "nameSide": "left",
+      "tag": "포트는 443 × 3번",
+      "tagTone": "green",
+      "done": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "f",
+       "t"
+      ],
+      "name": "구성 관리",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "br": {
+      "from": "b",
+      "to": "r",
+      "carry": {
+       "value": "같음",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ft": {
+      "from": "f",
+      "to": "t",
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "reference": true
+     },
+     "tb": {
+      "carry": {
+       "value": "포트는 443",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "t",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "도구 위에 포트는 443 3번이라고 적히고 57번 서버로 화살표가 갑니다. 57번이 초록이 되고 포트 줄 1개라고 적히며, 오른쪽 종이의 마지막 줄은 정하기: 같음이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "날마다 맞추기",
+   "role": "정리",
+   "title": "준비는 한 번, 맞추기는 계속",
+   "body": "손으로 고친 서버는 적어 둔 설정에서 조금씩 멀어집니다. 그래서 고칠 것은 파일에 적고, 도구가 날마다 모든 서버를 거기에 맞춥니다. 몇 번을 돌려도 결과가 같으니 멀어질 틈이 없습니다.",
+   "takeaway": "파일에서 나간 값이 도구를 지나 두 서버에 닿는지 따라가 보세요.",
+   "chips": [
+    [
+     "지난 때",
+     "날마다"
+    ],
+    [
+     "57번이 다른 곳",
+     "없음"
+    ],
+    [
+     "하는 일",
+     "맞추기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "sheet",
+      "tab": "구성 파일",
+      "tabTone": "paper",
+      "rows": [
+       "포트: 443",
+       "접속: 키만",
+       "판: 2.4"
+      ],
+      "w": 106,
+      "rowGap": -3
+     },
+     "a": {
+      "type": "device",
+      "icon": "server",
+      "name": "1번 서버",
+      "nameSide": "left",
+      "done": true,
+      "tag": "준비 끝: 같음",
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "device",
+      "icon": "server",
+      "name": "57번 서버",
+      "nameSide": "below",
+      "tag": "다시 같음",
+      "tagTone": "green",
+      "done": true
+     },
+     "r": {
+      "type": "sheet",
+      "rows": [
+       "첫날: 같음",
+       "1주: 포트",
+       "두 달: 접속",
+       "석 달: 판",
+       "날마다: 같음"
+      ],
+      "w": 130,
+      "rowGap": -3,
+      "reveal": [
+       4
+      ]
+     },
+     "rl": {
+      "type": "label",
+      "at": "r",
+      "text": "57번이 다른 곳",
+      "dx": -10.6,
+      "dy": 10.6,
+      "sub": "구성 드리프트",
+      "tone": "teal"
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "wrench",
+      "name": "도구",
+      "nameSide": "left",
+      "tag": "날마다 맞춤",
+      "tagTone": "green",
+      "done": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "f",
+       "t"
+      ],
+      "name": "구성 관리",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "br": {
+      "from": "b",
+      "to": "r",
+      "carry": {
+       "value": "같음",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "ft": {
+      "from": "f",
+      "to": "t",
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "carry": {
+       "value": "적어 둔 설정",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "t",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "구성 관리 구역의 구성 파일에서 도구로, 도구에서 두 서버로 화살표가 갑니다. 도구 위에는 날마다 맞춤이라고 적혀 있고 두 서버는 초록입니다. 오른쪽 종이의 마지막 줄은 날마다: 같음입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"f": [0, -12.6], "t": [0, 0], "a": [0, 14.7], "b": [14.6, 0], "r": [14.6, 13.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
