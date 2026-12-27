@@ -5085,14 +5085,18 @@ const courseCatalog = {
             },
             {
               "id": "48",
-              "ref": "hci-graphics/triangle-rasterization"
+              "ref": "hci-graphics/view-transform"
             },
             {
               "id": "49",
-              "ref": "hci-graphics/depth-buffer"
+              "ref": "hci-graphics/triangle-rasterization"
             },
             {
               "id": "50",
+              "ref": "hci-graphics/depth-buffer"
+            },
+            {
+              "id": "51",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5105,23 +5109,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5134,23 +5138,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -18038,6 +18042,20 @@ const courseCatalog = {
           "page": "hci-graphics/projection.html"
         },
         {
+          "id": "view-transform",
+          "title": "시점 변환",
+          "titleEn": "View transform",
+          "question": "카메라를 오른쪽으로 1 옮기는 것과 세상 전체를 왼쪽으로 1 옮기는 것은, 화면에서 같아 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/projection",
+            "hci-graphics/scene-graphs",
+            "hci-graphics/transform-order",
+            "math/inverse-matrix"
+          ],
+          "page": "hci-graphics/view-transform.html"
+        },
+        {
           "id": "press-to-pixels",
           "title": "입력에서 화면까지",
           "titleEn": "From input to screen",
@@ -20854,6 +20872,7 @@ const courseCatalog = {
     "hci-graphics/meshes": "hci-graphics",
     "hci-graphics/scene-graphs": "hci-graphics",
     "hci-graphics/projection": "hci-graphics",
+    "hci-graphics/view-transform": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
