@@ -5765,6 +5765,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "server-cloud/consolidation"
+            },
+            {
+              "id": "12",
+              "ref": "server-cloud/vcpu"
             }
           ]
         }
@@ -19960,6 +19964,21 @@ const courseCatalog = {
           "page": "server-cloud/firmware.html"
         },
         {
+          "id": "vcpu",
+          "title": "코어보다 많이 나눠 준 CPU",
+          "titleEn": "More CPUs handed out than there are cores",
+          "question": "물리 코어 16개인 서버에 가상 CPU 4개짜리 가상 머신 여덟 대를 올리면, 가상 머신마다 코어 4개가 늘 따로 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/consolidation",
+            "os/threads",
+            "os/scheduler",
+            "os/trap-emulate",
+            "linux/bottlenecks"
+          ],
+          "page": "server-cloud/vcpu.html"
+        },
+        {
           "id": "netboot",
           "title": "전원만 켜면 끝나는 설치",
           "titleEn": "An install that needs only the power on",
@@ -21777,6 +21796,7 @@ const courseCatalog = {
     "server-cloud/firmware": "server-cloud",
     "server-cloud/netboot": "server-cloud",
     "server-cloud/consolidation": "server-cloud",
+    "server-cloud/vcpu": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",

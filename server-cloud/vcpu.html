@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="물리 코어 16개인 서버에 가상 CPU 4개짜리 가상 머신 여덟 대를 올리면, 가상 머신마다 코어 4개가 늘 따로 있을까요?">
+<title>코어보다 많이 나눠 준 CPU</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9fa1707531b20bd8"></script>
+<script defer blocking="render" src="./vcpu.en.js?v=d15d1bed74265a86"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 가상화로 서버 나누기</p>
+    <h1>코어보다 많이 나눠 준 CPU</h1>
+    <p>물리 코어 16개인 서버에 가상 CPU 4개짜리 가상 머신 여덟 대를 올리면, 가상 머신마다 코어 4개가 늘 따로 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">코어를 차례로 빌려 쓰는 가상 머신</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">코어를 차례로 빌려 쓰는 가상 머신</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/vcpu.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그림은 같은 2:1 비율의 작은 예다: 물리 코어 3개, 가상 CPU 2개짜리 가상 머신 세 대. 스케줄러가 바쁜 가상 CPU에 시간을 고르게 나눈다고 보고 %st 를 셈했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "물리 코어 16개인 서버에 가상 CPU 4개짜리 가상 머신 여덟 대를 올리면, 가상 머신마다 코어 4개가 늘 따로 있을까요?",
+ "terms": [
+  {
+   "term": "가상 CPU",
+   "meaning": "가상 머신 안에서 CPU 하나로 보이는 것. 호스트에서는 스케줄러가 물리 코어에 올렸다 내렸다 하는 스레드 하나다",
+   "step": 2
+  },
+  {
+   "term": "과다 할당",
+   "meaning": "가상 머신들에게 나눠 준 가상 CPU의 합을 물리 코어보다 많게 잡는 일. 모두가 한꺼번에 바쁘지 않다는 데 기댄다",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여섯과 셋",
+   "role": "문제",
+   "title": "CPU는 여섯 개로 보이는데 코어는 셋입니다",
+   "body": "한 서버에서 가상 머신 세 대가 돕니다. 가상 머신마다 안에서 보면 CPU가 2개씩 있어 모두 6개입니다. 그런데 이 서버, 곧 호스트에 실제로 있는 물리 코어는 3개뿐입니다.",
+   "takeaway": "세 가상 머신의 칸을 모두 세고, 가운데 물리 코어의 칸과 견주어 보세요.",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "?"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "CPU 2개",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [],
+      "harmed": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "쉼",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "gray",
+       "1": "gray"
+      }
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "CPU 2개",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [],
+      "harmed": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "쉼",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "gray",
+       "1": "gray"
+      }
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "CPU 2개",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [],
+      "harmed": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "쉼",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "gray",
+       "1": "gray"
+      }
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "?",
+       "?",
+       "?"
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "waiting": true
+     },
+     "b": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-1",
+      "via": [
+       [
+        8,
+        0
+       ]
+      ],
+      "waiting": true
+     },
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 물음표가 적힌 칸 셋의 판 호스트의 물리 코어가 있습니다. 왼쪽에 가상 머신 A, 오른쪽에 가상 머신 B와 C가 있고 저마다 회색 칸이 둘씩입니다. 세 판에서 가운데로 회색 점선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나씩 일하기",
+   "role": "해 보기",
+   "title": "호스트에게 가상 머신의 CPU는 스레드입니다",
+   "body": "가상 머신마다 CPU 하나에 일이 생깁니다. 호스트에서는 그 CPU 하나가 스레드 하나이고, 스케줄러가 이것을 빈 코어에 올립니다. 이렇게 안에서는 CPU로 보이고 밖에서는 스레드인 것이 가상 CPU입니다.",
+   "takeaway": "초록 칸 A1, B1, C1이 선을 따라 어느 코어에 올라가는지 보세요.",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "3개"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "실행",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "gray"
+      },
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "실행",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "gray"
+      },
+      "tone": "teal"
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "실행",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "gray"
+      },
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "스케줄러가 스레드를 올림"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "A1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "스레드"
+     },
+     "b": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-1",
+      "via": [
+       [
+        8,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "B1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "스레드"
+     },
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "carry": {
+       "value": "C1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "스레드"
+     }
+    },
+    "memo": null
+   },
+   "description": "A1, B1, C1 칸이 초록으로 바뀌고, 저마다 스레드라고 적힌 선을 따라 가운데로 가서 코어 셋을 하나씩 채웁니다. 나머지 A2, B2, C2는 회색입니다. 이름표마다 가상 CPU · %st 0%라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쉬면 넘기기",
+   "role": "해 보기",
+   "title": "쉬는 동안 그 코어를 다른 가상 머신이 씁니다",
+   "body": "A1의 일이 끝나고 B2에 일이 생기자, 스케줄러가 A1이 쓰던 코어에 B2를 올립니다. 바쁜 것이 셋을 넘지 않으면 코어 3개로 가상 CPU 6개를 나눠 줘도 모자라지 않습니다. 물리 코어보다 많이 나눠 주는 이 방식이 과다 할당입니다.",
+   "takeaway": "A1이 있던 첫째 코어에 지금 무엇이 있는지 보세요.",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "3개"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [],
+      "harmed": [],
+      "dropped": [
+       0,
+       1
+      ],
+      "labels": [
+       "쉼",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "gray",
+       "1": "gray"
+      },
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "실행"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "green"
+      },
+      "tone": "teal"
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "실행",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "gray"
+      },
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "B2",
+       "B1",
+       "C1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0
+      ],
+      "sub": "과다 할당 2:1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-0",
+      "via": [
+       [
+        8,
+        -2.9
+       ]
+      ],
+      "carry": {
+       "value": "B2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "reference": true
+     },
+     "a3": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 머신 A의 두 칸이 모두 회색이 되고 그 선은 점선이 됩니다. B2가 초록이 되어 첫째 코어로 갑니다. 물리 코어의 이름표에 과다 할당 2:1이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 바쁠 때",
+   "role": "해 보기",
+   "title": "모두 바쁘면 절반은 차례를 기다립니다",
+   "body": "이제 가상 CPU 6개에 모두 일이 있습니다. 코어에는 셋만 오르고 나머지 셋은 일이 있는데도 기다립니다. 가상 머신 안에서 top을 보면 이 기다린 시간이 %st, 곧 빼앗긴 시간으로 나오고 여기서는 50%입니다.",
+   "takeaway": "빨간 칸 셋은 코어에 없습니다. 이름표의 %st가 얼마로 늘었는지 보세요.",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "6개"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "50%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 50%",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 50%",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 50%",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "과다 할당 2:1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-1",
+      "via": [
+       [
+        8,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "B1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "carry": {
+       "value": "C1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "A1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "A1, B1, C1이 초록으로 코어 셋에 오르고 A2, B2, C2는 빨간 칸으로 남습니다. 세 이름표가 모두 %st 50%가 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 바꾸기",
+   "role": "답",
+   "title": "코어는 따로 있지 않고 차례로 빌려 씁니다",
+   "body": "조금 뒤 스케줄러가 기다리던 셋을 올리고 돌던 셋을 내립니다. 그러니 어느 가상 머신에도 늘 제 것인 코어는 없습니다. 질문의 서버도 가상 CPU는 32개, 물리 코어는 16개라 같은 2:1입니다.",
+   "takeaway": "앞 단계와 견주어 초록 칸과 빨간 칸이 서로 바뀐 것을 보세요.",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "6개"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "50%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 50%",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [
+       1
+      ],
+      "harmed": [
+       0
+      ],
+      "dropped": [],
+      "labels": [
+       "기다림",
+       "실행"
+      ],
+      "labelTones": {
+       "0": "red",
+       "1": "green"
+      },
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 50%",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [
+       1
+      ],
+      "harmed": [
+       0
+      ],
+      "dropped": [],
+      "labels": [
+       "기다림",
+       "실행"
+      ],
+      "labelTones": {
+       "0": "red",
+       "1": "green"
+      },
+      "tone": "teal"
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 50%",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [
+       1
+      ],
+      "harmed": [
+       0
+      ],
+      "dropped": [],
+      "labels": [
+       "기다림",
+       "실행"
+      ],
+      "labelTones": {
+       "0": "red",
+       "1": "green"
+      },
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "과다 할당 2:1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-1",
+      "via": [
+       [
+        8,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "B2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "carry": {
+       "value": "C2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "A2",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "가상 CPU 4개 × 8대 = 32개, 물리 코어 16개 → 2:1"
+   },
+   "description": "A2, B2, C2가 초록이 되어 코어 셋에 오르고 A1, B1, C1이 빨간 칸이 됩니다. 아래 메모에 가상 CPU 4개 × 8대 = 32개, 물리 코어 16개, 2:1이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "코어 묶어 주기",
+   "role": "사례",
+   "title": "통화는 코어를 묶어 주면 기다리지 않습니다",
+   "body": "A에서 도는 화상 통화는 조금만 늦어도 말이 끊깁니다. 그래서 A의 가상 CPU 둘을 코어 둘에 묶는 코어 고정을 합니다. A의 %st는 0%가 되지만, B와 C의 넷은 남은 코어 하나를 나눠 써 75%가 됩니다.",
+   "takeaway": "세 이름표의 %st를 견주어 보세요. 누가 덜 기다리고 누가 더 기다리나요?",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "6개"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "0% ↔ 75%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "실행"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "green"
+      },
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 75%",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [],
+      "harmed": [
+       0,
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "기다림",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "red",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 75%",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "A1",
+       "A2",
+       "C1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "sub": "과다 할당 2:1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "carry": {
+       "value": "C1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "a": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "carry": {
+       "value": "A1, A2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "코어 고정"
+     },
+     "b6": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-1",
+      "via": [
+       [
+        8,
+        0
+       ]
+      ],
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "A1과 A2가 초록으로 코어 고정이라고 적힌 선을 따라 코어 둘을 차지하고 A의 %st는 0%입니다. 셋째 코어에는 C1만 오르고 B1, B2, C2는 빨간 칸입니다. B와 C의 %st는 75%이고 B의 선은 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쉬어도 비워 두기",
+   "role": "사례",
+   "title": "묶은 코어는 쉬어도 남이 쓰지 못합니다",
+   "body": "통화가 한가해져 A2가 쉽니다. 그래도 그 코어는 A의 몫이라 비어 있고, B와 C는 계속 75%를 기다립니다. 그래서 늦어도 되는 사진 줄이기에는 코어를 묶어 주지 않습니다.",
+   "takeaway": "가운데의 빈 코어와, 그 앞에서 기다리는 B의 빨간 칸을 함께 보세요.",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "5개"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "0% ↔ 75%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [],
+      "dropped": [
+       1
+      ],
+      "labels": [
+       "실행",
+       "쉼"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "gray"
+      },
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 75%",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [],
+      "harmed": [
+       0,
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "기다림",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "red",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 75%",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "A1",
+       "",
+       "C1"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "reveal": [],
+      "sub": "과다 할당 2:1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "reference": true
+     },
+     "b6": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-1",
+      "via": [
+       [
+        8,
+        0
+       ]
+      ],
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     },
+     "a7": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "코어 고정",
+      "labelTone": null
+     }
+    },
+    "memo": null
+   },
+   "description": "A2가 회색이 되고 가운데 코어가 빈칸이 됩니다. 그 코어로 이어진 B의 선은 점선이고 B1, B2, C2는 여전히 빨간 칸입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "늦으면 안 되는 것만 코어를 묶어 줍니다",
+   "body": "가상 CPU는 스레드라 코어보다 많이 나눠 줄 수 있고, 한꺼번에 바쁘지 않으면 자원을 아낍니다. %st가 늘면 코어가 모자라 기다린다는 뜻입니다. 그때 늦으면 안 되는 가상 머신에는 코어를 묶고 나머지는 나눠 씁니다.",
+   "takeaway": "%st 0%인 A와 75%인 B, C를 마지막으로 견주어 보세요.",
+   "chips": [
+    [
+     "바쁜 CPU",
+     "6개"
+    ],
+    [
+     "물리 코어",
+     "3개"
+    ],
+    [
+     "빼앗긴 시간",
+     "0% ↔ 75%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 A · 통화",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 0%",
+      "cells": [
+       "A1",
+       "A2"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "harmed": [],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "실행"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "green"
+      },
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 B · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 75%",
+      "cells": [
+       "B1",
+       "B2"
+      ],
+      "marked": [],
+      "harmed": [
+       0,
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "기다림",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "red",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "c": {
+      "type": "slots-row",
+      "wide": true,
+      "labelW": 3.5,
+      "icon": "square-dashed",
+      "name": "가상 머신 C · 사진",
+      "nameSide": "below",
+      "sub": "가상 CPU · %st 75%",
+      "cells": [
+       "C1",
+       "C2"
+      ],
+      "marked": [
+       0
+      ],
+      "harmed": [
+       1
+      ],
+      "dropped": [],
+      "labels": [
+       "실행",
+       "기다림"
+      ],
+      "labelTones": {
+       "0": "green",
+       "1": "red"
+      },
+      "tone": "teal"
+     },
+     "p": {
+      "type": "slots-row",
+      "icon": "cpu",
+      "name": "호스트의 물리 코어",
+      "wide": true,
+      "cells": [
+       "A1",
+       "A2",
+       "C1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [],
+      "sub": "과다 할당 2:1",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "c": {
+      "from": "c",
+      "to": "p",
+      "toPart": "cell-2",
+      "reference": true
+     },
+     "b6": {
+      "from": "b",
+      "to": "p",
+      "toPart": "cell-1",
+      "via": [
+       [
+        8,
+        0
+       ]
+      ],
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null
+     },
+     "a": {
+      "from": "a",
+      "to": "p",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "코어 고정",
+      "labelTone": null
+     }
+    },
+    "memo": "늦으면 안 됨 → 코어 고정, 늦어도 됨 → 과다 할당"
+   },
+   "description": "코어를 묶어 준 단계의 그림에서 선이 모두 쉽니다. A1과 A2가 코어 둘에, C1이 셋째 코어에 있습니다. 메모에 늦으면 안 됨 → 코어 고정, 늦어도 됨 → 과다 할당이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-18.6, -2.9], "p": [0, 0], "b": [8, -13], "c": [16.2, 2.9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
