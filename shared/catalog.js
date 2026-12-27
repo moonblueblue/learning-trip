@@ -4816,6 +4816,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "programming-languages/hoare-logic"
+            },
+            {
+              "id": "68",
+              "ref": "programming-languages/lambda-calculus"
             }
           ]
         }
@@ -17332,6 +17336,21 @@ const courseCatalog = {
             "programming-languages/semantics-approaches"
           ],
           "page": "programming-languages/hoare-logic.html"
+        },
+        {
+          "id": "lambda-calculus",
+          "title": "람다 대수",
+          "titleEn": "Lambda calculus",
+          "question": "변수, 함수 만들기, 함수 부르기 세 가지만 있는 언어로 수와 덧셈까지 나타낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/turing-machines",
+            "programming-languages/semantics-approaches",
+            "programming-languages/first-class-functions",
+            "programming-languages/closures",
+            "programming-languages/lazy-evaluation"
+          ],
+          "page": "programming-languages/lambda-calculus.html"
         }
       ]
     },
@@ -20769,6 +20788,7 @@ const courseCatalog = {
     "programming-languages/basic-blocks": "programming-languages",
     "programming-languages/semantics-approaches": "programming-languages",
     "programming-languages/hoare-logic": "programming-languages",
+    "programming-languages/lambda-calculus": "programming-languages",
     "hci-graphics/door-problem": "hci-graphics",
     "hci-graphics/not-the-user": "hci-graphics",
     "hci-graphics/usability-elements": "hci-graphics",
