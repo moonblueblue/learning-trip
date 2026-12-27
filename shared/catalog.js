@@ -4912,6 +4912,10 @@ const courseCatalog = {
             },
             {
               "id": "22",
+              "ref": "hci-graphics/input-modalities"
+            },
+            {
+              "id": "23",
               "ref": "hci-graphics/design-tradeoffs"
             }
           ]
@@ -4924,27 +4928,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "hci-graphics/usability"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "hci-graphics/formative-summative"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "hci-graphics/heuristic-evaluation"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "hci-graphics/qualitative-quantitative"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "hci-graphics/study-design"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "hci-graphics/research-ethics"
             }
           ]
@@ -4957,35 +4961,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "hci-graphics/accessibility"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "hci-graphics/wcag"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "hci-graphics/screen-readers"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "hci-graphics/contrast-color"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "hci-graphics/keyboard-access"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "hci-graphics/inclusive-design"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "hci-graphics/design-impact"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "hci-graphics/wellbeing-ai"
             }
           ]
@@ -4998,35 +5002,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "hci-graphics/raster-images"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "hci-graphics/vector-images"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "hci-graphics/color-models"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "hci-graphics/coordinate-systems"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "hci-graphics/frame-rate"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "hci-graphics/affine-transforms"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/transform-order"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/meshes"
             }
           ]
@@ -5039,15 +5043,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5060,23 +5064,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5089,23 +5093,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17907,6 +17911,22 @@ const courseCatalog = {
             "programming-languages/reactive"
           ],
           "page": "hci-graphics/gui-components.html"
+        },
+        {
+          "id": "input-modalities",
+          "title": "제스처와 햅틱",
+          "titleEn": "Gestures and haptics",
+          "question": "지도를 키우는 일을 마우스 휠, 두 손가락 벌리기, '크게' 하고 말하기로 할 때, 앱 안에서는 무엇이 같고 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/event-driven",
+            "programming-languages/event-driven",
+            "software-engineering/platforms",
+            "computing-basics/personal-data",
+            "hci-graphics/gui-components",
+            "hci-graphics/mapping-feedback"
+          ],
+          "page": "hci-graphics/input-modalities.html"
         }
       ]
     },
@@ -20646,6 +20666,7 @@ const courseCatalog = {
     "hci-graphics/participatory-design": "hci-graphics",
     "hci-graphics/prototyping": "hci-graphics",
     "hci-graphics/gui-components": "hci-graphics",
+    "hci-graphics/input-modalities": "hci-graphics",
     "hci-graphics/design-tradeoffs": "hci-graphics",
     "hci-graphics/usability": "hci-graphics",
     "hci-graphics/formative-summative": "hci-graphics",
