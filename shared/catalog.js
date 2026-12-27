@@ -5748,6 +5748,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "server-cloud/firmware"
+            },
+            {
+              "id": "10",
+              "ref": "server-cloud/netboot"
             }
           ]
         },
@@ -5759,7 +5763,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "server-cloud/consolidation"
             }
           ]
@@ -19954,6 +19958,20 @@ const courseCatalog = {
             "linux/partitions"
           ],
           "page": "server-cloud/firmware.html"
+        },
+        {
+          "id": "netboot",
+          "title": "전원만 켜면 끝나는 설치",
+          "titleEn": "An install that needs only the power on",
+          "question": "디스크가 빈 서버 100대가 켜지자마자 네트워크에서 설치 프로그램을 받아 사람 손 없이 설치를 끝내려면, 무엇이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/firmware",
+            "network/dhcp",
+            "linux/repositories",
+            "linux/partitions"
+          ],
+          "page": "server-cloud/netboot.html"
         }
       ]
     },
@@ -21757,6 +21775,7 @@ const courseCatalog = {
     "server-cloud/parts-replacement": "server-cloud",
     "server-cloud/bmc": "server-cloud",
     "server-cloud/firmware": "server-cloud",
+    "server-cloud/netboot": "server-cloud",
     "server-cloud/consolidation": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
