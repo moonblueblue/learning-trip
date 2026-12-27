@@ -5016,6 +5016,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "hci-graphics/transform-order"
+            },
+            {
+              "id": "43",
+              "ref": "hci-graphics/meshes"
             }
           ]
         },
@@ -5027,15 +5031,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "hci-graphics/triangle-rasterization"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "hci-graphics/depth-buffer"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "hci-graphics/blending-framebuffer"
             }
           ]
@@ -5048,23 +5052,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "hci-graphics/diffuse-light"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "hci-graphics/specular-light"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "hci-graphics/gamma-tone"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "hci-graphics/texture-mapping"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5077,23 +5081,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "hci-graphics/vis-pipeline"
             }
           ]
@@ -17835,6 +17839,21 @@ const courseCatalog = {
           "page": "hci-graphics/transform-order.html"
         },
         {
+          "id": "meshes",
+          "title": "다각형망",
+          "titleEn": "Polygon mesh",
+          "question": "둥근 공을 컴퓨터는 왜 작은 삼각형 수백 개로 저장할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/transform-order",
+            "hci-graphics/vector-images",
+            "math/graphs",
+            "algorithms/arrays",
+            "software-engineering/quality-attributes"
+          ],
+          "page": "hci-graphics/meshes.html"
+        },
+        {
           "id": "press-to-pixels",
           "title": "입력에서 화면까지",
           "titleEn": "From input to screen",
@@ -20608,6 +20627,7 @@ const courseCatalog = {
     "hci-graphics/frame-rate": "hci-graphics",
     "hci-graphics/affine-transforms": "hci-graphics",
     "hci-graphics/transform-order": "hci-graphics",
+    "hci-graphics/meshes": "hci-graphics",
     "hci-graphics/triangle-rasterization": "hci-graphics",
     "hci-graphics/depth-buffer": "hci-graphics",
     "hci-graphics/blending-framebuffer": "hci-graphics",
