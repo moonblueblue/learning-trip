@@ -5691,6 +5691,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "server-cloud/request-to-device"
+            },
+            {
+              "id": "2",
+              "ref": "server-cloud/own-or-rent"
             }
           ]
         }
@@ -19674,6 +19678,19 @@ const courseCatalog = {
             "os/signals"
           ],
           "page": "server-cloud/request-to-device.html"
+        },
+        {
+          "id": "own-or-rent",
+          "title": "산 서버와 빌린 서버",
+          "titleEn": "A server bought and a server rented",
+          "question": "동네 빵집이 주문 앱을 연다면, 서버를 사서 가게 뒷방에 둘까요, 매달 빌려 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/request-to-device",
+            "computing-basics/networks",
+            "computing-basics/personal-data"
+          ],
+          "page": "server-cloud/own-or-rent.html"
         }
       ]
     },
@@ -21465,6 +21482,7 @@ const courseCatalog = {
     "linux/kernel-panic": "linux",
     "linux/capstone-setup": "linux",
     "server-cloud/request-to-device": "server-cloud",
+    "server-cloud/own-or-rent": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
