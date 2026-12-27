@@ -4700,10 +4700,14 @@ const courseCatalog = {
             },
             {
               "id": "45",
-              "ref": "programming-languages/channels-actors"
+              "ref": "programming-languages/event-driven"
             },
             {
               "id": "46",
+              "ref": "programming-languages/channels-actors"
+            },
+            {
+              "id": "47",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4716,27 +4720,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "programming-languages/stack-frames"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4749,19 +4753,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "programming-languages/runtime-systems"
             }
           ]
@@ -17090,6 +17094,22 @@ const courseCatalog = {
             "computer-architecture/registers"
           ],
           "page": "programming-languages/stack-frames.html"
+        },
+        {
+          "id": "event-driven",
+          "title": "이벤트 처리기",
+          "titleEn": "Event handler",
+          "question": "버튼을 누르기 전까지 아무것도 하지 않는 앱은, 코드의 어디서 무엇을 기다리고 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/first-class-functions",
+            "software-engineering/event-driven",
+            "software-engineering/async",
+            "software-engineering/frameworks",
+            "os/epoll",
+            "math/state-machines"
+          ],
+          "page": "programming-languages/event-driven.html"
         }
       ]
     },
@@ -20396,6 +20416,7 @@ const courseCatalog = {
     "programming-languages/persistent-structures": "programming-languages",
     "programming-languages/lazy-evaluation": "programming-languages",
     "programming-languages/logic-programming": "programming-languages",
+    "programming-languages/event-driven": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
