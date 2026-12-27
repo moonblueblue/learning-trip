@@ -5711,6 +5711,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "server-cloud/machines-fail"
+            },
+            {
+              "id": "4",
+              "ref": "server-cloud/infra-work"
             }
           ]
         },
@@ -5722,7 +5726,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "server-cloud/server-anatomy"
             }
           ]
@@ -19782,6 +19786,20 @@ const courseCatalog = {
           "page": "server-cloud/own-or-rent.html"
         },
         {
+          "id": "infra-work",
+          "title": "쇼핑몰을 연말까지 버티게 하는 일의 차례",
+          "titleEn": "The order of work that carries a shop through the year-end sale",
+          "question": "쇼핑몰 하나를 세상에 내놓고 연말 행사까지 버티게 하려면, 인프라를 맡은 사람은 어떤 일을 차례로 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/request-to-device",
+            "server-cloud/own-or-rent",
+            "server-cloud/machines-fail",
+            "linux/sysadmin"
+          ],
+          "page": "server-cloud/infra-work.html"
+        },
+        {
           "id": "server-anatomy",
           "title": "둘씩 든 부품",
           "titleEn": "Parts that come in twos",
@@ -21594,6 +21612,7 @@ const courseCatalog = {
     "server-cloud/request-to-device": "server-cloud",
     "server-cloud/own-or-rent": "server-cloud",
     "server-cloud/machines-fail": "server-cloud",
+    "server-cloud/infra-work": "server-cloud",
     "server-cloud/server-anatomy": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
