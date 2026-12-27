@@ -4668,6 +4668,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "programming-languages/gradual-typing"
+            },
+            {
+              "id": "40",
+              "ref": "programming-languages/type-inference"
             }
           ]
         },
@@ -4679,11 +4683,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4696,23 +4700,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -16875,6 +16879,19 @@ const courseCatalog = {
             "programming-languages/static-dynamic-typing"
           ],
           "page": "programming-languages/gradual-typing.html"
+        },
+        {
+          "id": "type-inference",
+          "title": "형 추론",
+          "titleEn": "Type inference",
+          "question": "자료형을 하나도 적지 않은 f(x) = x + 1을 보고, 컴파일러는 어떻게 f가 정수를 받아 정수를 돌려주는 함수임을 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming-languages/generics",
+            "programming-languages/typing-rules",
+            "math/relations"
+          ],
+          "page": "programming-languages/type-inference.html"
         }
       ]
     },
@@ -20122,6 +20139,7 @@ const courseCatalog = {
     "programming-languages/subtyping": "programming-languages",
     "programming-languages/algebraic-data-types": "programming-languages",
     "programming-languages/gradual-typing": "programming-languages",
+    "programming-languages/type-inference": "programming-languages",
     "programming-languages/channels-actors": "programming-languages",
     "programming-languages/memory-models": "programming-languages",
     "programming-languages/runtime-layout": "programming-languages",
