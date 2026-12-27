@@ -5744,6 +5744,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "server-cloud/bmc"
+            },
+            {
+              "id": "9",
+              "ref": "server-cloud/firmware"
             }
           ]
         }
@@ -19907,6 +19911,20 @@ const courseCatalog = {
             "os/os-fault-tolerance"
           ],
           "page": "server-cloud/bmc.html"
+        },
+        {
+          "id": "firmware",
+          "title": "운영체제보다 먼저 도는 프로그램",
+          "titleEn": "The program that runs before the OS",
+          "question": "새 서버의 전원을 켜면, 운영체제보다 먼저 도는 프로그램은 무엇을 검사하고 어느 장치에서 부팅할지를 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/bmc",
+            "os/kernel",
+            "linux/boot-stages",
+            "linux/partitions"
+          ],
+          "page": "server-cloud/firmware.html"
         }
       ]
     },
@@ -21709,6 +21727,7 @@ const courseCatalog = {
     "server-cloud/memory-errors": "server-cloud",
     "server-cloud/parts-replacement": "server-cloud",
     "server-cloud/bmc": "server-cloud",
+    "server-cloud/firmware": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
