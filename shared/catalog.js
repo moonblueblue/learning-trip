@@ -5899,6 +5899,10 @@ const courseCatalog = {
             },
             {
               "id": "36",
+              "ref": "server-cloud/workload-credentials"
+            },
+            {
+              "id": "37",
               "ref": "server-cloud/vpc"
             }
           ]
@@ -5911,15 +5915,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5932,11 +5936,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5949,11 +5953,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21076,6 +21080,21 @@ const courseCatalog = {
             "server-cloud/resource-hierarchy"
           ],
           "page": "server-cloud/iam.html"
+        },
+        {
+          "id": "workload-credentials",
+          "title": "임시 자격 증명",
+          "titleEn": "Temp credentials",
+          "question": "가상 머신 안의 프로그램이 저장 서비스에 파일을 올리려면, 오래 쓰는 비밀 값을 그 가상 머신의 디스크에 적어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/accounts",
+            "computing-basics/encryption",
+            "server-cloud/iam",
+            "server-cloud/first-boot",
+            "server-cloud/imaging"
+          ],
+          "page": "server-cloud/workload-credentials.html"
         }
       ]
     },
@@ -23909,6 +23928,7 @@ const courseCatalog = {
     "server-cloud/managed-services": "server-cloud",
     "server-cloud/resource-hierarchy": "server-cloud",
     "server-cloud/iam": "server-cloud",
+    "server-cloud/workload-credentials": "server-cloud",
     "server-cloud/vpc": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
