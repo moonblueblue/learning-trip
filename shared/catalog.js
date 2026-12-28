@@ -5891,6 +5891,10 @@ const courseCatalog = {
             },
             {
               "id": "34",
+              "ref": "server-cloud/iam"
+            },
+            {
+              "id": "35",
               "ref": "server-cloud/vpc"
             }
           ]
@@ -5903,15 +5907,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5924,11 +5928,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5941,11 +5945,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21034,6 +21038,22 @@ const courseCatalog = {
             "server-cloud/as-code"
           ],
           "page": "server-cloud/desired-state.html"
+        },
+        {
+          "id": "iam",
+          "title": "권한 정책",
+          "titleEn": "Permission policy",
+          "question": "개발자 열 명이 한 계정을 함께 쓸 때, 누가 운영 서버를 지우지 못하게 하려면 무엇을 어디에 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/authentication",
+            "os/least-privilege",
+            "os/access-matrix",
+            "linux/superuser",
+            "linux/accounts",
+            "server-cloud/resource-hierarchy"
+          ],
+          "page": "server-cloud/iam.html"
         }
       ]
     },
@@ -23854,6 +23874,7 @@ const courseCatalog = {
     "server-cloud/instances": "server-cloud",
     "server-cloud/host-events": "server-cloud",
     "server-cloud/resource-hierarchy": "server-cloud",
+    "server-cloud/iam": "server-cloud",
     "server-cloud/vpc": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
