@@ -5996,6 +5996,19 @@ const courseCatalog = {
               "ref": "storage/fsync-directory"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "백업과 복구",
+          "titleEn": "Backup & recovery",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "storage/full-incremental"
+            }
+          ]
         }
       ]
     },
@@ -21031,6 +21044,21 @@ const courseCatalog = {
             "os/fd"
           ],
           "page": "storage/fsync-directory.html"
+        },
+        {
+          "id": "full-incremental",
+          "title": "전체·점진 백업",
+          "titleEn": "Incrementals",
+          "question": "1TB 를 매일 밤 통째로 백업하는 대신 바뀐 것만 백업하면, 금요일에 지운 파일을 되살릴 때 무엇이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/data-protection",
+            "linux/archives",
+            "linux/file-transfer",
+            "linux/find-files",
+            "linux/scheduled-jobs"
+          ],
+          "page": "storage/full-incremental.html"
         }
       ]
     },
@@ -23303,6 +23331,7 @@ const courseCatalog = {
     "storage/silent-corruption": "storage",
     "storage/write-path": "storage",
     "storage/fsync-directory": "storage",
+    "storage/full-incremental": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
