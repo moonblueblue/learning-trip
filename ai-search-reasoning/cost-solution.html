@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="창고 로봇이 선반에서 포장대까지 가는 길이 세 가지라면, 어느 것을 '답'이라 하고 어느 것을 '가장 좋은 답'이라고 할까요?">
+<title>최적해</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6912c7254d95024e"></script>
+<script defer blocking="render" src="./cost-solution.en.js?v=a6bb11caeea36a76"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 문제를 상태 공간으로 나타내기</p>
+    <h1>최적해</h1>
+    <p>창고 로봇이 선반에서 포장대까지 가는 길이 세 가지라면, 어느 것을 '답'이라 하고 어느 것을 '가장 좋은 답'이라고 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">창고의 세 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">창고의 세 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/cost-solution.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 선은 한 걸음의 값, 깃발 밑은 길 전체의 합이다. 그림의 길이는 실제 거리가 아니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "창고 로봇이 선반에서 포장대까지 가는 길이 세 가지라면, 어느 것을 '답'이라 하고 어느 것을 '가장 좋은 답'이라고 할까요?",
+ "terms": [
+  {
+   "term": "행동 비용",
+   "meaning": "행동 하나에 매긴 값",
+   "step": 2
+  },
+  {
+   "term": "해",
+   "meaning": "초기 상태에서 목표까지 가는 행동 차례",
+   "step": 3
+  },
+  {
+   "term": "최적해",
+   "meaning": "경로 비용이 가장 작은 해",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 갈래",
+   "role": "문제",
+   "title": "선반에서 포장대까지 적게 움직이면 빨리 도착할까요?",
+   "body": "창고 로봇이 선반 S에서 출발해 포장대 G로 상자를 옮깁니다. 원판은 설 수 있는 여섯 곳이고 화살표는 일방통행 통로입니다. 선 위 숫자는 통과하는 데 걸리는 초입니다. 먼저 S에서 나가는 두 화살표를 따라가 보세요.",
+   "takeaway": "B에서 다시 길이 갈라집니다.",
+   "chips": [
+    [
+     "기준·길",
+     "창고 로봇"
+    ],
+    [
+     "계산·행동",
+     "선반 S"
+    ],
+    [
+     "결과",
+     "포장대 G"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "포장대 G",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "S에서 A와 B로 화살표가 뻗는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 걸음",
+   "role": "해 보기",
+   "title": "한 번 움직일 때 얼마가 드나요?",
+   "body": "이 상태 공간에서 초기 상태는 S입니다. 화살표 하나를 끝까지 가는 행동을 한 걸음으로 셉니다. 행동 하나에 매긴 값을 행동 비용이라고 합니다. 가중 그래프에서 선에 붙인 값입니다. A에서 G로 가는 통로는 꺾여도 한 걸음이고 6초가 듭니다.",
+   "takeaway": "A와 G 사이에는 중간 원판이 없습니다.",
+   "chips": [
+    [
+     "기준·길",
+     "A → G"
+    ],
+    [
+     "계산·행동",
+     "행동 비용"
+    ],
+    [
+     "결과",
+     "6초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "포장대 G",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "행동 비용 6초",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 G로 향하는 선에 행동 비용이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 걸음",
+   "role": "해 보기",
+   "title": "어디까지 가야 답이 될까요?",
+   "body": "S에서 A까지만 가면 상자는 아직 포장대에 없습니다. A에서 G까지 가야 목표에 닿습니다. 이렇게 초기 상태에서 목표까지 이르는 행동 차례를 해라고 합니다. 길을 따라 행동 비용을 더한 값이 경로의 비용입니다.",
+   "takeaway": "S에서 A를 거쳐 G까지 두 숫자를 더하세요.",
+   "chips": [
+    [
+     "기준·길",
+     "S → A → G"
+    ],
+    [
+     "계산·행동",
+     "6 + 6"
+    ],
+    [
+     "결과",
+     "해 12초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 해",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "state": "marked",
+      "sub": "SAG 12초",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "label": "6",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 비용 6초 · 해 SAG",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ],
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "목표의 초록 고리에 해와 두 걸음의 합이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 걸음",
+   "role": "해 보기",
+   "title": "한 걸음 늘면 시간이 더 들까요?",
+   "body": "이번에는 S에서 B를 지나 C로 갑니다. C에서 G까지 가면 이 차례도 해입니다. 세 통로가 각각 3초라서 합은 9초입니다. 두 걸음 길보다 한 번 더 움직여도 3초 일찍 도착합니다.",
+   "takeaway": "G의 이름표에서 지나온 원판 순서를 읽으세요.",
+   "chips": [
+    [
+     "기준·길",
+     "S → B → C → G"
+    ],
+    [
+     "계산·행동",
+     "3 + 3 + 3"
+    ],
+    [
+     "결과",
+     "9초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 해",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "state": "marked",
+      "sub": "SBCG 9초",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "행동 비용 6초",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "label": "3초 · 해 SBCG",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "세 걸음의 해가 9초로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 걸음",
+   "role": "해 보기",
+   "title": "B에서 D로 가도 해일까요?",
+   "body": "B에서 C 대신 D를 고르면 A로 이어집니다. 처음 세 걸음에 9초가 들고 A에서 G까지 6초가 더 듭니다. 가장 오래 걸려도 G에 닿으므로 해입니다. S와 B에서 갈라지는 선택을 모두 살펴봤습니다.",
+   "takeaway": "D에서 A를 거치는 방향을 확인하세요.",
+   "chips": [
+    [
+     "기준·길",
+     "SBDAG"
+    ],
+    [
+     "계산·행동",
+     "3 + 3 + 3 + 6"
+    ],
+    [
+     "결과",
+     "15초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 해",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "state": "marked",
+      "sub": "SBDAG 15초",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 비용 6초 · 해 SBDAG",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ],
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "목표에 SBDAG와 15초가 표시된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 빠른 길",
+   "role": "답",
+   "title": "세 해 중 시간을 가장 적게 쓰는 길은 무엇일까요?",
+   "body": "세 해의 경로 비용을 같은 단위로 견줍니다. 12초와 9초와 15초 가운데 가장 작은 값은 9초입니다. 모든 해 중에서 비용의 합이 가장 작은 해를 최적해라고 합니다. 여기서는 B와 C를 차례로 지나는 길입니다.",
+   "takeaway": "목표의 합과 세 시간의 최솟값을 견주어 보세요.",
+   "chips": [
+    [
+     "기준·길",
+     "12 · 9 · 15초"
+    ],
+    [
+     "계산·행동",
+     "가장 작은 합"
+    ],
+    [
+     "결과",
+     "최적해 9초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 최적해",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 45,
+      "state": "marked",
+      "sub": "SBCG 9초",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "행동 비용 6초",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "label": "3초 · 최적해 SBCG",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "깃발과 최적해 이름표에 SBCG가 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거리",
+   "role": "사례",
+   "title": "바퀴가 구른 거리를 줄인다면요?",
+   "body": "성능 척도를 시간에서 거리로 바꿉니다. 모든 통로의 실제 길이가 2미터라고 합시다. 각 화살표에 초 대신 거리를 적었습니다. 두 걸음과 세 걸음과 네 걸음에 각각 2미터를 곱하면 가장 짧은 길은 A를 거치는 길입니다.",
+   "takeaway": "깃발 아래에서 거리가 가장 짧은 길을 찾으세요.",
+   "chips": [
+    [
+     "기준·길",
+     "한 걸음 2 m"
+    ],
+    [
+     "계산·행동",
+     "4 · 6 · 8 m"
+    ],
+    [
+     "결과",
+     "SAG 4 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 최적해",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 45,
+      "state": "marked",
+      "sub": "SAG 4 m",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "label": "2 m",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 비용 2 m · 최적해 SAG",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ],
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "2 m"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "2 m"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "2 m"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "2 m"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "2 m"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 걸음 길이 4미터로 선택된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "배터리",
+   "role": "사례",
+   "title": "배터리를 아끼려면 어느 길로 갈까요?",
+   "body": "이번에는 통로마다 쓰는 배터리 양을 셉니다. 초 대신 위에 적힌 값을 쓰세요. 무거운 문이 있는 S에서 A는 5칸, B에서 C는 6칸, 나머지는 한 칸씩입니다. 두 걸음 길은 6칸, 세 걸음 길은 8칸입니다. 네 걸음 길은 두 문을 모두 피해서 4칸만 씁니다.",
+   "takeaway": "깃발 밑의 길에 두 문이 없는지 보세요.",
+   "chips": [
+    [
+     "기준·길",
+     "SA 5 · BC 6"
+    ],
+    [
+     "계산·행동",
+     "나머지 1"
+    ],
+    [
+     "결과",
+     "배터리 6·8·4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 최적해",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 45,
+      "state": "marked",
+      "sub": "SBDAG 4",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "5"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 비용 1 · 최적해 SBDAG",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ],
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 3
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "1",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "6"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "1"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "1",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "label": "1",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "배터리 기준은 SBDAG를 고른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 시간으로",
+   "role": "정리",
+   "title": "목표와 비용을 따로 물어보세요",
+   "body": "포장대에 닿는지 먼저 확인합니다. 그다음 무엇을 아낄지 정하고 그 값만 더합니다. 급한 주문이라면 다시 초를 더합니다. 세 길 모두 해라는 사실은 그대로이고 시간 기준의 최적해는 세 걸음 길로 돌아옵니다.",
+   "takeaway": "시간과 거리와 배터리가 고른 길을 떠올려 보세요.",
+   "chips": [
+    [
+     "기준·길",
+     "목표 G"
+    ],
+    [
+     "계산·행동",
+     "시간 합"
+    ],
+    [
+     "결과",
+     "SBCG 9초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 최적해",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 45,
+      "state": "marked",
+      "sub": "SBCG 9초",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "행동 비용 6초",
+      "via": [
+       [
+        11.5,
+        -11.5
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "label": "3초 · 최적해 SBCG",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "깃발 밑에 세 걸음 9초가 보인다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-11.5, -11.5], "a": [0, -11.5], "g": [11.5, 11.5], "b": [-11.5, 0], "c": [-11.5, 11.5], "d": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

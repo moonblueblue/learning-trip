@@ -6269,6 +6269,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "ai-search-reasoning/state-space"
+            },
+            {
+              "id": "6",
+              "ref": "ai-search-reasoning/cost-solution"
             }
           ]
         }
@@ -21398,6 +21402,21 @@ const courseCatalog = {
             "math/sum-product-rules"
           ],
           "page": "ai-search-reasoning/state-space.html"
+        },
+        {
+          "id": "cost-solution",
+          "title": "최적해",
+          "titleEn": "Optimal solution",
+          "question": "창고 로봇이 선반에서 포장대까지 가는 길이 세 가지라면, 어느 것을 '답'이라 하고 어느 것을 '가장 좋은 답'이라고 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-space",
+            "ai-search-reasoning/think-before-moving",
+            "math/paths-cycles",
+            "algorithms/graph-representation",
+            "ai-intro/performance-measure"
+          ],
+          "page": "ai-search-reasoning/cost-solution.html"
         }
       ]
     },
@@ -22591,6 +22610,7 @@ const courseCatalog = {
     "ai-search-reasoning/problem-kinds": "ai-search-reasoning",
     "ai-search-reasoning/combinatorial-explosion": "ai-search-reasoning",
     "ai-search-reasoning/blocked-route": "ai-search-reasoning",
-    "ai-search-reasoning/state-space": "ai-search-reasoning"
+    "ai-search-reasoning/state-space": "ai-search-reasoning",
+    "ai-search-reasoning/cost-solution": "ai-search-reasoning"
   }
 };
