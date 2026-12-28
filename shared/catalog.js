@@ -5932,6 +5932,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "server-cloud/private-endpoints"
+            },
+            {
+              "id": "45",
+              "ref": "server-cloud/unreachable-vm"
             }
           ]
         },
@@ -5943,19 +5947,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/bigger-or-more"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/autoscaling"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/replace-not-repair"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/capacity"
             }
           ]
@@ -5968,15 +5972,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5989,23 +5993,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "server-cloud/pricing-models"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "server-cloud/rightsizing"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6018,11 +6022,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21449,6 +21453,23 @@ const courseCatalog = {
           "page": "server-cloud/autoscaling.html"
         },
         {
+          "id": "unreachable-vm",
+          "title": "안에서는 되는데 밖에서 시간 초과인 서버",
+          "titleEn": "A server that works inside but times out from outside",
+          "question": "가상 머신 안에서는 웹 서버가 잘 도는데 밖에서 접속하면 시간 초과로 끝난다면, 클라우드의 어느 설정부터 차례로 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/private-endpoints",
+            "server-cloud/subnet-routing",
+            "server-cloud/security-groups",
+            "server-cloud/host-events",
+            "linux/network-diagnosis",
+            "linux/firewall",
+            "network/sockets"
+          ],
+          "page": "server-cloud/unreachable-vm.html"
+        },
+        {
           "id": "replace-not-repair",
           "title": "고치지 않고 갈아 끼우는 VM",
           "titleEn": "VMs that are swapped, not repaired",
@@ -24707,6 +24728,7 @@ const courseCatalog = {
     "server-cloud/security-groups": "server-cloud",
     "server-cloud/hybrid-network": "server-cloud",
     "server-cloud/private-endpoints": "server-cloud",
+    "server-cloud/unreachable-vm": "server-cloud",
     "server-cloud/bigger-or-more": "server-cloud",
     "server-cloud/autoscaling": "server-cloud",
     "server-cloud/replace-not-repair": "server-cloud",
