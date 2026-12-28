@@ -6281,6 +6281,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "ai-search-reasoning/cost-solution"
+            },
+            {
+              "id": "7",
+              "ref": "ai-search-reasoning/formulation"
             }
           ]
         }
@@ -21457,6 +21461,20 @@ const courseCatalog = {
             "ai-intro/performance-measure"
           ],
           "page": "ai-search-reasoning/cost-solution.html"
+        },
+        {
+          "id": "formulation",
+          "title": "문제 정식화",
+          "titleEn": "Problem formulation",
+          "question": "상태에서 남은 연료를 빼고 도시 이름만으로 찾은 가장 짧은 길을, 실제 차로 그대로 달릴 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/cost-solution",
+            "ai-search-reasoning/state-space",
+            "computing-basics/os-layers",
+            "ai-intro/representations"
+          ],
+          "page": "ai-search-reasoning/formulation.html"
         }
       ]
     },
@@ -22653,6 +22671,7 @@ const courseCatalog = {
     "ai-search-reasoning/combinatorial-explosion": "ai-search-reasoning",
     "ai-search-reasoning/blocked-route": "ai-search-reasoning",
     "ai-search-reasoning/state-space": "ai-search-reasoning",
-    "ai-search-reasoning/cost-solution": "ai-search-reasoning"
+    "ai-search-reasoning/cost-solution": "ai-search-reasoning",
+    "ai-search-reasoning/formulation": "ai-search-reasoning"
   }
 };
