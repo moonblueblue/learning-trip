@@ -6969,6 +6969,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "ai-search-reasoning/csp"
+            },
+            {
+              "id": "29",
+              "ref": "ai-search-reasoning/csp-ordering"
             }
           ]
         }
@@ -23960,6 +23964,19 @@ const courseCatalog = {
             "ai-intro/representations"
           ],
           "page": "ai-search-reasoning/csp.html"
+        },
+        {
+          "id": "csp-ordering",
+          "title": "변수 순서",
+          "titleEn": "Variable ordering",
+          "question": "시간표를 과목 하나씩 채우다 막히면 되돌아가는 백트래킹에서, 어느 과목부터 채우느냐에 따라 되돌아가는 횟수가 얼마나 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/csp",
+            "algorithms/backtracking",
+            "math/degree-direction"
+          ],
+          "page": "ai-search-reasoning/csp-ordering.html"
         }
       ]
     },
@@ -25279,6 +25296,7 @@ const courseCatalog = {
     "ai-search-reasoning/horizon-effect": "ai-search-reasoning",
     "ai-search-reasoning/stochastic-opponent-expectimax": "ai-search-reasoning",
     "ai-search-reasoning/monte-carlo-tree-iteration": "ai-search-reasoning",
-    "ai-search-reasoning/csp": "ai-search-reasoning"
+    "ai-search-reasoning/csp": "ai-search-reasoning",
+    "ai-search-reasoning/csp-ordering": "ai-search-reasoning"
   }
 };
