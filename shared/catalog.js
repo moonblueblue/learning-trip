@@ -5875,6 +5875,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "server-cloud/host-events"
+            },
+            {
+              "id": "33",
+              "ref": "server-cloud/managed-services"
             }
           ]
         },
@@ -5886,15 +5890,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "server-cloud/resource-hierarchy"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "server-cloud/iam"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/vpc"
             }
           ]
@@ -5907,15 +5911,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5928,11 +5932,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5945,11 +5949,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21029,6 +21033,20 @@ const courseCatalog = {
           "page": "server-cloud/as-code.html"
         },
         {
+          "id": "managed-services",
+          "title": "새벽 3시에 디스크가 고장 나면",
+          "titleEn": "When a disk fails at 3 a.m.",
+          "question": "주문 기록을 담는 프로그램을 빌린 가상 머신에 직접 깔 때와, 공급자가 대신 돌봐 주는 서비스로 빌릴 때, 새벽 3시의 디스크 고장은 누가 고칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/instances",
+            "server-cloud/shared-responsibility",
+            "server-cloud/service-models",
+            "os/data-protection"
+          ],
+          "page": "server-cloud/managed-services.html"
+        },
+        {
           "id": "desired-state",
           "title": "원하는 상태",
           "titleEn": "Desired state",
@@ -23888,6 +23906,7 @@ const courseCatalog = {
     "server-cloud/regions-zones": "server-cloud",
     "server-cloud/instances": "server-cloud",
     "server-cloud/host-events": "server-cloud",
+    "server-cloud/managed-services": "server-cloud",
     "server-cloud/resource-hierarchy": "server-cloud",
     "server-cloud/iam": "server-cloud",
     "server-cloud/vpc": "server-cloud",

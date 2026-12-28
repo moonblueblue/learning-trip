@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="주문 기록을 담는 프로그램을 빌린 가상 머신에 직접 깔 때와, 공급자가 대신 돌봐 주는 서비스로 빌릴 때, 새벽 3시의 디스크 고장은 누가 고칠까요?">
+<title>새벽 3시에 디스크가 고장 나면</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=69f8944a25a56fed"></script>
+<script defer blocking="render" src="./managed-services.en.js?v=19faa7fa1d67476e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 클라우드에서 빌리는 것</p>
+    <h1>새벽 3시에 디스크가 고장 나면</h1>
+    <p>주문 기록을 담는 프로그램을 빌린 가상 머신에 직접 깔 때와, 공급자가 대신 돌봐 주는 서비스로 빌릴 때, 새벽 3시의 디스크 고장은 누가 고칠까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">직접 깐 것과 맡긴 것</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">직접 깐 것과 맡긴 것</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/managed-services.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 앞 레슨(7.5)의 바탕 층은 이 레슨에서 디스크 한 칸으로 대표한다. 망가진 디스크를 새것으로 가는 일은 두 쪽 모두 공급자가 하고, 갈리는 것은 멈춘 프로그램을 다시 살리는 일이다. 관리형 서비스가 스스로 예비로 넘기는 것은 예비 서버를 두는 설정을 골랐을 때다. 요금 10만 원과 17만 원은 견주려고 든 예이고 실제 값은 공급자의 요금표를 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-stack",
+ "question": "주문 기록을 담는 프로그램을 빌린 가상 머신에 직접 깔 때와, 공급자가 대신 돌봐 주는 서비스로 빌릴 때, 새벽 3시의 디스크 고장은 누가 고칠까요?",
+ "terms": [
+  {
+   "term": "관리형 서비스",
+   "meaning": "운영체제 업데이트·백업·예비 서버로 넘기기·크기 늘리기 같은 운영 일을 공급자가 맡아 주는 클라우드 서비스. 고객은 그만큼 돈을 더 내고 바꿀 수 있는 설정이 줄어든다",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새벽 3시",
+   "role": "문제",
+   "title": "새벽 3시에 두 쪽의 디스크가 고장 났습니다",
+   "body": "가게는 주문 기록을 담는 프로그램을 두 군데에서 돌립니다. 하나는 빌린 가상 머신에 직접 깔았고, 하나는 공급자가 돌봐 주는 서비스로 빌렸습니다. 디스크가 고장 나 둘 다 멈추면, 다시 살리는 일은 누가 할까요?",
+   "takeaway": "붉은 점선의 층과, 흰 점선인 다섯 층을 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "새벽 3시 고장"
+    ],
+    [
+     "직접 깔면",
+     "?"
+    ],
+    [
+     "맡기면",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "tag": "누가 살릴까?",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "af": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "f"
+     },
+     "bf": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "b",
+      "to": "f"
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 층짜리 쌓기 둘이 같은 높이로 서 있습니다. 왼쪽은 직접 깐 것, 오른쪽은 공급자에게 맡긴 것입니다. 두 쪽 모두 맨 아래 디스크 층이 붉은 점선 칸이고, 그 위의 OS 고치기, 백업, 예비로 넘김, 크기 늘리기, 데이터는 흰 점선 칸입니다. 두 쌓기는 아래 가운데의 내 PC와 회색 선으로 이어져 있고, 내 PC 위에 누가 살릴까라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "직접 깔기",
+   "role": "해 보기",
+   "title": "직접 깔면 다섯 가지가 내 일입니다",
+   "body": "빌린 가상 머신에서 공급자가 맡는 것은 디스크 같은 바탕뿐입니다. 운영체제(OS)를 고치는 업데이트, 날마다 하는 백업, 고장 나면 예비 서버로 넘기기, 모자라면 크기 늘리기는 모두 깐 사람이 합니다. 담긴 데이터를 지키는 일도 물론 내 몫입니다.",
+   "takeaway": "왼쪽에서 초록이 어느 층부터 시작하는지 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "일 나누기"
+    ],
+    [
+     "직접 깔면",
+     "내 일 5개"
+    ],
+    [
+     "맡기면",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "tag": "누가 살릴까?",
+      "tagTone": "gray"
+     },
+     "ma": {
+      "type": "label",
+      "at": "a",
+      "dx": -14.93,
+      "dy": 8.64,
+      "align": "right",
+      "text": "내 일 5개",
+      "tone": "green"
+     },
+     "pa": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.29,
+      "dy": -1.0,
+      "align": "right",
+      "text": "공급자",
+      "sub": "디스크 교체",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "af": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "f"
+     },
+     "bf": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "b",
+      "to": "f"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 쌓기의 흰 점선 칸 다섯이 모두 초록이 됩니다. 초록 층 옆에는 내 일 5개, 맨 아래 디스크 층 옆에는 공급자, 디스크 교체라고 적힙니다. 오른쪽 쌓기는 아직 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맡기기",
+   "role": "해 보기",
+   "title": "맡기면 네 가지가 공급자 일이 됩니다",
+   "body": "AWS의 RDS, Azure의 SQL Database, Google의 Cloud SQL은 같은 프로그램을 깔아서 돌봐 주기까지 합니다. 이렇게 운영 일을 공급자가 맡는 것이 관리형 서비스이고, 고장 난 쪽도 벌써 예비로 넘겨 다시 돌려 놓았습니다. 업데이트를 해도 되는 요일과 시각, 곧 정비 창(maintenance window)만 내가 정해 줍니다.",
+   "takeaway": "같은 높이의 층을 왼쪽과 짝지어, 색이 다른 층을 세어 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "일 나누기"
+    ],
+    [
+     "직접 깔면",
+     "내 일 5개"
+    ],
+    [
+     "맡기면",
+     "내 일 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       5
+      ],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0
+      ],
+      "icon": "check"
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것",
+      "sub": "관리형 서비스"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "tag": "누가 살릴까?",
+      "tagTone": "gray"
+     },
+     "ma": {
+      "type": "label",
+      "at": "a",
+      "dx": -14.93,
+      "dy": 8.64,
+      "align": "right",
+      "text": "내 일 5개",
+      "tone": "green"
+     },
+     "pa": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.29,
+      "dy": -1.0,
+      "align": "right",
+      "text": "공급자",
+      "sub": "디스크 교체",
+      "tone": "paper"
+     },
+     "up": {
+      "type": "label",
+      "at": "b",
+      "dx": -21.36,
+      "dy": 15.07,
+      "align": "right",
+      "text": "다시 돎",
+      "tone": "green"
+     },
+     "mb": {
+      "type": "label",
+      "at": "b",
+      "dx": -15.07,
+      "dy": 21.36,
+      "align": "left",
+      "text": "내 일 1개",
+      "tone": "green"
+     },
+     "pb": {
+      "type": "label",
+      "at": "b",
+      "dx": -5.43,
+      "dy": 11.71,
+      "align": "left",
+      "text": "공급자",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "af": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "f"
+     },
+     "bf": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "b",
+      "to": "f"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 쌓기의 점선 칸이 채워집니다. OS 고치기부터 크기 늘리기까지 네 층은 하늘색이고 맨 위 데이터만 초록입니다. 디스크는 아직 붉은 점선이지만, 쌓기 위에 체크 표시가 생기고 다시 돎이라고 적힙니다. 옆에 공급자, 맨 위에는 내 일 1개라고 적히고, 쌓기의 이름 아래에 관리형 서비스라고 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "알림이 오면",
+   "role": "답",
+   "title": "직접 깐 쪽만 나를 깨웁니다",
+   "body": "망가진 디스크는 두 쪽 모두 공급자가 새것으로 갑니다. 하지만 직접 깐 쪽은 내가 일어나 예비 서버로 넘겨야 다시 돕니다. 관리형 서비스는 예비 서버를 두는 설정만 골라 두었으면 공급자가 넘겨 놓아 나는 계속 잡니다.",
+   "takeaway": "내 PC에 화살표가 어느 쪽에서 오는지 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "새벽 3시 고장"
+    ],
+    [
+     "직접 깔면",
+     "나"
+    ],
+    [
+     "맡기면",
+     "공급자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       5
+      ],
+      "failed": [
+       0
+      ],
+      "hollow": [
+       0
+      ],
+      "icon": "check"
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것",
+      "sub": "관리형 서비스"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "harmed": true,
+      "reveal": [
+       "harmed"
+      ]
+     },
+     "ma": {
+      "type": "label",
+      "at": "a",
+      "dx": -14.93,
+      "dy": 8.64,
+      "align": "right",
+      "text": "내 일 5개",
+      "tone": "green"
+     },
+     "pa": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.29,
+      "dy": -1.0,
+      "align": "right",
+      "text": "공급자",
+      "sub": "디스크 교체",
+      "tone": "paper"
+     },
+     "up": {
+      "type": "label",
+      "at": "b",
+      "dx": -21.36,
+      "dy": 15.07,
+      "align": "right",
+      "text": "다시 돎",
+      "tone": "green"
+     },
+     "mb": {
+      "type": "label",
+      "at": "b",
+      "dx": -15.07,
+      "dy": 21.36,
+      "align": "left",
+      "text": "내 일 1개",
+      "tone": "green"
+     },
+     "pb": {
+      "type": "label",
+      "at": "b",
+      "dx": -5.43,
+      "dy": 11.71,
+      "align": "left",
+      "text": "공급자",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "af": {
+      "carry": {
+       "value": "알림",
+       "tone": "red"
+      },
+      "phase": 0,
+      "label": "깨움",
+      "from": "a",
+      "to": "f"
+     },
+     "bf": {
+      "reference": true,
+      "label": "넘겨 놓음",
+      "from": "b",
+      "to": "f"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 쪽 모두 디스크가 붉은 점선 칸입니다. 왼쪽 쌓기에서만 깨움이라는 화살표가 내 PC로 가고, 내 PC가 붉은색이 됩니다. 위에 체크 표시가 있는 오른쪽 쌓기에는 화살표가 없고, 옅은 선에 넘겨 놓음이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 달 요금",
+   "role": "사례",
+   "title": "맡긴 만큼 다달이 더 냅니다",
+   "body": "같은 크기로 빌려도 관리형 서비스가 더 비쌉니다. 예를 들어 가상 머신이 한 달 10만 원이면 관리형 서비스는 17만 원쯤 합니다. 늘어난 7만 원은 내가 하던 네 가지 일의 값입니다.",
+   "takeaway": "두 갈래에 적힌 요금을 견주고, 색이 다른 네 층을 다시 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "요금 내기"
+    ],
+    [
+     "직접 깔면",
+     "덜 냄"
+    ],
+    [
+     "맡기면",
+     "더 냄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       5
+      ]
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것",
+      "sub": "관리형 서비스"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "tag": "한 달 요금",
+      "tagTone": "amber"
+     },
+     "ma": {
+      "type": "label",
+      "at": "a",
+      "dx": -14.93,
+      "dy": 8.64,
+      "align": "right",
+      "text": "내 일 5개",
+      "tone": "green"
+     },
+     "pa": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.29,
+      "dy": -1.0,
+      "align": "right",
+      "text": "공급자",
+      "sub": "디스크 교체",
+      "tone": "paper"
+     },
+     "mb": {
+      "type": "label",
+      "at": "b",
+      "dx": -15.07,
+      "dy": 21.36,
+      "align": "left",
+      "text": "내 일 1개",
+      "tone": "green"
+     },
+     "pb": {
+      "type": "label",
+      "at": "b",
+      "dx": -5.43,
+      "dy": 11.71,
+      "align": "left",
+      "text": "공급자",
+      "tone": "paper"
+     },
+     "ca": {
+      "type": "label",
+      "at": "a",
+      "dx": -1.57,
+      "dy": -4.71,
+      "align": "right",
+      "text": "10만 원",
+      "tone": "amber"
+     },
+     "cb": {
+      "type": "label",
+      "at": "b",
+      "dx": 4.71,
+      "dy": 1.57,
+      "align": "left",
+      "text": "17만 원",
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "af": {
+      "from": "f",
+      "to": "a",
+      "carry": {
+       "value": "10만 원",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bf": {
+      "from": "f",
+      "to": "b",
+      "carry": {
+       "value": "17만 원",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "내 PC에서 화살표 둘이 두 쌓기로 갈라져 갑니다. 왼쪽에는 10만 원, 오른쪽에는 17만 원이라고 적혀 있고, 두 쌓기의 발치에 10만 원, 17만 원이라는 이름표가 붙습니다. 두 디스크는 하늘색으로 돌아옵니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "도구 깔기",
+   "role": "사례",
+   "title": "맡긴 쪽 운영체제에는 들어갈 수 없습니다",
+   "body": "주문 기록을 살피는 도구를 운영체제에 하나 더 깔려고 합니다. 직접 깐 쪽은 들어가서 깔면 됩니다. 관리형 서비스는 운영체제가 공급자 일이라 들어가지 못하고, 공급자가 열어 둔 설정만 바꿀 수 있습니다.",
+   "takeaway": "같은 도구가 어느 쪽에서 막히는지 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "도구 깔기"
+    ],
+    [
+     "직접 깔면",
+     "깔림"
+    ],
+    [
+     "맡기면",
+     "막힘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "icon": "wrench"
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       5
+      ]
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것",
+      "sub": "관리형 서비스"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "tag": "새 도구",
+      "tagTone": "amber"
+     },
+     "ma": {
+      "type": "label",
+      "at": "a",
+      "dx": -14.93,
+      "dy": 8.64,
+      "align": "right",
+      "text": "내 일 5개",
+      "tone": "green"
+     },
+     "pa": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.29,
+      "dy": -1.0,
+      "align": "right",
+      "text": "공급자",
+      "sub": "디스크 교체",
+      "tone": "paper"
+     },
+     "mb": {
+      "type": "label",
+      "at": "b",
+      "dx": -15.07,
+      "dy": 21.36,
+      "align": "left",
+      "text": "내 일 1개",
+      "tone": "green"
+     },
+     "pb": {
+      "type": "label",
+      "at": "b",
+      "dx": -5.43,
+      "dy": 11.71,
+      "align": "left",
+      "text": "공급자",
+      "tone": "paper"
+     },
+     "oa": {
+      "type": "label",
+      "at": "a",
+      "dx": -21.36,
+      "dy": 15.07,
+      "align": "right",
+      "text": "깔림",
+      "tone": "green",
+      "reveal": "a"
+     }
+    },
+    "links": {
+     "af": {
+      "from": "f",
+      "to": "a",
+      "carry": {
+       "value": "도구",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bf": {
+      "from": "f",
+      "to": "b",
+      "cut": true,
+      "label": "막힘"
+     }
+    },
+    "memo": null
+   },
+   "description": "내 PC에서 왼쪽 쌓기로 화살표가 가고, 쌓기 위에 공구 그림과 깔림이라는 이름표가 생깁니다. 오른쪽 쌓기로 가는 선은 붉은 점선으로 끊기고 가운데에 가위표가 있으며 못 들어감이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실수로 지우면",
+   "role": "사례",
+   "title": "지운 데이터는 두 쪽 모두 내 책임입니다",
+   "body": "이번에는 내가 실수로 지난달 주문을 모두 지웠습니다. 데이터 층은 두 쪽 모두 초록이라, 맡긴 쪽도 시킨 대로 지울 뿐입니다. 공급자가 떠 둔 백업에서 되살려 달라고 하는 것도 내가 할 일입니다.",
+   "takeaway": "비어 버린 칸이 두 쪽에서 무슨 색 테두리인지 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "실수로 지움"
+    ],
+    [
+     "직접 깔면",
+     "나"
+    ],
+    [
+     "맡기면",
+     "나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "hollow": [
+       5
+      ]
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       5
+      ],
+      "hollow": [
+       5
+      ]
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것",
+      "sub": "관리형 서비스"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "tag": "모두 지우기",
+      "tagTone": "red"
+     },
+     "ma": {
+      "type": "label",
+      "at": "a",
+      "dx": -14.93,
+      "dy": 8.64,
+      "align": "right",
+      "text": "내 일 5개",
+      "tone": "green"
+     },
+     "pa": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.29,
+      "dy": -1.0,
+      "align": "right",
+      "text": "공급자",
+      "sub": "디스크 교체",
+      "tone": "paper"
+     },
+     "mb": {
+      "type": "label",
+      "at": "b",
+      "dx": -15.07,
+      "dy": 21.36,
+      "align": "left",
+      "text": "내 일 1개",
+      "tone": "green"
+     },
+     "pb": {
+      "type": "label",
+      "at": "b",
+      "dx": -5.43,
+      "dy": 11.71,
+      "align": "left",
+      "text": "공급자",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "af": {
+      "from": "f",
+      "to": "a",
+      "carry": {
+       "value": "지우기",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "bf": {
+      "from": "f",
+      "to": "b",
+      "carry": {
+       "value": "지우기",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "내 PC에서 화살표 둘이 두 쌓기로 가고, 두 쪽 모두 맨 위 데이터 층이 속이 빈 초록 점선 칸이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "맡기면 덜 깨고, 더 내고, 덜 바꿉니다",
+   "body": "새벽 3시의 고장은 직접 깔았으면 내가, 관리형 서비스면 공급자가 되살립니다. 초록 층이 다섯에서 하나로 줄어든 만큼 요금은 오르고 손댈 수 있는 곳은 줄었습니다. 데이터는 어느 쪽에서도 내 몫입니다.",
+   "takeaway": "초록 층의 수와 쌓기 위의 표시, 내 PC로 난 선을 두 쪽에서 견줘 보세요.",
+   "chips": [
+    [
+     "일어난 일",
+     "새벽 3시 고장"
+    ],
+    [
+     "직접 깔면",
+     "나"
+    ],
+    [
+     "맡기면",
+     "공급자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "at": "a",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "hollow": [
+       0
+      ],
+      "failed": [
+       0
+      ]
+     },
+     "b": {
+      "type": "slots-stack",
+      "at": "b",
+      "cells": [
+       "디스크",
+       "OS 고치기",
+       "백업",
+       "예비로 넘김",
+       "크기 늘리기",
+       "데이터"
+      ],
+      "marked": [
+       5
+      ],
+      "hollow": [
+       0
+      ],
+      "failed": [
+       0
+      ],
+      "icon": "check"
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "직접 깐 것",
+      "sub": "빌린 가상 머신"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "dx": -24.0,
+      "dy": 24.0,
+      "align": "middle",
+      "text": "맡긴 것",
+      "sub": "관리형 서비스"
+     },
+     "f": {
+      "type": "device",
+      "size": "small",
+      "icon": "monitor-smartphone",
+      "name": "내 PC",
+      "nameSide": "below",
+      "at": "f",
+      "harmed": true,
+      "reveal": [
+       "harmed"
+      ]
+     },
+     "ma": {
+      "type": "label",
+      "at": "a",
+      "dx": -14.93,
+      "dy": 8.64,
+      "align": "right",
+      "text": "내 일 5개",
+      "tone": "green"
+     },
+     "pa": {
+      "type": "label",
+      "at": "a",
+      "dx": -5.29,
+      "dy": -1.0,
+      "align": "right",
+      "text": "공급자",
+      "sub": "디스크 교체",
+      "tone": "paper"
+     },
+     "mb": {
+      "type": "label",
+      "at": "b",
+      "dx": -15.07,
+      "dy": 21.36,
+      "align": "left",
+      "text": "내 일 1개",
+      "tone": "green"
+     },
+     "pb": {
+      "type": "label",
+      "at": "b",
+      "dx": -5.43,
+      "dy": 11.71,
+      "align": "left",
+      "text": "공급자",
+      "tone": "paper"
+     },
+     "up": {
+      "type": "label",
+      "at": "b",
+      "dx": -21.36,
+      "dy": 15.07,
+      "align": "right",
+      "text": "다시 돎",
+      "tone": "green"
+     }
+    },
+    "links": {
+     "af": {
+      "from": "a",
+      "to": "f",
+      "carry": {
+       "value": "알림",
+       "tone": "red"
+      },
+      "phase": 0,
+      "label": "깨움"
+     },
+     "bf": {
+      "reference": true,
+      "from": "b",
+      "to": "f",
+      "label": "넘겨 놓음"
+     }
+    },
+    "memo": "내 일 5 → 1개, 한 달 10만 → 17만 원"
+   },
+   "description": "두 쪽의 디스크가 다시 붉은 점선 칸입니다. 초록 층이 다섯인 왼쪽 쌓기에서 깨움이라는 화살표가 붉은 내 PC로 갑니다. 초록 층이 하나인 오른쪽 쌓기에는 체크 표시와 다시 돎이라는 이름표가 있고, 옅은 선에 넘겨 놓음이라고 적혀 있습니다. 오른쪽 아래에 내 일 5에서 1개, 한 달 10만에서 17만 원이라는 메모가 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "slots-stack"].map(name => [name, Stage.objects[name]]));
+const CFG = {"f": [0, 0], "a": [-16.88, 0], "b": [0, 16.88]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
