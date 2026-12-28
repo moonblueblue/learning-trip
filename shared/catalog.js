@@ -6407,6 +6407,10 @@ const courseCatalog = {
             },
             {
               "id": "15",
+              "ref": "devops/broken-build"
+            },
+            {
+              "id": "16",
               "ref": "devops/hide-unfinished"
             }
           ]
@@ -6419,7 +6423,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "devops/change-approval"
             }
           ]
@@ -6432,7 +6436,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "devops/throughput"
             }
           ]
@@ -22545,6 +22549,20 @@ const courseCatalog = {
             "software-engineering/builds"
           ],
           "page": "devops/ci-server.html"
+        },
+        {
+          "id": "broken-build",
+          "title": "깨진 빌드",
+          "titleEn": "Broken builds",
+          "question": "오후 2시에 공용 브랜치 빌드가 빨갛게 깨졌는데 저마다 '내 커밋 때문은 아니다'라며 계속 합친다면, 30분 뒤에는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/ci-server",
+            "software-engineering/testing",
+            "software-engineering/debugging",
+            "software-engineering/version-control"
+          ],
+          "page": "devops/broken-build.html"
         }
       ]
     },
@@ -24844,6 +24862,7 @@ const courseCatalog = {
     "devops/everything-in-vcs": "devops",
     "devops/contribution-flows": "devops",
     "devops/ci-server": "devops",
+    "devops/broken-build": "devops",
     "devops/hide-unfinished": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
