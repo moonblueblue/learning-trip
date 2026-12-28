@@ -5880,6 +5880,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "server-cloud/nines"
+            },
+            {
+              "id": "32",
+              "ref": "server-cloud/standby-modes"
             }
           ]
         }
@@ -5974,6 +5978,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "storage/sparse-files"
+            },
+            {
+              "id": "16",
+              "ref": "storage/cow-filesystem"
             }
           ]
         }
@@ -20657,6 +20665,19 @@ const courseCatalog = {
             "math/sample-space"
           ],
           "page": "server-cloud/nines.html"
+        },
+        {
+          "id": "standby-modes",
+          "title": "기다리는 서버를 어떻게 둘까",
+          "titleEn": "How to keep a waiting server",
+          "question": "같은 일을 하는 서버 두 대를, 둘 다 일하게 둘지 한 대는 기다리게 둘지에 따라 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/nines",
+            "server-cloud/facility-tiers",
+            "os/os-fault-tolerance"
+          ],
+          "page": "server-cloud/standby-modes.html"
         }
       ]
     },
@@ -20898,6 +20919,21 @@ const courseCatalog = {
             "linux/long-listing"
           ],
           "page": "storage/sparse-files.html"
+        },
+        {
+          "id": "cow-filesystem",
+          "title": "쓰기 시 복사 FS",
+          "titleEn": "CoW FS",
+          "question": "고친 블록을 제자리에 덮어쓰지 않고 늘 새 자리에 쓰는 파일 시스템은, 쓰다가 전원이 꺼져도 왜 처음부터 훑어 고칠 필요가 없을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/extents",
+            "os/cow",
+            "os/journaling",
+            "os/lfs",
+            "math/trees-math"
+          ],
+          "page": "storage/cow-filesystem.html"
         }
       ]
     },
@@ -23076,6 +23112,7 @@ const courseCatalog = {
     "server-cloud/shared-responsibility": "server-cloud",
     "server-cloud/regions-zones": "server-cloud",
     "server-cloud/nines": "server-cloud",
+    "server-cloud/standby-modes": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
@@ -23091,6 +23128,7 @@ const courseCatalog = {
     "storage/measure-io": "storage",
     "storage/extents": "storage",
     "storage/sparse-files": "storage",
+    "storage/cow-filesystem": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
