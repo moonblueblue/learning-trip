@@ -6313,6 +6313,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "ai-search-reasoning/formulation"
+            },
+            {
+              "id": "8",
+              "ref": "ai-search-reasoning/search-tree"
             }
           ]
         }
@@ -21601,6 +21605,21 @@ const courseCatalog = {
             "ai-intro/representations"
           ],
           "page": "ai-search-reasoning/formulation.html"
+        },
+        {
+          "id": "search-tree",
+          "title": "탐색 트리",
+          "titleEn": "Search tree",
+          "question": "두 칸 방 청소기의 상태는 8가지뿐인데, 처음 상태에서 할 수 있는 행동을 차례로 펼쳐 그리면 왜 그림이 끝없이 커질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-space",
+            "math/trees-math",
+            "algorithms/linked",
+            "algorithms/binary-trees",
+            "algorithms/bst"
+          ],
+          "page": "ai-search-reasoning/search-tree.html"
         }
       ]
     },
@@ -22805,6 +22824,7 @@ const courseCatalog = {
     "ai-search-reasoning/blocked-route": "ai-search-reasoning",
     "ai-search-reasoning/state-space": "ai-search-reasoning",
     "ai-search-reasoning/cost-solution": "ai-search-reasoning",
-    "ai-search-reasoning/formulation": "ai-search-reasoning"
+    "ai-search-reasoning/formulation": "ai-search-reasoning",
+    "ai-search-reasoning/search-tree": "ai-search-reasoning"
   }
 };
