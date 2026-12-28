@@ -6678,6 +6678,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "ai-search-reasoning/local-optima"
+            },
+            {
+              "id": "21",
+              "ref": "ai-search-reasoning/restarts-annealing"
             }
           ]
         }
@@ -22828,6 +22832,20 @@ const courseCatalog = {
             "ai-search-reasoning/hill-climbing"
           ],
           "page": "ai-search-reasoning/local-optima.html"
+        },
+        {
+          "id": "restarts-annealing",
+          "title": "재시작과 담금질",
+          "titleEn": "Restarts and annealing",
+          "question": "국소 최적해에서 멈춘 언덕 오르기를 다시 움직이려면, 처음부터 다시 할까요, 일부러 나쁜 쪽으로도 가 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/local-optima",
+            "ai-search-reasoning/hill-climbing",
+            "math/geometric",
+            "programming/random"
+          ],
+          "page": "ai-search-reasoning/restarts-annealing.html"
         }
       ]
     },
@@ -24090,6 +24108,7 @@ const courseCatalog = {
     "ai-search-reasoning/relaxed-problems": "ai-search-reasoning",
     "ai-search-reasoning/weighted-beam": "ai-search-reasoning",
     "ai-search-reasoning/hill-climbing": "ai-search-reasoning",
-    "ai-search-reasoning/local-optima": "ai-search-reasoning"
+    "ai-search-reasoning/local-optima": "ai-search-reasoning",
+    "ai-search-reasoning/restarts-annealing": "ai-search-reasoning"
   }
 };

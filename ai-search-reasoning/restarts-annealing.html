@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="국소 최적해에서 멈춘 언덕 오르기를 다시 움직이려면, 처음부터 다시 할까요, 일부러 나쁜 쪽으로도 가 볼까요?">
+<title>재시작과 담금질</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=09eec39bbcfc20ae"></script>
+<script defer blocking="render" src="./restarts-annealing.en.js?v=c4e9cfb90d160456"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 국소 탐색</p>
+    <h1>재시작과 담금질</h1>
+    <p>국소 최적해에서 멈춘 언덕 오르기를 다시 움직이려면, 처음부터 다시 할까요, 일부러 나쁜 쪽으로도 가 볼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">새 배치와 이웃 이동</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">새 배치와 이웃 이동</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/restarts-annealing.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 높이는 서로 잡지 않는 여왕 쌍의 수다. 지형의 좌우 한 곳씩이 이웃이다. 온도 그래프는 두 쌍을 잃을 때의 확률이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "국소 최적해에서 멈춘 언덕 오르기를 다시 움직이려면, 처음부터 다시 할까요, 일부러 나쁜 쪽으로도 가 볼까요?",
+ "terms": [
+  {
+   "term": "무작위 재시작",
+   "meaning": "새로 뽑은 배치에서 탐색을 되풀이하는 방법",
+   "step": 2
+  },
+  {
+   "term": "모의 담금질",
+   "meaning": "온도를 낮추며 나쁜 이웃으로도 확률에 따라 옮기는 방법",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈춘 배치",
+   "role": "문제",
+   "title": "더 높이 갈 수 없다면 어디서 다시 시작할까요?",
+   "body": "여왕 여덟 개 중 2열과 6열의 여왕이 같은 행에 있습니다. 안전한 쌍은 27개입니다. 한 여왕만 옮겨서는 28쌍에 닿지 못합니다. 오른쪽 지형도 B에서 양옆이 모두 낮습니다. 다른 출발점을 고르거나 낮은 쪽을 거칠 수 있을까요?",
+   "takeaway": "B 오른쪽의 C와 멀리 있는 G의 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "B 27"
+    ],
+    [
+     "행동·계산",
+     "C 25 < 27"
+    ],
+    [
+     "결과",
+     "G 28"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "5",
+       "1",
+       "8",
+       "4",
+       "7",
+       "1",
+       "3",
+       "6"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "marked": [
+       1,
+       5
+      ],
+      "name": "여왕 · 열마다 행 번호",
+      "nameSide": "below",
+      "sub": "27쌍 · 개선 0"
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "안전한 쌍",
+       "x": {
+        "name": "상태",
+        "min": 0,
+        "max": 9,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ],
+        "labels": {
+         "1": "A",
+         "2": "B",
+         "3": "C",
+         "4": "D",
+         "5": "E",
+         "6": "F",
+         "7": "G",
+         "8": "H"
+        }
+       },
+       "y": {
+        "name": "쌍",
+        "min": 22,
+        "max": 30,
+        "ticks": [
+         24,
+         26,
+         28
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           24
+          ],
+          [
+           2,
+           27
+          ],
+          [
+           3,
+           25
+          ],
+          [
+           4,
+           25
+          ],
+          [
+           5,
+           25
+          ],
+          [
+           6,
+           24
+          ],
+          [
+           7,
+           28
+          ],
+          [
+           8,
+           25
+          ]
+         ],
+         "tone": "sky"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "27"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "B는 27이고 C는 25이며 G는 28이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 출발",
+   "role": "해 보기",
+   "title": "여덟 자리를 전부 다시 뽑으면요?",
+   "body": "국소 최적해나 고원에서 멈추면 각 열의 행 번호를 새로 뽑고 언덕 오르기를 다시 합니다. 이것이 무작위 재시작입니다. 첫 새 배치는 20쌍으로 더 낮지만 전에 있던 자리와 이웃일 필요가 없습니다.",
+   "takeaway": "네 점은 각각 새로 뽑은 배치입니다. 첫 점과 왼쪽 판의 값을 연결하세요.",
+   "chips": [
+    [
+     "조건",
+     "27쌍 정체"
+    ],
+    [
+     "행동·계산",
+     "8열 다시 뽑기"
+    ],
+    [
+     "결과",
+     "새로 20쌍"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "8",
+       "8",
+       "6",
+       "8",
+       "1",
+       "1",
+       "3"
+      ],
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "marked": [],
+      "name": "무작위 재시작",
+      "nameSide": "below",
+      "sub": "매번 언덕 오르기"
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "무작위 재시작",
+       "x": {
+        "name": "새 출발",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ]
+       },
+       "y": {
+        "name": "쌍",
+        "min": 12,
+        "max": 30,
+        "ticks": [
+         14,
+         18,
+         22,
+         26
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           20
+          ],
+          [
+           2,
+           22
+          ],
+          [
+           3,
+           21
+          ],
+          [
+           4,
+           22
+          ]
+         ],
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "20"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "시작할 때마다 다른 배치를 시험한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 횟수",
+   "role": "해 보기",
+   "title": "일곱 번이면 꼭 풀릴까요?",
+   "body": "처음 시도도 한 번으로 셉니다. 매번 독립이고 성공 확률이 같은 p라면 첫 성공까지의 횟수는 기하 분포를 따릅니다. 평균은 1을 p로 나눈 값입니다. p를 약 0.14로 놓으면 7.14번입니다. 일곱 번 안에 풀릴 확률은 일곱 번 모두 실패할 확률을 1에서 뺀 약 65퍼센트입니다.",
+   "takeaway": "그래프의 일곱 번째 점이 100퍼센트인지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "p ≈ 0.14"
+    ],
+    [
+     "행동·계산",
+     "1 ÷ p"
+    ],
+    [
+     "결과",
+     "평균 약 7번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "기하 분포",
+      "rows": [
+       [
+        "평균",
+        "1 ÷ 0.14"
+       ],
+       [
+        "7번 안",
+        "65%"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "무작위 재시작",
+       "x": {
+        "name": "시도",
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         1,
+         3,
+         5,
+         7
+        ]
+       },
+       "y": {
+        "name": "성공",
+        "min": -0.1,
+        "max": 0.85,
+        "zero": false,
+        "ticks": [
+         0.14,
+         0.4,
+         0.65
+        ],
+        "labels": {
+         "0.14": "14%",
+         "0.4": "40%",
+         "0.65": "65%"
+        }
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           0.14
+          ],
+          [
+           2,
+           0.2604000000000001
+          ],
+          [
+           3,
+           0.36394400000000005
+          ],
+          [
+           4,
+           0.45299184000000003
+          ],
+          [
+           5,
+           0.5295729824000001
+          ],
+          [
+           6,
+           0.5954327648640001
+          ],
+          [
+           7,
+           0.65207217778304
+          ]
+         ],
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "14%"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "평균 약 일곱 번은 보장이 아니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "온도",
+   "role": "해 보기",
+   "title": "새로 시작하지 않고 낮은 쪽을 거칠 수 있을까요?",
+   "body": "모의 담금질은 무작위로 이웃 하나를 뽑습니다. 좋아지거나 같으면 옮기고 나빠지면 확률로 결정합니다. 나빠진 양을 Δ, 온도를 T라고 하면 확률은 e의 (−Δ ÷ T)제곱입니다. e는 약 2.718입니다. 2만큼 낮아져도 온도가 10이면 약 0.82로 옮깁니다.",
+   "takeaway": "27에서 25로 갈 때 줄어드는 양을 구하세요.",
+   "chips": [
+    [
+     "조건",
+     "Δ = 2"
+    ],
+    [
+     "행동·계산",
+     "T = 10"
+    ],
+    [
+     "결과",
+     "약 0.82"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "e의 (−Δ ÷ T)제곱",
+      "rows": [
+       [
+        "모의 담금질",
+        "27 → 25"
+       ],
+       [
+        "무작위 재시작",
+        "새 배치"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "모의 담금질",
+       "x": {
+        "name": "온도 T",
+        "min": -1,
+        "max": 12,
+        "ticks": [
+         1,
+         5,
+         10
+        ]
+       },
+       "y": {
+        "name": "확률",
+        "min": -0.12,
+        "max": 1.1,
+        "zero": false,
+        "ticks": [
+         0.14,
+         0.5,
+         0.82
+        ],
+        "labels": {
+         "0.14": "0.14",
+         "0.5": "0.5",
+         "0.82": "0.82"
+        }
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           10,
+           0.8187307530779818
+          ]
+         ],
+         "tone": "amber"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "10"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "온도가 높을 때 두 칸 하락도 자주 받아들인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "온도 낮추기",
+   "role": "해 보기",
+   "title": "같은 하락을 나중에도 받아들일까요?",
+   "body": "시간이 지나면 온도를 낮춥니다. 똑같이 2만큼 나빠져도 온도가 1이면 확률이 e의 −2제곱인 약 0.14로 떨어집니다. 처음에는 여러 방향을 살피고 나중에는 얻은 좋은 배치를 잘 지키게 됩니다.",
+   "takeaway": "시간이 갈수록 온도 축을 오른쪽에서 왼쪽으로 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "Δ = 2"
+    ],
+    [
+     "행동·계산",
+     "시간 따라 T 10 → 1"
+    ],
+    [
+     "결과",
+     "0.82 → 0.14"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모의 담금질 · Δ = 2",
+      "rows": [
+       [
+        "나중 T 1",
+        "0.14"
+       ],
+       [
+        "처음 T 10",
+        "0.82"
+       ],
+       [
+        "무작위 재시작",
+        "새 배치"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "모의 담금질",
+       "x": {
+        "name": "온도 T",
+        "min": -1,
+        "max": 12,
+        "ticks": [
+         1,
+         5,
+         10
+        ]
+       },
+       "y": {
+        "name": "확률",
+        "min": -0.12,
+        "max": 1.1,
+        "zero": false,
+        "ticks": [
+         0.14,
+         0.5,
+         0.82
+        ],
+        "labels": {
+         "0.14": "0.14",
+         "0.5": "0.5",
+         "0.82": "0.82"
+        }
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           0.1353352832366127
+          ],
+          [
+           3,
+           0.513417119032592
+          ],
+          [
+           5,
+           0.6703200460356393
+          ],
+          [
+           7,
+           0.751477293075286
+          ],
+          [
+           10,
+           0.8187307530779818
+          ]
+         ],
+         "tone": "amber"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "1"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "온도가 10에서 1로 내려간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "난수 한 개",
+   "role": "해 보기",
+   "title": "0.50이 뽑히면 실제로 옮길까요?",
+   "body": "0 이상 1 미만에서 고르게 뽑은 수가 이동 확률보다 작으면 옮깁니다. 같은 난수 0.50을 두 온도에 대입해 봅시다. 0.82보다 작아서 뜨거울 때는 가지만 0.14보다 커서 식은 뒤에는 가지 않습니다.",
+   "takeaway": "두 확률 사이에 0.50이 들어가는지 확인하세요.",
+   "chips": [
+    [
+     "조건",
+     "난수 0.50"
+    ],
+    [
+     "행동·계산",
+     "0.14 < 0.50"
+    ],
+    [
+     "결과",
+     "0.50 < 0.82"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모의 담금질",
+      "rows": [
+       [
+        "T 10",
+        "이동"
+       ],
+       [
+        "T 1",
+        "유지"
+       ],
+       [
+        "무작위 재시작",
+        "새 배치"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "모의 담금질",
+       "x": {
+        "name": "온도 T",
+        "min": -1,
+        "max": 12,
+        "ticks": [
+         1,
+         5,
+         10
+        ]
+       },
+       "y": {
+        "name": "확률",
+        "min": -0.12,
+        "max": 1.1,
+        "zero": false,
+        "ticks": [
+         0.14,
+         0.5,
+         0.82
+        ],
+        "labels": {
+         "0.14": "0.14",
+         "0.5": "0.5",
+         "0.82": "0.82"
+        }
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           0.1353352832366127
+          ],
+          [
+           3,
+           0.513417119032592
+          ],
+          [
+           5,
+           0.6703200460356393
+          ],
+          [
+           7,
+           0.751477293075286
+          ],
+          [
+           10,
+           0.8187307530779818
+          ]
+         ],
+         "tone": "amber"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "0.50"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 이웃을 두고도 선택이 달라진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "봉우리 탈출",
+   "role": "답",
+   "title": "B에서 빠져나오는 두 방법은 어떻게 다를까요?",
+   "body": "무작위 재시작은 B를 버리고 멀리 있는 F에서도 새로 시작할 수 있습니다. 모의 담금질은 B에서 이웃 C를 뽑았을 때 2만큼의 하락을 받아들이면 출발점을 바꾸지 않고도 봉우리를 벗어납니다. 어느 쪽도 한 번에 성공을 보장하지 않습니다.",
+   "takeaway": "B와 F 사이에 있는 점을 건너뛰는 쪽을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "B 27"
+    ],
+    [
+     "행동·계산",
+     "T 10 · 0.50 < 0.82"
+    ],
+    [
+     "결과",
+     "C 25 이동"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "국소 최적해 B",
+      "rows": [
+       [
+        "모의 담금질",
+        "B → C"
+       ],
+       [
+        "무작위 재시작",
+        "B → F"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "안전한 쌍",
+       "x": {
+        "name": "상태",
+        "min": 0,
+        "max": 9,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ],
+        "labels": {
+         "1": "A",
+         "2": "B",
+         "3": "C",
+         "4": "D",
+         "5": "E",
+         "6": "F",
+         "7": "G",
+         "8": "H"
+        }
+       },
+       "y": {
+        "name": "쌍",
+        "min": 22,
+        "max": 30,
+        "ticks": [
+         24,
+         26,
+         28
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           24
+          ],
+          [
+           4,
+           25
+          ],
+          [
+           5,
+           25
+          ],
+          [
+           6,
+           24
+          ],
+          [
+           7,
+           28
+          ],
+          [
+           8,
+           25
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           2,
+           27
+          ],
+          [
+           3,
+           25
+          ]
+         ],
+         "tone": "amber"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 3,
+         "to": 5,
+         "text": "고원",
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "B → C"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "재시작은 먼 곳으로 바로 가고 담금질은 이웃으로 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고원 탈출",
+   "role": "사례",
+   "title": "높이가 같은 곳에서는 어떻게 움직일까요?",
+   "body": "D에서 E로 가면 값이 그대로 25입니다. 모의 담금질은 이런 이동을 받아들입니다. E에서 F로 한 칸 더 낮아지는 이동도 받아들이면 G로 올라갈 기회가 생깁니다. 무작위 재시작은 고원 밖에서 다시 출발할 수 있습니다.",
+   "takeaway": "C부터 E까지 같은 높이의 세 점과 바로 오른쪽의 F를 보세요.",
+   "chips": [
+    [
+     "조건",
+     "D 25 → E 25"
+    ],
+    [
+     "행동·계산",
+     "Δ = 0"
+    ],
+    [
+     "결과",
+     "확률 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "고원 CDE",
+      "rows": [
+       [
+        "모의 담금질",
+        "D → E → F"
+       ],
+       [
+        "무작위 재시작",
+        "D → F"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "안전한 쌍",
+       "x": {
+        "name": "상태",
+        "min": 0,
+        "max": 9,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ],
+        "labels": {
+         "1": "A",
+         "2": "B",
+         "3": "C",
+         "4": "D",
+         "5": "E",
+         "6": "F",
+         "7": "G",
+         "8": "H"
+        }
+       },
+       "y": {
+        "name": "쌍",
+        "min": 22,
+        "max": 30,
+        "ticks": [
+         24,
+         26,
+         28
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           24
+          ],
+          [
+           2,
+           27
+          ],
+          [
+           6,
+           24
+          ],
+          [
+           7,
+           28
+          ],
+          [
+           8,
+           25
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           3,
+           25
+          ],
+          [
+           4,
+           25
+          ],
+          [
+           5,
+           25
+          ]
+         ],
+         "tone": "amber"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "x",
+         "from": 3,
+         "to": 5,
+         "text": "고원",
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "D → E"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "D와 E는 같고 F는 한 쌍 낮다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 방법",
+   "role": "정리",
+   "title": "다음 시도에서 무엇을 바꿀까요?",
+   "body": "새 배치를 싸게 만들 수 있다면 독립적으로 여러 번 시작할 수 있습니다. 현재 배치를 살려 가까운 곳에서 다른 길을 찾으려면 온도를 낮춰 가며 이웃을 고를 수 있습니다. 재시작의 0.14는 한 판의 성공 확률이고 담금질의 0.14는 특정 이동을 허용할 확률입니다.",
+   "takeaway": "표의 두 확률에서 각각 한 번으로 세는 것이 무엇인지 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "T = 1"
+    ],
+    [
+     "행동·계산",
+     "Δ = 2"
+    ],
+    [
+     "결과",
+     "수락 약 0.14"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "같은 수 · 다른 뜻",
+      "rows": [
+       [
+        "무작위 재시작",
+        "한 판 성공 0.14"
+       ],
+       [
+        "모의 담금질",
+        "이동 수락 0.14"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 266,
+      "h": 184,
+      "plot": {
+       "title": "안전한 쌍",
+       "x": {
+        "name": "상태",
+        "min": 0,
+        "max": 9,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ],
+        "labels": {
+         "1": "A",
+         "2": "B",
+         "3": "C",
+         "4": "D",
+         "5": "E",
+         "6": "F",
+         "7": "G",
+         "8": "H"
+        }
+       },
+       "y": {
+        "name": "쌍",
+        "min": 22,
+        "max": 30,
+        "ticks": [
+         24,
+         26,
+         28
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           24
+          ],
+          [
+           2,
+           27
+          ],
+          [
+           3,
+           25
+          ],
+          [
+           4,
+           25
+          ],
+          [
+           5,
+           25
+          ],
+          [
+           6,
+           24
+          ],
+          [
+           7,
+           28
+          ],
+          [
+           8,
+           25
+          ]
+         ],
+         "tone": "sky"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "test": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "G"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "한 판의 성공과 한 이동의 수락은 다르다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "g": [32.25, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
