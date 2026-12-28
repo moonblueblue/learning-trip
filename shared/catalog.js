@@ -5203,6 +5203,10 @@ const courseCatalog = {
             },
             {
               "id": "65",
+              "ref": "hci-graphics/aliasing"
+            },
+            {
+              "id": "66",
               "ref": "hci-graphics/mipmaps"
             }
           ]
@@ -5215,39 +5219,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "hci-graphics/keyframes"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "hci-graphics/rigging-skinning"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "hci-graphics/time-step"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "hci-graphics/collisions"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "hci-graphics/animation-principles"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "hci-graphics/vis-pipeline"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "hci-graphics/encodings"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "hci-graphics/fields"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "hci-graphics/high-dimensional"
             }
           ]
@@ -5260,23 +5264,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "75",
+              "id": "76",
               "ref": "hci-graphics/ray-tracing"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "hci-graphics/bvh"
             },
             {
-              "id": "77",
+              "id": "78",
               "ref": "hci-graphics/rendering-equation"
             },
             {
-              "id": "78",
+              "id": "79",
               "ref": "hci-graphics/pbr"
             },
             {
-              "id": "79",
+              "id": "80",
               "ref": "hci-graphics/real-time"
             }
           ]
@@ -18738,6 +18742,19 @@ const courseCatalog = {
             "hci-graphics/inclusive-design"
           ],
           "page": "hci-graphics/capstone-design.html"
+        },
+        {
+          "id": "aliasing",
+          "title": "앤티에일리어싱",
+          "titleEn": "Anti-aliasing",
+          "question": "비스듬한 선을 칸으로 칠하면 왜 계단이 생기고, 가는 줄무늬 셔츠는 화면에서 왜 엉뚱한 물결무늬가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "hci-graphics/texture-mapping",
+            "hci-graphics/triangle-rasterization",
+            "computing-basics/sound"
+          ],
+          "page": "hci-graphics/aliasing.html"
         }
       ]
     },
@@ -21796,6 +21813,7 @@ const courseCatalog = {
     "hci-graphics/shadow-mapping": "hci-graphics",
     "hci-graphics/gamma-tone": "hci-graphics",
     "hci-graphics/texture-mapping": "hci-graphics",
+    "hci-graphics/aliasing": "hci-graphics",
     "hci-graphics/mipmaps": "hci-graphics",
     "hci-graphics/keyframes": "hci-graphics",
     "hci-graphics/rigging-skinning": "hci-graphics",
