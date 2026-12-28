@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="디스크 두 대에 남은 300GB 와 500GB 를 합쳐, 700GB 짜리 파일 시스템 하나를 만들 수 있을까요?">
+<title>논리 볼륨</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=824c9febc92c9404"></script>
+<script defer blocking="render" src="./lvm.en.js?v=085404bf4ec1505a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 볼륨 관리와 스토리지 가상화</p>
+    <h1>논리 볼륨</h1>
+    <p>디스크 두 대에 남은 300GB 와 500GB 를 합쳐, 700GB 짜리 파일 시스템 하나를 만들 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 층</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 층</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/storage/lvm.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 칸은 여러 PE를 합친 모형입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "디스크 두 대에 남은 300GB 와 500GB 를 합쳐, 700GB 짜리 파일 시스템 하나를 만들 수 있을까요?",
+ "terms": [
+  {
+   "term": "물리 볼륨",
+   "meaning": "묶음에 넣을 디스크나 파티션",
+   "step": 1
+  },
+  {
+   "term": "볼륨 그룹",
+   "meaning": "물리 조각을 모은 공간",
+   "step": 3
+  },
+  {
+   "term": "논리 볼륨",
+   "meaning": "그룹에서 배정한 블록 장치",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 디스크",
+   "role": "문제",
+   "title": "300 GB와 500 GB로 700 GB 하나를 만들까요?",
+   "body": "리눅스의 LVM은 디스크나 파티션을 물리 볼륨(PV)으로 등록해 관리합니다. A에는 300 GB, B에는 500 GB가 비었습니다. 어느 한쪽에도 700 GB가 들어가지 않습니다. 먼저 A의 공간을 100 GB씩 세어 봅시다.",
+   "takeaway": "A 세 칸을 차례로 A0, A1, A2라고 부릅니다.",
+   "chips": [
+    [
+     "대상",
+     "A 300 GB"
+    ],
+    [
+     "방법",
+     "B 500 GB"
+    ],
+    [
+     "결과",
+     "700 GB ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "name": "한 칸 100 GB",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A의 세 칸이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 크기",
+   "role": "해 보기",
+   "title": "B의 공간도 같은 크기로 세면요?",
+   "body": "새로 준비한 빈 장치를 pvcreate로 등록합니다. 기존 파일 시스템 안의 빈 용량은 그대로 등록할 수 없습니다. 실제 물리 조각(PE)은 보통 4 MiB입니다. 그림은 많은 PE를 한 칸 100 GB로 묶고 메타데이터와 반올림은 생략한 모형입니다.",
+   "takeaway": "B 다섯 칸은 차례로 B0부터 B4까지입니다.",
+   "chips": [
+    [
+     "대상",
+     "PE 4 MiB"
+    ],
+    [
+     "방법",
+     "여러 PE가 한 칸"
+    ],
+    [
+     "결과",
+     "3 + 5 = 8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "한 칸 100 GB",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B에서 온 다섯 칸이 더해진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 묶음",
+   "role": "해 보기",
+   "title": "두 장치의 조각을 어디에 모을까요?",
+   "body": "vgcreate로 두 PV를 볼륨 그룹(VG) vg0에 넣습니다. 이제 여덟 칸을 한 묶음에서 배정할 수 있습니다. 실제 데이터가 한 디스크로 옮겨진 것은 아닙니다.",
+   "takeaway": "테두리 안에 A와 B가 모두 들어 있습니다.",
+   "chips": [
+    [
+     "대상",
+     "vgcreate"
+    ],
+    [
+     "방법",
+     "VG vg0"
+    ],
+    [
+     "결과",
+     "800 GB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "한 칸 100 GB",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "g"
+      ],
+      "clear": "all",
+      "name": "볼륨 그룹",
+      "room": 6
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "여덟 칸을 한 구역이 감싼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일곱 칸",
+   "role": "해 보기",
+   "title": "700 GB를 배정하려면요?",
+   "body": "A에서 세 칸을 먼저 고르고 B에서 네 칸을 고릅니다. 실제 배치 순서는 달라질 수 있습니다. 이 예에서는 두 장치의 공간을 차례로 이어 붙입니다.",
+   "takeaway": "선택되지 않은 B4는 그룹에 남습니다.",
+   "chips": [
+    [
+     "대상",
+     "3 + 4"
+    ],
+    [
+     "방법",
+     "7 × 100 GB"
+    ],
+    [
+     "결과",
+     "100 GB 남음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "한 칸 100 GB",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "sub": "700 GB"
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "g"
+      ],
+      "clear": "all",
+      "name": "볼륨 그룹",
+      "room": 6
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "초록 일곱 칸과 흰 한 칸이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 장치",
+   "role": "답",
+   "title": "한 파일 시스템을 만들 수 있나요?",
+   "body": "네. lvcreate로 vg0에서 일곱 칸을 받아 data라는 논리 볼륨(LV)을 만듭니다. 운영체제에는 /dev/vg0/data라는 블록 장치 하나입니다. 여기에 파일 시스템 하나를 만들어 마운트합니다. 파일 시스템 자체가 쓰는 공간만큼 실제 파일 용량은 더 작습니다.",
+   "takeaway": "선택한 일곱 칸에서 이어지는 원통 하나를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "lvcreate"
+    ],
+    [
+     "방법",
+     "파일 시스템 하나"
+    ],
+    [
+     "결과",
+     "/dev/vg0/data"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "한 칸 100 GB",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "sub": "700 GB"
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "g"
+      ],
+      "clear": "all",
+      "name": "볼륨 그룹",
+      "room": 6
+     },
+     "v": {
+      "type": "store",
+      "name": "논리 볼륨",
+      "sub": "LV data · 700 GB",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "gv": {
+      "from": "g",
+      "to": "v",
+      "foot": "to",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "논리 볼륨 원통이 생긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 주소",
+   "role": "사례",
+   "title": "논리 주소 0은 어디인가요?",
+   "body": "커널의 장치 매퍼(dm)는 논리 블록 번호를 실제 장치와 그 장치 안의 번호로 바꿉니다. dmsetup table로 대응표를 확인할 수 있습니다. 지금부터 한 칸을 100블록으로 줄인 모형입니다. 각 칸 안의 블록을 0부터 세고 장치별 데이터 시작점을 기준으로 표시합니다.",
+   "takeaway": "첫 칸의 첫 블록은 A의 데이터 시작점입니다.",
+   "chips": [
+    [
+     "대상",
+     "커널 장치 매퍼"
+    ],
+    [
+     "방법",
+     "0~299 → A"
+    ],
+    [
+     "결과",
+     "300~699 → B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "100블록",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "sub": "0 → A0",
+      "framed": [
+       0
+      ]
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "g"
+      ],
+      "clear": "all",
+      "name": "볼륨 그룹",
+      "room": 6
+     },
+     "v": {
+      "type": "store",
+      "name": "논리 볼륨",
+      "sub": "LV data · 700 GB",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "gv": {
+      "from": "g",
+      "to": "v",
+      "foot": "to",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0번 칸이 A0에 대응한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경계 직전",
+   "role": "사례",
+   "title": "A의 끝은 몇 번일까요?",
+   "body": "계산 연습으로 한 칸이 100블록이라고 줄여 봅니다. 논리 299번은 2번 칸의 99번째 오프셋입니다. A2의 시작 200에 99를 더하면 A의 299번입니다. 실제 표의 단위는 512바이트 섹터입니다.",
+   "takeaway": "세 번째 칸에 테두리가 있습니다.",
+   "chips": [
+    [
+     "대상",
+     "100블록씩"
+    ],
+    [
+     "방법",
+     "LV 299"
+    ],
+    [
+     "결과",
+     "A 200 + 99"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "100블록",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "sub": "2 → A2",
+      "framed": [
+       2
+      ]
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "g"
+      ],
+      "clear": "all",
+      "name": "볼륨 그룹",
+      "room": 6
+     },
+     "v": {
+      "type": "store",
+      "name": "논리 볼륨",
+      "sub": "LV data · 700 GB",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "gv": {
+      "from": "g",
+      "to": "v",
+      "foot": "to",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "테두리가 A2로 옮겨진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경계 너머",
+   "role": "사례",
+   "title": "바로 다음 300번은요?",
+   "body": "논리 300번부터 B에 배정했습니다. 이 구간의 논리 시작 300을 빼고 B 쪽 시작 0을 더합니다. 장치가 바뀌어도 파일 시스템에서 본 번호는 끊기지 않습니다.",
+   "takeaway": "A2 다음 칸이 B0입니다.",
+   "chips": [
+    [
+     "대상",
+     "LV 300"
+    ],
+    [
+     "방법",
+     "300 − 300"
+    ],
+    [
+     "결과",
+     "B 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "100블록",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "sub": "3 → B0",
+      "framed": [
+       3
+      ]
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "g"
+      ],
+      "clear": "all",
+      "name": "볼륨 그룹",
+      "room": 6
+     },
+     "v": {
+      "type": "store",
+      "name": "논리 볼륨",
+      "sub": "LV data · 700 GB",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "gv": {
+      "from": "g",
+      "to": "v",
+      "foot": "to",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "테두리가 첫 B 칸에 온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝 주소",
+   "role": "정리",
+   "title": "마지막 699번과 남은 공간은요?",
+   "body": "699에서 300을 빼면 B의 399번으로 B3의 마지막 블록입니다. B4는 여전히 vg0의 여유 공간입니다. 이 선형 배치는 두 디스크를 한 장치로 보이게 하지만 고장에 대비한 사본은 만들지 않습니다.",
+   "takeaway": "선택한 마지막 칸과 흰 B4를 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "LV 699"
+    ],
+    [
+     "방법",
+     "B 399"
+    ],
+    [
+     "결과",
+     "B4 여유"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "A · 300 GB",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B",
+       "B",
+       "B"
+      ],
+      "name": "100블록",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "sub": "6 → B3",
+      "framed": [
+       6
+      ]
+     },
+     "b": {
+      "type": "store",
+      "name": "물리 볼륨",
+      "sub": "B · 500 GB",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "g"
+      ],
+      "clear": "all",
+      "name": "볼륨 그룹",
+      "room": 6
+     },
+     "v": {
+      "type": "store",
+      "name": "논리 볼륨",
+      "sub": "LV data · 700 GB",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "bg": {
+      "from": "b",
+      "to": "g",
+      "foot": "from",
+      "relation": true
+     },
+     "gv": {
+      "from": "g",
+      "to": "v",
+      "foot": "to",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B3에 테두리가 있고 B4가 남는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-row", "store", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, 0], "a": [-14, 0], "b": [0, 23.5], "v": [16, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.78});
+</script>
+</body>
+</html>
