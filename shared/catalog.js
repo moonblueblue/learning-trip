@@ -5865,6 +5865,19 @@ const courseCatalog = {
               "ref": "server-cloud/shared-responsibility"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "가용성",
+          "titleEn": "Availability",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "30",
+              "ref": "server-cloud/nines"
+            }
+          ]
         }
       ]
     },
@@ -20586,6 +20599,21 @@ const courseCatalog = {
             "computing-basics/encryption"
           ],
           "page": "server-cloud/shared-responsibility.html"
+        },
+        {
+          "id": "nines",
+          "title": "9가 하나 늘 때",
+          "titleEn": "One more nine",
+          "question": "한 해에 8시간 멈춘 서비스와 52분 멈춘 서비스의 가용성은 각각 몇 %이고, 서버 두 대를 나란히 두면 몇 %가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/machines-fail",
+            "server-cloud/failure-domains",
+            "computer-architecture/faults",
+            "math/independence",
+            "math/sample-space"
+          ],
+          "page": "server-cloud/nines.html"
         }
       ]
     },
@@ -22966,6 +22994,7 @@ const courseCatalog = {
     "server-cloud/service-models": "server-cloud",
     "server-cloud/deployment-models": "server-cloud",
     "server-cloud/shared-responsibility": "server-cloud",
+    "server-cloud/nines": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",

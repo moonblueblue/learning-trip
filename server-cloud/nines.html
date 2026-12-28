@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 해에 8시간 멈춘 서비스와 52분 멈춘 서비스의 가용성은 각각 몇 %이고, 서버 두 대를 나란히 두면 몇 %가 될까요?">
+<title>9가 하나 늘 때</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1009f39e61cfa003"></script>
+<script defer blocking="render" src="./nines.en.js?v=2044812de9d08667"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 멈추지 않게 하기</p>
+    <h1>9가 하나 늘 때</h1>
+    <p>한 해에 8시간 멈춘 서비스와 52분 멈춘 서비스의 가용성은 각각 몇 %이고, 서버 두 대를 나란히 두면 몇 %가 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 고장, 다른 배치</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 고장, 다른 배치</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/nines.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 해는 8,760시간으로 셈했고, 8시간과 52분은 정확히는 8.76시간과 52.6분이다. 서버 한 대의 가용성 99%와 전원 길의 99.9%는 셈을 보이려고 정한 값이다. 나란히 둔 서버가 하나 멈출 때 다른 쪽으로 넘어가는 데 걸리는 시간은 여기서 0으로 보았다. 실제로는 그 시간도 다운타임에 든다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "한 해에 8시간 멈춘 서비스와 52분 멈춘 서비스의 가용성은 각각 몇 %이고, 서버 두 대를 나란히 두면 몇 %가 될까요?",
+ "terms": [
+  {
+   "term": "다운타임",
+   "meaning": "서비스나 시스템이 고장이나 정비로 멈춰 쓸 수 없는 시간",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈춘 시간 읽기",
+   "role": "문제",
+   "title": "두 서비스가 한 해에 멈춘 시간입니다",
+   "body": "서비스 가는 한 해에 8.76시간, 서비스 나는 52.6분 멈췄습니다. 이렇게 멈춰서 쓸 수 없는 시간이 다운타임입니다. 한 해는 8,760시간인데, 켜져 있던 비율인 가용성은 각각 몇 %일까요?",
+   "takeaway": "기록 종이의 두 시간과, 화면의 물음표 둘을 짝지어 보세요.",
+   "chips": [
+    [
+     "배치",
+     "서비스 둘"
+    ],
+    [
+     "다운타임",
+     "8.76시간·52.6분"
+    ],
+    [
+     "가용성",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "r",
+      "tab": "한 해 기록",
+      "tabTone": "paper",
+      "rows": [
+       "서비스 가",
+       "8.76시간",
+       "서비스 나",
+       "52.6분 = 0.88시간"
+      ],
+      "w": 152
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "at": "g",
+      "w": 372,
+      "h": 187,
+      "nameSide": "left",
+      "name": "서비스 기록 화면",
+      "plot": {
+       "gapRow": true,
+       "gaps": [
+        {
+         "from": 0.62,
+         "to": 1.38,
+         "text": "? %",
+         "reveal": false
+        },
+        {
+         "from": 1.62,
+         "to": 2.38,
+         "text": "? %",
+         "reveal": false
+        }
+       ],
+       "x": {
+        "name": "",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "서비스 가",
+         "2": "서비스 나"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "한 해 다운타임 (시간)",
+        "min": 0,
+        "max": 12,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": []
+      }
+     }
+    },
+    "links": {
+     "ag": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        9.5,
+        11
+       ]
+      ],
+      "from": "a",
+      "to": "g"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래의 한 해 기록 종이에 서비스 가 8.76시간, 서비스 나 52.6분 곧 0.88시간이라고 적혀 있습니다. 뒤의 서비스 기록 화면에는 세로축이 한 해 다운타임인 빈 그래프가 있고, 서비스 가와 서비스 나 아래의 가용성은 둘 다 물음표입니다. 종이에서 화면으로 점선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비율로 바꾸기",
+   "role": "해 보기",
+   "title": "99.9%와 99.99%입니다",
+   "body": "한 해에서 다운타임을 빼고 다시 한 해로 나눕니다. 8.76시간이면 99.9%로 9가 셋이고, 52.6분이면 99.99%로 9가 넷입니다. 9가 하나 늘 때마다 다운타임은 10분의 1로 줄어듭니다.",
+   "takeaway": "두 막대의 높이와 그 아래 9의 개수를 견줘 보세요.",
+   "chips": [
+    [
+     "배치",
+     "서비스 둘"
+    ],
+    [
+     "다운타임",
+     "8.76시간·52.6분"
+    ],
+    [
+     "가용성",
+     "99.9·99.99%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "r",
+      "tab": "한 해 기록",
+      "tabTone": "paper",
+      "rows": [
+       "서비스 가",
+       "8.76시간",
+       "서비스 나",
+       "52.6분 = 0.88시간"
+      ],
+      "w": 152
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "at": "g",
+      "w": 372,
+      "h": 187,
+      "nameSide": "left",
+      "name": "서비스 기록 화면",
+      "plot": {
+       "gapRow": true,
+       "gaps": [
+        {
+         "from": 0.62,
+         "to": 1.38,
+         "text": "99.9% · 9 셋",
+         "reveal": true
+        },
+        {
+         "from": 1.62,
+         "to": 2.38,
+         "text": "99.99% · 9 넷",
+         "reveal": true
+        }
+       ],
+       "x": {
+        "name": "",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "서비스 가",
+         "2": "서비스 나"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "한 해 다운타임 (시간)",
+        "min": 0,
+        "max": 12,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "values": [
+          8.76,
+          0.88
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ag": {
+      "carry": {
+       "value": "한 해 기록",
+       "tone": "green"
+      },
+      "phase": 0,
+      "via": [
+       [
+        9.5,
+        11
+       ]
+      ],
+      "from": "a",
+      "to": "g"
+     }
+    },
+    "memo": {
+     "title": "서비스 가의 가용성",
+     "lines": [
+      "8,760 − 8.76 = 8,751.24",
+      "÷ 8,760",
+      "99.9% · 9 셋"
+     ]
+    }
+   },
+   "description": "종이에서 화면으로 화살표가 가고 막대 둘이 섭니다. 서비스 가는 8.76으로 높고 아래에 99.9%, 9 셋이라고, 서비스 나는 0.88로 아주 낮고 아래에 99.99%, 9 넷이라고 적힙니다. 오른쪽 아래 계산 카드에 8,760에서 8.76을 빼고 8,760으로 나누면 99.9%라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버 한 대",
+   "role": "해 보기",
+   "title": "99% 한 대면 한 해에 87.6시간 멈춥니다",
+   "body": "이제 서비스를 직접 꾸려 봅니다. 가용성 99%인 서버 A 한 대로 하면, A가 멈출 때마다 서비스도 멈춥니다. 한 해의 1%인 87.6시간이 그대로 다운타임입니다.",
+   "takeaway": "멈춘 서버에서 화면으로 가는 길이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "배치",
+     "한 대"
+    ],
+    [
+     "다운타임",
+     "87.6시간"
+    ],
+    [
+     "가용성",
+     "99%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "tab": "한 해 기록",
+      "tabTone": "paper",
+      "rows": [
+       "서비스 가",
+       "8.76시간",
+       "서비스 나",
+       "52.6분 = 0.88시간"
+      ],
+      "w": 152,
+      "size": "part",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "harmed": true,
+      "done": false,
+      "tag": "멈춤",
+      "tagTone": "red"
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "at": "g",
+      "w": 372,
+      "h": 187,
+      "nameSide": "left",
+      "name": "서비스 기록 화면",
+      "plot": {
+       "gapRow": true,
+       "gaps": [
+        {
+         "from": 0.6,
+         "to": 1.4,
+         "text": "99%",
+         "reveal": false
+        }
+       ],
+       "x": {
+        "name": "",
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "한 대",
+         "2": "줄줄이",
+         "3": "나란히",
+         "4": "같은 전원"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "한 해 다운타임 (시간)",
+        "min": 0,
+        "max": 230,
+        "ticks": [
+         0,
+         100,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           87.6
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ag": {
+      "via": [
+       [
+        -1.4,
+        -6
+       ]
+      ],
+      "from": "a",
+      "to": "g",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 서버 A 한 대가 붉은색으로 멈춰 있고, 화면으로 가는 길이 빨간 가위표로 끊겨 있습니다. 화면의 그래프에는 한 대라는 막대가 87.6 높이로 서 있고 아래에 99%라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "줄줄이 잇기",
+   "role": "해 보기",
+   "title": "줄줄이 이으면 더 자주 멈춥니다",
+   "body": "A를 거쳐야 B로 갈 수 있게 이었습니다. A만 멈춰도 B의 신호까지 끊기니 둘 다 살아 있어야 합니다. 두 고장이 독립이라면 0.99 × 0.99라서 98.01%로 낮아지고, 다운타임은 거의 두 배입니다.",
+   "takeaway": "A 하나만 멈췄는데 신호가 어디서 끊겼는지 보세요.",
+   "chips": [
+    [
+     "배치",
+     "줄줄이"
+    ],
+    [
+     "다운타임",
+     "174.3시간"
+    ],
+    [
+     "가용성",
+     "98.01%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "tab": "한 해 기록",
+      "tabTone": "paper",
+      "rows": [
+       "서비스 가",
+       "8.76시간",
+       "서비스 나",
+       "52.6분 = 0.88시간"
+      ],
+      "w": 152,
+      "size": "part",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "harmed": true,
+      "done": false,
+      "tag": "멈춤",
+      "tagTone": "red"
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "at": "g",
+      "w": 372,
+      "h": 187,
+      "nameSide": "left",
+      "name": "서비스 기록 화면",
+      "plot": {
+       "gapRow": true,
+       "gaps": [
+        {
+         "from": 0.6,
+         "to": 1.4,
+         "text": "99%",
+         "reveal": false
+        },
+        {
+         "from": 1.6,
+         "to": 2.4,
+         "text": "98.01%",
+         "reveal": false
+        }
+       ],
+       "x": {
+        "name": "",
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "한 대",
+         "2": "줄줄이",
+         "3": "나란히",
+         "4": "같은 전원"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "한 해 다운타임 (시간)",
+        "min": 0,
+        "max": 230,
+        "ticks": [
+         0,
+         100,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           87.6
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           174.3
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "size": "part",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "harmed": false,
+      "done": false,
+      "tag": "켜짐",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "ab": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "a",
+      "to": "b"
+     },
+     "bg": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        8.2,
+        11
+       ]
+      ],
+      "from": "b",
+      "to": "g"
+     }
+    },
+    "memo": {
+     "title": "둘 다 살 확률 · 독립일 때",
+     "lines": [
+      "0.99 × 0.99 = 0.9801",
+      "98.01% · 9 하나"
+     ]
+    }
+   },
+   "description": "서버 A 옆에 서버 B가 놓이고, A에서 B로, B에서 화면으로 길이 이어집니다. A가 붉은색으로 멈춰 있어 A와 B 사이가 가위표로 끊기고, B는 켜져 있지만 B에서 화면으로 가는 길은 점선입니다. 그래프에 줄줄이라는 막대가 174.3으로 가장 높게 서고 아래에 98.01%라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나란히 두기",
+   "role": "답",
+   "title": "나란히 두면 99.99%가 됩니다",
+   "body": "이번에는 A와 B가 저마다 화면으로 이어집니다. A가 멈춰도 B의 신호가 닿으니, 서비스는 둘이 함께 멈출 때만 멈춥니다. 둘 다 멈출 확률은 0.01 × 0.01이라 1 − (1 − 0.99)² = 0.9999이고, 다운타임은 52.6분입니다.",
+   "takeaway": "똑같이 A가 멈췄는데 이번에는 어느 신호가 화면에 닿는지 보세요.",
+   "chips": [
+    [
+     "배치",
+     "나란히"
+    ],
+    [
+     "다운타임",
+     "52.6분"
+    ],
+    [
+     "가용성",
+     "99.99%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "tab": "한 해 기록",
+      "tabTone": "paper",
+      "rows": [
+       "서비스 가",
+       "8.76시간",
+       "서비스 나",
+       "52.6분 = 0.88시간"
+      ],
+      "w": 152,
+      "size": "part",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "harmed": true,
+      "done": false,
+      "tag": "멈춤",
+      "tagTone": "red"
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "at": "g",
+      "w": 372,
+      "h": 187,
+      "nameSide": "left",
+      "name": "서비스 기록 화면",
+      "plot": {
+       "gapRow": true,
+       "gaps": [
+        {
+         "from": 0.6,
+         "to": 1.4,
+         "text": "99%",
+         "reveal": false
+        },
+        {
+         "from": 1.6,
+         "to": 2.4,
+         "text": "98.01%",
+         "reveal": false
+        },
+        {
+         "from": 2.6,
+         "to": 3.4,
+         "text": "99.99%",
+         "reveal": true
+        }
+       ],
+       "x": {
+        "name": "",
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "한 대",
+         "2": "줄줄이",
+         "3": "나란히",
+         "4": "같은 전원"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "한 해 다운타임 (시간)",
+        "min": 0,
+        "max": 230,
+        "ticks": [
+         0,
+         100,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           87.6
+          ],
+          [
+           2,
+           174.3
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           0.88
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "size": "part",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "harmed": false,
+      "done": false,
+      "tag": "켜짐",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "bg": {
+      "carry": {
+       "value": "살아 있음",
+       "tone": "green"
+      },
+      "phase": 0,
+      "via": [
+       [
+        8.2,
+        11
+       ]
+      ],
+      "from": "b",
+      "to": "g"
+     },
+     "ag": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -1.4,
+        -6
+       ]
+      ],
+      "from": "a",
+      "to": "g"
+     }
+    },
+    "memo": {
+     "title": "둘 다 멈출 확률 · 독립일 때",
+     "lines": [
+      "0.01 × 0.01 = 0.0001",
+      "1 − 0.0001 = 0.9999",
+      "99.99% · 9 넷"
+     ]
+    }
+   },
+   "description": "서버 A에서 화면으로 가는 길은 가위표로 끊겨 있지만, 서버 B에서 화면으로 화살표가 따로 가서 닿습니다. 그래프에 나란히라는 막대가 0.88로 거의 바닥에 붙어 서고 아래에 99.99%라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 전원 쓰기",
+   "role": "사례",
+   "title": "함께 멈추면 곱셈이 맞지 않습니다",
+   "body": "두 서버가 전원 하나에 기대면 전원이 꺼질 때 둘이 함께 멈춥니다. 같은 고장 영역이라 두 고장이 독립이 아닙니다. 전원 길이 99.9%라면 나란히 두고도 99.89%에 그쳐, 다운타임이 9.6시간으로 늘어납니다.",
+   "takeaway": "점선 안의 두 서버가 이번에는 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "배치",
+     "같은 전원"
+    ],
+    [
+     "다운타임",
+     "9.6시간"
+    ],
+    [
+     "가용성",
+     "99.89%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "tab": "한 해 기록",
+      "tabTone": "paper",
+      "rows": [
+       "서비스 가",
+       "8.76시간",
+       "서비스 나",
+       "52.6분 = 0.88시간"
+      ],
+      "w": 152,
+      "size": "part",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "harmed": true,
+      "done": false,
+      "tag": "멈춤",
+      "tagTone": "red"
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "at": "g",
+      "w": 372,
+      "h": 187,
+      "nameSide": "left",
+      "name": "서비스 기록 화면",
+      "plot": {
+       "gapRow": true,
+       "gaps": [
+        {
+         "from": 0.6,
+         "to": 1.4,
+         "text": "99%",
+         "reveal": false
+        },
+        {
+         "from": 1.6,
+         "to": 2.4,
+         "text": "98.01%",
+         "reveal": false
+        },
+        {
+         "from": 2.6,
+         "to": 3.4,
+         "text": "99.99%",
+         "reveal": false
+        },
+        {
+         "from": 3.6,
+         "to": 4.4,
+         "text": "99.89%",
+         "reveal": false
+        }
+       ],
+       "x": {
+        "name": "",
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "한 대",
+         "2": "줄줄이",
+         "3": "나란히",
+         "4": "같은 전원"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "한 해 다운타임 (시간)",
+        "min": 0,
+        "max": 230,
+        "ticks": [
+         0,
+         100,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           87.6
+          ],
+          [
+           2,
+           174.3
+          ],
+          [
+           3,
+           0.88
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           9.6
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "size": "part",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "harmed": true,
+      "done": false,
+      "tag": "멈춤",
+      "tagTone": "red"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "같은 고장 영역 · 전원 하나",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "bg": {
+      "via": [
+       [
+        8.2,
+        11
+       ]
+      ],
+      "from": "b",
+      "to": "g",
+      "cut": true
+     },
+     "ag": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -1.4,
+        -6
+       ]
+      ],
+      "from": "a",
+      "to": "g"
+     }
+    },
+    "memo": {
+     "title": "독립이 아님 · 전원 길 99.9%",
+     "lines": [
+      "0.999 × 0.9999 = 0.9989",
+      "99.89% · 9 둘"
+     ]
+    }
+   },
+   "description": "두 서버가 전원 하나, 같은 고장 영역이라는 점선 구역에 함께 들어 있고 둘 다 붉은색으로 멈춰 있습니다. 두 길이 모두 가위표로 끊겨 있습니다. 그래프에 같은 전원이라는 막대가 9.6 높이로 서고 아래에 99.89%라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "나란히, 그리고 따로 멈추게 둡니다",
+   "body": "줄줄이 이으면 곱한 만큼 낮아지고, 나란히 두면 높아집니다. 다만 두 서버를 서로 다른 고장 영역에 두어야 99.99%라는 셈이 맞습니다. 그래야 A의 전원이 꺼져도 B가 살아 있습니다.",
+   "takeaway": "네 막대의 높이를 견주고, 점선이 둘로 나뉜 뒤 B가 어떤지 보세요.",
+   "chips": [
+    [
+     "배치",
+     "따로 나란히"
+    ],
+    [
+     "다운타임",
+     "52.6분"
+    ],
+    [
+     "가용성",
+     "99.99%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "a",
+      "tab": "한 해 기록",
+      "tabTone": "paper",
+      "rows": [
+       "서비스 가",
+       "8.76시간",
+       "서비스 나",
+       "52.6분 = 0.88시간"
+      ],
+      "w": 152,
+      "size": "part",
+      "icon": "server",
+      "name": "서버 A",
+      "nameSide": "below",
+      "harmed": true,
+      "done": false,
+      "tag": "멈춤",
+      "tagTone": "red"
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "at": "g",
+      "w": 372,
+      "h": 187,
+      "nameSide": "left",
+      "name": "서비스 기록 화면",
+      "plot": {
+       "gapRow": true,
+       "gaps": [
+        {
+         "from": 0.6,
+         "to": 1.4,
+         "text": "99%",
+         "reveal": false
+        },
+        {
+         "from": 1.6,
+         "to": 2.4,
+         "text": "98.01%",
+         "reveal": false
+        },
+        {
+         "from": 2.6,
+         "to": 3.4,
+         "text": "99.99%",
+         "reveal": false
+        },
+        {
+         "from": 3.6,
+         "to": 4.4,
+         "text": "99.89%",
+         "reveal": false
+        }
+       ],
+       "x": {
+        "name": "",
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "한 대",
+         "2": "줄줄이",
+         "3": "나란히",
+         "4": "같은 전원"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "한 해 다운타임 (시간)",
+        "min": 0,
+        "max": 230,
+        "ticks": [
+         0,
+         100,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           87.6
+          ],
+          [
+           2,
+           174.3
+          ],
+          [
+           3,
+           0.88
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           9.6
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": false
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "size": "part",
+      "icon": "server",
+      "name": "서버 B",
+      "nameSide": "below",
+      "harmed": false,
+      "done": false,
+      "tag": "켜짐",
+      "tagTone": "green"
+     },
+     "z1": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "고장 영역 1",
+      "clear": "all",
+      "cut": true
+     },
+     "z2": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "고장 영역 2",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "bg": {
+      "via": [
+       [
+        8.2,
+        11
+       ]
+      ],
+      "from": "b",
+      "to": "g",
+      "carry": {
+       "value": "살아 있음",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ag": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -1.4,
+        -6
+       ]
+      ],
+      "from": "a",
+      "to": "g"
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 A와 서버 B가 고장 영역 1과 고장 영역 2라는 점선 구역에 따로 들어 있습니다. A는 붉은색으로 멈춰 길이 끊겼지만, B는 켜져 있고 화살표가 화면에 닿습니다. 그래프에는 한 대 87.6, 줄줄이 174.3, 나란히 0.88, 같은 전원 9.6의 네 막대가 모두 서 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [9.5, -5], "a": [-7.4, -6], "b": [8.2, -6], "g": [-1.4, 11]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
