@@ -5899,6 +5899,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "devops/dev-and-ops"
+            },
+            {
+              "id": "3",
+              "ref": "devops/small-batches"
             }
           ]
         }
@@ -20466,6 +20470,19 @@ const courseCatalog = {
             "software-engineering/agile"
           ],
           "page": "devops/dev-and-ops.html"
+        },
+        {
+          "id": "small-batches",
+          "title": "배치 크기",
+          "titleEn": "Batch size",
+          "question": "석 달 치 변경 200개를 한 번에 내보낸 날과 날마다 서너 개씩 내보낸 날 가운데, 결제가 멈췄을 때 원인을 더 빨리 찾는 쪽은 어디일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/dev-and-ops",
+            "software-engineering/debugging",
+            "computing-basics/search"
+          ],
+          "page": "devops/small-batches.html"
         }
       ]
     },
@@ -22357,6 +22374,7 @@ const courseCatalog = {
     "storage/hdd-access": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
+    "devops/small-batches": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
