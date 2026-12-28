@@ -5871,6 +5871,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "server-cloud/instances"
+            },
+            {
+              "id": "32",
+              "ref": "server-cloud/host-events"
             }
           ]
         },
@@ -5882,7 +5886,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "server-cloud/resource-hierarchy"
             }
           ]
@@ -5895,15 +5899,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5916,11 +5920,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5933,7 +5937,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/as-code"
             }
           ]
@@ -20886,6 +20890,21 @@ const courseCatalog = {
           "page": "server-cloud/standby-modes.html"
         },
         {
+          "id": "host-events",
+          "title": "2주 뒤 정비한다는 알림을 받으면",
+          "titleEn": "When a notice says maintenance in two weeks",
+          "question": "공급자가 '이 가상 머신이 올라 있는 서버를 2주 뒤 정비합니다'라고 알려 왔다면, 그날까지 무엇을 해 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/instances",
+            "server-cloud/live-migration",
+            "server-cloud/shared-responsibility",
+            "server-cloud/parts-replacement",
+            "computer-architecture/gpu"
+          ],
+          "page": "server-cloud/host-events.html"
+        },
+        {
           "id": "disaster-recovery",
           "title": "재해 복구",
           "titleEn": "Disaster recovery",
@@ -23727,6 +23746,7 @@ const courseCatalog = {
     "server-cloud/shared-responsibility": "server-cloud",
     "server-cloud/regions-zones": "server-cloud",
     "server-cloud/instances": "server-cloud",
+    "server-cloud/host-events": "server-cloud",
     "server-cloud/resource-hierarchy": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
