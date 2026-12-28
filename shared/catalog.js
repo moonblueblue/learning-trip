@@ -6506,6 +6506,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "21",
+              "ref": "devops/cd-vs-deploy"
+            },
+            {
+              "id": "22",
               "ref": "devops/change-approval"
             }
           ]
@@ -6518,7 +6522,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "devops/throughput"
             }
           ]
@@ -22914,6 +22918,19 @@ const courseCatalog = {
             "security/secure-sdlc"
           ],
           "page": "devops/vuln-response.html"
+        },
+        {
+          "id": "cd-vs-deploy",
+          "title": "지속적 전달",
+          "titleEn": "Continuous delivery",
+          "question": "검사를 통과한 판을 버튼 하나로 언제든 운영에 내보낼 수 있는 팀과, 통과하면 사람 손 없이 운영까지 나가는 팀은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/deployment-pipeline",
+            "devops/promote-once",
+            "software-engineering/continuous-integration"
+          ],
+          "page": "devops/cd-vs-deploy.html"
         }
       ]
     },
@@ -25274,6 +25291,7 @@ const courseCatalog = {
     "devops/artifacts": "devops",
     "devops/promote-once": "devops",
     "devops/vuln-response": "devops",
+    "devops/cd-vs-deploy": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
