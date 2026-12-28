@@ -5981,6 +5981,10 @@ const courseCatalog = {
             },
             {
               "id": "52",
+              "ref": "server-cloud/takeover"
+            },
+            {
+              "id": "53",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5993,23 +5997,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "server-cloud/pricing-models"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "server-cloud/rightsizing"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6022,15 +6026,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "server-cloud/desired-state"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "server-cloud/plan-apply"
             }
           ]
@@ -21562,6 +21566,22 @@ const courseCatalog = {
             "server-cloud/replace-not-repair"
           ],
           "page": "server-cloud/plan-apply.html"
+        },
+        {
+          "id": "takeover",
+          "title": "주소를 넘겨받는 대기 서버",
+          "titleEn": "The standby that takes over the address",
+          "question": "일하던 서버가 멈춘 뒤, 손님은 주소를 바꾸지 않았는데 어떻게 대기 서버에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/standby-modes",
+            "network/arp",
+            "computer-architecture/warehouse-scale",
+            "os/what-os-does",
+            "linux/service-state",
+            "network/ack-retransmit"
+          ],
+          "page": "server-cloud/takeover.html"
         }
       ]
     },
@@ -24848,6 +24868,7 @@ const courseCatalog = {
     "server-cloud/capacity": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
+    "server-cloud/takeover": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
     "server-cloud/bill": "server-cloud",
     "server-cloud/pricing-models": "server-cloud",
