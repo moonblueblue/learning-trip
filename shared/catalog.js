@@ -6146,6 +6146,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "분산 스토리지",
+          "titleEn": "Scale-out",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "31",
+              "ref": "storage/spread-copies"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "백업과 복구",
           "titleEn": "Backup & recovery",
@@ -6153,23 +6166,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "storage/dedup"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/rpo-rto"
             }
           ]
@@ -21756,6 +21769,20 @@ const courseCatalog = {
             "storage/full-incremental"
           ],
           "page": "storage/dedup.html"
+        },
+        {
+          "id": "spread-copies",
+          "title": "배치 규칙",
+          "titleEn": "Placement rule",
+          "question": "서버 100대의 디스크를 묶은 저장 클러스터에 사진 한 장을 올리면, 사본 세 벌은 어느 서버들에 가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/failure-domains",
+            "server-cloud/server-anatomy",
+            "computer-architecture/raid",
+            "computer-architecture/warehouse-scale"
+          ],
+          "page": "storage/spread-copies.html"
         }
       ]
     },
@@ -24211,6 +24238,7 @@ const courseCatalog = {
     "storage/lvm": "storage",
     "storage/resize-move": "storage",
     "storage/thin-provisioning": "storage",
+    "storage/spread-copies": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/dedup": "storage",
