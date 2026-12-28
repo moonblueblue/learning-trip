@@ -6018,6 +6018,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "devops/branch-metrics"
+            },
+            {
+              "id": "11",
+              "ref": "devops/release-branches"
             }
           ]
         }
@@ -20947,6 +20951,20 @@ const courseCatalog = {
             "software-engineering/collaboration"
           ],
           "page": "devops/branch-metrics.html"
+        },
+        {
+          "id": "release-branches",
+          "title": "릴리스 브랜치",
+          "titleEn": "Release branch",
+          "question": "1.4 판을 내놓은 뒤 공용 브랜치에 새 기능 커밋 30개가 들어왔는데, 1.4 의 결제 버그 하나만 고쳐 급히 내보내려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/branch-metrics",
+            "software-engineering/version-control",
+            "software-engineering/compatibility-versioning",
+            "software-engineering/software-lifecycle"
+          ],
+          "page": "devops/release-branches.html"
         }
       ]
     },
@@ -22952,6 +22970,7 @@ const courseCatalog = {
     "devops/split-small": "devops",
     "devops/ab-tests": "devops",
     "devops/branch-metrics": "devops",
+    "devops/release-branches": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
