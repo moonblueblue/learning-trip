@@ -6260,6 +6260,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "NFS와 객체 스토리지",
+          "titleEn": "NFS & objects",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "37",
+              "ref": "storage/buckets"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "분산 스토리지",
           "titleEn": "Scale-out",
@@ -6267,19 +6280,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6292,19 +6305,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/clones"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6317,35 +6330,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/backup-window"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/dedup"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6358,11 +6371,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/sanitization"
             }
           ]
@@ -22670,6 +22683,25 @@ const courseCatalog = {
             "os/links"
           ],
           "page": "storage/sanitization.html"
+        },
+        {
+          "id": "buckets",
+          "title": "스토리지 버킷",
+          "titleEn": "Storage bucket",
+          "question": "사진 서비스가 객체 스토리지에 사진을 올리고 '2026년 5월' 사진만 골라 꺼내려면, 무엇을 먼저 만들고 어떤 요청을 보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/object-vs-file",
+            "storage/block-file-object",
+            "network/http",
+            "server-cloud/regions-zones",
+            "server-cloud/iam",
+            "os/access-matrix",
+            "computing-basics/metadata",
+            "network/web-caching",
+            "server-cloud/team-state"
+          ],
+          "page": "storage/buckets.html"
         }
       ]
     },
@@ -25576,6 +25608,7 @@ const courseCatalog = {
     "storage/choose-access": "storage",
     "storage/das-san-nas": "storage",
     "storage/iscsi": "storage",
+    "storage/buckets": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
