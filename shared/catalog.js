@@ -6658,6 +6658,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "ai-search-reasoning/hill-climbing"
+            },
+            {
+              "id": "20",
+              "ref": "ai-search-reasoning/local-optima"
             }
           ]
         }
@@ -22739,6 +22743,17 @@ const courseCatalog = {
             "math/sum-product-rules"
           ],
           "page": "ai-search-reasoning/hill-climbing.html"
+        },
+        {
+          "id": "local-optima",
+          "title": "국소 최적해",
+          "titleEn": "Local optimum",
+          "question": "언덕 오르기가 '더 나은 이웃이 없다'며 멈춘 배치에 아직 서로 잡는 여왕이 한 쌍 남아 있다면, 무엇이 일어난 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/hill-climbing"
+          ],
+          "page": "ai-search-reasoning/local-optima.html"
         }
       ]
     },
@@ -23996,6 +24011,7 @@ const courseCatalog = {
     "ai-search-reasoning/heuristic-admissible-consistent": "ai-search-reasoning",
     "ai-search-reasoning/relaxed-problems": "ai-search-reasoning",
     "ai-search-reasoning/weighted-beam": "ai-search-reasoning",
-    "ai-search-reasoning/hill-climbing": "ai-search-reasoning"
+    "ai-search-reasoning/hill-climbing": "ai-search-reasoning",
+    "ai-search-reasoning/local-optima": "ai-search-reasoning"
   }
 };
