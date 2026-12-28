@@ -7039,6 +7039,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "ai-search-reasoning/csp-ordering"
+            },
+            {
+              "id": "30",
+              "ref": "ai-search-reasoning/constraint-propagation-candidates"
             }
           ]
         }
@@ -24233,6 +24237,20 @@ const courseCatalog = {
             "math/degree-direction"
           ],
           "page": "ai-search-reasoning/csp-ordering.html"
+        },
+        {
+          "id": "constraint-propagation-candidates",
+          "title": "호 일관성",
+          "titleEn": "Arc consistency",
+          "question": "4×4 스도쿠에서 숫자를 하나도 넣어 보지 않고 칸마다 남은 후보를 지우기만 하면, 어디까지 풀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/csp-ordering",
+            "ai-search-reasoning/csp",
+            "programming/queues",
+            "math/graphs"
+          ],
+          "page": "ai-search-reasoning/constraint-propagation-candidates.html"
         }
       ]
     },
@@ -25565,6 +25583,7 @@ const courseCatalog = {
     "ai-search-reasoning/stochastic-opponent-expectimax": "ai-search-reasoning",
     "ai-search-reasoning/monte-carlo-tree-iteration": "ai-search-reasoning",
     "ai-search-reasoning/csp": "ai-search-reasoning",
-    "ai-search-reasoning/csp-ordering": "ai-search-reasoning"
+    "ai-search-reasoning/csp-ordering": "ai-search-reasoning",
+    "ai-search-reasoning/constraint-propagation-candidates": "ai-search-reasoning"
   }
 };
