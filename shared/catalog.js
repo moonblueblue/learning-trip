@@ -6053,6 +6053,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "storage/striping"
+            },
+            {
+              "id": "23",
+              "ref": "storage/parity-raid"
             }
           ]
         },
@@ -6064,11 +6068,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "storage/backup-policy"
             }
           ]
@@ -21248,6 +21252,19 @@ const courseCatalog = {
           "page": "storage/striping.html"
         },
         {
+          "id": "parity-raid",
+          "title": "패리티",
+          "titleEn": "Parity",
+          "question": "디스크 다섯 대 가운데 한 대가 죽었을 때, 남은 네 대만으로 죽은 디스크의 내용을 어떻게 다시 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/striping",
+            "computer-architecture/error-codes",
+            "computer-architecture/gates"
+          ],
+          "page": "storage/parity-raid.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -23599,6 +23616,7 @@ const courseCatalog = {
     "storage/cache-flush": "storage",
     "storage/late-errors": "storage",
     "storage/striping": "storage",
+    "storage/parity-raid": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
