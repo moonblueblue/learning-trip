@@ -5883,6 +5883,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "server-cloud/serverless"
+            },
+            {
+              "id": "35",
+              "ref": "server-cloud/compute-choices"
             }
           ]
         },
@@ -5894,23 +5898,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/resource-hierarchy"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "server-cloud/iam"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/workload-credentials"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/audit-logs"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/vpc"
             }
           ]
@@ -5923,15 +5927,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5944,11 +5948,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5961,11 +5965,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21156,6 +21160,20 @@ const courseCatalog = {
             "server-cloud/resource-hierarchy"
           ],
           "page": "server-cloud/audit-logs.html"
+        },
+        {
+          "id": "compute-choices",
+          "title": "같은 프로그램을 올리는 세 방식",
+          "titleEn": "Three ways to run the same program",
+          "question": "같은 주문 처리 프로그램을 가상 머신, 컨테이너, 서버리스 함수로 돌리면, 무엇을 누가 챙기고 언제 돈을 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/serverless",
+            "server-cloud/instances",
+            "server-cloud/shared-responsibility",
+            "os/virtualization"
+          ],
+          "page": "server-cloud/compute-choices.html"
         }
       ]
     },
@@ -24070,6 +24088,7 @@ const courseCatalog = {
     "server-cloud/host-events": "server-cloud",
     "server-cloud/managed-services": "server-cloud",
     "server-cloud/serverless": "server-cloud",
+    "server-cloud/compute-choices": "server-cloud",
     "server-cloud/resource-hierarchy": "server-cloud",
     "server-cloud/iam": "server-cloud",
     "server-cloud/workload-credentials": "server-cloud",
