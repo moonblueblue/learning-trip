@@ -5850,6 +5850,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "storage/where-to-keep"
+            },
+            {
+              "id": "4",
+              "ref": "storage/storage-work"
             }
           ]
         }
@@ -20335,6 +20339,21 @@ const courseCatalog = {
             "server-cloud/own-or-rent"
           ],
           "page": "storage/where-to-keep.html"
+        },
+        {
+          "id": "storage-work",
+          "title": "스토리지 업무",
+          "titleEn": "Storage work",
+          "question": "사진 서비스가 사진 10억 장을 10년 동안 잃지 않고 빠르게 보여 주려면, 저장을 맡은 사람은 어떤 일을 차례로 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/photo-journey",
+            "storage/ways-to-lose",
+            "storage/where-to-keep",
+            "server-cloud/infra-work",
+            "linux/sysadmin"
+          ],
+          "page": "storage/storage-work.html"
         }
       ]
     },
@@ -22228,6 +22247,7 @@ const courseCatalog = {
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
+    "storage/storage-work": "storage",
     "devops/app-update": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
