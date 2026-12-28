@@ -5924,6 +5924,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "server-cloud/hybrid-network"
+            },
+            {
+              "id": "43",
+              "ref": "server-cloud/private-endpoints"
             }
           ]
         },
@@ -5935,7 +5939,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/bigger-or-more"
             }
           ]
@@ -5948,15 +5952,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5969,15 +5973,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -5990,11 +5994,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21313,6 +21317,21 @@ const courseCatalog = {
             "linux/bottlenecks"
           ],
           "page": "server-cloud/bigger-or-more.html"
+        },
+        {
+          "id": "private-endpoints",
+          "title": "밖으로 나가지 않고 닿는 저장 서비스",
+          "titleEn": "Reaching storage without going outside",
+          "question": "사설 서브넷의 가상 머신이 공급자의 저장 서비스에 닿으려면, 꼭 인터넷으로 나갔다 들어와야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/subnet-routing",
+            "network/name-servers",
+            "network/dns-names",
+            "network/dns",
+            "linux/name-lookup"
+          ],
+          "page": "server-cloud/private-endpoints.html"
         }
       ]
     },
@@ -24337,6 +24356,7 @@ const courseCatalog = {
     "server-cloud/vpc": "server-cloud",
     "server-cloud/subnet-routing": "server-cloud",
     "server-cloud/hybrid-network": "server-cloud",
+    "server-cloud/private-endpoints": "server-cloud",
     "server-cloud/bigger-or-more": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
