@@ -5894,6 +5894,19 @@ const courseCatalog = {
               "ref": "server-cloud/disaster-recovery"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "비용과 규칙",
+          "titleEn": "Cost & guardrails",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "35",
+              "ref": "server-cloud/bill"
+            }
+          ]
         }
       ]
     },
@@ -6006,6 +6019,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "storage/cache-flush"
+            },
+            {
+              "id": "21",
+              "ref": "storage/late-errors"
             }
           ]
         },
@@ -6017,11 +6034,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "storage/backup-policy"
             }
           ]
@@ -20793,6 +20810,20 @@ const courseCatalog = {
             "os/data-protection"
           ],
           "page": "server-cloud/disaster-recovery.html"
+        },
+        {
+          "id": "bill",
+          "title": "청구서 읽기",
+          "titleEn": "The bill",
+          "question": "이번 달 클라우드 청구서가 지난달의 두 배라면, 어느 줄부터 읽어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/elasticity-metering",
+            "server-cloud/instances",
+            "server-cloud/regions-zones",
+            "server-cloud/own-or-rent"
+          ],
+          "page": "server-cloud/bill.html"
         }
       ]
     },
@@ -21109,6 +21140,22 @@ const courseCatalog = {
             "server-cloud/power-path"
           ],
           "page": "storage/cache-flush.html"
+        },
+        {
+          "id": "late-errors",
+          "title": "늦은 오류",
+          "titleEn": "Late errors",
+          "question": "백업 프로그램이 write 마다 '성공'을 받았는데 한 시간 뒤 fsync 가 오류를 돌려주었다면, 무엇이 실패한 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/fsync-directory",
+            "storage/write-path",
+            "os/read-path",
+            "programming/exceptions",
+            "linux/system-logs",
+            "os/file-operations"
+          ],
+          "page": "storage/late-errors.html"
         },
         {
           "id": "full-incremental",
@@ -23407,6 +23454,7 @@ const courseCatalog = {
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
+    "server-cloud/bill": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
@@ -23427,6 +23475,7 @@ const courseCatalog = {
     "storage/write-path": "storage",
     "storage/fsync-directory": "storage",
     "storage/cache-flush": "storage",
+    "storage/late-errors": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
