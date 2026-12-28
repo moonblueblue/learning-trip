@@ -5900,6 +5900,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "storage/wear-trim"
+            },
+            {
+              "id": "9",
+              "ref": "storage/nvme-queues"
             }
           ]
         }
@@ -20541,6 +20545,25 @@ const courseCatalog = {
             "server-cloud/infra-work"
           ],
           "page": "storage/wear-trim.html"
+        },
+        {
+          "id": "nvme-queues",
+          "title": "제출·완료 큐",
+          "titleEn": "NVMe queues",
+          "question": "SSD 가 1초에 수십만 개의 요청을 받을 수 있게 되자, 왜 운영체제가 요청을 넘기는 방식부터 바뀌어야 했을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/wear-trim",
+            "programming/queues",
+            "computer-architecture/interrupts",
+            "computer-architecture/dma",
+            "os/devices",
+            "os/race",
+            "linux/block-devices",
+            "server-cloud/server-anatomy",
+            "linux/long-listing"
+          ],
+          "page": "storage/nvme-queues.html"
         }
       ]
     },
@@ -22568,6 +22591,7 @@ const courseCatalog = {
     "storage/hdd-access": "storage",
     "storage/flash-ftl": "storage",
     "storage/wear-trim": "storage",
+    "storage/nvme-queues": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
