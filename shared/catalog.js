@@ -5940,6 +5940,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "devops/value-stream"
+            },
+            {
+              "id": "7",
+              "ref": "devops/visual-wip"
             }
           ]
         }
@@ -20627,6 +20631,19 @@ const courseCatalog = {
             "computer-architecture/profiling"
           ],
           "page": "devops/value-stream.html"
+        },
+        {
+          "id": "visual-wip",
+          "title": "진행 중 작업 한도",
+          "titleEn": "WIP limits",
+          "question": "다섯 명이 각자 일을 네 개씩, 모두 스무 개를 함께 붙들고 있으면 닷새(한 주의 근무일) 뒤에 끝난 일은 몇 개일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/value-stream",
+            "software-engineering/agile",
+            "software-engineering/project-monitoring"
+          ],
+          "page": "devops/visual-wip.html"
         }
       ]
     },
@@ -22557,6 +22574,7 @@ const courseCatalog = {
     "devops/sre": "devops",
     "devops/devops-work": "devops",
     "devops/value-stream": "devops",
+    "devops/visual-wip": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
