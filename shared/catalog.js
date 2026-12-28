@@ -5924,6 +5924,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "storage/queue-depth"
+            },
+            {
+              "id": "12",
+              "ref": "storage/cache-effect"
             }
           ]
         }
@@ -20670,6 +20674,21 @@ const courseCatalog = {
             "linux/bottlenecks"
           ],
           "page": "storage/queue-depth.html"
+        },
+        {
+          "id": "cache-effect",
+          "title": "캐시 효과",
+          "titleEn": "Cache effect",
+          "question": "같은 파일을 두 번째로 읽었더니 열 배 빨라졌다면, 그 수치를 디스크의 빠르기라고 불러도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/iops-throughput",
+            "storage/hdd-access",
+            "os/pagecache",
+            "computer-architecture/cache",
+            "linux/memory-pressure"
+          ],
+          "page": "storage/cache-effect.html"
         }
       ]
     },
@@ -22760,6 +22779,7 @@ const courseCatalog = {
     "storage/nvme-queues": "storage",
     "storage/iops-throughput": "storage",
     "storage/queue-depth": "storage",
+    "storage/cache-effect": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",

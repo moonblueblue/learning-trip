@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 파일을 두 번째로 읽었더니 열 배 빨라졌다면, 그 수치를 디스크의 빠르기라고 불러도 될까요?">
+<title>캐시 효과</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1e1a04b2a5f51a40"></script>
+<script defer blocking="render" src="./cache-effect.en.js?v=2053aa76429cea53"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 저장 성능을 재는 말</p>
+    <h1>캐시 효과</h1>
+    <p>같은 파일을 두 번째로 읽었더니 열 배 빨라졌다면, 그 수치를 디스크의 빠르기라고 불러도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">읽는 경로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">읽는 경로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/storage/cache-effect.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 파일의 세 블록입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "같은 파일을 두 번째로 읽었더니 열 배 빨라졌다면, 그 수치를 디스크의 빠르기라고 불러도 될까요?",
+ "terms": [
+  {
+   "term": "직접 입출력",
+   "meaning": "페이지 캐시를 우회하는 파일 입출력",
+   "step": 5
+  },
+  {
+   "term": "미리 읽기",
+   "meaning": "앞으로 요청할 데이터를 미리 가져오는 동작",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 파일",
+   "role": "문제",
+   "title": "두 번째가 열 배 빠르면 디스크가 빨라진 걸까요?",
+   "body": "파일에서 같은 부분을 두 번 읽었습니다. 처음에는 10밀리초, 다음에는 1밀리초가 걸렸습니다. 이 예에서 파일은 1, 2, 3번 블록으로 이루어져 있고 처음에는 메모리에 사본이 없습니다.",
+   "takeaway": "앱과 저장 장치 사이의 빈 세 칸을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 파일"
+    ],
+    [
+     "동작",
+     "10ms → 1ms"
+    ],
+    [
+     "결과",
+     "장치 속도 ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "파일 1번 읽기",
+      "done": false,
+      "tint": null
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       null,
+       null,
+       null
+      ],
+      "marked": []
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": false,
+      "sub": "파일 1·2·3"
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "페이지 캐시가 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 읽기",
+   "role": "해 보기",
+   "title": "1번이 없으면 어디까지 가나요?",
+   "body": "운영체제는 메모리 일부를 파일 내용을 보관하는 페이지 캐시로 씁니다. 1번이 없어서 처음에는 저장 장치에서 읽어야 합니다. 여기서 잰 10밀리초는 앱이 기다린 전체 시간입니다.",
+   "takeaway": "아래 장치의 첫 읽기 표시를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "1번"
+    ],
+    [
+     "동작",
+     "캐시 미스"
+    ],
+    [
+     "결과",
+     "장치까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "파일 1번 읽기",
+      "done": false,
+      "tint": null
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       null,
+       null,
+       null
+      ],
+      "marked": []
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "저장 장치가 첫 읽기에 참여한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사본",
+   "role": "해 보기",
+   "title": "읽은 뒤 무엇이 남나요?",
+   "body": "운영체제는 읽은 1번을 페이지 캐시에 남깁니다. 앱이 파일을 닫더라도 다음에 다시 쓸 수 있습니다. 메모리가 부족하면 이 사본은 밀려날 수 있습니다.",
+   "takeaway": "가운데 첫 칸의 번호를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "페이지 캐시"
+    ],
+    [
+     "동작",
+     "1번 사본"
+    ],
+    [
+     "결과",
+     "메모리"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "파일 1번 읽기",
+      "done": false,
+      "tint": null
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       "1",
+       null,
+       null
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "캐시에 1번이 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 읽기",
+   "role": "해 보기",
+   "title": "1밀리초는 무엇을 잰 값인가요?",
+   "body": "1번이 그대로 있어 페이지 캐시에서 읽기가 끝납니다. 아래 장치로 새 요청을 보내지 않았으니 이 기록은 디스크 속도가 아닙니다. 속도 차이만으로 적중을 단정할 수는 없어 장치 읽기 횟수도 확인합니다.",
+   "takeaway": "아래의 첫 기록은 그대로이고 위쪽 앱이 초록으로 바뀝니다.",
+   "chips": [
+    [
+     "대상",
+     "1번 적중"
+    ],
+    [
+     "동작",
+     "장치 읽기 0건"
+    ],
+    [
+     "결과",
+     "1ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "다시 읽기 · 1ms",
+      "done": true,
+      "tint": null
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       "1",
+       null,
+       null
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "앱이 캐시에서 다시 읽는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "별도 경로",
+   "role": "해 보기",
+   "title": "메모리 사본을 건너뛰려면요?",
+   "body": "지원하는 파일 시스템에서는 직접 입출력으로 파일 데이터를 읽거나 쓸 때 페이지 캐시를 우회할 수 있습니다. 리눅스의 O_DIRECT가 그 요청입니다. 운영체제 자체를 건너뛰는 것은 아닙니다.",
+   "takeaway": "별도의 파일에서 장치로 바로 이어지는 선을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "직접 입출력"
+    ],
+    [
+     "동작",
+     "읽기·쓰기"
+    ],
+    [
+     "결과",
+     "캐시 우회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "다시 읽기 · 1ms",
+      "done": true,
+      "tint": null
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       "1",
+       null,
+       null
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     },
+     "f": {
+      "type": "sheet",
+      "title": "파일",
+      "rows": [
+       "직접 입출력",
+       "O_DIRECT",
+       "--direct=1"
+      ],
+      "w": 170,
+      "rowMarked": []
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ]
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "직접 입출력 경로가 생긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 재기",
+   "role": "해 보기",
+   "title": "1번이 캐시에 있어도 되나요?",
+   "body": "같은 파일을 fio에서 --direct=1로 읽은 예입니다. 크기와 위치를 장치와 파일 시스템의 정렬 조건에 맞추고 직접 입출력이 실제로 적용됐는지 확인했습니다. 이번 기록은 10밀리초입니다. 항상 첫 읽기와 같지는 않습니다.",
+   "takeaway": "남은 1번 사본과 별도 기록을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "--direct=1"
+    ],
+    [
+     "동작",
+     "1번"
+    ],
+    [
+     "결과",
+     "10ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "다시 읽기 · 1ms",
+      "done": true,
+      "tint": null
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       "1",
+       null,
+       null
+      ],
+      "marked": [
+       0
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     },
+     "f": {
+      "type": "sheet",
+      "title": "파일",
+      "rows": [
+       "직접 입출력",
+       "O_DIRECT",
+       "--direct=1",
+       "1번 · 10ms"
+      ],
+      "w": 170,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ]
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "직접 읽기 기록이 강조된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 블록",
+   "role": "답",
+   "title": "아직 찾지 않은 2번이 왜 있을까요?",
+   "body": "이제 일반 읽기를 따로 시험합니다. 운영체제가 순차적 접근을 알아채면 뒤에 필요할 블록을 먼저 읽어 둘 수 있습니다. 이것이 미리 읽기입니다. 예에서는 다음 두 블록을 미리 가져옵니다.",
+   "takeaway": "캐시에 새로 생긴 두 번호를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "순차적 접근"
+    ],
+    [
+     "동작",
+     "미리 읽기"
+    ],
+    [
+     "결과",
+     "페이지 캐시 2·3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "다시 읽기 · 1ms",
+      "done": true,
+      "tint": null
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1,
+       2
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     },
+     "f": {
+      "type": "sheet",
+      "title": "파일",
+      "rows": [
+       "직접 입출력",
+       "O_DIRECT",
+       "--direct=1",
+       "1번 · 10ms"
+      ],
+      "w": 170,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ],
+      "label": "미리 읽기"
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "2번과 3번이 미리 채워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "적중의 이유",
+   "role": "사례",
+   "title": "2번을 처음 읽어도 빠를까요?",
+   "body": "앱은 2번을 처음 요청하지만 이미 캐시에 있습니다. 장치에서 읽는 일을 앞당겨 앱의 기다림을 줄였습니다. 반대로 앱이 1번에서 멈추면 2번과 3번을 읽은 일은 낭비입니다.",
+   "takeaway": "앱의 2번과 아래 준비된 2번을 맞춰 보세요.",
+   "chips": [
+    [
+     "대상",
+     "2번 첫 요청"
+    ],
+    [
+     "동작",
+     "캐시 적중"
+    ],
+    [
+     "결과",
+     "기다림 감소"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "2번 적중",
+      "done": false,
+      "tint": "yellow"
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1,
+       2
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     },
+     "f": {
+      "type": "sheet",
+      "title": "파일",
+      "rows": [
+       "직접 입출력",
+       "O_DIRECT",
+       "--direct=1",
+       "1번 · 10ms"
+      ],
+      "w": 170,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ],
+      "label": "미리 읽기"
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앱이 미리 읽은 2번을 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "측정 조건",
+   "role": "정리",
+   "title": "장치를 비교할 때 무엇을 맞출까요?",
+   "body": "요청 크기와 순서를 맞추고 직접 입출력으로 페이지 캐시 영향을 줄입니다. 일반 읽기는 미리 읽기와 캐시 상태를 기록합니다. /proc/sys/vm/drop_caches는 시스템 전체에 영향을 주므로 운영 중인 서버에서 시험 삼아 캐시를 비우지 않습니다.",
+   "takeaway": "강조한 옵션의 경로와 캐시를 지나는 경로를 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "크기·순서 고정"
+    ],
+    [
+     "동작",
+     "--direct=1"
+    ],
+    [
+     "결과",
+     "장치 기록 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "layer",
+      "ground": true,
+      "z": 234,
+      "w": 6.5,
+      "d": 4.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "앱",
+      "icon": "layers",
+      "sub": "2번 적중",
+      "done": false,
+      "tint": "yellow"
+     },
+     "c": {
+      "type": "slots-row",
+      "at": "base",
+      "z": 115,
+      "nameSide": "right",
+      "name": "페이지 캐시",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       1,
+       2
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "base",
+      "z": 0,
+      "icon": "hard-drive",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "name": "저장 장치",
+      "done": true,
+      "sub": "첫 읽기 · 10ms"
+     },
+     "f": {
+      "type": "sheet",
+      "title": "파일",
+      "rows": [
+       "직접 입출력",
+       "O_DIRECT",
+       "--direct=1",
+       "1번 · 10ms"
+      ],
+      "w": 170,
+      "rowMarked": [
+       0,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        -9,
+        0,
+        234
+       ],
+       [
+        -9,
+        0,
+        115
+       ]
+      ]
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -9,
+        0
+       ],
+       [
+        0,
+        -9,
+        115
+       ]
+      ],
+      "label": "미리 읽기"
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "장치 비교용 옵션이 강조된다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"base": [0, 0], "f": [0, 25]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>
