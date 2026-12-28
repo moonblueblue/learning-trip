@@ -5916,6 +5916,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "server-cloud/vpc"
+            },
+            {
+              "id": "41",
+              "ref": "server-cloud/hybrid-network"
             }
           ]
         },
@@ -5927,15 +5931,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5948,15 +5952,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -5969,11 +5973,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21200,6 +21204,22 @@ const courseCatalog = {
             "server-cloud/iam"
           ],
           "page": "server-cloud/guardrails.html"
+        },
+        {
+          "id": "hybrid-network",
+          "title": "사무실과 클라우드를 잇는 세 길",
+          "titleEn": "Three ways to join office and cloud",
+          "question": "회사 사무실의 서버와 클라우드의 가상망을, 인터넷에 문을 열지 않고 한 네트워크처럼 이으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/vpc",
+            "server-cloud/deployment-models",
+            "server-cloud/own-or-rent",
+            "network/ipv6",
+            "computing-basics/encryption",
+            "network/bgp"
+          ],
+          "page": "server-cloud/hybrid-network.html"
         }
       ]
     },
@@ -24152,6 +24172,7 @@ const courseCatalog = {
     "server-cloud/workload-credentials": "server-cloud",
     "server-cloud/audit-logs": "server-cloud",
     "server-cloud/vpc": "server-cloud",
+    "server-cloud/hybrid-network": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
