@@ -5896,6 +5896,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "storage/flash-ftl"
+            },
+            {
+              "id": "8",
+              "ref": "storage/wear-trim"
             }
           ]
         }
@@ -20511,6 +20515,20 @@ const courseCatalog = {
             "os/lfs"
           ],
           "page": "storage/flash-ftl.html"
+        },
+        {
+          "id": "wear-trim",
+          "title": "마모 평준화",
+          "titleEn": "Wear leveling",
+          "question": "파일을 지웠는데도 SSD 는 그 칸을 여전히 '쓰는 중'으로 안다면, 무엇이 나빠지고 어떻게 알려 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/flash-ftl",
+            "os/links",
+            "os/filesystem",
+            "server-cloud/infra-work"
+          ],
+          "page": "storage/wear-trim.html"
         }
       ]
     },
@@ -22496,6 +22514,7 @@ const courseCatalog = {
     "storage/logical-blocks": "storage",
     "storage/hdd-access": "storage",
     "storage/flash-ftl": "storage",
+    "storage/wear-trim": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
