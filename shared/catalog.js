@@ -6442,6 +6442,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "kubernetes/controllers"
+            },
+            {
+              "id": "11",
+              "ref": "kubernetes/api-objects"
             }
           ]
         }
@@ -22863,6 +22867,21 @@ const courseCatalog = {
             "computing-basics/fault-tolerance"
           ],
           "page": "kubernetes/controllers.html"
+        },
+        {
+          "id": "api-objects",
+          "title": "바라는 수와 지금 수를 함께 적는 기록",
+          "titleEn": "The record that holds the wanted count and the current one",
+          "question": "‘주문 앱은 늘 세 개’라는 바람은 클러스터 안에 어떤 모양의 기록으로 남고, 지금 몇 개가 떠 있는지는 그 기록의 어디에 적힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/thermostat",
+            "kubernetes/cluster-parts",
+            "server-cloud/desired-state",
+            "programming/dictionaries",
+            "programming/nested-data"
+          ],
+          "page": "kubernetes/api-objects.html"
         }
       ]
     },
@@ -25637,6 +25656,7 @@ const courseCatalog = {
     "kubernetes/registries": "kubernetes",
     "kubernetes/cluster-parts": "kubernetes",
     "kubernetes/controllers": "kubernetes",
+    "kubernetes/api-objects": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
