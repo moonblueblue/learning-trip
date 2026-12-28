@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 데이터 센터를 수천 회사가 함께 쓰는데, 우리 가상 머신의 10.0.1.5 는 왜 다른 회사의 10.0.1.5 와 섞이지 않을까요?">
+<title>주소가 같아도 섞이지 않는 까닭</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3026230581b91053"></script>
+<script defer blocking="render" src="./vpc.en.js?v=787ee94f48af9b58"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 클라우드의 네트워크</p>
+    <h1>주소가 같아도 섞이지 않는 까닭</h1>
+    <p>같은 데이터 센터를 수천 회사가 함께 쓰는데, 우리 가상 머신의 10.0.1.5 는 왜 다른 회사의 10.0.1.5 와 섞이지 않을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">10.0.1.5로 보낸 패킷 하나</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">10.0.1.5로 보낸 패킷 하나</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/vpc.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// VM 은 가상 머신이다. 같은 것을 AWS 와 Google Cloud 는 VPC, Azure 는 VNet 이라고 부른다. 서브넷이 AWS 에서는 가용 영역 하나에 묶이고, Azure 와 Google Cloud 에서는 리전 전체에 걸친다. 서브넷마다 주소 몇 개는 공급자가 따로 쓴다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "zone",
+ "question": "같은 데이터 센터를 수천 회사가 함께 쓰는데, 우리 가상 머신의 10.0.1.5 는 왜 다른 회사의 10.0.1.5 와 섞이지 않을까요?",
+ "terms": [
+  {
+   "term": "가상 프라이빗 클라우드",
+   "meaning": "계정마다 실제 네트워크 위에 따로 얹어 만든 가상의 사설 네트워크로, 고객이 사설 IP 주소 범위를 정하고 서브넷으로 나눠 쓴다",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 보기",
+   "role": "문제",
+   "title": "받는 주소가 같은 가상 머신이 둘입니다",
+   "body": "우리 가상 머신(VM)이 10.0.1.5로 패킷을 보냅니다. 그런데 같은 실제 네트워크에 우리 것 말고도 다른 회사의 10.0.1.5가 있습니다. 이 패킷은 어디로 갈까요?",
+   "takeaway": "갈라진 두 점선 끝에 적힌 주소를 견줘 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "?"
+    ],
+    [
+     "우리 범위",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.9",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below"
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "다른 회사 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below"
+     },
+     "r1": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "x"
+      ],
+      "name": "실제 네트워크 하나",
+      "clear": "all",
+      "cut": true,
+      "room": 80
+     }
+    },
+    "links": {
+     "sa": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s",
+      "to": "a"
+     },
+     "sx": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s",
+      "to": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 네트워크 하나라는 점선 구역 아래쪽 가운데에 주소 10.0.1.9인 우리 VM이 있습니다. 거기서 점선이 오른쪽 위의 우리 VM 10.0.1.5와 왼쪽 위의 다른 회사 VM 10.0.1.5로 갈라집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "망으로 가르기",
+   "role": "해 보기",
+   "title": "패킷은 우리 가상망 안에서만 갑니다",
+   "body": "클라우드는 실제 네트워크 위에 계정마다 가상 네트워크를 따로 얹어 둡니다. 우리 가상 머신이 보낸 패킷은 우리 가상망 안에서만 길을 찾으니 우리 10.0.1.5에 닿습니다. 다른 회사 VM은 그 밖에 있어 길이 없습니다.",
+   "takeaway": "새로 생긴 테두리 안에 무엇이 들고 무엇이 밖에 남았는지 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "우리 VM"
+    ],
+    [
+     "우리 범위",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.9",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "done": true,
+      "tag": "받음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "다른 회사 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below"
+     },
+     "r1": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "x"
+      ],
+      "name": "실제 네트워크 하나",
+      "clear": "all",
+      "cut": true,
+      "room": 80
+     },
+     "v1": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a"
+      ],
+      "name": "우리 가상망",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "sa": {
+      "carry": {
+       "value": "10.0.1.5",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "s",
+      "to": "a"
+     },
+     "sx": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s",
+      "to": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 네트워크 하나라는 구역 안에 우리 가상망이라는 구역이 생겨 우리 VM 둘을 두릅니다. 패킷이 그 안에서 10.0.1.5로 가고 그 VM이 초록 받음이 됩니다. 다른 회사 VM은 이 구역 밖에 있고 그쪽 선은 점선 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위 정하기",
+   "role": "해 보기",
+   "title": "가상망을 만들 때 주소 범위를 정합니다",
+   "body": "이 가상망이 가상 프라이빗 클라우드(VPC)이고, 만들 때 사설 IP 주소 범위를 정합니다. 우리가 고른 10.0.0.0/16은 앞 16비트가 10.0인 주소 65,536개입니다. 새로 만든 가상 머신은 이 범위에서 10.0.2.7을 받았습니다.",
+   "takeaway": "새 가상 머신의 주소가 테두리에 적힌 범위에 드는지 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "우리 VM"
+    ],
+    [
+     "우리 범위",
+     "10.0.0.0/16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.9",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "done": true,
+      "tag": "받음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "다른 회사 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.2.7",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "d"
+      ],
+      "name": "가상 프라이빗 클라우드 10.0.0.0/16",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "r": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "x",
+       "d"
+      ],
+      "name": "실제 네트워크 하나",
+      "clear": "all",
+      "cut": true,
+      "room": 80
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     },
+     "sx": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s",
+      "to": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "우리 가상망의 이름이 가상 프라이빗 클라우드 10.0.0.0/16이 되고, 오른쪽으로 넓어져 새 우리 VM 10.0.2.7을 품습니다. 다른 회사 VM은 그 밖에 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남의 범위",
+   "role": "답",
+   "title": "범위까지 같아도 섞이지 않습니다",
+   "body": "다른 회사도 자기 VPC에 10.0.0.0/16을 골랐습니다. 그래도 우리 패킷은 그쪽으로 넘어가지 못하고, 그쪽 패킷도 자기 VPC의 10.0.1.5에만 닿습니다. 아래의 실제 네트워크는 하나지만 가상 프라이빗 클라우드가 따로이기 때문입니다.",
+   "takeaway": "두 테두리에 적힌 범위와 그 사이의 길을 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "우리 VM"
+    ],
+    [
+     "우리 범위",
+     "10.0.0.0/16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.9",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "done": true,
+      "tag": "받음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "다른 회사 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "tag": "닿지 못함",
+      "tagTone": "red"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.2.7",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "d"
+      ],
+      "name": "가상 프라이빗 클라우드 10.0.0.0/16",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "r": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "x",
+       "d"
+      ],
+      "name": "실제 네트워크 하나",
+      "clear": "all",
+      "cut": true,
+      "room": 80
+     },
+     "w": {
+      "type": "zone",
+      "around": [
+       "x"
+      ],
+      "name": "남의 VPC 10.0.0.0/16",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     },
+     "sx": {
+      "cut": true,
+      "from": "s",
+      "to": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 회사 VM 10.0.1.5 둘레에 남의 VPC 10.0.0.0/16이라는 구역이 생깁니다. 우리 가상 프라이빗 클라우드 10.0.0.0/16과 범위가 같지만, 우리 VM에서 그쪽으로 가던 길은 두 구역 사이에서 빨간 가위표로 막히고 그 VM 위에 닿지 못함이라고 적힙니다. 우리 VM 10.0.1.5는 초록 받음 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서브넷 나누기",
+   "role": "사례",
+   "title": "범위를 서브넷으로 나눕니다",
+   "body": "이제 우리 VPC만 봅니다. 범위를 10.0.1.0/24와 10.0.2.0/24라는 서브넷으로 나눴고, 하나에 주소가 256개씩 듭니다. 공급자 1에서는 서브넷 하나가 가용 영역 하나에 묶여, 영역마다 서브넷을 따로 만들어야 합니다.",
+   "takeaway": "서브넷마다 안에 든 가상 머신의 주소와 가용 영역이 같은지 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "우리 VM"
+    ],
+    [
+     "우리 범위",
+     "10.0.0.0/16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.9",
+      "nameSide": "below",
+      "role": "가용 영역 A"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "done": true,
+      "tag": "받음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "가용 영역 A",
+      "tagGap": 34
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.2.7",
+      "nameSide": "below",
+      "role": "가용 영역 B"
+     },
+     "u": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "d"
+      ],
+      "name": "공급자 1: 가상 프라이빗 클라우드 10.0.0.0/16",
+      "clear": "all",
+      "cut": true,
+      "room": 58,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a"
+      ],
+      "name": "서브넷 10.0.1.0/24",
+      "clear": "all",
+      "cut": true
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "d"
+      ],
+      "name": "서브넷 10.0.2.0/24",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "공급자 1의 가상 프라이빗 클라우드만 남고, 그 안에 서브넷 구역이 둘 있습니다. 서브넷 10.0.1.0/24에는 가용 영역 A라고 적힌 10.0.1.9와 10.0.1.5가, 서브넷 10.0.2.0/24에는 가용 영역 B라고 적힌 10.0.2.7이 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 공급자",
+   "role": "사례",
+   "title": "서브넷이 리전 전체에 걸치기도 합니다",
+   "body": "공급자 2에서는 서브넷이 리전 전체에 걸칩니다. 그러면 서브넷 하나에 가용 영역 A와 B의 가상 머신이 함께 듭니다. 영역이 꺼질 때를 대비해 나눠 두더라도 서브넷은 하나면 됩니다.",
+   "takeaway": "이번에는 한 서브넷 안에 어떤 가용 영역들이 있는지 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "우리 VM"
+    ],
+    [
+     "우리 범위",
+     "10.0.0.0/16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.9",
+      "nameSide": "below",
+      "role": "가용 영역 A"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "done": true,
+      "tag": "받음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "가용 영역 A",
+      "tagGap": 34
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.2.7",
+      "nameSide": "below",
+      "role": "가용 영역 B"
+     },
+     "u": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "d"
+      ],
+      "name": "공급자 2: 가상 프라이빗 클라우드 10.0.0.0/16",
+      "clear": "all",
+      "cut": true,
+      "room": 58,
+      "tone": "teal"
+     },
+     "n3": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "d"
+      ],
+      "name": "서브넷 10.0.0.0/20 리전 전체",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "바깥 구역의 이름이 공급자 2의 가상 프라이빗 클라우드로 바뀌고, 그 안의 서브넷은 하나뿐이며 서브넷 10.0.0.0/20: 리전 전체라고 적힙니다. 그 안에 가용 영역 A의 VM 둘과 가용 영역 B의 VM 하나가 함께 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사무실과 잇기",
+   "role": "사례",
+   "title": "이을 네트워크와 겹치면 닿지 못합니다",
+   "body": "나중에 회사 사무실의 네트워크를 우리 VPC에 이었습니다. 그런데 사무실도 10.0.0.0/16을 쓰고 있어, 10.0.1.5로 보낸 패킷은 늘 우리 VM에 가고 사무실 서버에는 닿지 못합니다. 남남일 때는 괜찮던 같은 주소가 이으면 문제가 됩니다.",
+   "takeaway": "두 구역에 적힌 범위를 견주고, 어느 길이 막혔는지 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "우리 VM"
+    ],
+    [
+     "우리 범위",
+     "10.0.0.0/16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.9",
+      "nameSide": "below",
+      "role": "가용 영역 A"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "done": true,
+      "tag": "받음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "가용 영역 A",
+      "tagGap": 34
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.0.2.7",
+      "nameSide": "below",
+      "role": "가용 영역 B"
+     },
+     "u": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "d"
+      ],
+      "name": "공급자 2: 가상 프라이빗 클라우드 10.0.0.0/16",
+      "clear": "all",
+      "cut": true,
+      "room": 58,
+      "tone": "teal"
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "사무실 서버",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "tag": "닿지 못함",
+      "tagTone": "red"
+     },
+     "o": {
+      "type": "zone",
+      "around": [
+       "k"
+      ],
+      "name": "사무실 네트워크 10.0.0.0/16",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "sk": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s",
+      "to": "k"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 사무실 네트워크 10.0.0.0/16이라는 구역이 생기고 그 안에 사무실 서버 10.0.1.5가 있습니다. 우리 VM 10.0.1.9에서 사무실 서버로 가는 길은 가위표로 막혀 있고 사무실 서버 위에 닿지 못함이라고 적혀 있습니다. 우리 VM 10.0.1.5는 초록 받음 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음에 고르기",
+   "role": "정리",
+   "title": "이을 곳과 겹치지 않게 처음에 고릅니다",
+   "body": "VPC를 만들 때 10.1.0.0/16을 골랐다면 10.0.1.5는 사무실 서버 하나뿐이라 패킷이 바로 닿습니다. 이미 쓰는 범위는 바꾸기 어려우니 처음에 고릅니다. 남의 VPC와는 같아도 되지만, 이을 네트워크와는 겹치면 안 됩니다.",
+   "takeaway": "두 구역의 범위가 어디서 달라졌고, 패킷이 어디에 닿았는지 보세요.",
+   "chips": [
+    [
+     "받는 주소",
+     "10.0.1.5"
+    ],
+    [
+     "닿은 곳",
+     "사무실 서버"
+    ],
+    [
+     "우리 범위",
+     "10.1.0.0/16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "사무실 서버",
+      "sub": "10.0.1.5",
+      "nameSide": "below",
+      "tag": "받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "o": {
+      "type": "zone",
+      "around": [
+       "k"
+      ],
+      "name": "사무실 네트워크 10.0.0.0/16",
+      "clear": "all",
+      "cut": true
+     },
+     "s2": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.1.1.9",
+      "nameSide": "below",
+      "role": "가용 영역 A"
+     },
+     "a2": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.1.1.5",
+      "nameSide": "below",
+      "role": "가용 영역 A"
+     },
+     "d2": {
+      "type": "device",
+      "size": "part",
+      "icon": "panels-top-left",
+      "name": "우리 VM",
+      "sub": "10.1.2.7",
+      "nameSide": "below",
+      "role": "가용 영역 B"
+     },
+     "u2": {
+      "type": "zone",
+      "around": [
+       "s2",
+       "a2",
+       "d2"
+      ],
+      "name": "공급자 2: 가상 프라이빗 클라우드 10.1.0.0/16",
+      "clear": "all",
+      "cut": true,
+      "room": 58,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sk2": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "10.0.1.5",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s2",
+      "to": "k"
+     }
+    },
+    "memo": null
+   },
+   "description": "우리 쪽이 범위 10.1.0.0/16으로 새로 만든 가상 프라이빗 클라우드로 바뀌고, 그 안의 VM 주소는 10.1.1.9, 10.1.1.5, 10.1.2.7입니다. 패킷이 10.1.1.9에서 사무실 네트워크 10.0.0.0/16의 사무실 서버 10.0.1.5로 가고 그 서버가 초록 받음이 됩니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0.0, 0.0], "a": [0.0, 11.57], "x": [-13.71, 0.0], "d": [9.21, 12.07], "k": [0.0, -21.14], "s2": [0.0, 0.0], "a2": [0.0, 11.57], "d2": [9.21, 12.07]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

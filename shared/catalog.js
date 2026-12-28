@@ -5888,6 +5888,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "server-cloud/resource-hierarchy"
+            },
+            {
+              "id": "34",
+              "ref": "server-cloud/vpc"
             }
           ]
         },
@@ -5899,15 +5903,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5920,11 +5924,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5937,11 +5941,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -6090,6 +6094,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "storage/failure-signs"
+            },
+            {
+              "id": "27",
+              "ref": "storage/write-hole"
             }
           ]
         },
@@ -6101,11 +6109,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "storage/backup-policy"
             }
           ]
@@ -20913,6 +20921,21 @@ const courseCatalog = {
           "page": "server-cloud/host-events.html"
         },
         {
+          "id": "vpc",
+          "title": "주소가 같아도 섞이지 않는 까닭",
+          "titleEn": "Why equal addresses do not mix",
+          "question": "같은 데이터 센터를 수천 회사가 함께 쓰는데, 우리 가상 머신의 10.0.1.5 는 왜 다른 회사의 10.0.1.5 와 섞이지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/regions-zones",
+            "network/overlay",
+            "network/nat",
+            "network/cidr",
+            "network/subnets"
+          ],
+          "page": "server-cloud/vpc.html"
+        },
+        {
           "id": "disaster-recovery",
           "title": "재해 복구",
           "titleEn": "Disaster recovery",
@@ -21405,6 +21428,22 @@ const courseCatalog = {
             "linux/fstab"
           ],
           "page": "storage/failure-signs.html"
+        },
+        {
+          "id": "write-hole",
+          "title": "쓰기 구멍",
+          "titleEn": "Write hole",
+          "question": "RAID 5 에 데이터와 패리티를 고쳐 쓰는 도중 전원이 꺼진 뒤, 나중에 다른 디스크 한 대가 죽으면 무엇이 틀리게 되살아날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/degraded-rebuild",
+            "storage/parity-raid",
+            "storage/cache-flush",
+            "storage/cow-filesystem",
+            "os/journaling",
+            "os/filesystem"
+          ],
+          "page": "storage/write-hole.html"
         },
         {
           "id": "full-incremental",
@@ -23788,6 +23827,7 @@ const courseCatalog = {
     "server-cloud/instances": "server-cloud",
     "server-cloud/host-events": "server-cloud",
     "server-cloud/resource-hierarchy": "server-cloud",
+    "server-cloud/vpc": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
@@ -23821,6 +23861,7 @@ const courseCatalog = {
     "storage/degraded-rebuild": "storage",
     "storage/raid-choices": "storage",
     "storage/failure-signs": "storage",
+    "storage/write-hole": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
