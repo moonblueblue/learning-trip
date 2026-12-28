@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="누가 실수로 운영 서버를 지우거나 비싼 GPU 가상 머신을 100대 켜는 일을, 클라우드는 어떻게 미리 막을까요?">
+<title>조직 정책</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=84eaa7f3e5a84f0f"></script>
+<script defer blocking="render" src="./guardrails.en.js?v=4304c39c9ea4c625"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 비용과 관리 규칙</p>
+    <h1>조직 정책</h1>
+    <p>누가 실수로 운영 서버를 지우거나 비싼 GPU 가상 머신을 100대 켜는 일을, 클라우드는 어떻게 미리 막을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">조직과 한 서버</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">조직과 한 서버</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/guardrails.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 이 회사가 정한 규칙이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "누가 실수로 운영 서버를 지우거나 비싼 GPU 가상 머신을 100대 켜는 일을, 클라우드는 어떻게 미리 막을까요?",
+ "terms": [
+  {
+   "term": "조직 정책",
+   "meaning": "아래 계정 모두의 행동 범위를 제한하는 규칙",
+   "step": 3
+  },
+  {
+   "term": "자원 잠금",
+   "meaning": "특정 자원에 걸어 동작을 막는 설정",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 실수",
+   "role": "문제",
+   "title": "버튼을 잘못 눌러도 막을 수 있을까요?",
+   "body": "민지는 개발 계정에서 비싼 GPU 가상 머신을 실수로 백 대 요청했습니다. 운영 계정에서는 준이 시험용으로 착각한 주문 서버를 지우려 합니다. 요청을 실행하기 전에 무엇을 확인해야 할까요?",
+   "takeaway": "위에서 내려오는 두 선의 끝을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "두 계정"
+    ],
+    [
+     "조건",
+     "실수"
+    ],
+    [
+     "결과",
+     "검사 필요"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "운영 계정 상속",
+      "sub": "준이 주문 서버 삭제 요청",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "삭제 가능할까"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": false,
+      "rowMarked": [],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 계정에 같은 회사 규칙이 닿는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위에서",
+   "role": "해 보기",
+   "title": "회사가 두 계정에 같은 제한을 겁니다",
+   "body": "이 회사는 개발과 운영 두 계정을 둡니다. 맨 위에 규칙을 한 번 걸면 그 아래 두 계정이 모두 물려받습니다. 서울 리전만 쓰고 GPU 유형을 쓰지 않으며 새 머신에 팀 태그를 붙여야 합니다.",
+   "takeaway": "맨 위 세 조건과 운영 계정이 받은 조건을 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "회사"
+    ],
+    [
+     "조건",
+     "세 조건"
+    ],
+    [
+     "결과",
+     "두 계정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "운영 계정 상속",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": false,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "운영 계정도 세 조건을 모두 받는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "금지 우선",
+   "role": "답",
+   "title": "사람에게 허락해도 회사가 막습니다",
+   "body": "조직 위쪽에서 아래 계정의 행동 범위를 제한하는 규칙을 조직 정책이라고 합니다. 민지의 권한 정책은 GPU 생성을 허락합니다. 하지만 조직에서 금지했으므로 한 대도 만들 수 없습니다. 운영의 준도 마찬가지입니다.",
+   "takeaway": "백 대와 한 대의 요청이 모두 막힌 이유를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "GPU"
+    ],
+    [
+     "조건",
+     "개인 허락"
+    ],
+    [
+     "결과",
+     "조직 거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "운영 계정 상속",
+      "sub": "준 허락 · GPU 한 대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true,
+      "rowMarked": [],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "개인 허락보다 조직 금지가 앞선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "태그",
+   "role": "답",
+   "title": "유형만 바꿔도 태그가 빠지면 막힙니다",
+   "body": "준이 서울에서 일반 머신 한 대를 만들려 합니다. 사람에게 허락이 있고 리전과 유형도 맞지만 팀 태그가 없습니다. 누가 비용을 맡는지 나타내는 이 태그를 강제하는 규칙에 걸립니다.",
+   "takeaway": "위쪽의 마지막 규칙과 빠진 값을 짝지으세요.",
+   "chips": [
+    [
+     "대상",
+     "서울"
+    ],
+    [
+     "조건",
+     "태그 없음"
+    ],
+    [
+     "결과",
+     "거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "운영 계정 상속",
+      "sub": "준 허락 · 서울 일반 머신",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 태그 누락"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "필수 태그가 빠지면 생성을 거절한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 검사",
+   "role": "답",
+   "title": "팀 태그를 붙여도 개인 허락이 필요합니다",
+   "body": "같은 요청에 주문팀 태그를 붙였습니다. 회사 조건을 모두 지켜도 그것만으로 개인 권한이 생기지는 않습니다. 생성 허락이 있는 준은 통과하지만 허락이 없는 수는 같은 요청을 해도 거절됩니다.",
+   "takeaway": "같은 회사 조건에서 두 사람의 허락을 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "운영"
+    ],
+    [
+     "조건",
+     "조건 충족"
+    ],
+    [
+     "결과",
+     "허락 필요"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "b": {
+      "type": "sheet",
+      "name": "운영 계정 상속",
+      "sub": "팀 태그 충족 · 수는 허락 없어 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "✓ 준 허락 통과"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": false,
+      "rowMarked": [],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "조직 제한 안에서 개인 허락도 있어야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 서버",
+   "role": "답",
+   "title": "주문 서버에만 지우기 방지를 겁니다",
+   "body": "회사 공통 규칙은 이 서버를 지워도 되는지 정하지 않았습니다. 준에게는 삭제 허락이 있습니다. 관리자는 운영 주문 서버에 직접 지우기 금지를 걸었습니다. 이렇게 특정 자원의 동작을 막는 설정을 자원 잠금이라고 합니다.",
+   "takeaway": "공통 규칙과 한 서버에만 건 설정을 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "운영"
+    ],
+    [
+     "조건",
+     "주문 서버"
+    ],
+    [
+     "결과",
+     "잠금"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "c": {
+      "type": "sheet",
+      "name": "자원 잠금",
+      "sub": "운영 주문 서버에만 삭제 금지",
+      "nameSide": "below",
+      "icon": "lock",
+      "rows": [
+       "준 삭제 허락"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": false,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "c": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 서버에만 삭제 금지를 건다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "삭제 시도",
+   "role": "사례",
+   "title": "준의 삭제 요청이 잠금에 걸립니다",
+   "body": "준이 처음에 지우려던 주문 서버입니다. 개인 권한과 조직 규칙만 보면 가능한 요청입니다. 그래도 서버의 삭제 금지 잠금이 남아 있으면 삭제가 거절됩니다. 이 잠금은 읽는 일까지 막지는 않습니다.",
+   "takeaway": "권한 검사 뒤에 삭제를 막는 줄을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "주문 서버"
+    ],
+    [
+     "조건",
+     "삭제 시도"
+    ],
+    [
+     "결과",
+     "거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "c": {
+      "type": "sheet",
+      "name": "자원 잠금",
+      "sub": "준 허락 · 주문 서버 잠금",
+      "nameSide": "below",
+      "icon": "lock",
+      "rows": [
+       "× 삭제 거절"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true,
+      "rowMarked": [],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "c": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "삭제 금지 잠금은 개인의 삭제 허락보다 앞선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 자원",
+   "role": "사례",
+   "title": "같은 계정의 시험 서버는 다릅니다",
+   "body": "운영 계정 안에 시험 서버도 한 대 있습니다. 두 서버를 지울 권한과 조직 규칙은 같습니다. 시험 서버에는 잠금이 없어 준의 삭제가 통과합니다. 회사 전체의 규칙과 특정 자원의 잠금은 적용 범위가 다릅니다.",
+   "takeaway": "같은 준의 삭제에서 결과를 가른 조건을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "시험 서버"
+    ],
+    [
+     "조건",
+     "잠금 없음"
+    ],
+    [
+     "결과",
+     "통과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "d": {
+      "type": "sheet",
+      "name": "자원 잠금",
+      "sub": "준 허락 · 시험 서버 잠금 없음",
+      "nameSide": "below",
+      "icon": "check",
+      "rows": [
+       "✓ 삭제 통과"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": false,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "d": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "잠금이 없는 시험 서버는 지울 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판단",
+   "role": "정리",
+   "title": "두 실수를 서로 다른 곳에서 막습니다",
+   "body": "모든 계정에서 막을 머신 유형은 위에서 제한합니다. 특별히 남겨야 할 서버는 그 자원에 잠금을 겁니다. 어느 경우나 개인의 허락 한 줄만 보고 요청을 실행할 수 있다고 판단하면 안 됩니다.",
+   "takeaway": "왼쪽 백 대 요청과 오른쪽 서버 삭제를 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "조직"
+    ],
+    [
+     "조건",
+     "모든 계정"
+    ],
+    [
+     "결과",
+     "잠금은 한 곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "조직 정책",
+      "sub": "서울 리전만 · 팀 태그 필수",
+      "nameSide": "left",
+      "icon": "book-lock",
+      "rows": [
+       "GPU 유형 금지"
+      ],
+      "w": 115,
+      "rowGap": 0
+     },
+     "a": {
+      "type": "sheet",
+      "name": "개발 계정 상속",
+      "sub": "민지 허락 · GPU 100대 거절",
+      "nameSide": "below",
+      "icon": "book-lock",
+      "rows": [
+       "× 조직 금지"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true
+     },
+     "c": {
+      "type": "sheet",
+      "name": "자원 잠금",
+      "sub": "조직은 모든 계정 · 잠금은 주문만",
+      "nameSide": "below",
+      "icon": "lock",
+      "rows": [
+       "× 주문 보호"
+      ],
+      "w": 115,
+      "rowGap": 0,
+      "harmed": true,
+      "rowMarked": [],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r"
+      ],
+      "name": "회사 조직 아래 모든 계정",
+      "room": 10,
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "c": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "유형 금지는 조직 전체에 잠금은 지정한 자원에 걸린다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "a": [0, -18], "b": [18, 0], "c": [18, 0], "d": [18, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.684});
+</script>
+</body>
+</html>

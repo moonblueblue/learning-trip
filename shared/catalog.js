@@ -5954,6 +5954,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "server-cloud/tags"
+            },
+            {
+              "id": "46",
+              "ref": "server-cloud/guardrails"
             }
           ]
         },
@@ -5965,11 +5969,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21178,6 +21182,20 @@ const courseCatalog = {
             "os/virtualization"
           ],
           "page": "server-cloud/compute-choices.html"
+        },
+        {
+          "id": "guardrails",
+          "title": "조직 정책",
+          "titleEn": "Org policy",
+          "question": "누가 실수로 운영 서버를 지우거나 비싼 GPU 가상 머신을 100대 켜는 일을, 클라우드는 어떻게 미리 막을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/race",
+            "server-cloud/tags",
+            "server-cloud/resource-hierarchy",
+            "server-cloud/iam"
+          ],
+          "page": "server-cloud/guardrails.html"
         }
       ]
     },
@@ -24118,6 +24136,7 @@ const courseCatalog = {
     "server-cloud/disaster-recovery": "server-cloud",
     "server-cloud/bill": "server-cloud",
     "server-cloud/tags": "server-cloud",
+    "server-cloud/guardrails": "server-cloud",
     "server-cloud/as-code": "server-cloud",
     "server-cloud/desired-state": "server-cloud",
     "storage/photo-journey": "storage",
