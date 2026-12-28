@@ -6002,6 +6002,10 @@ const courseCatalog = {
             },
             {
               "id": "55",
+              "ref": "server-cloud/rightsizing"
+            },
+            {
+              "id": "56",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6014,11 +6018,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21482,6 +21486,21 @@ const courseCatalog = {
             "server-cloud/cloud-traits"
           ],
           "page": "server-cloud/pricing-models.html"
+        },
+        {
+          "id": "rightsizing",
+          "title": "크기 맞추기와 치우기",
+          "titleEn": "Rightsizing and cleanup",
+          "question": "몇 주 내내 CPU 를 5% 아래로만 쓰는 가상 머신과 어디에도 붙지 않은 디스크가 청구서에 계속 찍힌다면, 무엇을 줄이고 무엇을 치울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/tags",
+            "server-cloud/pricing-models",
+            "server-cloud/instances",
+            "server-cloud/autoscaling",
+            "server-cloud/snapshots"
+          ],
+          "page": "server-cloud/rightsizing.html"
         }
       ]
     },
@@ -24680,6 +24699,7 @@ const courseCatalog = {
     "server-cloud/bill": "server-cloud",
     "server-cloud/pricing-models": "server-cloud",
     "server-cloud/tags": "server-cloud",
+    "server-cloud/rightsizing": "server-cloud",
     "server-cloud/guardrails": "server-cloud",
     "server-cloud/as-code": "server-cloud",
     "server-cloud/desired-state": "server-cloud",
