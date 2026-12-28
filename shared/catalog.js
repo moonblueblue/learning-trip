@@ -5859,6 +5859,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "server-cloud/deployment-models"
+            },
+            {
+              "id": "29",
+              "ref": "server-cloud/shared-responsibility"
             }
           ]
         }
@@ -20557,6 +20561,19 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "server-cloud/deployment-models.html"
+        },
+        {
+          "id": "shared-responsibility",
+          "title": "클라우드에서 난 사고는 누구 책임일까",
+          "titleEn": "Who answers for a break-in on the cloud?",
+          "question": "빌린 가상 머신이 옛 비밀번호 때문에 뚫렸다면, 그 책임은 클라우드 공급자와 빌린 회사 가운데 누구에게 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/service-models",
+            "computing-basics/authentication",
+            "computing-basics/encryption"
+          ],
+          "page": "server-cloud/shared-responsibility.html"
         }
       ]
     },
@@ -22891,6 +22908,7 @@ const courseCatalog = {
     "server-cloud/elasticity-metering": "server-cloud",
     "server-cloud/service-models": "server-cloud",
     "server-cloud/deployment-models": "server-cloud",
+    "server-cloud/shared-responsibility": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
