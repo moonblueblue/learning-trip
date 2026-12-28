@@ -5985,6 +5985,10 @@ const courseCatalog = {
             },
             {
               "id": "53",
+              "ref": "server-cloud/fencing"
+            },
+            {
+              "id": "54",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5997,23 +6001,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "server-cloud/pricing-models"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "server-cloud/rightsizing"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6026,19 +6030,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "server-cloud/desired-state"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "server-cloud/plan-apply"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "server-cloud/providers"
             }
           ]
@@ -21605,6 +21609,19 @@ const courseCatalog = {
             "network/ack-retransmit"
           ],
           "page": "server-cloud/takeover.html"
+        },
+        {
+          "id": "fencing",
+          "title": "맡기 전에 확실히 멈추기",
+          "titleEn": "Making sure it stopped before taking over",
+          "question": "멈춘 줄 알았던 서버가 사실은 느렸을 뿐이라면, 두 서버가 같은 디스크에 함께 쓰는 일을 어떻게 막을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/takeover",
+            "server-cloud/bmc",
+            "os/race"
+          ],
+          "page": "server-cloud/fencing.html"
         }
       ]
     },
@@ -24908,6 +24925,7 @@ const courseCatalog = {
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/takeover": "server-cloud",
+    "server-cloud/fencing": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
     "server-cloud/bill": "server-cloud",
     "server-cloud/pricing-models": "server-cloud",
