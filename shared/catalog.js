@@ -5916,6 +5916,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "storage/iops-throughput"
+            },
+            {
+              "id": "11",
+              "ref": "storage/queue-depth"
             }
           ]
         }
@@ -5964,6 +5968,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "devops/split-small"
+            },
+            {
+              "id": "9",
+              "ref": "devops/ab-tests"
             }
           ]
         }
@@ -20627,6 +20635,20 @@ const courseCatalog = {
             "computer-architecture/memory"
           ],
           "page": "storage/iops-throughput.html"
+        },
+        {
+          "id": "queue-depth",
+          "title": "큐 깊이",
+          "titleEn": "Queue depth",
+          "question": "디스크에 요청을 하나씩 보낼 때와 서른두 개씩 겹쳐 보낼 때, 1초에 끝내는 수와 요청 하나의 기다림은 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/iops-throughput",
+            "storage/nvme-queues",
+            "programming/queues",
+            "linux/bottlenecks"
+          ],
+          "page": "storage/queue-depth.html"
         }
       ]
     },
@@ -20744,6 +20766,20 @@ const courseCatalog = {
             "software-engineering/requirements-analysis"
           ],
           "page": "devops/split-small.html"
+        },
+        {
+          "id": "ab-tests",
+          "title": "A/B 테스트",
+          "titleEn": "A/B test",
+          "question": "쿠폰 버튼을 첫 화면 위쪽에 둘지 아래쪽에 둘지 회의로 정하는 대신, 손님에게 물어 정하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/split-small",
+            "math/experiments",
+            "math/hypothesis-tests",
+            "math/sampling-bias"
+          ],
+          "page": "devops/ab-tests.html"
         }
       ]
     },
@@ -22686,6 +22722,7 @@ const courseCatalog = {
     "storage/wear-trim": "storage",
     "storage/nvme-queues": "storage",
     "storage/iops-throughput": "storage",
+    "storage/queue-depth": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
@@ -22694,6 +22731,7 @@ const courseCatalog = {
     "devops/value-stream": "devops",
     "devops/visual-wip": "devops",
     "devops/split-small": "devops",
+    "devops/ab-tests": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
