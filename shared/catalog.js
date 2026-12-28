@@ -5960,6 +5960,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "devops/visual-wip"
+            },
+            {
+              "id": "8",
+              "ref": "devops/split-small"
             }
           ]
         }
@@ -20726,6 +20730,20 @@ const courseCatalog = {
             "software-engineering/project-monitoring"
           ],
           "page": "devops/visual-wip.html"
+        },
+        {
+          "id": "split-small",
+          "title": "최소 기능 제품(MVP)",
+          "titleEn": "Minimum viable product (MVP)",
+          "question": "'회원 등급 전면 개편'처럼 석 달이 걸릴 일을, 날마다 하나씩 손님에게 내보낼 수 있는 조각으로 어떻게 자를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/small-batches",
+            "software-engineering/writing-requirements",
+            "software-engineering/teamwork",
+            "software-engineering/requirements-analysis"
+          ],
+          "page": "devops/split-small.html"
         }
       ]
     },
@@ -22675,6 +22693,7 @@ const courseCatalog = {
     "devops/devops-work": "devops",
     "devops/value-stream": "devops",
     "devops/visual-wip": "devops",
+    "devops/split-small": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
