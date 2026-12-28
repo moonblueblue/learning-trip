@@ -5797,6 +5797,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "server-cloud/paravirt-devices"
+            },
+            {
+              "id": "18",
+              "ref": "server-cloud/virtual-disk-switch"
             }
           ]
         },
@@ -5808,11 +5812,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "server-cloud/racks-cooling"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "server-cloud/power-path"
             }
           ]
@@ -20212,6 +20216,22 @@ const courseCatalog = {
             "os/os-fault-tolerance"
           ],
           "page": "server-cloud/power-path.html"
+        },
+        {
+          "id": "virtual-disk-switch",
+          "title": "가상 머신의 디스크와 카드를 호스트에서 찾기",
+          "titleEn": "Finding a virtual machine’s disk and card on the host",
+          "question": "가상 머신 안에서는 디스크 하나와 네트워크 카드 하나로 보이는 것이, 호스트에서는 각각 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/paravirt-devices",
+            "server-cloud/imaging",
+            "linux/veth-bridge",
+            "network/switch",
+            "network/vlan",
+            "network/overlay"
+          ],
+          "page": "server-cloud/virtual-disk-switch.html"
         }
       ]
     },
@@ -22084,6 +22104,7 @@ const courseCatalog = {
     "server-cloud/vcpu": "server-cloud",
     "server-cloud/guest-memory": "server-cloud",
     "server-cloud/paravirt-devices": "server-cloud",
+    "server-cloud/virtual-disk-switch": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
     "storage/photo-journey": "storage",
