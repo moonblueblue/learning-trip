@@ -5982,6 +5982,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "storage/cow-filesystem"
+            },
+            {
+              "id": "17",
+              "ref": "storage/silent-corruption"
             }
           ]
         }
@@ -20959,6 +20963,22 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "storage/cow-filesystem.html"
+        },
+        {
+          "id": "silent-corruption",
+          "title": "조용한 손상",
+          "titleEn": "Silent rot",
+          "question": "디스크가 오류 없이 돌려준 블록이 10년 전에 쓴 내용과 다르다면, 누가 언제 알아챌 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/ways-to-lose",
+            "storage/cow-filesystem",
+            "os/data-protection",
+            "computer-architecture/error-codes",
+            "computer-architecture/raid",
+            "linux/repositories"
+          ],
+          "page": "storage/silent-corruption.html"
         }
       ]
     },
@@ -23214,6 +23234,7 @@ const courseCatalog = {
     "storage/extents": "storage",
     "storage/sparse-files": "storage",
     "storage/cow-filesystem": "storage",
+    "storage/silent-corruption": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
