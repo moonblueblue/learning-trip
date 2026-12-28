@@ -5919,6 +5919,10 @@ const courseCatalog = {
             },
             {
               "id": "41",
+              "ref": "server-cloud/subnet-routing"
+            },
+            {
+              "id": "42",
               "ref": "server-cloud/hybrid-network"
             }
           ]
@@ -5931,15 +5935,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5952,15 +5956,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -5973,11 +5977,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21147,6 +21151,21 @@ const courseCatalog = {
           "page": "server-cloud/iam.html"
         },
         {
+          "id": "subnet-routing",
+          "title": "포워딩 테이블 한 줄로 갈리는 두 서브넷",
+          "titleEn": "Two subnets told apart by one forwarding row",
+          "question": "웹 서버는 인터넷에서 닿고 주문 기록 서버는 닿지 않게 하려면, 서브넷마다 무엇을 다르게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/vpc",
+            "network/forwarding",
+            "network/subnets",
+            "network/nat",
+            "network/dmz"
+          ],
+          "page": "server-cloud/subnet-routing.html"
+        },
+        {
           "id": "workload-credentials",
           "title": "임시 자격 증명",
           "titleEn": "Temp credentials",
@@ -24199,6 +24218,7 @@ const courseCatalog = {
     "server-cloud/workload-credentials": "server-cloud",
     "server-cloud/audit-logs": "server-cloud",
     "server-cloud/vpc": "server-cloud",
+    "server-cloud/subnet-routing": "server-cloud",
     "server-cloud/hybrid-network": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
