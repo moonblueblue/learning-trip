@@ -6347,6 +6347,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "kubernetes/container-images"
+            },
+            {
+              "id": "3",
+              "ref": "kubernetes/image-layers"
             }
           ]
         }
@@ -22421,6 +22425,20 @@ const courseCatalog = {
             "software-engineering/builds"
           ],
           "page": "kubernetes/container-images.html"
+        },
+        {
+          "id": "image-layers",
+          "title": "이미지 레이어",
+          "titleEn": "Image layer",
+          "question": "주문 앱 코드 한 줄만 고쳤는데, 새 이미지 1GB 를 통째로 다시 만들고 서버마다 다시 받아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/container-images",
+            "os/overlay",
+            "software-engineering/builds",
+            "security/crypto-hash"
+          ],
+          "page": "kubernetes/image-layers.html"
         }
       ]
     },
@@ -25006,6 +25024,7 @@ const courseCatalog = {
     "storage/sanitization": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "kubernetes/container-images": "kubernetes",
+    "kubernetes/image-layers": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
