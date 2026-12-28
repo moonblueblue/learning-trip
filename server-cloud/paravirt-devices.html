@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가상 머신에게 ‘너는 가상 머신이다’라고 알려 주면, 디스크와 네트워크는 왜 빨라질까요?">
+<title>가상 머신임을 알려 주면 빨라지는 디스크</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e7e6dff793791e13"></script>
+<script defer blocking="render" src="./paravirt-devices.en.js?v=c8f02dee9c633e74"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 가상화로 서버 나누기</p>
+    <h1>가상 머신임을 알려 주면 빨라지는 디스크</h1>
+    <p>가상 머신에게 ‘너는 가상 머신이다’라고 알려 주면, 디스크와 네트워크는 왜 빨라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">아홉 번 갈 일을 한 번에</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">아홉 번 갈 일을 한 번에</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/paravirt-devices.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 쓰기 한 건에 칸 셋을 건드린다는 것은 셈하기 쉽게 정한 예다. 실제 장치마다 칸의 수가 다르다. 실제 장치를 넘겨줄 때는 장치가 남의 메모리를 건드리지 못하게 막는 부품(IOMMU)이 함께 있어야 하고, 장치 하나를 여러 개처럼 나눠 넘기는 기능(SR-IOV)을 가진 장치도 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "가상 머신에게 ‘너는 가상 머신이다’라고 알려 주면, 디스크와 네트워크는 왜 빨라질까요?",
+ "terms": [
+  {
+   "term": "반가상화",
+   "meaning": "게스트가 가상 머신임을 알고, 하이퍼바이저와 약속한 공유 메모리에 요청을 모아 한꺼번에 넘기는 방식",
+   "step": 4
+  },
+  {
+   "term": "장치 직접 할당",
+   "meaning": "실제 장치 하나를 가상 머신 하나에 통째로 넘겨, 게스트가 직접 쓰게 하는 방식",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맡긴 쓰기",
+   "role": "문제",
+   "title": "디스크에 쓰려면 하이퍼바이저를 거칩니다",
+   "body": "가상 머신이 디스크에 쓰기 세 건을 맡기려고 합니다. 물리 장치는 여러 가상 머신이 나눠 쓰므로 하이퍼바이저를 거쳐야 하고, 거칠 때마다 가상 머신은 붙잡혀 멈춥니다. 쓰기 세 건에 몇 번 붙잡힐까요?",
+   "takeaway": "가상 머신에서 물리 장치까지 가는 길에 무엇이 서 있는지 보세요.",
+   "chips": [
+    [
+     "쓰기",
+     "3건"
+    ],
+    [
+     "붙잡힌 횟수",
+     "?"
+    ],
+    [
+     "옮기기·사본",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "role": "가상 머신",
+      "tagGap": 32,
+      "tag": "진짜 장치로 앎",
+      "tagTone": "gray"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "w": 4.8,
+      "d": 4.8,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "icon": "circuit-board",
+      "size": "part",
+      "name": "물리 장치",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "vr": {
+      "from": "v",
+      "to": "hv",
+      "via": [
+       [
+        6.3,
+        0
+       ]
+      ],
+      "label": "몇 번 붙잡힐까?",
+      "waiting": true
+     },
+     "hp": {
+      "from": "hv",
+      "to": "p",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽에 진짜 장치로 앎이라고 적힌 가상 머신, 오른쪽에 하이퍼바이저 판, 위에 물리 장치가 있습니다. 가상 머신에서 하이퍼바이저로, 하이퍼바이저에서 물리 장치로 회색 점선이 이어집니다. 첫 점선에는 몇 번 붙잡힐까?라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸 하나씩",
+   "role": "해 보기",
+   "title": "칸을 건드릴 때마다 붙잡힙니다",
+   "body": "가상 머신은 하이퍼바이저가 흉내 낸 장치를 진짜로 압니다. 그래서 쓰기 한 건마다 장치의 칸 셋에 위치, 개수, 시작을 차례로 적는데, 한 칸을 건드릴 때마다 하이퍼바이저가 붙잡아 대신 처리합니다. 쓰기 세 건이면 아홉 번입니다.",
+   "takeaway": "장치의 칸마다 붙잡힌 횟수가 얼마로 적히는지 보고 모두 더해 보세요.",
+   "chips": [
+    [
+     "쓰기",
+     "3건"
+    ],
+    [
+     "붙잡힌 횟수",
+     "9번"
+    ],
+    [
+     "옮기기·사본",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "role": "가상 머신",
+      "tagGap": 32,
+      "tag": "진짜 장치로 앎",
+      "tagTone": "gray"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "w": 4.8,
+      "d": 4.8,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "icon": "circuit-board",
+      "size": "part",
+      "name": "물리 장치",
+      "nameSide": "right"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "hard-drive",
+      "name": "장치의 칸",
+      "sub": "흉내 낸 것",
+      "nameSide": "below",
+      "wide": true,
+      "cells": [
+       "위치",
+       "개수",
+       "시작"
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "layers",
+      "name": "붙잡힌 횟수",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "3",
+       "3"
+      ],
+      "harmed": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "vr": {
+      "from": "v",
+      "to": "q",
+      "reference": true
+     },
+     "hp": {
+      "from": "hv",
+      "to": "p",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "hv",
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null
+     },
+     "t0": {
+      "from": "q",
+      "to": "c",
+      "fromPart": "cell-0",
+      "toPart": "cell-0",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "위치",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t1": {
+      "from": "q",
+      "to": "c",
+      "fromPart": "cell-1",
+      "toPart": "cell-1",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "개수",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t2": {
+      "from": "q",
+      "to": "c",
+      "fromPart": "cell-2",
+      "toPart": "cell-2",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "칸 3개 × 쓰기 3건 = 9번 붙잡힘"
+   },
+   "description": "가상 머신 옆에 위치, 개수, 시작이라고 적힌 칸 셋의 판, 장치의 칸이 나타나고, 그 옆에 붙잡힌 횟수라는 칸 셋의 판이 나타납니다. 장치의 칸마다 화살표가 하나씩 맞은편 칸으로 가고, 거기에 빨간 3이 하나씩 적힙니다. 메모에 칸 3개 × 쓰기 3건 = 9번 붙잡힘이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 두기",
+   "role": "해 보기",
+   "title": "가상 머신임을 알면 요청을 모아 둡니다",
+   "body": "이번에는 가상 머신에 가상화를 아는 드라이버를 넣습니다. 이 드라이버는 흉내 낸 칸을 건드리지 않고, 하이퍼바이저와 함께 보기로 약속한 공유 메모리에 쓰기 세 건을 나란히 적습니다. 그냥 메모리에 적는 것이라 아직 한 번도 붙잡히지 않았습니다.",
+   "takeaway": "쓰기 세 건이 어디에 놓였고, 붙잡힌 횟수의 칸에 무엇이 적혔는지 보세요.",
+   "chips": [
+    [
+     "쓰기",
+     "3건"
+    ],
+    [
+     "붙잡힌 횟수",
+     "0번"
+    ],
+    [
+     "옮기기·사본",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "role": "가상 머신",
+      "tagGap": 32,
+      "tag": "가상화를 앎",
+      "tagTone": "amber"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "w": 4.8,
+      "d": 4.8,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "icon": "circuit-board",
+      "size": "part",
+      "name": "물리 장치",
+      "nameSide": "right"
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "공유 메모리",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "layers",
+      "name": "붙잡힌 횟수",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "harmed": [],
+      "reveal": []
+     },
+     "z3": {
+      "type": "zone",
+      "around": [
+       "q",
+       "c"
+      ],
+      "name": "함께 쓰는 약속",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "hp": {
+      "from": "hv",
+      "to": "p",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "hv",
+      "waiting": true
+     },
+     "vq": {
+      "from": "v",
+      "to": "q",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "쓰기 3건",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qh": {
+      "from": "q",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 머신 위의 글이 가상화를 앎으로 바뀝니다. 장치의 칸 자리에 공유 메모리가 서고, 가상 머신에서 쓰기 3건이 그리로 가 칸 1, 2, 3이 초록으로 찹니다. 붙잡힌 횟수의 칸은 모두 비고, 거기로 가는 길은 회색 점선입니다. 공유 메모리와 붙잡힌 횟수를 두른 구역에 함께 쓰는 약속이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 알리기",
+   "role": "답",
+   "title": "한 번 알리면 세 건이 함께 넘어갑니다",
+   "body": "가상 머신이 다 적은 뒤 한 번만 알리면, 하이퍼바이저가 세 건을 한꺼번에 가져가 물리 장치에 씁니다. 이것이 반가상화이고, 그 공개 표준이 virtio입니다. 디스크(virtio-blk)도 네트워크(virtio-net)도 요청을 모아 두는 줄(virtqueue)로 이렇게 빨라집니다.",
+   "takeaway": "붙잡힌 횟수의 칸에 적힌 수를 둘째 단계와 견주어 보세요.",
+   "chips": [
+    [
+     "쓰기",
+     "3건"
+    ],
+    [
+     "붙잡힌 횟수",
+     "1번"
+    ],
+    [
+     "옮기기·사본",
+     "가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "role": "가상 머신",
+      "tagGap": 32,
+      "tag": "가상화를 앎",
+      "tagTone": "amber"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "w": 4.8,
+      "d": 4.8,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "icon": "circuit-board",
+      "size": "part",
+      "name": "물리 장치",
+      "nameSide": "right",
+      "done": true,
+      "sub": "3건 씀",
+      "reveal": [
+       "done"
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "공유 메모리",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "layers",
+      "name": "붙잡힌 횟수",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "1",
+       ""
+      ],
+      "harmed": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     },
+     "z4": {
+      "type": "zone",
+      "around": [
+       "q",
+       "c"
+      ],
+      "name": "반가상화",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "hp": {
+      "from": "hv",
+      "to": "p",
+      "carry": {
+       "value": "쓰기 3건",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "ch": {
+      "from": "c",
+      "to": "hv",
+      "carry": {
+       "value": "알림 1번",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "vq": {
+      "from": "v",
+      "to": "q",
+      "reference": true
+     },
+     "qh": {
+      "from": "q",
+      "to": "c",
+      "carry": {
+       "value": "알림 1번",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공유 메모리에서 알림 1번이 가 붙잡힌 횟수의 가운데 칸에만 빨간 1이 적히고, 알림은 하이퍼바이저로 이어집니다. 이어서 쓰기 3건이 하이퍼바이저에서 물리 장치로 가 장치가 초록이 되고 3건 씀이라고 적힙니다. 구역의 이름은 반가상화입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "통째로 넘기기",
+   "role": "사례",
+   "title": "장치를 통째로 받으면 한 번도 안 붙잡힙니다",
+   "body": "더 빠르게 하려면 물리 장치 하나를 이 가상 머신에만 통째로 넘깁니다. 이것이 장치 직접 할당이고, 도구에서는 흔히 패스스루라고 부릅니다. 가상 머신이 장치에 바로 쓰므로 하이퍼바이저를 거치지 않습니다.",
+   "takeaway": "가상 머신에서 나간 화살표가 어디로 가고, 붙잡힌 횟수의 칸이 어떤지 보세요.",
+   "chips": [
+    [
+     "쓰기",
+     "3건"
+    ],
+    [
+     "붙잡힌 횟수",
+     "0번"
+    ],
+    [
+     "옮기기·사본",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "role": "가상 머신",
+      "tagGap": 32,
+      "tag": "가상화를 앎",
+      "tagTone": "amber"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "w": 4.8,
+      "d": 4.8,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "icon": "circuit-board",
+      "size": "part",
+      "name": "물리 장치",
+      "nameSide": "right",
+      "done": true,
+      "sub": "3건 씀",
+      "reveal": [
+       "done"
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "공유 메모리",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "layers",
+      "name": "붙잡힌 횟수",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "harmed": [],
+      "reveal": []
+     },
+     "z5": {
+      "type": "zone",
+      "around": [
+       "q",
+       "c"
+      ],
+      "name": "반가상화",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "hp": {
+      "from": "hv",
+      "to": "p",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "hv",
+      "waiting": true
+     },
+     "vq": {
+      "from": "v",
+      "to": "q",
+      "waiting": true
+     },
+     "qh": {
+      "from": "q",
+      "to": "c",
+      "waiting": true
+     },
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "label": "장치 직접 할당",
+      "labelTone": "teal",
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "쓰기 3건",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 머신에서 장치 직접 할당이라고 적힌 화살표가 하이퍼바이저를 거치지 않고 물리 장치로 바로 갑니다. 공유 메모리와 붙잡힌 횟수의 칸은 모두 비고, 하이퍼바이저로 가는 길은 회색 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잃는 것",
+   "role": "사례",
+   "title": "그 대신 다른 호스트로 못 옮깁니다",
+   "body": "공유 메모리로 일하는 가상 머신은 다른 호스트로 옮기거나 사본을 만들 수 있습니다. 그런데 장치를 통째로 받은 가상 머신은 이 호스트에 꽂힌 그 장치에 묶입니다. 장치 안에 담긴 상태를 하이퍼바이저가 꺼낼 수 없어서, 옮기기와 사본 만들기를 모두 잃습니다.",
+   "takeaway": "가상 머신에서 다른 호스트로 가는 선이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "쓰기",
+     "3건"
+    ],
+    [
+     "붙잡힌 횟수",
+     "0번"
+    ],
+    [
+     "옮기기·사본",
+     "불가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "role": "가상 머신",
+      "tagGap": 32,
+      "tag": "가상화를 앎",
+      "tagTone": "amber"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "w": 4.8,
+      "d": 4.8,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "icon": "circuit-board",
+      "size": "part",
+      "name": "물리 장치",
+      "nameSide": "right",
+      "done": true,
+      "sub": "3건 씀",
+      "reveal": [
+       "done"
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "공유 메모리",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "layers",
+      "name": "붙잡힌 횟수",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "harmed": [],
+      "reveal": []
+     },
+     "z5": {
+      "type": "zone",
+      "around": [
+       "q",
+       "c"
+      ],
+      "name": "반가상화",
+      "clear": "all"
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "role": "다른 호스트",
+      "tagGap": 32,
+      "tag": "옮김·사본 ✕",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "hp": {
+      "from": "hv",
+      "to": "p",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "hv",
+      "waiting": true
+     },
+     "vq": {
+      "from": "v",
+      "to": "q",
+      "waiting": true
+     },
+     "qh": {
+      "from": "q",
+      "to": "c",
+      "waiting": true
+     },
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "label": "장치 직접 할당",
+      "labelTone": "teal",
+      "reference": true
+     },
+     "vo": {
+      "from": "v",
+      "to": "o",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 다른 호스트가 나타납니다. 가상 머신에서 그리로 가는 선은 빨간 점선이고 가운데에 ✕가 있고, 다른 호스트 위에 옮김·사본 ✕라고 적혀 있습니다. 가상 머신과 물리 장치를 잇는 장치 직접 할당 선은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "덜 붙잡힐수록 빠르고, 직접 받으면 묶입니다",
+   "body": "디스크와 네트워크가 느린 까닭은 하이퍼바이저에 붙잡히는 횟수입니다. 가상 머신임을 알면 요청을 모아 한 번만 알리므로 빨라집니다. 장치를 통째로 받으면 가장 빠르지만 옮기기와 사본을 잃으니, 그 빠르기가 꼭 필요한 곳에만 씁니다.",
+   "takeaway": "붙잡히는 길과 붙잡히지 않는 길을 짚고, 끊긴 선이 어느 쪽의 대가인지 말해 보세요.",
+   "chips": [
+    [
+     "쓰기",
+     "3건"
+    ],
+    [
+     "붙잡힌 횟수",
+     "9 → 1 → 0번"
+    ],
+    [
+     "옮기기·사본",
+     "불가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "device",
+      "icon": "panels-top-left",
+      "size": "part",
+      "role": "가상 머신",
+      "tagGap": 32,
+      "tag": "가상화를 앎",
+      "tagTone": "amber"
+     },
+     "hv": {
+      "type": "layer",
+      "icon": "layers",
+      "name": "하이퍼바이저",
+      "w": 4.8,
+      "d": 4.8,
+      "ground": true,
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "icon": "circuit-board",
+      "size": "part",
+      "name": "물리 장치",
+      "nameSide": "right",
+      "done": true,
+      "sub": "3건 씀",
+      "reveal": [
+       "done"
+      ]
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "memory-stick",
+      "name": "공유 메모리",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "icon": "layers",
+      "name": "붙잡힌 횟수",
+      "nameSide": "below",
+      "cells": [
+       "",
+       "",
+       ""
+      ],
+      "harmed": [],
+      "reveal": []
+     },
+     "z5": {
+      "type": "zone",
+      "around": [
+       "q",
+       "c"
+      ],
+      "name": "반가상화",
+      "clear": "all"
+     },
+     "o": {
+      "type": "device",
+      "icon": "server",
+      "size": "part",
+      "role": "다른 호스트",
+      "tagGap": 32,
+      "tag": "옮김·사본 ✕",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "hp": {
+      "from": "hv",
+      "to": "p",
+      "waiting": true
+     },
+     "ch": {
+      "from": "c",
+      "to": "hv",
+      "waiting": true
+     },
+     "vq": {
+      "from": "v",
+      "to": "q",
+      "waiting": true
+     },
+     "qh": {
+      "from": "q",
+      "to": "c",
+      "waiting": true
+     },
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "label": "장치 직접 할당",
+      "labelTone": "teal",
+      "reference": true
+     },
+     "vo": {
+      "from": "v",
+      "to": "o",
+      "cut": true
+     }
+    },
+    "memo": "흉내 9 → 반가상화 1 → 직접 0"
+   },
+   "description": "앞 단계의 그림 그대로입니다. 메모에 흉내 9 → 반가상화 1 → 직접 0이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "layer", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"v": [-13, 0], "q": [-3.6, 0], "c": [6.3, 0], "hv": [6.3, 20], "p": [-13, 20], "o": [-13, -10]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -5789,6 +5789,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "server-cloud/guest-memory"
+            },
+            {
+              "id": "17",
+              "ref": "server-cloud/paravirt-devices"
             }
           ]
         },
@@ -5800,11 +5804,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "server-cloud/racks-cooling"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "server-cloud/power-path"
             }
           ]
@@ -20118,6 +20122,21 @@ const courseCatalog = {
           "page": "server-cloud/racks-cooling.html"
         },
         {
+          "id": "paravirt-devices",
+          "title": "가상 머신임을 알려 주면 빨라지는 디스크",
+          "titleEn": "A disk that speeds up once the machine knows it is virtual",
+          "question": "가상 머신에게 ‘너는 가상 머신이다’라고 알려 주면, 디스크와 네트워크는 왜 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/guest-memory",
+            "os/hypervisor",
+            "os/trap-emulate",
+            "os/device-drivers",
+            "computer-architecture/dma"
+          ],
+          "page": "server-cloud/paravirt-devices.html"
+        },
+        {
           "id": "power-path",
           "title": "정전 30초를 건너는 길",
           "titleEn": "The way across a 30-second outage",
@@ -21940,6 +21959,7 @@ const courseCatalog = {
     "server-cloud/consolidation": "server-cloud",
     "server-cloud/vcpu": "server-cloud",
     "server-cloud/guest-memory": "server-cloud",
+    "server-cloud/paravirt-devices": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
