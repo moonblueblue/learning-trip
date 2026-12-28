@@ -6147,6 +6147,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "storage/impact-analysis"
+            },
+            {
+              "id": "33",
+              "ref": "storage/rpo-rto"
             }
           ]
         }
@@ -21640,6 +21644,18 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "storage/impact-analysis.html"
+        },
+        {
+          "id": "rpo-rto",
+          "title": "RPO와 RTO",
+          "titleEn": "RPO, RTO",
+          "question": "새벽 3시에 저장 장치가 망가져 아침 9시에 서비스를 되살렸고 남아 있던 것은 자정 백업뿐이었다면, 무엇을 얼마나 잃은 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/impact-analysis",
+            "storage/full-incremental"
+          ],
+          "page": "storage/rpo-rto.html"
         }
       ]
     },
@@ -24079,6 +24095,7 @@ const courseCatalog = {
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/impact-analysis": "storage",
+    "storage/rpo-rto": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
