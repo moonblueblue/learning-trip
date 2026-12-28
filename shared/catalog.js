@@ -6867,6 +6867,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "ai-search-reasoning/horizon-effect"
+            },
+            {
+              "id": "26",
+              "ref": "ai-search-reasoning/stochastic-opponent-expectimax"
             }
           ]
         }
@@ -23543,6 +23547,20 @@ const courseCatalog = {
             "ai-search-reasoning/depth-limits"
           ],
           "page": "ai-search-reasoning/horizon-effect.html"
+        },
+        {
+          "id": "stochastic-opponent-expectimax",
+          "title": "기대 미니맥스",
+          "titleEn": "Expectimax",
+          "question": "주사위를 굴려 말을 움직이는 게임에서는, 상대의 가장 좋은 수만 따지는 대신 무엇을 따져 수를 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/game-tree-minimax",
+            "ai-search-reasoning/astar-cumulative-estimated-cost",
+            "math/expectation",
+            "ai-intro/stochastic"
+          ],
+          "page": "ai-search-reasoning/stochastic-opponent-expectimax.html"
         }
       ]
     },
@@ -24841,6 +24859,7 @@ const courseCatalog = {
     "ai-search-reasoning/genetic-algorithm": "ai-search-reasoning",
     "ai-search-reasoning/game-tree-minimax": "ai-search-reasoning",
     "ai-search-reasoning/alpha-beta-branch-pruning": "ai-search-reasoning",
-    "ai-search-reasoning/horizon-effect": "ai-search-reasoning"
+    "ai-search-reasoning/horizon-effect": "ai-search-reasoning",
+    "ai-search-reasoning/stochastic-opponent-expectimax": "ai-search-reasoning"
   }
 };
