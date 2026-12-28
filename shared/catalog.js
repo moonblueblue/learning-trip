@@ -5990,6 +5990,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "storage/write-path"
+            },
+            {
+              "id": "19",
+              "ref": "storage/fsync-directory"
             }
           ]
         }
@@ -21012,6 +21016,21 @@ const courseCatalog = {
             "computer-architecture/io-basics"
           ],
           "page": "storage/write-path.html"
+        },
+        {
+          "id": "fsync-directory",
+          "title": "폴더 fsync",
+          "titleEn": "fsync dirs",
+          "question": "새 파일을 만들고 fsync 까지 불렀는데, 전원이 나간 뒤 그 파일이 폴더에서 사라졌다면 무엇을 빠뜨렸을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/write-path",
+            "os/read-path",
+            "os/links",
+            "os/journaling",
+            "os/fd"
+          ],
+          "page": "storage/fsync-directory.html"
         }
       ]
     },
@@ -23283,6 +23302,7 @@ const courseCatalog = {
     "storage/cow-filesystem": "storage",
     "storage/silent-corruption": "storage",
     "storage/write-path": "storage",
+    "storage/fsync-directory": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
