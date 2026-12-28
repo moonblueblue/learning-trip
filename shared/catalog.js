@@ -5826,6 +5826,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "server-cloud/facility-tiers"
+            },
+            {
+              "id": "23",
+              "ref": "server-cloud/failure-domains"
             }
           ]
         }
@@ -20320,6 +20324,21 @@ const courseCatalog = {
           "page": "server-cloud/virtual-disk-switch.html"
         },
         {
+          "id": "failure-domains",
+          "title": "함께 멈추는 범위 나누기",
+          "titleEn": "Splitting what stops together",
+          "question": "같은 서비스의 서버 세 대가 랙 꼭대기 스위치 하나 때문에 한꺼번에 멈췄다면, 무엇이 잘못 놓인 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/facility-tiers",
+            "server-cloud/power-path",
+            "server-cloud/consolidation",
+            "network/spine-leaf",
+            "computer-architecture/warehouse-scale"
+          ],
+          "page": "server-cloud/failure-domains.html"
+        },
+        {
           "id": "snapshots",
           "title": "어제 낮으로 되돌린 가상 머신이 잃은 것",
           "titleEn": "What a virtual machine put back to noon yesterday lost",
@@ -22366,6 +22385,7 @@ const courseCatalog = {
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
     "server-cloud/facility-tiers": "server-cloud",
+    "server-cloud/failure-domains": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
