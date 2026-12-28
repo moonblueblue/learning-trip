@@ -6044,6 +6044,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "server-cloud/providers"
+            },
+            {
+              "id": "64",
+              "ref": "server-cloud/state"
             }
           ]
         }
@@ -21611,6 +21615,20 @@ const courseCatalog = {
           "page": "server-cloud/takeover.html"
         },
         {
+          "id": "state",
+          "title": "이름과 번호를 잇는 파일",
+          "titleEn": "The file that ties names to numbers",
+          "question": "코드에는 ‘웹 서버’라고만 적었는데, 도구는 그것이 클라우드의 어느 가상 머신인지 어떻게 기억할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/providers",
+            "server-cloud/plan-apply",
+            "server-cloud/provision-vs-config",
+            "computing-basics/metadata"
+          ],
+          "page": "server-cloud/state.html"
+        },
+        {
           "id": "fencing",
           "title": "맡기 전에 확실히 멈추기",
           "titleEn": "Making sure it stopped before taking over",
@@ -24936,6 +24954,7 @@ const courseCatalog = {
     "server-cloud/desired-state": "server-cloud",
     "server-cloud/plan-apply": "server-cloud",
     "server-cloud/providers": "server-cloud",
+    "server-cloud/state": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
