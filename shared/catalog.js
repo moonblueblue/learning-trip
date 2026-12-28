@@ -5923,10 +5923,14 @@ const courseCatalog = {
             },
             {
               "id": "42",
-              "ref": "server-cloud/hybrid-network"
+              "ref": "server-cloud/security-groups"
             },
             {
               "id": "43",
+              "ref": "server-cloud/hybrid-network"
+            },
+            {
+              "id": "44",
               "ref": "server-cloud/private-endpoints"
             }
           ]
@@ -5939,11 +5943,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/bigger-or-more"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/autoscaling"
             }
           ]
@@ -5956,15 +5960,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5977,15 +5981,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -5998,11 +6002,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -6205,6 +6209,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "storage/pit-copies"
+            },
+            {
+              "id": "36",
+              "ref": "storage/cow-vs-row"
             }
           ]
         },
@@ -6216,31 +6224,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/dedup"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -21325,6 +21333,24 @@ const courseCatalog = {
           "page": "server-cloud/hybrid-network.html"
         },
         {
+          "id": "security-groups",
+          "title": "이웃도 규칙에 없으면 못 들어오는 서버",
+          "titleEn": "A server even neighbours cannot enter without a rule",
+          "question": "웹 서버에 443 번만 열었는데, 같은 서브넷의 다른 가상 머신이 22 번으로 들어올 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/subnet-routing",
+            "network/netfilter",
+            "linux/firewall",
+            "network/tcp-states",
+            "network/sockets",
+            "linux/interfaces",
+            "network/forwarding",
+            "linux/ssh-host-keys"
+          ],
+          "page": "server-cloud/security-groups.html"
+        },
+        {
           "id": "bigger-or-more",
           "title": "더 크게 바꿀까, 더 켤까",
           "titleEn": "A bigger one, or more of them?",
@@ -21974,6 +22000,21 @@ const courseCatalog = {
             "os/cow"
           ],
           "page": "storage/pit-copies.html"
+        },
+        {
+          "id": "cow-vs-row",
+          "title": "쓰기 시 재지정",
+          "titleEn": "Redirect on write",
+          "question": "스냅숏을 떠 둔 볼륨의 블록 하나를 고쳐 쓰면, 옛 내용과 새 내용은 각각 어디에 놓일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/pit-copies",
+            "storage/thin-provisioning",
+            "storage/cow-filesystem",
+            "storage/extents",
+            "os/cow"
+          ],
+          "page": "storage/cow-vs-row.html"
         },
         {
           "id": "methods-by-target",
@@ -24452,6 +24493,7 @@ const courseCatalog = {
     "server-cloud/audit-logs": "server-cloud",
     "server-cloud/vpc": "server-cloud",
     "server-cloud/subnet-routing": "server-cloud",
+    "server-cloud/security-groups": "server-cloud",
     "server-cloud/hybrid-network": "server-cloud",
     "server-cloud/private-endpoints": "server-cloud",
     "server-cloud/bigger-or-more": "server-cloud",
@@ -24499,6 +24541,7 @@ const courseCatalog = {
     "storage/computed-placement": "storage",
     "storage/erasure-coding": "storage",
     "storage/pit-copies": "storage",
+    "storage/cow-vs-row": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/dedup": "storage",
