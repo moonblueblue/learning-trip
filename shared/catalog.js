@@ -5879,6 +5879,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "server-cloud/managed-services"
+            },
+            {
+              "id": "34",
+              "ref": "server-cloud/serverless"
             }
           ]
         },
@@ -5890,19 +5894,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "server-cloud/resource-hierarchy"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/iam"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "server-cloud/workload-credentials"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/vpc"
             }
           ]
@@ -5915,15 +5919,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5936,11 +5940,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5953,11 +5957,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -6110,6 +6114,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "storage/write-hole"
+            },
+            {
+              "id": "28",
+              "ref": "storage/lvm"
             }
           ]
         },
@@ -6121,11 +6129,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "storage/backup-policy"
             }
           ]
@@ -21095,6 +21103,21 @@ const courseCatalog = {
             "server-cloud/imaging"
           ],
           "page": "server-cloud/workload-credentials.html"
+        },
+        {
+          "id": "serverless",
+          "title": "부를 때만 켜지는 함수",
+          "titleEn": "A function that is on only when called",
+          "question": "하루에 사진이 열 장 올라오는 서비스에, 종일 켜 둔 서버가 꼭 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/instances",
+            "server-cloud/elasticity-metering",
+            "network/cookies",
+            "programming/functions",
+            "computing-basics/units"
+          ],
+          "page": "server-cloud/serverless.html"
         }
       ]
     },
@@ -21518,6 +21541,20 @@ const courseCatalog = {
             "os/filesystem"
           ],
           "page": "storage/write-hole.html"
+        },
+        {
+          "id": "lvm",
+          "title": "논리 볼륨",
+          "titleEn": "Logical volume",
+          "question": "디스크 두 대에 남은 300GB 와 500GB 를 합쳐, 700GB 짜리 파일 시스템 하나를 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/logical-blocks",
+            "os/mount",
+            "linux/partitions",
+            "linux/block-devices"
+          ],
+          "page": "storage/lvm.html"
         },
         {
           "id": "full-incremental",
@@ -23926,6 +23963,7 @@ const courseCatalog = {
     "server-cloud/instances": "server-cloud",
     "server-cloud/host-events": "server-cloud",
     "server-cloud/managed-services": "server-cloud",
+    "server-cloud/serverless": "server-cloud",
     "server-cloud/resource-hierarchy": "server-cloud",
     "server-cloud/iam": "server-cloud",
     "server-cloud/workload-credentials": "server-cloud",
@@ -23964,6 +24002,7 @@ const courseCatalog = {
     "storage/raid-choices": "storage",
     "storage/failure-signs": "storage",
     "storage/write-hole": "storage",
+    "storage/lvm": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
