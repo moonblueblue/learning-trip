@@ -6082,6 +6082,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "storage/raid-choices"
+            },
+            {
+              "id": "26",
+              "ref": "storage/failure-signs"
             }
           ]
         },
@@ -6093,11 +6097,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "storage/backup-policy"
             }
           ]
@@ -21367,6 +21371,23 @@ const courseCatalog = {
           "page": "storage/raid-choices.html"
         },
         {
+          "id": "failure-signs",
+          "title": "고장 알아채기",
+          "titleEn": "Spotting faults",
+          "question": "디스크 한 대가 빠진 RAID 5 는 아무 증상 없이 계속 돌아가는데, 그 사실을 운영자는 어떻게 알게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/raid-choices",
+            "storage/degraded-rebuild",
+            "storage/late-errors",
+            "storage/silent-corruption",
+            "linux/system-logs",
+            "server-cloud/parts-replacement",
+            "linux/fstab"
+          ],
+          "page": "storage/failure-signs.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -23779,6 +23800,7 @@ const courseCatalog = {
     "storage/parity-raid": "storage",
     "storage/degraded-rebuild": "storage",
     "storage/raid-choices": "storage",
+    "storage/failure-signs": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
