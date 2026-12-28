@@ -6122,6 +6122,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "storage/lvm"
+            },
+            {
+              "id": "29",
+              "ref": "storage/resize-move"
             }
           ]
         },
@@ -6133,15 +6137,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "storage/impact-analysis"
             }
           ]
@@ -21583,6 +21587,20 @@ const courseCatalog = {
           "page": "storage/lvm.html"
         },
         {
+          "id": "resize-move",
+          "title": "볼륨 늘리기",
+          "titleEn": "Growing volumes",
+          "question": "데이터 볼륨이 95% 찼을 때 서비스를 멈추지 않고 늘릴 수 있을까요? 줄일 때는 무엇이 위험할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/lvm",
+            "linux/disk-full",
+            "linux/fstab",
+            "linux/partitions"
+          ],
+          "page": "storage/resize-move.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -24057,6 +24075,7 @@ const courseCatalog = {
     "storage/failure-signs": "storage",
     "storage/write-hole": "storage",
     "storage/lvm": "storage",
+    "storage/resize-move": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/impact-analysis": "storage",
