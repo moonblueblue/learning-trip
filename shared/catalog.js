@@ -7072,6 +7072,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "ai-search-reasoning/forward-checking"
+            },
+            {
+              "id": "32",
+              "ref": "ai-search-reasoning/min-conflicts"
             }
           ]
         }
@@ -24353,6 +24357,20 @@ const courseCatalog = {
             "ai-search-reasoning/csp"
           ],
           "page": "ai-search-reasoning/forward-checking.html"
+        },
+        {
+          "id": "min-conflicts",
+          "title": "최소 충돌",
+          "titleEn": "Min-conflicts",
+          "question": "학생 수천 명의 시험 시간표처럼 변수가 아주 많을 때, 빈칸부터 하나씩 채우는 대신 일단 다 채운 표를 고쳐 가면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/csp",
+            "ai-search-reasoning/hill-climbing",
+            "ai-search-reasoning/local-optima",
+            "ai-search-reasoning/restarts-annealing"
+          ],
+          "page": "ai-search-reasoning/min-conflicts.html"
         }
       ]
     },
@@ -25691,6 +25709,7 @@ const courseCatalog = {
     "ai-search-reasoning/csp": "ai-search-reasoning",
     "ai-search-reasoning/csp-ordering": "ai-search-reasoning",
     "ai-search-reasoning/constraint-propagation-candidates": "ai-search-reasoning",
-    "ai-search-reasoning/forward-checking": "ai-search-reasoning"
+    "ai-search-reasoning/forward-checking": "ai-search-reasoning",
+    "ai-search-reasoning/min-conflicts": "ai-search-reasoning"
   }
 };
