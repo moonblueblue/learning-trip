@@ -6134,6 +6134,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "storage/resize-move"
+            },
+            {
+              "id": "30",
+              "ref": "storage/thin-provisioning"
             }
           ]
         },
@@ -6145,23 +6149,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "storage/dedup"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/rpo-rto"
             }
           ]
@@ -21649,6 +21653,23 @@ const courseCatalog = {
           "page": "storage/resize-move.html"
         },
         {
+          "id": "thin-provisioning",
+          "title": "신 프로비저닝",
+          "titleEn": "Thin provisioning",
+          "question": "실제 디스크는 1TB 뿐인데 10TB 짜리 볼륨을 열 개 내줄 수 있다면, 어느 날 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/lvm",
+            "storage/sparse-files",
+            "storage/wear-trim",
+            "storage/late-errors",
+            "server-cloud/vcpu",
+            "server-cloud/infra-work",
+            "server-cloud/virtual-disk-switch"
+          ],
+          "page": "storage/thin-provisioning.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -24168,6 +24189,7 @@ const courseCatalog = {
     "storage/write-hole": "storage",
     "storage/lvm": "storage",
     "storage/resize-move": "storage",
+    "storage/thin-provisioning": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/dedup": "storage",
