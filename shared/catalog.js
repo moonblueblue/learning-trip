@@ -6234,6 +6234,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "storage/methods-by-target"
+            },
+            {
+              "id": "42",
+              "ref": "storage/alternate-sites"
             }
           ]
         }
@@ -21963,6 +21967,23 @@ const courseCatalog = {
             "network/delays"
           ],
           "page": "storage/methods-by-target.html"
+        },
+        {
+          "id": "alternate-sites",
+          "title": "대체 사이트",
+          "titleEn": "Alternate site",
+          "question": "본사 건물이 홍수로 잠긴 날 직원 200명이 사흘 안에 다시 일하려면, 그들이 일할 다른 자리는 어떤 곳이어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/methods-by-target",
+            "storage/rpo-rto",
+            "server-cloud/standby-modes",
+            "server-cloud/request-to-device",
+            "server-cloud/disaster-recovery",
+            "server-cloud/regions-zones",
+            "server-cloud/failure-domains"
+          ],
+          "page": "storage/alternate-sites.html"
         }
       ]
     },
@@ -24446,6 +24467,7 @@ const courseCatalog = {
     "storage/impact-analysis": "storage",
     "storage/rpo-rto": "storage",
     "storage/methods-by-target": "storage",
+    "storage/alternate-sites": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
