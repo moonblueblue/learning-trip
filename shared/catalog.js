@@ -6074,6 +6074,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "storage/degraded-rebuild"
+            },
+            {
+              "id": "25",
+              "ref": "storage/raid-choices"
             }
           ]
         },
@@ -6085,11 +6089,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "storage/backup-policy"
             }
           ]
@@ -21325,6 +21329,21 @@ const courseCatalog = {
           "page": "storage/degraded-rebuild.html"
         },
         {
+          "id": "raid-choices",
+          "title": "RAID 고르기",
+          "titleEn": "RAID choices",
+          "question": "디스크 여섯 대로 파일 서버를 만들 때, 어느 RAID 수준을 골라야 하고 그래도 따로 무엇을 해 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/degraded-rebuild",
+            "storage/striping",
+            "storage/silent-corruption",
+            "os/data-protection",
+            "computer-architecture/faults"
+          ],
+          "page": "storage/raid-choices.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -23721,6 +23740,7 @@ const courseCatalog = {
     "storage/striping": "storage",
     "storage/parity-raid": "storage",
     "storage/degraded-rebuild": "storage",
+    "storage/raid-choices": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
