@@ -5924,6 +5924,19 @@ const courseCatalog = {
               "ref": "server-cloud/tags"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "인프라 코드와 졸업 과제",
+          "titleEn": "IaC & capstones",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "38",
+              "ref": "server-cloud/as-code"
+            }
+          ]
         }
       ]
     },
@@ -20907,6 +20920,22 @@ const courseCatalog = {
             "computing-basics/metadata"
           ],
           "page": "server-cloud/tags.html"
+        },
+        {
+          "id": "as-code",
+          "title": "인프라 코드",
+          "titleEn": "IaC",
+          "question": "개발용으로 손으로 만든 가상망과 가상 머신 스무 대를, 운영용으로 똑같이 한 벌 더 만들려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/readable-code",
+            "programming/libraries",
+            "programming/parameters-return",
+            "server-cloud/provision-vs-config",
+            "server-cloud/infra-work",
+            "server-cloud/resource-hierarchy"
+          ],
+          "page": "server-cloud/as-code.html"
         }
       ]
     },
@@ -23611,6 +23640,7 @@ const courseCatalog = {
     "server-cloud/disaster-recovery": "server-cloud",
     "server-cloud/bill": "server-cloud",
     "server-cloud/tags": "server-cloud",
+    "server-cloud/as-code": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
