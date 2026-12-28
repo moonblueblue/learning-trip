@@ -6403,6 +6403,10 @@ const courseCatalog = {
             },
             {
               "id": "14",
+              "ref": "devops/ci-server"
+            },
+            {
+              "id": "15",
               "ref": "devops/hide-unfinished"
             }
           ]
@@ -6415,7 +6419,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "devops/change-approval"
             }
           ]
@@ -6428,7 +6432,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "devops/throughput"
             }
           ]
@@ -22526,6 +22530,21 @@ const courseCatalog = {
             "devops/branch-metrics"
           ],
           "page": "devops/everything-in-vcs.html"
+        },
+        {
+          "id": "ci-server",
+          "title": "CI 서버",
+          "titleEn": "CI server",
+          "question": "개발자가 커밋을 푸시하면, 빌드와 테스트는 누가 어디서 돌리고 그 결과는 어떻게 병합 요청 화면에 나타날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/everything-in-vcs",
+            "devops/contribution-flows",
+            "software-engineering/continuous-integration",
+            "software-engineering/test-automation",
+            "software-engineering/builds"
+          ],
+          "page": "devops/ci-server.html"
         }
       ]
     },
@@ -24824,6 +24843,7 @@ const courseCatalog = {
     "devops/release-branches": "devops",
     "devops/everything-in-vcs": "devops",
     "devops/contribution-flows": "devops",
+    "devops/ci-server": "devops",
     "devops/hide-unfinished": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
