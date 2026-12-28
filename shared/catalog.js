@@ -5941,6 +5941,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "server-cloud/bigger-or-more"
+            },
+            {
+              "id": "45",
+              "ref": "server-cloud/autoscaling"
             }
           ]
         },
@@ -5952,15 +5956,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5973,15 +5977,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -5994,11 +5998,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21348,6 +21352,22 @@ const courseCatalog = {
             "linux/name-lookup"
           ],
           "page": "server-cloud/private-endpoints.html"
+        },
+        {
+          "id": "autoscaling",
+          "title": "저녁에 늘고 밤에 줄어드는 VM",
+          "titleEn": "VMs that grow in the evening and shrink at night",
+          "question": "저녁 7시에 서버가 3대에서 8대로 늘었다가 밤 11시에 다시 3대가 되었다면, 누가 무엇을 보고 정했을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/bigger-or-more",
+            "server-cloud/instances",
+            "server-cloud/first-boot",
+            "server-cloud/elasticity-metering",
+            "server-cloud/vcpu",
+            "linux/bottlenecks"
+          ],
+          "page": "server-cloud/autoscaling.html"
         }
       ]
     },
@@ -24435,6 +24455,7 @@ const courseCatalog = {
     "server-cloud/hybrid-network": "server-cloud",
     "server-cloud/private-endpoints": "server-cloud",
     "server-cloud/bigger-or-more": "server-cloud",
+    "server-cloud/autoscaling": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
