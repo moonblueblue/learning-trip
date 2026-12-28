@@ -6179,10 +6179,14 @@ const courseCatalog = {
             },
             {
               "id": "12",
-              "ref": "devops/contribution-flows"
+              "ref": "devops/everything-in-vcs"
             },
             {
               "id": "13",
+              "ref": "devops/contribution-flows"
+            },
+            {
+              "id": "14",
               "ref": "devops/hide-unfinished"
             }
           ]
@@ -6195,7 +6199,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "devops/change-approval"
             }
           ]
@@ -6208,7 +6212,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "devops/throughput"
             }
           ]
@@ -21564,6 +21568,21 @@ const courseCatalog = {
             "security/incident-response"
           ],
           "page": "devops/throughput.html"
+        },
+        {
+          "id": "everything-in-vcs",
+          "title": "모두 저장소에",
+          "titleEn": "All in VCS",
+          "question": "서버가 모두 사라진 날 저장소만으로 똑같은 배달 앱을 다시 세우려면, 저장소에 앱 코드 말고 무엇이 더 들어 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/configuration-management",
+            "server-cloud/as-code",
+            "server-cloud/provision-vs-config",
+            "database/data-models",
+            "devops/branch-metrics"
+          ],
+          "page": "devops/everything-in-vcs.html"
         }
       ]
     },
@@ -23678,6 +23697,7 @@ const courseCatalog = {
     "devops/ab-tests": "devops",
     "devops/branch-metrics": "devops",
     "devops/release-branches": "devops",
+    "devops/everything-in-vcs": "devops",
     "devops/contribution-flows": "devops",
     "devops/hide-unfinished": "devops",
     "devops/change-approval": "devops",
