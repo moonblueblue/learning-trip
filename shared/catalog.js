@@ -6504,6 +6504,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "ai-search-reasoning/depth-limits"
+            },
+            {
+              "id": "13",
+              "ref": "ai-search-reasoning/bidirectional"
             }
           ]
         }
@@ -22217,6 +22221,21 @@ const courseCatalog = {
             "programming/recursion"
           ],
           "page": "ai-search-reasoning/depth-limits.html"
+        },
+        {
+          "id": "bidirectional",
+          "title": "양방향 탐색",
+          "titleEn": "Bidirectional search",
+          "question": "출발점과 목표 양쪽에서 동시에 펼쳐 가운데서 만나면, 펼치는 노드가 얼마나 줄어들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/depth-limits",
+            "ai-search-reasoning/blind-search",
+            "ai-search-reasoning/measure-search",
+            "algorithms/bfs",
+            "algorithms/dfs"
+          ],
+          "page": "ai-search-reasoning/bidirectional.html"
         }
       ]
     },
@@ -23449,6 +23468,7 @@ const courseCatalog = {
     "ai-search-reasoning/frontier": "ai-search-reasoning",
     "ai-search-reasoning/measure-search": "ai-search-reasoning",
     "ai-search-reasoning/blind-search": "ai-search-reasoning",
-    "ai-search-reasoning/depth-limits": "ai-search-reasoning"
+    "ai-search-reasoning/depth-limits": "ai-search-reasoning",
+    "ai-search-reasoning/bidirectional": "ai-search-reasoning"
   }
 };
