@@ -5818,6 +5818,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "server-cloud/power-path"
+            },
+            {
+              "id": "21",
+              "ref": "server-cloud/facility-tiers"
             }
           ]
         }
@@ -20226,6 +20230,19 @@ const courseCatalog = {
           "page": "server-cloud/power-path.html"
         },
         {
+          "id": "facility-tiers",
+          "title": "꺼도 멈추지 않는 전원 설비",
+          "titleEn": "Power equipment you can switch off",
+          "question": "정비하느라 전원 설비 하나를 꺼야 하는 날에도 서버를 켜 둘 수 있는 데이터 센터는, 무엇을 더 갖췄을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/power-path",
+            "computing-basics/fault-tolerance",
+            "os/os-fault-tolerance"
+          ],
+          "page": "server-cloud/facility-tiers.html"
+        },
+        {
           "id": "virtual-disk-switch",
           "title": "가상 머신의 디스크와 카드를 호스트에서 찾기",
           "titleEn": "Finding a virtual machine’s disk and card on the host",
@@ -22146,6 +22163,7 @@ const courseCatalog = {
     "server-cloud/virtual-disk-switch": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
+    "server-cloud/facility-tiers": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
