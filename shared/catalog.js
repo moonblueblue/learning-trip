@@ -6745,6 +6745,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/genetic-algorithm"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "게임 탐색",
+          "titleEn": "Games",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "23",
+              "ref": "ai-search-reasoning/game-tree-minimax"
+            }
+          ]
         }
       ]
     }
@@ -23095,6 +23108,20 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "ai-search-reasoning/genetic-algorithm.html"
+        },
+        {
+          "id": "game-tree-minimax",
+          "title": "미니맥스 탐색",
+          "titleEn": "Minimax search",
+          "question": "틱택토에서 상대도 늘 자기에게 가장 좋은 수로 답한다면, 내 첫 수는 어떻게 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/search-tree",
+            "ai-intro/multiagent",
+            "algorithms/dfs",
+            "programming/recursion"
+          ],
+          "page": "ai-search-reasoning/game-tree-minimax.html"
         }
       ]
     },
@@ -24371,6 +24398,7 @@ const courseCatalog = {
     "ai-search-reasoning/hill-climbing": "ai-search-reasoning",
     "ai-search-reasoning/local-optima": "ai-search-reasoning",
     "ai-search-reasoning/restarts-annealing": "ai-search-reasoning",
-    "ai-search-reasoning/genetic-algorithm": "ai-search-reasoning"
+    "ai-search-reasoning/genetic-algorithm": "ai-search-reasoning",
+    "ai-search-reasoning/game-tree-minimax": "ai-search-reasoning"
   }
 };
