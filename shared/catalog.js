@@ -6176,6 +6176,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "storage/spread-copies"
+            },
+            {
+              "id": "33",
+              "ref": "storage/computed-placement"
             }
           ]
         },
@@ -6187,23 +6191,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/dedup"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/rpo-rto"
             }
           ]
@@ -21861,6 +21865,19 @@ const courseCatalog = {
             "computer-architecture/warehouse-scale"
           ],
           "page": "storage/spread-copies.html"
+        },
+        {
+          "id": "computed-placement",
+          "title": "클러스터 맵",
+          "titleEn": "Cluster map",
+          "question": "객체 10억 개가 저마다 어느 서버에 있는지 적은 목록 없이, 클라이언트는 어떻게 바로 그 서버를 찾아갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/spread-copies",
+            "algorithms/hash",
+            "math/modular"
+          ],
+          "page": "storage/computed-placement.html"
         }
       ]
     },
@@ -24334,6 +24351,7 @@ const courseCatalog = {
     "storage/thin-provisioning": "storage",
     "storage/storage-pools": "storage",
     "storage/spread-copies": "storage",
+    "storage/computed-placement": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/dedup": "storage",
