@@ -6372,6 +6372,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "ai-search-reasoning/frontier"
+            },
+            {
+              "id": "10",
+              "ref": "ai-search-reasoning/measure-search"
             }
           ]
         }
@@ -21778,6 +21782,21 @@ const courseCatalog = {
             "programming/stack"
           ],
           "page": "ai-search-reasoning/frontier.html"
+        },
+        {
+          "id": "measure-search",
+          "title": "완전성과 최적성",
+          "titleEn": "Completeness and optimality",
+          "question": "두 탐색 방법 가운데 어느 쪽이 나은지 견주려면 무엇을 재야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/frontier",
+            "ai-search-reasoning/cost-solution",
+            "algorithms/complexity",
+            "algorithms/space-time",
+            "math/sums"
+          ],
+          "page": "ai-search-reasoning/measure-search.html"
         }
       ]
     },
@@ -22990,6 +23009,7 @@ const courseCatalog = {
     "ai-search-reasoning/cost-solution": "ai-search-reasoning",
     "ai-search-reasoning/formulation": "ai-search-reasoning",
     "ai-search-reasoning/search-tree": "ai-search-reasoning",
-    "ai-search-reasoning/frontier": "ai-search-reasoning"
+    "ai-search-reasoning/frontier": "ai-search-reasoning",
+    "ai-search-reasoning/measure-search": "ai-search-reasoning"
   }
 };
