@@ -6535,6 +6535,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/bidirectional"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "휴리스틱 탐색",
+          "titleEn": "Heuristics",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "ai-search-reasoning/greedy-best-first"
+            }
+          ]
         }
       ]
     }
@@ -22318,6 +22331,22 @@ const courseCatalog = {
             "algorithms/dfs"
           ],
           "page": "ai-search-reasoning/bidirectional.html"
+        },
+        {
+          "id": "greedy-best-first",
+          "title": "탐욕 최선 우선 탐색",
+          "titleEn": "Greedy best-first search",
+          "question": "벽은 무시하고 목표까지 남은 칸 수만 보고 가장 가까워 보이는 칸부터 펼치면, 언제 빨리 찾고 언제 헛걸음을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/frontier",
+            "ai-search-reasoning/measure-search",
+            "ai-search-reasoning/blind-search",
+            "algorithms/heuristic-search",
+            "algorithms/greedy",
+            "algorithms/shortest"
+          ],
+          "page": "ai-search-reasoning/greedy-best-first.html"
         }
       ]
     },
@@ -23555,6 +23584,7 @@ const courseCatalog = {
     "ai-search-reasoning/measure-search": "ai-search-reasoning",
     "ai-search-reasoning/blind-search": "ai-search-reasoning",
     "ai-search-reasoning/depth-limits": "ai-search-reasoning",
-    "ai-search-reasoning/bidirectional": "ai-search-reasoning"
+    "ai-search-reasoning/bidirectional": "ai-search-reasoning",
+    "ai-search-reasoning/greedy-best-first": "ai-search-reasoning"
   }
 };
