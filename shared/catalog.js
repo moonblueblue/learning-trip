@@ -6925,6 +6925,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/monte-carlo-tree-iteration"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "제약 충족",
+          "titleEn": "Constraints",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "28",
+              "ref": "ai-search-reasoning/csp"
+            }
+          ]
         }
       ]
     }
@@ -23807,6 +23820,20 @@ const courseCatalog = {
             "math/lln-clt"
           ],
           "page": "ai-search-reasoning/monte-carlo-tree-iteration.html"
+        },
+        {
+          "id": "csp",
+          "title": "제약 충족 문제",
+          "titleEn": "Constraint satisfaction problem",
+          "question": "과목 일곱 개의 시험을 세 시간대에 넣되 같은 학생이 함께 듣는 두 과목은 겹치지 않게 하려면, 이 문제를 무엇으로 나눠 적어야 컴퓨터가 풀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/cost-solution",
+            "programming/variables",
+            "math/coloring",
+            "ai-intro/representations"
+          ],
+          "page": "ai-search-reasoning/csp.html"
         }
       ]
     },
@@ -25119,6 +25146,7 @@ const courseCatalog = {
     "ai-search-reasoning/alpha-beta-branch-pruning": "ai-search-reasoning",
     "ai-search-reasoning/horizon-effect": "ai-search-reasoning",
     "ai-search-reasoning/stochastic-opponent-expectimax": "ai-search-reasoning",
-    "ai-search-reasoning/monte-carlo-tree-iteration": "ai-search-reasoning"
+    "ai-search-reasoning/monte-carlo-tree-iteration": "ai-search-reasoning",
+    "ai-search-reasoning/csp": "ai-search-reasoning"
   }
 };
