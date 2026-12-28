@@ -6643,6 +6643,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/weighted-beam"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "국소 탐색",
+          "titleEn": "Local search",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "19",
+              "ref": "ai-search-reasoning/hill-climbing"
+            }
+          ]
         }
       ]
     }
@@ -22692,6 +22705,20 @@ const courseCatalog = {
             "ai-search-reasoning/bidirectional"
           ],
           "page": "ai-search-reasoning/weighted-beam.html"
+        },
+        {
+          "id": "hill-climbing",
+          "title": "언덕 오르기",
+          "titleEn": "Hill climbing",
+          "question": "체스의 여왕 말은 같은 가로줄·세로줄·대각선에 있는 말을 잡는데, 여왕 여덟 개를 서로 잡지 않게 8×8 판에 놓을 때 놓는 차례는 상관없고 마지막 배치만 맞으면 된다면 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-space",
+            "ai-search-reasoning/cost-solution",
+            "ai-search-reasoning/combinatorial-explosion",
+            "math/sum-product-rules"
+          ],
+          "page": "ai-search-reasoning/hill-climbing.html"
         }
       ]
     },
@@ -23947,6 +23974,7 @@ const courseCatalog = {
     "ai-search-reasoning/astar-cumulative-estimated-cost": "ai-search-reasoning",
     "ai-search-reasoning/heuristic-admissible-consistent": "ai-search-reasoning",
     "ai-search-reasoning/relaxed-problems": "ai-search-reasoning",
-    "ai-search-reasoning/weighted-beam": "ai-search-reasoning"
+    "ai-search-reasoning/weighted-beam": "ai-search-reasoning",
+    "ai-search-reasoning/hill-climbing": "ai-search-reasoning"
   }
 };
