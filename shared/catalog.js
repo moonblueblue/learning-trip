@@ -6510,6 +6510,10 @@ const courseCatalog = {
             },
             {
               "id": "22",
+              "ref": "devops/prod-like"
+            },
+            {
+              "id": "23",
               "ref": "devops/change-approval"
             }
           ]
@@ -6522,7 +6526,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "devops/throughput"
             }
           ]
@@ -22931,6 +22935,21 @@ const courseCatalog = {
             "software-engineering/continuous-integration"
           ],
           "page": "devops/cd-vs-deploy.html"
+        },
+        {
+          "id": "prod-like",
+          "title": "운영 환경 닮기",
+          "titleEn": "Prod-like",
+          "question": "스테이징 환경에서는 잘 되던 1.5 판이 운영 환경에서만 결제 오류를 낸다면, 두 곳의 무엇이 달랐을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/promote-once",
+            "devops/app-update",
+            "software-engineering/test-levels",
+            "computing-basics/personal-data",
+            "server-cloud/as-code"
+          ],
+          "page": "devops/prod-like.html"
         }
       ]
     },
@@ -25292,6 +25311,7 @@ const courseCatalog = {
     "devops/promote-once": "devops",
     "devops/vuln-response": "devops",
     "devops/cd-vs-deploy": "devops",
+    "devops/prod-like": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
