@@ -6411,6 +6411,10 @@ const courseCatalog = {
             },
             {
               "id": "16",
+              "ref": "devops/deployment-pipeline"
+            },
+            {
+              "id": "17",
               "ref": "devops/hide-unfinished"
             }
           ]
@@ -6423,7 +6427,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "devops/change-approval"
             }
           ]
@@ -6436,7 +6440,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "devops/throughput"
             }
           ]
@@ -22563,6 +22567,22 @@ const courseCatalog = {
             "software-engineering/version-control"
           ],
           "page": "devops/broken-build.html"
+        },
+        {
+          "id": "deployment-pipeline",
+          "title": "배포 파이프라인",
+          "titleEn": "Pipelines",
+          "question": "커밋할 때마다 도는 검사에 50분이 걸려 개발자들이 결과를 기다리지 않고 다음 일로 넘어간다면, 검사를 어떻게 나눠야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/ci-server",
+            "devops/broken-build",
+            "software-engineering/test-automation",
+            "software-engineering/test-levels",
+            "software-engineering/performance-testing",
+            "computer-architecture/pipelining"
+          ],
+          "page": "devops/deployment-pipeline.html"
         }
       ]
     },
@@ -24863,6 +24883,7 @@ const courseCatalog = {
     "devops/contribution-flows": "devops",
     "devops/ci-server": "devops",
     "devops/broken-build": "devops",
+    "devops/deployment-pipeline": "devops",
     "devops/hide-unfinished": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
