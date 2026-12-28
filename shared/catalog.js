@@ -4508,6 +4508,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "programming-languages/evaluation-order"
+            },
+            {
+              "id": "9",
+              "ref": "programming-languages/capstone"
             }
           ]
         },
@@ -4519,35 +4523,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "programming-languages/scanning"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "programming-languages/scanner-automata"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "programming-languages/grammars"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "programming-languages/parse-trees"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "programming-languages/ambiguity"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "programming-languages/recursive-descent"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "programming-languages/bottom-up-parsing"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "programming-languages/error-recovery"
             }
           ]
@@ -4560,35 +4564,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "programming-languages/tree-walk"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "programming-languages/environments"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "programming-languages/control-flow"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "programming-languages/desugaring"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "programming-languages/parameter-passing"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "programming-languages/first-class-functions"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "programming-languages/closures"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "programming-languages/name-resolution"
             }
           ]
@@ -4601,23 +4605,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "programming-languages/types-as-sets"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "programming-languages/type-safety"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "programming-languages/static-dynamic-typing"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "programming-languages/type-equivalence"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "programming-languages/typing-rules"
             }
           ]
@@ -4630,47 +4634,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "programming-languages/objects-classes"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "programming-languages/visibility"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "programming-languages/inheritance"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "programming-languages/dynamic-binding"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "programming-languages/mixins-composition"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "programming-languages/polymorphism"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "programming-languages/generics"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "programming-languages/subtyping"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "programming-languages/algebraic-data-types"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "programming-languages/gradual-typing"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "programming-languages/type-inference"
             }
           ]
@@ -4683,43 +4687,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "programming-languages/functional-style"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "programming-languages/persistent-structures"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "programming-languages/lazy-evaluation"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "programming-languages/generators"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "programming-languages/logic-programming"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "programming-languages/event-driven"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "programming-languages/reactive"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "programming-languages/channels-actors"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "programming-languages/async-await"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "programming-languages/memory-models"
             }
           ]
@@ -4732,39 +4736,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "programming-languages/runtime-layout"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "programming-languages/stack-frames"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "programming-languages/nonlocal-access"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "programming-languages/tail-calls"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "programming-languages/runtime-objects"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "programming-languages/garbage-collection"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "programming-languages/reference-counting"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "programming-languages/copying-generational"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "programming-languages/ownership"
             }
           ]
@@ -4777,35 +4781,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "programming-languages/intermediate-code"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "programming-languages/stack-vm"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "programming-languages/bytecode-compiler"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "programming-languages/runtime-systems"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "programming-languages/code-generation"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "programming-languages/basic-blocks"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "programming-languages/register-allocation"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "programming-languages/calling-conventions"
             }
           ]
@@ -4818,23 +4822,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "68",
+              "id": "69",
               "ref": "programming-languages/local-optimization"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "programming-languages/dataflow-analysis"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "programming-languages/ssa"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "programming-languages/analysis-limits"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "programming-languages/jit"
             }
           ]
@@ -4847,23 +4851,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "73",
+              "id": "74",
               "ref": "programming-languages/semantics-approaches"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "programming-languages/hoare-logic"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "programming-languages/lambda-calculus"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "programming-languages/type-soundness-proof"
             },
             {
-              "id": "77",
+              "id": "78",
               "ref": "programming-languages/propositions-as-types"
             }
           ]
@@ -5810,6 +5814,26 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "server-cloud/power-path"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "스토리지",
+      "titleEn": "Storage",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "데이터를 지키는 일",
+          "titleEn": "Keeping data",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "storage/photo-journey"
             }
           ]
         }
@@ -17731,6 +17755,22 @@ const courseCatalog = {
             "computer-architecture/profiling"
           ],
           "page": "programming-languages/jit.html"
+        },
+        {
+          "id": "capstone",
+          "title": "계산기 언어",
+          "titleEn": "Calculator",
+          "question": "작은 계산기 언어로 쓴 `let x = 2 in x * (x + 1)` 은 어휘 분석, 구문 분석, 형 검사, 바이트코드 컴파일, 가상 머신 실행을 거쳐 정말 6 이 될까요?",
+          "format": "과제",
+          "requires": [
+            "programming-languages/scanning",
+            "programming-languages/parse-trees",
+            "programming-languages/typing-rules",
+            "programming-languages/bytecode-compiler",
+            "programming-languages/stack-vm",
+            "programming-languages/runtime-systems"
+          ],
+          "page": "programming-languages/capstone.html"
         }
       ]
     },
@@ -20152,6 +20192,28 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "storage",
+      "title": "스토리지",
+      "titleEn": "Storage",
+      "lessons": [
+        {
+          "id": "photo-journey",
+          "title": "사진의 여정",
+          "titleEn": "Photo journey",
+          "question": "휴대폰으로 찍은 사진 한 장은 '저장'을 누른 뒤, 어디를 거쳐 몇 군데에 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer",
+            "computing-basics/files-folders",
+            "computing-basics/client-server",
+            "os/restart-and-storage",
+            "server-cloud/request-to-device"
+          ],
+          "page": "storage/photo-journey.html"
+        }
+      ]
+    },
+    {
       "id": "ai-intro",
       "title": "AI 입문",
       "titleEn": "Intro to AI",
@@ -21716,6 +21778,7 @@ const courseCatalog = {
     "programming-languages/binding-scope": "programming-languages",
     "programming-languages/references": "programming-languages",
     "programming-languages/evaluation-order": "programming-languages",
+    "programming-languages/capstone": "programming-languages",
     "programming-languages/scanning": "programming-languages",
     "programming-languages/scanner-automata": "programming-languages",
     "programming-languages/grammars": "programming-languages",
@@ -21962,6 +22025,7 @@ const courseCatalog = {
     "server-cloud/paravirt-devices": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
+    "storage/photo-journey": "storage",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",

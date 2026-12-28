@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="작은 계산기 언어로 쓴 `let x = 2 in x * (x + 1)` 은 어휘 분석, 구문 분석, 형 검사, 바이트코드 컴파일, 가상 머신 실행을 거쳐 정말 6 이 될까요?">
+<title>계산기 언어</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2b64a0f673bfcc81"></script>
+<script defer blocking="render" src="./capstone.en.js?v=c72be9f99b77974f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">19장 졸업 과제</p>
+    <h1>계산기 언어</h1>
+    <p>작은 계산기 언어로 쓴 `let x = 2 in x * (x + 1)` 은 어휘 분석, 구문 분석, 형 검사, 바이트코드 컴파일, 가상 머신 실행을 거쳐 정말 6 이 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">기대값과 실행 결과</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">기대값과 실행 결과</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/programming-languages/capstone.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가위표 표시는 따로 시험한 잘못된 입력이다. 스택의 오른쪽이 맨 위다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "작은 계산기 언어로 쓴 `let x = 2 in x * (x + 1)` 은 어휘 분석, 구문 분석, 형 검사, 바이트코드 컴파일, 가상 머신 실행을 거쳐 정말 6 이 될까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기대값",
+   "role": "문제",
+   "title": "실행 전에 답을 적어 둡니다",
+   "body": "작은 계산기 언어로 let x = 2 in x * (x + 1)을 썼습니다. x를 2로 정하고 뒤의 식에 넣으면 2 × 3이므로 6을 기대합니다. 실행 결과가 맞아도 잘못 쓴 식까지 받아 준다면 어떨까요?",
+   "takeaway": "카드에서 x가 쓰인 두 곳에 2를 넣어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "x = 2"
+    ],
+    [
+     "조건",
+     "2 × (2 + 1)"
+    ],
+    [
+     "결과",
+     "기대 6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "검사 기록",
+      "rows": [
+       "기대 6"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0
+      ],
+      "rowTone": {}
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기대값은 6이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "토큰",
+   "role": "해 보기",
+   "title": "첫 시험은 낯선 문자입니다",
+   "body": "어휘 분석은 글자를 토큰으로 나눕니다. let은 한 덩어리이고 괄호도 하나씩 셉니다. 기록의 두 줄을 이어 읽으면 토큰이 열두 개입니다. 따로 넣은 @는 이 언어에서 어떤 토큰도 시작할 수 없어 여기서 거절합니다.",
+   "takeaway": "두 줄의 조각 수를 더하고 가위표 친 입력을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "어휘 분석"
+    ],
+    [
+     "조건",
+     "토큰 12개"
+    ],
+    [
+     "결과",
+     "@ 거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "검사 기록",
+      "rows": [
+       "let x = 2 in",
+       "x * ( x + 1 )",
+       "✕ @ · 어휘"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞줄 다섯 개와 뒷줄 일곱 개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구조",
+   "role": "해 보기",
+   "title": "괄호 안의 덧셈을 묶습니다",
+   "body": "구문 분석은 토큰을 추상 구문 트리로 묶습니다. 두 줄에 걸친 let(x, 2, *(x, +(x, 1)))에서 x에 2를 묶고 곱셈 오른쪽에 덧셈을 둡니다. 따로 넣은 2 + 는 두 토큰을 만들지만 더할 값이 없어 여기서 멈춥니다.",
+   "takeaway": "곱셈 안에 든 덧셈에서 오른쪽 값을 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "구문 분석"
+    ],
+    [
+     "조건",
+     "덧셈 먼저"
+    ],
+    [
+     "결과",
+     "2 + 거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "검사 기록",
+      "rows": [
+       "let(x, 2,",
+       "*(x, +(x, 1)))",
+       "✕ @ · 어휘",
+       "✕ 2 + · 구문"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "2": "red",
+       "3": "red"
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "덧셈의 오른쪽은 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자료형",
+   "role": "해 보기",
+   "title": "두 값이 있어도 더할 수 있을까요?",
+   "body": "이 언어의 덧셈과 곱셈은 정수만 받습니다. x도 1도 정수라 합이 정수이고 곱셈도 형 검사를 통과합니다. 별도로 넣은 true + 1은 모양이 맞지만 true가 참을 나타내는 불리언 값이라 여기서 거절합니다.",
+   "takeaway": "세 오류 중 두 값이 모두 있는 식을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "형 검사"
+    ],
+    [
+     "조건",
+     "정수 × 정수"
+    ],
+    [
+     "결과",
+     "true + 1 거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "검사 기록",
+      "rows": [
+       "let(x, 2,",
+       "*(x, +(x, 1)))",
+       "✕ @ · 어휘",
+       "✕ 2 + · 구문",
+       "정수 × 정수",
+       "✕ true+1 형"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       4
+      ],
+      "rowTone": {
+       "2": "red",
+       "3": "red",
+       "5": "red"
+      }
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "true는 정수가 아니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "명령",
+   "role": "해 보기",
+   "title": "같은 이름을 두 번 읽습니다",
+   "body": "통과한 식을 바이트코드로 옮깁니다. PUSH 2로 올린 값을 STORE x로 꺼내 저장합니다. x가 두 번 나오므로 LOAD x를 두 번 씁니다. 1을 올린 뒤 괄호 안부터 계산하도록 덧셈 ADD와 곱셈 MUL을 차례로 씁니다.",
+   "takeaway": "두 번 나오는 명령을 식의 두 x와 짝지으세요.",
+   "chips": [
+    [
+     "대상",
+     "바이트코드"
+    ],
+    [
+     "조건",
+     "ADD"
+    ],
+    [
+     "결과",
+     "다음 MUL"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "바이트코드",
+      "rows": [
+       "PUSH 2",
+       "STORE x",
+       "LOAD x",
+       "LOAD x",
+       "PUSH 1",
+       "ADD",
+       "MUL"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       5,
+       6
+      ],
+      "rowTone": {}
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "x를 두 번 읽는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스택",
+   "role": "해 보기",
+   "title": "위쪽 두 수를 합 하나로 바꿉니다",
+   "body": "바이트코드 가상 머신이 x를 저장하면 값 스택이 빕니다. x를 두 번 읽고 1을 올리면 오른쪽이 맨 위인 2, 2, 1이 됩니다. ADD가 위의 두 수를 꺼내 3을 올리면 처음 읽은 2와 합 3이 남습니다.",
+   "takeaway": "화살표 양쪽에서 그대로 남는 수를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "값 스택"
+    ],
+    [
+     "조건",
+     "ADD"
+    ],
+    [
+     "결과",
+     "2, 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "바이트코드",
+      "rows": [
+       "PUSH 2",
+       "STORE x",
+       "LOAD x",
+       "LOAD x",
+       "PUSH 1",
+       "ADD",
+       "MUL"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       5,
+       6
+      ],
+      "rowTone": {}
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "name": "바이트코드 가상 머신",
+      "nameSide": "below",
+      "icon": "cpu",
+      "tag": "2, 2, 1 → 2, 3"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     },
+     "run": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 2는 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "곱셈",
+   "role": "답",
+   "title": "실제 출력과 기대값이 같습니다",
+   "body": "MUL이 2와 3을 꺼내 곱하고 6을 스택에 올립니다. 선에 적힌 [6]은 스택에 6만 남았다는 뜻입니다. 이 값을 화면에 출력합니다. 처음에 손으로 구한 값도 6이라 이 입력에 대한 시험은 통과입니다.",
+   "takeaway": "가상 머신에서 화면으로 가는 선을 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "MUL"
+    ],
+    [
+     "조건",
+     "2 × 3"
+    ],
+    [
+     "결과",
+     "통과 6 = 6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "바이트코드",
+      "rows": [
+       "PUSH 2",
+       "STORE x",
+       "LOAD x",
+       "LOAD x",
+       "PUSH 1",
+       "ADD",
+       "MUL"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       5,
+       6
+      ],
+      "rowTone": {}
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "name": "바이트코드 가상 머신",
+      "nameSide": "below",
+      "icon": "cpu",
+      "tag": "2, 2, 1 → 2, 3"
+     },
+     "o": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 116,
+      "h": 72,
+      "nameSide": "left",
+      "ui": {
+       "kind": "text",
+       "label": "✓ 6 = 6",
+       "paper": "green",
+       "ink": "black"
+      },
+      "name": "화면 출력",
+      "sub": "✓ 통과",
+      "tone": "green"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     },
+     "run": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     },
+     "out": {
+      "from": "v",
+      "to": "o",
+      "relation": true,
+      "label": "MUL · 스택 [6]"
+     }
+    },
+    "memo": null
+   },
+   "description": "곱은 6이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오판",
+   "role": "사례",
+   "title": "기대값만 바꾸면 어떻게 될까요?",
+   "body": "괄호를 놓치고 2 × 2 + 1로 계산한 사람이 기대값을 5로 적었습니다. 같은 프로그램의 출력은 여전히 6입니다. 시험이 실패하면 프로그램과 함께 비교 기준도 다시 살펴야 합니다.",
+   "takeaway": "그대로인 출력과 바뀐 기대값을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "출력 6"
+    ],
+    [
+     "조건",
+     "기대 5"
+    ],
+    [
+     "결과",
+     "실패"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "바이트코드",
+      "rows": [
+       "PUSH 2",
+       "STORE x",
+       "LOAD x",
+       "LOAD x",
+       "PUSH 1",
+       "ADD",
+       "MUL"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       5,
+       6
+      ],
+      "rowTone": {}
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "name": "바이트코드 가상 머신",
+      "nameSide": "below",
+      "icon": "cpu",
+      "tag": "2, 2, 1 → 2, 3"
+     },
+     "o": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 116,
+      "h": 72,
+      "nameSide": "left",
+      "ui": {
+       "kind": "text",
+       "label": "✕ 6 ≠ 5",
+       "paper": "pink",
+       "ink": "black"
+      },
+      "name": "화면 출력",
+      "sub": "✕ 실패",
+      "tone": "red"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     },
+     "run": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     },
+     "out": {
+      "from": "v",
+      "to": "o",
+      "relation": true,
+      "label": "MUL · 스택 [6]"
+     }
+    },
+    "memo": null
+   },
+   "description": "출력은 여전히 6이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정",
+   "role": "정리",
+   "title": "출력과 오류 세 건을 함께 판정합니다",
+   "body": "기대값을 6으로 바로잡으면 화면 출력과 같습니다. @는 어휘 분석에서, 2 + 는 구문 분석에서, true + 1은 형 검사에서 멈췄으니 네 시험을 모두 통과했습니다.",
+   "takeaway": "화면의 수를 처음 적어 둔 수와 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "출력 1건"
+    ],
+    [
+     "조건",
+     "거절 3건"
+    ],
+    [
+     "결과",
+     "통과 4건"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "작은 계산기 언어",
+      "head": "let x = 2 in",
+      "value": "x * (x + 1)",
+      "icon": "calculator"
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "바이트코드",
+      "rows": [
+       "PUSH 2",
+       "STORE x",
+       "LOAD x",
+       "LOAD x",
+       "PUSH 1",
+       "ADD",
+       "MUL"
+      ],
+      "w": 120,
+      "rowGap": 3,
+      "rowMarkedLow": true,
+      "rowMarked": [
+       5,
+       6
+      ],
+      "rowTone": {}
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "name": "바이트코드 가상 머신",
+      "nameSide": "below",
+      "icon": "cpu",
+      "tag": "2, 2, 1 → 2, 3"
+     },
+     "o": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 116,
+      "h": 72,
+      "nameSide": "left",
+      "ui": {
+       "kind": "text",
+       "label": "✓ 6 = 6",
+       "paper": "green",
+       "ink": "black"
+      },
+      "name": "화면 출력",
+      "sub": "✓ 통과 4건",
+      "tone": "green"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     },
+     "run": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     },
+     "out": {
+      "from": "v",
+      "to": "o",
+      "relation": true,
+      "label": "MUL · 스택 [6]"
+     }
+    },
+    "memo": null
+   },
+   "description": "출력은 6이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "r": [21, 0], "v": [21, -18], "o": [0, -18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
