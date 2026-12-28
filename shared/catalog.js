@@ -6276,6 +6276,19 @@ const courseCatalog = {
               "ref": "storage/alternate-sites"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "지우기·지키기와 졸업 과제",
+          "titleEn": "Security & capstones",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "47",
+              "ref": "storage/at-rest-encryption"
+            }
+          ]
         }
       ]
     },
@@ -22159,6 +22172,20 @@ const courseCatalog = {
             "linux/io-priority"
           ],
           "page": "storage/backup-window.html"
+        },
+        {
+          "id": "at-rest-encryption",
+          "title": "디스크 암호화",
+          "titleEn": "Disk encryption",
+          "question": "서버에서 빼낸 디스크가 중고 시장에 나왔을 때 그 안의 고객 사진을 아무도 못 읽게 하려면, 무엇을 미리 해 두었어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/dedup",
+            "storage/storage-pools",
+            "computing-basics/encryption",
+            "server-cloud/workload-credentials"
+          ],
+          "page": "storage/at-rest-encryption.html"
         }
       ]
     },
@@ -24665,6 +24692,7 @@ const courseCatalog = {
     "storage/rpo-rto": "storage",
     "storage/methods-by-target": "storage",
     "storage/alternate-sites": "storage",
+    "storage/at-rest-encryption": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
