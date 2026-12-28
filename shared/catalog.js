@@ -6421,6 +6421,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "kubernetes/cluster-parts"
+            },
+            {
+              "id": "10",
+              "ref": "kubernetes/controllers"
             }
           ]
         }
@@ -22789,6 +22793,20 @@ const courseCatalog = {
             "software-engineering/rest"
           ],
           "page": "kubernetes/cluster-parts.html"
+        },
+        {
+          "id": "controllers",
+          "title": "컨트롤러",
+          "titleEn": "Controller",
+          "question": "'주문 앱은 늘 세 개'라고 클러스터에 적어 두었는데 지금 두 개만 돌고 있다면, 누가 그 차이를 알아채고 무엇을 해서 세 개로 맞출까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/thermostat",
+            "kubernetes/cluster-parts",
+            "server-cloud/desired-state",
+            "computing-basics/fault-tolerance"
+          ],
+          "page": "kubernetes/controllers.html"
         }
       ]
     },
@@ -25546,6 +25564,7 @@ const courseCatalog = {
     "kubernetes/tags-digests": "kubernetes",
     "kubernetes/registries": "kubernetes",
     "kubernetes/cluster-parts": "kubernetes",
+    "kubernetes/controllers": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
