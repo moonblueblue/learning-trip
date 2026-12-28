@@ -6226,6 +6226,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "storage/rpo-rto"
+            },
+            {
+              "id": "40",
+              "ref": "storage/methods-by-target"
             }
           ]
         }
@@ -21924,6 +21928,23 @@ const courseCatalog = {
             "os/cow"
           ],
           "page": "storage/pit-copies.html"
+        },
+        {
+          "id": "methods-by-target",
+          "title": "보호 방법 고르기",
+          "titleEn": "Choosing methods",
+          "question": "잃어도 되는 시간이 1시간인 시스템과 0초인 시스템은, 각각 어떤 보호 방법을 섞어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/rpo-rto",
+            "storage/full-incremental",
+            "storage/pit-copies",
+            "server-cloud/standby-modes",
+            "server-cloud/disaster-recovery",
+            "network/sliding-window",
+            "network/delays"
+          ],
+          "page": "storage/methods-by-target.html"
         }
       ]
     },
@@ -24405,6 +24426,7 @@ const courseCatalog = {
     "storage/dedup": "storage",
     "storage/impact-analysis": "storage",
     "storage/rpo-rto": "storage",
+    "storage/methods-by-target": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
