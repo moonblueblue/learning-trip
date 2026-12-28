@@ -5990,10 +5990,14 @@ const courseCatalog = {
             },
             {
               "id": "52",
-              "ref": "server-cloud/tags"
+              "ref": "server-cloud/pricing-models"
             },
             {
               "id": "53",
+              "ref": "server-cloud/tags"
+            },
+            {
+              "id": "54",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6006,11 +6010,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21425,6 +21429,19 @@ const courseCatalog = {
             "server-cloud/provision-vs-config"
           ],
           "page": "server-cloud/replace-not-repair.html"
+        },
+        {
+          "id": "pricing-models",
+          "title": "요금 모델",
+          "titleEn": "Pricing models",
+          "question": "1년 내내 켜 둘 서버, 저녁에만 늘리는 서버, 언제 끊겨도 되는 밤샘 계산은 각각 어떤 가격으로 빌릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/bill",
+            "server-cloud/autoscaling",
+            "server-cloud/cloud-traits"
+          ],
+          "page": "server-cloud/pricing-models.html"
         }
       ]
     },
@@ -24577,6 +24594,7 @@ const courseCatalog = {
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
     "server-cloud/bill": "server-cloud",
+    "server-cloud/pricing-models": "server-cloud",
     "server-cloud/tags": "server-cloud",
     "server-cloud/guardrails": "server-cloud",
     "server-cloud/as-code": "server-cloud",
