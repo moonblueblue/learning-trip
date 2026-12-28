@@ -6036,6 +6036,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "server-cloud/plan-apply"
+            },
+            {
+              "id": "62",
+              "ref": "server-cloud/providers"
             }
           ]
         }
@@ -21572,6 +21576,21 @@ const courseCatalog = {
           "page": "server-cloud/plan-apply.html"
         },
         {
+          "id": "providers",
+          "title": "도구 하나로 두 클라우드 부르기",
+          "titleEn": "Calling two clouds with one tool",
+          "question": "같은 인프라 코드 도구가, 서로 다른 클라우드의 가상망과 가상 머신을 어떻게 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/plan-apply",
+            "server-cloud/desired-state",
+            "server-cloud/cloud-traits",
+            "programming/api",
+            "programming/libraries"
+          ],
+          "page": "server-cloud/providers.html"
+        },
+        {
           "id": "takeover",
           "title": "주소를 넘겨받는 대기 서버",
           "titleEn": "The standby that takes over the address",
@@ -24898,6 +24917,7 @@ const courseCatalog = {
     "server-cloud/as-code": "server-cloud",
     "server-cloud/desired-state": "server-cloud",
     "server-cloud/plan-apply": "server-cloud",
+    "server-cloud/providers": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
