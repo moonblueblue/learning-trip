@@ -6139,6 +6139,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "storage/backup-policy"
+            },
+            {
+              "id": "31",
+              "ref": "storage/impact-analysis"
             }
           ]
         }
@@ -21605,6 +21609,19 @@ const courseCatalog = {
             "storage/silent-corruption"
           ],
           "page": "storage/backup-policy.html"
+        },
+        {
+          "id": "impact-analysis",
+          "title": "업무 영향 분석",
+          "titleEn": "Impact analysis",
+          "question": "쇼핑몰의 주문 시스템과 사내 식당 메뉴 게시판이 함께 멈췄다면, 무엇부터 얼마나 빨리 되살려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/nines",
+            "server-cloud/disaster-recovery",
+            "computer-architecture/faults"
+          ],
+          "page": "storage/impact-analysis.html"
         }
       ]
     },
@@ -24042,6 +24059,7 @@ const courseCatalog = {
     "storage/lvm": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
+    "storage/impact-analysis": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
