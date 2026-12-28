@@ -6617,6 +6617,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "ai-search-reasoning/relaxed-problems"
+            },
+            {
+              "id": "18",
+              "ref": "ai-search-reasoning/weighted-beam"
             }
           ]
         }
@@ -22576,6 +22580,20 @@ const courseCatalog = {
             "algorithms/heuristic-search"
           ],
           "page": "ai-search-reasoning/relaxed-problems.html"
+        },
+        {
+          "id": "weighted-beam",
+          "title": "가중 A*·빔 탐색",
+          "titleEn": "Weighted A* and beam search",
+          "question": "가장 짧은 길이 아니어도 괜찮으니 답을 빨리 받고 싶거나 메모리가 모자랄 때, A\\* 를 어떻게 바꿀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/heuristic-admissible-consistent",
+            "ai-search-reasoning/astar-cumulative-estimated-cost",
+            "ai-search-reasoning/measure-search",
+            "ai-search-reasoning/bidirectional"
+          ],
+          "page": "ai-search-reasoning/weighted-beam.html"
         }
       ]
     },
@@ -23825,6 +23843,7 @@ const courseCatalog = {
     "ai-search-reasoning/greedy-best-first": "ai-search-reasoning",
     "ai-search-reasoning/astar-cumulative-estimated-cost": "ai-search-reasoning",
     "ai-search-reasoning/heuristic-admissible-consistent": "ai-search-reasoning",
-    "ai-search-reasoning/relaxed-problems": "ai-search-reasoning"
+    "ai-search-reasoning/relaxed-problems": "ai-search-reasoning",
+    "ai-search-reasoning/weighted-beam": "ai-search-reasoning"
   }
 };
