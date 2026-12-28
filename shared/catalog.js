@@ -6048,6 +6048,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "server-cloud/state"
+            },
+            {
+              "id": "65",
+              "ref": "server-cloud/team-state"
             }
           ]
         }
@@ -21678,6 +21682,18 @@ const courseCatalog = {
             "os/race"
           ],
           "page": "server-cloud/fencing.html"
+        },
+        {
+          "id": "team-state",
+          "title": "두 사람이 한꺼번에 만든 메일 서버",
+          "titleEn": "The mail server two people made at once",
+          "question": "두 사람이 같은 인프라 코드를 같은 순간에 적용하면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/state",
+            "os/race"
+          ],
+          "page": "server-cloud/team-state.html"
         }
       ]
     },
@@ -25065,6 +25081,7 @@ const courseCatalog = {
     "server-cloud/plan-apply": "server-cloud",
     "server-cloud/providers": "server-cloud",
     "server-cloud/state": "server-cloud",
+    "server-cloud/team-state": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
