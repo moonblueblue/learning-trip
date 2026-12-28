@@ -5908,6 +5908,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "storage/nvme-queues"
+            },
+            {
+              "id": "10",
+              "ref": "storage/iops-throughput"
             }
           ]
         }
@@ -20584,6 +20588,21 @@ const courseCatalog = {
             "linux/long-listing"
           ],
           "page": "storage/nvme-queues.html"
+        },
+        {
+          "id": "iops-throughput",
+          "title": "IOPS",
+          "titleEn": "IOPS",
+          "question": "'초당 500MB' 와 '초당 10만 번'은 같은 SSD 를 두고 함께 할 수 있는 말일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/hdd-access",
+            "computer-architecture/pipelining",
+            "computer-architecture/latency-numbers",
+            "computing-basics/units",
+            "computer-architecture/memory"
+          ],
+          "page": "storage/iops-throughput.html"
         }
       ]
     },
@@ -22627,6 +22646,7 @@ const courseCatalog = {
     "storage/flash-ftl": "storage",
     "storage/wear-trim": "storage",
     "storage/nvme-queues": "storage",
+    "storage/iops-throughput": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
