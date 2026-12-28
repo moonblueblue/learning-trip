@@ -5915,6 +5915,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "devops/sre"
+            },
+            {
+              "id": "5",
+              "ref": "devops/devops-work"
             }
           ]
         }
@@ -20540,6 +20544,22 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "devops/sre.html"
+        },
+        {
+          "id": "devops-work",
+          "title": "데브옵스 업무",
+          "titleEn": "The work",
+          "question": "배달 앱 팀이 한 해 동안 변경을 날마다 안전하게 내보내고 고장을 빨리 거두려면, 어떤 일을 차례로 갖춰야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/app-update",
+            "devops/dev-and-ops",
+            "devops/small-batches",
+            "devops/sre",
+            "linux/sysadmin",
+            "server-cloud/infra-work"
+          ],
+          "page": "devops/devops-work.html"
         }
       ]
     },
@@ -22451,6 +22471,7 @@ const courseCatalog = {
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
     "devops/sre": "devops",
+    "devops/devops-work": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
