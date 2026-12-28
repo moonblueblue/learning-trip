@@ -6706,6 +6706,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "ai-search-reasoning/restarts-annealing"
+            },
+            {
+              "id": "22",
+              "ref": "ai-search-reasoning/genetic-algorithm"
             }
           ]
         }
@@ -22952,6 +22956,21 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "ai-search-reasoning/restarts-annealing.html"
+        },
+        {
+          "id": "genetic-algorithm",
+          "title": "유전 알고리즘",
+          "titleEn": "Genetic algorithm",
+          "question": "좋은 배치 몇 개를 반씩 잘라 이어 붙이면 더 좋은 배치가 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/restarts-annealing",
+            "ai-search-reasoning/hill-climbing",
+            "ai-search-reasoning/weighted-beam",
+            "math/permutations-combinations",
+            "programming/random"
+          ],
+          "page": "ai-search-reasoning/genetic-algorithm.html"
         }
       ]
     },
@@ -24221,6 +24240,7 @@ const courseCatalog = {
     "ai-search-reasoning/weighted-beam": "ai-search-reasoning",
     "ai-search-reasoning/hill-climbing": "ai-search-reasoning",
     "ai-search-reasoning/local-optima": "ai-search-reasoning",
-    "ai-search-reasoning/restarts-annealing": "ai-search-reasoning"
+    "ai-search-reasoning/restarts-annealing": "ai-search-reasoning",
+    "ai-search-reasoning/genetic-algorithm": "ai-search-reasoning"
   }
 };
