@@ -5871,6 +5871,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "storage/logical-blocks"
+            },
+            {
+              "id": "6",
+              "ref": "storage/hdd-access"
             }
           ]
         }
@@ -20412,6 +20416,21 @@ const courseCatalog = {
             "computer-architecture/memory"
           ],
           "page": "storage/logical-blocks.html"
+        },
+        {
+          "id": "hdd-access",
+          "title": "순차·임의 접근",
+          "titleEn": "Seq vs random",
+          "question": "같은 하드 디스크에서 100MB 를 한 번에 이어 읽을 때와 4KB 씩 흩어진 2만 5천 곳에서 읽을 때, 걸리는 시간은 몇 배 차이 날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/logical-blocks",
+            "computer-architecture/storage-devices",
+            "os/disk-scheduling",
+            "computer-architecture/locality",
+            "computing-basics/units"
+          ],
+          "page": "storage/hdd-access.html"
         }
       ]
     },
@@ -22335,6 +22354,7 @@ const courseCatalog = {
     "storage/where-to-keep": "storage",
     "storage/storage-work": "storage",
     "storage/logical-blocks": "storage",
+    "storage/hdd-access": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "ai-intro/photo-search": "ai-intro",
