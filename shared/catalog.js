@@ -6802,6 +6802,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "ai-search-reasoning/game-tree-minimax"
+            },
+            {
+              "id": "24",
+              "ref": "ai-search-reasoning/alpha-beta-branch-pruning"
             }
           ]
         }
@@ -23272,6 +23276,19 @@ const courseCatalog = {
             "programming/recursion"
           ],
           "page": "ai-search-reasoning/game-tree-minimax.html"
+        },
+        {
+          "id": "alpha-beta-branch-pruning",
+          "title": "알파-베타 가지치기",
+          "titleEn": "Alpha-beta pruning",
+          "question": "미니맥스 탐색으로 리프 노드 아홉 개를 모두 봐야 했던 트리에서, 어떤 리프 노드는 보지 않아도 첫 수가 같다는 것을 어떻게 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/game-tree-minimax",
+            "algorithms/backtracking",
+            "algorithms/branch-and-bound"
+          ],
+          "page": "ai-search-reasoning/alpha-beta-branch-pruning.html"
         }
       ]
     },
@@ -24556,6 +24573,7 @@ const courseCatalog = {
     "ai-search-reasoning/local-optima": "ai-search-reasoning",
     "ai-search-reasoning/restarts-annealing": "ai-search-reasoning",
     "ai-search-reasoning/genetic-algorithm": "ai-search-reasoning",
-    "ai-search-reasoning/game-tree-minimax": "ai-search-reasoning"
+    "ai-search-reasoning/game-tree-minimax": "ai-search-reasoning",
+    "ai-search-reasoning/alpha-beta-branch-pruning": "ai-search-reasoning"
   }
 };

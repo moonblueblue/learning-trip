@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="미니맥스 탐색으로 리프 노드 아홉 개를 모두 봐야 했던 트리에서, 어떤 리프 노드는 보지 않아도 첫 수가 같다는 것을 어떻게 알 수 있을까요?">
+<title>알파-베타 가지치기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=31b45fb057be508d"></script>
+<script defer blocking="render" src="./alpha-beta-branch-pruning.en.js?v=2ef75c3fe102c7d1"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 상대가 있을 때 · 게임 탐색</p>
+    <h1>알파-베타 가지치기</h1>
+    <p>미니맥스 탐색으로 리프 노드 아홉 개를 모두 봐야 했던 트리에서, 어떤 리프 노드는 보지 않아도 첫 수가 같다는 것을 어떻게 알 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">확보한 값과 남은 답</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">확보한 값과 남은 답</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/alpha-beta-branch-pruning.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// A와 B와 C는 내 첫 수다. 초록은 읽은 점수이고 물음표는 아직 모르는 값이다. 가위표는 건너뛴 답이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "미니맥스 탐색으로 리프 노드 아홉 개를 모두 봐야 했던 트리에서, 어떤 리프 노드는 보지 않아도 첫 수가 같다는 것을 어떻게 알 수 있을까요?",
+ "terms": [
+  {
+   "term": "알파-베타 가지치기",
+   "meaning": "두 경계가 만나거나 엇갈리면 남은 가지를 생략하는 탐색",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아홉 답",
+   "role": "문제",
+   "title": "첫 수를 정하려면 아홉 칸을 다 봐야 할까요?",
+   "body": "앞에서 살펴본 점수 게임입니다. 나는 첫 수 A와 B와 C 중 하나를 고르고 상대는 그 줄에서 내 점수가 가장 낮은 답을 고릅니다. 아홉 점수를 전부 비교한 미니맥스 탐색에서는 A로 3점을 확보했습니다. 이제 점수를 하나씩 다시 열어 보겠습니다.",
+   "takeaway": "글자가 적힌 첫 칸을 빼고 점수 칸을 세세요.",
+   "chips": [
+    [
+     "조건",
+     "미니맥스"
+    ],
+    [
+     "행동·계산",
+     "3 × 3 = 9"
+    ],
+    [
+     "결과",
+     "A 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "리프 9개",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "12",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "14",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "나 최대",
+      "sub": "α = −∞",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "상대 최소",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "상대 최소",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "상대 최소",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area1": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "모든 답을 본 경우",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 가지에 답이 세 개씩 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확보한 점수",
+   "role": "해 보기",
+   "title": "A를 다 보면 무엇을 기억할까요?",
+   "body": "아직 아무 수도 보지 않았을 때 내 보장값 α는 음의 무한대에서 시작합니다. A의 3과 12와 8을 읽으면 상대가 내게 남길 최솟값은 3입니다. 나는 언제든 A를 택할 수 있으므로 이제 적어도 3점을 받습니다. 이 3을 다음 가지로 가져갑니다.",
+   "takeaway": "A의 가장 작은 값이 위 원판에 남는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "A 3 · 12 · 8"
+    ],
+    [
+     "행동·계산",
+     "상대 최소 3"
+    ],
+    [
+     "결과",
+     "α = 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "본 곳 3개",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "12",
+         "colour": "green"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "나 최대",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "상대 최소",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "상대 최소",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area2": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "내가 확보한 하한 α",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 3보다 낮은 답은 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 답 하나",
+   "role": "해 보기",
+   "title": "B에서 2 하나만 보아도 알 수 있는 것은요?",
+   "body": "위에서 B로 내려갈 때 두 경계 α와 β를 함께 넘깁니다. 상대가 지금까지 찾은 답 중 가장 작은 내 점수를 β라고 합니다. B에서는 양의 무한대로 시작한 β가 첫 답을 보자 2가 됩니다. 나머지 두 값이 아무리 커도 상대는 이미 2를 고를 수 있습니다. B의 정확한 값은 아직 모릅니다.",
+   "takeaway": "B의 두 물음표를 그대로 두고 α와 β를 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "α 3 · β +∞"
+    ],
+    [
+     "행동·계산",
+     "B 2 → β 2"
+    ],
+    [
+     "결과",
+     "β < α"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "본 곳 4개",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "12",
+         "colour": "green"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "나 최대",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "α3 β2",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "상대 최소",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area3": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "B로 전달 · α 3 · β +∞",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 최솟값은 2 이하이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈출 곳",
+   "role": "해 보기",
+   "title": "4와 6을 읽지 않아도 될까요?",
+   "body": "β가 α보다 작거나 같으면 지금 가지로는 더 좋은 선택을 만들 수 없습니다. B에서 아직 읽지 않은 두 칸을 건너뜁니다. 첫 화면에서 보았던 4와 6입니다. 그 자리에 1이 숨어 있어도 B의 최솟값이 더 낮아질 뿐입니다. 같은 값이면 먼저 본 수를 남깁니다.",
+   "takeaway": "B의 첫 칸과 뒤의 가위표 두 개를 구분하세요.",
+   "chips": [
+    [
+     "조건",
+     "α = 3"
+    ],
+    [
+     "행동·계산",
+     "β = 2"
+    ],
+    [
+     "결과",
+     "β ≤ α"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "× 4 · 6 제외",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "12",
+         "colour": "green"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "나 최대",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "α3 β2",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "상대 최소",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area4": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "알파-베타 가지치기 · B 중단",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "2는 읽고 나머지 두 칸은 읽지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 가지",
+   "role": "해 보기",
+   "title": "C도 첫 칸에서 멈출까요?",
+   "body": "위에서 C로 내려갈 때도 α는 3이고 상한 β는 양의 무한대입니다. B에서 찾은 답은 C에서 쓸 수 없습니다. 14를 보고 5를 봐도 둘 다 3보다 큽니다. 마지막 2를 봐야 3을 넘지 못한다는 것을 압니다.",
+   "takeaway": "C에서 3 이하인 수가 몇 번째인지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "α 3 · β +∞"
+    ],
+    [
+     "행동·계산",
+     "β 14 → 5 → 2"
+    ],
+    [
+     "결과",
+     "C 3개 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "본 곳 7개",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "12",
+         "colour": "green"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "14",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "나 최대",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "α3 β2",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "area5": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "알파-베타 가지치기 · C로 α 3 · β +∞ 전달",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "n": {
+      "from": "r",
+      "to": "n",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "C에서는 세 칸 모두 읽는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 답",
+   "role": "답",
+   "title": "두 칸을 덜 보고도 답이 같나요?",
+   "body": "첫 가지에서 세 칸, 둘째에서 한 칸, 셋째에서 세 칸을 읽었습니다. 모두 일곱 칸입니다. A는 3이고 B와 C는 2 이하라 첫 수는 그대로 A입니다. 이렇게 두 경계를 들고 내려가며 결과에 영향을 주지 못하는 나머지를 건너뛰는 방법을 알파-베타 가지치기라고 합니다.",
+   "takeaway": "초록 점수 칸만 세고 처음의 아홉 칸과 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "9 − 2"
+    ],
+    [
+     "행동·계산",
+     "3 + 1 + 3 = 7"
+    ],
+    [
+     "결과",
+     "A 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "본 곳 7개",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "12",
+         "colour": "green"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "14",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "A · 3",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area6": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "알파-베타 가지치기",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "3과 1과 3을 더하면 7이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순서 바꾸기",
+   "role": "사례",
+   "title": "C에서도 2를 먼저 보면요?",
+   "body": "C에서 답을 살피는 순서만 2와 14와 5로 바꿉니다. 상대가 내 점수를 바로 2로 낮출 수 있으므로 뒤의 두 답도 볼 필요가 없습니다. 이번에는 다섯 칸만 읽습니다. 좋은 수란 이 차례의 사람에게 좋은 수입니다. 상대 차례에는 내 점수가 낮은 답을 먼저 봅니다.",
+   "takeaway": "B와 C에서 각각 읽은 초록 칸을 세세요.",
+   "chips": [
+    [
+     "조건",
+     "C 2 · 14 · 5"
+    ],
+    [
+     "행동·계산",
+     "3 + 1 + 1 = 5"
+    ],
+    [
+     "결과",
+     "A 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "본 곳 5개",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "12",
+         "colour": "green"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "A · 3",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area7": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "알파-베타 가지치기 · 좋은 답 먼저",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B와 C에서 하나씩 읽었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 시간",
+   "role": "사례",
+   "title": "좋은 수를 먼저 보면 얼마나 더 깊이 갈까요?",
+   "body": "한 곳에서 뻗는 수가 b개이고 깊이가 m이면 전부 펼칠 때 리프는 b의 m제곱 개입니다. 매번 좋은 수부터 보는 이상적인 경우에는 약 b의 (m ÷ 2)제곱 규모만 봅니다. b가 4라면 보통 깊이 3과 좋은 순서의 깊이 6에서 지수가 3으로 같습니다. 같은 시간에 약 두 배 깊이라는 뜻이며 정확한 개수를 보장하지는 않습니다.",
+   "takeaway": "전부 보는 F와 가지를 치는 P의 깊이와 지수를 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "F b의 m제곱"
+    ],
+    [
+     "행동·계산",
+     "P 지수 약 m ÷ 2"
+    ],
+    [
+     "결과",
+     "같은 시간 약 2배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "깊이 · 지수",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "F",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "P",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "A · 3",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area8": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "F 전수 · P 알파-베타 가지치기",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "깊이 6의 절반은 3이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경계 비교",
+   "role": "정리",
+   "title": "보지 않을 곳은 무엇으로 정할까요?",
+   "body": "처음 순서로 돌아옵니다. 내가 이미 확보한 α가 3인데 상대가 내 점수를 β인 2까지 낮출 수 있습니다. 남은 답을 더 봐도 이 가지가 A보다 좋아지지 않습니다. 다음 가지에서는 다시 그곳의 답으로 경계를 좁혀야 합니다.",
+   "takeaway": "처음 순서에서는 어느 줄에만 가위표가 남는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "β ≤ α"
+    ],
+    [
+     "행동·계산",
+     "7 / 9"
+    ],
+    [
+     "결과",
+     "A 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-grid",
+      "name": "본 곳 7개",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "12",
+         "colour": "green"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        },
+        {
+         "value": "×",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "C",
+         "colour": "white"
+        },
+        {
+         "value": "14",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "r": {
+      "type": "node",
+      "icon": "map-pin",
+      "name": "A · 3",
+      "sub": "α = 3",
+      "nameSide": "right",
+      "nameShift": -15,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "A",
+      "sub": "β = 3",
+      "nameSide": "below",
+      "nameShift": -6,
+      "nameGap": 20,
+      "state": "marked"
+     },
+     "m": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "B",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 0,
+      "nameGap": 20
+     },
+     "n": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "C",
+      "sub": "β = 2",
+      "nameSide": "below",
+      "nameShift": 6,
+      "nameGap": 20
+     },
+     "area9": {
+      "type": "zone",
+      "around": [
+       "r",
+       "l",
+       "m",
+       "n",
+       "q"
+      ],
+      "name": "알파-베타 가지치기",
+      "clear": "all",
+      "room": 6.8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "l": {
+      "from": "l",
+      "to": "r",
+      "relation": true
+     },
+     "m": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     },
+     "n": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 두 칸을 건너뛰었다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [-12.25, 5.4], "r": [0, 9], "l": [0, 0], "m": [5.75, 3.25], "n": [9, 9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
