@@ -6387,18 +6387,22 @@ const courseCatalog = {
             },
             {
               "id": "4",
-              "ref": "kubernetes/container-images"
+              "ref": "kubernetes/k8s-work"
             },
             {
               "id": "5",
-              "ref": "kubernetes/image-layers"
+              "ref": "kubernetes/container-images"
             },
             {
               "id": "6",
-              "ref": "kubernetes/tags-digests"
+              "ref": "kubernetes/image-layers"
             },
             {
               "id": "7",
+              "ref": "kubernetes/tags-digests"
+            },
+            {
+              "id": "8",
               "ref": "kubernetes/registries"
             }
           ]
@@ -22715,6 +22719,21 @@ const courseCatalog = {
             "software-engineering/builds"
           ],
           "page": "kubernetes/what-k8s-does.html"
+        },
+        {
+          "id": "k8s-work",
+          "title": "운영 업무",
+          "titleEn": "The work",
+          "question": "배달 앱을 쿠버네티스에 올려 한 해를 운영하려면, 맡은 사람은 어떤 일을 차례로 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/lunch-rush",
+            "kubernetes/thermostat",
+            "kubernetes/what-k8s-does",
+            "server-cloud/infra-work",
+            "linux/sysadmin"
+          ],
+          "page": "kubernetes/k8s-work.html"
         }
       ]
     },
@@ -25438,6 +25457,7 @@ const courseCatalog = {
     "kubernetes/lunch-rush": "kubernetes",
     "kubernetes/thermostat": "kubernetes",
     "kubernetes/what-k8s-does": "kubernetes",
+    "kubernetes/k8s-work": "kubernetes",
     "kubernetes/container-images": "kubernetes",
     "kubernetes/image-layers": "kubernetes",
     "kubernetes/tags-digests": "kubernetes",
