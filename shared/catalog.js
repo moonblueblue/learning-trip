@@ -5863,6 +5863,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "server-cloud/shared-responsibility"
+            },
+            {
+              "id": "30",
+              "ref": "server-cloud/regions-zones"
             }
           ]
         },
@@ -5874,7 +5878,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "server-cloud/nines"
             }
           ]
@@ -20562,6 +20566,21 @@ const courseCatalog = {
           "page": "server-cloud/elasticity-metering.html"
         },
         {
+          "id": "regions-zones",
+          "title": "서울을 고르면 서버가 놓이는 곳",
+          "titleEn": "Where a server goes when you choose Seoul",
+          "question": "클라우드 화면에서 지역을 '서울'로 고르면, 내 서버는 서울의 데이터 센터 한 곳에 놓일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/failure-domains",
+            "server-cloud/request-to-device",
+            "computer-architecture/latency-numbers",
+            "network/video-cdn",
+            "computing-basics/personal-data"
+          ],
+          "page": "server-cloud/regions-zones.html"
+        },
+        {
           "id": "service-models",
           "title": "어디까지 맡기고 빌릴까",
           "titleEn": "How much to hand over when renting",
@@ -22994,6 +23013,7 @@ const courseCatalog = {
     "server-cloud/service-models": "server-cloud",
     "server-cloud/deployment-models": "server-cloud",
     "server-cloud/shared-responsibility": "server-cloud",
+    "server-cloud/regions-zones": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
