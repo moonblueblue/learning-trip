@@ -6323,6 +6323,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "kubernetes/lunch-rush"
+            },
+            {
+              "id": "2",
+              "ref": "kubernetes/container-images"
             }
           ]
         }
@@ -22305,6 +22309,24 @@ const courseCatalog = {
             "server-cloud/request-to-device"
           ],
           "page": "kubernetes/lunch-rush.html"
+        },
+        {
+          "id": "container-images",
+          "title": "컨테이너 이미지",
+          "titleEn": "Container image",
+          "question": "노트북에서 잘 도는 주문 앱을 서버 열 대에 똑같이 띄우려면, 코드 말고 무엇을 함께 싸서 보내야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/lunch-rush",
+            "os/virtualization",
+            "os/dynamic-linking",
+            "linux/repositories",
+            "linux/packages",
+            "server-cloud/imaging",
+            "server-cloud/instances",
+            "software-engineering/builds"
+          ],
+          "page": "kubernetes/container-images.html"
         }
       ]
     },
@@ -24868,6 +24890,7 @@ const courseCatalog = {
     "storage/at-rest-encryption": "storage",
     "storage/sanitization": "storage",
     "kubernetes/lunch-rush": "kubernetes",
+    "kubernetes/container-images": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
