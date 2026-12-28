@@ -5851,6 +5851,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "server-cloud/elasticity-metering"
+            },
+            {
+              "id": "27",
+              "ref": "server-cloud/service-models"
             }
           ]
         }
@@ -20472,6 +20476,19 @@ const courseCatalog = {
             "server-cloud/own-or-rent"
           ],
           "page": "server-cloud/elasticity-metering.html"
+        },
+        {
+          "id": "service-models",
+          "title": "어디까지 맡기고 빌릴까",
+          "titleEn": "How much to hand over when renting",
+          "question": "가게 주문 앱을 빌린 가상 머신에 올릴 때, 빌린 실행 환경에 올릴 때, 다 만든 주문 서비스를 빌려 쓸 때, 가게가 직접 챙길 것은 각각 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/elasticity-metering",
+            "server-cloud/infra-work",
+            "computing-basics/os-layers"
+          ],
+          "page": "server-cloud/service-models.html"
         }
       ]
     },
@@ -22712,6 +22729,7 @@ const courseCatalog = {
     "server-cloud/failure-domains": "server-cloud",
     "server-cloud/cloud-traits": "server-cloud",
     "server-cloud/elasticity-metering": "server-cloud",
+    "server-cloud/service-models": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
