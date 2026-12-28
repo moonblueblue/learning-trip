@@ -5891,6 +5891,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "devops/app-update"
+            },
+            {
+              "id": "2",
+              "ref": "devops/dev-and-ops"
             }
           ]
         }
@@ -20430,6 +20434,19 @@ const courseCatalog = {
             "server-cloud/request-to-device"
           ],
           "page": "devops/app-update.html"
+        },
+        {
+          "id": "dev-and-ops",
+          "title": "개발과 운영",
+          "titleEn": "Dev and ops",
+          "question": "새 기능을 빨리 내고 싶은 개발 팀과 서버가 멈추지 않기를 바라는 운영 팀이 따로 있어, 개발 팀은 다 만든 것을 넘기기만 하고 운영 팀은 석 달에 한 번만 받아 깐다면 어떤 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/app-update",
+            "software-engineering/teamwork",
+            "software-engineering/agile"
+          ],
+          "page": "devops/dev-and-ops.html"
         }
       ]
     },
@@ -22319,6 +22336,7 @@ const courseCatalog = {
     "storage/storage-work": "storage",
     "storage/logical-blocks": "storage",
     "devops/app-update": "devops",
+    "devops/dev-and-ops": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
