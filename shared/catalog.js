@@ -6240,6 +6240,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "storage/block-file-object"
+            },
+            {
+              "id": "33",
+              "ref": "storage/object-vs-file"
             }
           ]
         },
@@ -6251,19 +6255,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6276,19 +6280,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/clones"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6301,35 +6305,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/backup-window"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/dedup"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6342,11 +6346,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/sanitization"
             }
           ]
@@ -22284,6 +22288,19 @@ const courseCatalog = {
           "page": "storage/block-file-object.html"
         },
         {
+          "id": "object-vs-file",
+          "title": "키 접두사",
+          "titleEn": "Key prefix",
+          "question": "사진 폴더 이름 하나를 바꾸는 일이 파일 스토리지에서는 1초인데, 객체 스토리지에서는 왜 몇 시간이 걸릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/block-file-object",
+            "os/read-path",
+            "linux/fields"
+          ],
+          "page": "storage/object-vs-file.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -25292,6 +25309,7 @@ const courseCatalog = {
     "storage/thin-provisioning": "storage",
     "storage/storage-pools": "storage",
     "storage/block-file-object": "storage",
+    "storage/object-vs-file": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
