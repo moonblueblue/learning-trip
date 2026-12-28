@@ -5953,6 +5953,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "server-cloud/replace-not-repair"
+            },
+            {
+              "id": "48",
+              "ref": "server-cloud/capacity"
             }
           ]
         },
@@ -5964,15 +5968,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5985,19 +5989,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "server-cloud/pricing-models"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6010,11 +6014,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21431,6 +21435,21 @@ const courseCatalog = {
           "page": "server-cloud/replace-not-repair.html"
         },
         {
+          "id": "capacity",
+          "title": "행사 전에 세어 두는 자리",
+          "titleEn": "Counting the room before the event",
+          "question": "자동 확장이 있는데도, 연말 행사 전에 따로 준비해야 하는 것은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/replace-not-repair",
+            "server-cloud/resource-hierarchy",
+            "server-cloud/regions-zones",
+            "server-cloud/machines-fail",
+            "computer-architecture/benchmarks"
+          ],
+          "page": "server-cloud/capacity.html"
+        },
+        {
           "id": "pricing-models",
           "title": "요금 모델",
           "titleEn": "Pricing models",
@@ -24590,6 +24609,7 @@ const courseCatalog = {
     "server-cloud/bigger-or-more": "server-cloud",
     "server-cloud/autoscaling": "server-cloud",
     "server-cloud/replace-not-repair": "server-cloud",
+    "server-cloud/capacity": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
