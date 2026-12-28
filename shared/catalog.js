@@ -6220,6 +6220,10 @@ const courseCatalog = {
             },
             {
               "id": "37",
+              "ref": "storage/clones"
+            },
+            {
+              "id": "38",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6232,35 +6236,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/backup-window"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/dedup"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -22044,6 +22048,19 @@ const courseCatalog = {
           "page": "storage/cow-vs-row.html"
         },
         {
+          "id": "clones",
+          "title": "클론",
+          "titleEn": "Clone",
+          "question": "골든 이미지 하나로 개발용 가상 머신 디스크 50개를 1분 만에 만들고 저마다 고쳐 쓰게 하려면, 스냅숏과 무엇이 달라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/cow-vs-row",
+            "server-cloud/imaging",
+            "server-cloud/snapshots"
+          ],
+          "page": "storage/clones.html"
+        },
+        {
           "id": "methods-by-target",
           "title": "보호 방법 고르기",
           "titleEn": "Choosing methods",
@@ -24600,6 +24617,7 @@ const courseCatalog = {
     "storage/erasure-coding": "storage",
     "storage/pit-copies": "storage",
     "storage/cow-vs-row": "storage",
+    "storage/clones": "storage",
     "storage/consistent-snapshots": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-window": "storage",
