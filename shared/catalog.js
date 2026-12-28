@@ -5875,6 +5875,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "권한과 가상 네트워크",
+          "titleEn": "IAM & VPCs",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "32",
+              "ref": "server-cloud/resource-hierarchy"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "가용성",
           "titleEn": "Availability",
@@ -5882,15 +5895,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5903,7 +5916,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/bill"
             }
           ]
@@ -6027,6 +6040,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "RAID와 볼륨",
+          "titleEn": "RAID & volumes",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "22",
+              "ref": "storage/striping"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "백업과 복구",
           "titleEn": "Backup & recovery",
@@ -6034,11 +6060,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "storage/backup-policy"
             }
           ]
@@ -20837,6 +20863,20 @@ const courseCatalog = {
             "server-cloud/own-or-rent"
           ],
           "page": "server-cloud/bill.html"
+        },
+        {
+          "id": "resource-hierarchy",
+          "title": "자원 계층",
+          "titleEn": "Resource hierarchy",
+          "question": "회사가 개발용 서버와 운영용 서버를 한데 섞지 않으려면, 클라우드 안에서 무엇으로 어떻게 나눠 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/instances",
+            "server-cloud/regions-zones",
+            "os/what-os-does",
+            "math/trees-math"
+          ],
+          "page": "server-cloud/resource-hierarchy.html"
         }
       ]
     },
@@ -21169,6 +21209,21 @@ const courseCatalog = {
             "os/file-operations"
           ],
           "page": "storage/late-errors.html"
+        },
+        {
+          "id": "striping",
+          "title": "스트라이핑",
+          "titleEn": "Striping",
+          "question": "디스크 네 대에 파일을 번갈아 나눠 쓰면 큰 파일 읽기는 네 배 빨라지는데, 그중 한 대가 고장 나면 무엇을 잃을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/hdd-access",
+            "computer-architecture/raid",
+            "computer-architecture/faults",
+            "server-cloud/machines-fail",
+            "math/independence"
+          ],
+          "page": "storage/striping.html"
         },
         {
           "id": "full-incremental",
@@ -23480,6 +23535,7 @@ const courseCatalog = {
     "server-cloud/shared-responsibility": "server-cloud",
     "server-cloud/regions-zones": "server-cloud",
     "server-cloud/instances": "server-cloud",
+    "server-cloud/resource-hierarchy": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
@@ -23505,6 +23561,7 @@ const courseCatalog = {
     "storage/fsync-directory": "storage",
     "storage/cache-flush": "storage",
     "storage/late-errors": "storage",
+    "storage/striping": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
