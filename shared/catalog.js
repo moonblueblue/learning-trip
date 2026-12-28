@@ -6213,6 +6213,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "storage/cow-vs-row"
+            },
+            {
+              "id": "37",
+              "ref": "storage/consistent-snapshots"
             }
           ]
         },
@@ -6224,31 +6228,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/dedup"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -22049,6 +22053,21 @@ const courseCatalog = {
             "server-cloud/failure-domains"
           ],
           "page": "storage/alternate-sites.html"
+        },
+        {
+          "id": "consistent-snapshots",
+          "title": "일관 스냅숏",
+          "titleEn": "Consistent snapshots",
+          "question": "주문 기록 프로그램이 돌던 볼륨을 스냅숏으로 되돌렸더니, 왜 그 프로그램이 '복구 중'부터 시작할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/pit-copies",
+            "storage/fsync-directory",
+            "os/journaling",
+            "os/read-path",
+            "server-cloud/snapshots"
+          ],
+          "page": "storage/consistent-snapshots.html"
         }
       ]
     },
@@ -24542,6 +24561,7 @@ const courseCatalog = {
     "storage/erasure-coding": "storage",
     "storage/pit-copies": "storage",
     "storage/cow-vs-row": "storage",
+    "storage/consistent-snapshots": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/dedup": "storage",
