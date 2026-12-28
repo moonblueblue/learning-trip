@@ -5998,6 +5998,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "storage/fsync-directory"
+            },
+            {
+              "id": "20",
+              "ref": "storage/cache-flush"
             }
           ]
         },
@@ -6009,11 +6013,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "storage/backup-policy"
             }
           ]
@@ -21076,6 +21080,19 @@ const courseCatalog = {
           "page": "storage/fsync-directory.html"
         },
         {
+          "id": "cache-flush",
+          "title": "캐시 비우기",
+          "titleEn": "Flushes",
+          "question": "fsync 가 '끝났다'고 돌려준 뒤에 전원이 나갔는데도 데이터가 사라졌다면, 어느 층이 먼저 '끝났다'고 답한 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/fsync-directory",
+            "storage/write-path",
+            "server-cloud/power-path"
+          ],
+          "page": "storage/cache-flush.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -23390,6 +23407,7 @@ const courseCatalog = {
     "storage/silent-corruption": "storage",
     "storage/write-path": "storage",
     "storage/fsync-directory": "storage",
+    "storage/cache-flush": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
