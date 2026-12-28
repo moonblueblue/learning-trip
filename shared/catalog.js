@@ -6855,6 +6855,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "ai-search-reasoning/alpha-beta-branch-pruning"
+            },
+            {
+              "id": "25",
+              "ref": "ai-search-reasoning/horizon-effect"
             }
           ]
         }
@@ -23487,6 +23491,20 @@ const courseCatalog = {
             "algorithms/branch-and-bound"
           ],
           "page": "ai-search-reasoning/alpha-beta-branch-pruning.html"
+        },
+        {
+          "id": "horizon-effect",
+          "title": "수평선 효과",
+          "titleEn": "Horizon effect",
+          "question": "체스처럼 끝까지 펼칠 수 없는 게임에서, 몇 수 앞에서 멈춘 판의 좋고 나쁨은 무엇으로 정하고, 그렇게 멈추면 무엇을 놓칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/alpha-beta-branch-pruning",
+            "ai-search-reasoning/game-tree-minimax",
+            "ai-search-reasoning/astar-cumulative-estimated-cost",
+            "ai-search-reasoning/depth-limits"
+          ],
+          "page": "ai-search-reasoning/horizon-effect.html"
         }
       ]
     },
@@ -24782,6 +24800,7 @@ const courseCatalog = {
     "ai-search-reasoning/restarts-annealing": "ai-search-reasoning",
     "ai-search-reasoning/genetic-algorithm": "ai-search-reasoning",
     "ai-search-reasoning/game-tree-minimax": "ai-search-reasoning",
-    "ai-search-reasoning/alpha-beta-branch-pruning": "ai-search-reasoning"
+    "ai-search-reasoning/alpha-beta-branch-pruning": "ai-search-reasoning",
+    "ai-search-reasoning/horizon-effect": "ai-search-reasoning"
   }
 };
