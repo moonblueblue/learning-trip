@@ -5832,6 +5832,19 @@ const courseCatalog = {
               "ref": "server-cloud/failure-domains"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "클라우드",
+          "titleEn": "Cloud basics",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "24",
+              "ref": "server-cloud/cloud-traits"
+            }
+          ]
         }
       ]
     },
@@ -20368,6 +20381,21 @@ const courseCatalog = {
             "os/data-protection"
           ],
           "page": "server-cloud/snapshots.html"
+        },
+        {
+          "id": "cloud-traits",
+          "title": "클라우드 컴퓨팅이라 부를 수 있는 조건",
+          "titleEn": "What it takes to be cloud computing",
+          "question": "서버를 빌리는 데 전화하고 계약서를 쓰고 사흘을 기다려야 한다면, 그것도 클라우드라 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/own-or-rent",
+            "server-cloud/infra-work",
+            "server-cloud/consolidation",
+            "os/sharing-cpu",
+            "programming/api"
+          ],
+          "page": "server-cloud/cloud-traits.html"
         }
       ]
     },
@@ -22460,6 +22488,7 @@ const courseCatalog = {
     "server-cloud/power-path": "server-cloud",
     "server-cloud/facility-tiers": "server-cloud",
     "server-cloud/failure-domains": "server-cloud",
+    "server-cloud/cloud-traits": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
