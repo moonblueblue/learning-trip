@@ -6273,6 +6273,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "storage/buckets"
+            },
+            {
+              "id": "39",
+              "ref": "storage/object-versions"
             }
           ]
         },
@@ -6284,19 +6288,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6309,19 +6313,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/clones"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6334,35 +6338,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/backup-window"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/dedup"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6375,11 +6379,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/sanitization"
             }
           ]
@@ -22729,6 +22733,20 @@ const courseCatalog = {
             "server-cloud/team-state"
           ],
           "page": "storage/buckets.html"
+        },
+        {
+          "id": "object-versions",
+          "title": "객체 버전",
+          "titleEn": "Object version",
+          "question": "스토리지 버킷의 사진을 잘못 덮어쓰고 지웠는데도 어제 판을 되찾으려면, 그 버킷은 무엇을 남겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/buckets",
+            "storage/ways-to-lose",
+            "os/overlay",
+            "programming/dictionaries"
+          ],
+          "page": "storage/object-versions.html"
         }
       ]
     },
@@ -25668,6 +25686,7 @@ const courseCatalog = {
     "storage/iscsi": "storage",
     "storage/multipath": "storage",
     "storage/buckets": "storage",
+    "storage/object-versions": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
