@@ -5928,6 +5928,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "storage/cache-effect"
+            },
+            {
+              "id": "13",
+              "ref": "storage/measure-io"
             }
           ]
         }
@@ -20689,6 +20693,23 @@ const courseCatalog = {
             "linux/memory-pressure"
           ],
           "page": "storage/cache-effect.html"
+        },
+        {
+          "id": "measure-io",
+          "title": "입출력 재기",
+          "titleEn": "Measuring I/O",
+          "question": "웹 서버가 느린 날 iostat 에 await 40ms 와 %util 100% 가 찍혔다면, 디스크를 더 빠른 것으로 바꾸면 해결될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/iops-throughput",
+            "storage/queue-depth",
+            "storage/cache-effect",
+            "linux/bottlenecks",
+            "computer-architecture/benchmarks",
+            "computer-architecture/profiling",
+            "math/center"
+          ],
+          "page": "storage/measure-io.html"
         }
       ]
     },
@@ -22780,6 +22801,7 @@ const courseCatalog = {
     "storage/iops-throughput": "storage",
     "storage/queue-depth": "storage",
     "storage/cache-effect": "storage",
+    "storage/measure-io": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
