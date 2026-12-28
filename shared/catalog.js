@@ -6244,6 +6244,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "storage/object-vs-file"
+            },
+            {
+              "id": "34",
+              "ref": "storage/choose-access"
             }
           ]
         },
@@ -6255,19 +6259,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6280,19 +6284,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/clones"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6305,35 +6309,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/backup-window"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/dedup"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6346,11 +6350,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/sanitization"
             }
           ]
@@ -22318,6 +22322,20 @@ const courseCatalog = {
           "page": "storage/object-vs-file.html"
         },
         {
+          "id": "choose-access",
+          "title": "방식 고르기",
+          "titleEn": "Choosing",
+          "question": "주문 기록을 담는 프로그램, 팀이 함께 고치는 문서 폴더, 하루 백만 장씩 올라오는 사진은 각각 블록·파일·객체 가운데 어디에 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/object-vs-file",
+            "storage/block-file-object",
+            "storage/iops-throughput",
+            "storage/hdd-access"
+          ],
+          "page": "storage/choose-access.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -25357,6 +25375,7 @@ const courseCatalog = {
     "storage/storage-pools": "storage",
     "storage/block-file-object": "storage",
     "storage/object-vs-file": "storage",
+    "storage/choose-access": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
