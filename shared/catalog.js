@@ -6081,6 +6081,19 @@ const courseCatalog = {
               "ref": "devops/hide-unfinished"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "전달과 배포",
+          "titleEn": "Delivery",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "devops/change-approval"
+            }
+          ]
         }
       ]
     },
@@ -21155,6 +21168,23 @@ const courseCatalog = {
             "computing-basics/os-layers"
           ],
           "page": "devops/hide-unfinished.html"
+        },
+        {
+          "id": "change-approval",
+          "title": "변경 승인",
+          "titleEn": "Approvals",
+          "question": "운영에 나가는 변경마다 매주 목요일 위원회의 승인을 받아야 하는 팀은, 정말 더 안전할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/small-batches",
+            "devops/value-stream",
+            "devops/contribution-flows",
+            "software-engineering/configuration-management",
+            "software-engineering/code-review",
+            "os/least-privilege",
+            "database/audit-lineage"
+          ],
+          "page": "devops/change-approval.html"
         }
       ]
     },
@@ -23198,6 +23228,7 @@ const courseCatalog = {
     "devops/release-branches": "devops",
     "devops/contribution-flows": "devops",
     "devops/hide-unfinished": "devops",
+    "devops/change-approval": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
