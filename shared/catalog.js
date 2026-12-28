@@ -7060,6 +7060,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "ai-search-reasoning/constraint-propagation-candidates"
+            },
+            {
+              "id": "31",
+              "ref": "ai-search-reasoning/forward-checking"
             }
           ]
         }
@@ -24298,6 +24302,19 @@ const courseCatalog = {
             "math/graphs"
           ],
           "page": "ai-search-reasoning/constraint-propagation-candidates.html"
+        },
+        {
+          "id": "forward-checking",
+          "title": "전방 검사",
+          "titleEn": "Forward checking",
+          "question": "시간표에 과목 하나를 넣을 때마다 이웃 과목의 후보를 바로 지워 두면, 막다른 길을 얼마나 일찍 알아챌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/constraint-propagation-candidates",
+            "ai-search-reasoning/csp-ordering",
+            "ai-search-reasoning/csp"
+          ],
+          "page": "ai-search-reasoning/forward-checking.html"
         }
       ]
     },
@@ -25633,6 +25650,7 @@ const courseCatalog = {
     "ai-search-reasoning/monte-carlo-tree-iteration": "ai-search-reasoning",
     "ai-search-reasoning/csp": "ai-search-reasoning",
     "ai-search-reasoning/csp-ordering": "ai-search-reasoning",
-    "ai-search-reasoning/constraint-propagation-candidates": "ai-search-reasoning"
+    "ai-search-reasoning/constraint-propagation-candidates": "ai-search-reasoning",
+    "ai-search-reasoning/forward-checking": "ai-search-reasoning"
   }
 };
