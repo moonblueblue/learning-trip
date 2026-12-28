@@ -6531,6 +6531,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "설정과 깃옵스",
+          "titleEn": "Config & GitOps",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "25",
+              "ref": "devops/iac-review"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "측정과 졸업 과제",
           "titleEn": "Measuring",
@@ -6538,7 +6551,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "devops/throughput"
             }
           ]
@@ -23009,6 +23022,22 @@ const courseCatalog = {
             "linux/scripts"
           ],
           "page": "devops/deploy-automation.html"
+        },
+        {
+          "id": "iac-review",
+          "title": "인프라 변경 검토",
+          "titleEn": "IaC review",
+          "question": "인프라 코드를 고친 병합 요청마다, 리뷰하는 사람은 무엇을 보고 승인해야 하고 적용은 누가 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/deployment-pipeline",
+            "devops/contribution-flows",
+            "server-cloud/plan-apply",
+            "server-cloud/team-state",
+            "server-cloud/guardrails",
+            "server-cloud/tags"
+          ],
+          "page": "devops/iac-review.html"
         }
       ]
     },
@@ -25375,6 +25404,7 @@ const courseCatalog = {
     "devops/prod-like": "devops",
     "devops/deploy-automation": "devops",
     "devops/change-approval": "devops",
+    "devops/iac-review": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
