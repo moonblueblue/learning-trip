@@ -6256,6 +6256,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "storage/iscsi"
+            },
+            {
+              "id": "37",
+              "ref": "storage/multipath"
             }
           ]
         },
@@ -6267,7 +6271,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/buckets"
             }
           ]
@@ -6280,19 +6284,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6305,19 +6309,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/clones"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6330,35 +6334,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/backup-window"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/dedup"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6371,11 +6375,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/sanitization"
             }
           ]
@@ -22435,6 +22439,21 @@ const courseCatalog = {
           "page": "storage/iscsi.html"
         },
         {
+          "id": "multipath",
+          "title": "다중 경로 입출력",
+          "titleEn": "Multipath I/O",
+          "question": "서버와 저장 장비 사이의 스위치 하나가 고장 나도 서버가 볼륨을 잃지 않게 하려면, 어떻게 이어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/iscsi",
+            "storage/lvm",
+            "server-cloud/failure-domains",
+            "network/stp",
+            "computing-basics/fault-tolerance"
+          ],
+          "page": "storage/multipath.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -25647,6 +25666,7 @@ const courseCatalog = {
     "storage/choose-access": "storage",
     "storage/das-san-nas": "storage",
     "storage/iscsi": "storage",
+    "storage/multipath": "storage",
     "storage/buckets": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
