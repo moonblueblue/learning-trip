@@ -6584,6 +6584,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "ai-search-reasoning/astar-cumulative-estimated-cost"
+            },
+            {
+              "id": "16",
+              "ref": "ai-search-reasoning/heuristic-admissible-consistent"
             }
           ]
         }
@@ -22455,6 +22459,19 @@ const courseCatalog = {
             "algorithms/heuristic-search"
           ],
           "page": "ai-search-reasoning/astar-cumulative-estimated-cost.html"
+        },
+        {
+          "id": "heuristic-admissible-consistent",
+          "title": "허용 가능한 휴리스틱",
+          "titleEn": "Admissible heuristic",
+          "question": "남은 비용을 실제보다 크게 어림하는 휴리스틱을 A\\* 에 넣으면, 찾은 길이 여전히 가장 짧을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/astar-cumulative-estimated-cost",
+            "ai-search-reasoning/blind-search",
+            "algorithms/heuristic-search"
+          ],
+          "page": "ai-search-reasoning/heuristic-admissible-consistent.html"
         }
       ]
     },
@@ -23698,6 +23715,7 @@ const courseCatalog = {
     "ai-search-reasoning/depth-limits": "ai-search-reasoning",
     "ai-search-reasoning/bidirectional": "ai-search-reasoning",
     "ai-search-reasoning/greedy-best-first": "ai-search-reasoning",
-    "ai-search-reasoning/astar-cumulative-estimated-cost": "ai-search-reasoning"
+    "ai-search-reasoning/astar-cumulative-estimated-cost": "ai-search-reasoning",
+    "ai-search-reasoning/heuristic-admissible-consistent": "ai-search-reasoning"
   }
 };
