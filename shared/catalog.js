@@ -5953,6 +5953,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "storage/extents"
+            },
+            {
+              "id": "15",
+              "ref": "storage/sparse-files"
             }
           ]
         }
@@ -20807,6 +20811,22 @@ const courseCatalog = {
             "linux/partitions"
           ],
           "page": "storage/extents.html"
+        },
+        {
+          "id": "sparse-files",
+          "title": "희소 파일",
+          "titleEn": "Sparse file",
+          "question": "크기가 100GB 로 나오는 가상 디스크 파일이 실제로는 3GB 만 차지한다면, 나머지 97GB 는 어디에 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/extents",
+            "server-cloud/virtual-disk-switch",
+            "linux/disk-full",
+            "computing-basics/metadata",
+            "os/links",
+            "linux/long-listing"
+          ],
+          "page": "storage/sparse-files.html"
         }
       ]
     },
@@ -22960,6 +22980,7 @@ const courseCatalog = {
     "storage/cache-effect": "storage",
     "storage/measure-io": "storage",
     "storage/extents": "storage",
+    "storage/sparse-files": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
