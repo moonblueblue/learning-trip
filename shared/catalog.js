@@ -6351,6 +6351,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "kubernetes/image-layers"
+            },
+            {
+              "id": "4",
+              "ref": "kubernetes/tags-digests"
             }
           ]
         }
@@ -22452,6 +22456,20 @@ const courseCatalog = {
             "security/crypto-hash"
           ],
           "page": "kubernetes/image-layers.html"
+        },
+        {
+          "id": "tags-digests",
+          "title": "이미지 태그",
+          "titleEn": "Image tag",
+          "question": "어제와 같은 이름 'shop:1.4'로 받은 이미지가 오늘은 다른 내용이었다면, 무엇으로 이미지를 가리켜야 늘 같은 것을 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/image-layers",
+            "security/crypto-hash",
+            "software-engineering/compatibility-versioning",
+            "server-cloud/tags"
+          ],
+          "page": "kubernetes/tags-digests.html"
         }
       ]
     },
@@ -25052,6 +25070,7 @@ const courseCatalog = {
     "kubernetes/lunch-rush": "kubernetes",
     "kubernetes/container-images": "kubernetes",
     "kubernetes/image-layers": "kubernetes",
+    "kubernetes/tags-digests": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
