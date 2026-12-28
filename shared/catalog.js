@@ -5879,6 +5879,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "storage/hdd-access"
+            },
+            {
+              "id": "7",
+              "ref": "storage/flash-ftl"
             }
           ]
         }
@@ -5907,6 +5911,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "devops/small-batches"
+            },
+            {
+              "id": "4",
+              "ref": "devops/sre"
             }
           ]
         }
@@ -20454,6 +20462,19 @@ const courseCatalog = {
             "computing-basics/units"
           ],
           "page": "storage/hdd-access.html"
+        },
+        {
+          "id": "flash-ftl",
+          "title": "쓰기 증폭",
+          "titleEn": "Write amplification",
+          "question": "SSD 에서 4KB 한 칸을 고쳐 썼을 뿐인데, 칩 안에서는 왜 그보다 몇 배 많은 데이터가 옮겨질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/logical-blocks",
+            "computer-architecture/hierarchy",
+            "os/lfs"
+          ],
+          "page": "storage/flash-ftl.html"
         }
       ]
     },
@@ -20502,6 +20523,19 @@ const courseCatalog = {
             "computing-basics/search"
           ],
           "page": "devops/small-batches.html"
+        },
+        {
+          "id": "sre",
+          "title": "사이트 신뢰성 공학(SRE)",
+          "titleEn": "Site reliability engineering (SRE)",
+          "question": "서버를 돌보는 일을 맡은 사람을 서비스가 클 때마다 늘리는 대신 소프트웨어 엔지니어에게 맡기면, 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/dev-and-ops",
+            "software-engineering/reliability",
+            "computer-architecture/faults"
+          ],
+          "page": "devops/sre.html"
         }
       ]
     },
@@ -22392,9 +22426,11 @@ const courseCatalog = {
     "storage/storage-work": "storage",
     "storage/logical-blocks": "storage",
     "storage/hdd-access": "storage",
+    "storage/flash-ftl": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
+    "devops/sre": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
