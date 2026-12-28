@@ -6007,6 +6007,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "storage/full-incremental"
+            },
+            {
+              "id": "21",
+              "ref": "storage/backup-policy"
             }
           ]
         }
@@ -21059,6 +21063,19 @@ const courseCatalog = {
             "linux/scheduled-jobs"
           ],
           "page": "storage/full-incremental.html"
+        },
+        {
+          "id": "backup-policy",
+          "title": "세대 관리",
+          "titleEn": "Generation management",
+          "question": "회사 파일 서버의 백업을 '매일 밤, 30일 동안 남김'으로 정했는데, 넉 달 전에 망가진 파일을 오늘에야 알아챘다면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/full-incremental",
+            "storage/ways-to-lose",
+            "storage/silent-corruption"
+          ],
+          "page": "storage/backup-policy.html"
         }
       ]
     },
@@ -23332,6 +23349,7 @@ const courseCatalog = {
     "storage/write-path": "storage",
     "storage/fsync-directory": "storage",
     "storage/full-incremental": "storage",
+    "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
