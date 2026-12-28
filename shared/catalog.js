@@ -6028,6 +6028,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "server-cloud/desired-state"
+            },
+            {
+              "id": "60",
+              "ref": "server-cloud/plan-apply"
             }
           ]
         }
@@ -21546,6 +21550,18 @@ const courseCatalog = {
             "server-cloud/snapshots"
           ],
           "page": "server-cloud/rightsizing.html"
+        },
+        {
+          "id": "plan-apply",
+          "title": "적용하기 전에 읽어 보는 계획",
+          "titleEn": "A plan to read before you apply",
+          "question": "코드를 고친 뒤 바로 적용하기 전에, 무엇이 만들어지고 바뀌고 지워질지 어떻게 미리 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/desired-state",
+            "server-cloud/replace-not-repair"
+          ],
+          "page": "server-cloud/plan-apply.html"
         }
       ]
     },
@@ -24840,6 +24856,7 @@ const courseCatalog = {
     "server-cloud/guardrails": "server-cloud",
     "server-cloud/as-code": "server-cloud",
     "server-cloud/desired-state": "server-cloud",
+    "server-cloud/plan-apply": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
