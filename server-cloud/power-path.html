@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="전력 회사의 전기가 끊긴 뒤 발전기가 돌기까지 수십 초, 그동안 서버는 무엇으로 버틸까요?">
+<title>정전 30초를 건너는 길</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1ef80afdeecf954b"></script>
+<script defer blocking="render" src="./power-path.en.js?v=4e81fc0336e09df8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 데이터 센터의 설비</p>
+    <h1>정전 30초를 건너는 길</h1>
+    <p>전력 회사의 전기가 끊긴 뒤 발전기가 돌기까지 수십 초, 그동안 서버는 무엇으로 버틸까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">전기가 서버에 닿는 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">전기가 서버에 닿는 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/power-path.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 30초와 10분은 예로 든 시간이다. 발전기는 연료가 있는 동안 돌고, 데이터 센터는 연료를 하루나 이틀 치 넘게 갖춰 두기도 한다. 건물마다 설비를 몇 벌 두는지는 다음 레슨이 다룬다. 전기 설비의 설계는 다루지 않는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "전력 회사의 전기가 끊긴 뒤 발전기가 돌기까지 수십 초, 그동안 서버는 무엇으로 버틸까요?",
+ "terms": [
+  {
+   "term": "비상용 발전기",
+   "meaning": "전력 회사의 전기가 끊기면 연료로 엔진을 돌려 전기를 만드는 발전기로, 정전이 길어져도 데이터 센터에 전기를 댄다",
+   "step": 1
+  },
+  {
+   "term": "무정전 전원 장치",
+   "meaning": "평소에는 들어오는 전기를 장비에 대 주다가 정전이 되면 축전지에 모아 둔 전기로 바로 바꿔 대어, 발전기가 돌 때까지 장비가 꺼지지 않게 하는 장치. 줄여서 UPS",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정전 뒤 보기",
+   "role": "문제",
+   "title": "전기가 끊겼는데 서버는 켜져 있습니다",
+   "body": "정전이 되고 10초가 지났습니다. 비상용 발전기는 아직 돌지 않아서, 두 쪽 가운데 전기가 오는 쪽을 고르는 자동 전환 스위치(ATS)에는 아무것도 오지 않습니다. 그런데도 서버는 켜져 있습니다.",
+   "takeaway": "서버로 가는 화살표가 어디서 나오는지 보세요.",
+   "chips": [
+    [
+     "때",
+     "정전 10초"
+    ],
+    [
+     "전기를 대는 것",
+     "?"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "icon": "utility-pole",
+      "name": false,
+      "nameSide": "below",
+      "run": null,
+      "done": null,
+      "harmed": true,
+      "tint": null,
+      "tag": null,
+      "tagTone": "red",
+      "reveal": null
+     },
+     "lg": {
+      "type": "label",
+      "at": "g",
+      "text": "전력 회사 전기",
+      "sub": "정전",
+      "dx": 0.07,
+      "dy": -6.5
+     },
+     "n": {
+      "type": "device",
+      "icon": "zap",
+      "name": false,
+      "nameSide": "below",
+      "run": "stopped",
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": null,
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "ln": {
+      "type": "label",
+      "at": "n",
+      "text": "비상용 발전기",
+      "sub": "멈춤",
+      "dx": 7.07,
+      "dy": -1.5
+     },
+     "t": {
+      "type": "device",
+      "icon": "split",
+      "name": "자동 전환 스위치",
+      "nameSide": "below",
+      "run": "stopped",
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": "오는 전기 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "a": {
+      "type": "device",
+      "icon": null,
+      "name": "가린 장치",
+      "nameSide": "below",
+      "run": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": "?",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "p1": {
+      "type": "label",
+      "at": "a",
+      "text": "전원 1",
+      "dx": 0.6,
+      "dy": 16.75
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "right",
+      "run": null,
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "tag": null,
+      "tagTone": "green",
+      "reveal": null,
+      "sub": "켜짐"
+     }
+    },
+    "links": {
+     "gt": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "g",
+      "to": "t"
+     },
+     "nt": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "n",
+      "to": "t"
+     },
+     "ta": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "t",
+      "to": "a"
+     },
+     "l1": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "?",
+       "tone": "gray"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -13.4,
+        13.4
+       ]
+      ],
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "a",
+      "to": "s"
+     },
+     "l2": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "?",
+       "tone": "gray"
+      },
+      "phase": 0,
+      "label": "전원 2",
+      "labelTone": null,
+      "via": [
+       [
+        -24.5,
+        0
+       ]
+      ],
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "a",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 전력 회사 전기는 붉은 정전이고, 자동 전환 스위치로 가는 길에 가위표가 있습니다. 오른쪽 아래 비상용 발전기는 회색으로 멈춰 있습니다. 스위치 위쪽 왼편에는 물음표가 붙은 가린 장치가 있고, 거기서 전원 1과 전원 2라고 적힌 화살표 둘이 맨 위의 켜진 서버로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평소 보기",
+   "role": "해 보기",
+   "title": "평소에도 전기는 축전지를 거쳐 옵니다",
+   "body": "전력 회사의 전기는 스위치를 지나 무정전 전원 장치(UPS)로 들어갑니다. 이 장치는 축전지에 10분 쓸 전기를 채워 두고, 나머지를 랙의 전력 분배 장치(PDU)로 내보냅니다. 서버의 전원 공급 장치 둘은 거기에 꽂혀 있습니다.",
+   "takeaway": "전기가 서버에 닿기 전에 거치는 상자 둘을 보세요.",
+   "chips": [
+    [
+     "때",
+     "평소"
+    ],
+    [
+     "전기를 대는 것",
+     "전력 회사"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "icon": "utility-pole",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "paper"
+     },
+     "lg": {
+      "type": "label",
+      "at": "g",
+      "text": "전력 회사 전기",
+      "sub": "전기 옴",
+      "dx": 0.07,
+      "dy": -6.5
+     },
+     "n": {
+      "type": "device",
+      "icon": "zap",
+      "name": false,
+      "nameSide": "below",
+      "run": "stopped",
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": null,
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "ln": {
+      "type": "label",
+      "at": "n",
+      "text": "비상용 발전기",
+      "sub": "멈춤",
+      "dx": 7.07,
+      "dy": -1.5
+     },
+     "t": {
+      "type": "device",
+      "icon": "split",
+      "name": "자동 전환 스위치",
+      "nameSide": "below",
+      "tag": "전력 회사 쪽",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "done": true,
+      "tag": "충전 중",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p1": {
+      "type": "label",
+      "at": "a",
+      "text": "전원 1",
+      "dx": 0.6,
+      "dy": 16.75
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "right",
+      "done": true,
+      "tagTone": "green",
+      "sub": "켜짐"
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "text": "무정전 전원 장치",
+      "sub": "A 전원(분배 장치 포함)",
+      "dx": 2.5,
+      "dy": -6.36
+     }
+    },
+    "links": {
+     "gt": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "g",
+      "to": "t"
+     },
+     "nt": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "n",
+      "to": "t"
+     },
+     "ta": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "t",
+      "to": "a"
+     },
+     "l1": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "via": [
+       [
+        -13.4,
+        13.4
+       ]
+      ],
+      "from": "a",
+      "to": "s"
+     },
+     "l2": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "전원 2",
+      "via": [
+       [
+        -24.5,
+        0
+       ]
+      ],
+      "from": "a",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "전력 회사 전기에서 자동 전환 스위치로, 스위치에서 축전지 그림이 있는 무정전 전원 장치로, 거기서 전원 1과 전원 2 두 가닥으로 서버까지 화살표가 이어집니다. 무정전 전원 장치는 초록의 충전 중이 됩니다. 발전기는 멈춰 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "축전지로 버티기",
+   "role": "답",
+   "title": "발전기가 돌 때까지 축전지가 댑니다",
+   "body": "정전이 되는 순간 무정전 전원 장치가 축전지의 전기로 바꿔 댑니다. 서버로 가는 전기는 끊긴 적이 없습니다. 축전지는 10분을 버티고 발전기가 돌기까지는 30초이니 넉넉합니다.",
+   "takeaway": "끊긴 길과 아직 전기가 나가는 길을 견주어 보세요.",
+   "chips": [
+    [
+     "때",
+     "정전 10초"
+    ],
+    [
+     "전기를 대는 것",
+     "축전지"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "icon": "utility-pole",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "lg": {
+      "type": "label",
+      "at": "g",
+      "text": "전력 회사 전기",
+      "sub": "정전",
+      "dx": 0.07,
+      "dy": -6.5
+     },
+     "n": {
+      "type": "device",
+      "icon": "zap",
+      "name": false,
+      "nameSide": "below",
+      "run": "stopped",
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "tag": null,
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "ln": {
+      "type": "label",
+      "at": "n",
+      "text": "비상용 발전기",
+      "sub": "멈춤",
+      "dx": 7.07,
+      "dy": -1.5
+     },
+     "t": {
+      "type": "device",
+      "icon": "split",
+      "name": "자동 전환 스위치",
+      "nameSide": "below",
+      "tag": "오는 전기 없음",
+      "tagTone": "gray",
+      "run": "stopped"
+     },
+     "a": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "tag": "축전지로 댐",
+      "tagTone": "amber",
+      "tint": "orange"
+     },
+     "p1": {
+      "type": "label",
+      "at": "a",
+      "text": "전원 1",
+      "dx": 0.6,
+      "dy": 16.75
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "right",
+      "done": true,
+      "tagTone": "green",
+      "sub": "켜짐"
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "text": "무정전 전원 장치",
+      "sub": "A 전원(분배 장치 포함)",
+      "dx": 2.5,
+      "dy": -6.36
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "cut": true
+     },
+     "nt": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "n",
+      "to": "t"
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "cut": true
+     },
+     "l1": {
+      "carry": {
+       "value": "축전지 전기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -13.4,
+        13.4
+       ]
+      ],
+      "from": "a",
+      "to": "s"
+     },
+     "l2": {
+      "carry": {
+       "value": "축전지 전기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "전원 2",
+      "via": [
+       [
+        -24.5,
+        0
+       ]
+      ],
+      "from": "a",
+      "to": "s"
+     }
+    },
+    "memo": "축전지 10분 > 발전기 시동 30초"
+   },
+   "description": "전력 회사 전기가 붉은 정전이 되고 스위치로 가는 길에 가위표가 붙습니다. 스위치에서 무정전 전원 장치로 가는 길에도 가위표가 붙습니다. 무정전 전원 장치는 살구색의 축전지로 댐이 되고, 거기서 서버로 화살표 둘이 계속 갑니다. 오른쪽 아래에 축전지 10분 > 발전기 시동 30초라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "발전기로 넘기기",
+   "role": "사례",
+   "title": "30초 뒤부터는 발전기가 댑니다",
+   "body": "30초가 지나 발전기가 제대로 돌면, 자동 전환 스위치가 길을 발전기 쪽으로 바꿉니다. 이제 축전지는 서버를 먹이는 대신 다시 채워집니다. 발전기는 연료가 있는 동안 몇 시간이고 전기를 댑니다.",
+   "takeaway": "스위치로 들어오는 화살표가 어느 쪽에서 오는지 보세요.",
+   "chips": [
+    [
+     "때",
+     "정전 30초"
+    ],
+    [
+     "전기를 대는 것",
+     "발전기"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "icon": "utility-pole",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "lg": {
+      "type": "label",
+      "at": "g",
+      "text": "전력 회사 전기",
+      "sub": "정전",
+      "dx": 0.07,
+      "dy": -6.5
+     },
+     "n": {
+      "type": "device",
+      "icon": "zap",
+      "name": false,
+      "nameSide": "below",
+      "done": true,
+      "tagTone": "green"
+     },
+     "ln": {
+      "type": "label",
+      "at": "n",
+      "text": "비상용 발전기",
+      "sub": "돌아감",
+      "dx": 7.07,
+      "dy": -1.5
+     },
+     "t": {
+      "type": "device",
+      "icon": "split",
+      "name": "자동 전환 스위치",
+      "nameSide": "below",
+      "tag": "발전기 쪽",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "tag": "충전 중",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p1": {
+      "type": "label",
+      "at": "a",
+      "text": "전원 1",
+      "dx": 0.6,
+      "dy": 16.75
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "right",
+      "done": true,
+      "tagTone": "green",
+      "sub": "켜짐"
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "text": "무정전 전원 장치",
+      "sub": "A 전원(분배 장치 포함)",
+      "dx": 2.5,
+      "dy": -6.36
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "cut": true
+     },
+     "nt": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "t"
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l1": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "via": [
+       [
+        -13.4,
+        13.4
+       ]
+      ],
+      "from": "a",
+      "to": "s"
+     },
+     "l2": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "전원 2",
+      "via": [
+       [
+        -24.5,
+        0
+       ]
+      ],
+      "from": "a",
+      "to": "s"
+     }
+    },
+    "memo": "30초까지 축전지, 그 뒤 발전기"
+   },
+   "description": "오른쪽 아래 비상용 발전기가 초록의 돌아감이 되고, 거기서 자동 전환 스위치로 화살표가 갑니다. 스위치는 발전기 쪽이라고 적히고, 화살표가 무정전 전원 장치를 지나 서버까지 이어집니다. 무정전 전원 장치는 다시 초록의 충전 중입니다. 왼쪽 아래 전력 회사 쪽 길의 가위표는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 길에 꽂기",
+   "role": "사례",
+   "title": "길이 하나면 상자 하나에 서버가 꺼집니다",
+   "body": "이번에는 무정전 전원 장치가 고장 났습니다. 서버의 전원은 둘이지만 둘 다 같은 길, 곧 A 전원에 꽂혀 있습니다. 발전기가 돌고 있어도 서버는 꺼집니다.",
+   "takeaway": "전원 1과 전원 2가 어느 상자에서 나오는지 보세요.",
+   "chips": [
+    [
+     "때",
+     "정전 2시간"
+    ],
+    [
+     "전기를 대는 것",
+     "없음"
+    ],
+    [
+     "서버",
+     "꺼짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "icon": "utility-pole",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "lg": {
+      "type": "label",
+      "at": "g",
+      "text": "전력 회사 전기",
+      "sub": "정전",
+      "dx": 0.07,
+      "dy": -6.5
+     },
+     "n": {
+      "type": "device",
+      "icon": "zap",
+      "name": false,
+      "nameSide": "below",
+      "done": true,
+      "tagTone": "green"
+     },
+     "ln": {
+      "type": "label",
+      "at": "n",
+      "text": "비상용 발전기",
+      "sub": "돌아감",
+      "dx": 7.07,
+      "dy": -1.5
+     },
+     "t": {
+      "type": "device",
+      "icon": "split",
+      "name": "자동 전환 스위치",
+      "nameSide": "below",
+      "tag": "발전기 쪽",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "tag": "고장",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "p1": {
+      "type": "label",
+      "at": "a",
+      "text": "전원 1",
+      "dx": 0.6,
+      "dy": 16.75
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "right",
+      "tagTone": "red",
+      "sub": "꺼짐",
+      "run": "stopped"
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "text": "무정전 전원 장치",
+      "sub": "A 전원(분배 장치 포함)",
+      "dx": 2.5,
+      "dy": -6.36
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "cut": true
+     },
+     "nt": {
+      "from": "n",
+      "to": "t",
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "reference": true
+     },
+     "l1": {
+      "via": [
+       [
+        -13.4,
+        13.4
+       ]
+      ],
+      "from": "a",
+      "to": "s",
+      "cut": true
+     },
+     "l2": {
+      "label": "전원 2",
+      "via": [
+       [
+        -24.5,
+        0
+       ]
+      ],
+      "from": "a",
+      "to": "s",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A 전원이라고 적힌 무정전 전원 장치가 붉은 고장이 되고, 거기서 서버로 가는 전원 1과 전원 2에 모두 가위표가 붙습니다. 서버는 회색의 꺼짐이 됩니다. 발전기는 계속 돌아갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 길 더하기",
+   "role": "사례",
+   "title": "하나를 B로 옮기면 A가 고장 나도 켜져 있습니다",
+   "body": "무정전 전원 장치와 분배 장치를 한 벌 더 두어 B 전원을 만들고, 서버의 전원 1을 그쪽으로 옮겨 꽂습니다. A는 여전히 고장이지만 전기는 B로 들어옵니다. 같은 것을 둘 두는 공간 중복은 길까지 둘일 때 힘을 냅니다.",
+   "takeaway": "전원 1과 전원 2가 이제 어느 상자에서 나오는지 보세요.",
+   "chips": [
+    [
+     "때",
+     "정전 2시간"
+    ],
+    [
+     "전기를 대는 것",
+     "발전기"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "icon": "utility-pole",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "lg": {
+      "type": "label",
+      "at": "g",
+      "text": "전력 회사 전기",
+      "sub": "정전",
+      "dx": 0.07,
+      "dy": -6.5
+     },
+     "n": {
+      "type": "device",
+      "icon": "zap",
+      "name": false,
+      "nameSide": "below",
+      "done": true,
+      "tagTone": "green"
+     },
+     "ln": {
+      "type": "label",
+      "at": "n",
+      "text": "비상용 발전기",
+      "sub": "돌아감",
+      "dx": 7.07,
+      "dy": -1.5
+     },
+     "t": {
+      "type": "device",
+      "icon": "split",
+      "name": "자동 전환 스위치",
+      "nameSide": "below",
+      "tag": "발전기 쪽",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "tag": "고장",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "p1": {
+      "type": "label",
+      "at": "a",
+      "text": "전원 1",
+      "dx": 0.6,
+      "dy": 16.75
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "right",
+      "tagTone": "green",
+      "sub": "켜짐",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "text": "무정전 전원 장치",
+      "sub": "A 전원(분배 장치 포함)",
+      "dx": 2.5,
+      "dy": -6.36
+     },
+     "b": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "run": null,
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "tag": "충전 중",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "text": "무정전 전원 장치",
+      "sub": "B 전원(분배 장치 포함)",
+      "dx": 6.36,
+      "dy": -2.5
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "cut": true
+     },
+     "nt": {
+      "from": "n",
+      "to": "t",
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "reference": true
+     },
+     "l2": {
+      "label": "전원 2",
+      "via": [
+       [
+        -24.5,
+        0
+       ]
+      ],
+      "from": "a",
+      "to": "s",
+      "cut": true
+     },
+     "tb": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "t",
+      "to": "b"
+     },
+     "b1": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "bend": null,
+      "fromPart": null,
+      "toPart": null,
+      "from": "b",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "스위치 오른쪽 위에 B 전원이라고 적힌 무정전 전원 장치가 나타납니다. 발전기에서 스위치, B의 무정전 전원 장치를 거쳐 전원 1로 서버까지 화살표가 이어지고 서버가 다시 초록의 켜짐이 됩니다. A에 남은 전원 2는 가위표 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "틈은 축전지가, 고장은 두 길이 막습니다",
+   "body": "평소에는 전력 회사의 전기가 A와 B 두 길로 서버에 닿습니다. 정전이 되면 축전지가 30초를 메우고 발전기가 이어받습니다. 한 길이 고장 나도 다른 길에 꽂은 전원이 서버를 지킵니다.",
+   "takeaway": "스위치에서 갈라져 서버에서 다시 만나는 두 길을 따라가 보세요.",
+   "chips": [
+    [
+     "때",
+     "평소"
+    ],
+    [
+     "전기를 대는 것",
+     "전력 회사"
+    ],
+    [
+     "서버",
+     "켜짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "icon": "utility-pole",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "paper"
+     },
+     "lg": {
+      "type": "label",
+      "at": "g",
+      "text": "전력 회사 전기",
+      "sub": "전기 옴",
+      "dx": 0.07,
+      "dy": -6.5
+     },
+     "n": {
+      "type": "device",
+      "icon": "zap",
+      "name": false,
+      "nameSide": "below",
+      "tagTone": "gray",
+      "run": "stopped"
+     },
+     "ln": {
+      "type": "label",
+      "at": "n",
+      "text": "비상용 발전기",
+      "sub": "멈춤",
+      "dx": 7.07,
+      "dy": -1.5
+     },
+     "t": {
+      "type": "device",
+      "icon": "split",
+      "name": "자동 전환 스위치",
+      "nameSide": "below",
+      "tag": "전력 회사 쪽",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "tag": "충전 중",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p1": {
+      "type": "label",
+      "at": "a",
+      "text": "전원 1",
+      "dx": 0.6,
+      "dy": 16.75
+     },
+     "s": {
+      "type": "device",
+      "icon": "server",
+      "name": "서버",
+      "nameSide": "right",
+      "tagTone": "green",
+      "sub": "켜짐",
+      "done": true
+     },
+     "na": {
+      "type": "label",
+      "at": "a",
+      "text": "무정전 전원 장치",
+      "sub": "A 전원(분배 장치 포함)",
+      "dx": 2.5,
+      "dy": -6.36
+     },
+     "b": {
+      "type": "device",
+      "icon": "battery",
+      "name": false,
+      "nameSide": "below",
+      "done": true,
+      "tag": "충전 중",
+      "tagTone": "green"
+     },
+     "nb": {
+      "type": "label",
+      "at": "b",
+      "text": "무정전 전원 장치",
+      "sub": "B 전원(분배 장치 포함)",
+      "dx": 6.36,
+      "dy": -2.5
+     }
+    },
+    "links": {
+     "gt": {
+      "from": "g",
+      "to": "t",
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "nt": {
+      "from": "n",
+      "to": "t",
+      "waiting": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l2": {
+      "label": "전원 2",
+      "via": [
+       [
+        -24.5,
+        0
+       ]
+      ],
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "tb": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "t",
+      "to": "b"
+     },
+     "b1": {
+      "carry": {
+       "value": "전기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "b",
+      "to": "s"
+     }
+    },
+    "memo": "30초는 축전지 + 그 뒤는 발전기"
+   },
+   "description": "전력 회사 전기에서 스위치로 온 화살표가 A와 B의 무정전 전원 장치로 갈라지고, 전원 2와 전원 1로 서버에서 만납니다. 두 무정전 전원 장치는 초록의 충전 중이고, 비상용 발전기는 회색으로 멈춰 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, -13.7], "n": [13.7, 0], "t": [0, 0], "a": [-13.4, 0], "b": [0, 13.4], "s": [-24.5, 13.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

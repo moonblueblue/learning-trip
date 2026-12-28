@@ -5802,6 +5802,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "server-cloud/racks-cooling"
+            },
+            {
+              "id": "18",
+              "ref": "server-cloud/power-path"
             }
           ]
         }
@@ -20112,6 +20116,19 @@ const courseCatalog = {
             "computer-architecture/energy"
           ],
           "page": "server-cloud/racks-cooling.html"
+        },
+        {
+          "id": "power-path",
+          "title": "정전 30초를 건너는 길",
+          "titleEn": "The way across a 30-second outage",
+          "question": "전력 회사의 전기가 끊긴 뒤 발전기가 돌기까지 수십 초, 그동안 서버는 무엇으로 버틸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/racks-cooling",
+            "server-cloud/server-anatomy",
+            "os/os-fault-tolerance"
+          ],
+          "page": "server-cloud/power-path.html"
         }
       ]
     },
@@ -21924,6 +21941,7 @@ const courseCatalog = {
     "server-cloud/vcpu": "server-cloud",
     "server-cloud/guest-memory": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
+    "server-cloud/power-path": "server-cloud",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
