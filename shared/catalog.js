@@ -5888,6 +5888,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "server-cloud/standby-modes"
+            },
+            {
+              "id": "34",
+              "ref": "server-cloud/disaster-recovery"
             }
           ]
         }
@@ -20775,6 +20779,20 @@ const courseCatalog = {
             "os/os-fault-tolerance"
           ],
           "page": "server-cloud/standby-modes.html"
+        },
+        {
+          "id": "disaster-recovery",
+          "title": "재해 복구",
+          "titleEn": "Disaster recovery",
+          "question": "리전 하나가 통째로 멈추는 날에 대비해, 다른 리전에 무엇을 얼마나 미리 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/standby-modes",
+            "server-cloud/regions-zones",
+            "server-cloud/snapshots",
+            "os/data-protection"
+          ],
+          "page": "server-cloud/disaster-recovery.html"
         }
       ]
     },
@@ -23388,6 +23406,7 @@ const courseCatalog = {
     "server-cloud/instances": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
+    "server-cloud/disaster-recovery": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
