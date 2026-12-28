@@ -6248,6 +6248,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "storage/choose-access"
+            },
+            {
+              "id": "35",
+              "ref": "storage/das-san-nas"
             }
           ]
         },
@@ -6259,19 +6263,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6284,19 +6288,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/clones"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6309,35 +6313,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/backup-window"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/dedup"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6350,11 +6354,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/sanitization"
             }
           ]
@@ -6404,6 +6408,19 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "kubernetes/registries"
+            }
+          ]
+        },
+        {
+          "id": "02",
+          "title": "클러스터와 API",
+          "titleEn": "Cluster & API",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "9",
+              "ref": "kubernetes/cluster-parts"
             }
           ]
         }
@@ -22352,6 +22369,19 @@ const courseCatalog = {
           "page": "storage/choose-access.html"
         },
         {
+          "id": "das-san-nas",
+          "title": "DAS·SAN·NAS",
+          "titleEn": "DAS, SAN, NAS",
+          "question": "서버 열 대가 같은 디스크 상자를 쓰려면, 디스크를 서버에 직접 꽂을 때와 네트워크로 이을 때 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/block-file-object",
+            "server-cloud/live-migration",
+            "computing-basics/networks"
+          ],
+          "page": "storage/das-san-nas.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -22738,6 +22768,23 @@ const courseCatalog = {
             "linux/sysadmin"
           ],
           "page": "kubernetes/k8s-work.html"
+        },
+        {
+          "id": "cluster-parts",
+          "title": "API 서버와 워커 노드",
+          "titleEn": "Cluster parts",
+          "question": "노트북에서 친 명령 한 줄이 어떻게 서버 수십 대 가운데 알맞은 곳에서 컨테이너를 띄울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/thermostat",
+            "kubernetes/registries",
+            "computer-architecture/warehouse-scale",
+            "network/forwarding-routing",
+            "parallel-distributed/coordination-service",
+            "programming/api",
+            "software-engineering/rest"
+          ],
+          "page": "kubernetes/cluster-parts.html"
         }
       ]
     },
@@ -25454,6 +25501,7 @@ const courseCatalog = {
     "storage/block-file-object": "storage",
     "storage/object-vs-file": "storage",
     "storage/choose-access": "storage",
+    "storage/das-san-nas": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
@@ -25480,6 +25528,7 @@ const courseCatalog = {
     "kubernetes/image-layers": "kubernetes",
     "kubernetes/tags-digests": "kubernetes",
     "kubernetes/registries": "kubernetes",
+    "kubernetes/cluster-parts": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
