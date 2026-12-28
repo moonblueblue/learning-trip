@@ -5928,6 +5928,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "확장",
+          "titleEn": "Scaling",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "43",
+              "ref": "server-cloud/bigger-or-more"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "가용성",
           "titleEn": "Availability",
@@ -5935,15 +5948,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5956,15 +5969,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -5977,11 +5990,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21269,6 +21282,20 @@ const courseCatalog = {
             "network/bgp"
           ],
           "page": "server-cloud/hybrid-network.html"
+        },
+        {
+          "id": "bigger-or-more",
+          "title": "더 크게 바꿀까, 더 켤까",
+          "titleEn": "A bigger one, or more of them?",
+          "question": "저녁마다 주문이 다섯 배로 몰릴 때, 가상 머신을 더 큰 유형으로 바꾸는 것과 같은 가상 머신을 더 켜는 것은 각각 어디서 막힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/instances",
+            "server-cloud/elasticity-metering",
+            "network/cookies",
+            "linux/bottlenecks"
+          ],
+          "page": "server-cloud/bigger-or-more.html"
         }
       ]
     },
@@ -24266,6 +24293,7 @@ const courseCatalog = {
     "server-cloud/vpc": "server-cloud",
     "server-cloud/subnet-routing": "server-cloud",
     "server-cloud/hybrid-network": "server-cloud",
+    "server-cloud/bigger-or-more": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",

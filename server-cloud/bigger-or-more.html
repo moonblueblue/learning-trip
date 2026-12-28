@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="저녁마다 주문이 다섯 배로 몰릴 때, 가상 머신을 더 큰 유형으로 바꾸는 것과 같은 가상 머신을 더 켜는 것은 각각 어디서 막힐까요?">
+<title>더 크게 바꿀까, 더 켤까</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=734fb851933aba68"></script>
+<script defer blocking="render" src="./bigger-or-more.en.js?v=9a161de77ae7a740"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 저절로 늘고 고쳐지는 가상 머신</p>
+    <h1>더 크게 바꿀까, 더 켤까</h1>
+    <p>저녁마다 주문이 다섯 배로 몰릴 때, 가상 머신을 더 큰 유형으로 바꾸는 것과 같은 가상 머신을 더 켜는 것은 각각 어디서 막힐까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">저녁에 몰린 주문이 가는 두 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">저녁에 몰린 주문이 가는 두 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/bigger-or-more.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// VM은 가상 머신이다. 한 대가 감당하는 수와 가장 큰 유형의 수는 견주기 쉽게 지어냈다. 실제로는 훨씬 큰 유형도 있지만, 목록에는 늘 가장 큰 것이 있고 거기서 끝난다. 유형을 바꾸려면 대개 가상 머신을 멈췄다가 다시 켜야 한다. 여러 대를 켜도 나누는 장치가 한 대뿐이면 거기서 멈출 수 있어, 공급자는 그 장치도 여러 대로 둔다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "저녁마다 주문이 다섯 배로 몰릴 때, 가상 머신을 더 큰 유형으로 바꾸는 것과 같은 가상 머신을 더 켜는 것은 각각 어디서 막힐까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "저녁의 주문",
+   "role": "문제",
+   "title": "저녁에는 한 대로 모자랍니다",
+   "body": "낮에는 주문이 초당 120건이라 가상 머신(VM) 한 대로 넉넉합니다. 저녁이 되면 다섯 배인 600건이 몰리는데, 이 한 대는 250건까지만 받아 포화됩니다. 더 큰 유형으로 바꿀까요, 같은 것을 더 켤까요?",
+   "takeaway": "손님 앱이 보내는 수와 VM이 받는 수를 견줘 보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "250건"
+    ],
+    [
+     "막히는 곳",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "VM",
+      "nameSide": "below",
+      "tag": "250건까지",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "ab": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "b1"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽의 손님 앱에 초당 600건이라고 적혀 있고, 화살표가 오른쪽의 작은 VM으로 갑니다. 그 VM 위에는 빨간 글로 250건까지라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크게 바꾸기",
+   "role": "해 보기",
+   "title": "유형을 바꾸는 동안 멈춥니다",
+   "body": "먼저 이 VM을 더 큰 유형으로 바꿔 봅니다. 유형을 바꾸려면 가상 머신을 껐다가 다시 켜야 합니다. 하필 주문이 몰리는 저녁에 몇 분 동안 한 건도 받지 못합니다.",
+   "takeaway": "VM의 색과, 주문이 가던 선이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "0건"
+    ],
+    [
+     "막히는 곳",
+     "바꾸는 동안"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below"
+     },
+     "b1": {
+      "type": "device",
+      "size": "part",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "VM",
+      "nameSide": "below",
+      "tag": "바꾸는 중",
+      "tagTone": "gray",
+      "run": "stopped"
+     }
+    },
+    "links": {
+     "ab": {
+      "cut": true,
+      "from": "a",
+      "to": "b1"
+     }
+    },
+    "memo": null
+   },
+   "description": "VM이 회색이 되고 멈춤 표시와 함께 바꾸는 중이라고 적힙니다. 손님 앱에서 오던 선은 빨간 가위표로 끊깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 큰 유형",
+   "role": "해 보기",
+   "title": "가장 큰 유형에서 끝납니다",
+   "body": "목록에서 가장 큰 유형으로 켰습니다. 이제 500건까지 받지만 600건에는 여전히 모자랍니다. 이보다 큰 유형은 목록에 없으니 이 길은 여기서 끝입니다.",
+   "takeaway": "커진 VM이 받는 수와 손님 앱의 수를 견줘 보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "500건"
+    ],
+    [
+     "막히는 곳",
+     "가장 큰 유형"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "큰 VM",
+      "sub": "가장 큰 유형",
+      "nameSide": "below",
+      "tag": "500건까지",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "작은 VM이 있던 자리에 훨씬 큰 VM이 서고 이름 아래에 가장 큰 유형이라고 적힙니다. 화살표가 다시 닿지만 위에는 빨간 글로 500건까지라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고장 나면",
+   "role": "해 보기",
+   "title": "그 한 대가 고장 나면 다 멈춥니다",
+   "body": "아무리 커도 한 대는 한 대입니다. 이 VM이 고장 나면 받을 곳이 하나도 남지 않아 주문 600건이 모두 멈춥니다. 큰 유형은 이 문제를 풀어 주지 않습니다.",
+   "takeaway": "고장 난 VM 말고 주문이 갈 곳이 있는지 찾아보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "0건"
+    ],
+    [
+     "막히는 곳",
+     "한 대 고장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "큰 VM",
+      "sub": "가장 큰 유형",
+      "nameSide": "below",
+      "tag": "고장: 다 멈춤",
+      "tagTone": "red",
+      "harmed": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "큰 VM이 붉은색이 되고 고장: 다 멈춤이라고 적힙니다. 손님 앱에서 오는 선은 빨간 가위표로 끊깁니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 것 더",
+   "role": "답",
+   "title": "같은 VM을 더 켜고 주문을 나눠 줍니다",
+   "body": "이번에는 처음의 작은 VM을 두 대 켭니다. 주문은 한곳으로 오니, 앞에서 나눠 줄 장치가 하나 필요합니다. 작은 두 대가 250건씩 받아 벌써 가장 큰 유형과 같은 500건입니다.",
+   "takeaway": "주문이 어느 장치를 거쳐 몇 갈래로 나뉘고, 아직 켜지 않은 VM이 있는지 보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "500건"
+    ],
+    [
+     "막히는 곳",
+     "나누는 장치"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "큰 VM",
+      "sub": "가장 큰 유형",
+      "nameSide": "below",
+      "tag": "고장: 다 멈춤",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "d": {
+      "type": "device",
+      "at": "d",
+      "size": "part",
+      "icon": "split",
+      "name": "나누는 장치",
+      "nameSide": "below"
+     },
+     "v1": {
+      "type": "device",
+      "size": "part",
+      "at": "v1",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "250건",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "v2": {
+      "type": "device",
+      "size": "part",
+      "at": "v2",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "250건",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "v3": {
+      "type": "device",
+      "size": "part",
+      "at": "v3",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "아직 안 켬",
+      "tagTone": "gray",
+      "done": null,
+      "harmed": null,
+      "run": "stopped",
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "v1",
+       "v2",
+       "v3"
+      ],
+      "name": "가상 머신 여럿",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "ad": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "d"
+     },
+     "d1": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v1"
+     },
+     "d2": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v2"
+     },
+     "d3": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "from": "d",
+      "to": "v3"
+     }
+    },
+    "memo": null
+   },
+   "description": "손님 앱에서 위쪽으로 새 길이 생겨 나누는 장치로 가고, 거기서 두 갈래로 나뉘어 VM 1과 VM 2로 갑니다. 둘은 초록이 되고 250건이라고 적힙니다. VM 3은 회색에 멈춤 표시와 함께 아직 안 켬이라고 적히고 흐린 점선만 닿습니다. 이 넷을 가상 머신 여럿이라는 구역이 두릅니다. 아래쪽 길의 고장 난 큰 VM은 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나 더 켜기",
+   "role": "사례",
+   "title": "하나 더 켜면 500건도 넘깁니다",
+   "body": "주문이 넘치면 VM 3이 저절로 켜지게 해 둡니다. 켜는 동안에도 두 대가 받으니 멈추지 않고, 가장 큰 유형이 넘지 못한 500건을 넘어 600건을 모두 받습니다. 더 몰리면 넷째, 다섯째도 같은 방법으로 켭니다.",
+   "takeaway": "VM 3이 어떻게 달라졌고, 셋이 받은 수를 더하면 얼마인지 보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "750건"
+    ],
+    [
+     "막히는 곳",
+     "끝 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "큰 VM",
+      "sub": "가장 큰 유형",
+      "nameSide": "below",
+      "tag": "고장: 다 멈춤",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "d": {
+      "type": "device",
+      "at": "d",
+      "size": "part",
+      "icon": "split",
+      "name": "나누는 장치",
+      "nameSide": "below"
+     },
+     "v1": {
+      "type": "device",
+      "size": "part",
+      "at": "v1",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "200건",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "v2": {
+      "type": "device",
+      "size": "part",
+      "at": "v2",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "200건",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "v3": {
+      "type": "device",
+      "size": "part",
+      "at": "v3",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "자동 켜짐: 200건",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "v1",
+       "v2",
+       "v3"
+      ],
+      "name": "가상 머신 여럿",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "ad": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "d"
+     },
+     "d1": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v1"
+     },
+     "d2": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v2"
+     },
+     "d3": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v3"
+     }
+    },
+    "memo": null
+   },
+   "description": "VM 3이 초록이 되고 자동 켜짐: 200건이라고 적히며, 나누는 장치에서 VM 3으로도 화살표가 갑니다. VM 1과 VM 2는 200건으로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기억한 손님",
+   "role": "사례",
+   "title": "서버가 손님을 기억하면 다음 요청이 틀어집니다",
+   "body": "조금 전 VM 1이 손님이 담은 책을 자기 안에 기억해 두었습니다. 그런데 다음 요청은 VM 2로 갔고, VM 2는 그 손님을 모르니 장바구니가 비어 있습니다. 요청이 어디로 갈지 모르는데 한 대만 기억하면 이렇게 됩니다.",
+   "takeaway": "책을 기억한 VM과 이번 요청이 간 VM이 같은지 보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "750건"
+    ],
+    [
+     "막히는 곳",
+     "손님 기억"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "큰 VM",
+      "sub": "가장 큰 유형",
+      "nameSide": "below",
+      "tag": "고장: 다 멈춤",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "d": {
+      "type": "device",
+      "at": "d",
+      "size": "part",
+      "icon": "split",
+      "name": "나누는 장치",
+      "nameSide": "below"
+     },
+     "v1": {
+      "type": "device",
+      "size": "part",
+      "at": "v1",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "책 기억함",
+      "tagTone": "green",
+      "done": true
+     },
+     "v2": {
+      "type": "device",
+      "size": "part",
+      "at": "v2",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "책을 모름",
+      "tagTone": "red",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "v3": {
+      "type": "device",
+      "size": "part",
+      "at": "v3",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "v1",
+       "v2",
+       "v3"
+      ],
+      "name": "가상 머신 여럿",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "ad": {
+      "carry": {
+       "value": "결제",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "d"
+     },
+     "d1": {
+      "from": "d",
+      "to": "v1",
+      "reference": true
+     },
+     "d2": {
+      "carry": {
+       "value": "결제",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v2"
+     },
+     "d3": {
+      "from": "d",
+      "to": "v3",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "VM 1은 초록이고 책 기억함이라고 적혀 있습니다. 결제 요청은 나누는 장치를 거쳐 VM 2로 가고, 파란 VM 2 위에 빨간 글로 책을 모름이라고 적힙니다. VM 3에는 아무것도 가지 않습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실어 보내기",
+   "role": "사례",
+   "title": "손님 앱이 실어 보내면 어디로 가도 됩니다",
+   "body": "이제 VM은 아무것도 기억하지 않고, 손님 앱이 요청마다 담은 책을 함께 실어 보냅니다. 필요한 것이 요청 안에 다 있으니 셋 가운데 누가 받아도 답이 같습니다. 앞에서 배운 무상태가 여기서 힘을 냅니다.",
+   "takeaway": "책이 이번에는 어디에 적혀 있고, 세 VM의 글이 같은지 보세요.",
+   "chips": [
+    [
+     "주문",
+     "600건"
+    ],
+    [
+     "감당",
+     "750건"
+    ],
+    [
+     "막히는 곳",
+     "풀림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 600건",
+      "nameSide": "below",
+      "tag": "책 1권 실음",
+      "tagTone": "amber"
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "큰 VM",
+      "sub": "가장 큰 유형",
+      "nameSide": "below",
+      "tag": "고장: 다 멈춤",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "d": {
+      "type": "device",
+      "at": "d",
+      "size": "part",
+      "icon": "split",
+      "name": "나누는 장치",
+      "nameSide": "below"
+     },
+     "v1": {
+      "type": "device",
+      "size": "part",
+      "at": "v1",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "책 1권",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "v2": {
+      "type": "device",
+      "size": "part",
+      "at": "v2",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "책 1권",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "v3": {
+      "type": "device",
+      "size": "part",
+      "at": "v3",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "책 1권",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "v1",
+       "v2",
+       "v3"
+      ],
+      "name": "가상 머신 여럿",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "ad": {
+      "carry": {
+       "value": "결제 + 책",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "d"
+     },
+     "d1": {
+      "from": "d",
+      "to": "v1",
+      "carry": {
+       "value": "결제 + 책",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "d2": {
+      "carry": {
+       "value": "결제 + 책",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v2"
+     },
+     "d3": {
+      "from": "d",
+      "to": "v3",
+      "carry": {
+       "value": "결제 + 책",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "손님 앱 위에 책 1권 실음이라고 적혀 있습니다. 결제와 책이 나누는 장치를 거쳐 세 VM으로 가고, 셋 모두 초록이 되며 똑같이 책 1권이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밤에 줄이기",
+   "role": "정리",
+   "title": "자동으로 늘리고 줄이는 일은 더 켜기 쪽입니다",
+   "body": "밤에는 120건뿐이라 한 대만 남고 둘은 저절로 꺼집니다. 다른 VM이 받으니 멈추지 않고, 기억한 손님이 없으니 꺼도 잃을 것이 없습니다. 크게 바꾸기는 바꿀 때마다 멈추므로, 자동으로 늘리고 줄이는 일은 더 켜기로 합니다.",
+   "takeaway": "저절로 꺼진 두 VM과 아래쪽 고장 난 큰 VM을 견주고, 주문이 끊기지 않는 쪽을 찾아보세요.",
+   "chips": [
+    [
+     "주문",
+     "120건"
+    ],
+    [
+     "감당",
+     "250건"
+    ],
+    [
+     "막히는 곳",
+     "막힘 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "a",
+      "icon": "smartphone",
+      "name": "손님 앱",
+      "sub": "초당 120건",
+      "nameSide": "below",
+      "tag": "책 1권 실음",
+      "tagTone": "amber"
+     },
+     "b": {
+      "type": "device",
+      "at": "b",
+      "icon": "panels-top-left",
+      "name": "큰 VM",
+      "sub": "가장 큰 유형",
+      "nameSide": "below",
+      "tag": "고장: 다 멈춤",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "d": {
+      "type": "device",
+      "at": "d",
+      "size": "part",
+      "icon": "split",
+      "name": "나누는 장치",
+      "nameSide": "below"
+     },
+     "v1": {
+      "type": "device",
+      "size": "part",
+      "at": "v1",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "자동 꺼짐",
+      "tagTone": "gray",
+      "run": "stopped"
+     },
+     "v2": {
+      "type": "device",
+      "size": "part",
+      "at": "v2",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "120건",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "v3": {
+      "type": "device",
+      "size": "part",
+      "at": "v3",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "자동 꺼짐",
+      "tagTone": "gray",
+      "run": "stopped"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "v1",
+       "v2",
+       "v3"
+      ],
+      "name": "가상 머신 여럿",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "ad": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "d"
+     },
+     "d1": {
+      "from": "d",
+      "to": "v1",
+      "waiting": true
+     },
+     "d2": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "d",
+      "to": "v2"
+     },
+     "d3": {
+      "from": "d",
+      "to": "v3",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "손님 앱이 초당 120건으로 바뀝니다. 주문은 나누는 장치를 거쳐 VM 2로만 가고, VM 1과 VM 3은 회색에 멈춤 표시와 함께 자동 꺼짐이라고 적힙니다. 아래쪽 길은 끊긴 그대로입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -17.6], "b": [17, -17.6], "d": [0, 0], "v1": [-15, 0], "v2": [0, 15], "v3": [15, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
