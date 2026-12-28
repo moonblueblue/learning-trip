@@ -6522,6 +6522,10 @@ const courseCatalog = {
             },
             {
               "id": "23",
+              "ref": "devops/deploy-automation"
+            },
+            {
+              "id": "24",
               "ref": "devops/change-approval"
             }
           ]
@@ -6534,7 +6538,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "devops/throughput"
             }
           ]
@@ -22991,6 +22995,20 @@ const courseCatalog = {
             "server-cloud/as-code"
           ],
           "page": "devops/prod-like.html"
+        },
+        {
+          "id": "deploy-automation",
+          "title": "배포 자동화",
+          "titleEn": "Deployment automation",
+          "question": "운영 서버 20대에 사람이 손으로 하던 배포 절차 열네 단계를 버튼 하나로 바꾸려면, 무엇을 입력으로 두고 끝에 무엇을 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/prod-like",
+            "devops/artifacts",
+            "devops/everything-in-vcs",
+            "linux/scripts"
+          ],
+          "page": "devops/deploy-automation.html"
         }
       ]
     },
@@ -25355,6 +25373,7 @@ const courseCatalog = {
     "devops/vuln-response": "devops",
     "devops/cd-vs-deploy": "devops",
     "devops/prod-like": "devops",
+    "devops/deploy-automation": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
