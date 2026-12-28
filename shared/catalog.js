@@ -5855,6 +5855,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "server-cloud/service-models"
+            },
+            {
+              "id": "28",
+              "ref": "server-cloud/deployment-models"
             }
           ]
         }
@@ -20501,6 +20505,19 @@ const courseCatalog = {
             "computing-basics/os-layers"
           ],
           "page": "server-cloud/service-models.html"
+        },
+        {
+          "id": "deployment-models",
+          "title": "누구와 함께 쓰는 클라우드인가",
+          "titleEn": "Whom do you share the cloud with?",
+          "question": "은행이 고객 기록은 자기 회사만 쓰는 클라우드에, 홍보 사이트는 누구나 빌리는 클라우드에 두면, 두 클라우드는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/service-models",
+            "server-cloud/own-or-rent",
+            "computing-basics/personal-data"
+          ],
+          "page": "server-cloud/deployment-models.html"
         }
       ]
     },
@@ -22789,6 +22806,7 @@ const courseCatalog = {
     "server-cloud/cloud-traits": "server-cloud",
     "server-cloud/elasticity-metering": "server-cloud",
     "server-cloud/service-models": "server-cloud",
+    "server-cloud/deployment-models": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
