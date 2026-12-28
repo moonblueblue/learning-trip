@@ -6155,6 +6155,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "ai-search-reasoning/think-before-moving"
+            },
+            {
+              "id": "2",
+              "ref": "ai-search-reasoning/problem-kinds"
             }
           ]
         }
@@ -20985,6 +20989,21 @@ const courseCatalog = {
             "math/permutations-combinations"
           ],
           "page": "ai-search-reasoning/think-before-moving.html"
+        },
+        {
+          "id": "problem-kinds",
+          "title": "문제의 종류",
+          "titleEn": "Problem kinds",
+          "question": "창고 로봇이 상자를 포장대로 나르는 차례 짜기, 퍼즐 맞추기, 스도쿠 채우기, 오목 두기, 우산 든 사람을 보고 밖에 비가 오는지 짐작하기는 모두 '답을 찾는' 일인데, 서로 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/think-before-moving",
+            "ai-intro/method-fit",
+            "ai-intro/multiagent",
+            "ai-intro/stochastic",
+            "ai-intro/ai-subfields"
+          ],
+          "page": "ai-search-reasoning/problem-kinds.html"
         }
       ]
     },
@@ -22158,6 +22177,7 @@ const courseCatalog = {
     "ai-intro/data-check": "ai-intro",
     "ai-intro/social-impact": "ai-intro",
     "ai-intro/capstone-design": "ai-intro",
-    "ai-search-reasoning/think-before-moving": "ai-search-reasoning"
+    "ai-search-reasoning/think-before-moving": "ai-search-reasoning",
+    "ai-search-reasoning/problem-kinds": "ai-search-reasoning"
   }
 };
