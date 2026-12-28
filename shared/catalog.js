@@ -6379,18 +6379,22 @@ const courseCatalog = {
             },
             {
               "id": "2",
-              "ref": "kubernetes/container-images"
+              "ref": "kubernetes/thermostat"
             },
             {
               "id": "3",
-              "ref": "kubernetes/image-layers"
+              "ref": "kubernetes/container-images"
             },
             {
               "id": "4",
-              "ref": "kubernetes/tags-digests"
+              "ref": "kubernetes/image-layers"
             },
             {
               "id": "5",
+              "ref": "kubernetes/tags-digests"
+            },
+            {
+              "id": "6",
               "ref": "kubernetes/registries"
             }
           ]
@@ -22674,6 +22678,22 @@ const courseCatalog = {
             "computing-basics/authentication"
           ],
           "page": "kubernetes/registries.html"
+        },
+        {
+          "id": "thermostat",
+          "title": "제어 루프",
+          "titleEn": "Control loop",
+          "question": "온도 조절기를 23도에 맞춰 두면, 창문을 열어 방이 식어도 왜 다시 23도로 돌아올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/lunch-rush",
+            "server-cloud/desired-state",
+            "server-cloud/as-code",
+            "server-cloud/plan-apply",
+            "server-cloud/provision-vs-config",
+            "programming/loop-termination"
+          ],
+          "page": "kubernetes/thermostat.html"
         }
       ]
     },
@@ -25395,6 +25415,7 @@ const courseCatalog = {
     "storage/at-rest-encryption": "storage",
     "storage/sanitization": "storage",
     "kubernetes/lunch-rush": "kubernetes",
+    "kubernetes/thermostat": "kubernetes",
     "kubernetes/container-images": "kubernetes",
     "kubernetes/image-layers": "kubernetes",
     "kubernetes/tags-digests": "kubernetes",
