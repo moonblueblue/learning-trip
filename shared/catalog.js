@@ -6240,6 +6240,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "ai-search-reasoning/blocked-route"
+            },
+            {
+              "id": "5",
+              "ref": "ai-search-reasoning/state-space"
             }
           ]
         }
@@ -21295,6 +21299,22 @@ const courseCatalog = {
             "ai-intro/dynamic"
           ],
           "page": "ai-search-reasoning/blocked-route.html"
+        },
+        {
+          "id": "state-space",
+          "title": "상태 공간",
+          "titleEn": "State space",
+          "question": "칸이 두 개인 방의 로봇청소기가 놓일 수 있는 상황은 모두 몇 가지이고, '오른쪽으로'나 '빨아들이기' 한 번은 그 상황을 어떻게 바꿀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/think-before-moving",
+            "ai-intro/simple-reflex",
+            "programming/state-trace",
+            "math/state-machines",
+            "math/degree-direction",
+            "math/sum-product-rules"
+          ],
+          "page": "ai-search-reasoning/state-space.html"
         }
       ]
     },
@@ -22483,6 +22503,7 @@ const courseCatalog = {
     "ai-search-reasoning/think-before-moving": "ai-search-reasoning",
     "ai-search-reasoning/problem-kinds": "ai-search-reasoning",
     "ai-search-reasoning/combinatorial-explosion": "ai-search-reasoning",
-    "ai-search-reasoning/blocked-route": "ai-search-reasoning"
+    "ai-search-reasoning/blocked-route": "ai-search-reasoning",
+    "ai-search-reasoning/state-space": "ai-search-reasoning"
   }
 };
