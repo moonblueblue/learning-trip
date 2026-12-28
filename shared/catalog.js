@@ -6187,6 +6187,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "ai-search-reasoning/problem-kinds"
+            },
+            {
+              "id": "3",
+              "ref": "ai-search-reasoning/combinatorial-explosion"
             }
           ]
         }
@@ -21083,6 +21087,21 @@ const courseCatalog = {
             "ai-intro/ai-subfields"
           ],
           "page": "ai-search-reasoning/problem-kinds.html"
+        },
+        {
+          "id": "combinatorial-explosion",
+          "title": "조합적 폭발",
+          "titleEn": "Combinatorial explosion",
+          "question": "들를 곳이 세 곳이면 차례를 모두 셈해 볼 수 있었는데, 스무 곳이 되면 1초에 10억 가지를 셈하는 컴퓨터로도 모두 셈해 볼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/think-before-moving",
+            "math/permutations-combinations",
+            "algorithms/brute-force",
+            "algorithms/tractable",
+            "algorithms/np-complete"
+          ],
+          "page": "ai-search-reasoning/combinatorial-explosion.html"
         }
       ]
     },
@@ -22260,6 +22279,7 @@ const courseCatalog = {
     "ai-intro/social-impact": "ai-intro",
     "ai-intro/capstone-design": "ai-intro",
     "ai-search-reasoning/think-before-moving": "ai-search-reasoning",
-    "ai-search-reasoning/problem-kinds": "ai-search-reasoning"
+    "ai-search-reasoning/problem-kinds": "ai-search-reasoning",
+    "ai-search-reasoning/combinatorial-explosion": "ai-search-reasoning"
   }
 };
