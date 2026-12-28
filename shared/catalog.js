@@ -6227,6 +6227,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "접근 방식과 SAN",
+          "titleEn": "Access & SAN",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "32",
+              "ref": "storage/block-file-object"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "분산 스토리지",
           "titleEn": "Scale-out",
@@ -6234,19 +6247,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6259,19 +6272,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/clones"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6284,35 +6297,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/backup-window"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/dedup"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6325,11 +6338,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/sanitization"
             }
           ]
@@ -6477,6 +6490,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "devops/promote-once"
+            },
+            {
+              "id": "20",
+              "ref": "devops/vuln-response"
             }
           ]
         },
@@ -6488,7 +6505,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "devops/change-approval"
             }
           ]
@@ -6501,7 +6518,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "devops/throughput"
             }
           ]
@@ -22214,6 +22231,27 @@ const courseCatalog = {
           "page": "storage/storage-pools.html"
         },
         {
+          "id": "block-file-object",
+          "title": "세 가지 방식",
+          "titleEn": "Three kinds",
+          "question": "같은 사진 한 장을 '블록 81920번부터 300칸', '/photos/2026/a.jpg', '키 photos/2026/a.jpg'로 찾을 때, 각각 누가 무엇을 알아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/lvm",
+            "os/file-operations",
+            "os/syscall",
+            "os/file-sharing",
+            "computing-basics/metadata",
+            "programming/dictionaries",
+            "network/http",
+            "network/uri",
+            "os/mount",
+            "server-cloud/team-state",
+            "programming/api"
+          ],
+          "page": "storage/block-file-object.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -22860,6 +22898,22 @@ const courseCatalog = {
             "os/exec"
           ],
           "page": "devops/promote-once.html"
+        },
+        {
+          "id": "vuln-response",
+          "title": "취약점 공지 대응",
+          "titleEn": "Vulnerability response",
+          "question": "널리 쓰는 로그 라이브러리에 심각한 취약점 공지가 떴다면, 서비스 40개 가운데 그 라이브러리를 쓰는 곳을 몇 분 안에 찾아 고친 판을 어떻게 내보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/promote-once",
+            "devops/deployment-pipeline",
+            "security/vulnerability-management",
+            "security/supply-chain",
+            "software-engineering/dependency-management",
+            "security/secure-sdlc"
+          ],
+          "page": "devops/vuln-response.html"
         }
       ]
     },
@@ -25176,6 +25230,7 @@ const courseCatalog = {
     "storage/resize-move": "storage",
     "storage/thin-provisioning": "storage",
     "storage/storage-pools": "storage",
+    "storage/block-file-object": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
@@ -25218,6 +25273,7 @@ const courseCatalog = {
     "devops/hide-unfinished": "devops",
     "devops/artifacts": "devops",
     "devops/promote-once": "devops",
+    "devops/vuln-response": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",

@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="널리 쓰는 로그 라이브러리에 심각한 취약점 공지가 떴다면, 서비스 40개 가운데 그 라이브러리를 쓰는 곳을 몇 분 안에 찾아 고친 판을 어떻게 내보낼까요?">
+<title>취약점 공지 대응</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=01c3e85f54f0ba16"></script>
+<script defer blocking="render" src="./vuln-response.en.js?v=b8baeac1be0c6d0e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 산출물과 공급망</p>
+    <h1>취약점 공지 대응</h1>
+    <p>널리 쓰는 로그 라이브러리에 심각한 취약점 공지가 떴다면, 서비스 40개 가운데 그 라이브러리를 쓰는 곳을 몇 분 안에 찾아 고친 판을 어떻게 내보낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">로그 라이브러리 공지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">로그 라이브러리 공지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/devops/vuln-response.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽은 최초 명세서 요약이며 판 번호는 가상이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "shield-alert",
+ "question": "널리 쓰는 로그 라이브러리에 심각한 취약점 공지가 떴다면, 서비스 40개 가운데 그 라이브러리를 쓰는 곳을 몇 분 안에 찾아 고친 판을 어떻게 내보낼까요?",
+ "terms": [
+  {
+   "term": "데브섹옵스(DevSecOps)",
+   "meaning": "개발과 운영과 보안이 단계마다 안전을 함께 책임지는 방식",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공지",
+   "role": "문제",
+   "title": "로그 라이브러리 1판에 결함이 있습니다",
+   "body": "주문 회사의 서비스는 40개입니다. 로그 라이브러리 1판에 심각한 취약점이 있고 2판에서 고쳤다는 공지가 왔습니다. 각 서비스가 실제로 배포한 판의 소프트웨어 자재 명세서가 있다면 어디부터 볼까요?",
+   "takeaway": "공지에 적힌 이름과 판을 왼쪽에서 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "서비스 40개"
+    ],
+    [
+     "조건",
+     "로그 1판"
+    ],
+    [
+     "결과",
+     "대상 찾기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "shield-alert",
+      "tab": "취약점 공지",
+      "rows": [
+       "로그 라이브러리",
+       "✗ 1판 심각",
+       "✓ 2판 수정",
+       "서비스 40개",
+       "영향은 몇 개?"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "red",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공지에 해당하는 판을 쓰는 서비스부터 가린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "간접 포함",
+   "role": "해 보기",
+   "title": "다른 묶음이 가져온 1판도 셉니다",
+   "body": "서비스마다 명세서에서 로그 라이브러리의 이름과 판을 검색합니다. 번호 01부터 04는 직접 넣었고 05부터 07은 다른 패키지를 통해 가져왔습니다. 직접 추가한 목록만 보면 몇 곳을 놓칠까요?",
+   "takeaway": "빨간 두 줄의 번호 범위를 따로 세세요.",
+   "chips": [
+    [
+     "대상",
+     "명세서"
+    ],
+    [
+     "조건",
+     "간접 포함"
+    ],
+    [
+     "결과",
+     "3개 추가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "shield-alert",
+      "tab": "취약점 공지",
+      "rows": [
+       "1판 검색",
+       "직접 01~04 → 4",
+       "간접 05~07 → 3",
+       "2판 제외 13",
+       "미사용 제외 20"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "간접으로 들어온 세 서비스도 영향 범위에 넣는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일곱 곳",
+   "role": "답",
+   "title": "서비스 번호별로 한 번만 셉니다",
+   "body": "여러 경로에 같은 라이브러리가 있어도 같은 서비스는 한 번만 셉니다. 두 빨간 범위를 합하고 이미 고친 판을 쓰거나 전혀 쓰지 않는 곳을 뺍니다. 합계가 40개와 맞나요?",
+   "takeaway": "포함한 수와 제외한 수를 더해 보세요.",
+   "chips": [
+    [
+     "대상",
+     "중복 제거"
+    ],
+    [
+     "조건",
+     "4 + 3"
+    ],
+    [
+     "결과",
+     "7 / 40"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "shield-alert",
+      "tab": "취약점 공지",
+      "rows": [
+       "01~07 대상",
+       "4 + 3 = 7",
+       "13 + 20 = 33",
+       "7 + 33 = 40",
+       "✗ 7개 수정 필요"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "red",
+       "2": "green",
+       "4": "red"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "직접 네 곳과 간접 세 곳을 합쳐 일곱 곳을 고친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공동 책임",
+   "role": "답",
+   "title": "세 팀이 처음부터 함께 고칩니다",
+   "body": "개발과 운영과 보안이 안전을 함께 책임지고 만드는 단계마다 보안 검사를 넣는 방식을 데브섹옵스(DevSecOps)라고 합니다. 마지막에만 검사하던 일을 앞당기는 shift left를 적용합니다. 누가 무엇을 맡을까요?",
+   "takeaway": "세 팀의 역할과 자동 검사의 위치를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "세 팀"
+    ],
+    [
+     "조건",
+     "앞 단계부터"
+    ],
+    [
+     "결과",
+     "공동 책임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "데브섹옵스(DevSecOps)",
+      "rows": [
+       "개발 → 판 수정",
+       "보안 → 공지 대조",
+       "운영 → 승격 확인",
+       "공동 책임",
+       "shift left 자동 검사"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 팀이 함께 책임지고 앞 단계부터 자동으로 확인한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수정",
+   "role": "답",
+   "title": "일곱 서비스의 의존성을 바꿉니다",
+   "body": "직접 넣은 곳은 로그 2판을 지정합니다. 간접으로 쓰는 곳은 로그 2판을 포함하는 상위 패키지로 바꿉니다. 변경을 커밋하면 파이프라인이 실제로 선택된 판을 알려진 취약점 목록과 자동 대조합니다. 1판이 남으면 어떻게 할까요?",
+   "takeaway": "커밋과 자동 대조 뒤의 두 결과를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "7개 서비스"
+    ],
+    [
+     "조건",
+     "의존성 변경"
+    ],
+    [
+     "결과",
+     "커밋"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "데브섹옵스(DevSecOps)",
+      "rows": [
+       "7곳 1판 → 2판",
+       "1 의존성 커밋",
+       "2 자동 CVE 대조",
+       "✗ 1판 차단",
+       "✓ 2판 진행"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "red",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "취약한 판이 남으면 다음 단계로 보내지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검사",
+   "role": "답",
+   "title": "고친 판을 단계마다 검사합니다",
+   "body": "의존성 대조를 통과한 일곱 서비스의 새 산출물을 만듭니다. 각 빌드에서 새 명세서를 다시 확인하고 시험에서 로그가 바르게 남는지 검사합니다. 마지막 점검에서는 배포할 파일의 서명을 검증합니다. 어떤 파일이 운영 후보일까요?",
+   "takeaway": "자동 검사마다 통과 표시를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "새 산출물"
+    ],
+    [
+     "조건",
+     "자동 검사"
+    ],
+    [
+     "결과",
+     "7개 통과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "데브섹옵스(DevSecOps)",
+      "rows": [
+       "파이프라인 자동",
+       "1 커밋 CVE ✓",
+       "2 빌드 명세서 ✓",
+       "3 시험 로그 ✓",
+       "4 점검 서명 ✓"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 관문을 통과한 산출물만 승격 후보가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "승격",
+   "role": "사례",
+   "title": "검사한 파일 그대로 운영에 올립니다",
+   "body": "일곱 개 중 01번 서비스의 새 산출물을 A로 표시합니다. 점검을 통과한 A를 다시 만들지 않고 운영으로 승격합니다. 나머지 여섯 곳도 각자 검사한 판을 올립니다. 고친 뒤 어느 기록을 다시 검색할까요?",
+   "takeaway": "점검과 운영의 원을 대조하고 새 명세서를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "점검 통과"
+    ],
+    [
+     "조건",
+     "같은 판 승격"
+    ],
+    [
+     "결과",
+     "운영 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "데브섹옵스(DevSecOps)",
+      "rows": [
+       "01 점검 ● A ✓",
+       "운영 승격 ● A",
+       "7곳 모두 2판 ✓",
+       "새 명세서 재검색",
+       "✓ 1판 잔여 0"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "운영 중인 새 판의 명세서에서 남은 1판이 없는지 확인한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기준",
+   "role": "사례",
+   "title": "네 묶음으로 빠진 일을 찾습니다",
+   "body": "NIST SP 800-218의 SSDF는 안전한 개발 실무를 네 묶음으로 정리합니다. 조직을 준비하고 소프트웨어를 보호하고 안전하게 만들고 취약점에 대응합니다. 이번 공지를 받아 고치고 원인을 되짚는 일은 어디에 들까요?",
+   "takeaway": "네 약자와 각 활동을 연결하세요.",
+   "chips": [
+    [
+     "대상",
+     "SSDF"
+    ],
+    [
+     "조건",
+     "공지 대응"
+    ],
+    [
+     "결과",
+     "RV"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "데브섹옵스(DevSecOps)",
+      "rows": [
+       "SSDF 800-218",
+       "PO 조직 준비",
+       "PS 파일 보호",
+       "PW 안전한 개발",
+       "RV 취약점 대응"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "RV는 취약점에 대응하고 재발을 줄이는 활동이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재확인",
+   "role": "정리",
+   "title": "처음의 일곱 곳을 다시 확인합니다",
+   "body": "처음 서비스 40개 중 영향받은 일곱 곳의 운영 판이 바뀌었습니다. 예전 명세서를 다시 세면 여전히 일곱 곳입니다. 해결 여부를 판단할 때 어떤 판을 기준으로 삼아야 할까요?",
+   "takeaway": "왼쪽의 최초 기록과 오른쪽 운영 결과를 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "운영 기준"
+    ],
+    [
+     "조건",
+     "재대조"
+    ],
+    [
+     "결과",
+     "0 / 40"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "소프트웨어 자재 명세서",
+      "rows": [
+       "최초 로그 판",
+       "01~04 직접 1판 ✗",
+       "05~07 간접 1판 ✗",
+       "08~20 2판 ✓",
+       "21~40 없음 □"
+      ],
+      "w": 172,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "데브섹옵스(DevSecOps)",
+      "rows": [
+       "최초 ✗ 7 / 40",
+       "커밋 → 검사",
+       "점검 → 운영",
+       "현재 ✓ 0 / 40",
+       "세 팀 공동 책임"
+      ],
+      "w": 170,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "0": "red",
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "새 운영 판을 기준으로 다시 대조하고 자동 검사를 유지한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 34], "p": [0, 34]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>
