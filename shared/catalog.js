@@ -5843,6 +5843,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "server-cloud/cloud-traits"
+            },
+            {
+              "id": "25",
+              "ref": "server-cloud/elasticity-metering"
             }
           ]
         }
@@ -20420,6 +20424,18 @@ const courseCatalog = {
             "programming/api"
           ],
           "page": "server-cloud/cloud-traits.html"
+        },
+        {
+          "id": "elasticity-metering",
+          "title": "늘린 만큼만 내는 값",
+          "titleEn": "Pay only for what you added",
+          "question": "손님이 열 배로 몰린 날 서버를 열 배로 늘렸다가 다음 날 줄였다면, 청구서에는 무엇이 찍힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/cloud-traits",
+            "server-cloud/own-or-rent"
+          ],
+          "page": "server-cloud/elasticity-metering.html"
         }
       ]
     },
@@ -22601,6 +22617,7 @@ const courseCatalog = {
     "server-cloud/facility-tiers": "server-cloud",
     "server-cloud/failure-domains": "server-cloud",
     "server-cloud/cloud-traits": "server-cloud",
+    "server-cloud/elasticity-metering": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
