@@ -5936,6 +5936,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "devops/devops-work"
+            },
+            {
+              "id": "6",
+              "ref": "devops/value-stream"
             }
           ]
         }
@@ -20606,6 +20610,19 @@ const courseCatalog = {
             "server-cloud/infra-work"
           ],
           "page": "devops/devops-work.html"
+        },
+        {
+          "id": "value-stream",
+          "title": "가치 흐름",
+          "titleEn": "Value stream",
+          "question": "가게 주인이 '단골 쿠폰' 기능을 요청한 날부터 손님이 그 쿠폰을 쓰기까지 30일이 걸렸는데 실제로 누가 손댄 시간은 3일뿐이라면, 나머지 27일은 어디에 있었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/small-batches",
+            "os/scheduling",
+            "computer-architecture/profiling"
+          ],
+          "page": "devops/value-stream.html"
         }
       ]
     },
@@ -22520,6 +22537,7 @@ const courseCatalog = {
     "devops/small-batches": "devops",
     "devops/sre": "devops",
     "devops/devops-work": "devops",
+    "devops/value-stream": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
