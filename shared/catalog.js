@@ -5986,6 +5986,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "storage/silent-corruption"
+            },
+            {
+              "id": "18",
+              "ref": "storage/write-path"
             }
           ]
         }
@@ -20992,6 +20996,22 @@ const courseCatalog = {
             "linux/repositories"
           ],
           "page": "storage/silent-corruption.html"
+        },
+        {
+          "id": "write-path",
+          "title": "쓰기 캐시",
+          "titleEn": "Write cache",
+          "question": "문서 앱에서 '저장됨'이 뜬 지 1초 뒤에 전원이 꺼졌다면, 그 문서는 어디까지 내려가 있었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/nvme-queues",
+            "os/read-path",
+            "os/pagecache",
+            "computer-architecture/cache-policies",
+            "os/restart-and-storage",
+            "computer-architecture/io-basics"
+          ],
+          "page": "storage/write-path.html"
         }
       ]
     },
@@ -23262,6 +23282,7 @@ const courseCatalog = {
     "storage/sparse-files": "storage",
     "storage/cow-filesystem": "storage",
     "storage/silent-corruption": "storage",
+    "storage/write-path": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
