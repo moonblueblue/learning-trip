@@ -5980,6 +5980,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "kubernetes",
+      "title": "Kubernetes",
+      "titleEn": "Kubernetes",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "쿠버네티스와 이미지",
+          "titleEn": "K8s & images",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "kubernetes/lunch-rush"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "devops",
       "title": "DevOps",
       "titleEn": "DevOps",
@@ -20878,6 +20898,28 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "kubernetes",
+      "title": "Kubernetes",
+      "titleEn": "Kubernetes",
+      "lessons": [
+        {
+          "id": "lunch-rush",
+          "title": "컨테이너 오케스트레이션",
+          "titleEn": "Container orchestration",
+          "question": "점심마다 주문이 몰리는 배달 앱이 서버 세 대에 나뉘어 도는데 새벽에 한 대가 꺼지면, 아침 손님이 오기 전까지 누가 그 몫을 다시 세워 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/client-server",
+            "os/virtualization",
+            "computer-architecture/warehouse-scale",
+            "parallel-distributed/why-distribute",
+            "server-cloud/request-to-device"
+          ],
+          "page": "kubernetes/lunch-rush.html"
+        }
+      ]
+    },
+    {
       "id": "devops",
       "title": "DevOps",
       "titleEn": "DevOps",
@@ -23030,6 +23072,7 @@ const courseCatalog = {
     "storage/measure-io": "storage",
     "storage/extents": "storage",
     "storage/sparse-files": "storage",
+    "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
