@@ -6383,18 +6383,22 @@ const courseCatalog = {
             },
             {
               "id": "3",
-              "ref": "kubernetes/container-images"
+              "ref": "kubernetes/what-k8s-does"
             },
             {
               "id": "4",
-              "ref": "kubernetes/image-layers"
+              "ref": "kubernetes/container-images"
             },
             {
               "id": "5",
-              "ref": "kubernetes/tags-digests"
+              "ref": "kubernetes/image-layers"
             },
             {
               "id": "6",
+              "ref": "kubernetes/tags-digests"
+            },
+            {
+              "id": "7",
               "ref": "kubernetes/registries"
             }
           ]
@@ -22694,6 +22698,23 @@ const courseCatalog = {
             "programming/loop-termination"
           ],
           "page": "kubernetes/thermostat.html"
+        },
+        {
+          "id": "what-k8s-does",
+          "title": "클라우드 네이티브",
+          "titleEn": "Cloud native",
+          "question": "배달 앱을 쿠버네티스에 올리면, 쿠버네티스가 대신 해 주는 일과 여전히 팀이 해야 하는 일은 어떻게 나뉠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/lunch-rush",
+            "kubernetes/thermostat",
+            "software-engineering/monolith-microservices",
+            "server-cloud/replace-not-repair",
+            "server-cloud/managed-services",
+            "server-cloud/serverless",
+            "software-engineering/builds"
+          ],
+          "page": "kubernetes/what-k8s-does.html"
         }
       ]
     },
@@ -25416,6 +25437,7 @@ const courseCatalog = {
     "storage/sanitization": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "kubernetes/thermostat": "kubernetes",
+    "kubernetes/what-k8s-does": "kubernetes",
     "kubernetes/container-images": "kubernetes",
     "kubernetes/image-layers": "kubernetes",
     "kubernetes/tags-digests": "kubernetes",

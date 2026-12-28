@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="배달 앱을 쿠버네티스에 올리면, 쿠버네티스가 대신 해 주는 일과 여전히 팀이 해야 하는 일은 어떻게 나뉠까요?">
+<title>클라우드 네이티브</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8fbaa3e2aa850e80"></script>
+<script defer blocking="render" src="./what-k8s-does.en.js?v=8272fb1cbb941f95"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">1장 여러 서버에 앱을 맡기면</p>
+    <h1>클라우드 네이티브</h1>
+    <p>배달 앱을 쿠버네티스에 올리면, 쿠버네티스가 대신 해 주는 일과 여전히 팀이 해야 하는 일은 어떻게 나뉠까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주문과 배차</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주문과 배차</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/what-k8s-does.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 판 전환은 세 개로 시작한 별도 예다. 211은 새 판 하나와 옛 판 둘이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "table",
+ "question": "배달 앱을 쿠버네티스에 올리면, 쿠버네티스가 대신 해 주는 일과 여전히 팀이 해야 하는 일은 어떻게 나뉠까요?",
+ "terms": [
+  {
+   "term": "클라우드 네이티브",
+   "meaning": "느슨하게 연결한 구성 요소를 독립적으로 바꾸며 운영하는 방식",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점심 주문",
+   "role": "문제",
+   "title": "배달 앱 소스만 넘겨도 될까요?",
+   "body": "주문과 배차를 느슨하게 이어 따로 바꿀 수 있게 만드는 방식은 클라우드 네이티브의 한 예입니다. 팀은 쿠버네티스에 주문 앱 세 개를 맡깁니다. 쿠버네티스가 소스에서 실행할 이미지까지 만들어 줄까요?",
+   "takeaway": "왼쪽에서 팀이 넘기는 것과 실행 결과를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "배달 앱"
+    ],
+    [
+     "조건",
+     "팀 빌드"
+    ],
+    [
+     "결과",
+     "3개 실행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "불변 인프라",
+       "원하는 상태 기록",
+       "느슨한 연결",
+       "주문 ↔ 배차"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "팀 소스 → 빌드",
+       "팀 → 이미지 제공",
+       "쿠버네티스 실행",
+       "주문 ● ● ●",
+       "소스 빌드 제외"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "0": "amber",
+       "2": "green",
+       "4": "amber"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "팀이 소스를 빌드해 이미지를 주면 쿠버네티스가 실행한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연결",
+   "role": "해 보기",
+   "title": "배차가 주문 서비스를 찾습니다",
+   "body": "쿠버네티스는 주문 서비스 이름으로 접속할 곳을 찾게 하고 요청을 실행 중인 여러 곳에 나눕니다. 준비된 저장 공간을 붙이고 설정과 비밀값도 앱에 건넵니다. 누가 값을 준비할까요?",
+   "takeaway": "팀이 정한 값과 쿠버네티스가 하는 일을 나누세요.",
+   "chips": [
+    [
+     "대상",
+     "주문 서비스"
+    ],
+    [
+     "조건",
+     "이름으로 찾기"
+    ],
+    [
+     "결과",
+     "요청 분산"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "불변 인프라",
+       "원하는 상태 기록",
+       "느슨한 연결",
+       "주문 ↔ 배차"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "쿠버네티스 역할",
+       "서비스 찾기·부하 분산",
+       "저장 공간 붙이기",
+       "팀 설정 → 앱",
+       "팀 비밀값 → 앱"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "팀이 값을 정하고 쿠버네티스가 앱에 건넨다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고장과 교체",
+   "role": "답",
+   "title": "점심에 주문 앱 하나가 멎습니다",
+   "body": "쿠버네티스는 자원 요청에 맞춰 앱을 기계에 자동으로 채워 놓습니다. 제어 루프가 죽은 앱을 다시 띄웁니다. 팀이 원하는 수를 늘리거나 새 판을 지정할 수도 있습니다. 새 판에 문제가 있으면 어떻게 할까요?",
+   "takeaway": "죽은 한 개와 늘어난 한 개를 구분하고 판 번호를 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "주문 앱"
+    ],
+    [
+     "조건",
+     "고장 1개"
+    ],
+    [
+     "결과",
+     "다시 3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "불변 인프라",
+       "원하는 상태 기록",
+       "느슨한 연결",
+       "주문 ↔ 배차"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "기계에 자동 배치",
+       "재시작 ●×● → ●●●",
+       "앱 늘리기 3 → 4",
+       "판 교체 111→211→222",
+       "복귀 222 → 111"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "amber"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "새 판으로 차례로 교체하고 팀이 지시하면 이전 판으로 돌아간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 일",
+   "role": "답",
+   "title": "하루 정산은 끝나야 합니다",
+   "body": "주문 앱과 달리 하루 정산은 성공하면 끝나는 작업입니다. 쿠버네티스는 이런 작업도 실행합니다. 네트워크가 지원하면 IPv4와 IPv6를 함께 쓰고 새 자원 종류를 추가해 기능을 넓힐 수도 있습니다. 앱 수를 늘리는 것과 어떻게 다를까요?",
+   "takeaway": "개수 변경과 종류 추가를 다른 줄에서 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "정산"
+    ],
+    [
+     "조건",
+     "성공"
+    ],
+    [
+     "결과",
+     "작업 종료"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "불변 인프라",
+       "원하는 상태 기록",
+       "느슨한 연결",
+       "주문 ↔ 배차"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "쿠버네티스 기능",
+       "정산 실행 → 끝 ✓",
+       "IPv4 + IPv6 함께",
+       "늘리기 앱 3 → 4",
+       "확장 +새 자원 종류"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "늘리기는 같은 앱의 수를 바꾸고 확장은 다룰 수 있는 종류를 더한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "팀의 몫",
+   "role": "답",
+   "title": "주문 데이터베이스도 따라올까요?",
+   "body": "쿠버네티스가 저장 공간을 붙인다고 데이터베이스와 캐시를 서비스로 제공하는 것은 아닙니다. 팀이 따로 마련합니다. 로그와 수치를 모으는 방식도 정하고 기계를 누가 관리할지 정해야 합니다. 무엇이 기본 제공 범위 밖인가요?",
+   "takeaway": "팀이 고를 두 수집 방식과 따로 마련할 서비스를 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "팀의 몫"
+    ],
+    [
+     "조건",
+     "DB와 캐시"
+    ],
+    [
+     "결과",
+     "별도 마련"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "불변 인프라",
+       "원하는 상태 기록",
+       "느슨한 연결",
+       "주문 ↔ 배차"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "팀 소스 빌드",
+       "DB · 캐시 별도 마련",
+       "로그 수집 방식 자유",
+       "수치 수집 방식 자유",
+       "기계 관리 별도"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "0": "amber",
+       "1": "amber",
+       "2": "amber",
+       "3": "amber",
+       "4": "amber"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "쿠버네티스는 수집 방식을 강제하지 않으며 기계 관리도 별도다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "설계 방식",
+   "role": "답",
+   "title": "배차만 새 판으로 바꿉니다",
+   "body": "쿠버네티스를 맡아 키우는 재단은 CNCF입니다. 배달 팀은 주문과 배차를 마이크로서비스로 나누고 약속한 요청으로만 연결합니다. 불변 인프라 방식으로 기존 기계를 직접 고치지 않고 새 판으로 교체합니다. 원하는 상태를 세 개라고 적으면 무엇이 유지되나요?",
+   "takeaway": "주문은 그대로 두고 배차만 교체한 줄을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "배차 교체"
+    ],
+    [
+     "조건",
+     "주문 유지"
+    ],
+    [
+     "결과",
+     "느슨한 연결"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "느슨한 주문 ↔ 배차",
+       "불변 인프라 주문 1",
+       "배차 1→2 교체",
+       "원하는 상태 3개 ↺"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "팀 소스 빌드",
+       "DB · 캐시 별도 마련",
+       "로그 수집 방식 자유",
+       "수치 수집 방식 자유",
+       "기계 관리 별도"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "0": "amber",
+       "1": "amber",
+       "2": "amber",
+       "3": "amber",
+       "4": "amber"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "느슨한 연결과 교체 및 원하는 상태 선언을 함께 쓰는 클라우드 네이티브 사례다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "관리형",
+   "role": "사례",
+   "title": "여러 서비스를 세밀하게 배치합니다",
+   "body": "주문과 배차를 어느 기계에 놓을지 직접 정하고 새 자원 종류도 쓰려 합니다. 관리형 Kubernetes에서는 공급자가 클러스터를 지휘하는 쪽 기계를 맡습니다. 팀은 앱과 배치 규칙을 정합니다. 어떤 제어가 남나요?",
+   "takeaway": "공급자의 행과 팀의 행을 나눠 보세요.",
+   "chips": [
+    [
+     "대상",
+     "여러 서비스"
+    ],
+    [
+     "조건",
+     "배치 규칙"
+    ],
+    [
+     "결과",
+     "관리형 선택"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "느슨한 주문 ↔ 배차",
+       "불변 인프라 주문 1",
+       "배차 1→2 교체",
+       "원하는 상태 3개 ↺"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "관리형 Kubernetes",
+       "공급자 → 지휘 기계",
+       "팀 → 앱과 배치 규칙",
+       "새 자원 종류 추가",
+       "세밀한 제어 ✓"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세밀한 배치와 확장이 필요하면 관리형 Kubernetes가 맞는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이미지 하나",
+   "role": "사례",
+   "title": "메뉴 조회 앱 하나만 띄웁니다",
+   "body": "작은 팀이 메뉴 이미지를 만들어 두었습니다. 특별한 배치 규칙 없이 실행만 필요합니다. 컨테이너 실행 서비스는 팀이 이미지를 주면 공급자가 띄워 줍니다. 어느 쪽이 클러스터 운영 부담이 작을까요?",
+   "takeaway": "이미지를 보내는 쪽과 받아 실행한 쪽을 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "메뉴 앱"
+    ],
+    [
+     "조건",
+     "이미지 M"
+    ],
+    [
+     "결과",
+     "실행 서비스"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "느슨한 주문 ↔ 배차",
+       "불변 인프라 주문 1",
+       "배차 1→2 교체",
+       "원하는 상태 3개 ↺"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "컨테이너 실행 서비스",
+       "팀 → 메뉴 이미지 M",
+       "공급자 M 받음 → 실행",
+       "배치 규칙 불필요",
+       "팀 클러스터 관리 0"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "2": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이미지 실행이 목적이면 클러스터를 직접 다루지 않는 실행 서비스가 간단하다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고르기",
+   "role": "정리",
+   "title": "무엇을 제어해야 할까요?",
+   "body": "같은 배달 팀도 주문과 메뉴에 서로 다른 서비스를 고를 수 있습니다. 소스를 빌드하고 데이터를 맡길 곳을 고르는 일은 여전히 남습니다. 두 선택을 가르는 질문을 만들어 보세요.",
+   "takeaway": "직접 정할 배치 규칙이 있는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "서비스 선택"
+    ],
+    [
+     "조건",
+     "제어 범위"
+    ],
+    [
+     "결과",
+     "역할 구분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "배달 앱 설계",
+      "rows": [
+       "마이크로서비스",
+       "느슨한 주문 ↔ 배차",
+       "불변 인프라 주문 1",
+       "배차 1→2 교체",
+       "원하는 상태 3개 ↺"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "클라우드 네이티브",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "역할 비교표",
+      "rows": [
+       "주문 배치 제어",
+       "→ 관리형 K8s",
+       "메뉴 이미지 실행만",
+       "→ 실행 서비스",
+       "팀 빌드 · DB 선택"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "배치 제어가 필요하면 관리형 클러스터를 고르고 실행만 필요하면 이미지 실행 서비스를 고른다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 32]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.675});
+</script>
+</body>
+</html>
