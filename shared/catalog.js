@@ -5939,6 +5939,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "server-cloud/as-code"
+            },
+            {
+              "id": "40",
+              "ref": "server-cloud/desired-state"
             }
           ]
         }
@@ -20979,6 +20983,21 @@ const courseCatalog = {
             "server-cloud/resource-hierarchy"
           ],
           "page": "server-cloud/as-code.html"
+        },
+        {
+          "id": "desired-state",
+          "title": "원하는 상태",
+          "titleEn": "Desired state",
+          "question": "'웹 서버 세 대가 있어야 한다'고 적은 파일과 '웹 서버를 한 대 만들어라'를 세 줄 적은 파일은, 두 번 실행했을 때 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/safe-idempotent",
+            "math/dags",
+            "algorithms/topological-sort",
+            "os/concurrency-parallelism",
+            "server-cloud/as-code"
+          ],
+          "page": "server-cloud/desired-state.html"
         }
       ]
     },
@@ -23775,6 +23794,7 @@ const courseCatalog = {
     "server-cloud/bill": "server-cloud",
     "server-cloud/tags": "server-cloud",
     "server-cloud/as-code": "server-cloud",
+    "server-cloud/desired-state": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
