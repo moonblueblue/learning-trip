@@ -6098,6 +6098,19 @@ const courseCatalog = {
               "ref": "devops/change-approval"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "측정과 졸업 과제",
+          "titleEn": "Measuring",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "devops/throughput"
+            }
+          ]
         }
       ]
     },
@@ -21205,6 +21218,20 @@ const courseCatalog = {
             "database/audit-lineage"
           ],
           "page": "devops/change-approval.html"
+        },
+        {
+          "id": "throughput",
+          "title": "전달 속도 지표",
+          "titleEn": "Throughput",
+          "question": "우리 팀이 한 달에 몇 번 운영에 내보내고, 커밋 하나가 운영까지 며칠 걸리며, 망가진 배포는 몇 분 만에 되살리는지 무엇을 세면 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/value-stream",
+            "devops/app-update",
+            "software-engineering/version-control",
+            "security/incident-response"
+          ],
+          "page": "devops/throughput.html"
         }
       ]
     },
@@ -23250,6 +23277,7 @@ const courseCatalog = {
     "devops/contribution-flows": "devops",
     "devops/hide-unfinished": "devops",
     "devops/change-approval": "devops",
+    "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",

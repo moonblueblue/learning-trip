@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="우리 팀이 한 달에 몇 번 운영에 내보내고, 커밋 하나가 운영까지 며칠 걸리며, 망가진 배포는 몇 분 만에 되살리는지 무엇을 세면 알까요?">
+<title>전달 속도 지표</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0089639e74ee30f4"></script>
+<script defer blocking="render" src="./throughput.en.js?v=172dff217479dc4e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 측정과 개선</p>
+    <h1>전달 속도 지표</h1>
+    <p>우리 팀이 한 달에 몇 번 운영에 내보내고, 커밋 하나가 운영까지 며칠 걸리며, 망가진 배포는 몇 분 만에 되살리는지 무엇을 세면 알까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">결제 앱의 4월</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">결제 앱의 4월</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/devops/throughput.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 시각은 같은 시간대다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "우리 팀이 한 달에 몇 번 운영에 내보내고, 커밋 하나가 운영까지 며칠 걸리며, 망가진 배포는 몇 분 만에 되살리는지 무엇을 세면 알까요?",
+ "terms": [
+  {
+   "term": "변경 리드 타임",
+   "meaning": "커밋부터 운영 배포까지 걸린 시간",
+   "step": 5
+  },
+  {
+   "term": "배포 빈도",
+   "meaning": "정한 기간의 운영 배포 횟수",
+   "step": 6
+  },
+  {
+   "term": "실패 배포 복구 시간",
+   "meaning": "즉시 조치할 배포부터 복구까지의 시간",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록",
+   "role": "문제",
+   "title": "결제 앱은 얼마나 빨리 바뀔까요?",
+   "body": "4월 결제 앱의 운영 배포 기록에 저장소의 커밋 시각을 붙였습니다. A와 B는 서로 다른 변경입니다. 모든 시각은 같은 시간대입니다. 이달의 운영 배포는 이 두 건이 전부입니다.",
+   "takeaway": "왼쪽에서 A가 두 번 나오는 이유를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "결제 앱"
+    ],
+    [
+     "조건",
+     "4월"
+    ],
+    [
+     "결과",
+     "운영 기록"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 앱",
+      "rows": [
+       "A 커밋과 배포"
+      ],
+      "w": 163,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "커밋과 운영 배포는 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경과",
+   "role": "해 보기",
+   "title": "A가 운영에 닿기까지 며칠일까요?",
+   "body": "저장소에서 A를 커밋한 때는 1일 오전 10시입니다. 같은 A를 운영에 배포한 때는 3일 오전 10시입니다. 같은 시각끼리 빼면 3일에서 1일을 뺀 이틀입니다.",
+   "takeaway": "왼쪽의 두 A와 오른쪽 막대을 맞춰 보세요.",
+   "chips": [
+    [
+     "대상",
+     "커밋 A"
+    ],
+    [
+     "조건",
+     "1일~3일"
+    ],
+    [
+     "결과",
+     "2일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "lead": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 204,
+      "h": 130,
+      "name": "A 2일",
+      "nameSide": "right",
+      "plot": {
+       "x": {
+        "name": "커밋~운영",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "ticks": []
+       },
+       "y": {
+        "name": "일",
+        "min": 0,
+        "max": 3.0,
+        "ticks": [
+         1.0,
+         2
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "teal",
+         "name": "A",
+         "points": [
+          [
+           2,
+           2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "lead",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A는 이틀 걸렸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "횟수",
+   "role": "해 보기",
+   "title": "배포라고 적힌 줄만 셉니다",
+   "body": "3일에 A를 한 번, 8일에 B를 한 번 배포했습니다. 복구 때는 설정을 되돌렸고 새 판을 배포하지 않았습니다. 커밋과 복구를 배포로 더하지 않습니다.",
+   "takeaway": "왼쪽의 두 배포 줄과 오른쪽 두 칸을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "운영 배포"
+    ],
+    [
+     "조건",
+     "A와 B"
+    ],
+    [
+     "결과",
+     "2회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "freq": {
+      "type": "slots-row",
+      "name": "4월 운영 2회",
+      "nameSide": "right",
+      "cells": [
+       "A",
+       "B"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "freq",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "4월 운영 배포는 두 번이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복구",
+   "role": "해 보기",
+   "title": "B를 배포한 뒤 언제 되살아났나요?",
+   "body": "8일 오전 10시 B를 배포하자 결제가 멈춰 바로 손을 써야 했습니다. 10시 20분에 결제가 되살아났습니다. 실패한 배포부터 복구까지 20분입니다. 정상 배포 A는 여기에 넣지 않습니다.",
+   "takeaway": "실패한 B의 시각과 복구 시각을 빼 보세요.",
+   "chips": [
+    [
+     "대상",
+     "실패 배포 B"
+    ],
+    [
+     "조건",
+     "즉시 조치"
+    ],
+    [
+     "결과",
+     "20분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "restore": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 204,
+      "h": 130,
+      "name": "B 20분",
+      "nameSide": "right",
+      "plot": {
+       "x": {
+        "name": "실패~복구",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "ticks": []
+       },
+       "y": {
+        "name": "분",
+        "min": 0,
+        "max": 30.0,
+        "ticks": [
+         10.0,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "teal",
+         "name": "B",
+         "points": [
+          [
+           2,
+           20
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "restore",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 복구는 20분 걸렸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "변경",
+   "role": "답",
+   "title": "커밋부터 운영까지 시간을 잽니다",
+   "body": "커밋한 변경이 운영에 배포될 때까지 걸린 시간이 변경 리드 타임입니다. A의 값은 이틀입니다. B의 커밋 시각이 없어 두 건의 평균은 구할 수 없습니다.",
+   "takeaway": "오른쪽 이름과 A의 두 날짜를 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "변경 A"
+    ],
+    [
+     "조건",
+     "커밋부터 운영"
+    ],
+    [
+     "결과",
+     "2일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 앱",
+      "rows": [
+       "변경 리드 타임 2일"
+      ],
+      "w": 163,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이틀은 A 한 건의 값이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈도",
+   "role": "답",
+   "title": "기간을 정하고 운영 배포를 셉니다",
+   "body": "정한 기간에 운영에 내보내는 횟수를 배포 빈도라고 합니다. 결제 앱은 4월 한 달에 두 번입니다. 한 번에 여러 커밋을 묶어 내보내도 배포는 한 번입니다.",
+   "takeaway": "오른쪽 둘째 줄에서 기간과 횟수를 함께 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "결제 앱"
+    ],
+    [
+     "조건",
+     "한 달"
+    ],
+    [
+     "결과",
+     "2회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 앱",
+      "rows": [
+       "변경 리드 타임 2일",
+       "배포 빈도 월 2회"
+      ],
+      "w": 163,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 달 두 번이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복구 시간",
+   "role": "답",
+   "title": "바로 조치한 실패에서 시간을 잽니다",
+   "body": "바로 손을 써야 했던 배포부터 서비스가 되살아날 때까지가 실패 배포 복구 시간입니다. 배포와 무관한 장애까지 섞지 않습니다. 이 세 지표를 연구한 프로그램이 DORA입니다.",
+   "takeaway": "마지막 두 줄의 이름과 시간을 B의 기록과 맞춰 보세요.",
+   "chips": [
+    [
+     "대상",
+     "배포 실패"
+    ],
+    [
+     "조건",
+     "서비스 복구"
+    ],
+    [
+     "결과",
+     "20분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 앱",
+      "rows": [
+       "변경 리드 타임 2일",
+       "배포 빈도 월 2회",
+       "실패 배포 복구 시간",
+       "20분"
+      ],
+      "w": 163,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "배포 때문에 생긴 실패를 잰다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞기",
+   "role": "사례",
+   "title": "검색 서비스까지 섞으면 무엇이 가려질까요?",
+   "body": "각 앱이 서비스 하나를 맡습니다. 검색은 4월 배포 여덟 번이고 표본 한 건씩의 변경과 복구에 6일과 60분이 걸렸습니다. 두 서비스의 시간은 각각 두 표본을 평균 내고 횟수는 더해 봅니다. 4일, 열 번, 40분은 어느 쪽의 실제 값도 아닙니다.",
+   "takeaway": "오른쪽 두 서비스의 세 값을 위쪽의 섞은 값과 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "섞은 시간 평균"
+    ],
+    [
+     "조건",
+     "횟수 합산"
+    ],
+    [
+     "결과",
+     "4일 10회 40분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "앱별 서비스",
+      "rows": [
+       "변경 리드 타임",
+       "배포 빈도",
+       "실패 배포 복구 시간",
+       "결제 2일 2회 20분",
+       "검색 6일 8회 60분"
+      ],
+      "w": 163,
+      "rowGap": 0,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "섞으면 느린 검색이 가려진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "단위",
+   "role": "정리",
+   "title": "앱 하나의 서비스만 따로 봅니다",
+   "body": "검색을 빼고 결제 앱의 서비스만 보면 4월 배포는 두 번입니다. A는 운영까지 이틀, 실패한 B는 복구까지 20분입니다. 서비스를 나누니 검색은 더 자주 배포해도 표본의 변경과 복구는 더 오래 걸린다는 것이 보입니다.",
+   "takeaway": "세 지표의 순서대로 결제와 검색의 두 줄을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "앱 하나"
+    ],
+    [
+     "조건",
+     "결제 서비스"
+    ],
+    [
+     "결과",
+     "2일 2회 20분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "배포 기록",
+      "rows": [
+       "결제 앱 4월 운영",
+       "저장소 1일 10시 A",
+       "3일 10시 A 배포",
+       "8일 10시 B 배포",
+       "B 실패 즉시 조치",
+       "8일 10:20 복구"
+      ],
+      "w": 155,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "앱별 서비스",
+      "rows": [
+       "변경 리드 타임",
+       "배포 빈도",
+       "실패 배포 복구 시간",
+       "결제 2일 2회 20분",
+       "검색 6일 8회 60분"
+      ],
+      "w": 163,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 서비스의 세 값을 함께 본다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 33], "lead": [0, 26], "freq": [0, 29], "restore": [0, 26]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
