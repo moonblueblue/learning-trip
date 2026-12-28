@@ -5990,6 +5990,19 @@ const courseCatalog = {
               "ref": "devops/ab-tests"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "브랜치와 CI",
+          "titleEn": "Branches & CI",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "10",
+              "ref": "devops/branch-metrics"
+            }
+          ]
         }
       ]
     },
@@ -20858,6 +20871,19 @@ const courseCatalog = {
             "math/sampling-bias"
           ],
           "page": "devops/ab-tests.html"
+        },
+        {
+          "id": "branch-metrics",
+          "title": "브랜치 건강",
+          "titleEn": "Branch health",
+          "question": "우리 팀이 정말 날마다 공용 브랜치에 합치고 있는지, 저장소에서 무엇을 세어 보면 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/branching-strategies",
+            "software-engineering/branches",
+            "software-engineering/collaboration"
+          ],
+          "page": "devops/branch-metrics.html"
         }
       ]
     },
@@ -22829,6 +22855,7 @@ const courseCatalog = {
     "devops/visual-wip": "devops",
     "devops/split-small": "devops",
     "devops/ab-tests": "devops",
+    "devops/branch-metrics": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
