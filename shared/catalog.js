@@ -5805,6 +5805,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "server-cloud/snapshots"
+            },
+            {
+              "id": "20",
+              "ref": "server-cloud/live-migration"
             }
           ]
         },
@@ -5816,19 +5820,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "server-cloud/racks-cooling"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "server-cloud/power-path"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "server-cloud/facility-tiers"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "server-cloud/failure-domains"
             }
           ]
@@ -5841,11 +5845,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "server-cloud/cloud-traits"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "server-cloud/elasticity-metering"
             }
           ]
@@ -20415,6 +20419,22 @@ const courseCatalog = {
           "page": "server-cloud/snapshots.html"
         },
         {
+          "id": "live-migration",
+          "title": "돌고 있는 가상 머신을 다른 호스트로 옮기기",
+          "titleEn": "Moving a running virtual machine to another host",
+          "question": "접속한 사람이 끊김을 느끼지 않게, 돌고 있는 가상 머신을 다른 호스트로 옮길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/snapshots",
+            "server-cloud/guest-memory",
+            "os/swap",
+            "network/arp",
+            "computer-architecture/latency-numbers",
+            "computing-basics/units"
+          ],
+          "page": "server-cloud/live-migration.html"
+        },
+        {
           "id": "cloud-traits",
           "title": "클라우드 컴퓨팅이라 부를 수 있는 조건",
           "titleEn": "What it takes to be cloud computing",
@@ -22631,6 +22651,7 @@ const courseCatalog = {
     "server-cloud/paravirt-devices": "server-cloud",
     "server-cloud/virtual-disk-switch": "server-cloud",
     "server-cloud/snapshots": "server-cloud",
+    "server-cloud/live-migration": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
     "server-cloud/facility-tiers": "server-cloud",
