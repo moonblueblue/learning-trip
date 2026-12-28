@@ -6609,6 +6609,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "ai-search-reasoning/heuristic-admissible-consistent"
+            },
+            {
+              "id": "17",
+              "ref": "ai-search-reasoning/relaxed-problems"
             }
           ]
         }
@@ -22539,6 +22543,20 @@ const courseCatalog = {
             "algorithms/heuristic-search"
           ],
           "page": "ai-search-reasoning/heuristic-admissible-consistent.html"
+        },
+        {
+          "id": "relaxed-problems",
+          "title": "완화 문제",
+          "titleEn": "Relaxed problem",
+          "question": "3×3 판에서 빈칸 옆 조각만 빈칸으로 밀 수 있는 8조각 퍼즐에서, '제자리에 있지 않은 조각 수'와 '조각마다 제자리까지 가야 할 칸 수의 합' 가운데 어느 어림이 A\\* 를 더 빨리 끝나게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/heuristic-admissible-consistent",
+            "ai-search-reasoning/astar-cumulative-estimated-cost",
+            "ai-search-reasoning/formulation",
+            "algorithms/heuristic-search"
+          ],
+          "page": "ai-search-reasoning/relaxed-problems.html"
         }
       ]
     },
@@ -23786,6 +23804,7 @@ const courseCatalog = {
     "ai-search-reasoning/bidirectional": "ai-search-reasoning",
     "ai-search-reasoning/greedy-best-first": "ai-search-reasoning",
     "ai-search-reasoning/astar-cumulative-estimated-cost": "ai-search-reasoning",
-    "ai-search-reasoning/heuristic-admissible-consistent": "ai-search-reasoning"
+    "ai-search-reasoning/heuristic-admissible-consistent": "ai-search-reasoning",
+    "ai-search-reasoning/relaxed-problems": "ai-search-reasoning"
   }
 };
