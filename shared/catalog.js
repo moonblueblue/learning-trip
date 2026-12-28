@@ -6355,6 +6355,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "kubernetes/tags-digests"
+            },
+            {
+              "id": "5",
+              "ref": "kubernetes/registries"
             }
           ]
         }
@@ -22470,6 +22474,20 @@ const courseCatalog = {
             "server-cloud/tags"
           ],
           "page": "kubernetes/tags-digests.html"
+        },
+        {
+          "id": "registries",
+          "title": "이미지 레지스트리",
+          "titleEn": "Image registry",
+          "question": "새로 들인 서버에서 처음 뜨는 주문 앱 컨테이너는 이미지를 어디서 받아 오고, 회사 안에서만 쓰는 이미지는 아무나 받아 갈 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/tags-digests",
+            "linux/repositories",
+            "security/auth",
+            "computing-basics/authentication"
+          ],
+          "page": "kubernetes/registries.html"
         }
       ]
     },
@@ -25071,6 +25089,7 @@ const courseCatalog = {
     "kubernetes/container-images": "kubernetes",
     "kubernetes/image-layers": "kubernetes",
     "kubernetes/tags-digests": "kubernetes",
+    "kubernetes/registries": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
