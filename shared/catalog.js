@@ -6212,6 +6212,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "ai-search-reasoning/combinatorial-explosion"
+            },
+            {
+              "id": "4",
+              "ref": "ai-search-reasoning/blocked-route"
             }
           ]
         }
@@ -21171,6 +21175,20 @@ const courseCatalog = {
             "algorithms/np-complete"
           ],
           "page": "ai-search-reasoning/combinatorial-explosion.html"
+        },
+        {
+          "id": "blocked-route",
+          "title": "막힌 길",
+          "titleEn": "Blocked route",
+          "question": "미리 고른 차례대로 걷다가 약국에서 우체국으로 가는 길이 공사로 막혀 있다면, 처음 고른 차례를 그대로 따라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/think-before-moving",
+            "ai-intro/observability",
+            "ai-intro/stochastic",
+            "ai-intro/dynamic"
+          ],
+          "page": "ai-search-reasoning/blocked-route.html"
         }
       ]
     },
@@ -22352,6 +22370,7 @@ const courseCatalog = {
     "ai-intro/capstone-design": "ai-intro",
     "ai-search-reasoning/think-before-moving": "ai-search-reasoning",
     "ai-search-reasoning/problem-kinds": "ai-search-reasoning",
-    "ai-search-reasoning/combinatorial-explosion": "ai-search-reasoning"
+    "ai-search-reasoning/combinatorial-explosion": "ai-search-reasoning",
+    "ai-search-reasoning/blocked-route": "ai-search-reasoning"
   }
 };
