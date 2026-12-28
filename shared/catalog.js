@@ -5949,6 +5949,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "server-cloud/autoscaling"
+            },
+            {
+              "id": "47",
+              "ref": "server-cloud/replace-not-repair"
             }
           ]
         },
@@ -5960,15 +5964,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5981,15 +5985,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6002,11 +6006,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21402,6 +21406,21 @@ const courseCatalog = {
             "linux/bottlenecks"
           ],
           "page": "server-cloud/autoscaling.html"
+        },
+        {
+          "id": "replace-not-repair",
+          "title": "고치지 않고 갈아 끼우는 VM",
+          "titleEn": "VMs that are swapped, not repaired",
+          "question": "자동 확장 묶음 안의 가상 머신 한 대가 응답을 멈추면, 그 가상 머신을 고칠까요, 버리고 새로 띄울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/autoscaling",
+            "server-cloud/host-events",
+            "server-cloud/regions-zones",
+            "server-cloud/imaging",
+            "server-cloud/provision-vs-config"
+          ],
+          "page": "server-cloud/replace-not-repair.html"
         }
       ]
     },
@@ -24536,6 +24555,7 @@ const courseCatalog = {
     "server-cloud/private-endpoints": "server-cloud",
     "server-cloud/bigger-or-more": "server-cloud",
     "server-cloud/autoscaling": "server-cloud",
+    "server-cloud/replace-not-repair": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",

@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="자동 확장 묶음 안의 가상 머신 한 대가 응답을 멈추면, 그 가상 머신을 고칠까요, 버리고 새로 띄울까요?">
+<title>고치지 않고 갈아 끼우는 VM</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b1ac0533f0ea4cd8"></script>
+<script defer blocking="render" src="./replace-not-repair.en.js?v=b770f3555aa9bae5"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 저절로 늘고 고쳐지는 가상 머신</p>
+    <h1>고치지 않고 갈아 끼우는 VM</h1>
+    <p>자동 확장 묶음 안의 가상 머신 한 대가 응답을 멈추면, 그 가상 머신을 고칠까요, 버리고 새로 띄울까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">VM을 갈아 끼우는 고리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">VM을 갈아 끼우는 고리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/server-cloud/replace-not-repair.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// VM은 가상 머신이다. 새 VM이 켜진 뒤 답을 아직 따지지 않고 기다려 주는 시간을 검사 유예 시간, 답이 없는 VM을 끝내고 새것을 띄우는 일을 교체(replace)라고 한다. 가용 영역마다 VM 수를 고르게 맞추는 동작은 영역 균형이다. 갈아 끼우면 VM 안에만 있던 파일은 사라지므로, 남겨야 할 기록은 VM 밖에 둔다. 실제 묶음은 한꺼번에 모두 바꾸지 않고 몇 대씩 나눠 바꾼다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "자동 확장 묶음 안의 가상 머신 한 대가 응답을 멈추면, 그 가상 머신을 고칠까요, 버리고 새로 띄울까요?",
+ "terms": [
+  {
+   "term": "불변 인프라",
+   "meaning": "돌고 있는 서버에 손대 고치지 않고, 바꿀 일이 생기면 이미지와 틀을 고쳐 새 서버로 갈아 끼우고 옛 서버는 버리는 운영 방식",
+   "step": 9
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 없는 VM",
+   "role": "문제",
+   "title": "두 대 가운데 한 대가 답하지 않습니다",
+   "body": "쇼핑 앱의 가상 머신(VM) 두 대가 가용 영역 A와 B에 한 대씩 떠 있습니다. 새벽 3시에 VM 1이 멈춰 아무 답도 하지 않습니다. 들어가서 고쳐야 할까요?",
+   "takeaway": "두 영역의 VM 가운데 색이 다른 쪽을 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "1대"
+    ],
+    [
+     "한 일",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "답 없음",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "run": null,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "run": null,
+      "reveal": null
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "영역 A · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "a",
+      "closed": null
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "영역 B · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "b",
+      "closed": null
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "왼쪽 영역 A의 VM 1은 붉고 위에 답 없음이라고 적혀 있습니다. 오른쪽 영역 B의 VM 2는 하늘색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례로 묻기",
+   "role": "해 보기",
+   "title": "자동 확장은 VM마다 살아 있는지 묻습니다",
+   "body": "자동 확장은 30초마다 VM마다 살아 있느냐고 묻습니다. VM 2는 답하고, VM 1은 세 번 물어도 답이 없습니다. 사람이 알아채기 전에 멈춘 VM이 드러납니다.",
+   "takeaway": "같은 물음이 두 VM에 닿은 뒤 무엇이 다른지 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "1대"
+    ],
+    [
+     "한 일",
+     "묻기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "세 번 답 없음",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "답함",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "영역 A · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "a",
+      "closed": null
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "영역 B · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "b",
+      "closed": null
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     }
+    },
+    "links": {
+     "gA": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "살아 있나?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "from": "g",
+      "to": "a"
+     },
+     "gB": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "살아 있나?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "from": "g",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 30초마다 묻기라고 적힌 자동 확장이 나타나고, 살아 있나라는 물음이 두 VM으로 갑니다. VM 2는 초록이 되며 답함, VM 1은 붉은 채 세 번 답 없음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "VM 1 끝내기",
+   "role": "해 보기",
+   "title": "고치지 않고 VM 1을 끝냅니다",
+   "body": "자동 확장은 VM 1 안에 들어가 까닭을 찾지 않습니다. 답하지 않는 VM은 그대로 끝냅니다. 그러면 영역 A는 0대가 되어, 원하는 2대에서 한 대가 모자랍니다.",
+   "takeaway": "두 영역의 이름에 적힌 대수를 견줘 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "1대"
+    ],
+    [
+     "한 일",
+     "끝내기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 1",
+      "nameSide": "below",
+      "tag": "끝냄",
+      "tagTone": "gray",
+      "reveal": [
+       "tag"
+      ],
+      "run": "stopped"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "답함",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "영역 A · 0대",
+      "clear": "all",
+      "cut": true,
+      "holds": "a",
+      "closed": true
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "영역 B · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "b",
+      "closed": null
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     }
+    },
+    "links": {
+     "gA": {
+      "carry": {
+       "value": "끝내기",
+       "tone": "red"
+      },
+      "phase": 0,
+      "from": "g",
+      "to": "a"
+     },
+     "gB": {
+      "reference": true,
+      "from": "g",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "자동 확장에서 VM 1로 끝냄이 갑니다. VM 1은 회색이 되며 끝냄이라고 적히고, 영역 A도 비어 회색이 되며 이름이 0대로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새로 띄우기",
+   "role": "답",
+   "title": "같은 틀로 새 VM을 비어 있는 영역에 띄웁니다",
+   "body": "VM이 적은 영역 A에 같은 템플릿으로 VM 3을 띄웁니다. 켜지는 동안은 답이 없어도 5분을 기다려 주고, 그 뒤에 다시 묻습니다. VM 3이 답하니 다시 2대이고, 묻고 끝내고 새로 띄우는 이 고리는 계속 돕니다.",
+   "takeaway": "두 화살표가 VM 3에 닿는 차례를 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "2대"
+    ],
+    [
+     "한 일",
+     "띄우기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "답함",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "영역 A · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "c"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "영역 B · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "b",
+      "closed": null
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "sheet",
+      "at": "t",
+      "tab": "가상 머신 템플릿",
+      "icon": "layout-template",
+      "rows": [
+       "범용 large",
+       "웹용 이미지 1",
+       "앱 켜기"
+      ],
+      "w": 130,
+      "rowGap": -4
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "5분 뒤 답함",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "gA": {
+      "carry": {
+       "value": "살아 있나?",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "g",
+      "to": "c"
+     },
+     "gB": {
+      "reference": true,
+      "from": "g",
+      "to": "b"
+     },
+     "tA": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "새 VM",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": null,
+      "from": "t",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽에 가상 머신 템플릿이 나타나고 거기서 새 VM이 영역 A로 갑니다. 그다음 자동 확장의 물음이 VM 3에 닿고, VM 3은 초록이 되며 5분 뒤 답함이라고 적힙니다. 영역 A의 이름은 1대입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정비 알림",
+   "role": "사례",
+   "title": "정비 알림이 오면 VM 2도 미리 끝냅니다",
+   "body": "이번에는 공급자가 VM 2가 올라 있는 호스트를 정비한다고 알려 왔습니다. VM 2는 아직 잘 답하지만 그날이 오면 멈출 수 있습니다. 그래서 자동 확장은 VM 1 때처럼 VM 2를 끝냅니다.",
+   "takeaway": "VM 2에 닿은 화살표가 어디서 시작했는지 거슬러 올라가 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "1대"
+    ],
+    [
+     "한 일",
+     "끝내기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 2",
+      "nameSide": "below",
+      "tag": "정비 전에 끝냄",
+      "tagTone": "gray",
+      "reveal": [
+       "tag"
+      ],
+      "run": "stopped"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "영역 A · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "c"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "영역 B · 0대",
+      "clear": "all",
+      "cut": true,
+      "holds": "b",
+      "closed": true
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "sheet",
+      "at": "t",
+      "tab": "가상 머신 템플릿",
+      "icon": "layout-template",
+      "rows": [
+       "범용 large",
+       "웹용 이미지 1",
+       "앱 켜기"
+      ],
+      "w": 130,
+      "rowGap": -4
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "5분 뒤 답함",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "at": "p",
+      "icon": "cloud",
+      "name": "공급자",
+      "nameSide": "left",
+      "tag": "정비 알림",
+      "tagTone": "amber"
+     }
+    },
+    "links": {
+     "gA": {
+      "from": "g",
+      "to": "c",
+      "reference": true
+     },
+     "gB": {
+      "from": "g",
+      "to": "b",
+      "carry": {
+       "value": "끝내기",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "tA": {
+      "reference": true,
+      "from": "t",
+      "to": "c"
+     },
+     "pg": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "정비 알림",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "from": "p",
+      "to": "g"
+     }
+    },
+    "memo": null
+   },
+   "description": "아래쪽에 위에 정비 알림이라고 적힌 공급자가 나타나고 그 알림이 자동 확장으로 갑니다. 이어서 끝내기가 VM 2로 갑니다. VM 2와 영역 B가 회색이 되고 정비 전에 끝냄, 영역 B 0대라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 교체",
+   "role": "사례",
+   "title": "정비도 같은 교체로 끝납니다",
+   "body": "비어 있는 영역 B에 같은 템플릿으로 VM 4를 다른 호스트에 띄웁니다. 정비하는 날 그 호스트에는 멈출 VM이 없습니다. 고장이든 정비든 끝내고 새로 띄우는 일은 같습니다.",
+   "takeaway": "영역 B로 가는 화살표가 어디서 나왔는지 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "2대"
+    ],
+    [
+     "한 일",
+     "띄우기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "za": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "영역 A · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "c"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "d"
+      ],
+      "name": "영역 B · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "d"
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "sheet",
+      "at": "t",
+      "tab": "가상 머신 템플릿",
+      "icon": "layout-template",
+      "rows": [
+       "범용 large",
+       "웹용 이미지 1",
+       "앱 켜기"
+      ],
+      "w": 130,
+      "rowGap": -4
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "5분 뒤 답함",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 4",
+      "nameSide": "below",
+      "tag": "정비 전에 교체",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "gA": {
+      "from": "g",
+      "to": "c",
+      "reference": true
+     },
+     "gB": {
+      "from": "g",
+      "to": "d",
+      "reference": true
+     },
+     "tA": {
+      "reference": true,
+      "from": "t",
+      "to": "c"
+     },
+     "tB": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "새 VM",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": null,
+      "from": "t",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "템플릿에서 새 VM이 영역 B로 가고, VM 2가 있던 자리에 초록 VM 4가 섭니다. 위에는 정비 전에 교체라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손으로 고친 VM",
+   "role": "사례",
+   "title": "한 대만 손으로 고치면 서로 달라집니다",
+   "body": "누군가 VM 3에 들어가 앱의 설정을 손으로 고쳤습니다. 이제 VM 3만 템플릿과 다르고, 이런 일이 쌓이면 구성 드리프트가 됩니다. 게다가 VM 3이 교체되는 순간 손으로 고친 것은 사라집니다.",
+   "takeaway": "두 VM 위의 글을 템플릿의 둘째 줄과 견줘 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "2대"
+    ],
+    [
+     "한 일",
+     "손대기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "za": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "영역 A · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "c"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "d"
+      ],
+      "name": "영역 B · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "d"
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "sheet",
+      "at": "t",
+      "tab": "가상 머신 템플릿",
+      "icon": "layout-template",
+      "rows": [
+       "범용 large",
+       "웹용 이미지 1",
+       "앱 켜기"
+      ],
+      "w": 130,
+      "rowGap": -4
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 3",
+      "nameSide": "below",
+      "tag": "손으로 고침",
+      "tagTone": "red"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 4",
+      "nameSide": "below",
+      "tag": "웹용 이미지 1",
+      "tagTone": "green",
+      "done": true
+     }
+    },
+    "links": {
+     "gA": {
+      "from": "g",
+      "to": "c",
+      "reference": true
+     },
+     "gB": {
+      "from": "g",
+      "to": "d",
+      "reference": true
+     },
+     "tA": {
+      "reference": true,
+      "from": "t",
+      "to": "c"
+     },
+     "tB": {
+      "reference": true,
+      "from": "t",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "VM 3이 하늘색이 되고 위에 손으로 고침이라고 붉게 적힙니다. VM 4 위에는 웹용 이미지 1이라고 적혀 있어 템플릿의 둘째 줄과 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이미지 고치기",
+   "role": "사례",
+   "title": "이미지를 고쳐 모두 갈아 끼웁니다",
+   "body": "이번에는 VM이 아니라 이미지를 고쳐 웹용 이미지 2를 만들고 템플릿에 적습니다. 그 템플릿으로 띄운 VM 5와 VM 6이 옛 VM의 자리를 채웁니다. 손으로 고친 VM은 버려지고 두 대가 다시 똑같습니다.",
+   "takeaway": "템플릿의 둘째 줄이 두 VM에 어떻게 옮겨졌는지 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "2대"
+    ],
+    [
+     "한 일",
+     "이미지 고침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "za": {
+      "type": "zone",
+      "around": [
+       "e"
+      ],
+      "name": "영역 A · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "e"
+     },
+     "zb": {
+      "type": "zone",
+      "around": [
+       "f"
+      ],
+      "name": "영역 B · 1대",
+      "clear": "all",
+      "cut": true,
+      "holds": "f"
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "sheet",
+      "at": "t",
+      "tab": "가상 머신 템플릿",
+      "icon": "layout-template",
+      "rows": [
+       "범용 large",
+       "웹용 이미지 2",
+       "앱 켜기"
+      ],
+      "w": 130,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 5",
+      "nameSide": "below",
+      "tag": "웹용 이미지 2",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "f": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 6",
+      "nameSide": "below",
+      "tag": "웹용 이미지 2",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "gA": {
+      "from": "g",
+      "to": "e",
+      "reference": true
+     },
+     "gB": {
+      "from": "g",
+      "to": "f",
+      "reference": true
+     },
+     "tA": {
+      "from": "t",
+      "to": "e",
+      "carry": {
+       "value": "웹용 이미지 2",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "tB": {
+      "from": "t",
+      "to": "f",
+      "carry": {
+       "value": "웹용 이미지 2",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "템플릿의 둘째 줄이 초록 웹용 이미지 2로 바뀌고, 거기서 두 화살표가 두 영역으로 갑니다. 새 VM 5와 VM 6이 초록이 되며 둘 다 웹용 이미지 2라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "정리",
+   "title": "손대지 않고 갈아 끼우니 달라질 틈이 없습니다",
+   "body": "돌고 있는 VM은 고치지 않고, 바꿀 일은 이미지에 적어 새 VM으로 갈아 끼웁니다. 이 방식이 불변 인프라입니다. 모든 VM이 같은 템플릿에서 갓 나온 것이라 구성 드리프트가 쌓이지 않습니다.",
+   "takeaway": "구역 안의 템플릿과 두 VM에 적힌 글이 같은지 보세요.",
+   "chips": [
+    [
+     "원하는 수",
+     "2대"
+    ],
+    [
+     "답하는 VM",
+     "2대"
+    ],
+    [
+     "한 일",
+     "갈아 끼우기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "at": "g",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "sub": "30초마다 묻기",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "2대 지키기",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "sheet",
+      "at": "t",
+      "tab": "가상 머신 템플릿",
+      "icon": "layout-template",
+      "rows": [
+       "범용 large",
+       "웹용 이미지 2",
+       "앱 켜기"
+      ],
+      "w": 130,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "at": "A",
+      "icon": "panels-top-left",
+      "name": "VM 5",
+      "nameSide": "below",
+      "tag": "웹용 이미지 2",
+      "tagTone": "green",
+      "done": true
+     },
+     "f": {
+      "type": "device",
+      "size": "part",
+      "at": "B",
+      "icon": "panels-top-left",
+      "name": "VM 6",
+      "nameSide": "below",
+      "tag": "웹용 이미지 2",
+      "tagTone": "green",
+      "done": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "t",
+       "e",
+       "f",
+       "g"
+      ],
+      "name": "불변 인프라",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gA": {
+      "from": "g",
+      "to": "e",
+      "reference": true
+     },
+     "gB": {
+      "from": "g",
+      "to": "f",
+      "reference": true
+     },
+     "tA": {
+      "from": "t",
+      "to": "e",
+      "reference": true
+     },
+     "tB": {
+      "from": "t",
+      "to": "f",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "템플릿, 자동 확장, VM 5, VM 6을 불변 인프라라는 구역이 두릅니다. 템플릿과 두 VM에 모두 웹용 이미지 2라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [0, 17], "A": [0, 0], "B": [17, 17], "g": [17, 0], "p": [17, -13]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
