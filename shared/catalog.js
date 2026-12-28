@@ -6052,6 +6052,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "server-cloud/team-state"
+            },
+            {
+              "id": "66",
+              "ref": "server-cloud/capstone-build"
             }
           ]
         }
@@ -21694,6 +21698,29 @@ const courseCatalog = {
             "os/race"
           ],
           "page": "server-cloud/team-state.html"
+        },
+        {
+          "id": "capstone-build",
+          "title": "빈 계정에 웹 서비스 세우기",
+          "titleEn": "Building a web service in an empty account",
+          "question": "빈 클라우드 계정에, 두 가용 영역에 걸친 웹 서비스를 인프라 코드로 세우면 점검표 열 줄을 모두 통과할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/plan-apply",
+            "server-cloud/team-state",
+            "server-cloud/regions-zones",
+            "server-cloud/managed-services",
+            "server-cloud/iam",
+            "server-cloud/workload-credentials",
+            "server-cloud/vpc",
+            "server-cloud/subnet-routing",
+            "server-cloud/security-groups",
+            "server-cloud/autoscaling",
+            "server-cloud/standby-modes",
+            "server-cloud/bill",
+            "server-cloud/tags"
+          ],
+          "page": "server-cloud/capstone-build.html"
         }
       ]
     },
@@ -25082,6 +25109,7 @@ const courseCatalog = {
     "server-cloud/providers": "server-cloud",
     "server-cloud/state": "server-cloud",
     "server-cloud/team-state": "server-cloud",
+    "server-cloud/capstone-build": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
