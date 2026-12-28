@@ -6299,6 +6299,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "storage/at-rest-encryption"
+            },
+            {
+              "id": "49",
+              "ref": "storage/sanitization"
             }
           ]
         }
@@ -22253,6 +22257,20 @@ const courseCatalog = {
             "server-cloud/workload-credentials"
           ],
           "page": "storage/at-rest-encryption.html"
+        },
+        {
+          "id": "sanitization",
+          "title": "매체 소거",
+          "titleEn": "Media sanitization",
+          "question": "파일을 지우고 휴지통까지 비운 SSD 를 팔아도 될까요? 하드 디스크라면요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/at-rest-encryption",
+            "storage/flash-ftl",
+            "storage/wear-trim",
+            "os/links"
+          ],
+          "page": "storage/sanitization.html"
         }
       ]
     },
@@ -24791,6 +24809,7 @@ const courseCatalog = {
     "storage/methods-by-target": "storage",
     "storage/alternate-sites": "storage",
     "storage/at-rest-encryption": "storage",
+    "storage/sanitization": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
