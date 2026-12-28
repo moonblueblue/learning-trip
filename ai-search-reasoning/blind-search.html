@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="통로마다 걸리는 시간이 다른 창고에서, 가장 적은 걸음으로 닿는 길과 가장 빨리 닿는 길은 같을까요?">
+<title>맹목적 탐색</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=eccd1b7efc76ae22"></script>
+<script defer blocking="render" src="./blind-search.en.js?v=01eb8787a7a55436"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 맹목적 탐색</p>
+    <h1>맹목적 탐색</h1>
+    <p>통로마다 걸리는 시간이 다른 창고에서, 가장 적은 걸음으로 닿는 길과 가장 빨리 닿는 길은 같을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">창고의 두 선택</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">창고의 두 선택</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/blind-search.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 선은 초 단위다. 너비는 너비 우선 탐색의 답이다. 판은 비용 순에서 G만 추린다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "통로마다 걸리는 시간이 다른 창고에서, 가장 적은 걸음으로 닿는 길과 가장 빨리 닿는 길은 같을까요?",
+ "terms": [
+  {
+   "term": "맹목적 탐색",
+   "meaning": "목표까지 남은 비용의 어림값을 쓰지 않는 탐색",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "통로",
+   "role": "문제",
+   "title": "두 번만 움직이면 가장 빠를까요?",
+   "body": "창고 로봇이 선반 S에서 포장대 G로 갑니다. 화살표 하나가 한 걸음이고 선 위 숫자는 걸리는 초입니다. 한쪽은 A를 거치고 다른 쪽은 B에서 다시 갈립니다. 로봇을 보내기 전에 두 방법으로 길을 골라 봅시다.",
+   "takeaway": "S에서 나오는 두 선의 숫자를 읽어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "선반 S"
+    ],
+    [
+     "행동·계산",
+     "한 걸음"
+    ],
+    [
+     "결과",
+     "A 6 · B 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "포장대 G",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "S에서 A는 6초, B는 3초다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "걸음 순",
+   "role": "해 보기",
+   "title": "너비 우선 탐색은 어느 길을 먼저 찾을까요?",
+   "body": "상태 공간에서 너비 우선 탐색은 걸음 수가 적은 노드부터 꺼냅니다. 한 걸음이면 A와 B까지 갑니다. 두 걸음이면 A에서 G에 닿습니다. 더 적은 걸음으로 G에 갈 수는 없지만 걸린 시간은 6초와 6초를 합한 12초입니다.",
+   "takeaway": "꺾인 A에서 G까지는 화살촉이 하나입니다. 한 걸음으로 세어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "너비 우선"
+    ],
+    [
+     "행동·계산",
+     "1걸음 A·B"
+    ],
+    [
+     "결과",
+     "첫 G 2걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "너비 2걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SAG 12초",
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "label": "6",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ],
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "G에 두 걸음과 12초가 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비용 순",
+   "role": "해 보기",
+   "title": "지금까지 걸린 시간으로 고르면요?",
+   "body": "이번에는 처음부터 다시 찾습니다. 다익스트라 알고리즘처럼 출발점부터 쌓인 비용이 가장 작은 노드를 프런티어에서 꺼냅니다. A는 6초, B는 3초여서 B가 먼저입니다. B에서 C와 D까지는 각각 3초를 더 씁니다.",
+   "takeaway": "B의 3에 C와 D로 나가는 값을 각각 더해 보세요.",
+   "chips": [
+    [
+     "조건",
+     "다익스트라 알고리즘"
+    ],
+    [
+     "행동·계산",
+     "B 3 < A 6"
+    ],
+    [
+     "결과",
+     "최소 B 먼저"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B · 3",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked",
+      "reveal": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "너비 2걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SAG 12초",
+      "state": "marked"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     }
+    },
+    "memo": null
+   },
+   "description": "B에 3과 확인 표시가 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 기록",
+   "role": "해 보기",
+   "title": "G가 줄에 들어오는 순간 끝내도 될까요?",
+   "body": "6초로 묶인 세 곳은 A, D, C 차례로 꺼내기로 합시다. A에서 6초를 더하면 G까지 12초입니다. 이 값을 기록하고 G를 프런티어에 넣습니다. 아직 6초인 D와 C가 앞에 있으니 G를 꺼낼 차례는 아닙니다.",
+   "takeaway": "판은 G만 보여 줍니다. 기록과 대기 두 칸의 값을 확인하세요.",
+   "chips": [
+    [
+     "조건",
+     "A·D·C 각 6"
+    ],
+    [
+     "행동·계산",
+     "A 6 + 6"
+    ],
+    [
+     "결과",
+     "G 대기 12"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B · 3",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "너비 2걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SAG 12초",
+      "state": "marked"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "G · 비용",
+      "nameSide": "below",
+      "cells": [
+       "12",
+       "12"
+      ],
+      "labels": [
+       "기록",
+       "대기"
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     },
+     "qg": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "G의 기록과 대기가 모두 12다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비싼 길",
+   "role": "해 보기",
+   "title": "D에서 A로 가면 기록을 고칠까요?",
+   "body": "D까지 6초를 썼습니다. D에서 A로 가면 3초가 더 들어 합이 9초입니다. S에서 바로 A로 가는 길은 6초였습니다. 같은 A에 더 비싸게 닿았으니 6초 기록을 그대로 두고 A를 다시 넣지 않습니다.",
+   "takeaway": "D에서 A로 가는 화살표와 S에서 A로 가는 화살표를 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "D6=C6<G12"
+    ],
+    [
+     "행동·계산",
+     "D 6 + 3 > 6"
+    ],
+    [
+     "결과",
+     "A 6 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B · 3",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D · 6",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14,
+      "state": "marked",
+      "reveal": true
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "너비 2걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SAG 12초",
+      "state": "marked"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "G · 비용",
+      "nameSide": "below",
+      "cells": [
+       "12",
+       "12"
+      ],
+      "labels": [
+       "기록",
+       "대기"
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     },
+     "qg": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "D에 6이 붙고 A로 향하는 선은 3이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "싼 길",
+   "role": "해 보기",
+   "title": "C에서 같은 G에 더 싸게 닿으면요?",
+   "body": "B를 거쳐 C까지 6초입니다. 여기서 3초를 더하면 G까지 9초입니다. 12초보다 싸니 G의 기록과 프런티어의 대기 값을 함께 9로 낮춥니다. 기록만 바꾸면 꺼내는 순서에는 더 싼 길이 반영되지 않습니다.",
+   "takeaway": "판의 두 칸이 모두 12에서 9로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "C 6 < G 12"
+    ],
+    [
+     "행동·계산",
+     "6 + 3 < 12"
+    ],
+    [
+     "결과",
+     "둘 다 9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B · 3",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D · 6",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "너비 2걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SAG 12초",
+      "state": "marked"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "G · 비용",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       "9"
+      ],
+      "labels": [
+       "기록",
+       "대기"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     },
+     "qg": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "G의 두 값이 함께 9가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목표 꺼내기",
+   "role": "답",
+   "title": "이제 9초보다 더 싼 길이 남았을까요?",
+   "body": "이제 비용이 가장 작은 G를 꺼냅니다. 통로 비용이 모두 양수이므로 더 비싼 곳에서 출발해 시간을 줄일 수 없습니다. 이렇게 비용 순으로 목표를 꺼낼 때 끝내면 최적해입니다. 두 걸음의 12초보다 세 걸음의 9초가 빠릅니다.",
+   "takeaway": "G의 대기 칸은 비었지만 기록은 9인 것을 확인하세요.",
+   "chips": [
+    [
+     "조건",
+     "최소 G 9"
+    ],
+    [
+     "행동·계산",
+     "꺼내면 끝"
+    ],
+    [
+     "결과",
+     "최적 9초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B · 3",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D · 6",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "너비 2걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SAG 12초",
+      "state": "marked"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "G · 비용",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       "–"
+      ],
+      "labels": [
+       "기록",
+       "대기"
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     },
+     "qg": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "대기 칸이 비고 9가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "단서",
+   "role": "사례",
+   "title": "남은 시간을 모르는 새 창고에서도 쓸 수 있을까요?",
+   "body": "새 창고에서 로봇은 다음 통로의 비용과 목표에 닿았는지만 알 수 있습니다. 그래도 걸음 수나 이미 쓴 시간으로 차례를 정할 수 있습니다. 목표까지 얼마나 남았는지 어림한 값을 쓰지 않는 이 두 방법은 맹목적 탐색에 속합니다.",
+   "takeaway": "점선 안에서 남은 시간의 어림값을 쓴 곳이 있는지 살펴보세요.",
+   "chips": [
+    [
+     "조건",
+     "걸음 또는 초"
+    ],
+    [
+     "행동·계산",
+     "남은 값 모름"
+    ],
+    [
+     "결과",
+     "두 방법"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B · 3",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D · 6",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "너비 2걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SAG 12초",
+      "state": "marked"
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "G · 비용",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       "–"
+      ],
+      "labels": [
+       "기록",
+       "대기"
+      ],
+      "marked": []
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "d",
+       "c",
+       "g"
+      ],
+      "name": "맹목적 탐색",
+      "clear": "all",
+      "room": 7.3,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "3"
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "3"
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "relation": true,
+      "label": "3"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     },
+     "qg": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 방법에 맹목적 탐색이라는 이름이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 답",
+   "role": "정리",
+   "title": "9초 안에 상자를 보내려면 어느 길을 택할까요?",
+   "body": "걸음 수로 고른 S에서 A를 거쳐 G로 가는 길은 12초라서 늦습니다. 비용으로 고른 S에서 B와 C를 거쳐 G로 가는 길은 9초라서 맞출 수 있습니다. 통로마다 걸리는 시간이 같았다면 걸음 수를 줄여도 시간을 최소로 만들 수 있습니다.",
+   "takeaway": "세 화살표의 합을 깃발 아래 값과 맞춰 보세요.",
+   "chips": [
+    [
+     "조건",
+     "S→B→C→G"
+    ],
+    [
+     "행동·계산",
+     "3걸음 9초"
+    ],
+    [
+     "결과",
+     "9 < 12"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "icon": "bot",
+      "name": "선반 S",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B · 3",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D · 6",
+      "nameSide": "right",
+      "nameGap": 22,
+      "nameShift": -14,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "G · 3걸음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 24,
+      "sub": "SBCG 9초",
+      "state": "marked",
+      "shape": "double-circle",
+      "reveal": true
+     },
+     "q": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "G · 비용",
+      "nameSide": "below",
+      "cells": [
+       "9",
+       "–"
+      ],
+      "labels": [
+       "기록",
+       "대기"
+      ],
+      "marked": []
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "d",
+       "c",
+       "g"
+      ],
+      "name": "맹목적 탐색",
+      "clear": "all",
+      "room": 7.3,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "label": "6"
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true,
+      "label": "6",
+      "via": [
+       [
+        3.5,
+        -10
+       ]
+      ]
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "cg": {
+      "from": "c",
+      "to": "g",
+      "label": "3",
+      "carry": {
+       "value": "로봇",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "label": "3"
+     },
+     "da": {
+      "from": "d",
+      "to": "a",
+      "relation": true,
+      "label": "3"
+     },
+     "qg": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "깃발 아래 세 걸음과 9초가 나타난다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-10, -10], "a": [0, -10], "g": [3.5, 10], "b": [-10, 0], "c": [-10, 10], "d": [0, 0], "q": [3.5, 20]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

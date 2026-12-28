@@ -6421,6 +6421,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "ai-search-reasoning/measure-search"
+            },
+            {
+              "id": "11",
+              "ref": "ai-search-reasoning/blind-search"
             }
           ]
         }
@@ -21924,6 +21928,21 @@ const courseCatalog = {
             "math/sums"
           ],
           "page": "ai-search-reasoning/measure-search.html"
+        },
+        {
+          "id": "blind-search",
+          "title": "맹목적 탐색",
+          "titleEn": "Uninformed search",
+          "question": "통로마다 걸리는 시간이 다른 창고에서, 가장 적은 걸음으로 닿는 길과 가장 빨리 닿는 길은 같을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/frontier",
+            "ai-search-reasoning/measure-search",
+            "ai-search-reasoning/cost-solution",
+            "algorithms/bfs",
+            "algorithms/shortest"
+          ],
+          "page": "ai-search-reasoning/blind-search.html"
         }
       ]
     },
@@ -23142,6 +23161,7 @@ const courseCatalog = {
     "ai-search-reasoning/formulation": "ai-search-reasoning",
     "ai-search-reasoning/search-tree": "ai-search-reasoning",
     "ai-search-reasoning/frontier": "ai-search-reasoning",
-    "ai-search-reasoning/measure-search": "ai-search-reasoning"
+    "ai-search-reasoning/measure-search": "ai-search-reasoning",
+    "ai-search-reasoning/blind-search": "ai-search-reasoning"
   }
 };
