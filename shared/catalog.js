@@ -6441,6 +6441,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "ai-search-reasoning/blind-search"
+            },
+            {
+              "id": "12",
+              "ref": "ai-search-reasoning/depth-limits"
             }
           ]
         }
@@ -22016,6 +22020,20 @@ const courseCatalog = {
             "algorithms/shortest"
           ],
           "page": "ai-search-reasoning/blind-search.html"
+        },
+        {
+          "id": "depth-limits",
+          "title": "반복 심화 탐색",
+          "titleEn": "Iterative deepening search",
+          "question": "깊이 우선 탐색은 메모리를 적게 쓰지만 끝없이 깊어지는 경로에 빠질 수 있는데, 메모리를 적게 쓰면서도 해를 놓치지 않으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/blind-search",
+            "ai-search-reasoning/measure-search",
+            "algorithms/dfs",
+            "programming/recursion"
+          ],
+          "page": "ai-search-reasoning/depth-limits.html"
         }
       ]
     },
@@ -23239,6 +23257,7 @@ const courseCatalog = {
     "ai-search-reasoning/search-tree": "ai-search-reasoning",
     "ai-search-reasoning/frontier": "ai-search-reasoning",
     "ai-search-reasoning/measure-search": "ai-search-reasoning",
-    "ai-search-reasoning/blind-search": "ai-search-reasoning"
+    "ai-search-reasoning/blind-search": "ai-search-reasoning",
+    "ai-search-reasoning/depth-limits": "ai-search-reasoning"
   }
 };
