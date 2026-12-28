@@ -5918,6 +5918,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "server-cloud/bill"
+            },
+            {
+              "id": "37",
+              "ref": "server-cloud/tags"
             }
           ]
         }
@@ -20881,6 +20885,20 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "server-cloud/resource-hierarchy.html"
+        },
+        {
+          "id": "tags",
+          "title": "태그",
+          "titleEn": "Tag",
+          "question": "한 계정에 자원이 1,000개 있을 때, 어느 팀이 무엇에 돈을 쓰는지 어떻게 나눠 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/bill",
+            "server-cloud/resource-hierarchy",
+            "programming/dictionaries",
+            "computing-basics/metadata"
+          ],
+          "page": "server-cloud/tags.html"
         }
       ]
     },
@@ -23558,6 +23576,7 @@ const courseCatalog = {
     "server-cloud/standby-modes": "server-cloud",
     "server-cloud/disaster-recovery": "server-cloud",
     "server-cloud/bill": "server-cloud",
+    "server-cloud/tags": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
