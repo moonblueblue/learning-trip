@@ -6572,6 +6572,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "ai-search-reasoning/greedy-best-first"
+            },
+            {
+              "id": "15",
+              "ref": "ai-search-reasoning/astar-cumulative-estimated-cost"
             }
           ]
         }
@@ -22402,6 +22406,20 @@ const courseCatalog = {
             "algorithms/shortest"
           ],
           "page": "ai-search-reasoning/greedy-best-first.html"
+        },
+        {
+          "id": "astar-cumulative-estimated-cost",
+          "title": "평가 함수",
+          "titleEn": "Evaluation function",
+          "question": "같은 창고에서 '지금까지 온 칸 수'와 '남은 칸 수 어림'을 더한 값으로 꺼내면, 다익스트라와 탐욕 방식 가운데 어느 쪽의 좋은 점을 얻을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/greedy-best-first",
+            "ai-search-reasoning/blind-search",
+            "ai-search-reasoning/frontier",
+            "algorithms/heuristic-search"
+          ],
+          "page": "ai-search-reasoning/astar-cumulative-estimated-cost.html"
         }
       ]
     },
@@ -23642,6 +23660,7 @@ const courseCatalog = {
     "ai-search-reasoning/blind-search": "ai-search-reasoning",
     "ai-search-reasoning/depth-limits": "ai-search-reasoning",
     "ai-search-reasoning/bidirectional": "ai-search-reasoning",
-    "ai-search-reasoning/greedy-best-first": "ai-search-reasoning"
+    "ai-search-reasoning/greedy-best-first": "ai-search-reasoning",
+    "ai-search-reasoning/astar-cumulative-estimated-cost": "ai-search-reasoning"
   }
 };
