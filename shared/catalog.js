@@ -6146,10 +6146,14 @@ const courseCatalog = {
             },
             {
               "id": "32",
-              "ref": "storage/impact-analysis"
+              "ref": "storage/dedup"
             },
             {
               "id": "33",
+              "ref": "storage/impact-analysis"
+            },
+            {
+              "id": "34",
               "ref": "storage/rpo-rto"
             }
           ]
@@ -21656,6 +21660,21 @@ const courseCatalog = {
             "storage/full-incremental"
           ],
           "page": "storage/rpo-rto.html"
+        },
+        {
+          "id": "dedup",
+          "title": "데이터 중복 제거",
+          "titleEn": "Deduplication",
+          "question": "직원 200명의 노트북을 매일 백업할 때 같은 운영체제 파일이 200번 들어온다면, 백업을 담는 장비는 그것을 몇 번 담아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/hash",
+            "algorithms/hash-collisions",
+            "computing-basics/compress-lossless",
+            "linux/repositories",
+            "storage/full-incremental"
+          ],
+          "page": "storage/dedup.html"
         }
       ]
     },
@@ -24094,6 +24113,7 @@ const courseCatalog = {
     "storage/resize-move": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
+    "storage/dedup": "storage",
     "storage/impact-analysis": "storage",
     "storage/rpo-rto": "storage",
     "kubernetes/lunch-rush": "kubernetes",
