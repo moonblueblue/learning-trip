@@ -5727,6 +5727,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "server-cloud/infra-work"
+            },
+            {
+              "id": "5",
+              "ref": "server-cloud/capstone-zone-loss"
             }
           ]
         },
@@ -5738,39 +5742,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "server-cloud/server-anatomy"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "server-cloud/memory-errors"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "server-cloud/parts-replacement"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "server-cloud/bmc"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "server-cloud/firmware"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "server-cloud/netboot"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "server-cloud/imaging"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "server-cloud/first-boot"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "server-cloud/provision-vs-config"
             }
           ]
@@ -5783,31 +5787,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "server-cloud/consolidation"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "server-cloud/vcpu"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "server-cloud/guest-memory"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "server-cloud/paravirt-devices"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "server-cloud/virtual-disk-switch"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "server-cloud/snapshots"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "server-cloud/live-migration"
             }
           ]
@@ -5820,19 +5824,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "server-cloud/racks-cooling"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "server-cloud/power-path"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "server-cloud/facility-tiers"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "server-cloud/failure-domains"
             }
           ]
@@ -5845,47 +5849,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "server-cloud/cloud-traits"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "server-cloud/elasticity-metering"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "server-cloud/service-models"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "server-cloud/deployment-models"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "server-cloud/shared-responsibility"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "server-cloud/regions-zones"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "server-cloud/instances"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "server-cloud/host-events"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "server-cloud/managed-services"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "server-cloud/serverless"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "server-cloud/compute-choices"
             }
           ]
@@ -5898,43 +5902,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "server-cloud/resource-hierarchy"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "server-cloud/iam"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "server-cloud/workload-credentials"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/audit-logs"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/vpc"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/subnet-routing"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/security-groups"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/hybrid-network"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/private-endpoints"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/unreachable-vm"
             }
           ]
@@ -5947,19 +5951,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "server-cloud/bigger-or-more"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "server-cloud/autoscaling"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "server-cloud/replace-not-repair"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "server-cloud/capacity"
             }
           ]
@@ -5972,23 +5976,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "server-cloud/takeover"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "server-cloud/fencing"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -6001,23 +6005,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "server-cloud/pricing-models"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "server-cloud/tags"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "server-cloud/rightsizing"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "server-cloud/guardrails"
             }
           ]
@@ -6030,31 +6034,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "server-cloud/desired-state"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "server-cloud/plan-apply"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "server-cloud/providers"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "server-cloud/state"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "server-cloud/team-state"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "server-cloud/capstone-build"
             }
           ]
@@ -21754,6 +21758,26 @@ const courseCatalog = {
             "server-cloud/tags"
           ],
           "page": "server-cloud/capstone-build.html"
+        },
+        {
+          "id": "capstone-zone-loss",
+          "title": "가용 영역 하나가 멈춘 날",
+          "titleEn": "The day one availability zone stopped",
+          "question": "가용 영역 하나가 통째로 멈춘 날, 그 웹 서비스는 몇 분 만에 다시 200을 돌려주고 무엇이 그 일을 해냈을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/capstone-build",
+            "server-cloud/regions-zones",
+            "server-cloud/managed-services",
+            "server-cloud/autoscaling",
+            "server-cloud/replace-not-repair",
+            "server-cloud/capacity",
+            "server-cloud/nines",
+            "server-cloud/takeover",
+            "server-cloud/disaster-recovery",
+            "linux/network-diagnosis"
+          ],
+          "page": "server-cloud/capstone-zone-loss.html"
         }
       ]
     },
@@ -25173,6 +25197,7 @@ const courseCatalog = {
     "server-cloud/own-or-rent": "server-cloud",
     "server-cloud/machines-fail": "server-cloud",
     "server-cloud/infra-work": "server-cloud",
+    "server-cloud/capstone-zone-loss": "server-cloud",
     "server-cloud/server-anatomy": "server-cloud",
     "server-cloud/memory-errors": "server-cloud",
     "server-cloud/parts-replacement": "server-cloud",
