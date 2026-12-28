@@ -6146,6 +6146,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "storage/thin-provisioning"
+            },
+            {
+              "id": "31",
+              "ref": "storage/storage-pools"
             }
           ]
         },
@@ -6157,7 +6161,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "storage/spread-copies"
             }
           ]
@@ -6170,23 +6174,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/dedup"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/rpo-rto"
             }
           ]
@@ -21722,6 +21726,21 @@ const courseCatalog = {
           "page": "storage/thin-provisioning.html"
         },
         {
+          "id": "storage-pools",
+          "title": "스토리지 풀",
+          "titleEn": "Storage pool",
+          "question": "서버 스무 대가 저마다 디스크를 달고 있을 때와 디스크를 한곳에 모아 필요한 만큼 나눠 줄 때, 남는 공간과 고장 대처는 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/thin-provisioning",
+            "storage/lvm",
+            "server-cloud/consolidation",
+            "os/sharing-cpu",
+            "computing-basics/os-layers"
+          ],
+          "page": "storage/storage-pools.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -24258,6 +24277,7 @@ const courseCatalog = {
     "storage/lvm": "storage",
     "storage/resize-move": "storage",
     "storage/thin-provisioning": "storage",
+    "storage/storage-pools": "storage",
     "storage/spread-copies": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
