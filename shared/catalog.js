@@ -6456,6 +6456,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "03",
+          "title": "산출물과 공급망",
+          "titleEn": "Artifacts",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "18",
+              "ref": "devops/artifacts"
+            }
+          ]
+        },
+        {
           "id": "04",
           "title": "전달과 배포",
           "titleEn": "Delivery",
@@ -6463,7 +6476,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "devops/change-approval"
             }
           ]
@@ -6476,7 +6489,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "devops/throughput"
             }
           ]
@@ -22766,6 +22779,22 @@ const courseCatalog = {
             "computer-architecture/pipelining"
           ],
           "page": "devops/deployment-pipeline.html"
+        },
+        {
+          "id": "artifacts",
+          "title": "빌드 산출물",
+          "titleEn": "Build artifact",
+          "question": "어제 시험 서버에서 통과한 주문 앱과 오늘 운영 서버에 깔린 주문 앱이 정말 같은 파일인지, 무엇으로 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/deployment-pipeline",
+            "software-engineering/builds",
+            "security/crypto-hash",
+            "security/signatures",
+            "kubernetes/registries",
+            "kubernetes/tags-digests"
+          ],
+          "page": "devops/artifacts.html"
         }
       ]
     },
@@ -25107,6 +25136,7 @@ const courseCatalog = {
     "devops/broken-build": "devops",
     "devops/deployment-pipeline": "devops",
     "devops/hide-unfinished": "devops",
+    "devops/artifacts": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
