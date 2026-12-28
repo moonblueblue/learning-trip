@@ -6903,6 +6903,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "ai-search-reasoning/stochastic-opponent-expectimax"
+            },
+            {
+              "id": "27",
+              "ref": "ai-search-reasoning/monte-carlo-tree-iteration"
             }
           ]
         }
@@ -23715,6 +23719,22 @@ const courseCatalog = {
             "ai-intro/stochastic"
           ],
           "page": "ai-search-reasoning/stochastic-opponent-expectimax.html"
+        },
+        {
+          "id": "monte-carlo-tree-iteration",
+          "title": "몬테카를로 트리 탐색",
+          "titleEn": "Monte Carlo tree search",
+          "question": "좋은 평가 함수를 만들기 어려운 바둑에서, 판을 끝까지 무작위로 여러 번 두어 보는 것만으로 좋은 수를 고를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/stochastic-opponent-expectimax",
+            "ai-search-reasoning/game-tree-minimax",
+            "ai-search-reasoning/astar-cumulative-estimated-cost",
+            "programming/simulation",
+            "programming/random",
+            "math/lln-clt"
+          ],
+          "page": "ai-search-reasoning/monte-carlo-tree-iteration.html"
         }
       ]
     },
@@ -25022,6 +25042,7 @@ const courseCatalog = {
     "ai-search-reasoning/game-tree-minimax": "ai-search-reasoning",
     "ai-search-reasoning/alpha-beta-branch-pruning": "ai-search-reasoning",
     "ai-search-reasoning/horizon-effect": "ai-search-reasoning",
-    "ai-search-reasoning/stochastic-opponent-expectimax": "ai-search-reasoning"
+    "ai-search-reasoning/stochastic-opponent-expectimax": "ai-search-reasoning",
+    "ai-search-reasoning/monte-carlo-tree-iteration": "ai-search-reasoning"
   }
 };
