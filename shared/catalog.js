@@ -6184,6 +6184,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "08",
+          "title": "스냅숏과 클론",
+          "titleEn": "Snapshots",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "34",
+              "ref": "storage/pit-copies"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "백업과 복구",
           "titleEn": "Backup & recovery",
@@ -6191,23 +6204,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/dedup"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/rpo-rto"
             }
           ]
@@ -21878,6 +21891,20 @@ const courseCatalog = {
             "math/modular"
           ],
           "page": "storage/computed-placement.html"
+        },
+        {
+          "id": "pit-copies",
+          "title": "시점 사본",
+          "titleEn": "Point-in-time copy",
+          "question": "1TB 볼륨의 '오후 3시 정각' 모습을 1초 만에 떠 두려면, 1TB 를 모두 복사해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/lvm",
+            "server-cloud/snapshots",
+            "computer-architecture/raid",
+            "os/cow"
+          ],
+          "page": "storage/pit-copies.html"
         }
       ]
     },
@@ -24352,6 +24379,7 @@ const courseCatalog = {
     "storage/storage-pools": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
+    "storage/pit-copies": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "storage/dedup": "storage",
