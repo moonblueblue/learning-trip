@@ -6207,6 +6207,10 @@ const courseCatalog = {
             },
             {
               "id": "34",
+              "ref": "storage/node-recovery"
+            },
+            {
+              "id": "35",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6219,19 +6223,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/clones"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6244,35 +6248,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/backup-window"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/dedup"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6285,7 +6289,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/at-rest-encryption"
             }
           ]
@@ -22058,6 +22062,21 @@ const courseCatalog = {
           "page": "storage/computed-placement.html"
         },
         {
+          "id": "node-recovery",
+          "title": "서버 복구",
+          "titleEn": "Server recovery",
+          "question": "사본 세 벌 가운데 한 벌을 가진 서버가 꺼지면, 저장 클러스터는 얼마나 기다렸다가 무엇을 다시 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/computed-placement",
+            "storage/spread-copies",
+            "storage/write-hole",
+            "storage/degraded-rebuild",
+            "server-cloud/capacity"
+          ],
+          "page": "storage/node-recovery.html"
+        },
+        {
           "id": "erasure-coding",
           "title": "이레이저 코딩",
           "titleEn": "Erasure coding",
@@ -24697,6 +24716,7 @@ const courseCatalog = {
     "storage/storage-pools": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
+    "storage/node-recovery": "storage",
     "storage/erasure-coding": "storage",
     "storage/pit-copies": "storage",
     "storage/cow-vs-row": "storage",
