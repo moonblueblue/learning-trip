@@ -6071,6 +6071,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "devops/release-branches"
+            },
+            {
+              "id": "12",
+              "ref": "devops/contribution-flows"
             }
           ]
         }
@@ -21114,6 +21118,20 @@ const courseCatalog = {
             "software-engineering/software-lifecycle"
           ],
           "page": "devops/release-branches.html"
+        },
+        {
+          "id": "contribution-flows",
+          "title": "보호 브랜치",
+          "titleEn": "Protected branch",
+          "question": "쓰기 권한이 없는 다른 팀 사람이 결제 라이브러리를 고쳐 보내려 할 때, 그 변경은 누가 어떤 차례로 받아 공용 브랜치에 합칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/branch-metrics",
+            "software-engineering/collaboration",
+            "software-engineering/code-review",
+            "os/least-privilege"
+          ],
+          "page": "devops/contribution-flows.html"
         }
       ]
     },
@@ -23141,6 +23159,7 @@ const courseCatalog = {
     "devops/ab-tests": "devops",
     "devops/branch-metrics": "devops",
     "devops/release-branches": "devops",
+    "devops/contribution-flows": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
