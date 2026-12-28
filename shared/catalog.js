@@ -6070,6 +6070,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "storage/parity-raid"
+            },
+            {
+              "id": "24",
+              "ref": "storage/degraded-rebuild"
             }
           ]
         },
@@ -6081,11 +6085,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "storage/backup-policy"
             }
           ]
@@ -21302,6 +21306,21 @@ const courseCatalog = {
           "page": "storage/parity-raid.html"
         },
         {
+          "id": "degraded-rebuild",
+          "title": "재구축",
+          "titleEn": "Rebuilds",
+          "question": "RAID 5 의 디스크 한 대를 갈아 끼운 뒤 내용을 다시 채우는 데 열일곱 시간이 걸린다면, 그동안 무엇이 위험할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/parity-raid",
+            "storage/silent-corruption",
+            "server-cloud/parts-replacement",
+            "linux/hotplug",
+            "server-cloud/standby-modes"
+          ],
+          "page": "storage/degraded-rebuild.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -23683,6 +23702,7 @@ const courseCatalog = {
     "storage/late-errors": "storage",
     "storage/striping": "storage",
     "storage/parity-raid": "storage",
+    "storage/degraded-rebuild": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",
     "kubernetes/lunch-rush": "kubernetes",
