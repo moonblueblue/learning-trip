@@ -5856,6 +5856,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "devops",
+      "title": "DevOps",
+      "titleEn": "DevOps",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "데브옵스와 일의 흐름",
+          "titleEn": "DevOps & flow",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "devops/app-update"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "ai-intro",
       "title": "AI 입문",
       "titleEn": "Intro to AI",
@@ -20315,6 +20335,28 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "devops",
+      "title": "DevOps",
+      "titleEn": "DevOps",
+      "lessons": [
+        {
+          "id": "app-update",
+          "title": "배포와 운영 환경",
+          "titleEn": "Deploys",
+          "question": "밤사이 바뀐 배달 앱의 결제 버튼이 눌리지 않는다면, 그 바뀐 코드는 어떤 길을 지나 서버에 올라갔을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/client-server",
+            "software-engineering/version-control",
+            "software-engineering/builds",
+            "software-engineering/software-lifecycle",
+            "server-cloud/request-to-device"
+          ],
+          "page": "devops/app-update.html"
+        }
+      ]
+    },
+    {
       "id": "ai-intro",
       "title": "AI 입문",
       "titleEn": "Intro to AI",
@@ -22167,6 +22209,7 @@ const courseCatalog = {
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
+    "devops/app-update": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
