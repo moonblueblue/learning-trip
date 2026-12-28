@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="시험 서버용, 운영 직전 점검 서버용, 운영 서버용으로 소스를 세 번 빌드하면 무엇이 달라질 수 있고, 한 번 만든 것을 어떻게 옮겨야 할까요?">
+<title>산출물 승격</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d738e08961c1265b"></script>
+<script defer blocking="render" src="./promote-once.en.js?v=5cdab48d0532656b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 산출물과 공급망</p>
+    <h1>산출물 승격</h1>
+    <p>시험 서버용, 운영 직전 점검 서버용, 운영 서버용으로 소스를 세 번 빌드하면 무엇이 달라질 수 있고, 한 번 만든 것을 어떻게 옮겨야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주문 앱의 세 단계</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주문 앱의 세 단계</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/devops/promote-once.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// A와 B는 해시값을 줄인 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "package",
+ "question": "시험 서버용, 운영 직전 점검 서버용, 운영 서버용으로 소스를 세 번 빌드하면 무엇이 달라질 수 있고, 한 번 만든 것을 어떻게 옮겨야 할까요?",
+ "terms": [
+  {
+   "term": "스테이징 환경",
+   "meaning": "운영과 같은 구조로 마지막 점검을 하는 곳",
+   "step": 1
+  },
+  {
+   "term": "산출물 승격",
+   "meaning": "검증한 같은 판을 다음 단계로 올려 보내는 일",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 빌드",
+   "role": "문제",
+   "title": "주문 앱 하나를 세 번 만듭니다",
+   "body": "시험과 마지막 점검과 운영에 같은 주문 앱을 보냅니다. 운영과 같은 구조로 꾸린 마지막 점검 자리를 스테이징 환경이라고 합니다. 검증한 판을 다음 단계로 보내는 산출물 승격 대신 같은 커밋을 세 번 빌드하면 마지막 점검에서 확인한 파일이 그대로 운영에 들어갈까요?",
+   "takeaway": "세 줄의 빌드 횟수를 세세요.",
+   "chips": [
+    [
+     "대상",
+     "주문 앱"
+    ],
+    [
+     "조건",
+     "같은 커밋"
+    ],
+    [
+     "결과",
+     "빌드 3회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "주문 앱 커밋 7",
+       "dev 시험 빌드 1",
+       "staging 점검 빌드 2",
+       "prod 운영 빌드 3"
+      ],
+      "rowTone": {},
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "외부 DB와 서버 수",
+       "dev · db1 · 1대",
+       "staging · db2 · 2대",
+       "prod · db3 · 4대"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 커밋이라도 빌드에 쓰는 재료가 달라질 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판 변경",
+   "role": "해 보기",
+   "title": "점검 뒤 라이브러리가 바뀝니다",
+   "body": "가격 계산 라이브러리의 판을 고정하지 않았습니다. 시험과 점검 때는 1판이었지만 운영 빌드 전에 2판이 나왔습니다. 새 판을 자동으로 골랐다면 어느 파일부터 내용이 달라질까요?",
+   "takeaway": "판 번호와 원 또는 마름모를 함께 보세요.",
+   "chips": [
+    [
+     "대상",
+     "매번 빌드"
+    ],
+    [
+     "조건",
+     "1판 → 2판"
+    ],
+    [
+     "결과",
+     "A ≠ B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "라이브러리 → 파일",
+       "dev 1판 → ● A",
+       "staging 1판 ✓ ● A",
+       "prod 2판 ✗ ◆ B"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "red"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "외부 DB와 서버 수",
+       "dev · db1 · 1대",
+       "staging · db2 · 2대",
+       "prod · db3 · 4대"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "운영만 2판을 담아 점검한 A와 다른 B가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번",
+   "role": "답",
+   "title": "이번에는 A만 만듭니다",
+   "body": "주문 앱을 1판과 함께 한 번 빌드하고 저장소에 보관합니다. A는 파일을 가리키는 해시값을 줄인 예입니다. 점검과 운영에 새 빌드가 필요할까요?",
+   "takeaway": "만든 횟수와 대기 중인 단계를 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "저장소"
+    ],
+    [
+     "조건",
+     "한 번 빌드"
+    ],
+    [
+     "결과",
+     "● A"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "저장소 ● A 1판",
+       "dev ● A 시험 중",
+       "staging □ 대기",
+       "prod □ 대기"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "amber"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "외부 DB와 서버 수",
+       "dev · db1 · 1대",
+       "staging · db2 · 2대",
+       "prod · db3 · 4대"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 곳에서 같은 A를 지정하면 다시 빌드할 필요가 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시험 통과",
+   "role": "답",
+   "title": "시험 통과 표시를 A에 붙입니다",
+   "body": "같은 빌드 산출물이 검사를 통과하면 다음 단계에서 쓰도록 올려 보내는 일을 산출물 승격이라고 합니다. 여기서는 시험을 통과했다는 표시를 A의 저장 기록에 붙입니다. 점검 서버가 받을 파일은 무엇일까요?",
+   "takeaway": "통과 표시 뒤에 이어지는 판을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "시험"
+    ],
+    [
+     "조건",
+     "통과 표시"
+    ],
+    [
+     "결과",
+     "점검으로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "● A 표시",
+       "dev ✓ 시험 통과",
+       "→ staging ● A",
+       "prod □ 대기"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "외부 DB와 서버 수",
+       "dev · db1 · 1대",
+       "staging · db2 · 2대",
+       "prod · db3 · 4대"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "파일을 고치지 않고 통과 표시를 근거로 A를 점검에 보낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점검 통과",
+   "role": "답",
+   "title": "같은 A에 점검 통과 표시를 더합니다",
+   "body": "점검 서버에서도 주문 금액이 맞습니다. A의 기록에 첫 표시를 남겨 두고 점검 통과 표시를 더합니다. 이제 운영에 보낼 수 있는 판을 어떤 근거로 고를까요?",
+   "takeaway": "두 표시가 어느 파일에 붙었는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "점검"
+    ],
+    [
+     "조건",
+     "두 표시"
+    ],
+    [
+     "결과",
+     "운영으로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "● A 표시 둘",
+       "✓ 시험 통과",
+       "✓ 점검 통과",
+       "→ prod ● A"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "외부 DB와 서버 수",
+       "dev · db1 · 1대",
+       "staging · db2 · 2대",
+       "prod · db3 · 4대"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A가 시험과 점검을 모두 통과했다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "운영",
+   "role": "답",
+   "title": "운영에서도 A를 그대로 씁니다",
+   "body": "운영 배포가 두 표시를 확인하고 저장소에서 A를 받습니다. 그 사이 2판이 나왔어도 다시 빌드하지 않았습니다. 운영 파일 안의 라이브러리는 몇 판일까요?",
+   "takeaway": "세 단계의 기호와 판을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 파일"
+    ],
+    [
+     "조건",
+     "재빌드 0"
+    ],
+    [
+     "결과",
+     "● A"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "빌드 1회 · 1판",
+       "dev ● A ✓ 시험",
+       "staging ● A ✓ 점검",
+       "prod ● A ✓ 운영"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "외부 DB와 서버 수",
+       "dev · db1 · 1대",
+       "staging · db2 · 2대",
+       "prod · db3 · 4대"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 단계 모두 같은 1판을 담은 A를 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소",
+   "role": "사례",
+   "title": "데이터베이스 주소는 밖에서 줍니다",
+   "body": "점검 주문이 실제 주문으로 저장되면 안 됩니다. 파일에는 DB 주소를 넣지 않고 시작할 때 환경 변수로 줍니다. 점검과 운영은 각각 어느 주소에 연결할까요?",
+   "takeaway": "왼쪽 파일과 오른쪽 환경 변수를 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "DB 주소"
+    ],
+    [
+     "조건",
+     "외부 설정"
+    ],
+    [
+     "결과",
+     "db2 ≠ db3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "빌드 1회 · 1판",
+       "dev ● A ✓ 시험",
+       "staging ● A ✓ 점검",
+       "prod ● A ✓ 운영"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "환경 변수 DB",
+       "dev → db1",
+       "staging → db2",
+       "prod → db3"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "파일은 A로 같고 점검은 db2, 운영은 db3을 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "대수",
+   "role": "사례",
+   "title": "서버 수는 배포 설정에서 정합니다",
+   "body": "운영과 점검은 같은 앱과 데이터베이스 구조를 씁니다. 처리할 주문 수가 달라 점검에는 서버 두 대, 운영에는 네 대가 필요합니다. 대수를 바꾸려면 어느 쪽을 바꿀까요?",
+   "takeaway": "네모 하나를 서버 한 대로 세세요.",
+   "chips": [
+    [
+     "대상",
+     "서버 수"
+    ],
+    [
+     "조건",
+     "외부 설정"
+    ],
+    [
+     "결과",
+     "2대와 4대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "빌드 1회 · 1판",
+       "dev ● A ✓ 시험",
+       "staging ● A ✓ 점검",
+       "prod ● A ✓ 운영"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "서버 수",
+       "dev ■ 1",
+       "staging ■■ 2",
+       "prod ■■■■ 4"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "빌드 산출물 대신 외부 배포 설정에서 서버 수를 바꾼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판단",
+   "role": "정리",
+   "title": "파일과 설정을 따로 확인합니다",
+   "body": "운영 서버의 DB 주소는 점검과 다르고 파일 해시값은 같습니다. 처음처럼 라이브러리가 바뀐 것일까요? 무엇이 같아야 하고 무엇은 달라도 되는지 짚어 봅시다.",
+   "takeaway": "왼쪽 세 원과 오른쪽 주소와 대수를 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "두 환경"
+    ],
+    [
+     "조건",
+     "파일 고정"
+    ],
+    [
+     "결과",
+     "설정 분리"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "package",
+      "tab": "빌드 산출물",
+      "rows": [
+       "빌드 1회 · 1판",
+       "dev ● A ✓ 시험",
+       "staging ● A ✓ 점검",
+       "prod ● A ✓ 운영"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "바깥 설정",
+      "rows": [
+       "외부 DB와 서버 수",
+       "dev · db1 · 1대",
+       "staging · db2 · 2대",
+       "prod · db3 · 4대"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "green"
+      },
+      "w": 158,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "점검 서버",
+      "nameSide": "right",
+      "sub": "운영과 같은 구조"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "c"
+      ],
+      "name": "스테이징 환경",
+      "nameSide": "above",
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "put": {
+      "from": "a",
+      "to": "c",
+      "relation": true,
+      "label": "산출물 승격",
+      "labelTone": "teal"
+     },
+     "conf": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "통과한 파일을 그대로 승격하고 주소와 대수는 밖에서 정한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "c": [0, 22], "b": [23, 22]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.675});
+</script>
+</body>
+</html>

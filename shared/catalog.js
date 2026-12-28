@@ -6473,6 +6473,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "devops/artifacts"
+            },
+            {
+              "id": "19",
+              "ref": "devops/promote-once"
             }
           ]
         },
@@ -6484,7 +6488,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "devops/change-approval"
             }
           ]
@@ -6497,7 +6501,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "devops/throughput"
             }
           ]
@@ -22838,6 +22842,20 @@ const courseCatalog = {
             "kubernetes/tags-digests"
           ],
           "page": "devops/artifacts.html"
+        },
+        {
+          "id": "promote-once",
+          "title": "산출물 승격",
+          "titleEn": "Promotion",
+          "question": "시험 서버용, 운영 직전 점검 서버용, 운영 서버용으로 소스를 세 번 빌드하면 무엇이 달라질 수 있고, 한 번 만든 것을 어떻게 옮겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/artifacts",
+            "devops/app-update",
+            "software-engineering/dependency-management",
+            "os/exec"
+          ],
+          "page": "devops/promote-once.html"
         }
       ]
     },
@@ -25182,6 +25200,7 @@ const courseCatalog = {
     "devops/deployment-pipeline": "devops",
     "devops/hide-unfinished": "devops",
     "devops/artifacts": "devops",
+    "devops/promote-once": "devops",
     "devops/change-approval": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
