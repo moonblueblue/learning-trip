@@ -6184,6 +6184,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "storage/computed-placement"
+            },
+            {
+              "id": "34",
+              "ref": "storage/erasure-coding"
             }
           ]
         },
@@ -6195,7 +6199,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/pit-copies"
             }
           ]
@@ -6208,27 +6212,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/dedup"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/methods-by-target"
             }
           ]
@@ -21916,6 +21920,20 @@ const courseCatalog = {
           "page": "storage/computed-placement.html"
         },
         {
+          "id": "erasure-coding",
+          "title": "이레이저 코딩",
+          "titleEn": "Erasure coding",
+          "question": "사진 1GB 를 사본 세 벌로 두면 3GB 가 드는데, 조각 넷에 계산한 조각 둘을 더하면 몇 GB 로 몇 대의 고장을 견딜까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/spread-copies",
+            "storage/parity-raid",
+            "computer-architecture/error-codes",
+            "math/gaussian-elimination"
+          ],
+          "page": "storage/erasure-coding.html"
+        },
+        {
           "id": "pit-copies",
           "title": "시점 사본",
           "titleEn": "Point-in-time copy",
@@ -24420,6 +24438,7 @@ const courseCatalog = {
     "storage/storage-pools": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
+    "storage/erasure-coding": "storage",
     "storage/pit-copies": "storage",
     "storage/full-incremental": "storage",
     "storage/backup-policy": "storage",

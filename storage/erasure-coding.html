@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사진 1GB 를 사본 세 벌로 두면 3GB 가 드는데, 조각 넷에 계산한 조각 둘을 더하면 몇 GB 로 몇 대의 고장을 견딜까요?">
+<title>이레이저 코딩</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f99f8b30336245ca"></script>
+<script defer blocking="render" src="./erasure-coding.en.js?v=d7ea3d5a87ce245a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 여러 서버에 흩어 두기</p>
+    <h1>이레이저 코딩</h1>
+    <p>사진 1GB 를 사본 세 벌로 두면 3GB 가 드는데, 조각 넷에 계산한 조각 둘을 더하면 몇 GB 로 몇 대의 고장을 견딜까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">네 조각과 두 조각</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">네 조각과 두 조각</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/storage/erasure-coding.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 칸 번호는 서버 번호입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "사진 1GB 를 사본 세 벌로 두면 3GB 가 드는데, 조각 넷에 계산한 조각 둘을 더하면 몇 GB 로 몇 대의 고장을 견딜까요?",
+ "terms": [
+  {
+   "term": "이레이저 코딩",
+   "meaning": "사라진 자리를 아는 경우 복구 정보를 더하는 방식",
+   "step": 4
+  },
+  {
+   "term": "데이터 조각",
+   "meaning": "원본을 나눈 부분",
+   "step": 2
+  },
+  {
+   "term": "부호 조각",
+   "meaning": "복구를 위해 계산한 부분",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 사본",
+   "role": "문제",
+   "title": "1 GB 사진에 3 GB를 꼭 써야 할까요?",
+   "body": "사진 하나를 서로 다른 서버 세 대에 한 벌씩 두면 3 GB를 씁니다. 두 대가 멈춰도 한 벌이 남습니다. 같은 두 대의 고장을 견디면서 더 적은 공간을 쓰는 방법을 찾아봅시다.",
+   "takeaway": "표의 3은 사진 전체를 저장한 횟수입니다.",
+   "chips": [
+    [
+     "대상",
+     "사진 1 GB"
+    ],
+    [
+     "방법",
+     "사본 3개"
+    ],
+    [
+     "결과",
+     "3 GB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "사진 1 GB",
+       "3 × 1 = 3 GB",
+       "두 대까지",
+       "4 + 2 → ?"
+      ],
+      "rowMarked": [
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "사진 1 GB",
+      "nameSide": "below",
+      "cells": [
+       "1"
+      ]
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 사진과 세 사본의 비용을 비교한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넷으로 나누기",
+   "role": "해 보기",
+   "title": "한 조각은 몇 MB일까요?",
+   "body": "사진 원본을 같은 크기로 나눈 부분을 데이터 조각이라고 합니다. 데이터 조각 수를 k라고 놓습니다. 여기서는 k=4입니다. 1 GB를 1000 MB로 세면 한 조각은 250 MB입니다.",
+   "takeaway": "1부터 4까지 합쳐야 사진 한 장입니다.",
+   "chips": [
+    [
+     "대상",
+     "k = 4"
+    ],
+    [
+     "방법",
+     "1000 ÷ 4"
+    ],
+    [
+     "결과",
+     "250 MB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "사진 1 GB",
+       "3 × 1 = 3 GB",
+       "두 대까지",
+       "4 + 2 → ?"
+      ],
+      "rowMarked": [
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "4 × 250 MB"
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "칸 하나를 네 칸으로 나눈다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘 더하기",
+   "role": "해 보기",
+   "title": "5번과 6번도 사진의 일부일까요?",
+   "body": "부호 조각은 데이터 조각을 이용해 계산한 복구용 정보입니다. Reed-Solomon 부호로 서로 다른 계산 결과 두 개를 만듭니다. 부호 조각 수 m=2이고 각각 크기는 250 MB입니다.",
+   "takeaway": "5번과 6번은 원본을 한 벌씩 담지 않습니다.",
+   "chips": [
+    [
+     "대상",
+     "Reed-Solomon"
+    ],
+    [
+     "방법",
+     "m = 2"
+    ],
+    [
+     "결과",
+     "+500 MB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "사진 1 GB",
+       "3 × 1 = 3 GB",
+       "두 대까지",
+       "4 + 2 → ?"
+      ],
+      "rowMarked": [
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "4 × 250 MB"
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "부호 조각",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6"
+      ],
+      "sub": "2 × 250 MB",
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "부호 두 칸을 붙인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여섯 서버",
+   "role": "해 보기",
+   "title": "왜 서로 다른 서버에 둘까요?",
+   "body": "이레이저 코딩은 어느 조각이 사라졌는지 알 때 남은 조각으로 원본을 복원하도록 정보를 덧붙이는 방식입니다. 이 예에서는 여섯 서버에 한 조각씩 놓습니다. 칸의 번호가 서버 번호이기도 합니다.",
+   "takeaway": "같은 서버에 두 조각을 두면 고장 한 번에 둘을 잃습니다.",
+   "chips": [
+    [
+     "대상",
+     "서버 1~6"
+    ],
+    [
+     "방법",
+     "한 대 한 칸"
+    ],
+    [
+     "결과",
+     "k + m = 6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "사진 1 GB",
+       "3 × 1 = 3 GB",
+       "두 대까지",
+       "4 + 2 → ?"
+      ],
+      "rowMarked": [
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "4 × 250 MB"
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "부호 조각",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6"
+      ],
+      "sub": "2 × 250 MB",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "이레이저 코딩",
+      "around": [
+       "b",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 칸을 한 구역으로 묶는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 대 고장",
+   "role": "해 보기",
+   "title": "1번과 3번이 사라져도 될까요?",
+   "body": "서버 1과 3이 멈췄습니다. 남은 데이터 조각은 2와 4입니다. 부호 조각 5와 6도 읽을 수 있습니다. 네 조각이 주는 독립적인 조건을 모아 원래 값을 구할 수 있습니다.",
+   "takeaway": "회색 둘을 빼고 초록 넷을 세세요.",
+   "chips": [
+    [
+     "대상",
+     "1 · 3 고장"
+    ],
+    [
+     "방법",
+     "2, 4, 5, 6"
+    ],
+    [
+     "결과",
+     "4 = k"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "사진 1 GB",
+       "3 × 1 = 3 GB",
+       "두 대까지",
+       "4 + 2 → ?"
+      ],
+      "rowMarked": [
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "2 · 4 생존",
+      "dropped": [
+       0,
+       2
+      ],
+      "marked": [
+       1,
+       3
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "부호 조각",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6"
+      ],
+      "sub": "2 × 250 MB",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "이레이저 코딩",
+      "around": [
+       "b",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1번과 3번 칸을 회색으로 바꾼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원본 복원",
+   "role": "해 보기",
+   "title": "꼭 이 네 개여야 할까요?",
+   "body": "이 Reed-Solomon 구성에서는 아무 네 조각이면 됩니다. 5와 6만 잃으면 원본 네 조각이 그대로 남습니다. 1과 3을 잃은 지금은 여러 서버에서 네 조각을 읽고 계산해서 빈자리를 채웁니다.",
+   "takeaway": "복구한 1번과 3번에 색이 들어옵니다.",
+   "chips": [
+    [
+     "대상",
+     "아무 4개"
+    ],
+    [
+     "방법",
+     "읽기와 계산"
+    ],
+    [
+     "결과",
+     "1 · 3 복구"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "사진 1 GB",
+       "3 × 1 = 3 GB",
+       "두 대까지",
+       "4 + 2 → ?"
+      ],
+      "rowMarked": [
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "1 · 3 복구",
+      "marked": [
+       0,
+       2
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "부호 조각",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6"
+      ],
+      "sub": "2 × 250 MB",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "이레이저 코딩",
+      "around": [
+       "b",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사라진 두 조각을 복구한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공간 비교",
+   "role": "답",
+   "title": "1.5 GB로 두 대의 고장을 견딥니다",
+   "body": "공간 배수는 (k+m)/k = 6/4 = 1.5입니다. 관리 정보를 제외하면 250 MB씩 여섯 개로 1500 MB를 씁니다. 세 사본의 절반입니다. 세 대가 멈추면 세 조각뿐이어서 복구를 보장하지 못합니다.",
+   "takeaway": "두 방식 모두 두 대까지 견딥니다.",
+   "chips": [
+    [
+     "대상",
+     "6 / 4"
+    ],
+    [
+     "방법",
+     "1.5 GB"
+    ],
+    [
+     "결과",
+     "두 대 견딤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "세 사본 3 GB",
+       "4 + 2 = 1.5 GB",
+       "각각 두 대",
+       "아무 넷으로"
+      ],
+      "rowMarked": [
+       1,
+       2,
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "1 · 3 복구",
+      "marked": [
+       0,
+       2
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "부호 조각",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6"
+      ],
+      "sub": "2 × 250 MB",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "이레이저 코딩",
+      "around": [
+       "b",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "비교 표의 답을 채운다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작은 수정",
+   "role": "사례",
+   "title": "한 칸만 고치면 끝날까요?",
+   "body": "사진 한 부분을 바꿔 1번이 달라졌습니다. 예를 들어 변경분을 반영하는 방식에서는 기존 1번과 5번, 6번을 읽고 차이를 계산합니다. 아직 이전 값에 맞는 부호 조각을 그대로 두면 새 원본을 보호할 수 없습니다.",
+   "takeaway": "1′은 바뀐 1번입니다. 계산 도중의 모습입니다.",
+   "chips": [
+    [
+     "대상",
+     "1 → 1′"
+    ],
+    [
+     "방법",
+     "1, 5, 6 읽기"
+    ],
+    [
+     "결과",
+     "차이 계산"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "세 사본 3 GB",
+       "4 + 2 = 1.5 GB",
+       "각각 두 대",
+       "아무 넷으로"
+      ],
+      "rowMarked": [
+       1,
+       2,
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1′",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "작은 쓰기",
+      "marked": [
+       0
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "부호 조각",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "6"
+      ],
+      "sub": "2 × 250 MB",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "이레이저 코딩",
+      "around": [
+       "b",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 칸이 새 값으로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "계산의 대가",
+   "role": "정리",
+   "title": "공간을 아끼는 대신 무엇이 늘까요?",
+   "body": "5번과 6번도 새로 계산한 값으로 씁니다. 작은 수정과 복원에 여러 장치의 입출력과 계산이 듭니다. RAID 5와 RAID 6도 각각 한 조각과 두 조각의 손실을 견디도록 한 줄마다 부호 정보를 더하는 작은 예입니다.",
+   "takeaway": "1′과 함께 5′와 6′을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "5′ · 6′"
+    ],
+    [
+     "방법",
+     "RAID 5 · m=1"
+    ],
+    [
+     "결과",
+     "RAID 6 · m=2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "title": "비용 비교",
+      "w": 161,
+      "rows": [
+       "세 사본 3 GB",
+       "4 + 2 = 1.5 GB",
+       "각각 두 대",
+       "아무 넷으로"
+      ],
+      "rowMarked": [
+       1,
+       2,
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "name": "데이터 조각",
+      "nameSide": "below",
+      "cells": [
+       "1′",
+       "2",
+       "3",
+       "4"
+      ],
+      "sub": "작은 쓰기",
+      "marked": [
+       0
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "부호 조각",
+      "nameSide": "below",
+      "cells": [
+       "5′",
+       "6′"
+      ],
+      "sub": "둘 다 갱신",
+      "marked": [],
+      "framed": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "이레이저 코딩",
+      "around": [
+       "b",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "부호 두 칸을 함께 고친다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [-18, 0], "b": [0, 0], "c": [0, 20]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.73});
+</script>
+</body>
+</html>
