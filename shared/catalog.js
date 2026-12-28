@@ -6075,6 +6075,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "devops/contribution-flows"
+            },
+            {
+              "id": "13",
+              "ref": "devops/hide-unfinished"
             }
           ]
         }
@@ -21132,6 +21136,21 @@ const courseCatalog = {
             "os/least-privilege"
           ],
           "page": "devops/contribution-flows.html"
+        },
+        {
+          "id": "hide-unfinished",
+          "title": "기능 플래그",
+          "titleEn": "Feature flag",
+          "question": "두 달 걸리는 새 결제 화면을 날마다 공용 브랜치에 합치면서도 손님에게는 보이지 않게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/branch-metrics",
+            "software-engineering/modules",
+            "software-engineering/technical-debt",
+            "software-engineering/migration",
+            "computing-basics/os-layers"
+          ],
+          "page": "devops/hide-unfinished.html"
         }
       ]
     },
@@ -23160,6 +23179,7 @@ const courseCatalog = {
     "devops/branch-metrics": "devops",
     "devops/release-branches": "devops",
     "devops/contribution-flows": "devops",
+    "devops/hide-unfinished": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
