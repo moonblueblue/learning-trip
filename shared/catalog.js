@@ -6344,6 +6344,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/search-tree"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "맹목적 탐색",
+          "titleEn": "Blind search",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "9",
+              "ref": "ai-search-reasoning/frontier"
+            }
+          ]
         }
       ]
     }
@@ -21703,6 +21716,22 @@ const courseCatalog = {
             "algorithms/bst"
           ],
           "page": "ai-search-reasoning/search-tree.html"
+        },
+        {
+          "id": "frontier",
+          "title": "프런티어",
+          "titleEn": "Frontier",
+          "question": "펼쳐 볼 노드가 여럿 쌓여 있을 때, 탐색은 매번 무엇을 꺼내고, 무엇을 넣고, 무엇을 적어 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/search-tree",
+            "ai-search-reasoning/cost-solution",
+            "algorithms/heaps",
+            "algorithms/hash",
+            "programming/queues",
+            "programming/stack"
+          ],
+          "page": "ai-search-reasoning/frontier.html"
         }
       ]
     },
@@ -22912,6 +22941,7 @@ const courseCatalog = {
     "ai-search-reasoning/state-space": "ai-search-reasoning",
     "ai-search-reasoning/cost-solution": "ai-search-reasoning",
     "ai-search-reasoning/formulation": "ai-search-reasoning",
-    "ai-search-reasoning/search-tree": "ai-search-reasoning"
+    "ai-search-reasoning/search-tree": "ai-search-reasoning",
+    "ai-search-reasoning/frontier": "ai-search-reasoning"
   }
 };
