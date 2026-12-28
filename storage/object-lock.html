@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="관리 계정을 훔친 공격자도 지울 수 없는 백업 사본을 스토리지 버킷에 두려면, 무엇을 걸어 두어야 할까요?">
+<title>객체 잠금</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=cf5901fd02d67f94"></script>
+<script defer blocking="render" src="./object-lock.en.js?v=19d00253fd149b0b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 객체 스토리지</p>
+    <h1>객체 잠금</h1>
+    <p>관리 계정을 훔친 공격자도 지울 수 없는 백업 사본을 스토리지 버킷에 두려면, 무엇을 걸어 두어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">지울 수 없는 백업</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">지울 수 없는 백업</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/storage/object-lock.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// A와 B는 같은 키의 버전이다. C와 D와 E는 비교용 별도 사본이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "lock",
+ "question": "관리 계정을 훔친 공격자도 지울 수 없는 백업 사본을 스토리지 버킷에 두려면, 무엇을 걸어 두어야 할까요?",
+ "terms": [
+  {
+   "term": "객체 잠금",
+   "meaning": "특정 객체 버전의 변경과 삭제를 막는 기능",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지킬 판",
+   "role": "문제",
+   "title": "관리 계정이 넘어갔습니다",
+   "body": "2028년 5월 1일입니다. 사진 서비스의 관리 계정을 훔친 공격자가 어제 백업한 사본 A를 지우려 합니다. S3에서 특정 버전의 변경과 삭제를 막는 기능이 객체 잠금입니다. 왼쪽 사본은 언제까지 보호해야 할까요?",
+   "takeaway": "사본의 번호와 retain-until 날짜를 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "백업 A"
+    ],
+    [
+     "조건",
+     "계정 도난"
+    ],
+    [
+     "결과",
+     "삭제 시도"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "2028-05-01",
+       "공격자 · 관리 계정",
+       "버전 A 삭제 시도",
+       "기한 전 · 보호 필요"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      },
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "키 K의 버전 A는 6월 1일에 정한 시각까지 보호 대상이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "읽기와 변경",
+   "role": "해 보기",
+   "title": "잠긴 사진을 다시 읽을 수 있나요?",
+   "body": "한 번 쓰고 여러 번 읽는 방식을 WORM이라고 합니다. 권한을 가진 관리자가 같은 판 A를 두 번 읽습니다. 그 뒤 A 자체를 다른 사진으로 바꾸거나 영구히 지우려 합니다. 어느 요청이 성공할까요?",
+   "takeaway": "초록 확인 표시와 빨간 가위표를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "판 A"
+    ],
+    [
+     "조건",
+     "읽기 2회"
+    ],
+    [
+     "결과",
+     "변경 거부"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "WORM · A 쓰기 1",
+       "읽기 1 ✓ 읽기 2 ✓",
+       "A 덮어쓰기 ✗",
+       "A 영구 삭제 ✗"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "green",
+       "2": "red",
+       "3": "red"
+      },
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A는 여러 번 읽을 수 있지만 잠긴 판 자체를 덮어쓰거나 삭제할 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 판",
+   "role": "답",
+   "title": "같은 키에 다시 쓰면 어떻게 될까요?",
+   "body": "객체 잠금은 키 전체를 얼리지 않습니다. 쓰기 권한으로 K에 다른 사진을 올리면 새 버전 B가 생깁니다. 이제 K만 읽으면 B가 보입니다. 이전 판 A가 없어졌을까요?",
+   "takeaway": "K만 읽은 결과와 A를 지정한 결과를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 키 K"
+    ],
+    [
+     "조건",
+     "새 판 B"
+    ],
+    [
+     "결과",
+     "A 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "K 새 쓰기 → B ✓",
+       "K 읽기 → B",
+       "K와 ID A → A ✓",
+       "A 잠금 유지 ●"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "0": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "새 판 B가 보여도 잠긴 A는 남아서 버전 ID로 읽을 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "예외 허용",
+   "role": "답",
+   "title": "예외를 허용한 사본을 비교합니다",
+   "body": "다른 백업 사본 C에도 같은 기한을 정했지만 GOVERNANCE 방식을 골랐습니다. 보통 삭제 요청은 막힙니다. 그러나 별도의 우회 권한과 명시적인 우회 요청을 함께 쓰면 기한 전에도 삭제할 수 있습니다. 이 권한까지 넘어가면 안전할까요?",
+   "takeaway": "일반 삭제와 두 조건을 갖춘 삭제를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "사본 C"
+    ],
+    [
+     "조건",
+     "우회 둘 다"
+    ],
+    [
+     "결과",
+     "삭제 가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "C · GOVERNANCE",
+       "일반 삭제 ✗",
+       "우회 권한 + 요청",
+       "기한 전 C 삭제 ✓"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "amber",
+       "3": "green"
+      },
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "우회 권한과 우회 요청이 함께 있으면 C는 기한 전에 지울 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "예외 금지",
+   "role": "답",
+   "title": "계정 주인에게도 예외가 없습니다",
+   "body": "다시 왼쪽 사본 A를 보세요. COMPLIANCE 방식에서는 계정 주인도 기한을 앞당기거나 잠금을 풀어 그 판을 지울 수 없습니다. 관리 계정을 빼앗겨도 5월 중에 A를 지킬 수 있을까요?",
+   "takeaway": "같은 기한의 C와 달리 거절된 요청을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "사본 A"
+    ],
+    [
+     "조건",
+     "계정 주인"
+    ],
+    [
+     "결과",
+     "삭제 불가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "A · COMPLIANCE",
+       "계정 주인도 우회 ✗",
+       "기한 단축 ✗",
+       "기한 전 A 삭제 ✗"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "red"
+      },
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기한 전에는 계정 주인도 A의 잠금을 우회해 영구 삭제할 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기한 없음",
+   "role": "답",
+   "title": "끝나는 날을 모르면 어떻게 할까요?",
+   "body": "조사가 끝날 때까지 보관할 별도 사본 D에는 legal hold를 걸 수 있습니다. 이 방식 자체에는 끝나는 날짜가 없습니다. 해제 권한자가 직접 풀어야 합니다. 6월 1일이 지나면 저절로 풀릴까요?",
+   "takeaway": "자동 해제와 권한자의 해제를 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "사본 D"
+    ],
+    [
+     "조건",
+     "날짜 없음"
+    ],
+    [
+     "결과",
+     "직접 해제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "D · legal hold",
+       "종료 날짜 없음 ∞",
+       "자동 해제 ✗",
+       "권한자 해제 ✓"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "amber",
+       "2": "red",
+       "3": "green"
+      },
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "D는 날짜가 지나도 묶여 있고 권한자가 해제할 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잘못 고른 날짜",
+   "role": "사례",
+   "title": "한 달을 더 잠갔다면요?",
+   "body": "다른 사본 E에 COMPLIANCE를 걸면서 6월 1일을 7월 1일로 잘못 적었습니다. 한 달 보관료가 3천 원이라고 합시다. 6월 1일에 지우지 못하면 얼마를 더 낼까요?",
+   "takeaway": "두 날짜 사이의 한 달과 추가 요금을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "잘못된 기한"
+    ],
+    [
+     "조건",
+     "한 달 추가"
+    ],
+    [
+     "결과",
+     "3000원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "E · COMPLIANCE",
+       "6월 1일 → 7월 1일",
+       "조기 삭제 ✗",
+       "한 달 +3000원"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "amber",
+       "2": "red",
+       "3": "red"
+      },
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기한을 줄일 수 없어 한 달 더 보관하고 3천 원을 더 낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "사례",
+   "title": "관리 계정 도난에 대비합니다",
+   "body": "6월 1일까지는 계정 주인 권한을 가진 사람도 백업을 지울 수 없어야 합니다. 우회나 직접 해제가 가능한 방식과 비교해 어떤 방식을 고르겠습니까?",
+   "takeaway": "예외가 있는 두 사본과 A를 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "백업용"
+    ],
+    [
+     "조건",
+     "예외 금지"
+    ],
+    [
+     "결과",
+     "A 선택"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "계정 주인도 차단",
+       "C 우회 가능 ✗",
+       "D 직접 해제 ✗",
+       "A 우회 불가 ✓"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      },
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기한을 확인하고 A에 적용한 COMPLIANCE를 선택한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "어떤 판을 언제까지 지키나요?",
+   "body": "관리 계정을 잃어도 원본 판을 되찾으려면 어떤 번호와 기한을 확인해야 하나요? 잠금이 잘못됐을 때 드는 비용도 설명해 보세요.",
+   "takeaway": "왼쪽의 버전과 기한을 오른쪽 선택과 맞추세요.",
+   "chips": [
+    [
+     "대상",
+     "버전 A"
+    ],
+    [
+     "조건",
+     "기한 확인"
+    ],
+    [
+     "결과",
+     "보관료"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "백업 사본 A",
+      "icon": "copy",
+      "w": 156,
+      "rowGap": 0,
+      "rows": [
+       "S3 키 K · 버전 A",
+       "COMPLIANCE",
+       "retain-until",
+       "2028-06-01"
+      ],
+      "rowTone": {
+       "1": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "객체 잠금",
+      "icon": "lock",
+      "rows": [
+       "백업 버전 A",
+       "6월 1일까지 잠금",
+       "주인도 삭제 ✗",
+       "기한까지 과금"
+      ],
+      "w": 158,
+      "rowGap": 0,
+      "rowTone": {
+       "1": "green",
+       "2": "red",
+       "3": "amber"
+      },
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "p": {
+      "type": "person",
+      "label": "관리자",
+      "color": "sky"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "test": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "판마다 기한과 방식을 확인하고 계정 주인도 지우지 못해야 할 판에 예외 없는 잠금을 건다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "p": [0, 22], "b": [22, 22]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.675});
+</script>
+</body>
+</html>
