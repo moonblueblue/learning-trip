@@ -5801,6 +5801,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "server-cloud/virtual-disk-switch"
+            },
+            {
+              "id": "19",
+              "ref": "server-cloud/snapshots"
             }
           ]
         },
@@ -5812,15 +5816,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "server-cloud/racks-cooling"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "server-cloud/power-path"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "server-cloud/facility-tiers"
             }
           ]
@@ -20285,6 +20289,21 @@ const courseCatalog = {
             "network/overlay"
           ],
           "page": "server-cloud/virtual-disk-switch.html"
+        },
+        {
+          "id": "snapshots",
+          "title": "어제 낮으로 되돌린 가상 머신이 잃은 것",
+          "titleEn": "What a virtual machine put back to noon yesterday lost",
+          "question": "가상 머신을 어제 낮에 붙잡아 둔 그 순간의 상태로 되돌렸더니, 왜 오늘 들어온 주문과 어제 저녁에 깐, 보안 문제를 고친 새 판이 함께 사라졌을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/virtual-disk-switch",
+            "server-cloud/imaging",
+            "os/cow",
+            "os/overlay",
+            "os/data-protection"
+          ],
+          "page": "server-cloud/snapshots.html"
         }
       ]
     },
@@ -22241,6 +22260,7 @@ const courseCatalog = {
     "server-cloud/guest-memory": "server-cloud",
     "server-cloud/paravirt-devices": "server-cloud",
     "server-cloud/virtual-disk-switch": "server-cloud",
+    "server-cloud/snapshots": "server-cloud",
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
     "server-cloud/facility-tiers": "server-cloud",
