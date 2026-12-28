@@ -5834,6 +5834,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "storage/photo-journey"
+            },
+            {
+              "id": "2",
+              "ref": "storage/ways-to-lose"
             }
           ]
         }
@@ -20230,6 +20234,22 @@ const courseCatalog = {
             "server-cloud/request-to-device"
           ],
           "page": "storage/photo-journey.html"
+        },
+        {
+          "id": "ways-to-lose",
+          "title": "데이터를 잃는 길",
+          "titleEn": "Ways to lose",
+          "question": "휴대폰 사진첩의 사진이 사라지는 길은 몇 가지이고, 길마다 무엇이 그 사진을 되살려 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/photo-journey",
+            "os/data-protection",
+            "computer-architecture/raid",
+            "computer-architecture/faults",
+            "computing-basics/malware",
+            "os/os-fault-tolerance"
+          ],
+          "page": "storage/ways-to-lose.html"
         }
       ]
     },
@@ -22067,6 +22087,7 @@ const courseCatalog = {
     "server-cloud/racks-cooling": "server-cloud",
     "server-cloud/power-path": "server-cloud",
     "storage/photo-journey": "storage",
+    "storage/ways-to-lose": "storage",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
