@@ -6445,6 +6445,10 @@ const courseCatalog = {
             },
             {
               "id": "11",
+              "ref": "kubernetes/node-agents"
+            },
+            {
+              "id": "12",
               "ref": "kubernetes/api-objects"
             }
           ]
@@ -22869,6 +22873,22 @@ const courseCatalog = {
           "page": "kubernetes/controllers.html"
         },
         {
+          "id": "node-agents",
+          "title": "워커 노드 안의 세 일꾼",
+          "titleEn": "Three workers inside a worker node",
+          "question": "워커 노드에 ‘이 컨테이너를 띄워라’는 일이 내려오면, 그 기계 안에서 누가 이미지를 받고 컨테이너를 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/cluster-parts",
+            "kubernetes/registries",
+            "os/signals",
+            "linux/units",
+            "linux/service-state",
+            "os/virtualization"
+          ],
+          "page": "kubernetes/node-agents.html"
+        },
+        {
           "id": "api-objects",
           "title": "바라는 수와 지금 수를 함께 적는 기록",
           "titleEn": "The record that holds the wanted count and the current one",
@@ -25656,6 +25676,7 @@ const courseCatalog = {
     "kubernetes/registries": "kubernetes",
     "kubernetes/cluster-parts": "kubernetes",
     "kubernetes/controllers": "kubernetes",
+    "kubernetes/node-agents": "kubernetes",
     "kubernetes/api-objects": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
