@@ -5842,6 +5842,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "storage/ways-to-lose"
+            },
+            {
+              "id": "3",
+              "ref": "storage/where-to-keep"
             }
           ]
         }
@@ -20274,6 +20278,22 @@ const courseCatalog = {
             "os/os-fault-tolerance"
           ],
           "page": "storage/ways-to-lose.html"
+        },
+        {
+          "id": "where-to-keep",
+          "title": "기억 매체",
+          "titleEn": "Storage media",
+          "question": "사진 10만 장(500GB)을 휴대폰, 외장 하드 디스크, 클라우드, 감아 두는 테이프 가운데 어디에 둘지는 무엇으로 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/ways-to-lose",
+            "computer-architecture/hierarchy",
+            "computer-architecture/storage-devices",
+            "computer-architecture/latency-numbers",
+            "computing-basics/units",
+            "server-cloud/own-or-rent"
+          ],
+          "page": "storage/where-to-keep.html"
         }
       ]
     },
@@ -22128,6 +22148,7 @@ const courseCatalog = {
     "server-cloud/power-path": "server-cloud",
     "storage/photo-journey": "storage",
     "storage/ways-to-lose": "storage",
+    "storage/where-to-keep": "storage",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
