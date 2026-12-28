@@ -5860,6 +5860,19 @@ const courseCatalog = {
               "ref": "storage/storage-work"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "저장 장치와 성능",
+          "titleEn": "Devices & speed",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "5",
+              "ref": "storage/logical-blocks"
+            }
+          ]
         }
       ]
     },
@@ -20373,6 +20386,24 @@ const courseCatalog = {
             "linux/sysadmin"
           ],
           "page": "storage/storage-work.html"
+        },
+        {
+          "id": "logical-blocks",
+          "title": "논리 블록",
+          "titleEn": "Logical blocks",
+          "question": "원판이 도는 디스크와 칩만 든 SSD 를, 운영체제는 어떻게 똑같이 '0번부터 N번까지의 칸'으로 다룰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/devices",
+            "computer-architecture/storage-devices",
+            "os/disk-scheduling",
+            "linux/partitions",
+            "os/mount",
+            "computing-basics/os-layers",
+            "computing-basics/units",
+            "computer-architecture/memory"
+          ],
+          "page": "storage/logical-blocks.html"
         }
       ]
     },
@@ -22268,6 +22299,7 @@ const courseCatalog = {
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
     "storage/storage-work": "storage",
+    "storage/logical-blocks": "storage",
     "devops/app-update": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
