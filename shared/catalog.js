@@ -6131,6 +6131,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "ai-search-reasoning",
+      "title": "탐색·추론·계획",
+      "titleEn": "Search & reasoning",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "탐색 문제",
+          "titleEn": "Search problems",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "ai-search-reasoning/think-before-moving"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -20908,6 +20928,27 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "ai-search-reasoning",
+      "title": "탐색·추론·계획",
+      "titleEn": "Search & reasoning",
+      "lessons": [
+        {
+          "id": "think-before-moving",
+          "title": "목표와 탐색",
+          "titleEn": "Goals and search",
+          "question": "약국·빵집·우체국을 한 번씩 들렀다가 집으로 돌아와야 할 때, 출발하기 전에 머릿속으로 무엇을 해 보면 가장 덜 걷는 차례를 고를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/goal-based",
+            "ai-intro/agents",
+            "algorithms/greedy",
+            "math/permutations-combinations"
+          ],
+          "page": "ai-search-reasoning/think-before-moving.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -22074,6 +22115,7 @@ const courseCatalog = {
     "ai-intro/formulate-problem": "ai-intro",
     "ai-intro/data-check": "ai-intro",
     "ai-intro/social-impact": "ai-intro",
-    "ai-intro/capstone-design": "ai-intro"
+    "ai-intro/capstone-design": "ai-intro",
+    "ai-search-reasoning/think-before-moving": "ai-search-reasoning"
   }
 };
