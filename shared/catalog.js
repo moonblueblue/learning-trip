@@ -6252,6 +6252,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "storage/das-san-nas"
+            },
+            {
+              "id": "36",
+              "ref": "storage/iscsi"
             }
           ]
         },
@@ -6263,19 +6267,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6288,19 +6292,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/clones"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6313,35 +6317,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/backup-window"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/dedup"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6354,11 +6358,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/sanitization"
             }
           ]
@@ -22390,6 +22394,22 @@ const courseCatalog = {
           "page": "storage/das-san-nas.html"
         },
         {
+          "id": "iscsi",
+          "title": "iSCSI",
+          "titleEn": "iSCSI",
+          "question": "다른 방의 저장 장비에 있는 볼륨이 내 서버에서 /dev/sdb 로 보이려면, 두 기계는 무엇을 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/das-san-nas",
+            "storage/nvme-queues",
+            "network/tcp-handshake",
+            "network/encapsulation",
+            "linux/block-devices",
+            "computing-basics/authentication"
+          ],
+          "page": "storage/iscsi.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -25537,6 +25557,7 @@ const courseCatalog = {
     "storage/object-vs-file": "storage",
     "storage/choose-access": "storage",
     "storage/das-san-nas": "storage",
+    "storage/iscsi": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
