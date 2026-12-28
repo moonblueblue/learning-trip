@@ -6233,26 +6233,30 @@ const courseCatalog = {
             },
             {
               "id": "39",
-              "ref": "storage/backup-policy"
+              "ref": "storage/backup-window"
             },
             {
               "id": "40",
-              "ref": "storage/dedup"
+              "ref": "storage/backup-policy"
             },
             {
               "id": "41",
-              "ref": "storage/impact-analysis"
+              "ref": "storage/dedup"
             },
             {
               "id": "42",
-              "ref": "storage/rpo-rto"
+              "ref": "storage/impact-analysis"
             },
             {
               "id": "43",
-              "ref": "storage/methods-by-target"
+              "ref": "storage/rpo-rto"
             },
             {
               "id": "44",
+              "ref": "storage/methods-by-target"
+            },
+            {
+              "id": "45",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -22068,6 +22072,21 @@ const courseCatalog = {
             "server-cloud/snapshots"
           ],
           "page": "storage/consistent-snapshots.html"
+        },
+        {
+          "id": "backup-window",
+          "title": "백업 창",
+          "titleEn": "Backup window",
+          "question": "밤 1시부터 5시까지만 백업할 수 있는데 백업에 6시간이 걸린다면, 무엇을 바꿀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/full-incremental",
+            "storage/consistent-snapshots",
+            "storage/pit-copies",
+            "computer-architecture/pipelining",
+            "linux/io-priority"
+          ],
+          "page": "storage/backup-window.html"
         }
       ]
     },
@@ -24563,6 +24582,7 @@ const courseCatalog = {
     "storage/cow-vs-row": "storage",
     "storage/consistent-snapshots": "storage",
     "storage/full-incremental": "storage",
+    "storage/backup-window": "storage",
     "storage/backup-policy": "storage",
     "storage/dedup": "storage",
     "storage/impact-analysis": "storage",
