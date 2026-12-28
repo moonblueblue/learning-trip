@@ -5938,6 +5938,19 @@ const courseCatalog = {
               "ref": "storage/measure-io"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "파일 시스템과 쓰기",
+          "titleEn": "File systems",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "storage/extents"
+            }
+          ]
         }
       ]
     },
@@ -20753,6 +20766,22 @@ const courseCatalog = {
             "math/center"
           ],
           "page": "storage/measure-io.html"
+        },
+        {
+          "id": "extents",
+          "title": "익스텐트",
+          "titleEn": "Extents",
+          "question": "1GB 파일의 블록 번호를 하나씩 적으면 26만 줄이 넘는데, 요즘 파일 시스템은 이것을 몇 줄로 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/hdd-access",
+            "os/allocation",
+            "computer-architecture/memory",
+            "os/filesystem",
+            "os/read-path",
+            "linux/partitions"
+          ],
+          "page": "storage/extents.html"
         }
       ]
     },
@@ -22875,6 +22904,7 @@ const courseCatalog = {
     "storage/queue-depth": "storage",
     "storage/cache-effect": "storage",
     "storage/measure-io": "storage",
+    "storage/extents": "storage",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
