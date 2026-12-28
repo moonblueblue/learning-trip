@@ -5907,6 +5907,10 @@ const courseCatalog = {
             },
             {
               "id": "38",
+              "ref": "server-cloud/audit-logs"
+            },
+            {
+              "id": "39",
               "ref": "server-cloud/vpc"
             }
           ]
@@ -5919,15 +5923,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "server-cloud/standby-modes"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "server-cloud/disaster-recovery"
             }
           ]
@@ -5940,11 +5944,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "server-cloud/bill"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "server-cloud/tags"
             }
           ]
@@ -5957,11 +5961,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "server-cloud/as-code"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "server-cloud/desired-state"
             }
           ]
@@ -21122,6 +21126,20 @@ const courseCatalog = {
             "computing-basics/units"
           ],
           "page": "server-cloud/serverless.html"
+        },
+        {
+          "id": "audit-logs",
+          "title": "API 호출 기록",
+          "titleEn": "Audit logs",
+          "question": "어젯밤 운영 서버 한 대가 지워졌는데 아무도 지웠다고 하지 않는다면, 누가 지웠는지 어디서 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "linux/system-logs",
+            "server-cloud/workload-credentials",
+            "server-cloud/iam",
+            "server-cloud/resource-hierarchy"
+          ],
+          "page": "server-cloud/audit-logs.html"
         }
       ]
     },
@@ -23985,6 +24003,7 @@ const courseCatalog = {
     "server-cloud/resource-hierarchy": "server-cloud",
     "server-cloud/iam": "server-cloud",
     "server-cloud/workload-credentials": "server-cloud",
+    "server-cloud/audit-logs": "server-cloud",
     "server-cloud/vpc": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
