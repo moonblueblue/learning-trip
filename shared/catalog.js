@@ -5867,6 +5867,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "server-cloud/regions-zones"
+            },
+            {
+              "id": "31",
+              "ref": "server-cloud/instances"
             }
           ]
         },
@@ -5878,11 +5882,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "server-cloud/nines"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "server-cloud/standby-modes"
             }
           ]
@@ -20734,6 +20738,24 @@ const courseCatalog = {
           "page": "server-cloud/nines.html"
         },
         {
+          "id": "instances",
+          "title": "한 줄씩 골라 켜는 가상 머신",
+          "titleEn": "A virtual machine started from two chosen lines",
+          "question": "가상 머신을 빌리는 화면에서 고르는 '종류'와 '이미지'는, 각각 무엇을 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "server-cloud/regions-zones",
+            "server-cloud/vcpu",
+            "server-cloud/imaging",
+            "server-cloud/first-boot",
+            "computer-architecture/gpu",
+            "computer-architecture/domain-specific",
+            "computing-basics/units",
+            "computer-architecture/memory"
+          ],
+          "page": "server-cloud/instances.html"
+        },
+        {
           "id": "standby-modes",
           "title": "기다리는 서버를 어떻게 둘까",
           "titleEn": "How to keep a waiting server",
@@ -23327,6 +23349,7 @@ const courseCatalog = {
     "server-cloud/deployment-models": "server-cloud",
     "server-cloud/shared-responsibility": "server-cloud",
     "server-cloud/regions-zones": "server-cloud",
+    "server-cloud/instances": "server-cloud",
     "server-cloud/nines": "server-cloud",
     "server-cloud/standby-modes": "server-cloud",
     "storage/photo-journey": "storage",
