@@ -6735,6 +6735,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "kubernetes/hpa"
+            },
+            {
+              "id": "55",
+              "ref": "kubernetes/vpa"
             }
           ]
         },
@@ -6746,11 +6750,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -25160,6 +25164,24 @@ const courseCatalog = {
             "linux/bottlenecks"
           ],
           "page": "kubernetes/hpa.html"
+        },
+        {
+          "id": "vpa",
+          "title": "파드 하나의 크기를 쓴 양에 맞추기",
+          "titleEn": "Fitting the size of one pod to its use",
+          "question": "파드 수 말고 파드 하나의 메모리 요청을 512Mi 로 둘지 2Gi 로 둘지는, 무엇을 보고 누가 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/hpa",
+            "kubernetes/resource-requests",
+            "kubernetes/resource-limits",
+            "kubernetes/qos-classes",
+            "kubernetes/metrics",
+            "parallel-distributed/scaling-out",
+            "server-cloud/capacity",
+            "server-cloud/tags"
+          ],
+          "page": "kubernetes/vpa.html"
         }
       ]
     },
@@ -30437,6 +30459,7 @@ const courseCatalog = {
     "kubernetes/priority-preemption": "kubernetes",
     "kubernetes/node-pressure-eviction": "kubernetes",
     "kubernetes/hpa": "kubernetes",
+    "kubernetes/vpa": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
