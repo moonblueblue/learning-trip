@@ -6568,6 +6568,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "스케줄링과 확장",
+          "titleEn": "Scheduling",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "21",
+              "ref": "kubernetes/pod-scheduling"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "접근 제어와 멀티테넌시",
           "titleEn": "Access control",
@@ -6575,11 +6588,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23501,6 +23514,20 @@ const courseCatalog = {
           "page": "kubernetes/node-heartbeat.html"
         },
         {
+          "id": "pod-scheduling",
+          "title": "파드 스케줄링",
+          "titleEn": "Pod scheduling",
+          "question": "새 결제 파드 하나를 워커 노드 열 대 가운데 어디에 놓을지는, 무엇을 차례로 따져 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/resource-requests",
+            "kubernetes/pod-phases",
+            "kubernetes/cluster-parts",
+            "os/scheduler"
+          ],
+          "page": "kubernetes/pod-scheduling.html"
+        },
+        {
           "id": "rbac",
           "title": "역할 바인딩",
           "titleEn": "Role binding",
@@ -26437,6 +26464,7 @@ const courseCatalog = {
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
+    "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
