@@ -7533,10 +7533,14 @@ const courseCatalog = {
             },
             {
               "id": "59",
-              "ref": "ai-search-reasoning/transition-probability-markov"
+              "ref": "ai-search-reasoning/bayes-variable-elimination"
             },
             {
               "id": "60",
+              "ref": "ai-search-reasoning/transition-probability-markov"
+            },
+            {
+              "id": "61",
               "ref": "ai-search-reasoning/state-estimation"
             }
           ]
@@ -7549,15 +7553,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26824,6 +26828,20 @@ const courseCatalog = {
             "algorithms/linked"
           ],
           "page": "ai-search-reasoning/bayes-network-conditional-independence.html"
+        },
+        {
+          "id": "bayes-variable-elimination",
+          "title": "변수 제거",
+          "titleEn": "Variable elimination",
+          "question": "철수와 영희가 둘 다 전화했을 때 정말 도둑이 들었을 확률은, 32칸을 다 만들지 않고 어떻게 구할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/bayes-network-conditional-independence",
+            "ai-search-reasoning/joint-inference",
+            "algorithms/dynamic",
+            "algorithms/np-complete"
+          ],
+          "page": "ai-search-reasoning/bayes-variable-elimination.html"
         }
       ]
     },
@@ -29354,6 +29372,7 @@ const courseCatalog = {
     "ai-search-reasoning/conditional-independence": "ai-search-reasoning",
     "ai-search-reasoning/naive-bayes": "ai-search-reasoning",
     "ai-search-reasoning/bayes-network-conditional-independence": "ai-search-reasoning",
+    "ai-search-reasoning/bayes-variable-elimination": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/state-estimation": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
