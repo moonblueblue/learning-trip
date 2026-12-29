@@ -6682,6 +6682,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "kubernetes/resource-requests"
+            },
+            {
+              "id": "44",
+              "ref": "kubernetes/resource-limits"
             }
           ]
         },
@@ -6693,11 +6697,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6710,11 +6714,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24733,6 +24737,23 @@ const courseCatalog = {
             "parallel-distributed/idempotency-key"
           ],
           "page": "kubernetes/jobs-cronjobs.html"
+        },
+        {
+          "id": "resource-limits",
+          "title": "자원 상한",
+          "titleEn": "Resource limit",
+          "question": "메모리 상한을 512Mi 로 적은 주문 앱 컨테이너는 그보다 더 쓰려다 OOMKilled 로 끝나 다시 뜨는데, CPU 상한을 넘으려는 컨테이너는 왜 끝나지 않고 느려지기만 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/resource-requests",
+            "kubernetes/restart-backoff",
+            "linux/cgroups",
+            "os/pagecache",
+            "os/signals",
+            "os/lifecycle",
+            "server-cloud/vcpu"
+          ],
+          "page": "kubernetes/resource-limits.html"
         }
       ]
     },
@@ -29332,6 +29353,7 @@ const courseCatalog = {
     "kubernetes/jobs-cronjobs": "kubernetes",
     "kubernetes/configmaps": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
+    "kubernetes/resource-limits": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
     "kubernetes/api-access": "kubernetes",
