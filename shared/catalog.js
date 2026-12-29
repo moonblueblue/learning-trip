@@ -7606,6 +7606,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "machine-learning/holdout-test"
+            },
+            {
+              "id": "23",
+              "ref": "machine-learning/validation-set"
             }
           ]
         }
@@ -26629,6 +26633,19 @@ const courseCatalog = {
             "machine-learning/learn-from-examples"
           ],
           "page": "machine-learning/holdout-test.html"
+        },
+        {
+          "id": "validation-set",
+          "title": "검증 세트",
+          "titleEn": "Validation set",
+          "question": "학습률과 특징 묶음을 바꿔 가며 모델 20개를 만들고 시험 세트에서 가장 잘 맞은 것을 골랐다면, 그 점수를 내일의 성능이라고 믿어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/holdout-test",
+            "machine-learning/hyperparameters",
+            "math/point-estimation"
+          ],
+          "page": "machine-learning/validation-set.html"
         }
       ]
     },
@@ -28513,6 +28530,7 @@ const courseCatalog = {
     "machine-learning/categorical-encoding": "machine-learning",
     "machine-learning/feature-crosses": "machine-learning",
     "machine-learning/holdout-test": "machine-learning",
+    "machine-learning/validation-set": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
