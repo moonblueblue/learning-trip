@@ -6598,6 +6598,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "kubernetes/pod-scheduling"
+            },
+            {
+              "id": "24",
+              "ref": "kubernetes/node-affinity"
             }
           ]
         },
@@ -6609,11 +6613,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23653,6 +23657,20 @@ const courseCatalog = {
             "security/privilege-escalation"
           ],
           "page": "kubernetes/rbac.html"
+        },
+        {
+          "id": "node-affinity",
+          "title": "노드 친화성",
+          "titleEn": "Node affinity",
+          "question": "GPU 가 필요한 학습 파드는 GPU 워커 노드에만, 웹 파드는 될 수 있으면 SSD 워커 노드에 놓으려면 무엇을 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-scheduling",
+            "kubernetes/daemonset",
+            "kubernetes/labels-selectors",
+            "os/multicore"
+          ],
+          "page": "kubernetes/node-affinity.html"
         }
       ]
     },
@@ -26633,6 +26651,7 @@ const courseCatalog = {
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
+    "kubernetes/node-affinity": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
