@@ -7585,6 +7585,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "nlp-language-models/task-shapes"
+            },
+            {
+              "id": "3",
+              "ref": "nlp-language-models/ambiguity"
             }
           ]
         }
@@ -7654,6 +7658,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "robotics/angular-velocity"
+            },
+            {
+              "id": "12",
+              "ref": "robotics/rotation-representations"
             }
           ]
         }
@@ -26286,6 +26294,18 @@ const courseCatalog = {
             "machine-learning/examples-features-labels"
           ],
           "page": "nlp-language-models/task-shapes.html"
+        },
+        {
+          "id": "ambiguity",
+          "title": "중의성",
+          "titleEn": "Ambiguity",
+          "question": "'나는 배를 보았다', '아버지가방에들어가신다', 비꼬는 말투의 '그거 참 잘했다'는 사람이 읽기에도 몇 가지로 읽힐까요, 컴퓨터는 무엇을 보고 하나를 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/what-nlp-does",
+            "programming/syntax-errors"
+          ],
+          "page": "nlp-language-models/ambiguity.html"
         }
       ]
     },
@@ -26438,6 +26458,19 @@ const courseCatalog = {
             "math/rate-of-change"
           ],
           "page": "robotics/angular-velocity.html"
+        },
+        {
+          "id": "rotation-representations",
+          "title": "오일러 각도와 사원수",
+          "titleEn": "Euler angles and quaternions",
+          "question": "드론의 방향을 '좌우로 기운 각·앞뒤로 기운 각·머리 방향' 세 각으로 적던 프로그램이, 기수를 하늘로 똑바로 세우자 왜 한쪽 돌림을 적지 못하게 되었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/rigid-body-pose",
+            "robotics/configuration-dof",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/rotation-representations.html"
         }
       ]
     },
@@ -27864,6 +27897,7 @@ const courseCatalog = {
     "computer-vision/pinhole-focal-length": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
+    "nlp-language-models/ambiguity": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
@@ -27874,6 +27908,7 @@ const courseCatalog = {
     "robotics/configuration-space": "robotics",
     "robotics/workspace-redundancy": "robotics",
     "robotics/rigid-body-pose": "robotics",
-    "robotics/angular-velocity": "robotics"
+    "robotics/angular-velocity": "robotics",
+    "robotics/rotation-representations": "robotics"
   }
 };
