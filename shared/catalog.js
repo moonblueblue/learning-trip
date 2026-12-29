@@ -6392,6 +6392,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "storage/alternate-sites"
+            },
+            {
+              "id": "62",
+              "ref": "storage/continuity-plan"
             }
           ]
         },
@@ -6403,11 +6407,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "storage/sanitization"
             }
           ]
@@ -22875,6 +22879,21 @@ const courseCatalog = {
             "computing-basics/encryption"
           ],
           "page": "storage/restore-test.html"
+        },
+        {
+          "id": "continuity-plan",
+          "title": "업무 연속성",
+          "titleEn": "Continuity",
+          "question": "재해 복구 계획서가 서버를 되살리는 차례만 적고 있다면, 그 회사의 일은 다시 돌아갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/alternate-sites",
+            "storage/impact-analysis",
+            "storage/offsite-copies",
+            "server-cloud/disaster-recovery",
+            "computing-basics/encryption"
+          ],
+          "page": "storage/continuity-plan.html"
         }
       ]
     },
@@ -25883,6 +25902,7 @@ const courseCatalog = {
     "storage/rpo-rto": "storage",
     "storage/methods-by-target": "storage",
     "storage/alternate-sites": "storage",
+    "storage/continuity-plan": "storage",
     "storage/at-rest-encryption": "storage",
     "storage/sanitization": "storage",
     "kubernetes/lunch-rush": "kubernetes",
