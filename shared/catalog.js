@@ -7550,6 +7550,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "ai-search-reasoning/state-estimation"
+            },
+            {
+              "id": "63",
+              "ref": "ai-search-reasoning/hmm-viterbi"
             }
           ]
         },
@@ -7561,15 +7565,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26849,6 +26853,19 @@ const courseCatalog = {
           "page": "ai-search-reasoning/naive-bayes.html"
         },
         {
+          "id": "hmm-viterbi",
+          "title": "은닉 마르코프",
+          "titleEn": "HMMs",
+          "question": "닷새 동안 '우산, 우산, 없음, 우산, 우산'을 보았다면, 그 닷새 날씨로 가장 그럴듯한 차례는 무엇이고 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-estimation",
+            "ai-search-reasoning/transition-probability-markov",
+            "algorithms/dynamic"
+          ],
+          "page": "ai-search-reasoning/hmm-viterbi.html"
+        },
+        {
           "id": "bayes-network-conditional-independence",
           "title": "베이즈 네트워크",
           "titleEn": "Bayesian network",
@@ -29449,6 +29466,7 @@ const courseCatalog = {
     "ai-search-reasoning/d-separation": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/state-estimation": "ai-search-reasoning",
+    "ai-search-reasoning/hmm-viterbi": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",

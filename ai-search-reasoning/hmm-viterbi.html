@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="닷새 동안 '우산, 우산, 없음, 우산, 우산'을 보았다면, 그 닷새 날씨로 가장 그럴듯한 차례는 무엇이고 어떻게 찾을까요?">
+<title>은닉 마르코프</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9fe720a95abf70bb"></script>
+<script defer blocking="render" src="./hmm-viterbi.en.js?v=31a7aeaccd354042"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 시간에 따른 확률 추론</p>
+    <h1>은닉 마르코프</h1>
+    <p>닷새 동안 '우산, 우산, 없음, 우산, 우산'을 보았다면, 그 닷새 날씨로 가장 그럴듯한 차례는 무엇이고 어떻게 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">닷새의 날씨 차례</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">닷새의 날씨 차례</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/hmm-viterbi.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 비와 맑음은 비와 맑으로 줄여 씁니다. 점수는 마지막에 반올림합니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "닷새 동안 '우산, 우산, 없음, 우산, 우산'을 보았다면, 그 닷새 날씨로 가장 그럴듯한 차례는 무엇이고 어떻게 찾을까요?",
+ "terms": [
+  {
+   "term": "은닉 마르코프 모델",
+   "meaning": "상태 변수 하나는 숨고 관측만 보이는 마르코프 연쇄",
+   "step": 2
+  },
+  {
+   "term": "비터비 알고리즘",
+   "meaning": "끝 상태마다 가장 좋은 길만 남겨 전체 차례를 찾는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "닷새 기록",
+   "role": "문제",
+   "title": "경비원이 사흘째만 우산을 못 봤습니다",
+   "body": "경비원은 닷새 동안 국장의 우산을 기록했습니다. 날씨는 하루마다 비와 맑음 중 하나이므로 가능한 차례는 2 × 2 × 2 × 2 × 2 = 32가지입니다. 이 기록과 함께 나타날 확률이 가장 큰 날씨 차례를 찾습니다.",
+   "takeaway": "다섯 칸에서 우산이 없는 날과 아직 모르는 날씨를 구별하세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "5"
+    ],
+    [
+     "가능한 차례",
+     "32"
+    ],
+    [
+     "남긴 후보",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "우산 기록",
+      "sub": "날씨 한 가지 · 비 또는 맑음",
+      "nameSide": "below",
+      "cells": [
+       "우산",
+       "우산",
+       "없음",
+       "우산",
+       "우산"
+      ],
+      "labels": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": [
+       2
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "unknown": {
+      "type": "zone",
+      "name": "숨은 날씨 · 2 × 2 × 2 × 2 × 2 = 32",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "날씨 차례 32개"
+   },
+   "description": "우산 두 번, 없음 한 번, 다시 우산 두 번에 날씨 다섯 개가 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "숨은 날씨",
+   "role": "해 보기",
+   "title": "날씨만 다음 날로 이어집니다",
+   "body": "날씨는 비와 맑음을 오가는 변수 하나입니다. 다음 날에도 같은 날씨일 확률은 0.7이고 바뀔 확률은 0.3입니다. 이처럼 상태가 하나의 변수이고 그 상태에서 나온 관측만 보이는 마르코프 연쇄를 은닉 마르코프 모델이라고 합니다.",
+   "takeaway": "어제와 오늘 날씨가 같은 두 칸을 찾고, 원판에서 오늘 우산을 볼 확률을 읽으세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "5"
+    ],
+    [
+     "가능한 차례",
+     "32"
+    ],
+    [
+     "남긴 후보",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "어제 → 오늘",
+      "sub": "같은 날씨 0.7 · 바뀜 0.3",
+      "nameSide": "below",
+      "cells": [
+       "0.7",
+       "0.3",
+       "0.3",
+       "0.7"
+      ],
+      "labels": [
+       "비→비",
+       "비→맑",
+       "맑→비",
+       "맑→맑"
+      ],
+      "marked": [
+       0,
+       3
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "model": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "날씨 하나에 두 값"
+   },
+   "description": "어제와 오늘이 같으면 0.7, 다르면 0.3이다. 비일 때 우산은 0.9, 맑을 때는 0.2다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫날 두 길",
+   "role": "해 보기",
+   "title": "첫날은 두 가능성을 모두 남깁니다",
+   "body": "처음 날씨는 반반입니다. 첫날 비와 우산이 함께일 확률은 0.5 × 0.9 = 0.45이고 맑음과 우산은 0.5 × 0.2 = 0.10입니다. 앞으로는 날씨 차례와 관측이 함께 나올 확률을 점수로 씁니다.",
+   "takeaway": "두 칸에서 비와 맑음에 붙은 첫 점수를 확인하세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "5"
+    ],
+    [
+     "가능한 차례",
+     "32"
+    ],
+    [
+     "남긴 후보",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "첫날 우산",
+      "sub": "처음 반반",
+      "nameSide": "below",
+      "cells": [
+       "0.45",
+       "0.10"
+      ],
+      "labels": [
+       "비",
+       "맑"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "model": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "끝 날씨별 한 길"
+   },
+   "description": "0.45와 0.10은 끝 날씨가 달라 둘 다 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째 날 경쟁",
+   "role": "해 보기",
+   "title": "같은 날씨로 끝나는 두 길을 견줍니다",
+   "body": "둘째 날 비로 끝나는 두 길은 0.45 × 0.7 × 0.9와 0.10 × 0.3 × 0.9입니다. 더 큰 0.2835를 남깁니다. 맑음으로 끝나는 두 길도 0.027과 0.014 중 0.027을 남깁니다. 같은 날씨에서 이어 갈 때는 같은 수를 곱하므로 뒤집히지 않습니다.",
+   "takeaway": "비비와 맑비를 먼저, 비맑과 맑맑을 다음에 견주고 테두리가 남은 두 칸을 보세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "5"
+    ],
+    [
+     "가능한 차례",
+     "32"
+    ],
+    [
+     "남긴 후보",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "둘째 날 우산",
+      "sub": "동적 계획법 · 끝별로 한 길",
+      "nameSide": "below",
+      "cells": [
+       "0.2835",
+       "0.027",
+       "0.027",
+       "0.014"
+      ],
+      "labels": [
+       "비비",
+       "맑비",
+       "비맑",
+       "맑맑"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "model": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "네 길에서 두 길로"
+   },
+   "description": "네 길 중 비비와 비맑이 각자의 끝 날씨에서 이긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "날짜별 기록",
+   "role": "해 보기",
+   "title": "날마다 끝 날씨별로 한 길만 남깁니다",
+   "body": "사흘째 우산이 없으므로 비에는 0.1, 맑음에는 0.8을 곱합니다. 이때 비비맑의 점수는 0.2835 × 0.3 × 0.8 = 0.06804입니다. 이렇게 전날의 두 결과를 다시 써서 가장 그럴듯한 차례를 찾는 동적 계획법을 비터비 알고리즘이라고 합니다.",
+   "takeaway": "한 글자에서 다섯 글자까지 길어지는 두 줄에서 마지막 글자가 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "5"
+    ],
+    [
+     "가능한 차례",
+     "32"
+    ],
+    [
+     "남긴 후보",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "하루에 두 길",
+      "sub": "비 끝 · 맑음 끝",
+      "nameSide": "below",
+      "cells": [
+       "비",
+       "비비",
+       "비비비",
+       "비비맑비",
+       "비비맑비비"
+      ],
+      "labels": [
+       "맑",
+       "비맑",
+       "비비맑",
+       "비비맑맑",
+       "비비맑맑맑"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 8.6,
+      "cellSnug": true,
+      "labelW": 6.2
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "search": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델 · 비터비 알고리즘",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "날마다 두 후보"
+   },
+   "description": "비로 끝나는 길과 맑음으로 끝나는 길이 날마다 하나씩 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "마지막 비교",
+   "role": "답",
+   "title": "닷새째 비로 끝나는 길이 이깁니다",
+   "body": "마지막 두 점수는 비비맑비비가 약 0.011574, 비비맑맑맑이 약 0.001334입니다. 더 큰 쪽을 고르면 비, 비, 맑음, 비, 비입니다. 사흘째 맑음이 앞뒤에 비가 있는 차례 안에서 선택됐습니다.",
+   "takeaway": "두 점수 중 큰 쪽에 적힌 다섯 글자를 날짜순으로 읽으세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "5"
+    ],
+    [
+     "가능한 차례",
+     "32"
+    ],
+    [
+     "남긴 후보",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "닷새 전체",
+      "sub": "마지막 두 점수",
+      "nameSide": "below",
+      "cells": [
+       "0.011574",
+       "0.001334"
+      ],
+      "labels": [
+       "비비맑비비",
+       "비비맑맑맑"
+      ],
+      "marked": [
+       0
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "search": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델 · 비터비 알고리즘",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "한 차례의 점수"
+   },
+   "description": "0.011574가 0.001334보다 커서 비비맑비비가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하루씩 고르기",
+   "role": "사례",
+   "title": "나흘 기록으로 하루씩 골라 봅니다",
+   "body": "이번에는 없음, 우산, 없음, 우산 순입니다. 나흘 기록을 모두 보고 각 날에 비가 왔을 확률을 평활로 구하면 약 0.152, 0.581, 0.226, 0.716입니다. 0.5를 넘는 날만 비를 고르면 맑음, 비, 맑음, 비가 됩니다.",
+   "takeaway": "비 확률이 0.5를 넘는 두 칸 아래의 날씨를 읽으세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "4"
+    ],
+    [
+     "가능한 차례",
+     "16"
+    ],
+    [
+     "남긴 후보",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "비터비 알고리즘 · 맑맑맑비",
+      "sub": "비 확률 · 없음 우산 없음 우산",
+      "nameSide": "below",
+      "cells": [
+       "0.152",
+       "0.581",
+       "0.226",
+       "0.716"
+      ],
+      "labels": [
+       "맑",
+       "비",
+       "맑",
+       "비"
+      ],
+      "marked": [
+       1,
+       3
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "search": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델 · 비터비 알고리즘",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "하루씩 따로"
+   },
+   "description": "둘째와 넷째만 비 확률이 절반을 넘는다. 비터비 알고리즘의 맑맑맑비는 둘째가 맑음이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례로 고르기",
+   "role": "사례",
+   "title": "같은 나흘을 한꺼번에 고르면 달라집니다",
+   "body": "날마다 고른 맑비맑비의 점수는 약 0.006998입니다. 비터비 알고리즘으로 찾은 맑맑맑비는 약 0.008467입니다. 둘째 날만 보면 비가 우세했지만 맑음으로 두면 날씨가 바뀌는 횟수가 세 번에서 한 번으로 줄어듭니다.",
+   "takeaway": "두 차례의 둘째 글자와 오른쪽 점수를 비교하세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "4"
+    ],
+    [
+     "가능한 차례",
+     "16"
+    ],
+    [
+     "남긴 후보",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "하루씩 · 전체",
+      "sub": "없음 우산 없음 우산",
+      "nameSide": "below",
+      "cells": [
+       "0.006998",
+       "0.008467"
+      ],
+      "labels": [
+       "맑비맑비",
+       "맑맑맑비"
+      ],
+      "marked": [
+       1
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "search": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델 · 비터비 알고리즘",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "둘째 날이 다르다"
+   },
+   "description": "맑비맑비보다 맑맑맑비의 점수가 크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "닷새로 복귀",
+   "role": "정리",
+   "title": "마지막에 남은 길을 거슬러 읽습니다",
+   "body": "처음 닷새의 기록으로 돌아옵니다. 끝 날씨별로 가장 좋은 길을 남기고 마지막에 둘 중 하나를 고릅니다. 이때 우산 기록과 나란히 놓이는 답은 비, 비, 맑음, 비, 비입니다.",
+   "takeaway": "마지막 비에서 첫날까지 거꾸로 읽고 사흘째의 관측과 날씨를 짝지어 보세요.",
+   "chips": [
+    [
+     "관측 일수",
+     "5"
+    ],
+    [
+     "가능한 차례",
+     "32"
+    ],
+    [
+     "남긴 후보",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "board": {
+      "type": "slots-row",
+      "name": "닷새의 답",
+      "sub": "32가지 → 날마다 2개 → 1개",
+      "nameSide": "below",
+      "cells": [
+       "비",
+       "비",
+       "맑",
+       "비",
+       "비"
+      ],
+      "labels": [
+       "우산",
+       "우산",
+       "없음",
+       "우산",
+       "우산"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "cellW": 8.6,
+      "cellSnug": true
+     },
+     "r": {
+      "type": "node",
+      "name": "비 상태",
+      "sub": "우산 0.9",
+      "icon": "share-2",
+      "nameSide": "left",
+      "nameGap": 9
+     },
+     "c": {
+      "type": "node",
+      "name": "맑음 상태",
+      "sub": "우산 0.2",
+      "icon": "share-2",
+      "nameSide": "right",
+      "nameGap": 9
+     },
+     "search": {
+      "type": "zone",
+      "name": "은닉 마르코프 모델 · 비터비 알고리즘",
+      "around": [
+       "board",
+       "r",
+       "c"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "r": {
+      "from": "r",
+      "to": "board",
+      "relation": true
+     },
+     "c": {
+      "from": "c",
+      "to": "board",
+      "relation": true
+     }
+    },
+    "memo": "두 후보에서 한 답"
+   },
+   "description": "우산이 없는 사흘째만 맑음이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"board": [0, 0], "r": [-16, 0], "c": [0, 17]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.82});
+</script>
+</body>
+</html>
