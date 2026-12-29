@@ -6811,6 +6811,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "devops/staged-rollout"
+            },
+            {
+              "id": "27",
+              "ref": "devops/blue-green"
             }
           ]
         },
@@ -6822,11 +6826,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "devops/iac-review"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "devops/gitops"
             }
           ]
@@ -6839,7 +6843,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "devops/throughput"
             }
           ]
@@ -7600,6 +7604,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "robotics/rigid-body-pose"
+            },
+            {
+              "id": "11",
+              "ref": "robotics/angular-velocity"
             }
           ]
         }
@@ -24471,6 +24479,19 @@ const courseCatalog = {
             "server-cloud/regions-zones"
           ],
           "page": "devops/staged-rollout.html"
+        },
+        {
+          "id": "blue-green",
+          "title": "블루그린 배포",
+          "titleEn": "Blue-green deployment",
+          "question": "판을 바꾸는 순간에도 주문을 하나도 놓치지 않고, 이상하면 1초 만에 옛 판으로 돌아가려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/staged-rollout",
+            "devops/parallel-change",
+            "parallel-distributed/loadbalancing"
+          ],
+          "page": "devops/blue-green.html"
         }
       ]
     },
@@ -26261,6 +26282,18 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/rigid-body-pose.html"
+        },
+        {
+          "id": "angular-velocity",
+          "title": "각속도",
+          "titleEn": "Angular velocity",
+          "question": "1초에 90° 씩 도는 팔에서, 축에서 0.5 m 떨어진 손끝과 1 m 떨어진 점은 각각 얼마나 빨리 움직일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/rigid-body-pose",
+            "math/rate-of-change"
+          ],
+          "page": "robotics/angular-velocity.html"
         }
       ]
     },
@@ -27563,6 +27596,7 @@ const courseCatalog = {
     "devops/change-approval": "devops",
     "devops/parallel-change": "devops",
     "devops/staged-rollout": "devops",
+    "devops/blue-green": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/throughput": "devops",
@@ -27688,6 +27722,7 @@ const courseCatalog = {
     "robotics/joints-dof-count": "robotics",
     "robotics/configuration-space": "robotics",
     "robotics/workspace-redundancy": "robotics",
-    "robotics/rigid-body-pose": "robotics"
+    "robotics/rigid-body-pose": "robotics",
+    "robotics/angular-velocity": "robotics"
   }
 };
