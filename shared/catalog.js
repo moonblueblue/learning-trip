@@ -7513,6 +7513,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "nlp-language-models",
+      "title": "자연어 처리·언어 모델",
+      "titleEn": "NLP & lang. models",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "자연어 처리",
+          "titleEn": "NLP",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "nlp-language-models/what-nlp-does"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "robotics",
       "title": "로봇공학",
       "titleEn": "Robotics",
@@ -7568,6 +7588,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "robotics/workspace-redundancy"
+            },
+            {
+              "id": "10",
+              "ref": "robotics/rigid-body-pose"
             }
           ]
         }
@@ -26043,6 +26067,28 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "nlp-language-models",
+      "title": "자연어 처리·언어 모델",
+      "titleEn": "NLP & language models",
+      "lessons": [
+        {
+          "id": "what-nlp-does",
+          "title": "자연어 처리",
+          "titleEn": "Natural language processing",
+          "question": "자판 추천과 번역과 메일 분류는 무엇을 받아 무엇을 내놓을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer-tasks",
+            "programming/programming-languages",
+            "programming/syntax-errors",
+            "ai-intro/agents",
+            "ai-intro/ai-subfields"
+          ],
+          "page": "nlp-language-models/what-nlp-does.html"
+        }
+      ]
+    },
+    {
       "id": "robotics",
       "title": "로봇공학",
       "titleEn": "Robotics",
@@ -26167,6 +26213,18 @@ const courseCatalog = {
             "robotics/robot-bodies"
           ],
           "page": "robotics/workspace-redundancy.html"
+        },
+        {
+          "id": "rigid-body-pose",
+          "title": "강체의 자세",
+          "titleEn": "Rigid body pose",
+          "question": "방 안에 놓인 상자가 어디 있는지 알려 주려면 한 점의 자리만으로 충분할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/configuration-dof",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/rigid-body-pose.html"
         }
       ]
     },
@@ -27582,6 +27640,7 @@ const courseCatalog = {
     "machine-learning/learning-rate": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
+    "nlp-language-models/what-nlp-does": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
@@ -27590,6 +27649,7 @@ const courseCatalog = {
     "robotics/configuration-dof": "robotics",
     "robotics/joints-dof-count": "robotics",
     "robotics/configuration-space": "robotics",
-    "robotics/workspace-redundancy": "robotics"
+    "robotics/workspace-redundancy": "robotics",
+    "robotics/rigid-body-pose": "robotics"
   }
 };
