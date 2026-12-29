@@ -7522,6 +7522,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "ai-search-reasoning/transition-probability-markov"
+            },
+            {
+              "id": "59",
+              "ref": "ai-search-reasoning/state-estimation"
             }
           ]
         },
@@ -7533,15 +7537,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26728,6 +26732,19 @@ const courseCatalog = {
           "page": "ai-search-reasoning/conditional-independence.html"
         },
         {
+          "id": "state-estimation",
+          "title": "상태 추정",
+          "titleEn": "Filtering",
+          "question": "창문 없는 사무실의 경비원이 날마다 국장이 우산을 들고 오는지만 본다면, 오늘 비가 오는지와 어제 비가 왔는지를 어떻게 짐작할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/transition-probability-markov",
+            "ai-search-reasoning/joint-inference",
+            "math/bayes"
+          ],
+          "page": "ai-search-reasoning/state-estimation.html"
+        },
+        {
           "id": "naive-bayes",
           "title": "나이브 베이즈 모델",
           "titleEn": "Naive Bayes model",
@@ -29240,6 +29257,7 @@ const courseCatalog = {
     "ai-search-reasoning/conditional-independence": "ai-search-reasoning",
     "ai-search-reasoning/naive-bayes": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
+    "ai-search-reasoning/state-estimation": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
