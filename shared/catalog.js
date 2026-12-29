@@ -6413,6 +6413,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "storage/sanitization"
+            },
+            {
+              "id": "65",
+              "ref": "storage/protection-plane"
             }
           ]
         }
@@ -22898,6 +22902,25 @@ const courseCatalog = {
             "computing-basics/encryption"
           ],
           "page": "storage/continuity-plan.html"
+        },
+        {
+          "id": "protection-plane",
+          "title": "보호 평면",
+          "titleEn": "Planes",
+          "question": "저장 장비 관리 화면에 로그인한 한 사람이 모든 볼륨과 스냅숏과 백업을 한 번에 지울 수 있다면, 무엇을 갈라 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/sanitization",
+            "storage/ways-to-lose",
+            "storage/object-lock",
+            "storage/offsite-copies",
+            "os/least-privilege",
+            "network/dmz",
+            "network/forwarding-routing",
+            "server-cloud/bmc",
+            "server-cloud/iam"
+          ],
+          "page": "storage/protection-plane.html"
         }
       ]
     },
@@ -25924,6 +25947,7 @@ const courseCatalog = {
     "storage/continuity-plan": "storage",
     "storage/at-rest-encryption": "storage",
     "storage/sanitization": "storage",
+    "storage/protection-plane": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "kubernetes/thermostat": "kubernetes",
     "kubernetes/what-k8s-does": "kubernetes",
