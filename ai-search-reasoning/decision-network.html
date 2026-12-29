@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="비 올 확률이 30% 인 아침에 우산을 챙길지 말지를, 확률 그림에 '고르는 칸'과 '점수 칸'을 더해 어떻게 셈할까요?">
+<title>결정 네트워크</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=64b9c56bccf53125"></script>
+<script defer blocking="render" src="./decision-network.en.js?v=4d990d7807940bc3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 효용으로 결정하기</p>
+    <h1>결정 네트워크</h1>
+    <p>비 올 확률이 30% 인 아침에 우산을 챙길지 말지를, 확률 그림에 '고르는 칸'과 '점수 칸'을 더해 어떻게 셈할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">비 예보와 우산</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">비 예보와 우산</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/decision-network.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 효용은 이 사람이 정한 점수다. 칩은 아침의 기대 효용이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "비 올 확률이 30% 인 아침에 우산을 챙길지 말지를, 확률 그림에 '고르는 칸'과 '점수 칸'을 더해 어떻게 셈할까요?",
+ "terms": [
+  {
+   "term": "결정 노드",
+   "meaning": "내가 고를 수 있는 값을 놓는 네모",
+   "step": 2
+  },
+  {
+   "term": "효용 노드",
+   "meaning": "결과마다 얻는 효용을 적는 마름모",
+   "step": 3
+  },
+  {
+   "term": "결정 네트워크",
+   "meaning": "베이즈 네트워크에 결정 노드와 효용 노드를 더한 그림",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아침 예보",
+   "role": "문제",
+   "title": "비 올 확률은 30%입니다",
+   "body": "비가 오면 우산이 반갑지만 맑으면 들고 다니기 번거롭습니다. 이 사람은 우산 없이 맑은 날을 100점, 우산 없이 비를 맞는 날을 0점으로 봅니다. 아침에 어떤 선택이 더 나을까요?",
+   "takeaway": "표에서 우산을 안 챙길 때와 챙길 때의 맑음 점수를 비교하세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "?"
+    ],
+    [
+     "챙김 기대 효용",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "우산 · 효용",
+      "rows": [
+       "안 챙김 맑음 100",
+       "안 챙김 비 0",
+       "챙김 맑음 20",
+       "챙김 비 70"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "network": {
+      "type": "zone",
+      "name": "우산 선택",
+      "around": [
+       "w",
+       "paper",
+       "umbrella"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {},
+    "memo": "안 챙김과 챙김"
+   },
+   "description": "날씨는 맑음 0.7과 비 0.3으로 나뉘며 우산 옆 표에는 선택별 점수가 두 개씩 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고르는 값",
+   "role": "해 보기",
+   "title": "날씨와 달리 우산은 내가 고릅니다",
+   "body": "베이즈 네트워크에서 날씨처럼 우연히 정해지는 값은 우연 노드에 놓습니다. 내가 정할 수 있는 값은 네모로 그리고 결정 노드라고 합니다. 네모에는 확률 대신 안 챙김과 챙김이라는 두 선택이 있습니다.",
+   "takeaway": "원에 붙은 날씨 확률과 네모에 붙은 두 선택을 구별하세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "?"
+    ],
+    [
+     "챙김 기대 효용",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "우산 · 효용",
+      "rows": [
+       "안 챙김 맑음 100",
+       "안 챙김 비 0",
+       "챙김 맑음 20",
+       "챙김 비 70"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "network": {
+      "type": "zone",
+      "name": "우산 선택",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {},
+    "memo": "네모에서 선택"
+   },
+   "description": "우산을 안 챙길지 챙길지 고르는 네모가 생기고 날씨 원은 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 입력",
+   "role": "해 보기",
+   "title": "점수는 날씨와 선택에 함께 달려 있습니다",
+   "body": "비가 올 때 우산이 없으면 0점이고 있으면 70점입니다. 이처럼 결과마다 효용을 적는 마름모를 효용 노드라고 합니다. 점수를 읽을 때 필요한 두 값에서 마름모로 화살표를 잇습니다.",
+   "takeaway": "마름모로 들어오는 두 선을 거꾸로 따라가며 표에서 비가 올 때의 두 줄을 찾으세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "?"
+    ],
+    [
+     "챙김 기대 효용",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "우산 · 효용",
+      "rows": [
+       "안 챙김 맑음 100",
+       "안 챙김 비 0",
+       "챙김 맑음 20",
+       "챙김 비 70"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "u": {
+      "type": "node",
+      "shape": "diamond",
+      "name": "효용 노드",
+      "nameSide": "right",
+      "icon": "diamond"
+     },
+     "network": {
+      "type": "zone",
+      "name": "우산 선택",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d",
+       "u"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "w": {
+      "from": "w",
+      "to": "u",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": "두 값으로 한 점수"
+   },
+   "description": "날씨 원과 선택 네모에서 각각 한 선이 나와 효용 노드에 닿는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그림 전체",
+   "role": "해 보기",
+   "title": "세 종류의 노드로 결정을 나타냅니다",
+   "body": "베이즈 네트워크에 결정 노드와 효용 노드를 더한 그림을 결정 네트워크라고 합니다. 우산을 챙겨도 비 올 확률은 달라지지 않습니다. 그래서 선택에서 날씨로 가는 화살표는 없습니다.",
+   "takeaway": "점선 안에서 원과 네모 사이에 직접 이어진 선이 있는지 살펴보세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "?"
+    ],
+    [
+     "챙김 기대 효용",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "우산 · 효용",
+      "rows": [
+       "안 챙김 맑음 100",
+       "안 챙김 비 0",
+       "챙김 맑음 20",
+       "챙김 비 70"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "u": {
+      "type": "node",
+      "shape": "diamond",
+      "name": "효용 노드",
+      "nameSide": "right",
+      "icon": "diamond"
+     },
+     "network": {
+      "type": "zone",
+      "name": "결정 네트워크",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d",
+       "u"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "w": {
+      "from": "w",
+      "to": "u",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": "확률은 그대로"
+   },
+   "description": "결정 네트워크 안에서 두 화살표는 모두 마름모를 향한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안 챙길 때",
+   "role": "해 보기",
+   "title": "안 챙기면 기대 효용은 70입니다",
+   "body": "안 챙김으로 정하고 날씨별 점수에 그 날씨의 확률을 곱합니다. 맑으면 0.7 × 100 = 70이고 비가 오면 0.3 × 0 = 0입니다. 두 값을 더한 기대 효용은 70입니다.",
+   "takeaway": "표에서 맑음과 비가 더한 두 값을 찾아 합계와 견주어 보세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "70"
+    ],
+    [
+     "챙김 기대 효용",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "안 챙김",
+      "rows": [
+       "맑음 0.7 × 100",
+       "비 0.3 × 0",
+       "70 + 0 = 70"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "u": {
+      "type": "node",
+      "shape": "diamond",
+      "name": "효용 노드",
+      "nameSide": "right",
+      "icon": "diamond"
+     },
+     "network": {
+      "type": "zone",
+      "name": "결정 네트워크",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d",
+       "u"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "w": {
+      "from": "w",
+      "to": "u",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": "70 + 0 = 70"
+   },
+   "description": "안 챙김 표에 두 곱과 합계 70이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "챙길 때",
+   "role": "해 보기",
+   "title": "챙기면 기대 효용은 35입니다",
+   "body": "우산을 챙기면 맑을 때 20점이고 비가 올 때 70점입니다. 같은 확률을 곱하면 맑음이 14점, 비가 21점을 보탭니다. 이 둘의 합은 35점입니다.",
+   "takeaway": "표에서 확률은 그대로이고 곱하는 점수가 바뀐 두 식을 보세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "70"
+    ],
+    [
+     "챙김 기대 효용",
+     "35"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "챙김",
+      "rows": [
+       "맑음 0.7 × 20",
+       "비 0.3 × 70",
+       "14 + 21 = 35"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       0,
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "u": {
+      "type": "node",
+      "shape": "diamond",
+      "name": "효용 노드",
+      "nameSide": "right",
+      "icon": "diamond"
+     },
+     "network": {
+      "type": "zone",
+      "name": "결정 네트워크",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d",
+       "u"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "w": {
+      "from": "w",
+      "to": "u",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": "14 + 21 = 35"
+   },
+   "description": "챙김 표의 두 곱은 14와 21이고 합은 35다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기대 효용 비교",
+   "role": "답",
+   "title": "이 아침에는 우산을 두고 갑니다",
+   "body": "결정 노드의 두 선택을 같은 기준으로 비교합니다. 안 챙김의 기대 효용 70이 챙김의 35보다 크므로 이 사람은 우산을 두고 갑니다. 이는 비가 오지 않는다고 단정한 결과가 아닙니다.",
+   "takeaway": "표의 두 합계 중 큰 값과 그 줄의 선택을 함께 읽으세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "70"
+    ],
+    [
+     "챙김 기대 효용",
+     "35"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "기대 효용",
+      "rows": [
+       "안 챙김 70",
+       "챙김 35"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "u": {
+      "type": "node",
+      "shape": "diamond",
+      "name": "효용 노드",
+      "nameSide": "right",
+      "icon": "diamond"
+     },
+     "network": {
+      "type": "zone",
+      "name": "결정 네트워크",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d",
+       "u"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "w": {
+      "from": "w",
+      "to": "u",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": "70 > 35"
+   },
+   "description": "두 합계 중 안 챙김 70에 테두리가 있고 챙김은 35다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비가 온 날",
+   "role": "사례",
+   "title": "실제로 비가 오면 챙긴 쪽이 낫습니다",
+   "body": "오후에 실제로 비가 왔다고 해 봅시다. 비가 온 줄만 보면 안 챙김은 0점이고 챙김은 70점입니다. 아침에 정할 때는 어느 줄이 실현될지 알 수 없었습니다.",
+   "takeaway": "표에서 비가 온 두 경우만 비교하고 아침의 기대 효용과 구별하세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "70"
+    ],
+    [
+     "챙김 기대 효용",
+     "35"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "실제로 비",
+      "rows": [
+       "안 챙김 0",
+       "챙김 70"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "u": {
+      "type": "node",
+      "shape": "diamond",
+      "name": "효용 노드",
+      "nameSide": "right",
+      "icon": "diamond"
+     },
+     "network": {
+      "type": "zone",
+      "name": "결정 네트워크",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d",
+       "u"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "w": {
+      "from": "w",
+      "to": "u",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": "비가 온 경우만"
+   },
+   "description": "비가 왔을 때 표에서는 챙김 70에 테두리가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아침의 결정",
+   "role": "정리",
+   "title": "선택마다 날씨를 모두 넣어 비교합니다",
+   "body": "아침으로 돌아가면 아직 날씨를 모릅니다. 결정 네트워크에서 결정 노드의 값을 하나씩 정하고 효용 노드의 점수에 날씨 확률을 곱해 더합니다. 안 챙김 70과 챙김 35 중 큰 값은 70입니다.",
+   "takeaway": "원과 네모에서 마름모로 이어진 선을 따라가고 표의 두 합계를 비교하세요.",
+   "chips": [
+    [
+     "비 확률",
+     "30%"
+    ],
+    [
+     "안 챙김 기대 효용",
+     "70"
+    ],
+    [
+     "챙김 기대 효용",
+     "35"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "node",
+      "name": "우연 노드 · 날씨",
+      "sub": "맑음 0.7 · 비 0.3",
+      "icon": "dices",
+      "nameSide": "left"
+     },
+     "paper": {
+      "type": "sheet",
+      "tab": "기대 효용",
+      "rows": [
+       "안 챙김",
+       "70 + 0 = 70",
+       "챙김",
+       "14 + 21 = 35"
+      ],
+      "icon": "table",
+      "w": 164,
+      "rowGap": 2,
+      "rowMarked": [
+       0,
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "umbrella": {
+      "type": "umbrella",
+      "label": "우산"
+     },
+     "d": {
+      "type": "node",
+      "shape": "rectangle",
+      "name": "결정 노드 · 안 챙김 / 챙김",
+      "nameSide": "left",
+      "icon": "square"
+     },
+     "u": {
+      "type": "node",
+      "shape": "diamond",
+      "name": "효용 노드",
+      "nameSide": "right",
+      "icon": "diamond"
+     },
+     "network": {
+      "type": "zone",
+      "name": "결정 네트워크",
+      "around": [
+       "w",
+       "paper",
+       "umbrella",
+       "d",
+       "u"
+      ],
+      "tone": "teal",
+      "room": 10,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "w": {
+      "from": "w",
+      "to": "u",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": "안 챙김 70"
+   },
+   "description": "표에서 안 챙김은 70과 0을 더하고 챙김은 14와 21을 더한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "sheet", "umbrella", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"w": [-12, 0], "d": [0, -12], "u": [0, 0], "paper": [0, 13], "umbrella": [13, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>
