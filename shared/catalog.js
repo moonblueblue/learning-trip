@@ -7549,18 +7549,22 @@ const courseCatalog = {
             },
             {
               "id": "61",
-              "ref": "ai-search-reasoning/transition-probability-markov"
+              "ref": "ai-search-reasoning/sampling-inference"
             },
             {
               "id": "62",
-              "ref": "ai-search-reasoning/state-estimation"
+              "ref": "ai-search-reasoning/transition-probability-markov"
             },
             {
               "id": "63",
-              "ref": "ai-search-reasoning/hmm-viterbi"
+              "ref": "ai-search-reasoning/state-estimation"
             },
             {
               "id": "64",
+              "ref": "ai-search-reasoning/hmm-viterbi"
+            },
+            {
+              "id": "65",
               "ref": "ai-search-reasoning/kalman-filter"
             }
           ]
@@ -7573,15 +7577,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26953,6 +26957,23 @@ const courseCatalog = {
           "page": "ai-search-reasoning/d-separation.html"
         },
         {
+          "id": "sampling-inference",
+          "title": "표본 추출 추론",
+          "titleEn": "Sampling inference",
+          "question": "정확한 계산이 너무 오래 걸릴 때, 네트워크를 따라 주사위를 굴려 만든 가짜 표본 수천 개로 확률을 어림할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/d-separation",
+            "ai-search-reasoning/bayes-variable-elimination",
+            "ai-search-reasoning/bayes-network-conditional-independence",
+            "math/lln-clt",
+            "math/maximum-likelihood",
+            "programming/random",
+            "programming/simulation"
+          ],
+          "page": "ai-search-reasoning/sampling-inference.html"
+        },
+        {
           "id": "kalman-filter",
           "title": "칼만 필터",
           "titleEn": "Kalman filter",
@@ -29568,6 +29589,7 @@ const courseCatalog = {
     "ai-search-reasoning/bayes-network-conditional-independence": "ai-search-reasoning",
     "ai-search-reasoning/bayes-variable-elimination": "ai-search-reasoning",
     "ai-search-reasoning/d-separation": "ai-search-reasoning",
+    "ai-search-reasoning/sampling-inference": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/state-estimation": "ai-search-reasoning",
     "ai-search-reasoning/hmm-viterbi": "ai-search-reasoning",
