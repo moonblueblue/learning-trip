@@ -7857,6 +7857,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "reinforcement-learning/delayed-reward"
+            },
+            {
+              "id": "3",
+              "ref": "reinforcement-learning/policy-value-model"
             }
           ]
         }
@@ -27346,6 +27350,21 @@ const courseCatalog = {
             "ai-intro/episodic"
           ],
           "page": "reinforcement-learning/delayed-reward.html"
+        },
+        {
+          "id": "policy-value-model",
+          "title": "정책과 가치",
+          "titleEn": "Policy, value",
+          "question": "틱택토를 두는 프로그램이 판 모양마다 '여기서 이길 가능성'을 적은 표를 들고 대부분은 그 값이 가장 큰 쪽으로 두되 가끔은 아무 데나 둔다면, 표의 값은 한 수를 둘 때마다 어떻게 고쳐지고 무엇이 수를 고를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/what-rl-does",
+            "reinforcement-learning/delayed-reward",
+            "ai-search-reasoning/state-space",
+            "ai-search-reasoning/game-tree-minimax",
+            "machine-learning/learning-rate"
+          ],
+          "page": "reinforcement-learning/policy-value-model.html"
         }
       ]
     },
@@ -29074,6 +29093,7 @@ const courseCatalog = {
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
+    "reinforcement-learning/policy-value-model": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
