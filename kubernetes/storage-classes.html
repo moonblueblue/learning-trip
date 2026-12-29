@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="영구 볼륨 요청을 만들자마자 클라우드에 디스크가 저절로 생기고 요청을 지우면 디스크까지 사라진다면, 그것은 누가 어떤 규칙으로 할까요?">
+<title>스토리지 클래스</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=00b4e5dd44f6830b"></script>
+<script defer blocking="render" src="./storage-classes.en.js?v=1047eeb8f9e2b6a8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 저장 공간</p>
+    <h1>스토리지 클래스</h1>
+    <p>영구 볼륨 요청을 만들자마자 클라우드에 디스크가 저절로 생기고 요청을 지우면 디스크까지 사라진다면, 그것은 누가 어떤 규칙으로 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">요청 하나로 볼륨이 생기는 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">요청 하나로 볼륨이 생기는 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/storage-classes.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 매니페스트에서 스토리지 클래스의 종류는 StorageClass이고, provisioner 칸에 볼륨을 만들 프로그램을, parameters 칸에 그 프로그램에 건넬 설정을 적는다. 회수 정책은 reclaimPolicy 칸에 Delete(지움, 기본)나 Retain(남김)으로 적는다. 만드는 때는 volumeBindingMode 칸에 Immediate(바로)나 WaitForFirstConsumer(첫 파드가 놓일 때까지 미룸)로 적는다. 요청에 이름을 적지 않으면 클러스터가 정해 둔 기본 스토리지 클래스를 쓴다. 객체 스토리지의 스토리지 등급과는 다른 것이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "영구 볼륨 요청을 만들자마자 클라우드에 디스크가 저절로 생기고 요청을 지우면 디스크까지 사라진다면, 그것은 누가 어떤 규칙으로 할까요?",
+ "terms": [
+  {
+   "term": "스토리지 클래스",
+   "meaning": "관리자가 저장 공간의 종류를 이름으로 내놓고, 종류마다 볼륨을 만들 프로그램과 설정을 적어 둔 API 오브젝트",
+   "step": 2
+  },
+  {
+   "term": "동적 볼륨 프로비저닝",
+   "meaning": "요청에 스토리지 클래스 이름만 적으면 그 종류의 영구 볼륨을 그때 자동으로 만들어 짝지어 주는 일",
+   "step": 3
+  },
+  {
+   "term": "회수 정책",
+   "meaning": "요청을 지운 뒤 짝이던 영구 볼륨을 지울지 남길지 정한 설정",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요청만 냈는데",
+   "role": "문제",
+   "title": "요청만 냈는데 볼륨이 생겼습니다",
+   "body": "개발자가 주문 DB 파드에 쓸 영구 볼륨 요청을 냈습니다. 관리자가 미리 내놓은 볼륨은 하나도 없었습니다. 그런데 잠시 뒤 클라우드에 10Gi 디스크가 생기고 영구 볼륨으로 나타났습니다.",
+   "takeaway": "요청과 새 볼륨 사이에 만든 쪽이 보이는지 살펴보세요.",
+   "chips": [
+    [
+     "요청",
+     "있음"
+    ],
+    [
+     "볼륨",
+     "새로 생김"
+    ],
+    [
+     "따른 규칙",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 DB 파드",
+      "sub": null,
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null
+     },
+     "c": {
+      "type": "card",
+      "tab": "영구 볼륨 요청",
+      "tabTone": "paper",
+      "value": "10Gi",
+      "caption": "빠른 SSD",
+      "w": 126
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "누가 만들었을까?",
+      "align": "center",
+      "tone": null
+     }
+    },
+    "links": {
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "p",
+      "to": "c"
+     },
+     "cv": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "v"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 주문 DB 파드가 있고 거기서 영구 볼륨 요청 카드로 화살표가 이어집니다. 카드에는 10Gi, 빠른 SSD라고 적혀 있습니다. 오른쪽 위에 영구 볼륨 10Gi, 누가 만들었을까?라고 적힌 원통이 있고, 카드에서 원통으로 가는 선은 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "종류 살펴보기",
+   "role": "해 보기",
+   "title": "관리자는 종류마다 만드는 규칙을 적어 둡니다",
+   "body": "관리자는 볼륨 대신 빠른 SSD, 싼 HDD 같은 저장 공간의 종류를 이름으로 내놓았습니다. 종류마다 볼륨을 만들 프로그램과 건넬 설정을 적어 두는데, 이것이 스토리지 클래스입니다. 요청에는 그 이름 가운데 빠른 SSD가 적혀 있습니다.",
+   "takeaway": "카드에 적힌 이름과 같은 이름의 종이가 어느 것인지 찾아보세요.",
+   "chips": [
+    [
+     "요청",
+     "빠른 SSD"
+    ],
+    [
+     "볼륨",
+     "새로 생김"
+    ],
+    [
+     "따른 규칙",
+     "종류 이름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 DB 파드",
+      "sub": null,
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null
+     },
+     "c": {
+      "type": "card",
+      "tab": "영구 볼륨 요청",
+      "tabTone": "paper",
+      "value": "10Gi",
+      "caption": "빠른 SSD",
+      "w": 126
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "누가 만들었을까?",
+      "align": "center",
+      "tone": null
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "빠른 SSD",
+      "tabTone": "paper",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "",
+       ""
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": null
+     },
+     "s2": {
+      "type": "sheet",
+      "tab": "싼 HDD",
+      "tabTone": "paper",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: HDD"
+      ],
+      "w": 167,
+      "rowGap": -7
+     },
+     "zs": {
+      "type": "zone",
+      "around": [
+       "s",
+       "s2"
+      ],
+      "name": "스토리지 클래스 · 관리자",
+      "clear": "all",
+      "cut": true,
+      "room": 9.8
+     }
+    },
+    "links": {
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "p",
+      "to": "c"
+     },
+     "cv": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "v"
+     },
+     "cs": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 스토리지 클래스 · 관리자라는 점선 구역이 나타나고 그 안에 종이 둘이 있습니다. 빠른 SSD 종이에는 프로그램: 디스크 생성기, 설정: SSD, 싼 HDD 종이에는 같은 프로그램과 설정: HDD가 적혀 있습니다. 카드에서 빠른 SSD 종이로 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "만드는 차례 보기",
+   "role": "해 보기",
+   "title": "적힌 프로그램이 볼륨을 그때 만듭니다",
+   "body": "요청에 적힌 이름으로 스토리지 클래스를 찾고, 거기 적힌 디스크 생성기에 크기와 설정을 건넵니다. 디스크 생성기는 클라우드에 10Gi SSD를 만들어 영구 볼륨으로 내놓습니다. 이렇게 요청이 올 때 자동으로 만드는 일이 동적 볼륨 프로비저닝입니다.",
+   "takeaway": "카드에서 나간 화살표가 어디를 거쳐 원통에 닿는지 따라가 보세요.",
+   "chips": [
+    [
+     "요청",
+     "빠른 SSD"
+    ],
+    [
+     "볼륨",
+     "만들어짐"
+    ],
+    [
+     "따른 규칙",
+     "프로그램, 설정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 DB 파드",
+      "sub": null,
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null
+     },
+     "c": {
+      "type": "card",
+      "tab": "영구 볼륨 요청",
+      "tabTone": "paper",
+      "value": "10Gi",
+      "caption": "빠른 SSD",
+      "w": 126
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "SSD",
+      "align": "center"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "스토리지 클래스 · 빠른 SSD",
+      "tabTone": "teal",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "",
+       ""
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": null
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "cog",
+      "name": "디스크 생성기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "k",
+       "v",
+       "vn"
+      ],
+      "name": "동적 볼륨 프로비저닝",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal",
+      "room": 9
+     }
+    },
+    "links": {
+     "pc": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "p",
+      "to": "c"
+     },
+     "cs": {
+      "carry": {
+       "value": "빠른 SSD",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "s"
+     },
+     "sk": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "10Gi, SSD",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s",
+      "to": "k"
+     },
+     "kv": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "green"
+      },
+      "phase": 2,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "k",
+      "to": "v"
+     }
+    },
+    "memo": null
+   },
+   "description": "쓰지 않는 싼 HDD 종이가 빠지고 남은 종이의 이름이 스토리지 클래스 · 빠른 SSD가 됩니다. 오른쪽 위에 디스크 생성기가 나타납니다. 카드에서 빠른 SSD 종이로, 종이에서 디스크 생성기로, 디스크 생성기에서 원통으로 화살표가 차례로 이어집니다. 디스크 생성기와 원통을 동적 볼륨 프로비저닝이라는 점선 구역이 두릅니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "짝짓기 보기",
+   "role": "답",
+   "title": "새 볼륨은 그 요청과 바로 짝이 됩니다",
+   "body": "만들어진 볼륨은 그것을 부른 요청과 짝지어지고, 파드는 전처럼 요청의 이름으로 볼륨을 씁니다. 관리자는 규칙만 적었고 개발자는 종류 이름만 적었습니다. 디스크를 만든 것은 스토리지 클래스에 적힌 프로그램입니다.",
+   "takeaway": "원통에서 나간 화살표가 카드를 거쳐 어디까지 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "요청",
+     "빠른 SSD"
+    ],
+    [
+     "볼륨",
+     "짝지어짐"
+    ],
+    [
+     "따른 규칙",
+     "프로그램, 설정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 DB 파드",
+      "nameSide": "below",
+      "tag": "볼륨 씀",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "card",
+      "tab": "영구 볼륨 요청",
+      "tabTone": "paper",
+      "value": "10Gi",
+      "caption": "빠른 SSD",
+      "w": 126
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "SSD",
+      "align": "center"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "스토리지 클래스 · 빠른 SSD",
+      "tabTone": "teal",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "",
+       ""
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": null
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "cog",
+      "name": "디스크 생성기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "k",
+       "v",
+       "vn"
+      ],
+      "name": "동적 볼륨 프로비저닝",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal",
+      "room": 9
+     }
+    },
+    "links": {
+     "pc": {
+      "carry": {
+       "value": "볼륨",
+       "tone": "green"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "p"
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "reference": true
+     },
+     "sk": {
+      "reference": true,
+      "from": "s",
+      "to": "k"
+     },
+     "kv": {
+      "reference": true,
+      "from": "k",
+      "to": "v"
+     },
+     "cv": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "볼륨",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "v",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "원통에서 카드로, 카드에서 파드로 화살표가 가고 파드가 초록이 되며 볼륨 씀이라고 뜹니다. 카드에서 종이를 거쳐 디스크 생성기와 원통으로 가던 선은 회색으로 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요청 지우기",
+   "role": "사례",
+   "title": "요청을 지우면 볼륨도 함께 지워집니다",
+   "body": "파드를 치우고 요청을 지웠더니 클라우드의 디스크까지 사라졌습니다. 스토리지 클래스에는 요청이 지워졌을 때 볼륨을 어떻게 할지도 적혀 있는데, 이것이 회수 정책입니다. 따로 고르지 않으면 지움이라서, 안의 데이터도 함께 없어집니다.",
+   "takeaway": "종이에 새로 적힌 줄과 원통이 있던 자리를 견줘 보세요.",
+   "chips": [
+    [
+     "요청",
+     "지워짐"
+    ],
+    [
+     "볼륨",
+     "없음"
+    ],
+    [
+     "따른 규칙",
+     "회수 정책"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "스토리지 클래스 · 빠른 SSD",
+      "tabTone": "teal",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "회수 정책: 지움",
+       "(기본값: 지움)"
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "cog",
+      "name": "디스크 생성기",
+      "nameSide": "below",
+      "tag": "볼륨 지움",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "zk": {
+      "type": "zone",
+      "around": [
+       "k"
+      ],
+      "name": "동적 볼륨 프로비저닝",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal",
+      "room": 9
+     }
+    },
+    "links": {
+     "kv": {
+      "from": "s",
+      "to": "k",
+      "carry": {
+       "value": "지움",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "파드와 영구 볼륨 요청 카드가 사라졌습니다. 빠른 SSD 종이에 회수 정책: 지움이 청록으로, 그 아래에 (기본값: 지움)이 적힙니다. 종이에서 디스크 생성기로 화살표가 가고, 디스크 생성기에는 볼륨 지움이라고 뜹니다. 동적 볼륨 프로비저닝 구역에서 원통이 있던 자리는 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남기기로 바꾸기",
+   "role": "사례",
+   "title": "남김으로 적으면 볼륨이 그대로 있습니다",
+   "body": "중요한 데이터라면 회수 정책을 남김으로 적은 스토리지 클래스를 씁니다. 요청을 지워도 디스크와 데이터가 그대로 있습니다. 다만 다른 요청과 저절로 짝지어지지는 않으므로, 관리자가 살펴보고 직접 치워야 합니다.",
+   "takeaway": "종이에서 바뀐 한 줄과, 그 때문에 남아 있는 원통을 짚어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "지워짐"
+    ],
+    [
+     "볼륨",
+     "남음"
+    ],
+    [
+     "따른 규칙",
+     "회수 정책"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "스토리지 클래스 · 빠른 SSD",
+      "tabTone": "teal",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "회수 정책: 남김",
+       ""
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "cog",
+      "name": "디스크 생성기",
+      "nameSide": "below",
+      "tag": "그대로 둠",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "zk": {
+      "type": "zone",
+      "around": [
+       "k",
+       "v",
+       "vn"
+      ],
+      "name": "동적 볼륨 프로비저닝",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal",
+      "room": 9
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "짝 없이 남음",
+      "align": "center",
+      "tone": null
+     }
+    },
+    "links": {
+     "kv": {
+      "from": "k",
+      "to": "v",
+      "reference": true
+     },
+     "sk": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "남김",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "s",
+      "to": "k"
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 줄이 회수 정책: 남김으로 바뀌고, 디스크 생성기에는 그대로 둠이라고 뜹니다. 요청 카드는 없지만 원통이 남아 있고 짝 없이 남음이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 만들면",
+   "role": "사례",
+   "title": "너무 일찍 만들면 파드가 못 쓸 수 있습니다",
+   "body": "이번 스토리지 클래스는 요청이 오는 즉시 볼륨을 만듭니다. 파드가 어디에 놓일지 모르는 채 가용 영역 A에 디스크를 만들었는데, 파드는 가용 영역 B에 놓였습니다. 디스크는 다른 가용 영역의 기계에 붙지 않으므로 파드가 시작하지 못합니다.",
+   "takeaway": "파드와 원통에 적힌 가용 영역이 같은지 견줘 보세요.",
+   "chips": [
+    [
+     "요청",
+     "빠른 SSD"
+    ],
+    [
+     "볼륨",
+     "가용 영역 A"
+    ],
+    [
+     "따른 규칙",
+     "만드는 때"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "스토리지 클래스 · 빠른 SSD",
+      "tabTone": "teal",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "회수 정책: 지움",
+       "만드는 때: 바로"
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "cog",
+      "name": "디스크 생성기",
+      "nameSide": "below"
+     },
+     "zk": {
+      "type": "zone",
+      "around": [
+       "k",
+       "v",
+       "vn"
+      ],
+      "name": "동적 볼륨 프로비저닝",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal",
+      "room": 9
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "가용 영역 A",
+      "align": "center"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 DB 파드",
+      "sub": "가용 영역 B",
+      "nameSide": "below",
+      "tag": "못 붙음",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "tint": null,
+      "run": null,
+      "reveal": null
+     },
+     "c": {
+      "type": "card",
+      "tab": "영구 볼륨 요청",
+      "tabTone": "paper",
+      "value": "10Gi",
+      "caption": "빠른 SSD",
+      "w": 126
+     }
+    },
+    "links": {
+     "kv": {
+      "from": "k",
+      "to": "v",
+      "reference": true
+     },
+     "sk": {
+      "reference": true,
+      "from": "s",
+      "to": "k"
+     },
+     "pc": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "p",
+      "to": "c"
+     },
+     "cs": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "s"
+     },
+     "cv": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "v"
+     }
+    },
+    "memo": null
+   },
+   "description": "영구 볼륨 요청 카드가 다시 있고 원통과 짝지어져 있습니다. 종이에 만드는 때: 바로가 더해집니다. 원통에는 가용 영역 A, 파드에는 가용 영역 B라고 적혀 있고, 파드는 붉으며 못 붙음이라고 뜨고 카드와의 선이 가위표로 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파드 먼저 놓기",
+   "role": "사례",
+   "title": "파드가 놓인 뒤에 만들면 같은 곳에 생깁니다",
+   "body": "만드는 때를 파드 뒤로 적으면, 요청이 와도 첫 파드가 놓일 때까지 기다립니다. 파드가 가용 영역 B에 놓이면 그제야 같은 가용 영역에 디스크를 만듭니다. 그래서 이 설정에서는 파드가 없는 동안 요청이 기다리는 것이 정상입니다.",
+   "takeaway": "1번과 2번 화살표의 차례와, 두 곳에 적힌 가용 영역을 보세요.",
+   "chips": [
+    [
+     "요청",
+     "빠른 SSD"
+    ],
+    [
+     "볼륨",
+     "가용 영역 B"
+    ],
+    [
+     "따른 규칙",
+     "만드는 때"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "스토리지 클래스 · 빠른 SSD",
+      "tabTone": "teal",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "회수 정책: 지움",
+       "만드는 때: 파드 뒤"
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "cog",
+      "name": "디스크 생성기",
+      "nameSide": "below"
+     },
+     "zk": {
+      "type": "zone",
+      "around": [
+       "k",
+       "v",
+       "vn"
+      ],
+      "name": "동적 볼륨 프로비저닝",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal",
+      "room": 9
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "가용 영역 B",
+      "align": "center"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 DB 파드",
+      "sub": "가용 영역 B",
+      "nameSide": "below",
+      "tag": "볼륨 씀",
+      "tagTone": "green",
+      "done": true
+     },
+     "c": {
+      "type": "card",
+      "tab": "영구 볼륨 요청",
+      "tabTone": "paper",
+      "value": "10Gi",
+      "caption": "빠른 SSD",
+      "w": 126
+     }
+    },
+    "links": {
+     "kv": {
+      "from": "k",
+      "to": "v",
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "sk": {
+      "reference": true,
+      "from": "s",
+      "to": "k"
+     },
+     "pc": {
+      "carry": {
+       "value": "가용 영역 B",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "p",
+      "to": "c"
+     },
+     "cs": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "s"
+     },
+     "cv": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "v"
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 줄이 만드는 때: 파드 뒤로 바뀝니다. 1번 화살표가 가용 영역 B의 파드에서 카드로 가고, 2번 화살표가 디스크 생성기에서 원통으로 갑니다. 원통에도 가용 영역 B라고 적혀 있고, 파드는 초록이며 볼륨 씀이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "종류에 적힌 규칙대로 만들고 치웁니다",
+   "body": "요청에 종류 이름만 적으면 스토리지 클래스에 적힌 프로그램이 볼륨을 만들어 짝지어 줍니다. 같은 스토리지 클래스가 언제 만들지와, 요청이 지워진 뒤 볼륨을 지울지 남길지도 정합니다.",
+   "takeaway": "종이의 네 줄이 저마다 그림의 어디를 정하는지 짚어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "빠른 SSD"
+    ],
+    [
+     "볼륨",
+     "짝지어짐"
+    ],
+    [
+     "따른 규칙",
+     "네 줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "스토리지 클래스 · 빠른 SSD",
+      "tabTone": "teal",
+      "rows": [
+       "프로그램: 디스크 생성기",
+       "설정: SSD",
+       "회수 정책: 지움",
+       "만드는 때: 파드 뒤"
+      ],
+      "w": 167,
+      "rowGap": -7,
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "cog",
+      "name": "디스크 생성기",
+      "nameSide": "below"
+     },
+     "zk": {
+      "type": "zone",
+      "around": [
+       "k",
+       "v",
+       "vn"
+      ],
+      "name": "동적 볼륨 프로비저닝",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal",
+      "room": 9
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false
+     },
+     "vn": {
+      "type": "label",
+      "at": "v",
+      "dx": -7.5,
+      "dy": 7.5,
+      "text": "영구 볼륨 10Gi",
+      "sub": "가용 영역 B",
+      "align": "center"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 DB 파드",
+      "sub": "가용 영역 B",
+      "nameSide": "below",
+      "tag": "볼륨 씀",
+      "tagTone": "green",
+      "done": true
+     },
+     "c": {
+      "type": "card",
+      "tab": "영구 볼륨 요청",
+      "tabTone": "paper",
+      "value": "10Gi",
+      "caption": "빠른 SSD",
+      "w": 126
+     }
+    },
+    "links": {
+     "kv": {
+      "from": "k",
+      "to": "v",
+      "reference": true
+     },
+     "sk": {
+      "reference": true,
+      "from": "s",
+      "to": "k"
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "relation": true
+     },
+     "cs": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "s"
+     },
+     "cv": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "c",
+      "to": "v"
+     }
+    },
+    "memo": "종류 이름 하나 = 만들기 + 짝짓기 + 치우기"
+   },
+   "description": "파드에서 카드로, 카드에서 원통으로 화살표가 이어지고, 카드에서 빠른 SSD 종이와 디스크 생성기를 거쳐 원통까지 회색 선이 이어집니다. 종이에는 프로그램, 설정, 회수 정책, 만드는 때가 적혀 있습니다. 오른쪽 아래에 종류 이름 하나 = 만들기 + 짝짓기 + 치우기라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "label", "sheet", "store", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "p": [0, -10.85], "s": [13.9, 0], "s2": [13.9, -12.6], "k": [13.9, 19.4], "v": [0, 19.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

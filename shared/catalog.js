@@ -6644,6 +6644,10 @@ const courseCatalog = {
             },
             {
               "id": "36",
+              "ref": "kubernetes/storage-classes"
+            },
+            {
+              "id": "37",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6656,7 +6660,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6669,11 +6673,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6686,11 +6690,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24496,6 +24500,20 @@ const courseCatalog = {
             "network/sockets"
           ],
           "page": "kubernetes/ingress.html"
+        },
+        {
+          "id": "storage-classes",
+          "title": "스토리지 클래스",
+          "titleEn": "Storage class",
+          "question": "영구 볼륨 요청을 만들자마자 클라우드에 디스크가 저절로 생기고 요청을 지우면 디스크까지 사라진다면, 그것은 누가 어떤 규칙으로 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pv-pvc",
+            "server-cloud/infra-work",
+            "server-cloud/regions-zones",
+            "storage/storage-classes"
+          ],
+          "page": "kubernetes/storage-classes.html"
         }
       ]
     },
@@ -28745,6 +28763,7 @@ const courseCatalog = {
     "kubernetes/topology-routing": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/pv-pvc": "kubernetes",
+    "kubernetes/storage-classes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
