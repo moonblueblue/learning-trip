@@ -7690,6 +7690,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "machine-learning/cross-validation"
+            },
+            {
+              "id": "31",
+              "ref": "machine-learning/hyperparameter-search"
             }
           ]
         }
@@ -27083,6 +27087,21 @@ const courseCatalog = {
             "math/variance"
           ],
           "page": "machine-learning/cross-validation.html"
+        },
+        {
+          "id": "hyperparameter-search",
+          "title": "격자·무작위 탐색",
+          "titleEn": "Grid search and random search",
+          "question": "정칙화율 후보 다섯과 학습률 후보 넷 가운데 가장 좋은 짝을 찾으려면, 20짝을 모두 해 볼까요, 범위 안에서 무작위로 몇 짝만 해 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/cross-validation",
+            "machine-learning/hyperparameters",
+            "machine-learning/l2-regularization",
+            "machine-learning/holdout-test",
+            "algorithms/brute-force"
+          ],
+          "page": "machine-learning/hyperparameter-search.html"
         }
       ]
     },
@@ -29111,6 +29130,7 @@ const courseCatalog = {
     "machine-learning/l1-feature-selection": "machine-learning",
     "machine-learning/early-stopping": "machine-learning",
     "machine-learning/cross-validation": "machine-learning",
+    "machine-learning/hyperparameter-search": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
