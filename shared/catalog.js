@@ -6481,6 +6481,10 @@ const courseCatalog = {
             },
             {
               "id": "13",
+              "ref": "kubernetes/kubectl-apply"
+            },
+            {
+              "id": "14",
               "ref": "kubernetes/labels-selectors"
             }
           ]
@@ -23046,6 +23050,22 @@ const courseCatalog = {
           "page": "kubernetes/api-objects.html"
         },
         {
+          "id": "kubectl-apply",
+          "title": "같은 파일을 두 번 보내도 기록은 한 장",
+          "titleEn": "Send the same file twice, and there is still one record",
+          "question": "같은 매니페스트로 kubectl apply 를 두 번 하면 주문 앱 기록이 둘이 될까요, 그리고 kubectl create 로 두 번 하면 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/api-objects",
+            "kubernetes/cluster-parts",
+            "server-cloud/desired-state",
+            "network/safe-idempotent",
+            "network/http",
+            "software-engineering/version-control"
+          ],
+          "page": "kubernetes/kubectl-apply.html"
+        },
+        {
           "id": "labels-selectors",
           "title": "레이블로 골라내기",
           "titleEn": "Picking out by labels",
@@ -25857,6 +25877,7 @@ const courseCatalog = {
     "kubernetes/controllers": "kubernetes",
     "kubernetes/node-agents": "kubernetes",
     "kubernetes/api-objects": "kubernetes",
+    "kubernetes/kubectl-apply": "kubernetes",
     "kubernetes/labels-selectors": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
