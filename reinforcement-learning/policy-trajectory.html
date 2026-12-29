@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 두 칸 방 청소기에게 '먼지가 있으면 늘 빨아들이기'라는 규칙과 '먼지가 있으면 0.9 로 빨아들이고 0.1 로 옆 칸으로'라는 규칙을 주면, 같은 출발에서 두 규칙이 남기는 상태·행동·보상의 줄은 어떻게 다를까요?">
+<title>궤적</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f8e39675ecc6def0"></script>
+<script defer blocking="render" src="./policy-trajectory.en.js?v=d94cbc97385ae8ec"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 마르코프 결정 과정과 가치</p>
+    <h1>궤적</h1>
+    <p>같은 두 칸 방 청소기에게 '먼지가 있으면 늘 빨아들이기'라는 규칙과 '먼지가 있으면 0.9 로 빨아들이고 0.1 로 옆 칸으로'라는 규칙을 주면, 같은 출발에서 두 규칙이 남기는 상태·행동·보상의 줄은 어떻게 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 청소 기록</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 청소 기록</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/policy-trajectory.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼칸에서 시작한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "robot-vacuum",
+ "question": "같은 두 칸 방 청소기에게 '먼지가 있으면 늘 빨아들이기'라는 규칙과 '먼지가 있으면 0.9 로 빨아들이고 0.1 로 옆 칸으로'라는 규칙을 주면, 같은 출발에서 두 규칙이 남기는 상태·행동·보상의 줄은 어떻게 다를까요?",
+ "terms": [
+  {
+   "term": "결정적 정책",
+   "meaning": "상태마다 행동 하나를 고르는 정책",
+   "step": 2
+  },
+  {
+   "term": "확률적 정책",
+   "meaning": "상태마다 행동의 확률 분포를 주는 정책",
+   "step": 3
+  },
+  {
+   "term": "궤적",
+   "meaning": "상태와 행동과 보상을 순서대로 적은 줄",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 칸 방",
+   "role": "문제",
+   "title": "같은 곳에서 출발합니다",
+   "body": "L11에서 L은 청소기가 왼칸에 있다는 뜻입니다. R은 오른칸입니다. 두 숫자는 왼칸과 오른칸의 먼지입니다. 먼지가 있으면 1, 없으면 0을 씁니다. 먼지를 없애면 +1, 옆 칸으로 옮기면 0을 받습니다. 다섯 걸음 뒤 두 기록은 같을까요?",
+   "takeaway": "먼지가 있을 때 두 종이에서 흡입 옆 숫자를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "두 칸 방"
+    ],
+    [
+     "조건",
+     "L 왼 R 오른 · 1 먼지"
+    ],
+    [
+     "확인",
+     "다섯 걸음은?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "규칙 A",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": []
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "규칙 B",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": []
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "먼지 둘과 왼칸 출발은 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결정적 정책",
+   "role": "해 보기",
+   "title": "한 상태에 행동 하나를 정합니다",
+   "body": "에이전트 함수를 지금 상태에 대해 적으면 정책입니다. 규칙 A처럼 상태마다 행동 하나를 정하면 결정적 정책입니다. π(s)는 상태 s에서 고른 행동입니다. 여기서는 먼지가 있으면 항상 흡입하고 깨끗하면 옆 칸으로 갑니다.",
+   "takeaway": "왼쪽 종이에서 먼지에 대한 두 수 1과 0을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "결정적 정책"
+    ],
+    [
+     "조건",
+     "상태별 에이전트 함수"
+    ],
+    [
+     "확인",
+     "π(s) 하나 · L11 흡입"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "결정적 정책",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "규칙 B",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": []
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "L11에서는 흡입 하나로 정해진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률적 정책",
+   "role": "해 보기",
+   "title": "행동마다 확률을 줍니다",
+   "body": "규칙 B처럼 상태마다 행동의 확률 분포를 주면 확률적 정책입니다. π(a ∣ s)는 상태 s에서 행동 a를 고를 확률입니다. 먼지가 있을 때 0 이상 1 미만의 고른 난수를 뽑아 0.9 미만이면 흡입하고 나머지는 이동합니다.",
+   "takeaway": "오른쪽 종이에서 0.9와 0.1을 더하세요.",
+   "chips": [
+    [
+     "대상",
+     "확률적 정책"
+    ],
+    [
+     "조건",
+     "행동 확률 분포"
+    ],
+    [
+     "확인",
+     "π(a ∣ s) 합 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "결정적 정책",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "확률적 정책",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "행동 확률의 합은 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 결정적 정책",
+   "role": "해 보기",
+   "title": "한 걸음씩 기록합니다",
+   "body": "이제 이동은 반드시 성공합니다. 각 원판에는 행동 뒤의 상태가 있고 아래에는 그 상태를 만든 행동과 보상이 있습니다. 첫걸음은 L11에서 흡입해 +1을 받고 L01이 됩니다. 다음은 이동해 0을 받고 R01이 됩니다. 오른쪽 B도 먼지에서 매번 0.2를 뽑아 같은 길을 갑니다.",
+   "takeaway": "왼쪽 A1부터 A5까지 흡입 두 번을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "A 결정적 정책"
+    ],
+    [
+     "조건",
+     "이동 확실 · 흡입 1"
+    ],
+    [
+     "확인",
+     "A 늘 같은 줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "결정적 정책",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "확률적 정책",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "a1": {
+      "type": "node",
+      "name": "A1 L01",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "a2": {
+      "type": "node",
+      "name": "A2 R01",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a3": {
+      "type": "node",
+      "name": "A3 R00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "a4": {
+      "type": "node",
+      "name": "A4 L00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a5": {
+      "type": "node",
+      "name": "A5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b1": {
+      "type": "node",
+      "name": "B1 L01",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "b2": {
+      "type": "node",
+      "name": "B2 R01",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b3": {
+      "type": "node",
+      "name": "B3 R00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "b4": {
+      "type": "node",
+      "name": "B4 L00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b5": {
+      "type": "node",
+      "name": "B5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "두 줄 · B 난수 0.2",
+      "around": [
+       "a1",
+       "a2",
+       "a3",
+       "a4",
+       "a5",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 12,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     },
+     "a1": {
+      "from": "d",
+      "to": "a1",
+      "relation": true
+     },
+     "a2": {
+      "from": "a1",
+      "to": "a2",
+      "relation": true
+     },
+     "a3": {
+      "from": "a2",
+      "to": "a3",
+      "relation": true
+     },
+     "a4": {
+      "from": "a3",
+      "to": "a4",
+      "relation": true
+     },
+     "a5": {
+      "from": "a4",
+      "to": "a5",
+      "relation": true
+     },
+     "b1": {
+      "from": "p",
+      "to": "b1",
+      "relation": true
+     },
+     "b2": {
+      "from": "b1",
+      "to": "b2",
+      "relation": true
+     },
+     "b3": {
+      "from": "b2",
+      "to": "b3",
+      "relation": true
+     },
+     "b4": {
+      "from": "b3",
+      "to": "b4",
+      "relation": true
+     },
+     "b5": {
+      "from": "b4",
+      "to": "b5",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이동이 확실하면 A는 같은 출발에서 늘 같은 줄이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 확률적 정책",
+   "role": "해 보기",
+   "title": "첫 난수만 바꿔 봅니다",
+   "body": "B의 첫 난수가 0.95라서 왼칸 먼지를 남겨 두고 오른칸으로 갑니다. 다음부터 먼지가 있을 때는 0.2를 뽑습니다. 오른칸부터 청소하므로 +1을 받는 때가 두 번째와 네 번째로 밀립니다.",
+   "takeaway": "B1의 R11부터 초록 B3의 L10까지 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "B 확률적 정책"
+    ],
+    [
+     "조건",
+     "첫 난수 0.95 ≥ 0.9"
+    ],
+    [
+     "확인",
+     "나머지 0.2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "결정적 정책",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "확률적 정책",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "a1": {
+      "type": "node",
+      "name": "A1 L01",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "a2": {
+      "type": "node",
+      "name": "A2 R01",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a3": {
+      "type": "node",
+      "name": "A3 R00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "a4": {
+      "type": "node",
+      "name": "A4 L00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a5": {
+      "type": "node",
+      "name": "A5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b1": {
+      "type": "node",
+      "name": "B1 R11",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "b2": {
+      "type": "node",
+      "name": "B2 R10",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b3": {
+      "type": "node",
+      "name": "B3 L10",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": "marked"
+     },
+     "b4": {
+      "type": "node",
+      "name": "B4 L00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b5": {
+      "type": "node",
+      "name": "B5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "두 줄 · B 첫 난수 0.95",
+      "around": [
+       "a1",
+       "a2",
+       "a3",
+       "a4",
+       "a5",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 12,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     },
+     "a1": {
+      "from": "d",
+      "to": "a1",
+      "relation": true
+     },
+     "a2": {
+      "from": "a1",
+      "to": "a2",
+      "relation": true
+     },
+     "a3": {
+      "from": "a2",
+      "to": "a3",
+      "relation": true
+     },
+     "a4": {
+      "from": "a3",
+      "to": "a4",
+      "relation": true
+     },
+     "a5": {
+      "from": "a4",
+      "to": "a5",
+      "relation": true
+     },
+     "b1": {
+      "from": "p",
+      "to": "b1",
+      "relation": true
+     },
+     "b2": {
+      "from": "b1",
+      "to": "b2",
+      "relation": true
+     },
+     "b3": {
+      "from": "b2",
+      "to": "b3",
+      "relation": true
+     },
+     "b4": {
+      "from": "b3",
+      "to": "b4",
+      "relation": true
+     },
+     "b5": {
+      "from": "b4",
+      "to": "b5",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "난수에 따라 B는 다른 줄도 낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "궤적",
+   "role": "답",
+   "title": "첫 행동부터 두 줄이 갈립니다",
+   "body": "초기 상태부터 상태와 행동, 보상을 차례로 엮은 줄을 궤적 τ라고 합니다. s₀에서 a₀를 하면 r₁과 s₁을 얻고 다시 a₁을 하면 r₂와 s₂를 얻습니다. 두 줄 모두 총보상은 2이지만 첫 행동과 보상부터 다릅니다.",
+   "takeaway": "A1과 B1에서 아래 행동과 보상을 먼저 읽고 위 상태를 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "궤적"
+    ],
+    [
+     "조건",
+     "τ = s0 a0 r1 s1 …"
+    ],
+    [
+     "확인",
+     "a1 r2 s2 … s5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "결정적 정책",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "확률적 정책",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "a1": {
+      "type": "node",
+      "name": "A1 L01",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": "marked"
+     },
+     "a2": {
+      "type": "node",
+      "name": "A2 R01",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a3": {
+      "type": "node",
+      "name": "A3 R00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "a4": {
+      "type": "node",
+      "name": "A4 L00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a5": {
+      "type": "node",
+      "name": "A5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b1": {
+      "type": "node",
+      "name": "B1 R11",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": "marked"
+     },
+     "b2": {
+      "type": "node",
+      "name": "B2 R10",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b3": {
+      "type": "node",
+      "name": "B3 L10",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "b4": {
+      "type": "node",
+      "name": "B4 L00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b5": {
+      "type": "node",
+      "name": "B5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "두 궤적 · 각 다섯 걸음",
+      "around": [
+       "a1",
+       "a2",
+       "a3",
+       "a4",
+       "a5",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 12,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     },
+     "a1": {
+      "from": "d",
+      "to": "a1",
+      "relation": true
+     },
+     "a2": {
+      "from": "a1",
+      "to": "a2",
+      "relation": true
+     },
+     "a3": {
+      "from": "a2",
+      "to": "a3",
+      "relation": true
+     },
+     "a4": {
+      "from": "a3",
+      "to": "a4",
+      "relation": true
+     },
+     "a5": {
+      "from": "a4",
+      "to": "a5",
+      "relation": true
+     },
+     "b1": {
+      "from": "p",
+      "to": "b1",
+      "relation": true
+     },
+     "b2": {
+      "from": "b1",
+      "to": "b2",
+      "relation": true
+     },
+     "b3": {
+      "from": "b2",
+      "to": "b3",
+      "relation": true
+     },
+     "b4": {
+      "from": "b3",
+      "to": "b4",
+      "relation": true
+     },
+     "b5": {
+      "from": "b4",
+      "to": "b5",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A는 흡입 +1로 시작하고 B는 이동 0으로 시작할 수도 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률적 환경",
+   "role": "사례",
+   "title": "같은 행동이 다른 곳에 닿습니다",
+   "body": "A의 다섯 번째 이동만 성공 확률이 0.8인 바닥에서 다시 해 봅니다. 이번에는 미끄러져 L00에 머뭅니다. 같은 결정적 정책으로 같은 이동을 골라도 성공하면 R00이고 실패하면 L00입니다. 환경의 우연이 궤적을 바꿉니다.",
+   "takeaway": "A4와 A5에서 L00이 반복되는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "확률적 환경"
+    ],
+    [
+     "조건",
+     "A 이동 성공 0.8"
+    ],
+    [
+     "확인",
+     "R00 또는 L00"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "결정적 정책",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "확률적 정책",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "a1": {
+      "type": "node",
+      "name": "A1 L01",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": "marked"
+     },
+     "a2": {
+      "type": "node",
+      "name": "A2 R01",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a3": {
+      "type": "node",
+      "name": "A3 R00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "a4": {
+      "type": "node",
+      "name": "A4 L00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a5": {
+      "type": "node",
+      "name": "A5 L00",
+      "sub": "미끄럼 0",
+      "icon": "arrow-left-right",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": "failed"
+     },
+     "b1": {
+      "type": "node",
+      "name": "B1 R11",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": "marked"
+     },
+     "b2": {
+      "type": "node",
+      "name": "B2 R10",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b3": {
+      "type": "node",
+      "name": "B3 L10",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "b4": {
+      "type": "node",
+      "name": "B4 L00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b5": {
+      "type": "node",
+      "name": "B5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "두 궤적 · 각 다섯 걸음",
+      "around": [
+       "a1",
+       "a2",
+       "a3",
+       "a4",
+       "a5",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 12,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     },
+     "a1": {
+      "from": "d",
+      "to": "a1",
+      "relation": true
+     },
+     "a2": {
+      "from": "a1",
+      "to": "a2",
+      "relation": true
+     },
+     "a3": {
+      "from": "a2",
+      "to": "a3",
+      "relation": true
+     },
+     "a4": {
+      "from": "a3",
+      "to": "a4",
+      "relation": true
+     },
+     "a5": {
+      "from": "a4",
+      "to": "a5",
+      "relation": true
+     },
+     "b1": {
+      "from": "p",
+      "to": "b1",
+      "relation": true
+     },
+     "b2": {
+      "from": "b1",
+      "to": "b2",
+      "relation": true
+     },
+     "b3": {
+      "from": "b2",
+      "to": "b3",
+      "relation": true
+     },
+     "b4": {
+      "from": "b3",
+      "to": "b4",
+      "relation": true
+     },
+     "b5": {
+      "from": "b4",
+      "to": "b5",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 정책도 확률적 환경에서는 궤적이 달라진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "궤적",
+   "role": "정리",
+   "title": "무엇이 달라졌는지 찾습니다",
+   "body": "다시 이동이 확실한 방에서 A와 B를 비교합니다. 같은 초기 상태와 결정적 환경에서 결정적 정책은 같은 궤적을 남깁니다. 확률적 정책은 난수에 따라 다른 행동을 고를 수 있습니다. 마지막 상태만 보면 중간 차이를 놓칩니다.",
+   "takeaway": "같은 R00에서 거슬러 올라가 +1을 받은 걸음을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "궤적"
+    ],
+    [
+     "조건",
+     "이동 확실 · A 고정"
+    ],
+    [
+     "확인",
+     "B 난수에 따라 변화"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 s0 L11"
+     },
+     "d": {
+      "type": "sheet",
+      "icon": "list-ordered",
+      "tab": "결정적 정책",
+      "rows": [
+       [
+        "먼지 흡입 1",
+        "먼지 이동 0",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "list",
+      "tab": "확률적 정책",
+      "rows": [
+       [
+        "먼지 흡입 0.9",
+        "먼지 이동 0.1",
+        "깨끗 이동 1"
+       ]
+      ],
+      "rules": false,
+      "markTuck": 5,
+      "marked": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "a1": {
+      "type": "node",
+      "name": "A1 L01",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": "marked"
+     },
+     "a2": {
+      "type": "node",
+      "name": "A2 R01",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a3": {
+      "type": "node",
+      "name": "A3 R00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "a4": {
+      "type": "node",
+      "name": "A4 L00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "a5": {
+      "type": "node",
+      "name": "A5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b1": {
+      "type": "node",
+      "name": "B1 R11",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": "marked"
+     },
+     "b2": {
+      "type": "node",
+      "name": "B2 R10",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b3": {
+      "type": "node",
+      "name": "B3 L10",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "b4": {
+      "type": "node",
+      "name": "B4 L00",
+      "sub": "흡입 +1",
+      "icon": "check",
+      "nameSide": "right",
+      "nameGap": 16,
+      "state": null
+     },
+     "b5": {
+      "type": "node",
+      "name": "B5 R00",
+      "sub": "이동 0",
+      "icon": "arrow-left-right",
+      "nameSide": "left",
+      "nameGap": 16,
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "두 궤적 · 각 다섯 걸음",
+      "around": [
+       "a1",
+       "a2",
+       "a3",
+       "a4",
+       "a5",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 12,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "d": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "p": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     },
+     "a1": {
+      "from": "d",
+      "to": "a1",
+      "relation": true
+     },
+     "a2": {
+      "from": "a1",
+      "to": "a2",
+      "relation": true
+     },
+     "a3": {
+      "from": "a2",
+      "to": "a3",
+      "relation": true
+     },
+     "a4": {
+      "from": "a3",
+      "to": "a4",
+      "relation": true
+     },
+     "a5": {
+      "from": "a4",
+      "to": "a5",
+      "relation": true
+     },
+     "b1": {
+      "from": "p",
+      "to": "b1",
+      "relation": true
+     },
+     "b2": {
+      "from": "b1",
+      "to": "b2",
+      "relation": true
+     },
+     "b3": {
+      "from": "b2",
+      "to": "b3",
+      "relation": true
+     },
+     "b4": {
+      "from": "b3",
+      "to": "b4",
+      "relation": true
+     },
+     "b5": {
+      "from": "b4",
+      "to": "b5",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이동이 확실하면 A는 늘 같고 B는 난수에 따라 다를 수 있다. 환경이 확률적이면 A도 달라진다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "robot-vacuum", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "d": [0, -16.5], "p": [16.5, 0], "s": [0, 0], "a1": [7.25, -16.5], "a2": [7.25, -23.75], "a3": [14.5, -23.75], "a4": [14.5, -31.0], "a5": [21.75, -31.0], "b1": [16.5, -7.25], "b2": [23.75, -7.25], "b3": [23.75, -14.5], "b4": [31.0, -14.5], "b5": [31.0, -21.75]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.74});
+</script>
+</body>
+</html>

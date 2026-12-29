@@ -8068,6 +8068,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "reinforcement-learning/termination-time-limit"
+            },
+            {
+              "id": "12",
+              "ref": "reinforcement-learning/policy-trajectory"
             }
           ]
         }
@@ -28234,6 +28238,23 @@ const courseCatalog = {
             "programming/libraries"
           ],
           "page": "reinforcement-learning/termination-time-limit.html"
+        },
+        {
+          "id": "policy-trajectory",
+          "title": "궤적",
+          "titleEn": "Trajectory",
+          "question": "같은 두 칸 방 청소기에게 '먼지가 있으면 늘 빨아들이기'라는 규칙과 '먼지가 있으면 0.9 로 빨아들이고 0.1 로 옆 칸으로'라는 규칙을 주면, 같은 출발에서 두 규칙이 남기는 상태·행동·보상의 줄은 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/mdp-dynamics",
+            "ai-search-reasoning/state-space",
+            "ai-intro/agent-function",
+            "ai-intro/stochastic",
+            "math/random-variables",
+            "programming/random"
+          ],
+          "page": "reinforcement-learning/policy-trajectory.html"
         }
       ]
     },
@@ -30008,6 +30029,7 @@ const courseCatalog = {
     "reinforcement-learning/episodes-returns": "reinforcement-learning",
     "reinforcement-learning/reward-discount-return": "reinforcement-learning",
     "reinforcement-learning/termination-time-limit": "reinforcement-learning",
+    "reinforcement-learning/policy-trajectory": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
