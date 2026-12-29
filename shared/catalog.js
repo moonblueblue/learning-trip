@@ -7683,6 +7683,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "computer-vision/camera-matrix"
+            },
+            {
+              "id": "8",
+              "ref": "computer-vision/shading-reflectance"
             }
           ]
         }
@@ -26750,6 +26754,19 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "computer-vision/camera-matrix.html"
+        },
+        {
+          "id": "shading-reflectance",
+          "title": "반사율",
+          "titleEn": "Reflectance",
+          "question": "해가 비스듬히 비추는 흰 공과 회색 공을 찍었더니 흰 공의 그늘진 쪽 칸과 회색 공의 해 쪽 칸이 똑같이 100 이라면, 칸 값만 보고 두 곳이 같은 색이라고 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/pinhole-focal-length",
+            "math/dot-product",
+            "math/rotation-translation"
+          ],
+          "page": "computer-vision/shading-reflectance.html"
         }
       ]
     },
@@ -28488,6 +28505,7 @@ const courseCatalog = {
     "computer-vision/vanishing-points": "computer-vision",
     "computer-vision/lens-depth-of-field": "computer-vision",
     "computer-vision/camera-matrix": "computer-vision",
+    "computer-vision/shading-reflectance": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
