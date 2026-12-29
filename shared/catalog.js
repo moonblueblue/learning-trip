@@ -7405,6 +7405,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "ai-search-reasoning/ontology"
+            },
+            {
+              "id": "44",
+              "ref": "ai-search-reasoning/semantic-networks"
             }
           ]
         },
@@ -7416,7 +7420,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7429,15 +7433,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -25999,6 +26003,19 @@ const courseCatalog = {
             "math/predicates"
           ],
           "page": "ai-search-reasoning/ontology.html"
+        },
+        {
+          "id": "semantic-networks",
+          "title": "의미망",
+          "titleEn": "Semantic nets",
+          "question": "'펭귄은 새의 한 종류다', '새는 날개가 있다'를 동그라미와 화살표로 그려 두면, '펭귄은 날개가 있나?'에 어떻게 답할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/ontology",
+            "ai-search-reasoning/predicate-encoding",
+            "math/degree-direction"
+          ],
+          "page": "ai-search-reasoning/semantic-networks.html"
         }
       ]
     },
@@ -27912,6 +27929,7 @@ const courseCatalog = {
     "ai-search-reasoning/sat-solving": "ai-search-reasoning",
     "ai-search-reasoning/first-order-inference": "ai-search-reasoning",
     "ai-search-reasoning/ontology": "ai-search-reasoning",
+    "ai-search-reasoning/semantic-networks": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
