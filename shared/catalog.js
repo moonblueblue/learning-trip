@@ -6945,6 +6945,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "devops/black-white-box"
+            },
+            {
+              "id": "36",
+              "ref": "devops/golden-signals"
             }
           ]
         },
@@ -6956,15 +6960,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "devops/throughput"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "devops/instability"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25538,6 +25542,20 @@ const courseCatalog = {
             "kubernetes/probes"
           ],
           "page": "devops/black-white-box.html"
+        },
+        {
+          "id": "golden-signals",
+          "title": "네 가지 황금 신호",
+          "titleEn": "Four golden signals",
+          "question": "주문 서비스에서 수치를 딱 네 가지만 잴 수 있다면, 무엇을 재야 손님이 겪는 문제를 거의 다 잡을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/monitoring",
+            "computer-architecture/latency-numbers",
+            "linux/bottlenecks",
+            "network/http"
+          ],
+          "page": "devops/golden-signals.html"
         }
       ]
     },
@@ -29941,6 +29959,7 @@ const courseCatalog = {
     "devops/gitops": "devops",
     "devops/monitoring": "devops",
     "devops/black-white-box": "devops",
+    "devops/golden-signals": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
