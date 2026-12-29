@@ -7019,6 +7019,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "devops/incident-roles"
+            },
+            {
+              "id": "48",
+              "ref": "devops/command-post"
             }
           ]
         },
@@ -7030,15 +7034,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/throughput"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/instability"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -8207,6 +8211,19 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "reinforcement-learning/optimal-policy-value"
+            }
+          ]
+        },
+        {
+          "id": "03",
+          "title": "동적 계획법과 몬테카를로",
+          "titleEn": "DP & Monte Carlo",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "17",
+              "ref": "reinforcement-learning/iterative-policy-evaluation"
             }
           ]
         }
@@ -25860,6 +25877,18 @@ const courseCatalog = {
             "devops/dev-and-ops"
           ],
           "page": "devops/incident-roles.html"
+        },
+        {
+          "id": "command-post",
+          "title": "상황실",
+          "titleEn": "War room",
+          "question": "사고가 밤새 이어져 지휘자가 새벽 2시에 바뀐다면, 새로 맡는 사람은 무엇을 보고 이어받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/incident-roles",
+            "devops/on-call"
+          ],
+          "page": "devops/command-post.html"
         }
       ]
     },
@@ -28806,6 +28835,21 @@ const courseCatalog = {
             "ai-search-reasoning/cost-solution"
           ],
           "page": "reinforcement-learning/optimal-policy-value.html"
+        },
+        {
+          "id": "iterative-policy-evaluation",
+          "title": "정책 평가",
+          "titleEn": "Policy evaluation",
+          "question": "4 × 4 격자의 모든 칸 값을 0 으로 두고 벨만 기대 방정식을 모든 칸에 한 번씩 적용하기를 되풀이하면, 값은 어떻게 바뀌어 4.1 의 −14, −18, −20, −22 에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/bellman-expectation",
+            "reinforcement-learning/state-value",
+            "algorithms/dynamic",
+            "algorithms/tabulation",
+            "machine-learning/learning-rate"
+          ],
+          "page": "reinforcement-learning/iterative-policy-evaluation.html"
         }
       ]
     },
@@ -30442,6 +30486,7 @@ const courseCatalog = {
     "devops/alert-fatigue": "devops",
     "devops/incidents": "devops",
     "devops/incident-roles": "devops",
+    "devops/command-post": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
@@ -30648,6 +30693,7 @@ const courseCatalog = {
     "reinforcement-learning/state-action-value": "reinforcement-learning",
     "reinforcement-learning/bellman-expectation": "reinforcement-learning",
     "reinforcement-learning/optimal-policy-value": "reinforcement-learning",
+    "reinforcement-learning/iterative-policy-evaluation": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
