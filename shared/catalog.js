@@ -8280,6 +8280,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "ai-systems/model-to-service"
+            },
+            {
+              "id": "2",
+              "ref": "ai-systems/two-requests"
             }
           ]
         }
@@ -28794,6 +28798,21 @@ const courseCatalog = {
             "machine-learning/accuracy-precision-recall"
           ],
           "page": "ai-systems/model-to-service.html"
+        },
+        {
+          "id": "two-requests",
+          "title": "두 요청",
+          "titleEn": "Two requests",
+          "question": "사진 번역 서버에 계산 장치가 하나뿐인데 두 사람이 같은 순간 사진을 보내면, 두 번째 사람은 어디서 얼마나 기다릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/queues",
+            "os/scheduling",
+            "computer-architecture/latency-numbers",
+            "computer-architecture/pipelining",
+            "ai-systems/model-to-service"
+          ],
+          "page": "ai-systems/two-requests.html"
         }
       ]
     },
@@ -30348,6 +30367,7 @@ const courseCatalog = {
     "robotics/equations-of-motion": "robotics",
     "robotics/friction": "robotics",
     "llm-agents/inverted-index": "llm-agents",
-    "ai-systems/model-to-service": "ai-systems"
+    "ai-systems/model-to-service": "ai-systems",
+    "ai-systems/two-requests": "ai-systems"
   }
 };
