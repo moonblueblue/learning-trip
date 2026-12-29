@@ -6604,6 +6604,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "kubernetes/cluster-dns"
+            },
+            {
+              "id": "29",
+              "ref": "kubernetes/pod-network"
             }
           ]
         },
@@ -6615,11 +6619,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6632,7 +6636,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6645,11 +6649,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6662,11 +6666,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24205,6 +24209,24 @@ const courseCatalog = {
             "kubernetes/api-objects"
           ],
           "page": "kubernetes/owners-finalizers.html"
+        },
+        {
+          "id": "pod-network",
+          "title": "파드 네트워크",
+          "titleEn": "Pod network",
+          "question": "서로 다른 워커 노드에 있는 두 파드는, 주소 바꾸기 없이 어떻게 상대 파드의 IP 로 바로 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/cluster-parts",
+            "kubernetes/services",
+            "linux/veth-bridge",
+            "network/overlay",
+            "network/nat",
+            "network/cidr",
+            "network/forwarding"
+          ],
+          "page": "kubernetes/pod-network.html"
         }
       ]
     },
@@ -28013,6 +28035,7 @@ const courseCatalog = {
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/services": "kubernetes",
     "kubernetes/cluster-dns": "kubernetes",
+    "kubernetes/pod-network": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",

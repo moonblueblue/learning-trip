@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="서로 다른 워커 노드에 있는 두 파드는, 주소 바꾸기 없이 어떻게 상대 파드의 IP 로 바로 닿을까요?">
+<title>파드 네트워크</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fcaba14165bd6579"></script>
+<script defer blocking="render" src="./pod-network.en.js?v=ffcb86a682ecdb84"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 서비스와 네트워크</p>
+    <h1>파드 네트워크</h1>
+    <p>서로 다른 워커 노드에 있는 두 파드는, 주소 바꾸기 없이 어떻게 상대 파드의 IP 로 바로 닿을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">다른 기계의 파드에 바로 닿기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">다른 기계의 파드에 바로 닿기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/pod-network.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 네트워크 플러그인이 지키는 규약을 CNI라고 쓴다. Calico, Cilium, Flannel은 이 규약에 맞춘 플러그인의 예다. 10.244.0.0/16은 클러스터의 파드 전체에 준 주소 구간, 10.244.1.0/24는 그 가운데 워커 노드 하나에 나눠 준 구간의 예다. 겉에 주소를 한 번 더 적어 보내는 것은 오버레이 네트워크이고, VXLAN이 흔히 쓰인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "서로 다른 워커 노드에 있는 두 파드는, 주소 바꾸기 없이 어떻게 상대 파드의 IP 로 바로 닿을까요?",
+ "terms": [
+  {
+   "term": "파드 네트워크",
+   "meaning": "클러스터의 모든 파드가 하나뿐인 IP를 받고, 어느 워커 노드에 있든 주소 바꾸기 없이 서로 닿는 네트워크",
+   "step": 2
+  },
+  {
+   "term": "네트워크 플러그인",
+   "meaning": "워커 노드마다 파드 주소 구간을 나눠 주고 기계 사이의 길을 이어 파드 네트워크를 만드는 추가 프로그램",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 기계의 파드",
+   "role": "문제",
+   "title": "다른 기계에 있는데 IP로 바로 닿았습니다",
+   "body": "워커 노드 1의 주문 파드가 워커 노드 2의 결제 파드를 10.244.2.9로 불렀습니다. 결제 파드에는 주문 파드의 주소가 바뀌지 않은 채 보입니다. 집의 공유기처럼 주소를 바꾸는 곳이 없었는데, 어떻게 바로 닿았을까요?",
+   "takeaway": "결제 파드 위에 적힌 보낸 곳과 주문 파드의 주소를 견줘 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "10.244.2.9"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "10.244.1.7"
+    ],
+    [
+     "기계 사이의 길",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "클러스터",
+      "cut": true,
+      "room": 56.3
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "name": "워커 노드 1"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "cut": true,
+      "name": "워커 노드 2"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.2.9"
+     }
+    },
+    "links": {
+     "ab": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "클러스터라는 점선 안에 워커 노드 1과 워커 노드 2의 구역이 나란히 있습니다. 1번의 주문 파드 10.244.1.7에서 받는 곳이 10.244.2.9인 요청이 화살표를 타고 2번의 결제 파드로 갑니다. 결제 파드가 초록이 되고 보낸 곳 10.244.1.7이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두의 약속",
+   "role": "해 보기",
+   "title": "어느 파드든 하나뿐인 IP로 서로 닿습니다",
+   "body": "같은 워커 노드의 재고 파드도 똑같이 IP로 부릅니다. 클러스터의 모든 파드는 저마다 10.244.0.0/16 구간에서 하나뿐인 IP를 받고, 어느 워커 노드에 있든 주소 바꾸기 없이 닿아야 합니다. 이 약속을 지키는 네트워크가 파드 네트워크입니다.",
+   "takeaway": "파드 셋의 주소가 모두 다른지, 두 화살표 끝에 같은 보낸 곳이 적혔는지 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "둘 다 IP로"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "10.244.1.7"
+    ],
+    [
+     "기계 사이의 길",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c"
+      ],
+      "cut": true,
+      "name": "워커 노드 1"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "cut": true,
+      "name": "워커 노드 2"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.2.9"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     }
+    },
+    "links": {
+     "ab": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "b"
+     },
+     "ac": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "10.244.1.9",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "바깥 점선의 이름이 파드 네트워크 10.244.0.0/16으로 바뀝니다. 워커 노드 1 안에 재고 파드 10.244.1.9가 새로 있고, 주문 파드에서 결제 파드와 재고 파드로 화살표가 하나씩 갑니다. 둘 다 초록이 되고 보낸 곳 10.244.1.7이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기계 사이",
+   "role": "해 보기",
+   "title": "기계 사이의 네트워크는 파드 주소를 모릅니다",
+   "body": "약속만으로 길이 생기지는 않습니다. 기계를 잇는 네트워크는 워커 노드의 주소만 알아서, 파드 주소만 적힌 패킷은 어느 기계로 보낼지 모르고 버립니다. 그래서 다른 기계의 결제 파드에만 닿지 못합니다.",
+   "takeaway": "끊긴 화살표가 워커 노드 사이를 지나는 것인지 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "10.244.2.9"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "없음"
+    ],
+    [
+     "기계 사이의 길",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c"
+      ],
+      "cut": true,
+      "name": "워커 노드 1"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "cut": true,
+      "name": "워커 노드 2"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "tag": "요청 안 옴",
+      "tagTone": "red",
+      "harmed": true,
+      "sub": "10.244.2.9"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     }
+    },
+    "links": {
+     "ab": {
+      "cut": true,
+      "label": "길 모름",
+      "from": "a",
+      "to": "b"
+     },
+     "ac": {
+      "reference": true,
+      "from": "a",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 파드에서 결제 파드로 가던 선이 붉은 점선이 되고 가위표가 있습니다. 결제 파드는 붉은색이고 요청 안 옴이라고 적혀 있습니다. 같은 워커 노드의 재고 파드는 초록 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구간 나누기",
+   "role": "해 보기",
+   "title": "플러그인이 워커 노드마다 주소 구간을 나눠 줍니다",
+   "body": "이 일을 맡는 추가 프로그램이 네트워크 플러그인이고, CNI라는 규약에 맞춰 만든 것이면 무엇이든 워커 노드마다 하나씩 돌릴 수 있습니다. 먼저 파드 전체의 구간을 쪼개 워커 노드 1에는 10.244.1.0/24, 2에는 10.244.2.0/24를 줍니다. 파드는 자기 워커 노드의 구간에서 IP를 받으므로 겹치지 않고, 주소만 봐도 어느 기계인지 압니다.",
+   "takeaway": "파드의 주소 앞부분이 워커 노드 이름 옆의 구간과 같은지 맞춰 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "10.244.2.9"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "없음"
+    ],
+    [
+     "기계 사이의 길",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "m",
+       "n"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c",
+       "m"
+      ],
+      "cut": true,
+      "name": "워커 노드 1: 10.244.1.0/24"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b",
+       "n"
+      ],
+      "cut": true,
+      "name": "워커 노드 2: 10.244.2.0/24"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "tag": "요청 안 옴",
+      "tagTone": "red",
+      "harmed": true,
+      "sub": "10.244.2.9"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": -29,
+      "sub": "CNI 규약에 맞춤"
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": 12
+     }
+    },
+    "links": {
+     "ab": {
+      "cut": true,
+      "label": "길 모름",
+      "from": "a",
+      "to": "b"
+     },
+     "ac": {
+      "reference": true,
+      "from": "a",
+      "to": "c"
+     },
+     "am": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "10.244.1.7",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "m",
+      "to": "a"
+     },
+     "bn": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "워커 노드마다 네트워크 플러그인이 하나씩 생기고 CNI 규약에 맞춤이라고 적혀 있습니다. 두 구역의 이름은 워커 노드 1 10.244.1.0/24와 워커 노드 2 10.244.2.0/24가 됩니다. 플러그인에서 주문 파드와 결제 파드로 IP가 하나씩 갑니다. 파드끼리 바로 가던 선은 끊긴 채이고 결제 파드는 아직 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겉에 적기",
+   "role": "답",
+   "title": "겉에 워커 노드의 주소를 적어 건넙니다",
+   "body": "10.244.2.9는 워커 노드 2의 구간이므로 1번의 플러그인이 패킷을 감싸고 겉에 워커 노드 2의 주소를 적습니다. 기계 사이의 네트워크는 겉만 보고 나르고, 2번에서 겉을 벗기면 안의 주소는 그대로입니다. 앞에서 배운 오버레이 네트워크입니다.",
+   "takeaway": "한 줄로 선 길을 따라가며 플러그인 이름 아래에 적힌 겉의 주소와, 도착한 뒤 결제 파드에 적힌 보낸 곳을 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "10.244.2.9"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "10.244.1.7"
+    ],
+    [
+     "기계 사이의 길",
+     "겉에 기계 주소"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "m",
+       "n"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c",
+       "m"
+      ],
+      "cut": true,
+      "name": "워커 노드 1: 10.244.1.0/24"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b",
+       "n"
+      ],
+      "cut": true,
+      "name": "워커 노드 2: 10.244.2.0/24"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "sub": "10.244.2.9",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "tint": "yellow",
+      "reveal": [
+       "tint"
+      ],
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": -29,
+      "sub": "겉: 워커 노드 2"
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "tint": "yellow",
+      "reveal": [
+       "tint"
+      ],
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": 12
+     }
+    },
+    "links": {
+     "ac": {
+      "reference": true,
+      "from": "a",
+      "to": "c"
+     },
+     "am": {
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "m"
+     },
+     "bn": {
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "n",
+      "to": "b"
+     },
+     "mn": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "겉: 워커 노드 2",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "m",
+      "to": "n"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 파드에서 플러그인으로, 겉: 워커 노드 2라고 적힌 그 플러그인에서 워커 노드 2의 플러그인으로, 다시 결제 파드로 패킷이 갑니다. 겉을 붙이고 떼는 두 플러그인은 노란색입니다. 결제 파드가 초록이 되고 보낸 곳 10.244.1.7이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 알려 주기",
+   "role": "사례",
+   "title": "감싸지 않고 길을 알려 줘도 됩니다",
+   "body": "다른 플러그인은 감싸지 않습니다. 대신 10.244.2.0/24로 가는 패킷은 워커 노드 2로 보내라는 줄을 기계들의 포워딩 테이블에 넣습니다. 길이 생기는 방법은 달라도 파드가 보는 것은 같습니다.",
+   "takeaway": "노랗던 두 플러그인이 어떻게 달라졌는지, 결제 파드는 그대로인지 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "10.244.2.9"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "10.244.1.7"
+    ],
+    [
+     "기계 사이의 길",
+     "길 안내"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "m",
+       "n"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c",
+       "m"
+      ],
+      "cut": true,
+      "name": "워커 노드 1: 10.244.1.0/24"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b",
+       "n"
+      ],
+      "cut": true,
+      "name": "워커 노드 2: 10.244.2.0/24"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "sub": "10.244.2.9",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": -29,
+      "sub": "길 안내: 구간마다"
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": 12
+     }
+    },
+    "links": {
+     "ac": {
+      "reference": true,
+      "from": "a",
+      "to": "c"
+     },
+     "am": {
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "m"
+     },
+     "bn": {
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "n",
+      "to": "b"
+     },
+     "mn": {
+      "carry": {
+       "value": "10.244.2.9",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "m",
+      "to": "n"
+     }
+    },
+    "memo": null
+   },
+   "description": "워커 노드 1의 플러그인 이름 아래 글이 길 안내: 구간마다로 바뀝니다. 두 플러그인은 파란색으로 돌아오고, 패킷은 감싸지 않은 채 같은 길로 결제 파드에 닿습니다. 결제 파드는 그대로 초록이고 보낸 곳은 10.244.1.7입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹친 구간",
+   "role": "사례",
+   "title": "구간이 겹치면 엉뚱한 곳에 닿습니다",
+   "body": "워커 노드가 있는 회사 네트워크도 10.244.0.0/16을 쓴다고 해 봅시다. 주문 파드가 회사 DB를 10.244.2.9로 불렀지만, 그 주소는 파드 구간이기도 해서 결제 파드로 갑니다. 파드는 그 회사 DB에 영영 닿지 못합니다.",
+   "takeaway": "같은 주소가 적힌 두 곳을 찾고, 요청이 어느 쪽으로 갔는지 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "10.244.2.9"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "10.244.1.7"
+    ],
+    [
+     "기계 사이의 길",
+     "겹침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "m",
+       "n"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c",
+       "m"
+      ],
+      "cut": true,
+      "name": "워커 노드 1: 10.244.1.0/24"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b",
+       "n"
+      ],
+      "cut": true,
+      "name": "워커 노드 2: 10.244.2.0/24"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "tag": "엉뚱한 요청",
+      "tagTone": "red",
+      "sub": "10.244.2.9",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": -29,
+      "sub": "길 안내: 구간마다"
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": 12
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "database",
+      "name": "워커 노드 구간: 회사 DB",
+      "tag": "10.244.2.9",
+      "tagTone": "paper",
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "below",
+      "nameShift": -34
+     }
+    },
+    "links": {
+     "ac": {
+      "reference": true,
+      "from": "a",
+      "to": "c"
+     },
+     "am": {
+      "carry": {
+       "value": "DB 조회",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "m"
+     },
+     "bn": {
+      "carry": {
+       "value": "DB 조회",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "n",
+      "to": "b"
+     },
+     "mn": {
+      "carry": {
+       "value": "DB 조회",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "m",
+      "to": "n"
+     },
+     "md": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "m",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "클러스터 밖에 워커 노드 구간: 회사 DB라고 적힌 장치가 있고 주소가 결제 파드와 똑같이 10.244.2.9입니다. 플러그인에서 회사 DB로 가는 선은 점선입니다. DB 조회는 결제 파드로 가고, 결제 파드가 붉은색이 되며 엉뚱한 요청이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구간 가르기",
+   "role": "사례",
+   "title": "구간을 나누면 주소 하나가 한 곳만 가리킵니다",
+   "body": "워커 노드와 회사 DB가 있는 회사 네트워크의 구간을 192.168.0.0/24로 바꾸면 회사 DB의 주소가 파드와 겹치지 않습니다. 같은 DB 조회가 이번에는 클러스터 밖의 회사 DB로 제대로 갑니다.",
+   "takeaway": "파드 네트워크의 구간과 회사 DB의 주소가 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "192.168.0.30"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "10.244.1.7"
+    ],
+    [
+     "기계 사이의 길",
+     "겹치지 않음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "m",
+       "n"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c",
+       "m"
+      ],
+      "cut": true,
+      "name": "워커 노드 1: 10.244.1.0/24"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b",
+       "n"
+      ],
+      "cut": true,
+      "name": "워커 노드 2: 10.244.2.0/24"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "sub": "10.244.2.9"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": -29,
+      "sub": "길 안내: 구간마다"
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": 12
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "database",
+      "name": "워커 노드 구간: 회사 DB",
+      "tag": "192.168.0.30",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done"
+      ],
+      "nameSide": "below",
+      "nameShift": -34
+     }
+    },
+    "links": {
+     "ac": {
+      "reference": true,
+      "from": "a",
+      "to": "c"
+     },
+     "am": {
+      "carry": {
+       "value": "DB 조회",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "m"
+     },
+     "bn": {
+      "from": "n",
+      "to": "b",
+      "reference": true
+     },
+     "mn": {
+      "from": "m",
+      "to": "n",
+      "reference": true
+     },
+     "md": {
+      "carry": {
+       "value": "DB 조회",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "m",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "회사 DB의 주소가 192.168.0.30으로 바뀌고, DB 조회가 플러그인에서 회사 DB로 가서 회사 DB가 초록이 됩니다. 결제 파드는 파란색으로 돌아옵니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "파드, 서비스, 워커 노드의 구간은 따로 둡니다",
+   "body": "결제 서비스의 클러스터 IP 10.96.0.10도 또 다른 구간에서 받은 주소입니다. 파드, 서비스, 워커 노드의 구간이 저마다 달라야 주소만 보고 갈 곳을 하나로 정할 수 있습니다. 파드의 구간을 나눠 주고 기계 사이를 잇는 일은 네트워크 플러그인이 맡으므로, 파드는 상대의 IP만 알면 됩니다.",
+   "takeaway": "결제 서비스의 주소가 파드 네트워크의 구간에 드는지 보세요.",
+   "chips": [
+    [
+     "부른 주소",
+     "10.96.0.10"
+    ],
+    [
+     "받은 쪽이 본 주소",
+     "10.244.1.7"
+    ],
+    [
+     "기계 사이의 길",
+     "겹치지 않음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "o": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "m",
+       "n"
+      ],
+      "name": "파드 네트워크: 10.244.0.0/16",
+      "cut": true,
+      "room": 56.3,
+      "tone": "teal"
+     },
+     "n1": {
+      "type": "zone",
+      "around": [
+       "a",
+       "c",
+       "m"
+      ],
+      "cut": true,
+      "name": "워커 노드 1: 10.244.1.0/24"
+     },
+     "n2": {
+      "type": "zone",
+      "around": [
+       "b",
+       "n"
+      ],
+      "cut": true,
+      "name": "워커 노드 2: 10.244.2.0/24"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 파드",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "10.244.1.7",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "결제 파드",
+      "sub": "10.244.2.9",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "재고 파드",
+      "tag": "보낸 곳 10.244.1.7",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "sub": "10.244.1.9",
+      "nameSide": "below",
+      "nameShift": -10
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": -29,
+      "sub": "길 안내: 구간마다"
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "plug",
+      "name": "네트워크 플러그인",
+      "nameTone": "teal",
+      "nameSide": "below",
+      "nameShift": 12
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server-cog",
+      "name": "서비스 구간: 결제 서비스",
+      "tag": "10.96.0.10",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": [
+       "done"
+      ],
+      "nameSide": "below",
+      "nameShift": -34
+     }
+    },
+    "links": {
+     "ac": {
+      "reference": true,
+      "from": "a",
+      "to": "c"
+     },
+     "am": {
+      "carry": {
+       "value": "결제 요청",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "m"
+     },
+     "bn": {
+      "from": "n",
+      "to": "b",
+      "reference": true
+     },
+     "mn": {
+      "from": "m",
+      "to": "n",
+      "reference": true
+     },
+     "ms": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "결제 요청",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "m",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "회사 DB가 있던 자리에 결제 서비스가 있고 서비스 구간: 결제 서비스라고 적혀 있으며 주소는 10.96.0.10입니다. 주문 파드에서 플러그인을 지나 결제 서비스로 요청이 가고 결제 서비스가 초록이 됩니다. 두 워커 노드와 파드 셋은 그대로이고 결제 파드는 초록입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -7.8], "b": [0, 8.55], "c": [0, -18.2], "m": [10.4, -7.8], "n": [10.4, 8.55], "d": [32.3, -7.8], "s": [32.3, -7.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
