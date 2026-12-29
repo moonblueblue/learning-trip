@@ -6978,6 +6978,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "devops/slo"
+            },
+            {
+              "id": "40",
+              "ref": "devops/error-budget"
             }
           ]
         },
@@ -6989,15 +6993,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "devops/throughput"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/instability"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25691,6 +25695,20 @@ const courseCatalog = {
             "server-cloud/nines"
           ],
           "page": "devops/slo.html"
+        },
+        {
+          "id": "error-budget",
+          "title": "오류 예산",
+          "titleEn": "Error budget",
+          "question": "목표가 99.9% 인 주문 서비스가 지난 30일 동안 요청 300만 개를 받았다면 몇 개까지 실패해도 되고, 그 몫을 다 쓰면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/slo",
+            "devops/dev-and-ops",
+            "kubernetes/thermostat",
+            "security/risk"
+          ],
+          "page": "devops/error-budget.html"
         }
       ]
     },
@@ -30170,6 +30188,7 @@ const courseCatalog = {
     "devops/latency-distributions": "devops",
     "devops/sli": "devops",
     "devops/slo": "devops",
+    "devops/error-budget": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
