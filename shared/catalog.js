@@ -6727,6 +6727,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "kubernetes/priority-preemption"
+            },
+            {
+              "id": "53",
+              "ref": "kubernetes/hpa"
             }
           ]
         },
@@ -6738,11 +6742,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -25026,6 +25030,22 @@ const courseCatalog = {
             "algorithms/heaps"
           ],
           "page": "kubernetes/priority-preemption.html"
+        },
+        {
+          "id": "hpa",
+          "title": "수평 자동 확장",
+          "titleEn": "HPA",
+          "question": "점심에 주문 앱 파드 세 개의 CPU 가 요청한 양의 두 배까지 치솟을 때, 사람이 손대지 않아도 파드가 알맞은 수로 늘었다가 손님이 빠지면 줄게 하려면 무엇을 정해 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/replicas",
+            "kubernetes/resource-requests",
+            "kubernetes/metrics",
+            "server-cloud/autoscaling",
+            "parallel-distributed/scaling-out",
+            "linux/bottlenecks"
+          ],
+          "page": "kubernetes/hpa.html"
         }
       ]
     },
@@ -30031,6 +30051,7 @@ const courseCatalog = {
     "kubernetes/taints-tolerations": "kubernetes",
     "kubernetes/topology-spread": "kubernetes",
     "kubernetes/priority-preemption": "kubernetes",
+    "kubernetes/hpa": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
