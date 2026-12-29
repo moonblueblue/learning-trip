@@ -6538,11 +6538,28 @@ const courseCatalog = {
             },
             {
               "id": "17",
-              "ref": "kubernetes/replicas"
+              "ref": "kubernetes/pod-phases"
             },
             {
               "id": "18",
+              "ref": "kubernetes/replicas"
+            },
+            {
+              "id": "19",
               "ref": "kubernetes/node-heartbeat"
+            }
+          ]
+        },
+        {
+          "id": "06",
+          "title": "설정과 자원",
+          "titleEn": "Config",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "kubernetes/resource-requests"
             }
           ]
         },
@@ -6554,7 +6571,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "21",
               "ref": "kubernetes/api-access"
             }
           ]
@@ -23368,6 +23385,20 @@ const courseCatalog = {
           "page": "kubernetes/namespaces.html"
         },
         {
+          "id": "pod-phases",
+          "title": "10분째 Pending인 파드가 기다리는 것",
+          "titleEn": "What a pod waits for after ten minutes in Pending",
+          "question": "새 파드가 10분째 Pending 에 머물러 있다면, 무엇을 기다리는 중일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/api-objects",
+            "kubernetes/tags-digests",
+            "os/process-states"
+          ],
+          "page": "kubernetes/pod-phases.html"
+        },
+        {
           "id": "api-access",
           "title": "API 요청의 관문",
           "titleEn": "API gates",
@@ -23401,6 +23432,20 @@ const courseCatalog = {
             "server-cloud/autoscaling"
           ],
           "page": "kubernetes/replicas.html"
+        },
+        {
+          "id": "resource-requests",
+          "title": "자원 요청",
+          "titleEn": "Resource request",
+          "question": "워커 노드 CPU 사용률은 30% 뿐인데, 새 주문 앱 파드는 왜 'insufficient cpu'로 놓일 자리를 못 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/cluster-parts",
+            "linux/bottlenecks",
+            "server-cloud/vcpu"
+          ],
+          "page": "kubernetes/resource-requests.html"
         },
         {
           "id": "node-heartbeat",
@@ -26291,8 +26336,10 @@ const courseCatalog = {
     "kubernetes/labels-selectors": "kubernetes",
     "kubernetes/namespaces": "kubernetes",
     "kubernetes/pods": "kubernetes",
+    "kubernetes/pod-phases": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
+    "kubernetes/resource-requests": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
