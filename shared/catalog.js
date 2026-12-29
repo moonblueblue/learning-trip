@@ -7963,6 +7963,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "machine-learning/prior-regularization"
+            },
+            {
+              "id": "46",
+              "ref": "machine-learning/nearest-neighbors"
             }
           ]
         }
@@ -28270,6 +28274,21 @@ const courseCatalog = {
             "math/continuous-normal"
           ],
           "page": "machine-learning/prior-regularization.html"
+        },
+        {
+          "id": "nearest-neighbors",
+          "title": "k-최근접 이웃",
+          "titleEn": "k-nearest neighbors",
+          "question": "처음 보는 과일의 무게와 당도를 재었을 때, 기록에서 가장 비슷한 과일 다섯 개를 찾아 그 이름으로 투표하면 맞힐 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/feature-scaling",
+            "machine-learning/fit-diagnosis",
+            "machine-learning/holdout-test",
+            "machine-learning/regression-classification",
+            "math/vectors"
+          ],
+          "page": "machine-learning/nearest-neighbors.html"
         }
       ]
     },
@@ -30593,6 +30612,7 @@ const courseCatalog = {
     "machine-learning/generative-discriminative": "machine-learning",
     "machine-learning/likelihood-losses": "machine-learning",
     "machine-learning/prior-regularization": "machine-learning",
+    "machine-learning/nearest-neighbors": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
