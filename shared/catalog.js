@@ -7282,6 +7282,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "ai-search-reasoning/search-tree"
+            },
+            {
+              "id": "9",
+              "ref": "ai-search-reasoning/capstone-review"
             }
           ]
         },
@@ -7293,23 +7297,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "ai-search-reasoning/frontier"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "ai-search-reasoning/measure-search"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "ai-search-reasoning/blind-search"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "ai-search-reasoning/depth-limits"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "ai-search-reasoning/bidirectional"
             }
           ]
@@ -7322,23 +7326,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "ai-search-reasoning/greedy-best-first"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-search-reasoning/astar-cumulative-estimated-cost"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-search-reasoning/heuristic-admissible-consistent"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-search-reasoning/relaxed-problems"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-search-reasoning/weighted-beam"
             }
           ]
@@ -7351,19 +7355,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-search-reasoning/hill-climbing"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-search-reasoning/local-optima"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-search-reasoning/restarts-annealing"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-search-reasoning/genetic-algorithm"
             }
           ]
@@ -7376,23 +7380,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-search-reasoning/game-tree-minimax"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-search-reasoning/alpha-beta-branch-pruning"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-search-reasoning/horizon-effect"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-search-reasoning/stochastic-opponent-expectimax"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-search-reasoning/monte-carlo-tree-iteration"
             }
           ]
@@ -7405,27 +7409,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-search-reasoning/csp"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-search-reasoning/csp-ordering"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-search-reasoning/constraint-propagation-candidates"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-search-reasoning/forward-checking"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-search-reasoning/min-conflicts"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-search-reasoning/problem-structure"
             }
           ]
@@ -7438,39 +7442,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-search-reasoning/knowledge-base"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-search-reasoning/propositional-encoding"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-search-reasoning/entailment"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-search-reasoning/predicate-encoding"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-search-reasoning/proof-search"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-search-reasoning/resolution"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-search-reasoning/chaining"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-search-reasoning/sat-solving"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-search-reasoning/first-order-inference"
             }
           ]
@@ -7483,47 +7487,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-search-reasoning/ontology"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-search-reasoning/semantic-networks"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-search-reasoning/default-reasoning"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-search-reasoning/case-model-reasoning"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-search-reasoning/frame-problem"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-search-reasoning/warehouse-action-preconditions"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-search-reasoning/forward-backward-planning"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-search-reasoning/planning-graph"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-search-reasoning/partial-order-planning"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-search-reasoning/hierarchical-planning"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-search-reasoning/contingent-replanning"
             }
           ]
@@ -7536,55 +7540,55 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-search-reasoning/degrees-of-belief"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-search-reasoning/joint-inference"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-search-reasoning/conditional-independence"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-search-reasoning/naive-bayes"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-search-reasoning/bayes-network-conditional-independence"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "ai-search-reasoning/bayes-variable-elimination"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "ai-search-reasoning/d-separation"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "ai-search-reasoning/sampling-inference"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "ai-search-reasoning/transition-probability-markov"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "ai-search-reasoning/state-estimation"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "ai-search-reasoning/hmm-viterbi"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-search-reasoning/kalman-filter"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-search-reasoning/particle-filter"
             }
           ]
@@ -7597,27 +7601,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "ai-search-reasoning/decision-network"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "ai-search-reasoning/observation-value-utility"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "ai-search-reasoning/capstone-design"
             }
           ]
@@ -27161,6 +27165,24 @@ const courseCatalog = {
             "ai-search-reasoning/expected-utility"
           ],
           "page": "ai-search-reasoning/capstone-design.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "추론 점검 과제",
+          "titleEn": "Reasoning review project",
+          "question": "그 계획기를 일주일 돌린 기록으로, 해의 비용과 휴리스틱, 제약 조건, 막힌 통로, 상자 위치 짐작, 확인 작업, 사람의 결정을 묻는 점검표 일곱 줄을 모두 통과할까요?",
+          "format": "과제",
+          "requires": [
+            "ai-search-reasoning/capstone-design",
+            "ai-search-reasoning/weighted-beam",
+            "ai-search-reasoning/heuristic-admissible-consistent",
+            "ai-search-reasoning/forward-checking",
+            "ai-search-reasoning/contingent-replanning",
+            "ai-search-reasoning/state-estimation",
+            "ai-search-reasoning/observation-value-utility",
+            "ai-intro/decision-owner"
+          ],
+          "page": "ai-search-reasoning/capstone-review.html"
         }
       ]
     },
@@ -29788,6 +29810,7 @@ const courseCatalog = {
     "ai-search-reasoning/cost-solution": "ai-search-reasoning",
     "ai-search-reasoning/formulation": "ai-search-reasoning",
     "ai-search-reasoning/search-tree": "ai-search-reasoning",
+    "ai-search-reasoning/capstone-review": "ai-search-reasoning",
     "ai-search-reasoning/frontier": "ai-search-reasoning",
     "ai-search-reasoning/measure-search": "ai-search-reasoning",
     "ai-search-reasoning/blind-search": "ai-search-reasoning",
