@@ -8248,6 +8248,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "reinforcement-learning/policy-evaluation-improvement"
+            },
+            {
+              "id": "19",
+              "ref": "reinforcement-learning/grid-value-iteration"
             }
           ]
         }
@@ -28964,6 +28968,20 @@ const courseCatalog = {
             "algorithms/brute-force"
           ],
           "page": "reinforcement-learning/policy-evaluation-improvement.html"
+        },
+        {
+          "id": "grid-value-iteration",
+          "title": "가치 반복법",
+          "titleEn": "Value iteration",
+          "question": "다섯 칸 복도의 오른쪽 끝에 +1 출구, 왼쪽 끝에 −1 구덩이가 있고 γ = 0.9 일 때 칸마다 가장 좋은 쪽의 값으로 바로 고치기를 되풀이하면, 값은 어떻게 퍼지고 두 번째 칸의 행동은 언제 정해질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/optimal-policy-value",
+            "reinforcement-learning/iterative-policy-evaluation",
+            "reinforcement-learning/policy-evaluation-improvement",
+            "reinforcement-learning/reward-discount-return"
+          ],
+          "page": "reinforcement-learning/grid-value-iteration.html"
         }
       ]
     },
@@ -30814,6 +30832,7 @@ const courseCatalog = {
     "reinforcement-learning/optimal-policy-value": "reinforcement-learning",
     "reinforcement-learning/iterative-policy-evaluation": "reinforcement-learning",
     "reinforcement-learning/policy-evaluation-improvement": "reinforcement-learning",
+    "reinforcement-learning/grid-value-iteration": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
