@@ -7794,6 +7794,19 @@ const courseCatalog = {
               "ref": "robotics/rotation-representations"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "동역학과 궤적",
+          "titleEn": "Dynamics",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "robotics/mass-acceleration"
+            }
+          ]
         }
       ]
     }
@@ -26942,6 +26955,18 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/rotation-representations.html"
+        },
+        {
+          "id": "mass-acceleration",
+          "title": "질량과 관성",
+          "titleEn": "Mass and inertia",
+          "question": "로봇 팔이 2 kg 상자를 가만히 들고 있을 때와, 1초마다 1 m/s 씩 빨라지며 들어 올릴 때 필요한 힘은 얼마나 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/motors-gears",
+            "math/rate-of-change"
+          ],
+          "page": "robotics/mass-acceleration.html"
         }
       ]
     },
@@ -28404,6 +28429,7 @@ const courseCatalog = {
     "robotics/workspace-redundancy": "robotics",
     "robotics/rigid-body-pose": "robotics",
     "robotics/angular-velocity": "robotics",
-    "robotics/rotation-representations": "robotics"
+    "robotics/rotation-representations": "robotics",
+    "robotics/mass-acceleration": "robotics"
   }
 };
