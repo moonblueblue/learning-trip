@@ -7361,6 +7361,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "machine-learning/ml-workflow"
+            },
+            {
+              "id": "4",
+              "ref": "machine-learning/when-to-use-ml"
             }
           ]
         }
@@ -25445,6 +25449,21 @@ const courseCatalog = {
             "computing-basics/data-information"
           ],
           "page": "machine-learning/ml-workflow.html"
+        },
+        {
+          "id": "when-to-use-ml",
+          "title": "언제 쓰나",
+          "titleEn": "When to use machine learning",
+          "question": "택배비 계산, 스팸 거르기, 1년에 세 건 나오는 희귀병 진단, 내일 아이스크림 판매 어림 가운데, 머신러닝에 맡기기 알맞은 일은 무엇이고 나머지에는 무엇이 모자랄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/ml-workflow",
+            "machine-learning/regression-classification",
+            "ai-intro/method-fit",
+            "ai-intro/human-oversight",
+            "ai-intro/data-check"
+          ],
+          "page": "machine-learning/when-to-use-ml.html"
         }
       ]
     },
@@ -26886,6 +26905,7 @@ const courseCatalog = {
     "machine-learning/learn-from-examples": "machine-learning",
     "machine-learning/regression-classification": "machine-learning",
     "machine-learning/ml-workflow": "machine-learning",
+    "machine-learning/when-to-use-ml": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics"
