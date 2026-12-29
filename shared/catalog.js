@@ -7345,6 +7345,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "robotics",
+      "title": "로봇공학",
+      "titleEn": "Robotics",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "로봇과 로봇의 몸",
+          "titleEn": "Robots",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "robotics/what-robots-do"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -25313,6 +25333,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "robotics",
+      "title": "로봇공학",
+      "titleEn": "Robotics",
+      "lessons": [
+        {
+          "id": "what-robots-do",
+          "title": "로봇이 하는 일",
+          "titleEn": "What robots do",
+          "question": "스스로 방을 돌며 먼지를 빨아들이는 청소기, 차체를 용접하는 공장의 팔, 볼 영화를 골라 주는 앱은 모두 무언가를 받아들이고 행동을 고르는데, 이 셋은 어디가 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agents",
+            "ai-intro/peas",
+            "computing-basics/computer-tasks"
+          ],
+          "page": "robotics/what-robots-do.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -26690,6 +26730,7 @@ const courseCatalog = {
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
     "machine-learning/learn-from-examples": "machine-learning",
-    "machine-learning/regression-classification": "machine-learning"
+    "machine-learning/regression-classification": "machine-learning",
+    "robotics/what-robots-do": "robotics"
   }
 };
