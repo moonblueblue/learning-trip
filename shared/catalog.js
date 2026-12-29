@@ -7539,6 +7539,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "robotics/configuration-space"
+            },
+            {
+              "id": "9",
+              "ref": "robotics/workspace-redundancy"
             }
           ]
         }
@@ -26063,6 +26067,19 @@ const courseCatalog = {
             "ai-search-reasoning/state-space"
           ],
           "page": "robotics/configuration-space.html"
+        },
+        {
+          "id": "workspace-redundancy",
+          "title": "작업 공간",
+          "titleEn": "Workspace",
+          "question": "길이 0.5 m 와 0.3 m 인 두 관절 팔은 손끝을 어디까지 보낼 수 있고, 관절이 일곱인 팔은 왜 컵을 든 손을 그대로 둔 채 팔꿈치를 움직일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/configuration-dof",
+            "robotics/configuration-space",
+            "robotics/robot-bodies"
+          ],
+          "page": "robotics/workspace-redundancy.html"
         }
       ]
     },
@@ -27481,6 +27498,7 @@ const courseCatalog = {
     "robotics/robot-bodies": "robotics",
     "robotics/configuration-dof": "robotics",
     "robotics/joints-dof-count": "robotics",
-    "robotics/configuration-space": "robotics"
+    "robotics/configuration-space": "robotics",
+    "robotics/workspace-redundancy": "robotics"
   }
 };
