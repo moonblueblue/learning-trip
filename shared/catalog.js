@@ -7473,6 +7473,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "ai-search-reasoning/hierarchical-planning"
+            },
+            {
+              "id": "53",
+              "ref": "ai-search-reasoning/contingent-replanning"
             }
           ]
         },
@@ -7484,7 +7488,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7497,15 +7501,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26482,6 +26486,21 @@ const courseCatalog = {
             "computing-basics/os-layers"
           ],
           "page": "ai-search-reasoning/hierarchical-planning.html"
+        },
+        {
+          "id": "contingent-replanning",
+          "title": "조건부 계획과 재계획",
+          "titleEn": "Contingent planning and replanning",
+          "question": "창고 통로 하나가 갑자기 막히거나 상자에 붙은 표가 가려져 내용물을 모를 때, 미리 짠 계획을 어떻게 다뤄야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/forward-backward-planning",
+            "ai-search-reasoning/blocked-route",
+            "ai-intro/observability",
+            "ai-intro/stochastic",
+            "programming/conditionals"
+          ],
+          "page": "ai-search-reasoning/contingent-replanning.html"
         }
       ]
     },
@@ -28773,6 +28792,7 @@ const courseCatalog = {
     "ai-search-reasoning/planning-graph": "ai-search-reasoning",
     "ai-search-reasoning/partial-order-planning": "ai-search-reasoning",
     "ai-search-reasoning/hierarchical-planning": "ai-search-reasoning",
+    "ai-search-reasoning/contingent-replanning": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
