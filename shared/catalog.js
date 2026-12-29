@@ -6494,6 +6494,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "kubernetes/labels-selectors"
+            },
+            {
+              "id": "15",
+              "ref": "kubernetes/namespaces"
             }
           ]
         }
@@ -23116,6 +23120,21 @@ const courseCatalog = {
             "programming/dictionaries"
           ],
           "page": "kubernetes/labels-selectors.html"
+        },
+        {
+          "id": "namespaces",
+          "title": "이름이 겹치지 않는 칸",
+          "titleEn": "Compartments where names do not repeat",
+          "question": "결제 팀과 배송 팀이 둘 다 ‘api’라는 이름의 기록을 만들면, 서로 부딪칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/api-objects",
+            "kubernetes/labels-selectors",
+            "kubernetes/cluster-parts",
+            "os/virtualization",
+            "parallel-distributed/sharding-tradeoffs"
+          ],
+          "page": "kubernetes/namespaces.html"
         }
       ]
     },
@@ -25919,6 +25938,7 @@ const courseCatalog = {
     "kubernetes/api-objects": "kubernetes",
     "kubernetes/kubectl-apply": "kubernetes",
     "kubernetes/labels-selectors": "kubernetes",
+    "kubernetes/namespaces": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
