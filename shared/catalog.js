@@ -7731,6 +7731,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "robotics/robot-bodies"
+            },
+            {
+              "id": "6",
+              "ref": "robotics/motors-gears"
             }
           ]
         },
@@ -7742,31 +7746,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "robotics/configuration-dof"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "robotics/joints-dof-count"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "robotics/configuration-space"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "robotics/workspace-redundancy"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "robotics/rigid-body-pose"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "robotics/angular-velocity"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "robotics/rotation-representations"
             }
           ]
@@ -26747,6 +26751,19 @@ const courseCatalog = {
           "page": "robotics/robot-bodies.html"
         },
         {
+          "id": "motors-gears",
+          "title": "토크와 감속비",
+          "titleEn": "Torque and gear ratio",
+          "question": "손가락으로 잡아도 멈출 만큼 약한 작은 모터가, 어떻게 팔 끝을 10 N 으로 누르는 일을 해낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/robot-bodies",
+            "ai-intro/peas",
+            "machine-learning/clipping"
+          ],
+          "page": "robotics/motors-gears.html"
+        },
+        {
           "id": "configuration-dof",
           "title": "자유도",
           "titleEn": "Degrees of freedom",
@@ -28284,6 +28301,7 @@ const courseCatalog = {
     "robotics/sense-plan-act": "robotics",
     "robotics/where-robots-work": "robotics",
     "robotics/robot-bodies": "robotics",
+    "robotics/motors-gears": "robotics",
     "robotics/configuration-dof": "robotics",
     "robotics/joints-dof-count": "robotics",
     "robotics/configuration-space": "robotics",
