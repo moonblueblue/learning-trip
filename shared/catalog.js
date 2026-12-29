@@ -8022,10 +8022,14 @@ const courseCatalog = {
             },
             {
               "id": "8",
-              "ref": "computer-vision/shading-reflectance"
+              "ref": "computer-vision/calibration-distortion"
             },
             {
               "id": "9",
+              "ref": "computer-vision/shading-reflectance"
+            },
+            {
+              "id": "10",
               "ref": "computer-vision/color-constancy-white-balance"
             }
           ]
@@ -28362,6 +28366,21 @@ const courseCatalog = {
             "computing-basics/data-bias"
           ],
           "page": "computer-vision/color-constancy-white-balance.html"
+        },
+        {
+          "id": "calibration-distortion",
+          "title": "카메라 보정",
+          "titleEn": "Camera calibration",
+          "question": "한 칸이 30 mm 인 바둑판 무늬 종이를 여러 각도에서 열 장 넘게 찍기만 하면, 왜 카메라 행렬과 렌즈가 사진을 휘게 하는 정도까지 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/camera-matrix",
+            "computer-vision/vanishing-points",
+            "math/least-squares",
+            "machine-learning/regression-metrics",
+            "computer-vision/pinhole-focal-length"
+          ],
+          "page": "computer-vision/calibration-distortion.html"
         }
       ]
     },
@@ -30521,6 +30540,7 @@ const courseCatalog = {
     "computer-vision/vanishing-points": "computer-vision",
     "computer-vision/lens-depth-of-field": "computer-vision",
     "computer-vision/camera-matrix": "computer-vision",
+    "computer-vision/calibration-distortion": "computer-vision",
     "computer-vision/shading-reflectance": "computer-vision",
     "computer-vision/color-constancy-white-balance": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
