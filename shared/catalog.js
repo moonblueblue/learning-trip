@@ -6574,6 +6574,10 @@ const courseCatalog = {
             },
             {
               "id": "23",
+              "ref": "kubernetes/rolling-update"
+            },
+            {
+              "id": "24",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6586,11 +6590,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6603,7 +6607,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6616,11 +6620,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6633,11 +6637,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23881,6 +23885,21 @@ const courseCatalog = {
             "os/lifecycle"
           ],
           "page": "kubernetes/graceful-shutdown.html"
+        },
+        {
+          "id": "rolling-update",
+          "title": "롤링 업데이트",
+          "titleEn": "Rolling update",
+          "question": "주문 앱 파드 열 개를 1.4 에서 1.5 로 바꾸는 동안 주문을 받는 파드가 늘 여덟 개 이상 남아 있게 하려면, 어떤 차례로 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/replicas",
+            "kubernetes/probes",
+            "kubernetes/graceful-shutdown",
+            "server-cloud/replace-not-repair",
+            "software-engineering/software-lifecycle"
+          ],
+          "page": "kubernetes/rolling-update.html"
         }
       ]
     },
@@ -27154,6 +27173,7 @@ const courseCatalog = {
     "kubernetes/probes": "kubernetes",
     "kubernetes/graceful-shutdown": "kubernetes",
     "kubernetes/replicas": "kubernetes",
+    "kubernetes/rolling-update": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
