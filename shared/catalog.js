@@ -6367,22 +6367,26 @@ const courseCatalog = {
             },
             {
               "id": "55",
-              "ref": "storage/dedup"
+              "ref": "storage/offsite-copies"
             },
             {
               "id": "56",
-              "ref": "storage/impact-analysis"
+              "ref": "storage/dedup"
             },
             {
               "id": "57",
-              "ref": "storage/rpo-rto"
+              "ref": "storage/impact-analysis"
             },
             {
               "id": "58",
-              "ref": "storage/methods-by-target"
+              "ref": "storage/rpo-rto"
             },
             {
               "id": "59",
+              "ref": "storage/methods-by-target"
+            },
+            {
+              "id": "60",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6395,11 +6399,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "storage/sanitization"
             }
           ]
@@ -22831,6 +22835,23 @@ const courseCatalog = {
             "os/file-sharing"
           ],
           "page": "storage/read-after-write.html"
+        },
+        {
+          "id": "offsite-copies",
+          "title": "외부 보관",
+          "titleEn": "Off-site",
+          "question": "백업을 같은 건물의 다른 디스크에 두었는데 그 건물에 불이 난다면, 백업은 어디에 무엇으로 두었어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/backup-policy",
+            "storage/pit-copies",
+            "storage/object-lock",
+            "storage/where-to-keep",
+            "server-cloud/snapshots",
+            "server-cloud/regions-zones",
+            "server-cloud/failure-domains"
+          ],
+          "page": "storage/offsite-copies.html"
         }
       ]
     },
@@ -25816,6 +25837,7 @@ const courseCatalog = {
     "storage/full-incremental": "storage",
     "storage/backup-window": "storage",
     "storage/backup-policy": "storage",
+    "storage/offsite-copies": "storage",
     "storage/dedup": "storage",
     "storage/impact-analysis": "storage",
     "storage/rpo-rto": "storage",
