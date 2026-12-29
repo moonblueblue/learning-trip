@@ -8047,6 +8047,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "reinforcement-learning/reward-discount-return"
+            },
+            {
+              "id": "11",
+              "ref": "reinforcement-learning/termination-time-limit"
             }
           ]
         }
@@ -28172,6 +28176,20 @@ const courseCatalog = {
             "math/recurrences"
           ],
           "page": "reinforcement-learning/reward-discount-return.html"
+        },
+        {
+          "id": "termination-time-limit",
+          "title": "시간 한도",
+          "titleEn": "Time limits",
+          "question": "막대 세우기 게임에서 막대가 넘어져 끝난 에피소드와 500걸음 한도에 걸려 끊긴 에피소드를 똑같이 '끝났다'고 적으면, 마지막 상태의 앞날을 어떻게 잘못 셈하게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/reward-discount-return",
+            "reinforcement-learning/mdp-dynamics",
+            "programming/libraries"
+          ],
+          "page": "reinforcement-learning/termination-time-limit.html"
         }
       ]
     },
@@ -29943,6 +29961,7 @@ const courseCatalog = {
     "reinforcement-learning/mdp-dynamics": "reinforcement-learning",
     "reinforcement-learning/episodes-returns": "reinforcement-learning",
     "reinforcement-learning/reward-discount-return": "reinforcement-learning",
+    "reinforcement-learning/termination-time-limit": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
