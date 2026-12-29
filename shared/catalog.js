@@ -6982,6 +6982,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "devops/error-budget"
+            },
+            {
+              "id": "41",
+              "ref": "devops/budget-policy"
             }
           ]
         },
@@ -6993,15 +6997,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/throughput"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/instability"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25717,6 +25721,19 @@ const courseCatalog = {
             "security/risk"
           ],
           "page": "devops/error-budget.html"
+        },
+        {
+          "id": "budget-policy",
+          "title": "오류 예산 정책",
+          "titleEn": "Error budget policy",
+          "question": "열흘 만에 오류 예산을 다 쓴 팀은 남은 20일 동안 무엇을 하기로 미리 약속해 두어야 하고, 그 약속의 예외는 언제일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/error-budget",
+            "software-engineering/dependability",
+            "software-engineering/stakeholders"
+          ],
+          "page": "devops/budget-policy.html"
         }
       ]
     },
@@ -30231,6 +30248,7 @@ const courseCatalog = {
     "devops/sli": "devops",
     "devops/slo": "devops",
     "devops/error-budget": "devops",
+    "devops/budget-policy": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
