@@ -6815,6 +6815,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "devops/blue-green"
+            },
+            {
+              "id": "28",
+              "ref": "devops/dark-launch"
             }
           ]
         },
@@ -6826,11 +6830,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "devops/iac-review"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "devops/gitops"
             }
           ]
@@ -6843,7 +6847,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "devops/throughput"
             }
           ]
@@ -24513,6 +24517,20 @@ const courseCatalog = {
             "parallel-distributed/loadbalancing"
           ],
           "page": "devops/blue-green.html"
+        },
+        {
+          "id": "dark-launch",
+          "title": "다크 런치",
+          "titleEn": "Dark launch",
+          "question": "월요일에 모든 서버에 깔린 새 쿠폰 기능을 손님에게는 목요일에야 보여 주려 할 때, 그 사이에 이 기능의 서버 쪽 코드가 진짜 주문 요청을 버티는지 어떻게 미리 재 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/hide-unfinished",
+            "devops/staged-rollout",
+            "devops/app-update",
+            "software-engineering/software-lifecycle"
+          ],
+          "page": "devops/dark-launch.html"
         }
       ]
     },
@@ -27661,6 +27679,7 @@ const courseCatalog = {
     "devops/parallel-change": "devops",
     "devops/staged-rollout": "devops",
     "devops/blue-green": "devops",
+    "devops/dark-launch": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/throughput": "devops",
