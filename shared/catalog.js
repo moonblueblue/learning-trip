@@ -7556,6 +7556,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "nlp-language-models/what-nlp-does"
+            },
+            {
+              "id": "2",
+              "ref": "nlp-language-models/task-shapes"
             }
           ]
         }
@@ -26189,6 +26193,19 @@ const courseCatalog = {
             "ai-intro/ai-subfields"
           ],
           "page": "nlp-language-models/what-nlp-does.html"
+        },
+        {
+          "id": "task-shapes",
+          "title": "과제의 모양",
+          "titleEn": "Task shapes",
+          "question": "같은 리뷰를 두고 여섯 가지 질문을 하면 답은 각각 어떤 모양일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/what-nlp-does",
+            "machine-learning/regression-classification",
+            "machine-learning/examples-features-labels"
+          ],
+          "page": "nlp-language-models/task-shapes.html"
         }
       ]
     },
@@ -27762,6 +27779,7 @@ const courseCatalog = {
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
+    "nlp-language-models/task-shapes": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
