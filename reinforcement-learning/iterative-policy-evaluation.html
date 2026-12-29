@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="4 × 4 격자의 모든 칸 값을 0 으로 두고 벨만 기대 방정식을 모든 칸에 한 번씩 적용하기를 되풀이하면, 값은 어떻게 바뀌어 4.1 의 −14, −18, −20, −22 에 닿을까요?">
+<title>정책 평가</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3d75e1fce15add05"></script>
+<script defer blocking="render" src="./iterative-policy-evaluation.en.js?v=7c11690831ecca71"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 규칙을 다 알 때: 동적 계획법</p>
+    <h1>정책 평가</h1>
+    <p>4 × 4 격자의 모든 칸 값을 0 으로 두고 벨만 기대 방정식을 모든 칸에 한 번씩 적용하기를 되풀이하면, 값은 어떻게 바뀌어 4.1 의 −14, −18, −20, −22 에 닿을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">옛 표에서 새 표로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">옛 표에서 새 표로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/iterative-policy-evaluation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 네 방향은 같은 확률이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "4 × 4 격자의 모든 칸 값을 0 으로 두고 벨만 기대 방정식을 모든 칸에 한 번씩 적용하기를 되풀이하면, 값은 어떻게 바뀌어 4.1 의 −14, −18, −20, −22 에 닿을까요?",
+ "terms": [
+  {
+   "term": "정책 평가",
+   "meaning": "정해진 정책의 가치를 구하는 일",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "k = 0",
+   "role": "문제",
+   "title": "출구만 그대로 둡니다",
+   "body": "정해진 정책의 가치를 구하는 정책 평가를 해 봅시다. 초록 두 칸은 출구라서 계속 0입니다. 작은 판의 s는 2행 1열입니다. 다른 칸도 일단 0으로 놓습니다. 벽을 향하면 제자리에 남고 한 걸음마다 −1입니다. 할인 없이 네 방향을 같은 확률로 고를 때 이 표가 어떻게 바뀔까요?",
+   "takeaway": "계속 0인 두 모서리와 나머지 열네 칸을 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "k = 0"
+    ],
+    [
+     "조건",
+     "걸음 −1 · γ 1"
+    ],
+    [
+     "확인",
+     "4.1 값에 닿을까?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "초록 출구 0 · 벽은 제자리",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 정책으로 모든 칸을 0에서 시작한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책 평가",
+   "role": "해 보기",
+   "title": "옛 표만 읽어 한 번 훑습니다",
+   "body": "k는 표를 훑은 횟수입니다. 네 방향마다 −1에 옛 이웃 값을 더한 뒤 평균합니다. 첫 표의 이웃 값은 모두 0이므로 출구를 뺀 칸은 모두 −1입니다.",
+   "takeaway": "출구를 빼고 노란 −1이 열네 개인지 세세요.",
+   "chips": [
+    [
+     "대상",
+     "정책 평가"
+    ],
+    [
+     "조건",
+     "k = 1"
+    ],
+    [
+     "확인",
+     "−1 + 0 = −1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "새 값 = 네 방향 (−1 + 옛 이웃) 평균",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 훑기에서 출구 외 모든 칸은 −1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "k = 2",
+   "role": "해 보기",
+   "title": "출구 옆에서 처음 차이가 납니다",
+   "body": "출구 옆에서는 한 방향만 0으로 가고 나머지는 옛 값 −1로 갑니다. 보상까지 넣으면 (−1 −2 −2 −2) ÷ 4 = −1.75입니다. 판에는 소수 첫째 자리까지 표시하고 다음 셈에는 원래 수를 씁니다.",
+   "takeaway": "노란 네 칸의 −1.8과 파란 칸의 −2.0을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "k = 2"
+    ],
+    [
+     "조건",
+     "노랑 −7 ÷ 4"
+    ],
+    [
+     "확인",
+     "−1.75 · −2.0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "노랑은 출구 옆 · 소수 한 자리",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−1.8",
+         "colour": "yellow"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−1.8",
+         "colour": "yellow"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−1.8",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−1.8",
+         "colour": "yellow"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "출구 옆은 −1.75이고 나머지 일반 칸은 −2.0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "k = 3",
+   "role": "해 보기",
+   "title": "표에서 이웃의 답을 다시 씁니다",
+   "body": "노란 칸에는 옛 값 −1.75인 이웃 둘과 −2인 이웃 둘이 있습니다. 새 값은 −2.875입니다. 알고리즘 주제의 동적 계획법처럼 이웃의 답을 표에 보관해 여러 칸에서 다시 씁니다. 같은 회차의 새 값은 섞지 않습니다.",
+   "takeaway": "판에서 둘 다 −2.9로 보이는 두 값을 위에서 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "k = 3"
+    ],
+    [
+     "조건",
+     "−2.44 · −2.88"
+    ],
+    [
+     "확인",
+     "−2.94 · −3.0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "알고리즘 동적 계획법 · 옛 표 재사용 · 노랑 −2.875",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−2.4",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.9",
+         "colour": "sky"
+        },
+        {
+         "value": "−3.0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−2.4",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.9",
+         "colour": "yellow"
+        },
+        {
+         "value": "−3.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.9",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−2.9",
+         "colour": "sky"
+        },
+        {
+         "value": "−3.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.9",
+         "colour": "yellow"
+        },
+        {
+         "value": "−2.4",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−3.0",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.9",
+         "colour": "sky"
+        },
+        {
+         "value": "−2.4",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 번째에는 서로 다른 네 값이 생긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "k = 10",
+   "role": "해 보기",
+   "title": "먼 모서리에서 더 내려갑니다",
+   "body": "같은 계산을 일곱 번 더 합니다. 출구 옆은 약 −6.1이고 출구가 없는 두 모서리는 약 −9.0입니다. 한 번 훑기 전후 같은 칸끼리 차이의 절댓값을 구해 가장 큰 것을 Δ라고 합시다.",
+   "takeaway": "노란 두 모서리와 출구에 붙은 네 칸을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "k = 10"
+    ],
+    [
+     "조건",
+     "−6.1 ~ −9.0"
+    ],
+    [
+     "확인",
+     "Δ ≈ 0.730"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "노랑은 먼 모서리 · Δ 최대 절대 변화",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−6.1",
+         "colour": "sky"
+        },
+        {
+         "value": "−8.4",
+         "colour": "sky"
+        },
+        {
+         "value": "−9.0",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−6.1",
+         "colour": "sky"
+        },
+        {
+         "value": "−7.7",
+         "colour": "sky"
+        },
+        {
+         "value": "−8.4",
+         "colour": "sky"
+        },
+        {
+         "value": "−8.4",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−8.4",
+         "colour": "sky"
+        },
+        {
+         "value": "−8.4",
+         "colour": "sky"
+        },
+        {
+         "value": "−7.7",
+         "colour": "sky"
+        },
+        {
+         "value": "−6.1",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−9.0",
+         "colour": "yellow"
+        },
+        {
+         "value": "−8.4",
+         "colour": "sky"
+        },
+        {
+         "value": "−6.1",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "열 번 훑으면 출구 외 값은 약 −9.0에서 −6.1 사이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "k = 50",
+   "role": "답",
+   "title": "같은 정책의 값에 다가갑니다",
+   "body": "이제 판의 숫자는 정수로 반올림합니다. 출구 옆은 약 −13.12까지 내려왔습니다. 4.1의 −14에 가까워지는 중입니다. 이 평균을 계산하려면 행동마다 가능한 다음 상태와 보상의 확률 p를 모두 알아야 합니다.",
+   "takeaway": "노란 네 칸의 −13과 목표 −14를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "k = 50"
+    ],
+    [
+     "조건",
+     "p(s′,r∣s,a) 다 필요"
+    ],
+    [
+     "확인",
+     "Δ ≈ 0.082"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "노랑 −13.12 → −14 · 정수 표시",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−13",
+         "colour": "yellow"
+        },
+        {
+         "value": "−19",
+         "colour": "sky"
+        },
+        {
+         "value": "−21",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−13",
+         "colour": "yellow"
+        },
+        {
+         "value": "−17",
+         "colour": "sky"
+        },
+        {
+         "value": "−19",
+         "colour": "sky"
+        },
+        {
+         "value": "−19",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−19",
+         "colour": "sky"
+        },
+        {
+         "value": "−19",
+         "colour": "sky"
+        },
+        {
+         "value": "−17",
+         "colour": "sky"
+        },
+        {
+         "value": "−13",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−21",
+         "colour": "sky"
+        },
+        {
+         "value": "−19",
+         "colour": "sky"
+        },
+        {
+         "value": "−13",
+         "colour": "yellow"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 결과 확률을 알고 옛 표로 평균하면 고정 정책의 가치로 수렴한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "k = 130",
+   "role": "사례",
+   "title": "반올림한 숫자만 보면 일찍 멈춥니다",
+   "body": "멈출 기준 θ를 0.001로 둡니다. 반올림하면 4.1과 같아 보이지만 실제로는 한 번 훑은 최대 변화가 아직 기준보다 큽니다. 수렴을 판단할 때는 반올림하기 전 표를 씁니다.",
+   "takeaway": "노란 모서리의 정수와 위의 변화량을 따로 보세요.",
+   "chips": [
+    [
+     "대상",
+     "k = 130"
+    ],
+    [
+     "조건",
+     "θ = 0.001"
+    ],
+    [
+     "확인",
+     "Δ ≈ 0.00104"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "노랑 −22 · Δ > θ 계속",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−14",
+         "colour": "sky"
+        },
+        {
+         "value": "−20",
+         "colour": "sky"
+        },
+        {
+         "value": "−22",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−14",
+         "colour": "sky"
+        },
+        {
+         "value": "−18",
+         "colour": "sky"
+        },
+        {
+         "value": "−20",
+         "colour": "sky"
+        },
+        {
+         "value": "−20",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−20",
+         "colour": "sky"
+        },
+        {
+         "value": "−20",
+         "colour": "sky"
+        },
+        {
+         "value": "−18",
+         "colour": "sky"
+        },
+        {
+         "value": "−14",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−22",
+         "colour": "yellow"
+        },
+        {
+         "value": "−20",
+         "colour": "sky"
+        },
+        {
+         "value": "−14",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "최대 변화가 기준보다 커서 계속한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "k = 131",
+   "role": "사례",
+   "title": "가장 큰 변화도 작아졌습니다",
+   "body": "머신러닝에서 본 수렴 기준을 적용합니다. 이번에는 모든 칸의 변화가 기준보다 작습니다. 마지막 두 표가 정확히 같다는 뜻은 아닙니다. 계산을 멈춰도 될 만큼 한 번의 변화가 작다는 뜻입니다.",
+   "takeaway": "직전과 같은 숫자라도 이번에는 Δ가 θ보다 작습니다.",
+   "chips": [
+    [
+     "대상",
+     "k = 131"
+    ],
+    [
+     "조건",
+     "θ = 0.001"
+    ],
+    [
+     "확인",
+     "Δ ≈ 0.00098"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "머신러닝 수렴 · Δ < θ 멈춤",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−14",
+         "colour": "yellow"
+        },
+        {
+         "value": "−20",
+         "colour": "yellow"
+        },
+        {
+         "value": "−22",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−14",
+         "colour": "yellow"
+        },
+        {
+         "value": "−18",
+         "colour": "yellow"
+        },
+        {
+         "value": "−20",
+         "colour": "yellow"
+        },
+        {
+         "value": "−20",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−20",
+         "colour": "yellow"
+        },
+        {
+         "value": "−20",
+         "colour": "yellow"
+        },
+        {
+         "value": "−18",
+         "colour": "yellow"
+        },
+        {
+         "value": "−14",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−22",
+         "colour": "yellow"
+        },
+        {
+         "value": "−20",
+         "colour": "yellow"
+        },
+        {
+         "value": "−14",
+         "colour": "yellow"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 번 훑은 최대 절대 변화가 θ보다 작아지면 멈춘다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "4.1과 비교",
+   "role": "정리",
+   "title": "출구에서 먼 칸까지 값이 정해집니다",
+   "body": "방향을 고르는 확률은 바꾸지 않았습니다. 매번 옛 표를 읽어 새 표를 완성하니 출구 옆 −14와 먼 모서리 −22를 비롯해 4.1의 값들에 다가갑니다. 여기 보이는 수는 수렴한 값입니다.",
+   "takeaway": "초록 출구를 뺀 열네 칸에서 네 가지 값을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "4.1과 비교"
+    ],
+    [
+     "조건",
+     "−14 −18 −20 −22"
+    ],
+    [
+     "확인",
+     "Δ < θ 멈춤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "수렴값 · 네 방향 (−1 + 옛 이웃) 평균",
+      "nameSide": "below",
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−22",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−22",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "m",
+       "s"
+      ],
+      "room": 10,
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "name": "정책 평가 · 네 방향 각 1/4"
+     },
+     "s": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "출구 옆 s",
+      "sub": "2행 1열",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "s",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "sv": {
+      "from": "s",
+      "to": "m",
+      "toPart": "row-1",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "정책 평가는 결과 확률을 알고 고정한 정책의 가치를 구하는 일이다. 옛 표의 이웃 값을 다시 써서 평균하고 최대 변화가 θ보다 작을 때 멈춘다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "s": [-20, 1.95]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.725});
+</script>
+</body>
+</html>
