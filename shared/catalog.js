@@ -7591,6 +7591,10 @@ const courseCatalog = {
             {
               "id": "68",
               "ref": "ai-search-reasoning/multiattribute-dominance"
+            },
+            {
+              "id": "69",
+              "ref": "ai-search-reasoning/decision-network"
             }
           ]
         }
@@ -7999,6 +8003,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "reinforcement-learning/mdp-dynamics"
+            },
+            {
+              "id": "9",
+              "ref": "reinforcement-learning/episodes-returns"
             }
           ]
         }
@@ -27009,6 +27017,19 @@ const courseCatalog = {
             "ai-intro/continuous"
           ],
           "page": "ai-search-reasoning/kalman-filter.html"
+        },
+        {
+          "id": "decision-network",
+          "title": "결정 네트워크",
+          "titleEn": "Decision network",
+          "question": "비 올 확률이 30% 인 아침에 우산을 챙길지 말지를, 확률 그림에 '고르는 칸'과 '점수 칸'을 더해 어떻게 셈할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/expected-utility",
+            "ai-search-reasoning/bayes-network-conditional-independence",
+            "ai-search-reasoning/stochastic-opponent-expectimax"
+          ],
+          "page": "ai-search-reasoning/decision-network.html"
         }
       ]
     },
@@ -27939,6 +27960,21 @@ const courseCatalog = {
             "math/conditional"
           ],
           "page": "reinforcement-learning/mdp-dynamics.html"
+        },
+        {
+          "id": "episodes-returns",
+          "title": "에피소드와 수익",
+          "titleEn": "Episodes and returns",
+          "question": "미로를 빠져나가는 로봇에게 걸음마다 −1 을 주면, 한 번 출발해 빠져나갈 때까지 받은 보상의 합은 무엇을 말해 주고, 로봇은 그 합을 어떻게 하려고 움직일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/what-rl-does",
+            "reinforcement-learning/delayed-reward",
+            "reinforcement-learning/mdp-dynamics",
+            "ai-search-reasoning/state-space",
+            "ai-intro/episodic"
+          ],
+          "page": "reinforcement-learning/episodes-returns.html"
         }
       ]
     },
@@ -29634,6 +29670,7 @@ const courseCatalog = {
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
+    "ai-search-reasoning/decision-network": "ai-search-reasoning",
     "machine-learning/learn-from-examples": "machine-learning",
     "machine-learning/regression-classification": "machine-learning",
     "machine-learning/ml-workflow": "machine-learning",
@@ -29698,6 +29735,7 @@ const courseCatalog = {
     "reinforcement-learning/epsilon-greedy-exploration": "reinforcement-learning",
     "reinforcement-learning/contextual-bandit": "reinforcement-learning",
     "reinforcement-learning/mdp-dynamics": "reinforcement-learning",
+    "reinforcement-learning/episodes-returns": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
