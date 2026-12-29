@@ -6288,22 +6288,26 @@ const courseCatalog = {
             },
             {
               "id": "42",
-              "ref": "storage/buckets"
+              "ref": "storage/parallel-fs"
             },
             {
               "id": "43",
-              "ref": "storage/object-versions"
+              "ref": "storage/buckets"
             },
             {
               "id": "44",
-              "ref": "storage/storage-classes"
+              "ref": "storage/object-versions"
             },
             {
               "id": "45",
-              "ref": "storage/object-lock"
+              "ref": "storage/storage-classes"
             },
             {
               "id": "46",
+              "ref": "storage/object-lock"
+            },
+            {
+              "id": "47",
               "ref": "storage/read-after-write"
             }
           ]
@@ -6316,19 +6320,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6341,19 +6345,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/clones"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6366,47 +6370,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/backup-window"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "storage/offsite-copies"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "storage/dedup"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "storage/restore-test"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "storage/alternate-sites"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "storage/continuity-plan"
             }
           ]
@@ -6419,19 +6423,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "storage/sanitization"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "storage/protection-plane"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "storage/capstone-design"
             }
           ]
@@ -23095,6 +23099,21 @@ const courseCatalog = {
             "storage/protection-plane"
           ],
           "page": "storage/capstone-design.html"
+        },
+        {
+          "id": "parallel-fs",
+          "title": "병렬 파일 시스템",
+          "titleEn": "Parallel FS",
+          "question": "계산 서버 천 대가 같은 큰 파일을 동시에 읽을 때, 파일 서버 한 대가 모든 바이트를 내주면 어디서 막힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/nfs",
+            "storage/striping",
+            "computer-architecture/warehouse-scale",
+            "computer-architecture/profiling",
+            "computing-basics/parallel"
+          ],
+          "page": "storage/parallel-fs.html"
         }
       ]
     },
@@ -26227,6 +26246,7 @@ const courseCatalog = {
     "storage/san-access": "storage",
     "storage/nfs": "storage",
     "storage/nfs-cache": "storage",
+    "storage/parallel-fs": "storage",
     "storage/buckets": "storage",
     "storage/object-versions": "storage",
     "storage/storage-classes": "storage",
