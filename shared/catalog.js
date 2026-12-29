@@ -6694,6 +6694,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "kubernetes/qos-classes"
+            },
+            {
+              "id": "47",
+              "ref": "kubernetes/metrics"
             }
           ]
         },
@@ -6705,11 +6709,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6722,11 +6726,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24844,6 +24848,21 @@ const courseCatalog = {
             "os/pagecache"
           ],
           "page": "kubernetes/qos-classes.html"
+        },
+        {
+          "id": "metrics",
+          "title": "메트릭",
+          "titleEn": "Metric",
+          "question": "지금 어느 워커 노드의 CPU 가 90% 이고 어느 파드가 메모리를 가장 많이 쓰는지는, 무엇으로 볼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/resource-requests",
+            "kubernetes/resource-limits",
+            "kubernetes/node-agents",
+            "linux/bottlenecks",
+            "computer-architecture/benchmarks"
+          ],
+          "page": "kubernetes/metrics.html"
         }
       ]
     },
@@ -29597,6 +29616,7 @@ const courseCatalog = {
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/resource-limits": "kubernetes",
     "kubernetes/qos-classes": "kubernetes",
+    "kubernetes/metrics": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
     "kubernetes/api-access": "kubernetes",

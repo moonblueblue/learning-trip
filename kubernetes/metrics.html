@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="지금 어느 워커 노드의 CPU 가 90% 이고 어느 파드가 메모리를 가장 많이 쓰는지는, 무엇으로 볼 수 있을까요?">
+<title>메트릭</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9124a0fde024fde8"></script>
+<script defer blocking="render" src="./metrics.en.js?v=be4ce1d6e3c2626d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 설정과 자원</p>
+    <h1>메트릭</h1>
+    <p>지금 어느 워커 노드의 CPU 가 90% 이고 어느 파드가 메모리를 가장 많이 쓰는지는, 무엇으로 볼 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">바쁜 워커 노드를 찾는 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">바쁜 워커 노드를 찾는 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/metrics.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// kubelet 안에서 컨테이너마다 사용량을 재는 부분을 cAdvisor라 부른다. metrics-server는 보통 15초마다 모으고 가장 최근 값만 메모리에 둔다. 모은 값은 metrics.k8s.io라는 API 묶음으로 나오고 kubectl top node와 kubectl top pod가 이것을 읽는다. /metrics 주소로 나오는 글은 한 줄에 이름과 값을 적는 Prometheus 형식이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "지금 어느 워커 노드의 CPU 가 90% 이고 어느 파드가 메모리를 가장 많이 쓰는지는, 무엇으로 볼 수 있을까요?",
+ "terms": [
+  {
+   "term": "메트릭",
+   "meaning": "시간에 따라 바뀌는 시스템의 상태를 재어 이름을 붙인 수치. CPU 사용률과 메모리 사용량이 그 예다",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물어보기",
+   "role": "문제",
+   "title": "API 서버의 기록에는 지금 쓰는 양이 없습니다",
+   "body": "주문이 느려져 어느 워커 노드가 바쁜지 kubectl top node로 물었습니다. API 서버의 기록에는 요청과 상한은 있어도 지금 쓰는 양은 없습니다. 쓰는 양을 모아 줄 추가 기능의 자리가 비어 있어, 답이 오지 않습니다.",
+   "takeaway": "화살표가 어디까지 가서 멈췄는지 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "top node"
+    ],
+    [
+     "온 답",
+     "없음"
+    ],
+    [
+     "모은 곳",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "nameSide": "below",
+      "sub": null,
+      "gone": null,
+      "reveal": null,
+      "tag": "어느 노드가 바쁘지?",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "sub": null,
+      "gone": null,
+      "reveal": [
+       "tag"
+      ],
+      "tag": "요청·상한만 있음",
+      "tagTone": "gray",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "아직 없음",
+      "gone": true,
+      "reveal": null,
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 5.5
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "gone": null,
+      "reveal": null,
+      "tag": "CPU ?",
+      "tagTone": "gray"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "gone": null,
+      "reveal": null,
+      "tag": "CPU ?",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "l1": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "top node",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "k",
+      "to": "a"
+     },
+     "l2": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "s"
+     },
+     "l3": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "s"
+     },
+     "l4": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "m",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 kubectl에 어느 노드가 바쁘지?라고 떠 있고, 거기서 API 서버로 화살표가 갑니다. API 서버에는 요청·상한만 있음이라고 뜹니다. API 서버에서 점선 길이 빈 자리 metrics-server로 이어지고, 그 자리는 워커 노드 1, 워커 노드 2와 이어져 있습니다. 두 노드에는 CPU ?라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값 모으기",
+   "role": "해 보기",
+   "title": "metrics-server가 kubelet이 잰 값을 모읍니다",
+   "body": "워커 노드마다 도는 kubelet은 자기 노드의 컨테이너가 쓰는 CPU와 메모리를 늘 재고 있습니다. metrics-server라는 추가 기능을 넣으면 노드마다 돌며 그 값을 모아 옵니다. 이렇게 시간에 따라 바뀌는 상태를 재어 이름을 붙인 수치를 메트릭이라 부릅니다.",
+   "takeaway": "두 노드에서 나온 값이 어디로 모이는지 따라가 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "top node"
+    ],
+    [
+     "온 답",
+     "없음"
+    ],
+    [
+     "모은 곳",
+     "metrics-server"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "nameSide": "below",
+      "sub": null,
+      "gone": null,
+      "reveal": null,
+      "tag": "어느 노드가 바쁘지?",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "sub": null,
+      "gone": null,
+      "reveal": [
+       "tag"
+      ],
+      "tag": "요청·상한만 있음",
+      "tagTone": "gray",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "reveal": [
+       "tag"
+      ],
+      "tag": "30%, 90%",
+      "tagTone": "green",
+      "nameDrop": 5.5
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "컨테이너 CPU 30%",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "컨테이너 CPU 90%",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "l1": {
+      "reference": true,
+      "from": "k",
+      "to": "a"
+     },
+     "l2": {
+      "reference": true,
+      "from": "a",
+      "to": "s"
+     },
+     "l3": {
+      "carry": {
+       "value": "30%",
+       "tone": "green"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "s"
+     },
+     "l4": {
+      "carry": {
+       "value": "90%",
+       "tone": "green"
+      },
+      "phase": 0,
+      "from": "m",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "빈 자리에 metrics-server가 섰고, 이름표에 메트릭을 모음이라고 적혀 있습니다. 워커 노드 1에 컨테이너 CPU 30%, 워커 노드 2에 컨테이너 CPU 90%가 뜨고, 두 노드에서 metrics-server로 화살표가 갑니다. metrics-server에 30%, 90%가 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 묻기",
+   "role": "해 보기",
+   "title": "API 서버가 물음을 metrics-server로 넘깁니다",
+   "body": "metrics-server는 모은 값을 metrics.k8s.io라는 이름의 API로 내놓습니다. kubectl top node로 다시 물으면 API 서버는 자기 기록을 뒤지지 않습니다. 이 이름으로 온 물음을 metrics-server에 넘깁니다.",
+   "takeaway": "이번에는 화살표가 어디까지 가는지 1단계와 견줘 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "top node"
+    ],
+    [
+     "온 답",
+     "없음"
+    ],
+    [
+     "모은 곳",
+     "metrics-server"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "nameSide": "below",
+      "sub": null,
+      "gone": null,
+      "reveal": null,
+      "tag": "어느 노드가 바쁘지?",
+      "tagTone": "amber"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "tag": "metrics.k8s.io로 넘김",
+      "tagTone": "amber",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "tag": "30%, 90%",
+      "tagTone": "green",
+      "nameDrop": 5.5
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "컨테이너 CPU 30%",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "컨테이너 CPU 90%",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "k",
+      "to": "a",
+      "carry": {
+       "value": "top node",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "top node",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l3": {
+      "from": "n",
+      "to": "s",
+      "reference": true
+     },
+     "l4": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "kubectl에서 API 서버로, API 서버에서 metrics-server로 화살표가 이어집니다. API 서버에 metrics.k8s.io로 넘김이라고 떠 있습니다. metrics-server에는 30%, 90%가 그대로 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 받기",
+   "role": "답",
+   "title": "kubectl top이 바쁜 노드를 알려 줍니다",
+   "body": "metrics-server가 모아 둔 값이 API 서버를 거쳐 kubectl로 돌아옵니다. CPU를 90% 쓰는 것은 워커 노드 2입니다. 노드마다 들어가 보지 않고도 kubectl top 한 번으로 알 수 있습니다.",
+   "takeaway": "kubectl에 온 값이 어느 노드 위의 값과 같은지 찾아보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "top node"
+    ],
+    [
+     "온 답",
+     "노드 2, 90%"
+    ],
+    [
+     "모은 곳",
+     "metrics-server"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "nameSide": "below",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "노드 2: CPU 90%",
+      "tagTone": "green",
+      "done": true
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "tag": "metrics.k8s.io로 넘김",
+      "tagTone": "amber",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "tag": "30%, 90%",
+      "tagTone": "green",
+      "nameDrop": 5.5
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "컨테이너 CPU 30%",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "컨테이너 CPU 90%",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "k",
+      "carry": {
+       "value": "30%, 90%",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "l2": {
+      "from": "s",
+      "to": "a",
+      "carry": {
+       "value": "30%, 90%",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "l3": {
+      "from": "n",
+      "to": "s",
+      "reference": true
+     },
+     "l4": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "metrics-server에서 API 서버로, API 서버에서 kubectl로 화살표가 돌아옵니다. kubectl이 초록이 되고 노드 2: CPU 90%라고 뜹니다. 워커 노드 2에도 컨테이너 CPU 90%가 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파드별 메모리",
+   "role": "사례",
+   "title": "같은 길로 파드의 메모리를 요청과 견줍니다",
+   "body": "이번에는 kubectl top pod로 파드마다 쓰는 메모리를 물었습니다. 가장 많이 쓰는 것은 1.8Gi인 주문 파드입니다. 파드 기록에 적힌 요청 1Gi와 상한 2Gi에 견주면, 요청은 이미 넘었고 상한까지는 0.2Gi 남았습니다.",
+   "takeaway": "API 서버의 기록에 적힌 두 값과 kubectl에 온 값을 견줘 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "top pod"
+    ],
+    [
+     "온 답",
+     "주문 1.8Gi"
+    ],
+    [
+     "모은 곳",
+     "metrics-server"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "nameSide": "below",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "주문 1.8Gi: 요청 넘음",
+      "tagTone": "green",
+      "done": true
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "tag": "주문: 요청 1Gi, 상한 2Gi",
+      "tagTone": "paper",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "tag": "CPU·메모리만",
+      "tagTone": "green",
+      "nameDrop": 5.5,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "결제 파드 0.5Gi",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "주문 파드 1.8Gi",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "k",
+      "carry": {
+       "value": "0.5Gi, 1.8Gi",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "l2": {
+      "from": "s",
+      "to": "a",
+      "carry": {
+       "value": "0.5Gi, 1.8Gi",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "l3": {
+      "from": "n",
+      "to": "s",
+      "carry": {
+       "value": "0.5Gi",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "l4": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "1.8Gi",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "워커 노드 1에 결제 파드 0.5Gi, 워커 노드 2에 주문 파드 1.8Gi가 떠 있습니다. 두 노드에서 metrics-server로, 거기서 API 서버를 거쳐 kubectl로 화살표가 갑니다. metrics-server에 CPU·메모리만이라고 뜨고, API 서버에 주문: 요청 1Gi, 상한 2Gi, kubectl에 주문 1.8Gi: 요청 넘음이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 값 읽기",
+   "role": "사례",
+   "title": "뒤에서 배울 자동 확장도 이 값을 읽습니다",
+   "body": "이 값을 읽는 것은 사람만이 아닙니다. 파드 수를 저절로 맞추는 자동 확장도 API 서버를 거쳐 같은 값을 읽습니다. 둘 다 지금의 CPU와 메모리만 있으면 되므로, metrics-server는 그 최소한만 내놓습니다.",
+   "takeaway": "자동 확장이 받은 값이 어디에서 나왔는지 거슬러 가 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "CPU·메모리"
+    ],
+    [
+     "온 답",
+     "지금 값"
+    ],
+    [
+     "모은 곳",
+     "metrics-server"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "nameSide": "below",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "주문 1.8Gi: 요청 넘음",
+      "tagTone": "green",
+      "done": true
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "tag": "주문: 요청 1Gi, 상한 2Gi",
+      "tagTone": "paper",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "tag": "CPU·메모리만",
+      "tagTone": "green",
+      "nameDrop": 5.5,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "결제 파드 0.5Gi",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "주문 파드 1.8Gi",
+      "tagTone": "green"
+     },
+     "h": {
+      "type": "device",
+      "size": "part",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "nameSide": "below",
+      "sub": "같은 값을 읽음",
+      "gone": null,
+      "reveal": [
+       "done"
+      ],
+      "tag": null,
+      "tagTone": null,
+      "done": true
+     }
+    },
+    "links": {
+     "l1": {
+      "from": "a",
+      "to": "k",
+      "reference": true
+     },
+     "l2": {
+      "from": "s",
+      "to": "a",
+      "carry": {
+       "value": "CPU·메모리",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "l3": {
+      "from": "n",
+      "to": "s",
+      "reference": true
+     },
+     "l4": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     },
+     "h1": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "CPU·메모리",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "h"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 자동 확장이 생깁니다. metrics-server에서 API 서버로, 거기서 자동 확장으로 화살표가 가고, 이름표에 같은 값을 읽음이라고 적힌 자동 확장이 초록이 됩니다. kubectl은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "없는 수치 묻기",
+   "role": "사례",
+   "title": "호출 횟수 같은 수치는 metrics-server에 없습니다",
+   "body": "API 서버에 온 호출 횟수도 메트릭이지만, metrics-server에 물어서는 나오지 않습니다. 이 추가 기능은 CPU와 메모리의 가장 최근 값만 둡니다. 그래서 다른 메트릭을 모을 도구를 따로 두었습니다.",
+   "takeaway": "새로 선 도구가 어디와 이어질 참인지 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "호출 횟수"
+    ],
+    [
+     "온 답",
+     "없음"
+    ],
+    [
+     "모은 곳",
+     "metrics-server"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "tag": "주문: 요청 1Gi, 상한 2Gi",
+      "tagTone": "paper",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "tag": "CPU·메모리만",
+      "tagTone": "green",
+      "nameDrop": 5.5,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "결제 파드 0.5Gi",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "주문 파드 1.8Gi",
+      "tagTone": "green"
+     },
+     "h": {
+      "type": "device",
+      "size": "part",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "nameSide": "below",
+      "sub": "같은 값을 읽음",
+      "gone": null,
+      "reveal": [
+       "done"
+      ],
+      "tag": null,
+      "tagTone": null,
+      "done": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "bar-chart",
+      "name": "모으는 도구",
+      "nameSide": "below",
+      "sub": "호출 횟수는?",
+      "gone": null,
+      "reveal": null,
+      "tag": null,
+      "tagTone": null,
+      "nameDrop": 4,
+      "nameShift": -14
+     }
+    },
+    "links": {
+     "l2": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     },
+     "l3": {
+      "from": "n",
+      "to": "s",
+      "reference": true
+     },
+     "l4": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     },
+     "h1": {
+      "reference": true,
+      "from": "a",
+      "to": "h"
+     },
+     "g1": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "t"
+     },
+     "g2": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "t"
+     }
+    },
+    "memo": null
+   },
+   "description": "kubectl이 치워지고 왼쪽에 모으는 도구가 생깁니다. 이름표에 호출 횟수는?이라고 적혀 있습니다. 워커 노드 1과 API 서버에서 거기로 점선 길이 나 있습니다. metrics-server에는 CPU·메모리만이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "직접 가져가기",
+   "role": "사례",
+   "title": "나머지 수치는 모으는 도구가 직접 가져갑니다",
+   "body": "kubelet과 API 서버 같은 구성 요소는 저마다 /metrics라는 주소에 메트릭을 수백 개씩 내놓습니다. 모으는 도구는 정해 둔 시간마다 이 주소에서 직접 가져갑니다. 호출 횟수가 1분 전 245회에서 371회로 바뀐 것처럼, 시간에 따라 바뀌는 값을 며칠 치 쌓아 둡니다.",
+   "takeaway": "새 화살표 둘이 metrics-server를 거치는지, 도구에 값이 몇 개 쌓였는지 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "/metrics"
+    ],
+    [
+     "온 답",
+     "며칠 치"
+    ],
+    [
+     "모은 곳",
+     "모으는 도구"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "tag": "/metrics: 호출 371회",
+      "tagTone": "paper",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "tag": "CPU·메모리만",
+      "tagTone": "green",
+      "nameDrop": 5.5,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "/metrics: 컨테이너 12개",
+      "tagTone": "paper"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "주문 파드 1.8Gi",
+      "tagTone": "green"
+     },
+     "h": {
+      "type": "device",
+      "size": "part",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "nameSide": "below",
+      "sub": "같은 값을 읽음",
+      "gone": null,
+      "reveal": [
+       "done"
+      ],
+      "tag": null,
+      "tagTone": null,
+      "done": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "bar-chart",
+      "name": "모으는 도구",
+      "nameSide": "below",
+      "sub": "분마다 245, 371회",
+      "reveal": [
+       "done"
+      ],
+      "nameDrop": 4,
+      "nameShift": -14,
+      "done": true
+     }
+    },
+    "links": {
+     "l2": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     },
+     "l3": {
+      "from": "n",
+      "to": "s",
+      "reference": true
+     },
+     "l4": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     },
+     "h1": {
+      "reference": true,
+      "from": "a",
+      "to": "h"
+     },
+     "g1": {
+      "carry": {
+       "value": "12개",
+       "tone": "green"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "t"
+     },
+     "g2": {
+      "carry": {
+       "value": "371회",
+       "tone": "green"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "t"
+     }
+    },
+    "memo": null
+   },
+   "description": "API 서버에 /metrics: 호출 371회, 워커 노드 1에 /metrics: 컨테이너 12개라고 뜨고, 두 곳에서 모으는 도구로 화살표가 갑니다. 도구가 초록이 되고 이름표에 분마다 245, 371회라고 적힙니다. metrics-server와 이어진 선에는 화살표가 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "지금 값은 kubectl top, 쌓인 수치는 모으는 도구입니다",
+   "body": "metrics-server는 지금 쓰는 CPU와 메모리만 내놓습니다. kubectl top으로 요청과 상한에 견주어 보고 자동 확장이 읽기에는 이 정도면 됩니다. 지난 값이나 다른 수치를 보려면 /metrics에서 모으는 도구를 따로 둡니다.",
+   "takeaway": "metrics-server 위의 글과 모으는 도구 이름표의 글을 견줘 보세요.",
+   "chips": [
+    [
+     "물은 것",
+     "top, /metrics"
+    ],
+    [
+     "온 답",
+     "지금 값, 며칠 치"
+    ],
+    [
+     "모은 곳",
+     "둘 다 따로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "tag": "top과 자동 확장이 읽음",
+      "tagTone": "paper",
+      "nameDrop": 3
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "nameSide": "below",
+      "sub": "메트릭을 모음",
+      "tag": "CPU·메모리만",
+      "tagTone": "green",
+      "nameDrop": 5.5,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 1",
+      "nameSide": "left",
+      "sub": "kubelet이 잼",
+      "tag": "/metrics: 컨테이너 12개",
+      "tagTone": "paper"
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드 2",
+      "nameSide": "right",
+      "sub": "kubelet이 잼",
+      "tag": "주문 파드 1.8Gi",
+      "tagTone": "green"
+     },
+     "h": {
+      "type": "device",
+      "size": "part",
+      "icon": "scaling",
+      "name": "자동 확장",
+      "nameSide": "below",
+      "sub": "같은 값을 읽음",
+      "gone": null,
+      "reveal": [
+       "done"
+      ],
+      "tag": null,
+      "tagTone": null,
+      "done": true
+     },
+     "t": {
+      "type": "device",
+      "size": "part",
+      "icon": "bar-chart",
+      "name": "모으는 도구",
+      "nameSide": "below",
+      "sub": "분마다 245, 371회",
+      "reveal": [
+       "done"
+      ],
+      "nameDrop": 4,
+      "nameShift": -14,
+      "done": true
+     }
+    },
+    "links": {
+     "l2": {
+      "from": "s",
+      "to": "a",
+      "reference": true
+     },
+     "l3": {
+      "from": "n",
+      "to": "s",
+      "reference": true
+     },
+     "l4": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     },
+     "h1": {
+      "reference": true,
+      "from": "a",
+      "to": "h"
+     },
+     "g1": {
+      "from": "n",
+      "to": "t",
+      "reference": true
+     },
+     "g2": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     }
+    },
+    "memo": "지금 값은 top, 쌓인 수치는 도구"
+   },
+   "description": "metrics-server에는 CPU·메모리만이라고 떠 있고, 모으는 도구 이름표에는 분마다 245, 371회라고 적혀 있습니다. API 서버에는 top과 자동 확장이 읽음이라고 떠 있고 자동 확장과 이어져 있습니다. 오른쪽 아래에 지금 값은 top, 쌓인 수치는 도구라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "a": [0, -12.5], "k": [0, -25.0], "n": [-12.5, 0], "m": [0, 12.5], "t": [-12.5, -12.5], "h": [12.5, -12.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
