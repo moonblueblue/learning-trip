@@ -7618,6 +7618,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "computer-vision/pinhole-focal-length"
+            },
+            {
+              "id": "5",
+              "ref": "computer-vision/vanishing-points"
             }
           ]
         }
@@ -26437,6 +26441,17 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "computer-vision/pinhole-focal-length.html"
+        },
+        {
+          "id": "vanishing-points",
+          "title": "소실점",
+          "titleEn": "Vanishing point",
+          "question": "곧게 뻗은 철로의 두 레일은 실제로는 1.435 m 간격으로 나란한데, 사진에서는 왜 멀리서 한 점으로 모일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/pinhole-focal-length"
+          ],
+          "page": "computer-vision/vanishing-points.html"
         }
       ]
     },
@@ -28081,6 +28096,7 @@ const courseCatalog = {
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "computer-vision/pinhole-focal-length": "computer-vision",
+    "computer-vision/vanishing-points": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
