@@ -7918,6 +7918,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "machine-learning/generative-discriminative"
+            },
+            {
+              "id": "44",
+              "ref": "machine-learning/likelihood-losses"
             }
           ]
         }
@@ -28096,6 +28100,22 @@ const courseCatalog = {
             "ai-search-reasoning/naive-bayes"
           ],
           "page": "machine-learning/generative-discriminative.html"
+        },
+        {
+          "id": "likelihood-losses",
+          "title": "가능도와 손실",
+          "titleEn": "Likelihood & loss",
+          "question": "평균 제곱 오차와 로그 손실은 누군가 편해서 고른 벌점일까요, 같은 원리에서 나온 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/squared-error",
+            "machine-learning/logistic-log-loss",
+            "machine-learning/naive-bayes-counts",
+            "math/maximum-likelihood",
+            "math/continuous-normal",
+            "math/uniform-binomial"
+          ],
+          "page": "machine-learning/likelihood-losses.html"
         }
       ]
     },
@@ -30379,6 +30399,7 @@ const courseCatalog = {
     "machine-learning/regression-metrics": "machine-learning",
     "machine-learning/naive-bayes-counts": "machine-learning",
     "machine-learning/generative-discriminative": "machine-learning",
+    "machine-learning/likelihood-losses": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
