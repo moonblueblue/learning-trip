@@ -7480,6 +7480,19 @@ const courseCatalog = {
               "ref": "robotics/robot-bodies"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "형상과 좌표계",
+          "titleEn": "Pose & frames",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "6",
+              "ref": "robotics/configuration-dof"
+            }
+          ]
         }
       ]
     }
@@ -25805,6 +25818,19 @@ const courseCatalog = {
             "ai-intro/peas"
           ],
           "page": "robotics/robot-bodies.html"
+        },
+        {
+          "id": "configuration-dof",
+          "title": "자유도",
+          "titleEn": "Degrees of freedom",
+          "question": "책상 위에 놓인 동전, 경첩에 달린 문, 공중에 던진 상자의 지금 모습을 빠짐없이 적으려면 수가 각각 몇 개 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/robot-bodies",
+            "math/rotation-translation",
+            "ai-intro/continuous"
+          ],
+          "page": "robotics/configuration-dof.html"
         }
       ]
     },
@@ -27210,6 +27236,7 @@ const courseCatalog = {
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
     "robotics/where-robots-work": "robotics",
-    "robotics/robot-bodies": "robotics"
+    "robotics/robot-bodies": "robotics",
+    "robotics/configuration-dof": "robotics"
   }
 };
