@@ -6474,6 +6474,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "kubernetes/api-objects"
+            },
+            {
+              "id": "13",
+              "ref": "kubernetes/labels-selectors"
             }
           ]
         }
@@ -23019,6 +23023,20 @@ const courseCatalog = {
             "programming/nested-data"
           ],
           "page": "kubernetes/api-objects.html"
+        },
+        {
+          "id": "labels-selectors",
+          "title": "레이블로 골라내기",
+          "titleEn": "Picking out by labels",
+          "question": "클러스터의 컨테이너 기록 수백 개 가운데 ‘결제 팀의 운영용 주문 앱’만 한 번에 골라내려면, 무엇을 붙여 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/api-objects",
+            "server-cloud/tags",
+            "computing-basics/metadata",
+            "programming/dictionaries"
+          ],
+          "page": "kubernetes/labels-selectors.html"
         }
       ]
     },
@@ -25817,6 +25835,7 @@ const courseCatalog = {
     "kubernetes/controllers": "kubernetes",
     "kubernetes/node-agents": "kubernetes",
     "kubernetes/api-objects": "kubernetes",
+    "kubernetes/labels-selectors": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
