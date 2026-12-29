@@ -7682,6 +7682,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "machine-learning/early-stopping"
+            },
+            {
+              "id": "30",
+              "ref": "machine-learning/cross-validation"
             }
           ]
         }
@@ -27038,6 +27042,21 @@ const courseCatalog = {
             "machine-learning/l2-regularization"
           ],
           "page": "machine-learning/early-stopping.html"
+        },
+        {
+          "id": "cross-validation",
+          "title": "교차 검증",
+          "titleEn": "Cross-validation",
+          "question": "기록이 100일뿐이라 검증 세트로 20일만 떼어 두었더니 어느 20일을 떼느냐에 따라 고르는 정칙화율이 달라진다면, 100일을 어떻게 돌려 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/validation-set",
+            "machine-learning/holdout-test",
+            "machine-learning/l2-regularization",
+            "math/point-estimation",
+            "math/variance"
+          ],
+          "page": "machine-learning/cross-validation.html"
         }
       ]
     },
@@ -29034,6 +29053,7 @@ const courseCatalog = {
     "machine-learning/l2-regularization": "machine-learning",
     "machine-learning/l1-feature-selection": "machine-learning",
     "machine-learning/early-stopping": "machine-learning",
+    "machine-learning/cross-validation": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
