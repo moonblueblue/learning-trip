@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="지뢰 찾기에서 칸을 열 때마다 알게 된 것을 적어 두고 '이 칸을 열어도 될까?'라고 물으면 답해 주는 에이전트는 어떻게 짜여 있을까요?">
+<title>지식 베이스</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=aab82b40fce4f134"></script>
+<script defer blocking="render" src="./knowledge-base.en.js?v=084c58436de619d6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 논리로 지식 나타내기</p>
+    <h1>지식 베이스</h1>
+    <p>지뢰 찾기에서 칸을 열 때마다 알게 된 것을 적어 두고 '이 칸을 열어도 될까?'라고 물으면 답해 주는 에이전트는 어떻게 짜여 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">알리기와 묻기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">알리기와 묻기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/knowledge-base.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 파란 1이 첫 칸입니다. B는 그 아래 칸이고 M은 오른쪽의 확인된 지뢰입니다. 물음표는 닫힌 칸입니다. 통 옆에는 최근 기록을 표시합니다. 점선은 지금 쓰지 않는 길입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "지뢰 찾기에서 칸을 열 때마다 알게 된 것을 적어 두고 '이 칸을 열어도 될까?'라고 물으면 답해 주는 에이전트는 어떻게 짜여 있을까요?",
+ "terms": [
+  {
+   "term": "지식 베이스",
+   "meaning": "사실과 규칙을 기호로 적어 둔 모음",
+   "step": 2
+  },
+  {
+   "term": "추론 엔진",
+   "meaning": "아는 사실에서 새 사실을 끌어내는 부분",
+   "step": 3
+  },
+  {
+   "term": "지식 기반 에이전트",
+   "meaning": "지식 베이스를 갖고 물어 행동하는 에이전트",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모서리",
+   "role": "문제",
+   "title": "숫자 1만 보고 아래 칸을 열어도 될까요?",
+   "body": "지뢰 찾기에서 열린 칸의 숫자는 대각선까지 포함한 이웃의 지뢰 수입니다. 첫 줄 첫 칸에 1이 보입니다. 모서리라 이웃은 오른쪽과 아래와 오른쪽 아래 세 곳입니다. 아래 칸을 B라고 합시다. 안전하다고 확신할 때만 엽니다.",
+   "takeaway": "파란 1에 닿는 노란 B와 두 물음표를 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "1행 1열"
+    ],
+    [
+     "행동·계산",
+     "아래 B 닫힘"
+    ],
+    [
+     "결과",
+     "이웃 지뢰 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "yellow"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "에이전트",
+      "tag": "B 열까",
+      "nameSide": "below",
+      "nameShift": -36
+     },
+     "b": {
+      "type": "store",
+      "icon": "database",
+      "name": "사실 모음",
+      "nameSide": "above",
+      "sub": "비어 있음"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "따지는 부분",
+      "nameSide": "below",
+      "tag": "대기"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "waiting": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "ai": {
+      "from": "a",
+      "to": "i",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 이웃 중 한 곳에 지뢰가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지각 기록",
+   "role": "해 보기",
+   "title": "처음 본 숫자를 어디에 적을까요?",
+   "body": "에이전트가 환경에서 받아들인 정보를 지각이라고 했습니다. 이번 지각을 1행 1열의 숫자는 1이라는 명제로 적습니다. 사실과 규칙을 이렇게 기호로 적어 모은 곳이 지식 베이스입니다. 새 사실을 알려 주는 일을 TELL이라고 씁니다.",
+   "takeaway": "통 위의 눈은 숫자 1을 봤다는 표시입니다.",
+   "chips": [
+    [
+     "조건",
+     "지각 1"
+    ],
+    [
+     "행동·계산",
+     "TELL"
+    ],
+    [
+     "결과",
+     "첫 칸 1 기록"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "yellow"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "에이전트",
+      "tag": "숫자 1",
+      "nameSide": "below",
+      "nameShift": -36,
+      "reveal": "tag"
+     },
+     "b": {
+      "type": "store",
+      "icon": "eye",
+      "name": "지식 베이스 첫 칸 1",
+      "nameSide": "above",
+      "sub": "첫 칸 1"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "따지는 부분",
+      "nameSide": "below",
+      "tag": "대기"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "1"
+      }
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "TELL 1"
+      },
+      "phase": 1
+     },
+     "ai": {
+      "from": "a",
+      "to": "i",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지식 베이스에 첫 칸의 숫자가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 질문",
+   "role": "해 보기",
+   "title": "모른다는 답은 위험하다는 뜻일까요?",
+   "body": "지식 베이스에 B를 열어도 되는지 묻는 일을 ASK라고 씁니다. 기록한 사실과 규칙을 써서 새 사실을 끌어내는 부분이 추론 엔진입니다. 지뢰가 B인 경우와 오른쪽 칸인 경우가 둘 다 기록과 맞습니다. 아직 안전하다는 결론을 낼 수 없습니다.",
+   "takeaway": "B를 묻는 선과 모름이라는 답을 보세요.",
+   "chips": [
+    [
+     "조건",
+     "첫 칸 1만"
+    ],
+    [
+     "행동·계산",
+     "ASK B"
+    ],
+    [
+     "결과",
+     "모름 → 보류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "yellow"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "에이전트",
+      "tag": "보류",
+      "nameSide": "below",
+      "nameShift": -36
+     },
+     "b": {
+      "type": "store",
+      "icon": "eye",
+      "name": "지식 베이스 첫 칸 1",
+      "nameSide": "above",
+      "sub": "첫 칸 1"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "추론 엔진",
+      "nameSide": "below",
+      "tag": "모름",
+      "reveal": "tag",
+      "tagTone": "gray",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "waiting": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "ai": {
+      "from": "a",
+      "to": "i",
+      "carry": {
+       "value": "ASK B"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "모름이므로 B는 닫아 둔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사실 추가",
+   "role": "해 보기",
+   "title": "오른쪽 지뢰가 확인되면 무엇이 달라질까요?",
+   "body": "다른 단서로 1행 2열이 지뢰라고 확인했다고 합시다. 이 칸을 M으로 표시하고 그 사실을 지식 베이스에 더합니다. 단순히 의심해서 꽂은 깃발은 근거가 되지 않습니다. 첫 칸의 1은 그대로 두고 추론 엔진의 규칙도 고치지 않습니다.",
+   "takeaway": "주황 M과 통 위의 지뢰 깃발을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "1행 2열 지뢰"
+    ],
+    [
+     "행동·계산",
+     "TELL M"
+    ],
+    [
+     "결과",
+     "사실 하나 추가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "M",
+         "colour": "orange"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "yellow"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "에이전트",
+      "tag": "M 확인",
+      "nameSide": "below",
+      "nameShift": -36,
+      "reveal": "tag"
+     },
+     "b": {
+      "type": "store",
+      "icon": "flag",
+      "name": "지식 베이스 1과 M",
+      "nameSide": "above",
+      "sub": "1과 M"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "추론 엔진",
+      "nameSide": "below",
+      "tag": "모름",
+      "tagTone": "gray",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "M"
+      }
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "TELL M"
+      },
+      "phase": 1
+     },
+     "ai": {
+      "from": "a",
+      "to": "i",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "숫자 1과 지뢰 M이 함께 기록된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 질문",
+   "role": "해 보기",
+   "title": "다시 B를 물으면 어떤 답이 올까요?",
+   "body": "추론 엔진이 지식 베이스의 두 사실을 함께 봅니다. 첫 칸 주위의 지뢰 하나를 이미 M에서 찾았습니다. 나머지 두 칸에 지뢰가 있다면 숫자가 적어도 2여야 합니다. 그래서 B는 안전하다는 답이 나옵니다. 아직 B 안의 숫자까지 아는 것은 아닙니다.",
+   "takeaway": "안전이라는 답이 어느 쪽으로 가는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "ASK B"
+    ],
+    [
+     "행동·계산",
+     "1 − 1 = 0"
+    ],
+    [
+     "결과",
+     "B 안전"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "M",
+         "colour": "orange"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "yellow"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "에이전트",
+      "tag": "안전",
+      "nameSide": "below",
+      "nameShift": -36,
+      "reveal": "tag",
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "store",
+      "icon": "flag",
+      "name": "지식 베이스 1과 M",
+      "nameSide": "above",
+      "sub": "1과 M"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "추론 엔진",
+      "nameSide": "below",
+      "tag": "B 안전",
+      "done": true,
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "waiting": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "ai": {
+      "from": "i",
+      "to": "a",
+      "carry": {
+       "value": "안전"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 질문에 모름이 안전으로 바뀌었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행동",
+   "role": "해 보기",
+   "title": "안전하다는 답을 받으면 무엇을 할까요?",
+   "body": "에이전트가 판에서 2행 1열을 엽니다. 이번 판에서는 새로 열린 칸에 숫자 1이 보입니다. 안전한 칸에도 숫자가 있을 수 있습니다. 숫자는 그 칸 자체가 아니라 주변에 있는 지뢰를 셉니다.",
+   "takeaway": "노란 B가 초록색 1로 바뀐 자리를 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "추론 엔진 답"
+    ],
+    [
+     "행동·계산",
+     "B 열기"
+    ],
+    [
+     "결과",
+     "새 지각 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "M",
+         "colour": "orange"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "에이전트",
+      "tag": "B 열기",
+      "nameSide": "below",
+      "nameShift": -36,
+      "tagTone": "green"
+     },
+     "b": {
+      "type": "store",
+      "icon": "flag",
+      "name": "지식 베이스 1과 M",
+      "nameSide": "above",
+      "sub": "1과 M"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "추론 엔진",
+      "nameSide": "below",
+      "tag": "B 안전",
+      "done": true,
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "B 열기"
+      }
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "ai": {
+      "from": "i",
+      "to": "a",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 칸의 1과 새로 본 1은 위치가 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행동 기록",
+   "role": "답",
+   "title": "열었다는 사실도 왜 적을까요?",
+   "body": "에이전트가 B를 열었다는 사실도 TELL로 알립니다. 다음에 무엇을 열지 물으면 이미 연 B를 다시 고르지 않을 수 있습니다. 지식 베이스를 가지고 지각을 알리고 무엇을 할지 묻고 행동과 그 결과를 기록하는 에이전트가 지식 기반 에이전트입니다.",
+   "takeaway": "통 위의 체크 표시는 행동을 기록했다는 뜻입니다.",
+   "chips": [
+    [
+     "조건",
+     "B 열었음"
+    ],
+    [
+     "행동·계산",
+     "TELL"
+    ],
+    [
+     "결과",
+     "행동 저장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "M",
+         "colour": "orange"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "지식 기반 에이전트",
+      "tag": "열었음",
+      "nameSide": "below",
+      "nameShift": -65,
+      "tagTone": "green",
+      "done": true,
+      "reveal": "tag"
+     },
+     "b": {
+      "type": "store",
+      "icon": "check",
+      "name": "지식 베이스 B 열었음",
+      "nameSide": "above",
+      "sub": "B 열었음"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "추론 엔진",
+      "nameSide": "below",
+      "tag": "B 안전",
+      "done": true,
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "1"
+      }
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "TELL B"
+      },
+      "phase": 1
+     },
+     "ai": {
+      "from": "i",
+      "to": "a",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지식 베이스에 B를 연 기록이 추가된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "사례",
+   "title": "현재 보이는 1만 쓰면 같은 결정을 할까요?",
+   "body": "두 프로그램을 나란히 놓고 단순 반사 에이전트에는 처음 본 파란 1만 보냅니다. 숫자가 1이면 기다리라는 조건문은 그림에 남겨 둔 통과 추론 엔진을 쓰지 않고 그 입력에 늘 같은 행동을 냅니다. 앞서 본 지식 기반 에이전트는 같은 숫자를 보아도 지식 베이스에 M이 있으면 추론 엔진이 안전을 알아냅니다.",
+   "takeaway": "위쪽의 보류와 아래쪽의 열었음을 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "같은 숫자 1"
+    ],
+    [
+     "행동·계산",
+     "기억 M → 열기"
+    ],
+    [
+     "결과",
+     "반사는 보류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "M",
+         "colour": "orange"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "지식 기반 에이전트",
+      "tag": "열었음",
+      "nameSide": "below",
+      "nameShift": -65,
+      "tagTone": "green",
+      "done": true
+     },
+     "b": {
+      "type": "store",
+      "icon": "check",
+      "name": "지식 베이스 B 열었음",
+      "nameSide": "above",
+      "sub": "B 열었음"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "추론 엔진",
+      "nameSide": "below",
+      "tag": "B 안전",
+      "done": true,
+      "tagTone": "green"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "simple-reflex",
+      "name": "단순 반사 에이전트",
+      "nameSide": "right",
+      "tag": "1이면 보류",
+      "reveal": "tag"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "waiting": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "ai": {
+      "from": "i",
+      "to": "a",
+      "waiting": true
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "carry": {
+       "value": "1"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "현재 숫자만 쓰는 조건문은 B를 열지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "다음 칸을 고를 때 무엇을 다시 쓸까요?",
+   "body": "지식 기반 에이전트는 다음 지각도 지식 베이스에 더합니다. 추론 엔진은 같은 규칙으로 다음 질문을 따집니다. 모델 기반 반사 에이전트도 과거를 기억합니다. 여기서는 전문가 시스템처럼 아는 사실을 적는 부분과 그 사실로 결론을 내리는 부분을 구별해 보았습니다.",
+   "takeaway": "B를 열었다는 기록과 다음 질문을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "지각 TELL"
+    ],
+    [
+     "행동·계산",
+     "ASK → 행동"
+    ],
+    [
+     "결과",
+     "행동 TELL"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "name": "지뢰 찾기",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "M",
+         "colour": "orange"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "book-open-check",
+      "name": "지식 기반 에이전트",
+      "tag": "질문",
+      "nameSide": "below",
+      "nameShift": -65,
+      "reveal": "tag"
+     },
+     "b": {
+      "type": "store",
+      "icon": "check",
+      "name": "지식 베이스 B 열었음",
+      "nameSide": "above",
+      "sub": "B 열었음"
+     },
+     "i": {
+      "type": "device",
+      "size": "small",
+      "icon": "inference-engine",
+      "name": "추론 엔진",
+      "nameSide": "below",
+      "tag": "다음 칸",
+      "reveal": "tag"
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "simple-reflex",
+      "name": "단순 반사 에이전트",
+      "nameSide": "right",
+      "tag": "1이면 보류"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "1"
+      }
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "ai": {
+      "from": "a",
+      "to": "i",
+      "carry": {
+       "value": "ASK"
+      },
+      "phase": 1
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "관찰과 행동은 기록에 남고 질문은 이어진다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-grid", "store"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [-16, 0], "a": [0, 0], "b": [0, 11], "i": [11, 0], "r": [-16, 14]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

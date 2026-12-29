@@ -7176,6 +7176,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/problem-structure"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "논리와 추론",
+          "titleEn": "Logic",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "34",
+              "ref": "ai-search-reasoning/knowledge-base"
+            }
+          ]
         }
       ]
     }
@@ -24783,6 +24796,22 @@ const courseCatalog = {
             "math/paths-cycles"
           ],
           "page": "ai-search-reasoning/problem-structure.html"
+        },
+        {
+          "id": "knowledge-base",
+          "title": "지식 베이스",
+          "titleEn": "Knowledge base",
+          "question": "지뢰 찾기에서 칸을 열 때마다 알게 된 것을 적어 두고 '이 칸을 열어도 될까?'라고 물으면 답해 주는 에이전트는 어떻게 짜여 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/agents",
+            "ai-intro/simple-reflex",
+            "ai-intro/model-based",
+            "ai-intro/rules-and-examples",
+            "ai-intro/expert-systems",
+            "math/why-proof"
+          ],
+          "page": "ai-search-reasoning/knowledge-base.html"
         }
       ]
     },
@@ -26142,6 +26171,7 @@ const courseCatalog = {
     "ai-search-reasoning/constraint-propagation-candidates": "ai-search-reasoning",
     "ai-search-reasoning/forward-checking": "ai-search-reasoning",
     "ai-search-reasoning/min-conflicts": "ai-search-reasoning",
-    "ai-search-reasoning/problem-structure": "ai-search-reasoning"
+    "ai-search-reasoning/problem-structure": "ai-search-reasoning",
+    "ai-search-reasoning/knowledge-base": "ai-search-reasoning"
   }
 };
