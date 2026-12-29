@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="입구 장비는 인프라 팀이, 경로 규칙은 앱 팀이 따로 맡고 새 판에는 요청의 10%만 보내려면, 무엇을 써야 할까요?">
+<title>입구와 경로를 나눠 적는 세 장</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1534a5994f07ecb5"></script>
+<script defer blocking="render" src="./gateway-api.en.js?v=3d473b9d05fafc1d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 바깥에서 들어오기와 통신 제한</p>
+    <h1>입구와 경로를 나눠 적는 세 장</h1>
+    <p>입구 장비는 인프라 팀이, 경로 규칙은 앱 팀이 따로 맡고 새 판에는 요청의 10%만 보내려면, 무엇을 써야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">규칙을 적은 종이에서 서비스까지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">규칙을 적은 종이에서 서비스까지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/gateway-api.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// GatewayClass는 입구의 종류, Gateway는 받는 주소와 포트와 인증서, HTTPRoute는 HTTP 요청의 경로 규칙을 적는 기록이다. gRPC 요청의 경로 규칙은 GRPCRoute에 적는다. 무게(weight)는 비율이라 90과 10 대신 9와 1로 적어도 같다. 게이트웨이 API는 쿠버네티스에 따로 더하는 API라, 쓰려면 이 API와 이것을 읽는 컨트롤러를 설치한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "입구 장비는 인프라 팀이, 경로 규칙은 앱 팀이 따로 맡고 새 판에는 요청의 10%만 보내려면, 무엇을 써야 할까요?",
+ "terms": [
+  {
+   "term": "게이트웨이 API",
+   "meaning": "바깥 요청의 입구 종류·입구 자체·경로 규칙을 맡는 사람별로 다른 API 오브젝트에 나눠 적는 쿠버네티스의 추가 API 묶음. 인그레스를 잇는 새 방식이다",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경로만 고쳤는데",
+   "role": "문제",
+   "title": "앱 팀이 경로를 고치자 모든 요청이 막혔습니다",
+   "body": "인그레스 한 장에 입구 설정과 경로 규칙이 함께 적혀 있어, 인프라 팀과 앱 팀이 같은 종이를 고칩니다. 앱 팀이 /pay 경로를 고쳐 보냈는데 주문도 결제도 모두 막혔습니다. 무엇이 잘못됐을까요?",
+   "takeaway": "역방향 프락시에서 두 서비스로 가는 선이 어떤 모양인지 보세요.",
+   "chips": [
+    [
+     "기록",
+     "한 장"
+    ],
+    [
+     "입구",
+     "막힘"
+    ],
+    [
+     "새 판 몫",
+     "0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "nginx · tls ?",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "violet",
+       "1": "gray"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "모두 막힘",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "결제 서비스",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "ic": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "고친 기록",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s1"
+     },
+     "c2": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s2"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 인그레스 종이에서 역방향 프락시로 고친 기록이 갑니다. 종이에는 인프라 팀 + 앱 팀, nginx · tls ?, /order · /pay가 적혀 있습니다. 역방향 프락시가 붉어지고 모두 막힘이라고 적히며, 주문 서비스와 결제 서비스로 가는 선은 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가린 줄 보기",
+   "role": "해 보기",
+   "title": "한 장이라 입구 줄까지 지워졌습니다",
+   "body": "종이를 펼쳐 보니 앱 팀이 경로를 고치다가 바로 위의 tls 줄을 지웠습니다. 이 줄은 인프라 팀이 맡은 입구 설정입니다. 인증서가 없으니 443번 포트로 온 요청을 하나도 풀지 못합니다.",
+   "takeaway": "종이에서 붉은 줄이 경로 줄인지 입구 줄인지 보세요.",
+   "chips": [
+    [
+     "기록",
+     "한 장"
+    ],
+    [
+     "입구",
+     "막힘"
+    ],
+    [
+     "새 판 몫",
+     "0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "tls 지워짐",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "violet",
+       "1": "red"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "모두 막힘",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "결제 서비스",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "ic": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "고친 기록",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s1"
+     },
+     "c2": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s2"
+     }
+    },
+    "memo": null
+   },
+   "description": "인그레스 종이의 물음표 줄이 붉은 글씨 tls 지워짐으로 바뀝니다. 역방향 프락시는 그대로 붉고 두 서비스로 가는 선은 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 장에 적기",
+   "role": "해 보기",
+   "title": "맡는 팀마다 다른 종이에 나눠 적습니다",
+   "body": "이번에는 입구의 종류(GatewayClass), 입구 자체(Gateway), 경로 규칙(HTTPRoute)을 세 장에 나눠 적습니다. 앞의 두 장은 인프라 팀이, 경로는 앱 팀이 맡습니다. 이렇게 맡는 사람별로 기록을 나누는 방식이 게이트웨이 API입니다.",
+   "takeaway": "세 종이의 첫 줄에서 맡는 팀을 찾아보세요.",
+   "chips": [
+    [
+     "기록",
+     "세 장"
+    ],
+    [
+     "입구",
+     "열림"
+    ],
+    [
+     "새 판 몫",
+     "0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "tls 지워짐",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "violet",
+       "1": "red"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "입구 열림",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "결제 서비스",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "k",
+       "g",
+       "r"
+      ],
+      "name": "게이트웨이 API",
+      "clear": "all"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "GatewayClass",
+      "tabTone": "paper",
+      "icon": null,
+      "w": 104,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "종류 nginx"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "Gateway",
+      "tabTone": "paper",
+      "icon": "router",
+      "w": 112,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "443 인증서"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "HTTPRoute",
+      "tabTone": "paper",
+      "icon": "list",
+      "w": 130,
+      "rowGap": 2,
+      "rows": [
+       "앱 팀",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     }
+    },
+    "links": {
+     "ic": {
+      "waiting": true,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s1"
+     },
+     "c2": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s2"
+     },
+     "rg": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "g"
+     },
+     "gk": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "k"
+     },
+     "gc": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "나눈 기록",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위에 게이트웨이 API라는 구역이 생기고 그 안에 종이 셋이 섭니다. GatewayClass에는 인프라 팀과 종류 nginx, Gateway에는 인프라 팀과 443 인증서, HTTPRoute에는 앱 팀과 /order · /pay가 적혀 있습니다. Gateway 종이에서 역방향 프락시로 기록이 가고, 역방향 프락시가 초록이 되어 입구 열림이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옛 종이",
+   "role": "해 보기",
+   "title": "인그레스는 더 늘리지 않습니다",
+   "body": "인그레스가 없어지는 것은 아닙니다. 다만 쿠버네티스는 인그레스에 새 기능을 더하지 않고 지금 모습으로 얼려 두었습니다(동결). 그리고 새로 만든다면 게이트웨이 API를 쓰라고 권합니다.",
+   "takeaway": "역방향 프락시로 이어진 진한 선과 흐린 선이 각각 어디서 오는지 보세요.",
+   "chips": [
+    [
+     "기록",
+     "세 장"
+    ],
+    [
+     "입구",
+     "열림"
+    ],
+    [
+     "새 판 몫",
+     "0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스 · 동결",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "nginx · tls",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "입구 열림",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "결제 서비스",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "k",
+       "g",
+       "r"
+      ],
+      "name": "게이트웨이 API",
+      "clear": "all"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "GatewayClass",
+      "tabTone": "paper",
+      "icon": null,
+      "w": 104,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "종류 nginx"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "Gateway",
+      "tabTone": "paper",
+      "icon": "router",
+      "w": 112,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "443 인증서"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "HTTPRoute",
+      "tabTone": "paper",
+      "icon": "list",
+      "w": 130,
+      "rowGap": 2,
+      "rows": [
+       "앱 팀",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     }
+    },
+    "links": {
+     "ic": {
+      "waiting": true,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s1"
+     },
+     "c2": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s2"
+     },
+     "rg": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "g"
+     },
+     "gk": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "k"
+     },
+     "gc": {
+      "relation": true,
+      "from": "g",
+      "to": "c"
+     }
+    },
+    "memo": "쿠버네티스 권장: 게이트웨이 API"
+   },
+   "description": "인그레스 종이의 글이 모두 회색이 되고 이름표에 동결이라고 적힙니다. 이 종이와 역방향 프락시 사이는 점선이고, 게이트웨이 API의 Gateway 종이와 역방향 프락시 사이는 실선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "또 잘못 고치면",
+   "role": "해 보기",
+   "title": "경로를 잘못 고쳐도 입구는 열려 있습니다",
+   "body": "앱 팀이 이번에도 실수로 /pay를 /pya로 적었습니다. 하지만 앱 팀은 HTTPRoute 종이만 고칠 수 있어 입구의 인증서는 그대로입니다. 그래서 주문 요청은 그대로 닿고 결제 길만 끊깁니다.",
+   "takeaway": "첫 단계와 견주어 이번에는 몇 개의 길이 살아 있는지 세어 보세요.",
+   "chips": [
+    [
+     "기록",
+     "세 장"
+    ],
+    [
+     "입구",
+     "열림"
+    ],
+    [
+     "새 판 몫",
+     "0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스 · 동결",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "nginx · tls",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "입구 열림",
+      "tagTone": "green",
+      "done": true
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": "요청 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "결제 서비스",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "k",
+       "g",
+       "r"
+      ],
+      "name": "게이트웨이 API",
+      "clear": "all"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "GatewayClass",
+      "tabTone": "paper",
+      "icon": null,
+      "w": 104,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "종류 nginx"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "Gateway",
+      "tabTone": "paper",
+      "icon": "router",
+      "w": 112,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "443 인증서"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "HTTPRoute",
+      "tabTone": "paper",
+      "icon": "list",
+      "w": 130,
+      "rowGap": 2,
+      "rows": [
+       "앱 팀",
+       "/order · /pya"
+      ],
+      "rowTone": {
+       "0": "violet",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ic": {
+      "waiting": true,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "carry": {
+       "value": "주문 요청",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "c",
+      "to": "s1"
+     },
+     "c2": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "s2"
+     },
+     "rg": {
+      "carry": {
+       "value": "고친 경로",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "r",
+      "to": "g"
+     },
+     "gk": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "k"
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "carry": {
+       "value": "고친 경로",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "HTTPRoute 종이의 줄이 붉은 글씨 /order · /pya로 바뀝니다. 고친 경로가 Gateway 종이를 지나 역방향 프락시로 갑니다. 역방향 프락시는 그대로 초록이고, 주문 서비스에는 요청이 닿아 요청 받음이라고 적힙니다. 결제 서비스로 가는 선만 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무게 적기",
+   "role": "답",
+   "title": "경로에 무게를 적어 새 판에 10%만 보냅니다",
+   "body": "앱 팀이 경로를 바로잡고, /order에 서비스 둘과 무게 90과 10을 적습니다. 역방향 프락시는 주문 요청 100개를 이 비율로 나눕니다. 90개는 지금 판인 주문 서비스로, 10개는 주문 새 판으로 갑니다.",
+   "takeaway": "HTTPRoute 종이의 두 수와 두 서비스가 받은 수를 짝지어 보세요.",
+   "chips": [
+    [
+     "기록",
+     "세 장"
+    ],
+    [
+     "입구",
+     "열림"
+    ],
+    [
+     "새 판 몫",
+     "10%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스 · 동결",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "nginx · tls",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "입구 열림",
+      "tagTone": "green",
+      "done": true
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": "90개 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "주문 새 판",
+      "nameSide": "below",
+      "tag": "10개 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "k",
+       "g",
+       "r"
+      ],
+      "name": "게이트웨이 API",
+      "clear": "all"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "GatewayClass",
+      "tabTone": "paper",
+      "icon": null,
+      "w": 104,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "종류 nginx"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "Gateway",
+      "tabTone": "paper",
+      "icon": "router",
+      "w": 112,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "443 인증서"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "HTTPRoute",
+      "tabTone": "paper",
+      "icon": "list",
+      "w": 130,
+      "rowGap": 2,
+      "rows": [
+       "앱 팀",
+       "지금 90 · 새 판 10"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     }
+    },
+    "links": {
+     "ic": {
+      "waiting": true,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "carry": {
+       "value": "요청 90개",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "c",
+      "to": "s1"
+     },
+     "c2": {
+      "carry": {
+       "value": "요청 10개",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "c",
+      "to": "s2"
+     },
+     "rg": {
+      "carry": {
+       "value": "무게 90·10",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "r",
+      "to": "g"
+     },
+     "gk": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "k"
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "carry": {
+       "value": "무게 90·10",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "HTTPRoute 종이에 지금 90 · 새 판 10이라고 적히고, Gateway 종이를 지나 역방향 프락시로 갑니다. 역방향 프락시에서 갈라진 요청이 주문 서비스와 주문 새 판에 닿아 90개 받음, 10개 받음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "인증서 바꾸기",
+   "role": "사례",
+   "title": "인프라 팀은 경로를 건드리지 않고 입구를 고칩니다",
+   "body": "인증서가 끝날 때가 되어 인프라 팀이 Gateway 종이의 인증서를 새것으로 바꿉니다. HTTPRoute 종이는 열지 않습니다. 그래서 앱 팀이 적은 90과 10은 그대로 남습니다.",
+   "takeaway": "세 종이 가운데 글이 바뀐 종이가 몇 장인지 보세요.",
+   "chips": [
+    [
+     "기록",
+     "세 장"
+    ],
+    [
+     "입구",
+     "열림"
+    ],
+    [
+     "새 판 몫",
+     "10%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스 · 동결",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "nginx · tls",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "입구 열림",
+      "tagTone": "green",
+      "done": true
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": "90개 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "주문 새 판",
+      "nameSide": "below",
+      "tag": "10개 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "k",
+       "g",
+       "r"
+      ],
+      "name": "게이트웨이 API",
+      "clear": "all"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "GatewayClass",
+      "tabTone": "paper",
+      "icon": null,
+      "w": 104,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "종류 nginx"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "Gateway",
+      "tabTone": "paper",
+      "icon": "router",
+      "w": 112,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "443 새 인증서"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "HTTPRoute",
+      "tabTone": "paper",
+      "icon": "list",
+      "w": 130,
+      "rowGap": 2,
+      "rows": [
+       "앱 팀",
+       "지금 90 · 새 판 10"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     }
+    },
+    "links": {
+     "ic": {
+      "waiting": true,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "from": "c",
+      "to": "s1",
+      "reference": true
+     },
+     "c2": {
+      "from": "c",
+      "to": "s2",
+      "reference": true
+     },
+     "rg": {
+      "from": "r",
+      "to": "g",
+      "relation": true
+     },
+     "gk": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "k"
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "carry": {
+       "value": "새 인증서",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "Gateway 종이의 줄이 443 새 인증서로 바뀌고 역방향 프락시로 갑니다. HTTPRoute 종이의 90과 10은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나눠 맡기",
+   "role": "정리",
+   "title": "팀마다 제 종이를 고치고, 무게가 요청을 나눕니다",
+   "body": "인그레스는 한 장에 다 적어 한 팀의 실수가 모두에게 번졌습니다. 게이트웨이 API는 종류, 입구, 경로를 맡는 팀별로 나눕니다. 앱 팀은 경로에 적은 무게로 새 판에 10%만 보냅니다.",
+   "takeaway": "한 장짜리 종이와 세 장짜리 구역을 첫 줄의 팀으로 견주어 보세요.",
+   "chips": [
+    [
+     "기록",
+     "세 장"
+    ],
+    [
+     "입구",
+     "열림"
+    ],
+    [
+     "새 판 몫",
+     "10%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "i": {
+      "type": "sheet",
+      "tab": "인그레스 · 동결",
+      "tabTone": "paper",
+      "icon": "log-in",
+      "w": 136,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀 + 앱 팀",
+       "nginx · tls",
+       "/order · /pay"
+      ],
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ingress-controller",
+      "name": false,
+      "role": "역방향 프락시",
+      "tagGap": 33,
+      "tag": "입구 열림",
+      "tagTone": "green",
+      "done": true
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": false,
+      "nameSide": "below",
+      "tag": "90개 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "role": "주문 서비스",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "주문 새 판",
+      "nameSide": "below",
+      "tag": "10개 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "k",
+       "g",
+       "r"
+      ],
+      "name": "게이트웨이 API",
+      "clear": "all"
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "GatewayClass",
+      "tabTone": "paper",
+      "icon": null,
+      "w": 104,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "종류 nginx"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "Gateway",
+      "tabTone": "paper",
+      "icon": "router",
+      "w": 112,
+      "rowGap": 2,
+      "rows": [
+       "인프라 팀",
+       "443 새 인증서"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "HTTPRoute",
+      "tabTone": "paper",
+      "icon": "list",
+      "w": 130,
+      "rowGap": 2,
+      "rows": [
+       "앱 팀",
+       "지금 90 · 새 판 10"
+      ],
+      "rowTone": {
+       "0": "violet"
+      }
+     }
+    },
+    "links": {
+     "ic": {
+      "waiting": true,
+      "from": "i",
+      "to": "c"
+     },
+     "c1": {
+      "from": "c",
+      "to": "s1",
+      "carry": {
+       "value": "요청 90개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c2": {
+      "from": "c",
+      "to": "s2",
+      "carry": {
+       "value": "요청 10개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rg": {
+      "from": "r",
+      "to": "g",
+      "relation": true
+     },
+     "gk": {
+      "via": null,
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "k"
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": "맡는 팀마다 한 종이 + 무게 90·10"
+   },
+   "description": "게이트웨이 API 구역의 세 종이가 역방향 프락시와 이어져 있고, 역방향 프락시에서 요청 90개가 주문 서비스로, 10개가 주문 새 판으로 갑니다. 왼쪽 아래의 인그레스 · 동결 종이는 회색이고 점선으로 이어져 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"k": [0, -10.7], "g": [0, 0], "r": [0, 11.3], "c": [15.6, 0], "i": [15.6, -15.4], "s1": [15.6, 11.3], "s2": [27, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

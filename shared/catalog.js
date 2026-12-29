@@ -6619,10 +6619,14 @@ const courseCatalog = {
             },
             {
               "id": "32",
-              "ref": "kubernetes/network-policies"
+              "ref": "kubernetes/gateway-api"
             },
             {
               "id": "33",
+              "ref": "kubernetes/network-policies"
+            },
+            {
+              "id": "34",
               "ref": "kubernetes/topology-routing"
             }
           ]
@@ -6635,19 +6639,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "kubernetes/pv-pvc"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "kubernetes/storage-classes"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6660,7 +6664,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6673,11 +6677,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6690,11 +6694,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24530,6 +24534,18 @@ const courseCatalog = {
           "page": "kubernetes/ingress.html"
         },
         {
+          "id": "gateway-api",
+          "title": "입구와 경로를 나눠 적는 세 장",
+          "titleEn": "Three sheets that split entry from routes",
+          "question": "입구 장비는 인프라 팀이, 경로 규칙은 앱 팀이 따로 맡고 새 판에는 요청의 10%만 보내려면, 무엇을 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/ingress",
+            "security/privilege-separation"
+          ],
+          "page": "kubernetes/gateway-api.html"
+        },
+        {
           "id": "storage-classes",
           "title": "스토리지 클래스",
           "titleEn": "Storage class",
@@ -28835,6 +28851,7 @@ const courseCatalog = {
     "kubernetes/service-types": "kubernetes",
     "kubernetes/pod-network": "kubernetes",
     "kubernetes/ingress": "kubernetes",
+    "kubernetes/gateway-api": "kubernetes",
     "kubernetes/network-policies": "kubernetes",
     "kubernetes/topology-routing": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
