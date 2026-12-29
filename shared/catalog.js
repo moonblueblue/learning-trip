@@ -6990,6 +6990,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "devops/alerts"
+            },
+            {
+              "id": "43",
+              "ref": "devops/slo-alerts"
             }
           ]
         },
@@ -7001,15 +7005,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/throughput"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/instability"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25755,6 +25759,19 @@ const courseCatalog = {
             "linux/disk-full"
           ],
           "page": "devops/alerts.html"
+        },
+        {
+          "id": "slo-alerts",
+          "title": "소진율",
+          "titleEn": "Burn rate",
+          "question": "한 시간 만에 오류 예산의 2% 를 태우는 고장과 사흘에 걸쳐 10% 를 태우는 고장 가운데, 어느 쪽에 사람을 깨워야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/alerts",
+            "devops/error-budget",
+            "math/bayes"
+          ],
+          "page": "devops/slo-alerts.html"
         }
       ]
     },
@@ -30286,6 +30303,7 @@ const courseCatalog = {
     "devops/error-budget": "devops",
     "devops/budget-policy": "devops",
     "devops/alerts": "devops",
+    "devops/slo-alerts": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
