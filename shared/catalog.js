@@ -7381,6 +7381,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "machine-learning/prediction-row"
+            },
+            {
+              "id": "7",
+              "ref": "machine-learning/label-sources"
             }
           ]
         }
@@ -25549,6 +25553,18 @@ const courseCatalog = {
             "machine-learning/learn-from-examples"
           ],
           "page": "machine-learning/prediction-row.html"
+        },
+        {
+          "id": "label-sources",
+          "title": "대리 정답",
+          "titleEn": "Proxy label",
+          "question": "맞히고 싶은 것은 '손님이 사려던 개수'인데 기록에는 '판매 개수'만 있다면, 아이스크림이 다 팔려 문을 일찍 닫은 날의 판매 개수를 정답으로 써도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/examples-features-labels",
+            "machine-learning/prediction-row"
+          ],
+          "page": "machine-learning/label-sources.html"
         }
       ]
     },
@@ -27038,6 +27054,7 @@ const courseCatalog = {
     "machine-learning/when-to-use-ml": "machine-learning",
     "machine-learning/examples-features-labels": "machine-learning",
     "machine-learning/prediction-row": "machine-learning",
+    "machine-learning/label-sources": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
