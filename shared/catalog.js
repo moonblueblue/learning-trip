@@ -7335,6 +7335,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "ai-search-reasoning/resolution"
+            },
+            {
+              "id": "40",
+              "ref": "ai-search-reasoning/sat-solving"
             }
           ]
         },
@@ -7346,7 +7350,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7359,15 +7363,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -25651,6 +25655,23 @@ const courseCatalog = {
             "math/inference"
           ],
           "page": "ai-search-reasoning/resolution.html"
+        },
+        {
+          "id": "sat-solving",
+          "title": "SAT 풀기",
+          "titleEn": "SAT solvers",
+          "question": "기호가 수천 개인 지식 베이스에서 어떤 문장이 따라 나오는지를, '모든 절을 참으로 만드는 값이 있는가'라는 질문으로 바꿔 풀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/resolution",
+            "ai-search-reasoning/entailment",
+            "ai-search-reasoning/min-conflicts",
+            "ai-search-reasoning/hill-climbing",
+            "math/satisfiability",
+            "algorithms/backtracking",
+            "algorithms/np-complete"
+          ],
+          "page": "ai-search-reasoning/sat-solving.html"
         }
       ]
     },
@@ -27369,6 +27390,7 @@ const courseCatalog = {
     "ai-search-reasoning/predicate-encoding": "ai-search-reasoning",
     "ai-search-reasoning/proof-search": "ai-search-reasoning",
     "ai-search-reasoning/resolution": "ai-search-reasoning",
+    "ai-search-reasoning/sat-solving": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
