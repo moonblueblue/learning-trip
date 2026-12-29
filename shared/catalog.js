@@ -7950,6 +7950,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "reinforcement-learning/epsilon-greedy-exploration"
+            },
+            {
+              "id": "7",
+              "ref": "reinforcement-learning/contextual-bandit"
             }
           ]
         }
@@ -27745,6 +27749,19 @@ const courseCatalog = {
             "machine-learning/learning-rate"
           ],
           "page": "reinforcement-learning/epsilon-greedy-exploration.html"
+        },
+        {
+          "id": "contextual-bandit",
+          "title": "상황 밴딧",
+          "titleEn": "Contextual bandits",
+          "question": "슬롯머신 화면의 불빛이 빨강일 때와 파랑일 때 잘 나오는 레버가 다르다면, 불빛을 보지 않고 레버마다의 평균만 들고 고르면 무엇을 놓칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/bandit-sample-average",
+            "reinforcement-learning/policy-value-model",
+            "math/expectation"
+          ],
+          "page": "reinforcement-learning/contextual-bandit.html"
         }
       ]
     },
@@ -29494,6 +29511,7 @@ const courseCatalog = {
     "reinforcement-learning/bandit-sample-average": "reinforcement-learning",
     "reinforcement-learning/explore-exploit": "reinforcement-learning",
     "reinforcement-learning/epsilon-greedy-exploration": "reinforcement-learning",
+    "reinforcement-learning/contextual-bandit": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",

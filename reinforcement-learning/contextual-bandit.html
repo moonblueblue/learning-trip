@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="슬롯머신 화면의 불빛이 빨강일 때와 파랑일 때 잘 나오는 레버가 다르다면, 불빛을 보지 않고 레버마다의 평균만 들고 고르면 무엇을 놓칠까요?">
+<title>상황 밴딧</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=42a890ac991ee996"></script>
+<script defer blocking="render" src="./contextual-bandit.en.js?v=27946465a3644be3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 여럿 가운데 고르기</p>
+    <h1>상황 밴딧</h1>
+    <p>슬롯머신 화면의 불빛이 빨강일 때와 파랑일 때 잘 나오는 레버가 다르다면, 불빛을 보지 않고 레버마다의 평균만 들고 고르면 무엇을 놓칠까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">불빛과 선택</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">불빛과 선택</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/contextual-bandit.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 선택 전에 색을 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slot-machine",
+ "question": "슬롯머신 화면의 불빛이 빨강일 때와 파랑일 때 잘 나오는 레버가 다르다면, 불빛을 보지 않고 레버마다의 평균만 들고 고르면 무엇을 놓칠까요?",
+ "terms": [
+  {
+   "term": "상황 밴딧",
+   "meaning": "보이는 상황마다 바로 받을 평균 보상이 가장 큰 행동 찾기",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "레버 두 개",
+   "role": "문제",
+   "title": "어느 레버를 당길까요?",
+   "body": "슬롯머신의 불빛이 매번 반반의 확률로 빨강이나 파랑이 됩니다. 기계 옆에 불빛과 두 레버를 따로 꺼내 그렸습니다. 표는 각 불빛에서 레버를 당겨 얻는 평균 보상입니다. 불빛을 무시해도 될까요?",
+   "takeaway": "빨강과 파랑에서 큰 수가 같은 열에 있는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "레버 두 개"
+    ],
+    [
+     "조건",
+     "빨강과 파랑 반반"
+    ],
+    [
+     "확인",
+     "불빛을 무시하면?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "red"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "평균 보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "불빛",
+        "빨강",
+        "파랑"
+       ],
+       [
+        "A",
+        "0.9",
+        "0.2"
+       ],
+       [
+        "B",
+        "0.1",
+        "0.8"
+       ]
+      ],
+      "marked": [],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "빨강에서는 A가 크고 파랑에서는 B가 크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "불빛 무시",
+   "role": "해 보기",
+   "title": "두 색을 합쳐 평균을 냅니다",
+   "body": "불빛을 보지 않는 에이전트는 두 색의 평균을 똑같은 비중으로 섞습니다. A는 (0.9 + 0.2) ÷ 2 = 0.55이고 B는 (0.1 + 0.8) ÷ 2 = 0.45입니다. 하나만 정한다면 늘 A를 당깁니다.",
+   "takeaway": "평균 열에서 두 평균을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "불빛 무시"
+    ],
+    [
+     "조건",
+     "1.1 ÷ 2 = 0.55"
+    ],
+    [
+     "확인",
+     "늘 A → 0.55"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "red"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "평균 보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "레버",
+        "A",
+        "B"
+       ],
+       [
+        "평균",
+        "0.55",
+        "0.45"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "늘 A를 고르면 걸음당 평균 보상은 0.55다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빨강 불빛",
+   "role": "해 보기",
+   "title": "지금 보이는 색의 줄만 봅니다",
+   "body": "이번에는 에이전트가 레버를 고르기 전에 불빛을 봅니다. 빨강이면 A가 0.9이고 B가 0.1입니다. 전체 평균을 쓸 때와 마찬가지로 A를 고릅니다.",
+   "takeaway": "빨강 줄의 두 수를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "빨강 불빛"
+    ],
+    [
+     "조건",
+     "0.9 > 0.1"
+    ],
+    [
+     "확인",
+     "A → 0.9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "red"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "평균 보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "불빛",
+        "빨강",
+        "파랑"
+       ],
+       [
+        "A",
+        "0.9",
+        "0.2"
+       ],
+       [
+        "B",
+        "0.1",
+        "0.8"
+       ]
+      ],
+      "marked": [],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "빨강이면 A의 0.9를 택한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파랑 불빛",
+   "role": "해 보기",
+   "title": "그대로 A를 고르면 어떨까요?",
+   "body": "다음에 파랑이 켜졌습니다. 방금 고른 레버가 색을 바꾼 것은 아닙니다. 빨강에서 좋았던 A를 그대로 당기면 이번 평균은 0.2뿐입니다. 표에서 파랑 줄을 새로 읽어 봅시다.",
+   "takeaway": "불빛의 색이 달라졌습니다. 파랑 줄을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "파랑 불빛"
+    ],
+    [
+     "조건",
+     "A → 0.2"
+    ],
+    [
+     "확인",
+     "B → 0.8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "blue"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "평균 보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "불빛",
+        "빨강",
+        "파랑"
+       ],
+       [
+        "A",
+        "0.9",
+        "0.2"
+       ],
+       [
+        "B",
+        "0.1",
+        "0.8"
+       ]
+      ],
+      "marked": [],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "파랑에서는 A보다 B가 낫다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "불빛별 선택",
+   "role": "해 보기",
+   "title": "두 줄에서 큰 수만 모읍니다",
+   "body": "빨강에는 A, 파랑에는 B를 당깁니다. 두 색이 반씩 나오므로 걸음당 평균 보상은 (0.9 + 0.8) ÷ 2 = 0.85입니다. 늘 A를 쓸 때보다 평균이 0.30 높습니다.",
+   "takeaway": "서로 다른 열에 있는 초록 칸 두 개를 더해 둘로 나누세요.",
+   "chips": [
+    [
+     "대상",
+     "불빛별 선택"
+    ],
+    [
+     "조건",
+     "(0.9 + 0.8) ÷ 2"
+    ],
+    [
+     "확인",
+     "평균 0.85"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "blue"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "평균 보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "불빛",
+        "빨강",
+        "파랑"
+       ],
+       [
+        "A",
+        "0.9",
+        "0.2"
+       ],
+       [
+        "B",
+        "0.1",
+        "0.8"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "빨강 A와 파랑 B를 쓰면 평균은 0.85다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책",
+   "role": "답",
+   "title": "레버 하나 대신 고르는 규칙을 배웁니다",
+   "body": "보이는 상황마다 가장 좋은 행동을 찾고 그 자리에서 보상을 받는 문제를 상황 밴딧이라고 합니다. 영어로 contextual bandit이며 서튼과 바토 2.9절에서는 associative search라고도 부릅니다. 배우는 것은 불빛에서 레버로 가는 정책입니다.",
+   "takeaway": "점선 안에서 불빛과 에이전트, 두 레버를 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "정책"
+    ],
+    [
+     "조건",
+     "상황 → 행동"
+    ],
+    [
+     "확인",
+     "빨강 A 파랑 B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "blue"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "평균 보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "불빛",
+        "빨강",
+        "파랑"
+       ],
+       [
+        "A",
+        "0.9",
+        "0.2"
+       ],
+       [
+        "B",
+        "0.1",
+        "0.8"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     },
+     "z": {
+      "type": "zone",
+      "name": "상황 밴딧",
+      "around": [
+       "a",
+       "l",
+       "m",
+       "t",
+       "A",
+       "B"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "상황에서 행동을 고르는 정책을 배운다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행동의 범위",
+   "role": "사례",
+   "title": "다음 불빛까지 바꿀까요?",
+   "body": "상황에 따라 행동을 고르는 정책을 배운다는 점은 전체 강화 학습 문제와 같습니다. 행동이 바로 받는 보상만 바꾼다는 점은 밴딧 문제와 같습니다. 행동이 다음 상황까지 바꿀 수 있다면 3장에서 다룰 문제가 됩니다.",
+   "takeaway": "다음 열에서 무관과 영향이 어디서 갈리는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "2.1 밴딧과 비교"
+    ],
+    [
+     "조건",
+     "행동 → 지금 보상"
+    ],
+    [
+     "확인",
+     "다음 영향은 3장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "blue"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "강화와 같은 정책",
+      "nameSide": "left",
+      "rows": [
+       [
+        "문제",
+        "밴딧",
+        "상황형",
+        "강화"
+       ],
+       [
+        "다음",
+        "무관",
+        "무관",
+        "영향"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     },
+     "z": {
+      "type": "zone",
+      "name": "상황 밴딧",
+      "around": [
+       "a",
+       "l",
+       "m",
+       "t",
+       "A",
+       "B"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "상황 밴딧에서 지금 선택은 다음 불빛을 바꾸지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "광고 문구",
+   "role": "사례",
+   "title": "누가 보느냐에 따라 문구를 바꿉니다",
+   "body": "예를 들어 사용자 ‘가’는 문구 A를 더 자주 클릭하고 사용자 ‘나’는 B를 더 자주 클릭합니다. ‘가’가 A 때문에 재방문한다고 가정해 봅시다. 2.1에서처럼 사이트에서 지금 클릭만 세면 상황 밴딧으로 볼 수 있습니다. 문구 때문에 그 사람이 다시 오는지까지 따지면 다음 상황에 미치는 영향도 보아야 합니다.",
+   "takeaway": "사용자 가와 나에게 어떤 문구를 골랐는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "2.1 광고 문구"
+    ],
+    [
+     "조건",
+     "A → 사이트 재방문"
+    ],
+    [
+     "확인",
+     "재방문 → 다음 상황"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "blue"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "문구별 클릭률",
+      "nameSide": "left",
+      "rows": [
+       [
+        "사람",
+        "가",
+        "나"
+       ],
+       [
+        "A",
+        "9%",
+        "2%"
+       ],
+       [
+        "B",
+        "1%",
+        "8%"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     },
+     "z": {
+      "type": "zone",
+      "name": "상황 밴딧",
+      "around": [
+       "a",
+       "l",
+       "m",
+       "t",
+       "A",
+       "B"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "클릭만 볼 때와 재방문까지 볼 때는 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "걸음당 보상",
+   "role": "정리",
+   "title": "파랑일 때 바꿀 기회를 놓칩니다",
+   "body": "불빛을 무시하면 빨강에서는 잘 고르지만 파랑에서도 A를 고릅니다. 파랑일 때만 B로 바꾸면 그때의 평균이 0.2에서 0.8로 오릅니다. 그 기회가 절반이어서 전체 평균의 차이는 0.30입니다.",
+   "takeaway": "늘 A와 불빛별 선택의 평균을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "걸음당 보상"
+    ],
+    [
+     "조건",
+     "0.85 − 0.55"
+    ],
+    [
+     "확인",
+     "파랑 B로 +0.30"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slot-machine",
+      "name": "슬롯머신"
+     },
+     "l": {
+      "type": "slots-grid",
+      "name": "불빛",
+      "nameSide": "right",
+      "nameGap": 14,
+      "cells": [
+       [
+        "blue"
+       ]
+      ]
+     },
+     "a": {
+      "type": "device",
+      "name": "에이전트",
+      "size": "small",
+      "icon": "bot",
+      "nameSide": "right-low"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "걸음당 보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "선택",
+        "늘 A",
+        "불빛별"
+       ],
+       [
+        "평균",
+        "0.55",
+        "0.85"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "A": {
+      "type": "lever",
+      "name": "레버 A"
+     },
+     "B": {
+      "type": "lever",
+      "name": "레버 B"
+     },
+     "z": {
+      "type": "zone",
+      "name": "상황 밴딧",
+      "around": [
+       "a",
+       "l",
+       "m",
+       "t",
+       "A",
+       "B"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 9
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "l",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "a",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     },
+     "A": {
+      "from": "a",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "a",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "불빛을 무시하면 파랑에서 B를 고를 기회를 놓쳐 평균 0.85 대신 0.55를 받는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "lever", "sheet", "slot-machine", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [-20.05, 0], "l": [-10.3, 0], "a": [0, 0], "A": [0, -14], "B": [13.8, 0], "t": [0, 15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>
