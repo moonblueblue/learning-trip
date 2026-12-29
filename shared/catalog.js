@@ -7389,6 +7389,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "machine-learning/label-sources"
+            },
+            {
+              "id": "8",
+              "ref": "machine-learning/explore-data"
             }
           ]
         }
@@ -25582,6 +25586,22 @@ const courseCatalog = {
             "machine-learning/prediction-row"
           ],
           "page": "machine-learning/label-sources.html"
+        },
+        {
+          "id": "explore-data",
+          "title": "탐색적 데이터 분석",
+          "titleEn": "Exploratory data analysis",
+          "question": "아이스크림 가게 기록 730일에서 기온 칸의 평균이 약 −1.5 ℃로 나왔다면, 평균 같은 요약 값만 보고 무엇이 잘못됐는지 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/examples-features-labels",
+            "math/histograms",
+            "math/correlation",
+            "math/least-squares",
+            "computing-basics/data-cleaning",
+            "ai-intro/data-check"
+          ],
+          "page": "machine-learning/explore-data.html"
         }
       ]
     },
@@ -27073,6 +27093,7 @@ const courseCatalog = {
     "machine-learning/examples-features-labels": "machine-learning",
     "machine-learning/prediction-row": "machine-learning",
     "machine-learning/label-sources": "machine-learning",
+    "machine-learning/explore-data": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
