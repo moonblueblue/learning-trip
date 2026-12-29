@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="밤 2시마다 하루 정산을 한 번 돌리고 실패하면 몇 번까지 다시 해야 할까요, 그리고 끝난 기록은 언제 치울까요?">
+<title>잡과 크론잡</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3ccdd3514e1e230d"></script>
+<script defer blocking="render" src="./jobs-cronjobs.en.js?v=f4dce813120d435c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 다른 방식으로 띄우기</p>
+    <h1>잡과 크론잡</h1>
+    <p>밤 2시마다 하루 정산을 한 번 돌리고 실패하면 몇 번까지 다시 해야 할까요, 그리고 끝난 기록은 언제 치울까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">기록 하나와 정산 여러 번</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">기록 하나와 정산 여러 번</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/jobs-cronjobs.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// Job은 끝까지 돌고 성공하면 다시 띄우지 않는 기록의 종류 이름이고, CronJob은 시각에 맞춰 Job을 찍어 내는 기록의 종류 이름이다. 필요한 성공 수는 completions, 동시에 띄울 수는 parallelism, 재시도 한도는 backoffLimit(기본 6) 칸에 적는다. 끝난 Job을 몇 초 뒤에 지울지는 ttlSecondsAfterFinished 칸에 적는다. 이틀은 172800이다. Job이 돌 수 있는 가장 긴 시간은 activeDeadlineSeconds로 정한다. Job의 파드 템플릿에는 restartPolicy를 OnFailure나 Never로 적는다. 이 그림은 실패마다 새 파드를 띄우는 Never를 따른다. CronJob의 시각은 제어 평면의 시간대를 따르며 따로 정할 수도 있다. CronJob은 저절로 성공한 Job을 3개, 실패한 Job을 1개까지만 남기는데, 그림은 정한 시간으로 지우는 쪽을 보인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "밤 2시마다 하루 정산을 한 번 돌리고 실패하면 몇 번까지 다시 해야 할까요, 그리고 끝난 기록은 언제 치울까요?",
+ "terms": [
+  {
+   "term": "재시도 한도",
+   "meaning": "끝나는 작업이 실패해 다시 해 볼 횟수의 상한(기본 6)으로, 넘으면 그 작업을 실패로 끝낸다",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앱처럼 맡기기",
+   "role": "문제",
+   "title": "끝난 정산이 자꾸 다시 돕니다",
+   "body": "하루 매출을 더하는 정산을 웹 앱처럼 Deployment에 맡겼습니다. Deployment는 늘 떠 있어야 하는 앱을 위한 기록이라, 정산이 끝나면 멈춘 것으로 보고 다시 시작합니다. 한 번이면 될 일이 끝없이 되풀이됩니다.",
+   "takeaway": "첫 정산이 끝난 뒤에 무엇이 이어지는지 번호를 따라가 보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "Deployment"
+    ],
+    [
+     "띄운 횟수",
+     "끝없이"
+    ],
+    [
+     "결과",
+     "안 끝남"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "sheet",
+      "tab": "Deployment 기록",
+      "tabTone": "paper",
+      "rows": [
+       "늘 1개 떠 있기",
+       "",
+       ""
+      ],
+      "w": 150,
+      "rowGap": -5,
+      "rowTone": null
+     },
+     "p1": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 1",
+      "nameSide": "below",
+      "tag": "성공",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "gone": null
+     },
+     "p2": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 2",
+      "nameSide": "below",
+      "tag": "또 성공",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "gone": null
+     },
+     "p3": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 3",
+      "nameSide": "below",
+      "tag": "또 도는 중",
+      "tagTone": "amber",
+      "done": null,
+      "harmed": null,
+      "reveal": [
+       "tag"
+      ],
+      "gone": null
+     }
+    },
+    "links": {
+     "l1": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p1"
+     },
+     "l2": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "j",
+      "to": "p2"
+     },
+     "l3": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p3"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 Deployment 기록 종이가 있고 늘 1개 떠 있기라고 적혀 있습니다. 거기서 1번 화살표가 정산 1로, 2번이 정산 2로, 3번이 정산 3으로 갑니다. 정산 1은 초록이며 성공, 정산 2도 초록이며 또 성공, 정산 3은 하늘색이며 또 도는 중이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "Job에 맡기기",
+   "role": "해 보기",
+   "title": "Job은 성공하면 더 띄우지 않습니다",
+   "body": "이번에는 Job이라는 기록에 맡깁니다. Job에는 떠 있을 개수 대신 필요한 성공 수를 적습니다. 정산이 한 번 성공하면 할 일이 끝난 것이라 다시 띄우지 않습니다.",
+   "takeaway": "성공한 정산 뒤에 있던 두 번이 어떻게 되었는지 보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "Job"
+    ],
+    [
+     "띄운 횟수",
+     "1번"
+    ],
+    [
+     "결과",
+     "성공"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "sheet",
+      "tab": "Job 기록",
+      "tabTone": "paper",
+      "rows": [
+       "필요한 성공: 1",
+       "",
+       ""
+      ],
+      "w": 150,
+      "rowGap": -5,
+      "rowTone": null,
+      "icon": "package-check"
+     },
+     "p1": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 1",
+      "nameSide": "below",
+      "tag": "성공",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "gone": null
+     },
+     "p2": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "안 띄움",
+      "nameSide": "below",
+      "gone": true
+     },
+     "p3": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "안 띄움",
+      "nameSide": "below",
+      "gone": true
+     }
+    },
+    "links": {
+     "l1": {
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p1"
+     },
+     "l2": {
+      "cut": true,
+      "from": "j",
+      "to": "p2"
+     },
+     "l3": {
+      "cut": true,
+      "via": [
+       [
+        12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p3"
+     }
+    },
+    "memo": null
+   },
+   "description": "종이가 Job 기록으로 바뀌고 필요한 성공: 1이라고 적힙니다. 정산 1로 화살표가 가고 초록이 되며 성공이라고 뜹니다. 정산 2와 3이 있던 자리는 비었고 안 띄움이라고 적혀 있으며, 거기로 가는 선은 가위표로 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실패한 날",
+   "role": "해 보기",
+   "title": "실패하면 점점 오래 기다렸다 다시 합니다",
+   "body": "매출 DB가 잠시 멈춰 정산이 실패했습니다. Job은 10초 뒤에 다시 띄우고, 또 실패하면 20초 뒤에 띄웁니다. 앞에서 배운 지수 백오프로, 실패할 때마다 기다림이 두 배가 됩니다.",
+   "takeaway": "선 위에 적힌 기다림이 어떻게 달라지는지 견줘 보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "Job"
+    ],
+    [
+     "띄운 횟수",
+     "3번"
+    ],
+    [
+     "결과",
+     "성공"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "sheet",
+      "tab": "Job 기록",
+      "tabTone": "paper",
+      "rows": [
+       "필요한 성공: 1",
+       "실패하면 다시",
+       ""
+      ],
+      "w": 150,
+      "rowGap": -5,
+      "rowTone": null,
+      "icon": "package-check"
+     },
+     "p1": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 1",
+      "nameSide": "below",
+      "tag": "실패",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "p2": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 2",
+      "nameSide": "below",
+      "tag": "실패",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "p3": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 3",
+      "nameSide": "below",
+      "tag": "성공",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p1"
+     },
+     "l2": {
+      "from": "j",
+      "to": "p2",
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "10초 뒤"
+     },
+     "l3": {
+      "via": [
+       [
+        12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p3",
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": "20초 뒤"
+     }
+    },
+    "memo": null
+   },
+   "description": "Job 기록에 실패하면 다시라는 줄이 더해집니다. 1번 화살표가 정산 1로 가고 붉으며 실패, 10초 뒤라고 적힌 2번 화살표가 정산 2로 가고 붉으며 실패, 20초 뒤라고 적힌 3번 화살표가 정산 3으로 가고 초록이며 성공이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "계속 실패하면",
+   "role": "답",
+   "title": "재시도 한도를 넘으면 실패로 끝냅니다",
+   "body": "정산 코드가 틀렸다면 몇 번을 다시 해도 실패합니다. 그래서 Job에는 다시 해 볼 횟수의 상한인 재시도 한도가 있고, 따로 적지 않으면 6번입니다. 첫 번째와 재시도 여섯 번이 모두 실패하면 Job은 더 띄우지 않고 실패로 끝납니다.",
+   "takeaway": "마지막 자리로 가는 선이 왜 끊겼는지 기록의 줄에서 찾아보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "Job"
+    ],
+    [
+     "띄운 횟수",
+     "7번"
+    ],
+    [
+     "결과",
+     "실패로 끝남"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "sheet",
+      "tab": "Job 기록 · 실패",
+      "tabTone": "paper",
+      "rows": [
+       "필요한 성공: 1",
+       "재시도 한도: 6",
+       "(안 적으면 6)"
+      ],
+      "w": 150,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      },
+      "icon": "package-check",
+      "harmed": true
+     },
+     "p1": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 1",
+      "nameSide": "below",
+      "tag": "실패",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "p2": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 2~7",
+      "nameSide": "below",
+      "tag": "여섯 번 실패",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "p3": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "안 띄움",
+      "nameSide": "below",
+      "gone": true
+     }
+    },
+    "links": {
+     "l1": {
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p1",
+      "reference": true
+     },
+     "l2": {
+      "from": "j",
+      "to": "p2",
+      "carry": {
+       "value": "다시",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l3": {
+      "via": [
+       [
+        12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p3",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "Job 기록에 재시도 한도: 6이 청록으로 적히고 그 아래에 안 적으면 6이라고 적혀 있습니다. 종이는 붉어지고 이름이 Job 기록 · 실패로 바뀝니다. 정산 1은 붉으며 실패, 가운데는 정산 2~7이고 붉으며 여섯 번 실패라고 떠 있습니다. 마지막 자리는 비었고 안 띄움이라고 적혀 있으며 거기로 가는 선은 가위표로 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나눠 돌리기",
+   "role": "사례",
+   "title": "필요한 성공이 셋이면 둘씩 띄웁니다",
+   "body": "가게 세 곳의 정산을 따로 돌리려고 필요한 성공을 3, 동시에 띄울 수를 2로 적었습니다. Job은 둘을 함께 띄우고, 하나가 성공하면 남은 하나를 띄웁니다. 성공이 셋이 되면 Job이 끝납니다.",
+   "takeaway": "같은 번호가 붙은 두 화살표와, 지금 도는 중인 것이 몇 개인지 보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "Job"
+    ],
+    [
+     "띄운 횟수",
+     "3번"
+    ],
+    [
+     "결과",
+     "둘씩 돎"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "sheet",
+      "tab": "Job 기록",
+      "tabTone": "paper",
+      "rows": [
+       "필요한 성공: 3",
+       "재시도 한도: 6",
+       "동시에: 2"
+      ],
+      "w": 150,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      },
+      "icon": "package-check"
+     },
+     "p1": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 1",
+      "nameSide": "below",
+      "tag": "성공",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "p2": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 2",
+      "nameSide": "below",
+      "tag": "도는 중",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "p3": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 3",
+      "nameSide": "below",
+      "tag": "도는 중",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "l1": {
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p1",
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "j",
+      "to": "p2",
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l3": {
+      "via": [
+       [
+        12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p3",
+      "carry": {
+       "value": "시작",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "Job 기록에 필요한 성공: 3, 동시에: 2, 재시도 한도: 6이 적혀 있습니다. 1번 화살표 둘이 정산 1과 정산 2로 함께 가고, 2번 화살표가 정산 3으로 갑니다. 정산 1은 초록이며 성공, 정산 2와 3은 파랑이며 도는 중이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 돈 정산",
+   "role": "사례",
+   "title": "두 번 돌아도 결과가 같게 짜야 합니다",
+   "body": "드물게 같은 정산이 두 번 돌 수 있습니다. 워커 노드와 연락이 끊기면 새로 띄우는데, 앞의 것도 끝까지 돌 수 있기 때문입니다. 정산표에 더해 쓰면 매출이 두 배가 되지만, 날짜 칸에 덮어쓰면 몇 번 돌아도 같습니다.",
+   "takeaway": "정산표에 들어온 두 화살표와, 표의 두 줄을 견줘 보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "Job"
+    ],
+    [
+     "띄운 횟수",
+     "2번"
+    ],
+    [
+     "결과",
+     "덮어쓰면 같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "j": {
+      "type": "sheet",
+      "tab": "Job 기록",
+      "tabTone": "paper",
+      "rows": [
+       "필요한 성공: 1",
+       "재시도 한도: 6",
+       ""
+      ],
+      "w": 150,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      },
+      "icon": "package-check"
+     },
+     "p1": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 1",
+      "nameSide": "below",
+      "tag": "성공",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "p2": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "정산 2",
+      "nameSide": "below",
+      "tag": "성공",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "29일 정산표",
+      "tabTone": "paper",
+      "rows": [
+       "더해 쓰면 240만 원",
+       "덮어쓰면 120만 원"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green"
+      },
+      "w": 162
+     }
+    },
+    "links": {
+     "l1": {
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "j",
+      "to": "p1",
+      "reference": true
+     },
+     "l2": {
+      "from": "j",
+      "to": "p2",
+      "carry": {
+       "value": "또 시작",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l3": {
+      "from": "p2",
+      "to": "r",
+      "carry": {
+       "value": "120만 원",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "w1": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "120만 원",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -12,
+        35.5
+       ]
+      ],
+      "from": "p1",
+      "to": "r"
+     }
+    },
+    "memo": null
+   },
+   "description": "Job 기록의 필요한 성공은 1입니다. 정산 1과 정산 2가 모두 초록이며 성공이라고 떠 있습니다. 1번 화살표가 정산 1에서, 3번 화살표가 정산 2에서 29일 정산표로 갑니다. 정산표에는 더해 쓰면 240만 원이 붉게, 덮어쓰면 120만 원이 초록으로 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밤마다 돌리기",
+   "role": "사례",
+   "title": "CronJob이 밤 2시마다 Job을 찍어 냅니다",
+   "body": "밤마다 Job을 손으로 만들 수는 없습니다. CronJob에는 크론탭과 같은 꼴로 시각을 적고, Job에 들어갈 내용도 함께 적습니다. 그러면 밤 2시마다 Job 기록이 하나씩 새로 생겨 그날의 정산을 맡습니다.",
+   "takeaway": "기록 하나에서 나온 세 기록의 요일과 시각을 견줘 보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "CronJob"
+    ],
+    [
+     "띄운 횟수",
+     "매일 1번"
+    ],
+    [
+     "결과",
+     "기록 3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "CronJob 기록",
+      "tabTone": "paper",
+      "rows": [
+       "매일 02:00: 0 2 * * *",
+       "재시도 한도: 6",
+       ""
+      ],
+      "w": 158,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      },
+      "icon": "calendar-clock"
+     },
+     "d1": {
+      "type": "sheet",
+      "at": "p1",
+      "tab": "Job 기록 · 월",
+      "tabTone": "paper",
+      "rows": [
+       "02:00",
+       "성공"
+      ],
+      "w": 104,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "d2": {
+      "type": "sheet",
+      "at": "p2",
+      "tab": "Job 기록 · 화",
+      "tabTone": "paper",
+      "rows": [
+       "02:00",
+       "성공"
+      ],
+      "w": 104,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "d3": {
+      "type": "sheet",
+      "at": "p3",
+      "tab": "Job 기록 · 수",
+      "tabTone": "paper",
+      "rows": [
+       "02:00",
+       "성공"
+      ],
+      "w": 104,
+      "rowTone": {
+       "1": "green"
+      }
+     }
+    },
+    "links": {
+     "l1": {
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "c",
+      "to": "d1",
+      "carry": {
+       "value": "월 02:00",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "l2": {
+      "from": "c",
+      "to": "d2",
+      "carry": {
+       "value": "화 02:00",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "l3": {
+      "from": "c",
+      "to": "d3",
+      "carry": {
+       "value": "수 02:00",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "via": [
+       [
+        12,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 종이가 CronJob 기록으로 바뀌고 매일 02:00: 0 2 * * *, 재시도 한도: 6이라고 적혀 있습니다. 1번, 2번, 3번 화살표가 Job 기록 · 월, Job 기록 · 화, Job 기록 · 수라는 세 종이로 갑니다. 종이마다 02:00, 성공이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝난 기록 치우기",
+   "role": "사례",
+   "title": "끝난 기록은 적어 둔 시간 뒤에 지워집니다",
+   "body": "끝난 Job은 결과와 로그를 볼 수 있게 파드와 함께 남아 있습니다. 그대로 두면 날마다 쌓이므로, 끝나고 이틀 뒤에 지우라고 적었습니다. 수요일 낮에는 월요일 기록과 그 파드가 연쇄 삭제로 사라져 있습니다.",
+   "takeaway": "세 기록 가운데 어느 것이 없어졌는지, 까닭을 기록의 줄에서 찾아보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "CronJob"
+    ],
+    [
+     "띄운 횟수",
+     "매일 1번"
+    ],
+    [
+     "결과",
+     "기록 2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "CronJob 기록",
+      "tabTone": "paper",
+      "rows": [
+       "매일 02:00: 0 2 * * *",
+       "재시도 한도: 6",
+       "2일 뒤 지움"
+      ],
+      "w": 158,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      },
+      "icon": "calendar-clock"
+     },
+     "d2": {
+      "type": "sheet",
+      "at": "p2",
+      "tab": "Job 기록 · 화",
+      "tabTone": "paper",
+      "rows": [
+       "02:00",
+       "성공"
+      ],
+      "w": 104,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "d3": {
+      "type": "sheet",
+      "at": "p3",
+      "tab": "Job 기록 · 수",
+      "tabTone": "paper",
+      "rows": [
+       "02:00",
+       "성공"
+      ],
+      "w": 104,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "월: 지워짐",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "gone": true,
+      "nameShift": 8,
+      "nameDrop": 5,
+      "at": "p1"
+     }
+    },
+    "links": {
+     "l1": {
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "c",
+      "to": "e",
+      "cut": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "d2",
+      "reference": true
+     },
+     "l3": {
+      "from": "c",
+      "to": "d3",
+      "via": [
+       [
+        12,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "CronJob 기록에 2일 뒤 지움이라는 줄이 더해집니다. 월요일 기록이 있던 자리는 비었고 월: 지워짐이라고 적혀 있으며, 거기로 가는 선은 가위표로 끊겨 있습니다. 화요일과 수요일 기록은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "찍어 내고, 다시 해 보고, 치우는 일을 기록이 맡습니다",
+   "body": "CronJob은 정한 시각마다 Job을 찍어 내고, Job은 성공할 때까지 재시도 한도 안에서 다시 해 봅니다. 끝난 기록은 정한 시간 뒤에 지워집니다. 정산은 두 번 돌아도 결과가 같게 짜 둡니다.",
+   "takeaway": "질문의 세 가지를 CronJob 기록의 줄에서 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "맡긴 기록",
+     "CronJob"
+    ],
+    [
+     "띄운 횟수",
+     "매일 1번"
+    ],
+    [
+     "결과",
+     "알아서 치움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "sheet",
+      "tab": "CronJob 기록",
+      "tabTone": "paper",
+      "rows": [
+       "매일 02:00: 0 2 * * *",
+       "재시도 한도: 6",
+       "2일 뒤 지움"
+      ],
+      "w": 158,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      },
+      "icon": "calendar-clock"
+     },
+     "d2": {
+      "type": "sheet",
+      "at": "p2",
+      "tab": "Job 기록 · 화",
+      "tabTone": "paper",
+      "rows": [
+       "02:00",
+       "성공"
+      ],
+      "w": 104,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "d3": {
+      "type": "sheet",
+      "at": "p3",
+      "tab": "Job 기록 · 수",
+      "tabTone": "paper",
+      "rows": [
+       "02:00",
+       "성공"
+      ],
+      "w": 104,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "월: 지워짐",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "gone": true,
+      "nameShift": 8,
+      "nameDrop": 5,
+      "at": "p1"
+     }
+    },
+    "links": {
+     "l1": {
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "from": "c",
+      "to": "e",
+      "cut": true
+     },
+     "l2": {
+      "from": "c",
+      "to": "d2",
+      "reference": true
+     },
+     "l3": {
+      "from": "c",
+      "to": "d3",
+      "via": [
+       [
+        12,
+        0
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": "찍어 내기 + 다시 해 보기 + 치우기"
+   },
+   "description": "CronJob 기록에 매일 02:00: 0 2 * * *, 재시도 한도: 6, 2일 뒤 지움이라고 적혀 있습니다. 거기서 화요일과 수요일 Job 기록으로 선이 이어지고, 월요일 자리는 비어 있습니다. 오른쪽 아래에 찍어 내기 + 다시 해 보기 + 치우기라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"j": [0, 0], "c": [0, 0], "p1": [-12, 21], "p2": [0, 21], "p3": [12, 21], "r": [0, 35.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

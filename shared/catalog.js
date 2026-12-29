@@ -6661,6 +6661,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "kubernetes/daemonset"
+            },
+            {
+              "id": "41",
+              "ref": "kubernetes/jobs-cronjobs"
             }
           ]
         },
@@ -6672,7 +6676,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6685,11 +6689,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6702,11 +6706,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24655,6 +24659,22 @@ const courseCatalog = {
             "storage/consistent-snapshots"
           ],
           "page": "kubernetes/csi-snapshots.html"
+        },
+        {
+          "id": "jobs-cronjobs",
+          "title": "잡과 크론잡",
+          "titleEn": "Jobs",
+          "question": "밤 2시마다 하루 정산을 한 번 돌리고 실패하면 몇 번까지 다시 해야 할까요, 그리고 끝난 기록은 언제 치울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/restart-backoff",
+            "kubernetes/replicas",
+            "kubernetes/owners-finalizers",
+            "linux/scheduled-jobs",
+            "parallel-distributed/retry-backoff",
+            "parallel-distributed/idempotency-key"
+          ],
+          "page": "kubernetes/jobs-cronjobs.html"
         }
       ]
     },
@@ -29130,6 +29150,7 @@ const courseCatalog = {
     "kubernetes/csi-snapshots": "kubernetes",
     "kubernetes/statefulset": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
+    "kubernetes/jobs-cronjobs": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
