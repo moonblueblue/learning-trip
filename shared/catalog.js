@@ -7006,6 +7006,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "08",
+          "title": "사고와 포스트모템",
+          "titleEn": "Incidents",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "46",
+              "ref": "devops/incidents"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "측정과 졸업 과제",
           "titleEn": "Measuring",
@@ -7013,15 +7026,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/throughput"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/instability"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25814,6 +25827,19 @@ const courseCatalog = {
             "devops/slo-alerts"
           ],
           "page": "devops/alert-fatigue.html"
+        },
+        {
+          "id": "incidents",
+          "title": "사고",
+          "titleEn": "Incident",
+          "question": "결제 오류가 30분째 이어지는데 당직자 혼자 고치고 있다면, 언제 여러 사람을 불러 정식으로 대응을 시작해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/on-call",
+            "devops/alerts",
+            "security/incident-response"
+          ],
+          "page": "devops/incidents.html"
         }
       ]
     },
@@ -30379,6 +30405,7 @@ const courseCatalog = {
     "devops/slo-alerts": "devops",
     "devops/on-call": "devops",
     "devops/alert-fatigue": "devops",
+    "devops/incidents": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
