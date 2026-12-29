@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="자전거 수리점 도우미 프로그램이 규칙 모음에 없는 고장('페달을 밟으면 체인이 헛돈다')을 들었다면, 무엇에 기대어 답할 수 있을까요?">
+<title>사례·모델 기반 추론</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=20305872c9ac1598"></script>
+<script defer blocking="render" src="./case-model-reasoning.en.js?v=464ec245b17c3c9e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 지식 표현</p>
+    <h1>사례·모델 기반 추론</h1>
+    <p>자전거 수리점 도우미 프로그램이 규칙 모음에 없는 고장('페달을 밟으면 체인이 헛돈다')을 들었다면, 무엇에 기대어 답할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">체인이 헛돌 때</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">체인이 헛돌 때</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/case-model-reasoning.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 화살표는 도우미가 참고한 정보를 가리킵니다. 두 원판은 기록과 부품 연결을 나타냅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "bicycle",
+ "question": "자전거 수리점 도우미 프로그램이 규칙 모음에 없는 고장('페달을 밟으면 체인이 헛돈다')을 들었다면, 무엇에 기대어 답할 수 있을까요?",
+ "terms": [
+  {
+   "term": "사례 기반 추론",
+   "meaning": "비슷한 지난 문제의 해결을 고쳐 쓰는 추론",
+   "step": 6
+  },
+  {
+   "term": "모델 기반 추론",
+   "meaning": "작동 방식의 설명으로 원인을 따지는 추론",
+   "step": 9
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고장 접수",
+   "role": "문제",
+   "title": "페달을 밟는데 체인이 헛돕니다",
+   "body": "페달에 힘을 주자 체인이 톱니를 건너뛰며 뒷바퀴에 힘이 제대로 전해지지 않습니다. 수리 도우미가 받은 정보는 이 증상뿐입니다. 이 말만 듣고 체인을 새로 사야 한다고 정해도 될까요?",
+   "takeaway": "자전거에서 출발해 도우미가 받은 증상을 읽어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "페달"
+    ],
+    [
+     "행동·계산",
+     "힘주기"
+    ],
+    [
+     "결과",
+     "체인 헛돎"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "자전거와 체인 헛돎을 적은 도우미가 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 읽기",
+   "role": "해 보기",
+   "title": "조건이 맞는 규칙을 찾습니다",
+   "body": "규칙을 쓰는 전문가 시스템은 만약 조건이 맞으면 그때 정해 둔 답을 내놓습니다. 예를 들어 바퀴에 바람이 빠졌다면 펑크를 검사하라는 규칙이 있습니다. 먼저 화살표 앞의 조건을 읽습니다.",
+   "takeaway": "규칙 모음의 첫 줄과 도우미의 증상을 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "바람 빠짐"
+    ],
+    [
+     "행동·계산",
+     "전문가 시스템"
+    ],
+    [
+     "결과",
+     "펑크 검사"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "바람 빠짐에서 펑크 검사로 가는 규칙이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조건 대조",
+   "role": "해 보기",
+   "title": "이 고장에 맞는 규칙은 없습니다",
+   "body": "지금은 바람이 빠진 것이 아니라 체인이 헛돕니다. 이 규칙 모음에는 체인에 적용할 다른 규칙도 없습니다. 따라서 여기서는 도우미가 규칙으로 답을 내지 못합니다. 수리할 방법이 없다는 뜻일까요?",
+   "takeaway": "규칙 모음 끝에 적힌 결과를 확인하세요.",
+   "chips": [
+    [
+     "조건",
+     "체인 헛돎"
+    ],
+    [
+     "행동·계산",
+     "규칙 불일치"
+    ],
+    [
+     "결과",
+     "답 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사",
+       "체인 규칙 없음",
+       "답 없음"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "체인 규칙 없음 아래에 답 없음이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 검색",
+   "role": "해 보기",
+   "title": "같은 증상을 겪은 자전거가 있었습니다",
+   "body": "지난 수리 기록 두 건을 펼칩니다. 하나는 바퀴에서 소리가 나서 윤활유를 썼고 다른 하나는 페달을 밟을 때 체인이 헛돌았습니다. 증상을 기준으로 고르면 두 번째가 더 비슷합니다. 그때는 닳은 체인을 바꿔 해결했습니다.",
+   "takeaway": "지난 기록에서 헛돎 옆에 적힌 해결을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "지난 기록 둘"
+    ],
+    [
+     "행동·계산",
+     "증상 비교"
+    ],
+    [
+     "결과",
+     "헛돎 가장 유사"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사",
+       "체인 규칙 없음",
+       "답 없음"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     },
+     "c": {
+      "type": "node",
+      "icon": "book",
+      "name": "소음 → 윤활",
+      "sub": "헛돎 → 교체 ✓",
+      "nameSide": "below",
+      "nameGap": 21
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "소음과 헛돎 중 헛돎 기록에 확인 표시가 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "해결 조정",
+   "role": "해 보기",
+   "title": "지난 해결을 지금 상황에 맞춥니다",
+   "body": "지난번에는 체인이 닳았다는 측정 결과가 있었습니다. 이번에는 아직 모릅니다. 그래서 바로 교체하던 절차를 바꿔 체인이 얼마나 늘어났는지 먼저 잽니다. 마모가 교체 기준을 넘을 때만 바꾸기로 합니다.",
+   "takeaway": "체인 교체와 이번에 먼저 할 일을 구별하세요.",
+   "chips": [
+    [
+     "조건",
+     "지난 교체"
+    ],
+    [
+     "행동·계산",
+     "차이 반영"
+    ],
+    [
+     "결과",
+     "길이 측정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사",
+       "체인 규칙 없음",
+       "답 없음"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "헛돎 → 교체",
+      "sub": "이번엔 길이 측정",
+      "nameSide": "below",
+      "nameGap": 21
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기록 아래에 이번엔 길이 측정이 더해진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사례 이름",
+   "role": "답",
+   "title": "기록을 골라 해결을 고쳐 씁니다",
+   "body": "비슷한 지난 사례를 찾아 그 해결을 지금 문제에 맞춰 고쳐 쓰는 방식을 사례 기반 추론이라고 합니다. 여기서 사례는 실제로 겪은 문제와 해결을 함께 적은 기록입니다. 닮은 기록이 없다면 무엇을 더 볼 수 있을까요?",
+   "takeaway": "교체와 측정을 함께 담은 원판을 감싼 구역 이름을 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "지난 사례"
+    ],
+    [
+     "행동·계산",
+     "고쳐 쓰기"
+    ],
+    [
+     "결과",
+     "사례 활용"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사",
+       "체인 규칙 없음",
+       "답 없음"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "헛돎 → 교체",
+      "sub": "이번엔 길이 측정",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "cz": {
+      "type": "zone",
+      "name": "사례 기반 추론",
+      "around": [
+       "c"
+      ],
+      "clear": "all",
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지난 기록을 사례 기반 추론 구역으로 묶는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "힘의 경로",
+   "role": "사례",
+   "title": "페달에서 뒷바퀴까지 힘이 어떻게 갈까요?",
+   "body": "이번에는 기록을 덮고 자전거의 구조를 살펴봅니다. 페달을 밟으면 크랭크가 앞톱니를 돌립니다. 앞톱니가 체인을 당기면 체인이 뒤톱니를 돌려 뒷바퀴에 힘을 전합니다. 이 연결을 간단히 적어 둡니다.",
+   "takeaway": "오른쪽 원판에서 체인 바로 다음 부품을 찾아보세요.",
+   "chips": [
+    [
+     "조건",
+     "페달"
+    ],
+    [
+     "행동·계산",
+     "크랭크 회전"
+    ],
+    [
+     "결과",
+     "뒷바퀴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사",
+       "체인 규칙 없음",
+       "답 없음"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "헛돎 → 교체",
+      "sub": "이번엔 길이 측정",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "m": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "체인 → 뒤톱니",
+      "sub": "→ 뒷바퀴",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "cz": {
+      "type": "zone",
+      "name": "사례 기반 추론",
+      "around": [
+       "c"
+      ],
+      "clear": "all",
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "mb": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "체인에서 뒤톱니와 뒷바퀴까지 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원인 후보",
+   "role": "사례",
+   "title": "체인과 맞물리는 톱니도 살핍니다",
+   "body": "체인이 뒤톱니에 제대로 걸리지 않으면 페달에 힘을 줄 때 건너뛸 수 있습니다. 뒤톱니가 닳아도 이런 일이 생깁니다. 그래서 뒤톱니 마모도 원인 후보입니다. 지난 기록에 없던 후보를 부품 연결에서 얻었습니다.",
+   "takeaway": "체인 다음 뒤톱니와 마지막 줄의 후보를 연결해 보세요.",
+   "chips": [
+    [
+     "조건",
+     "헛돎"
+    ],
+    [
+     "행동·계산",
+     "맞물림 확인"
+    ],
+    [
+     "결과",
+     "톱니 마모 가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사",
+       "체인 규칙 없음",
+       "답 없음"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "헛돎 → 교체",
+      "sub": "이번엔 길이 측정",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "m": {
+      "type": "node",
+      "icon": "help-circle",
+      "name": "체인 → 뒤톱니",
+      "sub": "뒤톱니 마모 후보",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "cz": {
+      "type": "zone",
+      "name": "사례 기반 추론",
+      "around": [
+       "c"
+      ],
+      "clear": "all",
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "mb": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "연결 아래에 뒤톱니 마모가 후보로 나타난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 방식",
+   "role": "정리",
+   "title": "같은 고장을 두고 근거가 달라집니다",
+   "body": "부품의 연결과 작동을 적은 설명을 모델이라고 합니다. 이 설명으로 원인을 따지는 방식이 모델 기반 추론입니다. 이 고장에 규칙은 답이 없고 사례는 체인 길이 측정을 제안합니다. 모델은 뒤톱니 마모를 후보로 냅니다.",
+   "takeaway": "규칙 종이와 두 구역의 답을 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "같은 고장"
+    ],
+    [
+     "행동·계산",
+     "근거 비교"
+    ],
+    [
+     "결과",
+     "세 결과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "bicycle",
+      "name": "자전거",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "도우미",
+      "nameDrop": 5,
+      "tag": "체인 헛돎",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 모음",
+      "rows": [
+       "바람 빠짐",
+       "→ 펑크 검사",
+       "체인 규칙 없음",
+       "답 없음"
+      ],
+      "rules": false,
+      "tabTone": "teal"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "헛돎 → 교체",
+      "sub": "이번엔 길이 측정",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "m": {
+      "type": "node",
+      "icon": "help-circle",
+      "name": "체인 → 뒤톱니",
+      "sub": "뒤톱니 마모 후보",
+      "nameSide": "below",
+      "nameGap": 21
+     },
+     "cz": {
+      "type": "zone",
+      "name": "사례 기반 추론",
+      "around": [
+       "c"
+      ],
+      "clear": "all",
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "mz": {
+      "type": "zone",
+      "name": "모델 기반 추론",
+      "around": [
+       "m"
+      ],
+      "clear": "all",
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "mb": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙과 사례 기반 추론과 모델 기반 추론의 결과가 함께 보인다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["bicycle", "device", "node", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-14, 0], "b": [0, 0], "r": [0, 15], "c": [0, -12], "m": [12, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

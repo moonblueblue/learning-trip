@@ -7421,6 +7421,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "ai-search-reasoning/default-reasoning"
+            },
+            {
+              "id": "46",
+              "ref": "ai-search-reasoning/case-model-reasoning"
             }
           ]
         },
@@ -7432,7 +7436,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7445,15 +7449,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26122,6 +26126,20 @@ const courseCatalog = {
             "ai-search-reasoning/entailment"
           ],
           "page": "ai-search-reasoning/default-reasoning.html"
+        },
+        {
+          "id": "case-model-reasoning",
+          "title": "사례·모델 기반 추론",
+          "titleEn": "Case & model-based",
+          "question": "자전거 수리점 도우미 프로그램이 규칙 모음에 없는 고장('페달을 밟으면 체인이 헛돈다')을 들었다면, 무엇에 기대어 답할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/default-reasoning",
+            "ai-search-reasoning/chaining",
+            "ai-intro/expert-systems",
+            "ai-intro/model-based"
+          ],
+          "page": "ai-search-reasoning/case-model-reasoning.html"
         }
       ]
     },
@@ -28114,6 +28132,7 @@ const courseCatalog = {
     "ai-search-reasoning/ontology": "ai-search-reasoning",
     "ai-search-reasoning/semantic-networks": "ai-search-reasoning",
     "ai-search-reasoning/default-reasoning": "ai-search-reasoning",
+    "ai-search-reasoning/case-model-reasoning": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
