@@ -7902,6 +7902,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "reinforcement-learning/bandit-sample-average"
+            },
+            {
+              "id": "5",
+              "ref": "reinforcement-learning/explore-exploit"
             }
           ]
         }
@@ -27523,6 +27527,21 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "reinforcement-learning/bandit-sample-average.html"
+        },
+        {
+          "id": "explore-exploit",
+          "title": "탐험과 활용",
+          "titleEn": "Exploration",
+          "question": "두 번 가 본 식당 A 가 평균 7점, 한 번 가 본 식당 B 가 5점이라면, 오늘 점심은 A 로 가야 할까요, B 를 한 번 더 가 봐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/bandit-sample-average",
+            "reinforcement-learning/policy-value-model",
+            "ai-search-reasoning/monte-carlo-tree-iteration",
+            "ai-intro/learning-agent",
+            "machine-learning/bias-variance"
+          ],
+          "page": "reinforcement-learning/explore-exploit.html"
         }
       ]
     },
@@ -29260,6 +29279,7 @@ const courseCatalog = {
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
     "reinforcement-learning/bandit-sample-average": "reinforcement-learning",
+    "reinforcement-learning/explore-exploit": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
