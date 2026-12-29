@@ -7349,6 +7349,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "machine-learning/regression-classification"
+            },
+            {
+              "id": "3",
+              "ref": "machine-learning/ml-workflow"
             }
           ]
         }
@@ -25387,6 +25391,19 @@ const courseCatalog = {
             "ai-intro/method-fit"
           ],
           "page": "machine-learning/regression-classification.html"
+        },
+        {
+          "id": "ml-workflow",
+          "title": "모델 평가와 예측",
+          "titleEn": "Model evaluation and prediction",
+          "question": "중고차 가게가 주행 거리와 연식으로 차값을 어림하는 앱을 만든다면, 지난 거래 1,200건에서 시작해 손님 화면에 값이 뜨기까지 어떤 차례를 거칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/learn-from-examples",
+            "machine-learning/regression-classification",
+            "computing-basics/data-information"
+          ],
+          "page": "machine-learning/ml-workflow.html"
         }
       ]
     },
@@ -26811,6 +26828,7 @@ const courseCatalog = {
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
     "machine-learning/learn-from-examples": "machine-learning",
     "machine-learning/regression-classification": "machine-learning",
+    "machine-learning/ml-workflow": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "robotics/what-robots-do": "robotics"
   }
