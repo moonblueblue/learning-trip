@@ -7516,6 +7516,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "machine-learning/minibatch-epoch"
+            },
+            {
+              "id": "16",
+              "ref": "machine-learning/hyperparameters"
             }
           ]
         }
@@ -26174,6 +26178,20 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "machine-learning/minibatch-epoch.html"
+        },
+        {
+          "id": "hyperparameters",
+          "title": "하이퍼파라미터",
+          "titleEn": "Hyperparameter",
+          "question": "학습을 마친 아이스크림 모델에 적힌 '가중치 6.01'과 '학습률 0.001'은 둘 다 수인데, 각각 누가 정한 값일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/learning-rate",
+            "machine-learning/minibatch-epoch",
+            "machine-learning/linear-regression",
+            "machine-learning/learn-from-examples"
+          ],
+          "page": "machine-learning/hyperparameters.html"
         }
       ]
     },
@@ -27839,6 +27857,7 @@ const courseCatalog = {
     "machine-learning/gradient-descent": "machine-learning",
     "machine-learning/learning-rate": "machine-learning",
     "machine-learning/minibatch-epoch": "machine-learning",
+    "machine-learning/hyperparameters": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
