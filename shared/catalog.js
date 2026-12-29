@@ -6957,6 +6957,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "SLO와 경보",
+          "titleEn": "SLOs & alerts",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "38",
+              "ref": "devops/sli"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "측정과 졸업 과제",
           "titleEn": "Measuring",
@@ -6964,15 +6977,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "devops/throughput"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "devops/instability"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25598,6 +25611,21 @@ const courseCatalog = {
             "math/center"
           ],
           "page": "devops/latency-distributions.html"
+        },
+        {
+          "id": "sli",
+          "title": "서비스 수준 지표(SLI)",
+          "titleEn": "Service level indicator (SLI)",
+          "question": "배달 앱이 '잘 돌고 있다'는 것을, 손님 입장에서 숫자 하나로 어떻게 나타낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/golden-signals",
+            "software-engineering/reliability",
+            "computer-architecture/faults",
+            "server-cloud/nines",
+            "linux/bottlenecks"
+          ],
+          "page": "devops/sli.html"
         }
       ]
     },
@@ -30042,6 +30070,7 @@ const courseCatalog = {
     "devops/black-white-box": "devops",
     "devops/golden-signals": "devops",
     "devops/latency-distributions": "devops",
+    "devops/sli": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
