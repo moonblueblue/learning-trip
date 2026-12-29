@@ -7841,6 +7841,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "reinforcement-learning/what-rl-does"
+            },
+            {
+              "id": "2",
+              "ref": "reinforcement-learning/delayed-reward"
             }
           ]
         }
@@ -27256,6 +27260,18 @@ const courseCatalog = {
             "ai-intro/learning-agent"
           ],
           "page": "reinforcement-learning/what-rl-does.html"
+        },
+        {
+          "id": "delayed-reward",
+          "title": "지연 보상",
+          "titleEn": "Delayed reward",
+          "question": "바둑에서 서른 번째 수가 좋은 수였는지는 언제 알 수 있고, 마지막에 이겼다는 소식 하나로 그 앞의 수 백여 개 가운데 어느 수를 칭찬해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/what-rl-does",
+            "ai-intro/episodic"
+          ],
+          "page": "reinforcement-learning/delayed-reward.html"
         }
       ]
     },
@@ -28959,6 +28975,7 @@ const courseCatalog = {
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
+    "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
