@@ -7380,6 +7380,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "08",
+          "title": "지식 표현과 계획",
+          "titleEn": "Knowledge & plans",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "43",
+              "ref": "ai-search-reasoning/ontology"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "확률 추론",
           "titleEn": "Probability",
@@ -7387,7 +7400,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7400,15 +7413,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -25862,6 +25875,21 @@ const courseCatalog = {
             "math/inference"
           ],
           "page": "ai-search-reasoning/first-order-inference.html"
+        },
+        {
+          "id": "ontology",
+          "title": "온톨로지",
+          "titleEn": "Ontologies",
+          "question": "온라인 서점이 '상품' 아래 '책', '책' 아래 '소설'처럼 묶어 두면, 새로 들어온 소설 한 권에 대해 무엇을 따로 적지 않아도 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/first-order-inference",
+            "ai-search-reasoning/predicate-encoding",
+            "math/relations",
+            "math/trees-math",
+            "math/predicates"
+          ],
+          "page": "ai-search-reasoning/ontology.html"
         }
       ]
     },
@@ -27691,6 +27719,7 @@ const courseCatalog = {
     "ai-search-reasoning/chaining": "ai-search-reasoning",
     "ai-search-reasoning/sat-solving": "ai-search-reasoning",
     "ai-search-reasoning/first-order-inference": "ai-search-reasoning",
+    "ai-search-reasoning/ontology": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
