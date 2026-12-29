@@ -6998,6 +6998,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "devops/on-call"
+            },
+            {
+              "id": "45",
+              "ref": "devops/alert-fatigue"
             }
           ]
         },
@@ -7009,15 +7013,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/throughput"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/instability"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25797,6 +25801,19 @@ const courseCatalog = {
             "linux/sysadmin"
           ],
           "page": "devops/on-call.html"
+        },
+        {
+          "id": "alert-fatigue",
+          "title": "경보 피로",
+          "titleEn": "Alert fatigue",
+          "question": "당직 한 주에 경보가 40건 울리고 그중 38건이 할 일 없이 끄기만 한 것이라면, 무엇이 망가지고 무엇부터 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/on-call",
+            "devops/alerts",
+            "devops/slo-alerts"
+          ],
+          "page": "devops/alert-fatigue.html"
         }
       ]
     },
@@ -30361,6 +30378,7 @@ const courseCatalog = {
     "devops/alerts": "devops",
     "devops/slo-alerts": "devops",
     "devops/on-call": "devops",
+    "devops/alert-fatigue": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
