@@ -7867,6 +7867,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "robotics/moment-of-inertia"
+            },
+            {
+              "id": "16",
+              "ref": "robotics/equations-of-motion"
             }
           ]
         }
@@ -27186,6 +27190,20 @@ const courseCatalog = {
             "robotics/angular-velocity"
           ],
           "page": "robotics/moment-of-inertia.html"
+        },
+        {
+          "id": "equations-of-motion",
+          "title": "운동 방정식",
+          "titleEn": "Equation of motion",
+          "question": "수평에 있는 한 관절 팔을 2 rad/s² 로 빨라지며 들어 올리려면 모터가 몇 N·m 를 내야 하고, 반대로 5 N·m 만 내면 팔은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/moment-of-inertia",
+            "robotics/mass-acceleration",
+            "robotics/motors-gears",
+            "programming/simulation"
+          ],
+          "page": "robotics/equations-of-motion.html"
         }
       ]
     },
@@ -28660,6 +28678,7 @@ const courseCatalog = {
     "robotics/angular-velocity": "robotics",
     "robotics/rotation-representations": "robotics",
     "robotics/mass-acceleration": "robotics",
-    "robotics/moment-of-inertia": "robotics"
+    "robotics/moment-of-inertia": "robotics",
+    "robotics/equations-of-motion": "robotics"
   }
 };

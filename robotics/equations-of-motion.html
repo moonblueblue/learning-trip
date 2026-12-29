@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="수평에 있는 한 관절 팔을 2 rad/s² 로 빨라지며 들어 올리려면 모터가 몇 N·m 를 내야 하고, 반대로 5 N·m 만 내면 팔은 어떻게 될까요?">
+<title>운동 방정식</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=222eabb6e5be23f0"></script>
+<script defer blocking="render" src="./equations-of-motion.en.js?v=2664dc534ca6bd7c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 동역학과 궤적</p>
+    <h1>운동 방정식</h1>
+    <p>수평에 있는 한 관절 팔을 2 rad/s² 로 빨라지며 들어 올리려면 모터가 몇 N·m 를 내야 하고, 반대로 5 N·m 만 내면 팔은 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">토크와 움직임</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">토크와 움직임</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/equations-of-motion.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 어느 값을 먼저 아는지 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "motor",
+ "question": "수평에 있는 한 관절 팔을 2 rad/s² 로 빨라지며 들어 올리려면 모터가 몇 N·m 를 내야 하고, 반대로 5 N·m 만 내면 팔은 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "운동 방정식",
+   "meaning": "토크와 움직임을 잇는 식",
+   "step": 2
+  },
+  {
+   "term": "역동역학",
+   "meaning": "움직임에서 토크를 구하는 계산",
+   "step": 3
+  },
+  {
+   "term": "순동역학",
+   "meaning": "토크에서 움직임을 구하는 계산",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수평 팔",
+   "role": "문제",
+   "title": "올리려면 얼마가 필요할까요?",
+   "body": "한 관절 팔이 수평으로 멈춰 있습니다. 위쪽을 양수로 잡습니다. 팔을 위로 2 rad/s²로 가속하려면 모터가 얼마의 토크를 내야 할까요? 반대로 5 N·m만 내면 어느 쪽으로 움직일까요?",
+   "takeaway": "무게를 버티는 토크와 주어진 5 N·m를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "수평 팔"
+    ],
+    [
+     "조건",
+     "위로 2 rad/s/s"
+    ],
+    [
+     "확인",
+     "5 N·m이면?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "?"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "무게 9.81 N·m",
+      "foot": "to"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "5 N·m"
+     }
+    },
+    "memo": null
+   },
+   "description": "팔은 수평이고 버티려면 9.81 N·m가 필요하다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "운동 방정식",
+   "role": "해 보기",
+   "title": "버티는 토크와 가속하는 토크를 더합니다",
+   "body": "토크와 움직임을 잇는 식이 운동 방정식입니다. 이 자세에서 모터 토크 τ는 관성 모멘트 I에 각가속도 α를 곱한 값에 무게를 버티는 9.81 N·m를 더한 값입니다. α는 각속도의 시간 변화율입니다. 각도 θ 위에 점 두 개를 찍은 θ̈도 각가속도입니다. 그림의 rad/s/s는 rad/s²를 뜻합니다.",
+   "takeaway": "팔의 I와 버티는 토크를 식에 대입하세요.",
+   "chips": [
+    [
+     "대상",
+     "운동 방정식"
+    ],
+    [
+     "조건",
+     "τ = Iα + 9.81"
+    ],
+    [
+     "확인",
+     "α = d²θ/dt²"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "?"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "운동 방정식",
+      "foot": "to"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "5 N·m"
+     }
+    },
+    "memo": null
+   },
+   "description": "운동 방정식은 τ = 0.5 × α + 9.81이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "역동역학",
+   "role": "해 보기",
+   "title": "원하는 움직임에서 토크를 구합니다",
+   "body": "원하는 각가속도에서 필요한 토크를 구하는 계산이 역동역학입니다. 0.5에 2를 곱한 1 N·m가 가속에 필요합니다. 여기에 9.81 N·m를 더하면 10.81 N·m입니다.",
+   "takeaway": "α가 2인 칸에서 초록색 τ 칸을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "역동역학"
+    ],
+    [
+     "조건",
+     "0.5 × 2 + 9.81"
+    ],
+    [
+     "확인",
+     "10.81 N·m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "제어기",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "10.81"
+      ],
+      "labels": [
+       "α",
+       "τ"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "위로"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "?"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "운동 방정식",
+      "foot": "to"
+     },
+     "inverse": {
+      "from": "a",
+      "to": "r",
+      "relation": true,
+      "label": "역동역학"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "5 N·m"
+     }
+    },
+    "memo": null
+   },
+   "description": "위로 2 rad/s²를 내려면 10.81 N·m가 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순동역학",
+   "role": "답",
+   "title": "토크를 알면 움직임을 구할 수 있습니다",
+   "body": "토크에서 각가속도를 구하는 계산이 순동역학입니다. 5 N·m에서 버티는 데 드는 9.81 N·m를 빼고 0.5로 나눕니다. 각가속도가 −9.62 rad/s²이므로 멈춰 있던 팔이 아래로 떨어지기 시작합니다.",
+   "takeaway": "τ가 5인 쪽에서 α의 부호를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "순동역학"
+    ],
+    [
+     "조건",
+     "(5 − 9.81) ÷ 0.5"
+    ],
+    [
+     "확인",
+     "−9.62 rad/s/s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "제어기",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "10.81"
+      ],
+      "labels": [
+       "α",
+       "τ"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "위로"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "−9.62"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "아래로 떨어짐"
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "운동 방정식",
+      "foot": "to"
+     },
+     "inverse": {
+      "from": "a",
+      "to": "r",
+      "relation": true,
+      "label": "역동역학"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "순동역학"
+     }
+    },
+    "memo": null
+   },
+   "description": "5 N·m만 내면 각가속도는 −9.62 rad/s²라 아래로 움직인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "제어기",
+   "role": "사례",
+   "title": "목표를 먼저 아는 쪽을 찾습니다",
+   "body": "팔을 위로 가속하려는 제어기는 목표 각가속도 2 rad/s²를 압니다. 그 값을 먼저 넣고 모터에 줄 토크 10.81 N·m를 구합니다. 역동역학을 쓰는 방향입니다.",
+   "takeaway": "제어기 쪽에서 먼저 아는 칸을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "제어기"
+    ],
+    [
+     "조건",
+     "각가속도 α"
+    ],
+    [
+     "확인",
+     "토크 τ"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "제어기",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "10.81"
+      ],
+      "labels": [
+       "α",
+       "τ"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "위로"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "−9.62"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "아래로 떨어짐"
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "운동 방정식",
+      "foot": "to"
+     },
+     "inverse": {
+      "from": "a",
+      "to": "r",
+      "relation": true,
+      "label": "역동역학"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "순동역학"
+     }
+    },
+    "memo": null
+   },
+   "description": "제어기는 목표 α에서 τ를 구한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시뮬레이터",
+   "role": "사례",
+   "title": "토크를 먼저 아는 쪽을 찾습니다",
+   "body": "시뮬레이터에 모터 토크 5 N·m를 넣습니다. 순동역학으로 각가속도를 구하면 다음 순간 각속도가 어느 쪽으로 바뀔지 알 수 있습니다.",
+   "takeaway": "두 쪽에서 먼저 아는 값의 기호가 어떻게 다른가요?",
+   "chips": [
+    [
+     "대상",
+     "시뮬레이터"
+    ],
+    [
+     "조건",
+     "토크 τ"
+    ],
+    [
+     "확인",
+     "각가속도 α"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "제어기",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "10.81"
+      ],
+      "labels": [
+       "α",
+       "τ"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "위로"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "−9.62"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "아래로 떨어짐"
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "운동 방정식",
+      "foot": "to"
+     },
+     "inverse": {
+      "from": "a",
+      "to": "r",
+      "relation": true,
+      "label": "역동역학"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "순동역학"
+     }
+    },
+    "memo": null
+   },
+   "description": "시뮬레이터는 τ에서 α를 구한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여러 관절",
+   "role": "사례",
+   "title": "한 관절의 움직임이 다른 관절에도 영향을 줍니다",
+   "body": "여러 관절에서는 토크를 M(θ)θ̈ + c(θ, θ̇) + g(θ)로 씁니다. 그림에서는 각가속도를 α, 각속도를 ω로 표시합니다. M은 질량 행렬이고 g는 무게 항입니다. 각도 θ와 각속도 ω에 따른 c는 움직이는 관절끼리 서로 끌어당기는 효과를 담습니다.",
+   "takeaway": "여러 관절의 세 칸에서 연결을 나타내는 칸을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "여러 관절"
+    ],
+    [
+     "조건",
+     "M(θ)α+c(θ,ω)+g(θ)"
+    ],
+    [
+     "확인",
+     "c · 서로 끌어당김"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": true,
+      "name": "여러 관절 α → τ",
+      "nameSide": "below",
+      "cells": [
+       "M",
+       "c",
+       "g"
+      ],
+      "labels": [
+       "질량",
+       "연결",
+       "무게"
+      ],
+      "marked": [
+       1
+      ],
+      "sub": "ω = dθ/dt"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "−9.62"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "아래로 떨어짐"
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "운동 방정식",
+      "foot": "to"
+     },
+     "inverse": {
+      "from": "a",
+      "to": "r",
+      "relation": true,
+      "label": "역동역학"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "순동역학"
+     }
+    },
+    "memo": null
+   },
+   "description": "여러 관절이면 서로 끌어당기는 효과가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 방향",
+   "role": "정리",
+   "title": "아는 값이 계산 방향을 정합니다",
+   "body": "같은 운동 방정식에서 목표 움직임을 넣으면 토크를 구하고 토크를 넣으면 움직임을 구합니다. 한 관절 예에서 위로 2 rad/s²를 내려면 10.81 N·m가 필요합니다. 5 N·m만 내면 팔은 아래로 떨어집니다.",
+   "takeaway": "운동 방정식을 기준으로 두 계산의 방향을 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "두 방향"
+    ],
+    [
+     "조건",
+     "2 → 10.81 N·m"
+    ],
+    [
+     "확인",
+     "5 → −9.62 rad/s/s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       0
+      ],
+      "links": [
+       1
+      ],
+      "name": "팔 I=0.5",
+      "nameSide": "right"
+     },
+     "m": {
+      "type": "motor",
+      "name": "모터",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "제어기",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "10.81"
+      ],
+      "labels": [
+       "α",
+       "τ"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "sub": "위로"
+     },
+     "f": {
+      "type": "slots-row",
+      "wide": 2,
+      "name": "시뮬레이터",
+      "nameSide": "below",
+      "cells": [
+       "5",
+       "−9.62"
+      ],
+      "labels": [
+       "τ",
+       "α"
+      ],
+      "marked": [
+       0
+      ],
+      "sub": "아래로 떨어짐"
+     }
+    },
+    "links": {
+     "eq": {
+      "from": "m",
+      "to": "a",
+      "relation": true,
+      "label": "운동 방정식",
+      "foot": "to"
+     },
+     "inverse": {
+      "from": "a",
+      "to": "r",
+      "relation": true,
+      "label": "역동역학"
+     },
+     "forward": {
+      "from": "m",
+      "to": "f",
+      "relation": true,
+      "label": "순동역학"
+     }
+    },
+    "memo": null
+   },
+   "description": "2 rad/s²에는 10.81 N·m가 필요하고 5 N·m로는 아래로 떨어진다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["motor", "robot-arm", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "m": [-22.5, 0], "r": [0, -22.5], "f": [-22.5, -21]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.72});
+</script>
+</body>
+</html>
