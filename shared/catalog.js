@@ -7707,6 +7707,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "computer-vision/shading-reflectance"
+            },
+            {
+              "id": "9",
+              "ref": "computer-vision/color-constancy-white-balance"
             }
           ]
         }
@@ -26864,6 +26868,19 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "computer-vision/shading-reflectance.html"
+        },
+        {
+          "id": "color-constancy-white-balance",
+          "title": "화이트 밸런스",
+          "titleEn": "White balance",
+          "question": "흰 종이가 한낮 햇빛 아래서는 (240, 240, 240), 밤 전구 아래서는 (250, 200, 140)으로 찍혔는데 사람은 둘 다 흰 종이로 본다면, 카메라는 이것을 어떻게 흉내 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/shading-reflectance",
+            "computing-basics/media",
+            "computing-basics/data-bias"
+          ],
+          "page": "computer-vision/color-constancy-white-balance.html"
         }
       ]
     },
@@ -28621,6 +28638,7 @@ const courseCatalog = {
     "computer-vision/lens-depth-of-field": "computer-vision",
     "computer-vision/camera-matrix": "computer-vision",
     "computer-vision/shading-reflectance": "computer-vision",
+    "computer-vision/color-constancy-white-balance": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
