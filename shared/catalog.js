@@ -6546,10 +6546,14 @@ const courseCatalog = {
             },
             {
               "id": "18",
-              "ref": "kubernetes/replicas"
+              "ref": "kubernetes/restart-backoff"
             },
             {
               "id": "19",
+              "ref": "kubernetes/replicas"
+            },
+            {
+              "id": "20",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6562,7 +6566,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6575,7 +6579,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6588,7 +6592,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "kubernetes/pod-scheduling"
             }
           ]
@@ -6601,11 +6605,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23541,6 +23545,21 @@ const courseCatalog = {
           "page": "kubernetes/node-heartbeat.html"
         },
         {
+          "id": "restart-backoff",
+          "title": "죽을 때마다 두 배로 길어지는 기다림",
+          "titleEn": "A wait that doubles with every crash",
+          "question": "시작하자마자 죽는 컨테이너를, kubelet 은 몇 번이나 얼마나 기다렸다가 다시 띄울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-phases",
+            "kubernetes/node-agents",
+            "linux/units",
+            "parallel-distributed/retry-backoff",
+            "os/lifecycle"
+          ],
+          "page": "kubernetes/restart-backoff.html"
+        },
+        {
           "id": "pod-scheduling",
           "title": "파드 스케줄링",
           "titleEn": "Pod scheduling",
@@ -26488,6 +26507,7 @@ const courseCatalog = {
     "kubernetes/namespaces": "kubernetes",
     "kubernetes/pods": "kubernetes",
     "kubernetes/pod-phases": "kubernetes",
+    "kubernetes/restart-backoff": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
