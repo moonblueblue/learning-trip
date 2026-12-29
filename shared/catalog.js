@@ -7509,6 +7509,10 @@ const courseCatalog = {
             },
             {
               "id": "56",
+              "ref": "ai-search-reasoning/conditional-independence"
+            },
+            {
+              "id": "57",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7521,15 +7525,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26663,6 +26667,20 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "ai-search-reasoning/joint-inference.html"
+        },
+        {
+          "id": "conditional-independence",
+          "title": "조건부 독립",
+          "titleEn": "Conditional independence",
+          "question": "충치가 있다는 것을 이미 안다면, 이가 아프다는 사실이 '도구에 걸릴' 확률을 더 바꿀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/joint-inference",
+            "math/independence",
+            "math/conditional",
+            "math/joint-distributions"
+          ],
+          "page": "ai-search-reasoning/conditional-independence.html"
         }
       ]
     },
@@ -29116,6 +29134,7 @@ const courseCatalog = {
     "ai-search-reasoning/contingent-replanning": "ai-search-reasoning",
     "ai-search-reasoning/degrees-of-belief": "ai-search-reasoning",
     "ai-search-reasoning/joint-inference": "ai-search-reasoning",
+    "ai-search-reasoning/conditional-independence": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
