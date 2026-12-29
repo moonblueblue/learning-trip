@@ -7429,6 +7429,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "ai-search-reasoning/case-model-reasoning"
+            },
+            {
+              "id": "47",
+              "ref": "ai-search-reasoning/frame-problem"
             }
           ]
         },
@@ -7440,7 +7444,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7453,15 +7457,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -7642,6 +7646,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "computer-vision/vanishing-points"
+            },
+            {
+              "id": "6",
+              "ref": "computer-vision/lens-depth-of-field"
             }
           ]
         }
@@ -26170,6 +26178,19 @@ const courseCatalog = {
             "ai-intro/model-based"
           ],
           "page": "ai-search-reasoning/case-model-reasoning.html"
+        },
+        {
+          "id": "frame-problem",
+          "title": "프레임 문제",
+          "titleEn": "Frame problem",
+          "question": "창고 로봇이 상자 하나를 옮겼다고 적은 뒤, 옮기지 않은 상자 99개가 제자리에 그대로라는 것은 어떻게 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/ontology",
+            "ai-search-reasoning/predicate-encoding",
+            "ai-search-reasoning/knowledge-base"
+          ],
+          "page": "ai-search-reasoning/frame-problem.html"
         }
       ]
     },
@@ -26559,6 +26580,17 @@ const courseCatalog = {
             "computer-vision/pinhole-focal-length"
           ],
           "page": "computer-vision/vanishing-points.html"
+        },
+        {
+          "id": "lens-depth-of-field",
+          "title": "피사계 심도",
+          "titleEn": "Depth of field",
+          "question": "구멍 하나짜리 사진기의 구멍을 키우면 사진이 밝아지는 대신 흐려지는데, 렌즈를 끼운 카메라는 어떻게 밝으면서도 또렷하고, 그 대가로 무엇을 잃을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/pinhole-focal-length"
+          ],
+          "page": "computer-vision/lens-depth-of-field.html"
         }
       ]
     },
@@ -28191,6 +28223,7 @@ const courseCatalog = {
     "ai-search-reasoning/semantic-networks": "ai-search-reasoning",
     "ai-search-reasoning/default-reasoning": "ai-search-reasoning",
     "ai-search-reasoning/case-model-reasoning": "ai-search-reasoning",
+    "ai-search-reasoning/frame-problem": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
@@ -28221,6 +28254,7 @@ const courseCatalog = {
     "computer-vision/where-vision": "computer-vision",
     "computer-vision/pinhole-focal-length": "computer-vision",
     "computer-vision/vanishing-points": "computer-vision",
+    "computer-vision/lens-depth-of-field": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
