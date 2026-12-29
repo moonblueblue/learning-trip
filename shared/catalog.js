@@ -7558,6 +7558,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "ai-search-reasoning/hmm-viterbi"
+            },
+            {
+              "id": "64",
+              "ref": "ai-search-reasoning/kalman-filter"
             }
           ]
         },
@@ -7569,15 +7573,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -7970,6 +7974,19 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "reinforcement-learning/contextual-bandit"
+            }
+          ]
+        },
+        {
+          "id": "02",
+          "title": "마르코프 결정 과정과 가치",
+          "titleEn": "MDPs & values",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "8",
+              "ref": "reinforcement-learning/mdp-dynamics"
             }
           ]
         }
@@ -26934,6 +26951,21 @@ const courseCatalog = {
             "ai-search-reasoning/conditional-independence"
           ],
           "page": "ai-search-reasoning/d-separation.html"
+        },
+        {
+          "id": "kalman-filter",
+          "title": "칼만 필터",
+          "titleEn": "Kalman filter",
+          "question": "창고의 곧은 통로를 따라 움직이는 수레의 위치처럼 상태가 이어진 값이면, 우산 표 같은 작은 표 대신 무엇으로 믿음을 적고 따라갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-estimation",
+            "ai-search-reasoning/transition-probability-markov",
+            "math/continuous-normal",
+            "math/variance",
+            "ai-intro/continuous"
+          ],
+          "page": "ai-search-reasoning/kalman-filter.html"
         }
       ]
     },
@@ -27833,6 +27865,23 @@ const courseCatalog = {
             "math/expectation"
           ],
           "page": "reinforcement-learning/contextual-bandit.html"
+        },
+        {
+          "id": "mdp-dynamics",
+          "title": "마르코프 결정 과정",
+          "titleEn": "Markov decision process",
+          "question": "미끄러운 바닥의 로봇청소기가 '오른쪽으로'를 하면 열 번에 여덟 번만 옆 칸으로 가고 두 번은 제자리에 남으며 먼지를 빨아들이면 +1 을 받는다면, 이 청소기의 문제를 표 한 장에 어떻게 빠짐없이 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-space",
+            "ai-intro/stochastic",
+            "ai-search-reasoning/transition-probability-markov",
+            "ai-search-reasoning/stochastic-opponent-expectimax",
+            "ai-intro/continuous",
+            "reinforcement-learning/what-rl-does",
+            "math/conditional"
+          ],
+          "page": "reinforcement-learning/mdp-dynamics.html"
         }
       ]
     },
@@ -29522,6 +29571,7 @@ const courseCatalog = {
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/state-estimation": "ai-search-reasoning",
     "ai-search-reasoning/hmm-viterbi": "ai-search-reasoning",
+    "ai-search-reasoning/kalman-filter": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
@@ -29587,6 +29637,7 @@ const courseCatalog = {
     "reinforcement-learning/explore-exploit": "reinforcement-learning",
     "reinforcement-learning/epsilon-greedy-exploration": "reinforcement-learning",
     "reinforcement-learning/contextual-bandit": "reinforcement-learning",
+    "reinforcement-learning/mdp-dynamics": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",

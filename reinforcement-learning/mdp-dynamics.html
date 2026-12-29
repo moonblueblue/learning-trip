@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="미끄러운 바닥의 로봇청소기가 '오른쪽으로'를 하면 열 번에 여덟 번만 옆 칸으로 가고 두 번은 제자리에 남으며 먼지를 빨아들이면 +1 을 받는다면, 이 청소기의 문제를 표 한 장에 어떻게 빠짐없이 적을까요?">
+<title>마르코프 결정 과정</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ef174a2281694d47"></script>
+<script defer blocking="render" src="./mdp-dynamics.en.js?v=577f501a7bb997d7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 마르코프 결정 과정과 가치</p>
+    <h1>마르코프 결정 과정</h1>
+    <p>미끄러운 바닥의 로봇청소기가 '오른쪽으로'를 하면 열 번에 여덟 번만 옆 칸으로 가고 두 번은 제자리에 남으며 먼지를 빨아들이면 +1 을 받는다면, 이 청소기의 문제를 표 한 장에 어떻게 빠짐없이 적을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">선택 뒤의 두 결과</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">선택 뒤의 두 결과</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/mdp-dynamics.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼칸에서 시작한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "미끄러운 바닥의 로봇청소기가 '오른쪽으로'를 하면 열 번에 여덟 번만 옆 칸으로 가고 두 번은 제자리에 남으며 먼지를 빨아들이면 +1 을 받는다면, 이 청소기의 문제를 표 한 장에 어떻게 빠짐없이 적을까요?",
+ "terms": [
+  {
+   "term": "마르코프 결정 과정",
+   "meaning": "현재 상태와 행동으로 다음 상태와 보상의 확률이 정해지는 문제",
+   "step": 6
+  },
+  {
+   "term": "행동 공간",
+   "meaning": "선택할 수 있는 모든 행동",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미끄러운 방",
+   "role": "문제",
+   "title": "오른쪽으로 가면 꼭 옮겨질까요?",
+   "body": "두 칸에 모두 먼지가 있고 청소기는 왼칸에 있습니다. 이 초기 상태를 A라고 합시다. 오른쪽으로 가면 열 번 중 여덟 번꼴로 오른칸에 도착하고 두 번은 미끄러져 그대로입니다. 먼지를 빨아들이면 보상 +1을 받습니다. 이 규칙들을 어떻게 기록할까요?",
+   "takeaway": "오른쪽으로에서 뻗은 두 선을 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "미끄러운 방"
+    ],
+    [
+     "조건",
+     "A 왼칸 먼지 둘"
+    ],
+    [
+     "확인",
+     "흡입 +1도 기록?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "다음·보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "행동",
+        "오른쪽"
+       ],
+       [
+        "0.8",
+        "B 0"
+       ],
+       [
+        "0.2",
+        "A 0"
+       ]
+      ],
+      "marked": [],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A에서 오른쪽을 골라도 결과는 두 가지다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오른쪽 한 줄",
+   "role": "해 보기",
+   "title": "미끄러질 때도 표에 넣습니다",
+   "body": "두 칸에 먼지가 남고 청소기가 오른칸에 있는 상태를 B라고 합시다. 표의 각 칸은 다음 상태와 보상을 이 순서로 보여 줍니다. 이동만 하면 먼지는 그대로여서 두 갈래의 보상은 모두 0입니다.",
+   "takeaway": "초록 두 칸을 원판 둘과 맞춰 보세요.",
+   "chips": [
+    [
+     "대상",
+     "오른쪽 한 줄"
+    ],
+    [
+     "조건",
+     "B 8/10 · A 2/10"
+    ],
+    [
+     "확인",
+     "0.8 + 0.2 = 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "다음·보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "행동",
+        "오른쪽"
+       ],
+       [
+        "0.8",
+        "B 0"
+       ],
+       [
+        "0.2",
+        "A 0"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B에 0.8, A에 0.2를 배정한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "왼쪽 벽",
+   "role": "해 보기",
+   "title": "두 갈래가 같은 상태에 닿습니다",
+   "body": "왼칸에서 왼쪽으로 가면 벽이 막습니다. 움직이려 해도 미끄러져도 결과는 A와 보상 0입니다. 표에서 똑같은 결과가 두 번 나오면 그 확률을 더합니다. 그림 아래 두 원판은 비교를 위해 오른쪽 행동의 결과를 그대로 보여 줍니다.",
+   "takeaway": "왼쪽 줄의 두 칸을 나란히 보세요.",
+   "chips": [
+    [
+     "대상",
+     "왼쪽 벽"
+    ],
+    [
+     "조건",
+     "0.8 + 0.2 = 1"
+    ],
+    [
+     "확인",
+     "A 확률 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "다음·보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "행동",
+        "왼쪽",
+        "오른쪽",
+        "흡입"
+       ],
+       [
+        "0.8",
+        "A 0",
+        "B 0",
+        "C +1"
+       ],
+       [
+        "0.2",
+        "A 0",
+        "A 0",
+        "C +1"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽은 확률 1로 A에 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼지 흡입",
+   "role": "해 보기",
+   "title": "보상이 달라지는 줄을 찾습니다",
+   "body": "현재 칸의 먼지를 빨아들이면 왼칸은 깨끗하고 오른칸에만 먼지가 남습니다. 청소기는 왼칸에 있습니다. 이 상태를 C라고 합시다. 흡입은 항상 성공하므로 두 칸 모두 C와 +1입니다. 이미 깨끗한 칸에서 흡입하면 보상은 0입니다.",
+   "takeaway": "흡입 줄의 +1을 찾아보세요.",
+   "chips": [
+    [
+     "대상",
+     "먼지 흡입"
+    ],
+    [
+     "조건",
+     "C 오른칸만 먼지"
+    ],
+    [
+     "확인",
+     "C +1 확률 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "다음·보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "행동",
+        "왼쪽",
+        "오른쪽",
+        "흡입"
+       ],
+       [
+        "0.8",
+        "A 0",
+        "B 0",
+        "C +1"
+       ],
+       [
+        "0.2",
+        "A 0",
+        "A 0",
+        "C +1"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "흡입은 확률 1로 C와 +1을 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상태 8개",
+   "role": "해 보기",
+   "title": "한 상태의 세 줄을 여덟 번 씁니다",
+   "body": "위치는 두 곳이고 두 칸은 각각 깨끗하거나 더럽습니다. 그래서 상태 전체 S에는 2 × 2 × 2 = 8가지가 있습니다. 각 상태에서 선택할 행동 전체 A는 왼쪽, 오른쪽, 흡입입니다. 초기 상태의 이름 A와 행동 집합 기호 A는 문맥으로 구분합니다.",
+   "takeaway": "초기 상태에서 가능한 세 행동을 세어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "상태 8개"
+    ],
+    [
+     "조건",
+     "위치 2 × 먼지 2²"
+    ],
+    [
+     "확인",
+     "8 × 3 = 24줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "다음·보상",
+      "nameSide": "left",
+      "rows": [
+       [
+        "행동",
+        "왼쪽",
+        "오른쪽",
+        "흡입"
+       ],
+       [
+        "0.8",
+        "A 0",
+        "B 0",
+        "C +1"
+       ],
+       [
+        "0.2",
+        "A 0",
+        "A 0",
+        "C +1"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "상태와 행동의 짝마다 한 줄씩 24줄이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "마르코프 가정",
+   "role": "답",
+   "title": "지금 상태와 행동으로 한 줄을 찾습니다",
+   "body": "지금 상태 s와 행동 a만 알면 다음 상태 s′와 보상 r의 확률 p(s′, r ∣ s, a)가 정해진다는 것이 마르코프 가정입니다. A에 그대로 남았든 B에서 A로 돌아왔든 지금 A에서 오른쪽을 고르면 두 줄의 결과가 같습니다. 그래서 경로를 따로 적지 않습니다. 상태들, 행동들, 이 표와 초기 상태로 나타낸 문제를 마르코프 결정 과정이라고 합니다. 영어 머리글자는 MDP입니다.",
+   "takeaway": "두 경로에서 A에 도착해 오른쪽을 골랐을 때의 초록 칸을 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "마르코프 가정"
+    ],
+    [
+     "조건",
+     "현재 상태와 행동만"
+    ],
+    [
+     "확인",
+     "다른 길도 같은 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "p(s′, r ∣ s, a)",
+      "nameSide": "left",
+      "rows": [
+       [
+        "경로",
+        "A→A",
+        "B→A"
+       ],
+       [
+        "0.8",
+        "B 0",
+        "B 0"
+       ],
+       [
+        "0.2",
+        "A 0",
+        "A 0"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "z": {
+      "type": "zone",
+      "name": "마르코프 결정 과정",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "b",
+       "c"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 13
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지금 상태와 행동만으로 다음 상태와 보상의 확률을 찾는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기대 미니맥스",
+   "role": "사례",
+   "title": "행동을 고른 뒤에 갈라집니다",
+   "body": "마르코프 연쇄에서는 고를 행동 없이 상태에서 다음 상태로 넘어갑니다. 여기서는 내가 먼저 오른쪽을 고릅니다. 그 뒤에는 기대 미니맥스의 우연 노드처럼 확률에 따라 결과가 갈립니다. 미끄러질지까지 내가 정할 수는 없습니다.",
+   "takeaway": "오른쪽으로를 고른 뒤 제자리에 남는 선과 연쇄 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "기대 미니맥스"
+    ],
+    [
+     "조건",
+     "마르코프 연쇄와 비교"
+    ],
+    [
+     "확인",
+     "선택 → 우연 노드"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "선택 뒤 우연",
+      "nameSide": "left",
+      "rows": [
+       [
+        "유형",
+        "연쇄",
+        "결정"
+       ],
+       [
+        "행동",
+        "없음",
+        "오른쪽"
+       ],
+       [
+        "다음",
+        "A·B",
+        "A·B"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        2
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "z": {
+      "type": "zone",
+      "name": "마르코프 결정 과정",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "b",
+       "c"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 13
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "선택 뒤에 우연 노드처럼 갈린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "로봇 팔과 바둑",
+   "role": "사례",
+   "title": "고를 수 있는 행동을 모읍니다",
+   "body": "에이전트가 고를 수 있는 행동 전체가 행동 공간입니다. 청소기의 세 행동과 빈 바둑판의 착점 19 × 19 = 361개는 하나씩 셀 수 있어 이산입니다. 로봇 팔 관절에 가하는 힘을 범위 안의 어떤 실수로도 정할 수 있다면 연속입니다.",
+   "takeaway": "표에서 개수를 적지 않은 줄을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "로봇 팔과 바둑"
+    ],
+    [
+     "조건",
+     "이산 361자리"
+    ],
+    [
+     "확인",
+     "관절 힘은 연속"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "행동 공간",
+      "nameSide": "left",
+      "rows": [
+       [
+        "대상",
+        "청소기",
+        "바둑",
+        "힘"
+       ],
+       [
+        "수",
+        "3",
+        "361",
+        "연속"
+       ]
+      ],
+      "marked": [
+       [
+        1,
+        3
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "z": {
+      "type": "zone",
+      "name": "마르코프 결정 과정",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "b",
+       "c"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 13
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 행동과 361자리는 이산이고 관절 힘은 연속이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 상태와 보상",
+   "role": "정리",
+   "title": "각 줄의 확률이 1인지 확인합니다",
+   "body": "초기 상태 A를 표시한 뒤 상태와 행동의 짝마다 다음 상태, 보상, 확률을 기록합니다. 오른쪽은 두 결과로 갈리고 왼쪽과 흡입은 같은 결과의 확률을 합칩니다. 어느 줄에서든 확률의 합이 1이어야 빠뜨린 경우가 없습니다.",
+   "takeaway": "초록색 행동 공간의 각 줄에서 위의 두 확률을 더하세요.",
+   "chips": [
+    [
+     "대상",
+     "다음 상태와 보상"
+    ],
+    [
+     "조건",
+     "8 × 3 = 24줄"
+    ],
+    [
+     "확인",
+     "줄마다 확률 합 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "robot-vacuum",
+      "name": "청소기 초기 상태 A"
+     },
+     "a": {
+      "type": "node",
+      "name": "오른쪽으로",
+      "icon": "arrow-right",
+      "nameSide": "right",
+      "shape": "ellipse"
+     },
+     "t": {
+      "type": "sheet",
+      "name": "행동 공간 첫 열",
+      "nameSide": "left",
+      "rows": [
+       [
+        "행동",
+        "왼쪽",
+        "오른쪽",
+        "흡입"
+       ],
+       [
+        "0.8",
+        "A 0",
+        "B 0",
+        "C +1"
+       ],
+       [
+        "0.2",
+        "A 0",
+        "A 0",
+        "C +1"
+       ]
+      ],
+      "marked": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "markTuck": 5,
+      "rules": false
+     },
+     "b": {
+      "type": "node",
+      "name": "B 오른칸",
+      "sub": "0.8 · 보상 0",
+      "icon": "arrow-right",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "c": {
+      "type": "node",
+      "name": "A 제자리",
+      "sub": "0.2 · 보상 0",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 23
+     },
+     "z": {
+      "type": "zone",
+      "name": "마르코프 결정 과정",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "b",
+       "c"
+      ],
+      "cut": true,
+      "clear": "all",
+      "room": 13
+     }
+    },
+    "links": {
+     "m": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "t": {
+      "from": "t",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "초기 상태와 8 × 3줄의 표에 다음 상태와 보상의 확률을 모두 적는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "robot-vacuum", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [-14, 0], "a": [0, 0], "b": [0, -14], "c": [14, 0], "t": [0, 15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>
