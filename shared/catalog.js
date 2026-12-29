@@ -6260,6 +6260,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "storage/multipath"
+            },
+            {
+              "id": "38",
+              "ref": "storage/san-access"
             }
           ]
         },
@@ -6271,19 +6275,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/buckets"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/object-versions"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/storage-classes"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/object-lock"
             }
           ]
@@ -6296,19 +6300,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6321,19 +6325,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/clones"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6346,35 +6350,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/backup-window"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/dedup"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6387,11 +6391,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "storage/sanitization"
             }
           ]
@@ -22466,6 +22470,23 @@ const courseCatalog = {
           "page": "storage/multipath.html"
         },
         {
+          "id": "san-access",
+          "title": "SAN 접근 제한",
+          "titleEn": "SAN access",
+          "question": "저장 네트워크에 붙은 서버 스무 대 가운데 회계 서버만 회계 볼륨을 보게 하려면, 어디에서 막아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/multipath",
+            "storage/iscsi",
+            "network/vlan",
+            "network/dmz",
+            "os/access-matrix",
+            "os/pagecache",
+            "server-cloud/fencing"
+          ],
+          "page": "storage/san-access.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -25721,6 +25742,7 @@ const courseCatalog = {
     "storage/das-san-nas": "storage",
     "storage/iscsi": "storage",
     "storage/multipath": "storage",
+    "storage/san-access": "storage",
     "storage/buckets": "storage",
     "storage/object-versions": "storage",
     "storage/storage-classes": "storage",
