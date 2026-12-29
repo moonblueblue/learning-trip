@@ -7743,6 +7743,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "machine-learning/logistic-log-loss"
+            },
+            {
+              "id": "34",
+              "ref": "machine-learning/decision-boundary"
             }
           ]
         }
@@ -27306,6 +27310,19 @@ const courseCatalog = {
             "math/maximum-likelihood"
           ],
           "page": "machine-learning/logistic-log-loss.html"
+        },
+        {
+          "id": "decision-boundary",
+          "title": "결정 경계",
+          "titleEn": "Decision boundary",
+          "question": "진동과 온도 두 특징으로 고장 확률을 내는 모델에서, 확률이 정확히 0.5 가 되는 점들을 이으면 어떤 모양이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/logistic-regression",
+            "machine-learning/feature-crosses",
+            "machine-learning/feature-vector"
+          ],
+          "page": "machine-learning/decision-boundary.html"
         }
       ]
     },
@@ -29375,6 +29392,7 @@ const courseCatalog = {
     "machine-learning/hyperparameter-search": "machine-learning",
     "machine-learning/logistic-regression": "machine-learning",
     "machine-learning/logistic-log-loss": "machine-learning",
+    "machine-learning/decision-boundary": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
