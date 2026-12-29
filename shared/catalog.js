@@ -6986,6 +6986,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "devops/budget-policy"
+            },
+            {
+              "id": "42",
+              "ref": "devops/alerts"
             }
           ]
         },
@@ -6997,15 +7001,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/throughput"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/instability"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25734,6 +25738,19 @@ const courseCatalog = {
             "software-engineering/stakeholders"
           ],
           "page": "devops/budget-policy.html"
+        },
+        {
+          "id": "alerts",
+          "title": "경보",
+          "titleEn": "Alert",
+          "question": "주문 서비스에 문제가 생겼을 때, 어떤 일에는 새벽에 사람을 깨우고 어떤 일은 아침까지 기다리게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/black-white-box",
+            "devops/golden-signals",
+            "linux/disk-full"
+          ],
+          "page": "devops/alerts.html"
         }
       ]
     },
@@ -30249,6 +30266,7 @@ const courseCatalog = {
     "devops/slo": "devops",
     "devops/error-budget": "devops",
     "devops/budget-policy": "devops",
+    "devops/alerts": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
