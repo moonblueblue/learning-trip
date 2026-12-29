@@ -7618,6 +7618,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "machine-learning/validation-set"
+            },
+            {
+              "id": "24",
+              "ref": "machine-learning/fit-diagnosis"
             }
           ]
         }
@@ -26682,6 +26686,22 @@ const courseCatalog = {
             "math/point-estimation"
           ],
           "page": "machine-learning/validation-set.html"
+        },
+        {
+          "id": "fit-diagnosis",
+          "title": "과적합",
+          "titleEn": "Overfitting",
+          "question": "기온 10~30 ℃ 기록 10일에 직선, 3차 곡선, 9차 곡선을 맞추면, 학습 세트와 검증 세트의 손실은 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/validation-set",
+            "machine-learning/holdout-test",
+            "machine-learning/feature-crosses",
+            "machine-learning/learning-rate",
+            "machine-learning/minibatch-epoch",
+            "machine-learning/squared-error"
+          ],
+          "page": "machine-learning/fit-diagnosis.html"
         }
       ]
     },
@@ -28569,6 +28589,7 @@ const courseCatalog = {
     "machine-learning/feature-crosses": "machine-learning",
     "machine-learning/holdout-test": "machine-learning",
     "machine-learning/validation-set": "machine-learning",
+    "machine-learning/fit-diagnosis": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
