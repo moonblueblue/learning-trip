@@ -7373,6 +7373,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "machine-learning/examples-features-labels"
+            },
+            {
+              "id": "6",
+              "ref": "machine-learning/prediction-row"
             }
           ]
         }
@@ -25509,6 +25513,19 @@ const courseCatalog = {
             "programming/dictionaries"
           ],
           "page": "machine-learning/examples-features-labels.html"
+        },
+        {
+          "id": "prediction-row",
+          "title": "예측할 한 줄",
+          "titleEn": "Prediction row",
+          "question": "내일 판매 개수를 오늘 밤 9시에 맞혀야 한다면, '내일의 실제 기온'과 '내일 오후에 팔린 콘 수'를 특징으로 넣어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/examples-features-labels",
+            "machine-learning/ml-workflow",
+            "machine-learning/learn-from-examples"
+          ],
+          "page": "machine-learning/prediction-row.html"
         }
       ]
     },
@@ -26981,6 +26998,7 @@ const courseCatalog = {
     "machine-learning/ml-workflow": "machine-learning",
     "machine-learning/when-to-use-ml": "machine-learning",
     "machine-learning/examples-features-labels": "machine-learning",
+    "machine-learning/prediction-row": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
