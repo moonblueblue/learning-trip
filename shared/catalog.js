@@ -6504,6 +6504,19 @@ const courseCatalog = {
               "ref": "kubernetes/namespaces"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "파드와 롤아웃",
+          "titleEn": "Pods & rollouts",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "16",
+              "ref": "kubernetes/pods"
+            }
+          ]
         }
       ]
     },
@@ -23145,6 +23158,21 @@ const courseCatalog = {
           "page": "kubernetes/labels-selectors.html"
         },
         {
+          "id": "pods",
+          "title": "다시 띄우면 이름과 주소가 바뀌는 묶음",
+          "titleEn": "The bundle whose name and address change when it is started again",
+          "question": "주문 앱 컨테이너 하나를 클러스터에 띄우면 그것은 무엇에 싸여 어느 워커 노드에서 어떤 IP 로 뜨고, 다시 띄우면 무엇이 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/node-agents",
+            "kubernetes/api-objects",
+            "linux/veth-bridge",
+            "linux/interfaces",
+            "os/virtualization"
+          ],
+          "page": "kubernetes/pods.html"
+        },
+        {
           "id": "namespaces",
           "title": "이름이 겹치지 않는 칸",
           "titleEn": "Compartments where names do not repeat",
@@ -25963,6 +25991,7 @@ const courseCatalog = {
     "kubernetes/kubectl-apply": "kubernetes",
     "kubernetes/labels-selectors": "kubernetes",
     "kubernetes/namespaces": "kubernetes",
+    "kubernetes/pods": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",

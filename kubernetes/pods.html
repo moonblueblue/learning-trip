@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="주문 앱 컨테이너 하나를 클러스터에 띄우면 그것은 무엇에 싸여 어느 워커 노드에서 어떤 IP 로 뜨고, 다시 띄우면 무엇이 바뀔까요?">
+<title>다시 띄우면 이름과 주소가 바뀌는 묶음</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d5803a323c67651f"></script>
+<script defer blocking="render" src="./pods.en.js?v=506ec7327808e807"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 파드</p>
+    <h1>다시 띄우면 이름과 주소가 바뀌는 묶음</h1>
+    <p>주문 앱 컨테이너 하나를 클러스터에 띄우면 그것은 무엇에 싸여 어느 워커 노드에서 어떤 IP 로 뜨고, 다시 띄우면 무엇이 바뀔까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">컨테이너를 감싼 묶음</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">컨테이너를 감싼 묶음</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/pods.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// Pod는 API 오브젝트의 종류 이름이고, 매니페스트의 containers: 칸에 그 파드가 돌릴 컨테이너를 적는다. localhost는 자기 자신을 가리키는 이름으로, 루프백 주소로 통한다. 이름 뒤의 다섯 글자와 IP 주소는 예이고, 띄울 때마다 새로 정해진다. 새 파드가 같은 워커 노드에 놓일 수도 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "주문 앱 컨테이너 하나를 클러스터에 띄우면 그것은 무엇에 싸여 어느 워커 노드에서 어떤 IP 로 뜨고, 다시 띄우면 무엇이 바뀔까요?",
+ "terms": [
+  {
+   "term": "파드",
+   "meaning": "쿠버네티스가 띄우는 가장 작은 단위. 네트워크 네임스페이스와 저장 공간을 함께 쓰고 늘 한 워커 노드에 함께 놓이는 컨테이너 하나 이상의 묶음이며, IP 주소 하나를 받는다",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "띄운 뒤",
+   "role": "문제",
+   "title": "컨테이너가 무언가에 싸여 떴습니다",
+   "body": "주문 앱 컨테이너 하나를 클러스터에 맡겼더니 워커 노드 A에서 떴습니다. 그런데 컨테이너 둘레에 무언가가 있습니다. 웹 앱이 주문을 보내려면 어느 주소로 보내야 할까요?",
+   "takeaway": "주문 앱 컨테이너를 두른 점선과, 웹 앱에서 온 점선 화살표를 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "?"
+    ],
+    [
+     "파드 IP",
+     "?"
+    ],
+    [
+     "워커 노드",
+     "A"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c1": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "c1",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "z1": {
+      "type": "zone",
+      "around": [
+       "c1",
+       "n1"
+      ],
+      "name": "감싼 것: ?",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 13
+     },
+     "a": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 A"
+     }
+    },
+    "links": {
+     "w1": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "w",
+      "to": "c1",
+      "via": [
+       [
+        0,
+        -13
+       ]
+      ]
+     },
+     "a1": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c1",
+      "to": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 웹 앱에서 점선 화살표가 주문 앱 컨테이너로 갑니다. 컨테이너는 감싼 것: ?라고 적힌 점선 구역 안에 있고 거기서 워커 노드 A로 선이 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "감싼 묶음",
+   "role": "해 보기",
+   "title": "컨테이너는 파드에 담겨 뜹니다",
+   "body": "쿠버네티스는 컨테이너를 바로 띄우지 않고 파드라는 묶음에 담아 띄웁니다. 파드는 이름 하나와 IP 주소 하나를 받고, 한 워커 노드에 통째로 놓입니다. 컨테이너가 하나뿐이어도 그렇습니다.",
+   "takeaway": "점선 구역에 붙은 이름과 IP 주소를 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "order-app-7b2kd"
+    ],
+    [
+     "파드 IP",
+     "10.244.1.7"
+    ],
+    [
+     "워커 노드",
+     "A"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c1": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false
+     },
+     "n1": {
+      "type": "label",
+      "at": "c1",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "z1": {
+      "type": "zone",
+      "around": [
+       "c1",
+       "n1"
+      ],
+      "name": "파드 order-app-7b2kd · IP 10.244.1.7",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 13,
+      "tone": "teal"
+     },
+     "a": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 A"
+     }
+    },
+    "links": {
+     "w1": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "w",
+      "to": "c1",
+      "via": [
+       [
+        0,
+        -13
+       ]
+      ]
+     },
+     "a1": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c1",
+      "to": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "점선 구역의 이름이 파드 order-app-7b2kd · IP 10.244.1.7로 바뀝니다. 안의 주문 앱 컨테이너와 워커 노드 A로 이어진 선은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주문 보내기",
+   "role": "해 보기",
+   "title": "파드의 IP로 보내면 주문 앱이 받습니다",
+   "body": "웹 앱이 10.244.1.7로 주문을 보냅니다. 이 주소는 컨테이너가 아니라 파드의 것이지만, 그 안의 주문 앱이 주문을 받습니다. 클러스터의 다른 앱은 이 주소로 파드에 닿습니다.",
+   "takeaway": "화살표에 적힌 주소와 파드 이름표의 IP를 맞춰 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "order-app-7b2kd"
+    ],
+    [
+     "파드 IP",
+     "10.244.1.7"
+    ],
+    [
+     "워커 노드",
+     "A"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c1": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n1": {
+      "type": "label",
+      "at": "c1",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "z1": {
+      "type": "zone",
+      "around": [
+       "c1",
+       "n1"
+      ],
+      "name": "파드 order-app-7b2kd · IP 10.244.1.7",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 13,
+      "tone": "teal"
+     },
+     "a": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 A"
+     }
+    },
+    "links": {
+     "w1": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "10.244.1.7",
+      "from": "w",
+      "to": "c1",
+      "via": [
+       [
+        0,
+        -13
+       ]
+      ]
+     },
+     "a1": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c1",
+      "to": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 앱에서 주문이 10.244.1.7이라고 적힌 화살표를 타고 파드 안 주문 앱 컨테이너로 갑니다. 컨테이너가 초록이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파드 지우기",
+   "role": "해 보기",
+   "title": "파드가 없어지면 그 주소도 끊깁니다",
+   "body": "이 파드를 지웠습니다. 파드는 고쳐 쓰는 것이 아니라 쓰고 버리는 것이라, 안의 컨테이너도 IP 주소도 함께 없어집니다. 웹 앱이 10.244.1.7로 보내는 주문은 이제 닿지 않습니다.",
+   "takeaway": "비어 버린 자리와 끊긴 화살표를 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "없음"
+    ],
+    [
+     "파드 IP",
+     "없음"
+    ],
+    [
+     "워커 노드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c1": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": "빈 자리",
+      "gone": true
+     },
+     "z1": {
+      "type": "zone",
+      "around": [
+       "c1"
+      ],
+      "name": "없어진 파드 7b2kd · IP 10.244.1.7",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 13,
+      "closed": true
+     },
+     "a": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 A"
+     }
+    },
+    "links": {
+     "w1": {
+      "from": "w",
+      "to": "c1",
+      "via": [
+       [
+        0,
+        -13
+       ]
+      ],
+      "cut": true
+     },
+     "a1": {
+      "reference": true,
+      "from": "c1",
+      "to": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "구역이 잿빛이 되고 이름이 없어진 파드 7b2kd · IP 10.244.1.7로 바뀌며, 컨테이너 자리는 점선으로 비었습니다. 웹 앱에서 온 화살표에는 가위표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 띄우기",
+   "role": "답",
+   "title": "같은 앱이 새 이름과 새 IP의 파드로 뜹니다",
+   "body": "다시 띄우면 옛 파드가 돌아오는 것이 아니라 새 파드가 생깁니다. 담긴 주문 앱은 같지만 이름 뒤 다섯 글자와 IP 주소가 바뀌고, 이번에는 워커 노드도 B입니다. 웹 앱은 새 주소로 보내야 주문이 닿습니다.",
+   "takeaway": "옛 파드와 새 파드에서 같은 것과 달라진 것을 짝지어 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "7b2kd → m4q9z"
+    ],
+    [
+     "파드 IP",
+     "1.7 → 2.9"
+    ],
+    [
+     "워커 노드",
+     "A → B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c1": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": "빈 자리",
+      "gone": true
+     },
+     "z1": {
+      "type": "zone",
+      "around": [
+       "c1"
+      ],
+      "name": "없어진 파드 7b2kd · IP 10.244.1.7",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 13,
+      "closed": true
+     },
+     "a": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 A"
+     },
+     "c2": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n2": {
+      "type": "label",
+      "at": "c2",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "z2": {
+      "type": "zone",
+      "around": [
+       "c2",
+       "n2"
+      ],
+      "name": "파드 order-app-m4q9z · IP 10.244.2.9",
+      "tone": "teal",
+      "clear": "all",
+      "room": 11
+     },
+     "b": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 B"
+     }
+    },
+    "links": {
+     "w1": {
+      "from": "w",
+      "to": "c1",
+      "via": [
+       [
+        0,
+        -13
+       ]
+      ],
+      "cut": true
+     },
+     "a1": {
+      "reference": true,
+      "from": "c1",
+      "to": "a"
+     },
+     "w2": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "10.244.2.9",
+      "from": "w",
+      "to": "c2",
+      "via": [
+       [
+        16,
+        -13
+       ]
+      ]
+     },
+     "b2": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c2",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 파드 order-app-m4q9z · IP 10.244.2.9 구역이 생기고 안에 주문 앱 컨테이너가 있습니다. 웹 앱의 주문이 10.244.2.9라고 적힌 화살표로 거기 닿고, 선이 워커 노드 B로 이어집니다. 왼쪽 위에는 비어 버린 옛 파드가 남아 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘을 담기",
+   "role": "사례",
+   "title": "한 파드의 컨테이너끼리는 localhost로 닿습니다",
+   "body": "이번에는 주문 앱과 로그 컨테이너를 한 파드에 담았습니다. 둘은 네트워크 네임스페이스를 함께 써서 IP 주소도 하나뿐입니다. 그래서 주문 앱은 밖으로 나가지 않고 localhost, 곧 자기 자신을 가리키는 루프백 주소로 로그를 넘깁니다.",
+   "takeaway": "컨테이너는 몇 개이고 IP는 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "order-log-r8t5w"
+    ],
+    [
+     "파드 IP",
+     "10.244.2.12"
+    ],
+    [
+     "워커 노드",
+     "B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c2": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n2": {
+      "type": "label",
+      "at": "c2",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 B"
+     },
+     "c3": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n3": {
+      "type": "label",
+      "at": "c3",
+      "dx": 3.7,
+      "dy": -4.2,
+      "text": "로그",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "z3": {
+      "type": "zone",
+      "around": [
+       "c2",
+       "n2",
+       "c3",
+       "n3"
+      ],
+      "name": "파드 order-log-r8t5w · IP 10.244.2.12",
+      "tone": "teal",
+      "clear": "all",
+      "room": 11
+     }
+    },
+    "links": {
+     "w2": {
+      "reference": true,
+      "from": "w",
+      "to": "c2",
+      "via": [
+       [
+        16,
+        -13
+       ]
+      ]
+     },
+     "b2": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c2",
+      "to": "b"
+     },
+     "cc": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "로그",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "localhost",
+      "from": "c2",
+      "to": "c3"
+     }
+    },
+    "memo": null
+   },
+   "description": "파드 order-log-r8t5w · IP 10.244.2.12라는 구역 하나에 주문 앱 컨테이너와 로그 컨테이너가 함께 있습니다. 주문 앱에서 로그 컨테이너로 로그가 localhost라고 적힌 화살표를 타고 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 쓰는 곳",
+   "role": "사례",
+   "title": "저장 공간도 한 파드 안에서 함께 씁니다",
+   "body": "한 파드의 컨테이너는 저장 공간도 함께 쓸 수 있습니다. 주문 앱이 로그 파일을 적으면 로그 컨테이너가 같은 자리에서 그 파일을 읽습니다. 다른 파드의 컨테이너는 이 자리를 보지 못합니다.",
+   "takeaway": "두 컨테이너의 화살표가 만나는 상자를 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "order-log-r8t5w"
+    ],
+    [
+     "파드 IP",
+     "10.244.2.12"
+    ],
+    [
+     "워커 노드",
+     "B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c2": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n2": {
+      "type": "label",
+      "at": "c2",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 B"
+     },
+     "c3": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n3": {
+      "type": "label",
+      "at": "c3",
+      "dx": 3.7,
+      "dy": -4.2,
+      "text": "로그",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "z3": {
+      "type": "zone",
+      "around": [
+       "c2",
+       "n2",
+       "c3",
+       "n3",
+       "s",
+       "sn"
+      ],
+      "name": "파드 order-log-r8t5w · IP 10.244.2.12",
+      "tone": "teal",
+      "clear": "all",
+      "room": 11
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "hard-drive",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.7,
+      "dy": -4.2,
+      "text": "저장 공간",
+      "sub": "함께 씀",
+      "align": "center"
+     }
+    },
+    "links": {
+     "w2": {
+      "reference": true,
+      "from": "w",
+      "to": "c2",
+      "via": [
+       [
+        16,
+        -13
+       ]
+      ]
+     },
+     "b2": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c2",
+      "to": "b"
+     },
+     "cs": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "로그 파일",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "from": "c2",
+      "to": "s"
+     },
+     "sc": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "읽기",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": null,
+      "from": "s",
+      "to": "c3"
+     }
+    },
+    "memo": null
+   },
+   "description": "파드 구역 안 두 컨테이너 사이에 함께 쓰는 저장 공간 상자가 생깁니다. 주문 앱에서 로그 파일이 거기로 가고, 이어서 로그 컨테이너로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나눠 놓기",
+   "role": "사례",
+   "title": "한 파드는 두 워커 노드에 나눠 놓이지 않습니다",
+   "body": "로그 컨테이너만 워커 노드 C에 놓을 수 있을까요? 놓이는 단위가 컨테이너가 아니라 파드라서 그럴 수 없습니다. IP 주소와 저장 공간을 함께 쓰는 둘은 늘 같은 워커 노드 B에 함께 놓입니다.",
+   "takeaway": "워커 노드 C로 가는 점선과 B로 이어진 선을 견줘 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "order-log-r8t5w"
+    ],
+    [
+     "파드 IP",
+     "10.244.2.12"
+    ],
+    [
+     "워커 노드",
+     "B"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c2": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n2": {
+      "type": "label",
+      "at": "c2",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 B"
+     },
+     "c3": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n3": {
+      "type": "label",
+      "at": "c3",
+      "dx": 3.7,
+      "dy": -4.2,
+      "text": "로그",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "z3": {
+      "type": "zone",
+      "around": [
+       "c2",
+       "n2",
+       "c3",
+       "n3",
+       "s",
+       "sn"
+      ],
+      "name": "파드 order-log-r8t5w · IP 10.244.2.12",
+      "tone": "teal",
+      "clear": "all",
+      "room": 11
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "hard-drive",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": 3.7,
+      "dy": -4.2,
+      "text": "저장 공간",
+      "sub": "함께 씀",
+      "align": "center"
+     },
+     "d": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 C",
+      "tag": "한쪽만은 안 됨",
+      "tagTone": "red"
+     }
+    },
+    "links": {
+     "w2": {
+      "reference": true,
+      "from": "w",
+      "to": "c2",
+      "via": [
+       [
+        16,
+        -13
+       ]
+      ]
+     },
+     "b2": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c2",
+      "to": "b"
+     },
+     "cs": {
+      "reference": true,
+      "from": "c2",
+      "to": "s"
+     },
+     "sc": {
+      "reference": true,
+      "from": "s",
+      "to": "c3"
+     },
+     "cd": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c3",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위에 워커 노드 C가 나타나고 위에 붉은 한쪽만은 안 됨이 있습니다. 로그 컨테이너에서 C로 가는 화살표는 점선입니다. 파드는 워커 노드 B로 이어진 채입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흔한 파드",
+   "role": "정리",
+   "title": "가장 흔한 파드에는 컨테이너가 하나입니다",
+   "body": "실제로는 컨테이너 하나만 담은 파드가 가장 흔하고, 꼭 붙어 다녀야 할 때만 여럿을 담습니다. 어느 쪽이든 파드 하나가 IP 주소 하나를 받아 한 워커 노드에 놓입니다. 파드는 쓰고 버리는 것이라 새로 만들면 이름 뒤 글자와 IP가 바뀝니다.",
+   "takeaway": "한 파드에 IP와 워커 노드가 하나씩인지 짚어 보세요.",
+   "chips": [
+    [
+     "파드 이름",
+     "새로 만들면 바뀜"
+    ],
+    [
+     "파드 IP",
+     "파드에 하나"
+    ],
+    [
+     "워커 노드",
+     "파드에 하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": false
+     },
+     "wn": {
+      "type": "label",
+      "at": "w",
+      "dx": 3.1,
+      "dy": -3.9,
+      "text": "웹 앱",
+      "align": "center"
+     },
+     "c2": {
+      "type": "device",
+      "size": "small",
+      "icon": "container",
+      "name": false,
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "n2": {
+      "type": "label",
+      "at": "c2",
+      "dx": 5.5,
+      "dy": -0.8,
+      "text": "주문 앱",
+      "sub": "컨테이너",
+      "align": "center"
+     },
+     "b": {
+      "type": "device",
+      "icon": "boxes",
+      "name": "워커 노드 B"
+     },
+     "z4": {
+      "type": "zone",
+      "around": [
+       "c2",
+       "n2"
+      ],
+      "name": "가장 흔한 파드: 컨테이너 하나, IP 하나",
+      "tone": "teal",
+      "clear": "all",
+      "room": 11
+     }
+    },
+    "links": {
+     "w2": {
+      "reference": true,
+      "from": "w",
+      "to": "c2",
+      "via": [
+       [
+        16,
+        -13
+       ]
+      ]
+     },
+     "b2": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "c2",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "가장 흔한 파드: 컨테이너 하나, IP 하나라는 이름의 구역 안에 주문 앱 컨테이너 하나가 있습니다. 웹 앱에서 온 선과 워커 노드 B로 가는 선이 이어져 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"w": [8, -13], "c1": [0, 0], "c2": [16, 0], "c3": [-2.7, 0], "s": [6.65, 0], "a": [0, 14.2], "b": [16, 12.5], "d": [-2.7, 12.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
