@@ -7875,6 +7875,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "robotics/equations-of-motion"
+            },
+            {
+              "id": "17",
+              "ref": "robotics/friction"
             }
           ]
         }
@@ -27222,6 +27226,19 @@ const courseCatalog = {
             "programming/simulation"
           ],
           "page": "robotics/equations-of-motion.html"
+        },
+        {
+          "id": "friction",
+          "title": "마찰",
+          "titleEn": "Friction",
+          "question": "10 kg 상자를 바닥에서 밀 때, 움직이기 시작하게 하는 힘과 계속 미끄러지게 하는 힘은 같을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/mass-acceleration",
+            "robotics/equations-of-motion",
+            "robotics/motors-gears"
+          ],
+          "page": "robotics/friction.html"
         }
       ]
     },
@@ -28698,6 +28715,7 @@ const courseCatalog = {
     "robotics/rotation-representations": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
-    "robotics/equations-of-motion": "robotics"
+    "robotics/equations-of-motion": "robotics",
+    "robotics/friction": "robotics"
   }
 };
