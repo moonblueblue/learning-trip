@@ -7519,6 +7519,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "robotics/joints-dof-count"
+            },
+            {
+              "id": "8",
+              "ref": "robotics/configuration-space"
             }
           ]
         }
@@ -25963,6 +25967,19 @@ const courseCatalog = {
             "math/sums"
           ],
           "page": "robotics/joints-dof-count.html"
+        },
+        {
+          "id": "configuration-space",
+          "title": "형상 공간",
+          "titleEn": "Configuration space",
+          "question": "두 관절 팔 앞에 상자가 놓여 있을 때, 상자에 닿지 않는 관절 각의 조합을 한 장에 모두 그릴 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/configuration-dof",
+            "robotics/joints-dof-count",
+            "ai-search-reasoning/state-space"
+          ],
+          "page": "robotics/configuration-space.html"
         }
       ]
     },
@@ -27376,6 +27393,7 @@ const courseCatalog = {
     "robotics/where-robots-work": "robotics",
     "robotics/robot-bodies": "robotics",
     "robotics/configuration-dof": "robotics",
-    "robotics/joints-dof-count": "robotics"
+    "robotics/joints-dof-count": "robotics",
+    "robotics/configuration-space": "robotics"
   }
 };
