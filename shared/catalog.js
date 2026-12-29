@@ -7397,6 +7397,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "robotics/what-robots-do"
+            },
+            {
+              "id": "2",
+              "ref": "robotics/why-robots-struggle"
             }
           ]
         }
@@ -25462,6 +25466,20 @@ const courseCatalog = {
             "computing-basics/computer-tasks"
           ],
           "page": "robotics/what-robots-do.html"
+        },
+        {
+          "id": "why-robots-struggle",
+          "title": "로봇의 어려움",
+          "titleEn": "Why robots struggle",
+          "question": "청소기가 가끔 같은 자리를 맴돌거나 이미 닦은 곳을 또 닦는 것은 무엇 때문일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/what-robots-do",
+            "ai-intro/observability",
+            "ai-intro/stochastic",
+            "ai-intro/model-based"
+          ],
+          "page": "robotics/why-robots-struggle.html"
         }
       ]
     },
@@ -26849,6 +26867,7 @@ const courseCatalog = {
     "machine-learning/regression-classification": "machine-learning",
     "machine-learning/ml-workflow": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
-    "robotics/what-robots-do": "robotics"
+    "robotics/what-robots-do": "robotics",
+    "robotics/why-robots-struggle": "robotics"
   }
 };
