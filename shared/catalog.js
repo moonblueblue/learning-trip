@@ -7674,6 +7674,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "machine-learning/l1-feature-selection"
+            },
+            {
+              "id": "29",
+              "ref": "machine-learning/early-stopping"
             }
           ]
         }
@@ -26983,6 +26987,21 @@ const courseCatalog = {
             "machine-learning/linear-regression"
           ],
           "page": "machine-learning/l1-feature-selection.html"
+        },
+        {
+          "id": "early-stopping",
+          "title": "조기 종료",
+          "titleEn": "Early stopping",
+          "question": "검증 세트의 손실이 40에폭에서 가장 낮고 그 뒤로 다시 오른다면, 학습을 100에폭까지 계속해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/fit-diagnosis",
+            "machine-learning/validation-set",
+            "machine-learning/minibatch-epoch",
+            "machine-learning/learning-rate",
+            "machine-learning/l2-regularization"
+          ],
+          "page": "machine-learning/early-stopping.html"
         }
       ]
     },
@@ -28956,6 +28975,7 @@ const courseCatalog = {
     "machine-learning/future-leakage": "machine-learning",
     "machine-learning/l2-regularization": "machine-learning",
     "machine-learning/l1-feature-selection": "machine-learning",
+    "machine-learning/early-stopping": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
