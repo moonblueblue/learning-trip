@@ -1,0 +1,1548 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="분류 임곗값을 0 에서 1 까지 움직이며 '잡아낸 고장 비율'과 '정상인데 고장이라 한 비율'을 점으로 찍으면, 두 모델 가운데 어느 쪽이 나은지 분류 임곗값을 정하지 않고 말할 수 있을까요?">
+<title>ROC와 AUC</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7074e1fa2ebad077"></script>
+<script defer blocking="render" src="./roc-auc.en.js?v=641d358ae4a495a2"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 분류와 회귀의 모델 평가</p>
+    <h1>ROC와 AUC</h1>
+    <p>분류 임곗값을 0 에서 1 까지 움직이며 '잡아낸 고장 비율'과 '정상인데 고장이라 한 비율'을 점으로 찍으면, 두 모델 가운데 어느 쪽이 나은지 분류 임곗값을 정하지 않고 말할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">고장 점수의 순서</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">고장 점수의 순서</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/roc-auc.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 9장의 열 구간에서 계산했다. 동점은 절반씩 나눠 셌다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "분류 임곗값을 0 에서 1 까지 움직이며 '잡아낸 고장 비율'과 '정상인데 고장이라 한 비율'을 점으로 찍으면, 두 모델 가운데 어느 쪽이 나은지 분류 임곗값을 정하지 않고 말할 수 있을까요?",
+ "terms": [
+  {
+   "term": "거짓 양성률",
+   "meaning": "정상 중 잘못 고장으로 판정한 비율",
+   "step": 2
+  },
+  {
+   "term": "ROC 곡선",
+   "meaning": "기준별 거짓 양성률과 재현율을 이은 선",
+   "step": 4
+  },
+  {
+   "term": "AUC",
+   "meaning": "ROC 곡선 아래 넓이",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기준",
+   "role": "문제",
+   "title": "기준 하나로 두 모델을 견줄까요?",
+   "body": "모터 1,000대 중 20대가 고장입니다. 모델 A는 0.5 이상을 고장이라 판정해 고장 15대를 찾고 정상 15대에도 경보를 냈습니다. 모델 B와 견줄 때 기준을 먼저 정해야 할까요?",
+   "takeaway": "두 번 나온 15를 각각 어떤 수로 나누는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "0.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A와 모델 B",
+       "A 분류 임곗값 0.5",
+       "정상 980대",
+       "거짓 양성 15대",
+       "가로 비율",
+       "15 ÷ 980 ≈ 1.5%",
+       "재현율 15 ÷ 20 = 75%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       1
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "기준 · 가로 · 세로",
+       "세로는 재현율",
+       "1. 0.8 · 0.2% · 40%",
+       "2. 0.5 · 1.5% · 75%",
+       "3. 0.4 · 3.1% · 85%",
+       "4. 0.2 · 12.2% · 95%",
+       "분류 임곗값 1 → 0"
+      ],
+      "w": 166,
+      "rowMarked": [
+       3
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "모델 A · 가로 확대",
+       "x": {
+        "name": "가로",
+        "min": 0,
+        "max": 0.15,
+        "ticks": [
+         0,
+         0.05,
+         0.1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.015306122448979591,
+           0.75
+          ]
+         ],
+         "tone": "teal",
+         "mark": "round",
+         "small": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0.5에서 헛경보와 발견은 각각 15대지만 두 비율은 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비율",
+   "role": "해 보기",
+   "title": "정상 중 몇 대에 경보가 울렸나요?",
+   "body": "정상 980대 중 15대를 고장으로 잘못 판정했습니다. 이 비율이 거짓 양성률입니다. 가로에 약 0.015, 세로에 재현율 0.75를 놓으면 점 하나가 됩니다.",
+   "takeaway": "왼쪽 표에서 가로 비율의 분모 980을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "1.5%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A와 모델 B",
+       "A 분류 임곗값 0.5",
+       "정상 980대",
+       "거짓 양성 15대",
+       "거짓 양성률",
+       "15 ÷ 980 ≈ 1.5%",
+       "재현율 15 ÷ 20 = 75%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "기준 · 가로 · 세로",
+       "세로는 재현율",
+       "1. 0.8 · 0.2% · 40%",
+       "2. 0.5 · 1.5% · 75%",
+       "3. 0.4 · 3.1% · 85%",
+       "4. 0.2 · 12.2% · 95%",
+       "분류 임곗값 1 → 0"
+      ],
+      "w": 166,
+      "rowMarked": [
+       3
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "모델 A · 가로 확대",
+       "x": {
+        "name": "가로",
+        "min": 0,
+        "max": 0.15,
+        "ticks": [
+         0,
+         0.05,
+         0.1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.015306122448979591,
+           0.75
+          ]
+         ],
+         "tone": "teal",
+         "mark": "round",
+         "small": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "거짓 양성률은 정상 중 잘못 경보를 낸 비율이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반복",
+   "role": "해 보기",
+   "title": "네 기준에서 점을 찍습니다",
+   "body": "1. 0.8에서 두 비율은 0.2%와 40%입니다. 2. 0.5에서는 1.5%와 75%, 3. 0.4에서는 3.1%와 85%, 4. 0.2에서는 12.2%와 95%입니다. 기준을 낮출수록 두 비율이 함께 오릅니다.",
+   "takeaway": "1번부터 4번까지 표의 수와 점을 짝지으세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "네 점"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A와 모델 B",
+       "A 분류 임곗값 0.5",
+       "정상 980대",
+       "거짓 양성 15대",
+       "거짓 양성률",
+       "15 ÷ 980 ≈ 1.5%",
+       "재현율 15 ÷ 20 = 75%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "기준 · 가로 · 세로",
+       "세로는 재현율",
+       "1. 0.8 · 0.2% · 40%",
+       "2. 0.5 · 1.5% · 75%",
+       "3. 0.4 · 3.1% · 85%",
+       "4. 0.2 · 12.2% · 95%",
+       "분류 임곗값 1 → 0"
+      ],
+      "w": 166,
+      "rowMarked": [
+       3
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "모델 A · 가로 확대",
+       "x": {
+        "name": "거짓 양성률",
+        "min": 0,
+        "max": 0.15,
+        "ticks": [
+         0,
+         0.05,
+         0.1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.0020408163265306124,
+           0.4
+          ],
+          [
+           0.015306122448979591,
+           0.75
+          ],
+          [
+           0.030612244897959183,
+           0.85
+          ],
+          [
+           0.12244897959183673,
+           0.95
+          ]
+         ],
+         "tone": "teal",
+         "mark": "round",
+         "small": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "각 분류 임곗값은 거짓 양성률과 재현율 한 쌍을 만든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연결",
+   "role": "답",
+   "title": "모든 기준을 한 선으로 잇습니다",
+   "body": "가로축을 1까지 넓혔습니다. 분류 임곗값을 1에서 0까지 내리면 아무도 고장으로 보지 않는 점에서 모두를 고장으로 보는 점까지 갑니다. 이렇게 이은 선이 ROC 곡선입니다. ROC는 receiver operating characteristic의 머리글자입니다.",
+   "takeaway": "왼쪽 아래에서 오른쪽 위까지 선을 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "ROC"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A와 모델 B",
+       "A 분류 임곗값 0.5",
+       "정상 980대",
+       "거짓 양성 15대",
+       "거짓 양성률",
+       "15 ÷ 980 ≈ 1.5%",
+       "재현율 15 ÷ 20 = 75%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "기준 · 가로 · 세로",
+       "세로는 재현율",
+       "1. 0.8 · 0.2% · 40%",
+       "2. 0.5 · 1.5% · 75%",
+       "3. 0.4 · 3.1% · 85%",
+       "4. 0.2 · 12.2% · 95%",
+       "분류 임곗값 1 → 0"
+      ],
+      "w": 166,
+      "rowMarked": [
+       3
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "ROC 곡선",
+       "x": {
+        "name": "거짓 양성률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "A",
+         "tone": "teal",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0010204081632653062,
+           0.2
+          ],
+          [
+           0.0020408163265306124,
+           0.4
+          ],
+          [
+           0.00510204081632653,
+           0.5
+          ],
+          [
+           0.009183673469387756,
+           0.6
+          ],
+          [
+           0.015306122448979591,
+           0.75
+          ],
+          [
+           0.030612244897959183,
+           0.85
+          ],
+          [
+           0.061224489795918366,
+           0.9
+          ],
+          [
+           0.12244897959183673,
+           0.95
+          ],
+          [
+           0.2857142857142857,
+           1.0
+          ],
+          [
+           1.0,
+           1.0
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "ROC 곡선은 기준별 거짓 양성률과 재현율을 이은 선이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넓이",
+   "role": "답",
+   "title": "선 아래를 칠합니다",
+   "body": "두 축이 모두 0부터 1일 때 ROC 곡선 아래의 넓이를 AUC라고 합니다. 모델 A는 거짓 양성률이 작을 때부터 재현율이 높아 넓이가 약 0.977입니다.",
+   "takeaway": "청록색으로 칠한 곳과 그 넓이를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "0.977"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A와 모델 B",
+       "A 분류 임곗값 0.5",
+       "정상 980대",
+       "거짓 양성 15대",
+       "거짓 양성률",
+       "15 ÷ 980 ≈ 1.5%",
+       "재현율 15 ÷ 20 = 75%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "기준 · 가로 · 세로",
+       "세로는 재현율",
+       "1. 0.8 · 0.2% · 40%",
+       "2. 0.5 · 1.5% · 75%",
+       "3. 0.4 · 3.1% · 85%",
+       "4. 0.2 · 12.2% · 95%",
+       "분류 임곗값 1 → 0"
+      ],
+      "w": 166,
+      "rowMarked": [
+       3
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "ROC 곡선 아래 넓이",
+       "x": {
+        "name": "거짓 양성률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "A · AUC 0.977",
+         "tone": "teal",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0010204081632653062,
+           0.2
+          ],
+          [
+           0.0020408163265306124,
+           0.4
+          ],
+          [
+           0.00510204081632653,
+           0.5
+          ],
+          [
+           0.009183673469387756,
+           0.6
+          ],
+          [
+           0.015306122448979591,
+           0.75
+          ],
+          [
+           0.030612244897959183,
+           0.85
+          ],
+          [
+           0.061224489795918366,
+           0.9
+          ],
+          [
+           0.12244897959183673,
+           0.95
+          ],
+          [
+           0.2857142857142857,
+           1.0
+          ],
+          [
+           1.0,
+           1.0
+          ]
+         ],
+         "fill": {
+          "from": 0,
+          "to": 1
+         }
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "AUC는 ROC 곡선 아래의 넓이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점수",
+   "role": "답",
+   "title": "모터 두 대의 순서로 넓이를 읽습니다",
+   "body": "고장과 정상에서 한 대씩 무작위로 뽑습니다. 고장 쪽 점수가 높을 확률이 AUC입니다. 동점이면 무작위로 순서를 정합니다. 19,600쌍 중 고장이 앞선 18,995쌍과 동점 320쌍의 절반을 더해 나누면 약 0.977입니다.",
+   "takeaway": "오른쪽에서 동점을 어떻게 세는지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "한 쌍"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A와 모델 B",
+       "A 분류 임곗값 0.5",
+       "정상 980대",
+       "거짓 양성 15대",
+       "거짓 양성률",
+       "15 ÷ 980 ≈ 1.5%",
+       "재현율 15 ÷ 20 = 75%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "무작위 모터 쌍",
+       "고장 1대와 정상 1대",
+       "고장 점수 > 정상 점수",
+       "동점은 절반만",
+       "20 × 980 = 19,600",
+       "18,995 + 320 ÷ 2",
+       "확률 0.977 = AUC"
+      ],
+      "w": 166,
+      "rowMarked": [
+       2,
+       6
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "ROC 곡선 아래 넓이",
+       "x": {
+        "name": "거짓 양성률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "A · AUC 0.977",
+         "tone": "teal",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0010204081632653062,
+           0.2
+          ],
+          [
+           0.0020408163265306124,
+           0.4
+          ],
+          [
+           0.00510204081632653,
+           0.5
+          ],
+          [
+           0.009183673469387756,
+           0.6
+          ],
+          [
+           0.015306122448979591,
+           0.75
+          ],
+          [
+           0.030612244897959183,
+           0.85
+          ],
+          [
+           0.061224489795918366,
+           0.9
+          ],
+          [
+           0.12244897959183673,
+           0.95
+          ],
+          [
+           0.2857142857142857,
+           1.0
+          ],
+          [
+           1.0,
+           1.0
+          ]
+         ],
+         "fill": {
+          "from": 0,
+          "to": 1
+         }
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "동점을 반으로 세면 고장 쪽이 앞설 확률도 0.977이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "답",
+   "title": "점수로 더 잘 가르는 모델을 찾습니다",
+   "body": "화면을 모델 B로 바꿨습니다. 같은 쌍에서 AUC는 약 0.887입니다. 동전 던지기로 순서를 정하면 절반인 0.5입니다. 이 기록에서는 분류 임곗값을 정하기 전에도 모델 A가 고장을 더 자주 앞에 놓는다고 말할 수 있습니다.",
+   "takeaway": "화면의 B와 동전, 오른쪽 표의 A를 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "모델 A"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A와 모델 B",
+       "A 분류 임곗값 0.5",
+       "정상 980대",
+       "거짓 양성 15대",
+       "거짓 양성률",
+       "15 ÷ 980 ≈ 1.5%",
+       "재현율 15 ÷ 20 = 75%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "무작위 모터 쌍",
+       "고장 1대와 정상 1대",
+       "고장 점수 > 정상 점수",
+       "동점은 절반만",
+       "20 × 980 = 19,600",
+       "18,995 + 320 ÷ 2",
+       "확률 0.977 = AUC"
+      ],
+      "w": 166,
+      "rowMarked": [
+       2,
+       6
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "ROC 곡선",
+       "x": {
+        "name": "거짓 양성률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "B · AUC 0.887",
+         "tone": "amber",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0010204081632653062,
+           0.05
+          ],
+          [
+           0.004081632653061225,
+           0.15
+          ],
+          [
+           0.01020408163265306,
+           0.25
+          ],
+          [
+           0.02040816326530612,
+           0.35
+          ],
+          [
+           0.04081632653061224,
+           0.5
+          ],
+          [
+           0.07142857142857142,
+           0.6
+          ],
+          [
+           0.12244897959183673,
+           0.75
+          ],
+          [
+           0.22448979591836735,
+           0.85
+          ],
+          [
+           0.42857142857142855,
+           0.95
+          ],
+          [
+           1.0,
+           1.0
+          ]
+         ],
+         "fill": {
+          "from": 0,
+          "to": 1
+         }
+        },
+        {
+         "kind": "line",
+         "name": "동전 0.5",
+         "tone": "sky",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "dash": "2 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델 A의 0.977이 모델 B의 0.887과 동전의 0.5보다 크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경보",
+   "role": "사례",
+   "title": "고장이 드물면 경보를 따로 셉니다",
+   "body": "모델 A도 0.2에서는 고장 19대를 찾을 때 정상 120대에 경보를 냅니다. 경보 139건 중 진짜 고장은 19건입니다. AUC가 커도 이 기준의 분류 정밀도는 약 14%입니다.",
+   "takeaway": "왼쪽에서 고장 20대와 전체 경보 139건을 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "14%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A · AUC 0.977",
+       "고장 20 ÷ 1,000",
+       "분류 임곗값 0.2",
+       "고장 발견 19대",
+       "거짓 양성 120대",
+       "분류 정밀도",
+       "19 ÷ 139 ≈ 14%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       1,
+       6
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "모델 A",
+      "rows": [
+       "무작위 모터 쌍",
+       "고장 1대와 정상 1대",
+       "고장 점수 > 정상 점수",
+       "동점은 절반만",
+       "20 × 980 = 19,600",
+       "18,995 + 320 ÷ 2",
+       "확률 0.977 = AUC"
+      ],
+      "w": 166,
+      "rowMarked": [
+       2,
+       6
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "ROC 곡선",
+       "x": {
+        "name": "거짓 양성률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "B · AUC 0.887",
+         "tone": "amber",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0010204081632653062,
+           0.05
+          ],
+          [
+           0.004081632653061225,
+           0.15
+          ],
+          [
+           0.01020408163265306,
+           0.25
+          ],
+          [
+           0.02040816326530612,
+           0.35
+          ],
+          [
+           0.04081632653061224,
+           0.5
+          ],
+          [
+           0.07142857142857142,
+           0.6
+          ],
+          [
+           0.12244897959183673,
+           0.75
+          ],
+          [
+           0.22448979591836735,
+           0.85
+          ],
+          [
+           0.42857142857142855,
+           0.95
+          ],
+          [
+           1.0,
+           1.0
+          ]
+         ],
+         "fill": {
+          "from": 0,
+          "to": 1
+         }
+        },
+        {
+         "kind": "line",
+         "name": "동전 0.5",
+         "tone": "sky",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "dash": "2 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "드문 고장을 찾을 때 높은 AUC가 높은 분류 정밀도를 보장하지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요약",
+   "role": "정리",
+   "title": "순서와 경보의 정확함을 구분합니다",
+   "body": "모든 기준에서 두 비율을 이은 ROC 곡선의 아래 넓이로 보면 모델 A가 낫습니다. 실제로 경보를 낼 기준을 고를 때는 그 기준의 분류 정밀도와 재현율도 확인합니다.",
+   "takeaway": "오른쪽 두 넓이와 왼쪽 경보의 분류 정밀도를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "AUC"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "모델 A · AUC 0.977",
+       "고장 20 ÷ 1,000",
+       "분류 임곗값 0.2",
+       "고장 발견 19대",
+       "거짓 양성 120대",
+       "분류 정밀도",
+       "19 ÷ 139 ≈ 14%"
+      ],
+      "w": 166,
+      "rowMarked": [
+       1,
+       6
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "clipboard-list",
+      "tab": "두 모델",
+      "rows": [
+       "ROC 곡선 아래 넓이",
+       "AUC 비교",
+       "모델 A 0.977",
+       "모델 B 0.887",
+       "동전 던지기 0.5",
+       "고장 점수 우위 확률",
+       "0.977 > 0.887"
+      ],
+      "w": 166,
+      "rowMarked": [
+       1,
+       6
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 390,
+      "h": 206,
+      "plot": {
+       "title": "ROC 곡선",
+       "x": {
+        "name": "거짓 양성률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "y": {
+        "name": "재현율",
+        "min": 0,
+        "max": 1.08,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "B · AUC 0.887",
+         "tone": "amber",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0010204081632653062,
+           0.05
+          ],
+          [
+           0.004081632653061225,
+           0.15
+          ],
+          [
+           0.01020408163265306,
+           0.25
+          ],
+          [
+           0.02040816326530612,
+           0.35
+          ],
+          [
+           0.04081632653061224,
+           0.5
+          ],
+          [
+           0.07142857142857142,
+           0.6
+          ],
+          [
+           0.12244897959183673,
+           0.75
+          ],
+          [
+           0.22448979591836735,
+           0.85
+          ],
+          [
+           0.42857142857142855,
+           0.95
+          ],
+          [
+           1.0,
+           1.0
+          ]
+         ],
+         "fill": {
+          "from": 0,
+          "to": 1
+         }
+        },
+        {
+         "kind": "line",
+         "name": "동전 0.5",
+         "tone": "sky",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "dash": "2 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "고장과 정상의 점수 순서는 AUC로, 경보 중 진짜 고장의 몫은 분류 정밀도로 본다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "m": [0, 22.3], "b": [22.3, 22.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

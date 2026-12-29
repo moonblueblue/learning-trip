@@ -7811,6 +7811,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "machine-learning/threshold-precision-recall"
+            },
+            {
+              "id": "39",
+              "ref": "machine-learning/roc-auc"
             }
           ]
         }
@@ -27646,6 +27650,20 @@ const courseCatalog = {
             "ai-search-reasoning/expected-utility"
           ],
           "page": "machine-learning/threshold-precision-recall.html"
+        },
+        {
+          "id": "roc-auc",
+          "title": "ROC와 AUC",
+          "titleEn": "ROC, AUC",
+          "question": "분류 임곗값을 0 에서 1 까지 움직이며 '잡아낸 고장 비율'과 '정상인데 고장이라 한 비율'을 점으로 찍으면, 두 모델 가운데 어느 쪽이 나은지 분류 임곗값을 정하지 않고 말할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/confusion-matrix",
+            "math/bayes"
+          ],
+          "page": "machine-learning/roc-auc.html"
         }
       ]
     },
@@ -29777,6 +29795,7 @@ const courseCatalog = {
     "machine-learning/confusion-matrix": "machine-learning",
     "machine-learning/accuracy-precision-recall": "machine-learning",
     "machine-learning/threshold-precision-recall": "machine-learning",
+    "machine-learning/roc-auc": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
