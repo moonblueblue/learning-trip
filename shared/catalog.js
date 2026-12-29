@@ -7848,6 +7848,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "machine-learning/imbalanced-data"
+            },
+            {
+              "id": "41",
+              "ref": "machine-learning/regression-metrics"
             }
           ]
         }
@@ -27795,6 +27799,19 @@ const courseCatalog = {
             "math/sample-space"
           ],
           "page": "machine-learning/imbalanced-data.html"
+        },
+        {
+          "id": "regression-metrics",
+          "title": "기준 모델과 회귀 지표",
+          "titleEn": "Baselines",
+          "question": "아이스크림 판매 모델의 평균 절대 오차가 일주일 동안 10.7개였다면 잘 맞힌 걸까요, '지난 평균을 그대로 내는 방법'과 견주면 어떨까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/squared-error",
+            "machine-learning/ml-workflow",
+            "math/least-squares"
+          ],
+          "page": "machine-learning/regression-metrics.html"
         }
       ]
     },
@@ -29961,6 +29978,7 @@ const courseCatalog = {
     "machine-learning/threshold-precision-recall": "machine-learning",
     "machine-learning/roc-auc": "machine-learning",
     "machine-learning/imbalanced-data": "machine-learning",
+    "machine-learning/regression-metrics": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
