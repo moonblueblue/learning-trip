@@ -7577,6 +7577,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "machine-learning/missing-readings"
+            },
+            {
+              "id": "20",
+              "ref": "machine-learning/categorical-encoding"
             }
           ]
         }
@@ -26483,6 +26487,21 @@ const courseCatalog = {
             "math/center"
           ],
           "page": "machine-learning/missing-readings.html"
+        },
+        {
+          "id": "categorical-encoding",
+          "title": "원-핫 인코딩",
+          "titleEn": "One-hot encoding",
+          "question": "'요일' 칸을 월=1, 화=2, …, 일=7 로 바꿔 선형 회귀에 넣으면, 가중치 하나로 '토요일이 가장 많이 팔린다'는 것을 담을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/feature-vector",
+            "machine-learning/linear-regression",
+            "math/population-sample",
+            "algorithms/hash",
+            "algorithms/hash-collisions"
+          ],
+          "page": "machine-learning/categorical-encoding.html"
         }
       ]
     },
@@ -28283,6 +28302,7 @@ const courseCatalog = {
     "machine-learning/feature-scaling": "machine-learning",
     "machine-learning/clipping": "machine-learning",
     "machine-learning/missing-readings": "machine-learning",
+    "machine-learning/categorical-encoding": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",

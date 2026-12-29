@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'요일' 칸을 월=1, 화=2, …, 일=7 로 바꿔 선형 회귀에 넣으면, 가중치 하나로 '토요일이 가장 많이 팔린다'는 것을 담을 수 있을까요?">
+<title>원-핫 인코딩</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=28c8b71cd65ae4a7"></script>
+<script defer blocking="render" src="./categorical-encoding.en.js?v=4a1f32ffee8ff90c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 수치·범주 데이터를 모델에 맞게</p>
+    <h1>원-핫 인코딩</h1>
+    <p>'요일' 칸을 월=1, 화=2, …, 일=7 로 바꿔 선형 회귀에 넣으면, 가중치 하나로 '토요일이 가장 많이 팔린다'는 것을 담을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">요일과 맛에 칸을 주는 방법</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">요일과 맛에 칸을 주는 방법</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/categorical-encoding.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 다른 조건은 고정한다. 맛의 칸 번호는 예시다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "'요일' 칸을 월=1, 화=2, …, 일=7 로 바꿔 선형 회귀에 넣으면, 가중치 하나로 '토요일이 가장 많이 팔린다'는 것을 담을 수 있을까요?",
+ "terms": [
+  {
+   "term": "원-핫 인코딩",
+   "meaning": "해당 범주의 칸만 1로 두고 나머지는 0으로 두는 방법",
+   "step": 3
+  },
+  {
+   "term": "특징 해싱",
+   "meaning": "범주 이름에 해시 함수를 써서 정해 둔 칸 중 하나에 넣는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호",
+   "role": "문제",
+   "title": "토요일만 꼭대기에 놓을 수 있을까요?",
+   "body": "같은 기온에 아이스크림 판매량이 금요일 100개, 토요일 180개, 일요일 120개였습니다. 요일을 월요일 1부터 일요일 7까지로 적어 선형 회귀에 넣습니다. 토요일의 번호는 두 이웃 사이에 있습니다.",
+   "takeaway": "판매량이 가장 큰 날과 번호가 가장 큰 날을 짚으세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "요일 번호",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일 = 6",
+      "tone": "gray"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "표",
+      "icon": "table",
+      "rows": [
+       "같은 기온",
+       "금 100개",
+       "토 180개",
+       "일 120개",
+       "토요일 최대",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "토요일 판매량은 가장 크지만 번호 6은 5와 7 사이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방향",
+   "role": "해 보기",
+   "title": "번호에 같은 수를 곱하면 한쪽으로만 갑니다",
+   "body": "다른 조건을 고정하고 요일 번호에 가중치 하나를 곱한 부분만 봅니다. 양수면 일요일이 토요일보다 크고 음수면 금요일이 토요일보다 큽니다. 0이면 모두 같습니다. 판매량에 없던 크기 순서를 번호가 강요합니다.",
+   "takeaway": "두 부등식에서 가운데 수가 양쪽보다 큰지 보세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "±10"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "요일 번호",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일 = 6",
+      "tone": "gray"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "표",
+      "icon": "table",
+      "rows": [
+       "금 · 토 · 일",
+       "가중치 +10",
+       "50 < 60 < 70",
+       "가중치 −10",
+       "−50 > −60 > −70",
+       "0이면 모두 같음",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       2,
+       4
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 가중치로는 증가하거나 감소하거나 같아서 토요일만 가장 높게 만들 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일곱 칸",
+   "role": "답",
+   "title": "해당하는 요일만 켭니다",
+   "body": "범주마다 한 칸씩 두고 해당하는 칸만 1, 나머지는 0으로 만드는 방법을 원-핫 인코딩이라고 합니다. 판은 이제 토요일 하루의 특징 벡터입니다. 일요일이면 어느 두 칸이 바뀔까요?",
+   "takeaway": "오른쪽에서 1인 칸과 0인 칸을 세어 보세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "원-핫 인코딩",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일만 1 · 스위치",
+      "tone": "green"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "표",
+      "icon": "table",
+      "rows": [
+       "금 · 토 · 일",
+       "가중치 +10",
+       "50 < 60 < 70",
+       "가중치 −10",
+       "−50 > −60 > −70",
+       "0이면 모두 같음",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       2,
+       4
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원-핫 인코딩으로 나타낸 토요일은 일곱 칸 중 토요일만 1이고 여섯 칸은 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가중치",
+   "role": "답",
+   "title": "토요일에만 더 큰 값을 더합니다",
+   "body": "기본 판매량을 100개로 놓고 금요일, 토요일, 일요일 칸에 각각 가중치 0, 80, 20을 줍니다. 토요일에는 80만 더해집니다. 이제 일요일의 예측도 토요일보다 낮게 둘 수 있습니다.",
+   "takeaway": "켜진 칸과 표에서 더하는 수를 짝지으세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "180"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "원-핫 인코딩",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일만 1 · 스위치",
+      "tone": "green"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "표",
+      "icon": "table",
+      "rows": [
+       "기본 100개",
+       "요일별 가중치",
+       "금 100 + 0 = 100",
+       "토 100 + 80 = 180",
+       "일 100 + 20 = 120",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "요일별 가중치를 따로 두면 100, 180, 120으로 토요일만 가장 높일 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 맛",
+   "role": "답",
+   "title": "칸 수를 먼저 정할 수도 있습니다",
+   "body": "맛이 수백 가지면 맛마다 칸을 두는 벡터도 길어집니다. 특징 해싱은 이름에 해시 함수를 써 미리 정한 칸 중 하나를 고릅니다. 처음 보는 유자 맛도 같은 함수에 넣습니다. 여기서는 딸기와 유자의 칸 번호가 같습니다.",
+   "takeaway": "오른쪽 요일마다 둔 칸과 왼쪽 두 맛의 칸 번호를 견주어 보세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "12"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "원-핫 인코딩",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일만 1 · 스위치",
+      "tone": "green"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "특징 해싱",
+      "icon": "table",
+      "rows": [
+       "맛 수백 개와 새 맛",
+       "해시 함수 → 100칸",
+       "딸기 → 12번",
+       "새 맛 유자 → 12번",
+       "해시 충돌 · 칸 공유",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "특징 해싱은 새 맛도 100칸 중 하나에 넣지만 딸기와 유자처럼 충돌할 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "충돌",
+   "role": "사례",
+   "title": "칸이 더 많아도 충돌하기 쉽습니다",
+   "body": "맛 30가지가 각각 독립적으로 100칸 중 어디든 같은 확률로 간다고 합시다. 첫 맛 다음에는 빈칸이 99개이고 계속 겹치지 않았다면 마지막 맛이 갈 빈칸은 71개입니다. 매번 빈칸을 고를 확률을 모두 곱하면 약 0.8%입니다.",
+   "takeaway": "표에서 한 번도 겹치지 않는 쪽과 칸을 공유하는 쪽을 구별하세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "0.8%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "원-핫 인코딩",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일만 1 · 스위치",
+      "tone": "green"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "특징 해싱",
+      "icon": "table",
+      "rows": [
+       "맛 30개 → 100칸",
+       "빈칸 수",
+       "100, 99, …, 71",
+       "충돌 없음 약 0.8%",
+       "칸 공유 약 99.2%",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "맛 30개를 100칸에 해싱하면 충돌이 없을 확률은 약 0.8%다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기타",
+   "role": "사례",
+   "title": "드문 맛만 한데 묶을 수도 있습니다",
+   "body": "자주 팔리는 딸기에는 전용 칸을 두고 드물게 팔리는 유자와 밤은 기타 한 칸에 넣습니다. 해시 함수로 우연히 겹친 경우와 달리 얼마나 드문지로 묶을 맛을 정합니다. 기타 안에서는 두 맛을 구별할 수 없습니다.",
+   "takeaway": "딸기와 같은 칸을 쓰는 맛이 어느 방법에서 생기는지 보세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "기타"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "원-핫 인코딩",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일만 1 · 스위치",
+      "tone": "green"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "표",
+      "icon": "table",
+      "rows": [
+       "특징 해싱",
+       "딸기와 유자 → 12",
+       "빈도로 묶기",
+       "흔한 딸기 → 전용",
+       "드문 유자 → 기타",
+       "드문 밤 → 기타",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       3,
+       5
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "특징 해싱은 함수가 칸을 정하고 기타는 드문 맛을 골라 묶는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "정리",
+   "title": "어떤 범주를 구별해야 할까요?",
+   "body": "토요일만 가장 높게 하려면 요일마다 다른 효과를 줄 수 있어야 합니다. 맛이 많으면 칸을 공유해 길이를 줄일 수도 있습니다. 이때 어떤 맛이 함께 묶일지 직접 고를 수 있는 방법은 무엇인가요?",
+   "takeaway": "판의 일곱 칸과 표에 적힌 두 가지 공유 기준을 견주어 보세요.",
+   "chips": [
+    [
+     "예측",
+     "판매"
+    ],
+    [
+     "요일",
+     "7"
+    ],
+    [
+     "관찰",
+     "7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "toggle-left",
+      "name": "원-핫 인코딩",
+      "nameSide": "below",
+      "labels": [
+       "월",
+       "화",
+       "수",
+       "목",
+       "금",
+       "토",
+       "일"
+      ],
+      "labelW": 3.5,
+      "cellW": 3.5,
+      "cellSize": 16,
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       5
+      ],
+      "sub": "토요일만 1 · 스위치",
+      "tone": "green"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "표",
+      "icon": "table",
+      "rows": [
+       "요일 번호 한 방향",
+       "요일별 7칸",
+       "특징 해싱",
+       "새 맛도 100칸 안에",
+       "충돌 가능",
+       "드문 맛 → 기타",
+       "타원 = 스위치 기호"
+      ],
+      "w": 181,
+      "rowMarked": [
+       1,
+       5
+      ]
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "요일은 원-핫 인코딩으로 구별하고 맛은 특징 해싱으로 나누거나 드문 맛을 기타에 모을 수 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [15, 0], "b": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
