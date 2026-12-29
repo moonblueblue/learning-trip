@@ -6941,6 +6941,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "devops/monitoring"
+            },
+            {
+              "id": "35",
+              "ref": "devops/black-white-box"
             }
           ]
         },
@@ -6952,15 +6956,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "devops/throughput"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "devops/instability"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25516,6 +25520,20 @@ const courseCatalog = {
             "software-engineering/debugging"
           ],
           "page": "devops/monitoring.html"
+        },
+        {
+          "id": "black-white-box",
+          "title": "블랙박스 모니터링",
+          "titleEn": "Black-box monitoring",
+          "question": "서버 안에서 잰 주문 오류율은 0% 인데 손님은 앱이 아예 열리지 않는다고 한다면, 무엇을 놓친 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/monitoring",
+            "network/dns-names",
+            "parallel-distributed/loadbalancing",
+            "kubernetes/probes"
+          ],
+          "page": "devops/black-white-box.html"
         }
       ]
     },
@@ -29903,6 +29921,7 @@ const courseCatalog = {
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/monitoring": "devops",
+    "devops/black-white-box": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
