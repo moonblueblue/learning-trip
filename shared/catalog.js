@@ -6533,6 +6533,19 @@ const courseCatalog = {
               "ref": "kubernetes/replicas"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "접근 제어와 멀티테넌시",
+          "titleEn": "Access control",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "18",
+              "ref": "kubernetes/api-access"
+            }
+          ]
         }
       ]
     },
@@ -23300,6 +23313,26 @@ const courseCatalog = {
           "page": "kubernetes/namespaces.html"
         },
         {
+          "id": "api-access",
+          "title": "API 요청의 관문",
+          "titleEn": "API gates",
+          "question": "민지가 kubectl 로 파드를 지우면, API 서버는 그 요청이 정말 민지의 것인지와 민지가 해도 되는 일인지를 어떤 차례로 가릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/cluster-parts",
+            "kubernetes/kubectl-apply",
+            "computing-basics/authentication",
+            "security/auth",
+            "security/tls",
+            "security/certificates",
+            "security/access-checks",
+            "security/oauth",
+            "database/audit-lineage",
+            "network/http"
+          ],
+          "page": "kubernetes/api-access.html"
+        },
+        {
           "id": "replicas",
           "title": "파드 복제본",
           "titleEn": "Pod replica",
@@ -26170,6 +26203,7 @@ const courseCatalog = {
     "kubernetes/namespaces": "kubernetes",
     "kubernetes/pods": "kubernetes",
     "kubernetes/replicas": "kubernetes",
+    "kubernetes/api-access": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
