@@ -7787,6 +7787,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "machine-learning/accuracy-precision-recall"
+            },
+            {
+              "id": "38",
+              "ref": "machine-learning/threshold-precision-recall"
             }
           ]
         }
@@ -27524,6 +27528,20 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "machine-learning/accuracy-precision-recall.html"
+        },
+        {
+          "id": "threshold-precision-recall",
+          "title": "분류 임곗값",
+          "titleEn": "Threshold",
+          "question": "고장 확률이 몇 이상이면 '고장'이라 판정할지를 0.8, 0.5, 0.4, 0.2 로 바꾸면, 분류 정밀도와 재현율은 어떻게 바뀌고, 어느 값을 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/confusion-matrix",
+            "machine-learning/logistic-regression",
+            "ai-search-reasoning/expected-utility"
+          ],
+          "page": "machine-learning/threshold-precision-recall.html"
         }
       ]
     },
@@ -29634,6 +29652,7 @@ const courseCatalog = {
     "machine-learning/multiclass-softmax": "machine-learning",
     "machine-learning/confusion-matrix": "machine-learning",
     "machine-learning/accuracy-precision-recall": "machine-learning",
+    "machine-learning/threshold-precision-recall": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",

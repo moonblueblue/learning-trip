@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="고장 확률이 몇 이상이면 '고장'이라 판정할지를 0.8, 0.5, 0.4, 0.2 로 바꾸면, 분류 정밀도와 재현율은 어떻게 바뀌고, 어느 값을 골라야 할까요?">
+<title>분류 임곗값</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=16d1434026f9e6b8"></script>
+<script defer blocking="render" src="./threshold-precision-recall.en.js?v=5f5d637345d8fe73"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 분류와 회귀의 모델 평가</p>
+    <h1>분류 임곗값</h1>
+    <p>고장 확률이 몇 이상이면 '고장'이라 판정할지를 0.8, 0.5, 0.4, 0.2 로 바꾸면, 분류 정밀도와 재현율은 어떻게 바뀌고, 어느 값을 골라야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">고장 경보를 내는 기준</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">고장 경보를 내는 기준</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/threshold-precision-recall.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 9장의 모터 기록으로 계산했다. 비율은 정수로 반올림했다. 총비용은 만 원 단위다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "고장 확률이 몇 이상이면 '고장'이라 판정할지를 0.8, 0.5, 0.4, 0.2 로 바꾸면, 분류 정밀도와 재현율은 어떻게 바뀌고, 어느 값을 골라야 할까요?",
+ "terms": [
+  {
+   "term": "분류 임곗값",
+   "meaning": "예측 확률이 이 값 이상이면 양성으로 판정하는 기준",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기준",
+   "role": "문제",
+   "title": "고장이라고 부르는 기준을 바꿉니다",
+   "body": "같은 모터 1,000대에 대해 고장 확률을 구했습니다. 0.8 이상만 고장으로 보면 실제 고장 20대 중 8대를 발견하고 정상 2대에도 경보를 냅니다. 기준을 낮추면 어떤 일이 생길까요?",
+   "takeaway": "표에서 발견 수와 헛경보 수를 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "0.8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "고장 판정",
+      "nameSide": "below",
+      "cells": [
+       "0.8"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [],
+      "sub": "고장 확률 ≥ 기준"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "실제 고장 20대",
+       "기준 · 발견 · 헛경보",
+       "0.8 · 8 · 2",
+       "1. 0.5 · 15 · 15",
+       "2. 0.4 · 17 · 30",
+       "3. 0.2 · 19 · 120",
+       "고장 확률 0.9 → 고장"
+      ],
+      "w": 186,
+      "rowMarked": [
+       0,
+       6
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "비율",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "%",
+        "min": 0,
+        "max": 135,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "재현율",
+         "tone": "teal",
+         "label": true,
+         "points": [
+          [
+           0,
+           40
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "name": "분류 정밀도",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           0,
+           80
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "확률 0.8 이상을 고장으로 보면 발견 8대와 헛경보 2대다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정",
+   "role": "해 보기",
+   "title": "확률을 두 판정으로 가릅니다",
+   "body": "이 값 이상이면 고장, 미만이면 정상으로 나눕니다. 이 기준이 분류 임곗값입니다. 0.8에서 재현율은 8을 20으로 나눈 40%, 분류 정밀도는 8을 경보 10건으로 나눈 80%입니다.",
+   "takeaway": "칸의 0.8과 화면의 막대 두 개를 짝지으세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "40%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.8"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [
+       0
+      ],
+      "sub": "고장 확률 ≥ 기준"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "실제 고장 20대",
+       "기준 · 발견 · 헛경보",
+       "0.8 · 8 · 2",
+       "1. 0.5 · 15 · 15",
+       "2. 0.4 · 17 · 30",
+       "3. 0.2 · 19 · 120",
+       "고장 확률 0.9 → 고장"
+      ],
+      "w": 186,
+      "rowMarked": [
+       0,
+       6
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "비율",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "%",
+        "min": 0,
+        "max": 135,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "재현율",
+         "tone": "teal",
+         "label": true,
+         "points": [
+          [
+           0,
+           40
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "name": "분류 정밀도",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           0,
+           80
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "분류 임곗값 0.8에서 재현율은 40%, 분류 정밀도는 80%다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반복",
+   "role": "해 보기",
+   "title": "나머지 세 값에서 같은 셈을 합니다",
+   "body": "1. 0.5에서는 15대를 찾아 재현율 75%, 경보 30건 중 15대를 맞혀 분류 정밀도 50%입니다. 2. 0.4에서는 17대를 찾아 85%와 약 36%, 3. 0.2에서는 19대를 찾아 95%와 약 14%입니다.",
+   "takeaway": "1번부터 3번까지 같은 색 막대의 높이를 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "세 쌍"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.8"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [
+       0
+      ],
+      "sub": "고장 확률 ≥ 기준"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "실제 고장 20대",
+       "기준 · 발견 · 헛경보",
+       "0.8 · 8 · 2",
+       "1. 0.5 · 15 · 15",
+       "2. 0.4 · 17 · 30",
+       "3. 0.2 · 19 · 120",
+       "고장 확률 0.9 → 고장"
+      ],
+      "w": 186,
+      "rowMarked": [
+       0,
+       6
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "비율",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "%",
+        "min": 0,
+        "max": 135,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "재현율",
+         "tone": "teal",
+         "label": true,
+         "points": [
+          [
+           0,
+           40
+          ],
+          [
+           1,
+           75
+          ],
+          [
+           2,
+           85
+          ],
+          [
+           3,
+           95
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "name": "분류 정밀도",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           0,
+           80
+          ],
+          [
+           1,
+           50
+          ],
+          [
+           2,
+           36
+          ],
+          [
+           3,
+           14
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기준을 낮추며 재현율은 75, 85, 95%로, 분류 정밀도는 50, 36, 14%로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "답",
+   "title": "이 기록에서는 두 비율이 반대로 움직입니다",
+   "body": "기준을 0.8에서 0.2로 내리면 발견한 고장은 8대에서 19대로 늘어납니다. 헛경보도 2대에서 120대로 늘어나 경보 가운데 진짜 고장의 몫은 오히려 작아집니다.",
+   "takeaway": "첫 막대 쌍과 마지막 막대 쌍을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "95%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.2"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [],
+      "sub": "비교용 하한"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "실제 고장 20대",
+       "기준 · 발견 · 헛경보",
+       "0.8 · 8 · 2",
+       "1. 0.5 · 15 · 15",
+       "2. 0.4 · 17 · 30",
+       "3. 0.2 · 19 · 120",
+       "고장 확률 0.9 → 고장"
+      ],
+      "w": 186,
+      "rowMarked": [
+       0,
+       6
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "비율",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "%",
+        "min": 0,
+        "max": 135,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "재현율",
+         "tone": "teal",
+         "label": true,
+         "points": [
+          [
+           0,
+           40
+          ],
+          [
+           1,
+           75
+          ],
+          [
+           2,
+           85
+          ],
+          [
+           3,
+           95
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "name": "분류 정밀도",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           0,
+           80
+          ],
+          [
+           1,
+           50
+          ],
+          [
+           2,
+           36
+          ],
+          [
+           3,
+           14
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "네 기준에서 재현율은 40%에서 95%로 오르고 분류 정밀도는 80%에서 14%로 내린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비용",
+   "role": "답",
+   "title": "놓친 고장과 헛경보에 비용을 매깁니다",
+   "body": "고장을 놓치면 수리비 500만 원, 헛경보를 내면 점검비 20만 원이 든다고 합시다. 0.8에서는 고장 20대 중 12대를 놓칩니다. 단위를 만 원으로 두면 12 × 500 + 2 × 20 = 6,040입니다.",
+   "takeaway": "표에서 발견 수 대신 놓친 수를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "수리"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.2"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [],
+      "sub": "비교용 하한"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "놓친 고장 수리 500만 원",
+       "헛경보 점검 20만 원",
+       "기준 · 놓침 · 헛경보",
+       "0.8 · 12 · 2",
+       "1. 0.5 · 5 · 15",
+       "2. 0.4 · 3 · 30",
+       "3. 0.2 · 1 · 120"
+      ],
+      "w": 186,
+      "rowMarked": [
+       0,
+       1
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "비율",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "%",
+        "min": 0,
+        "max": 135,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "재현율",
+         "tone": "teal",
+         "label": true,
+         "points": [
+          [
+           0,
+           40
+          ],
+          [
+           1,
+           75
+          ],
+          [
+           2,
+           85
+          ],
+          [
+           3,
+           95
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "name": "분류 정밀도",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           0,
+           80
+          ],
+          [
+           1,
+           50
+          ],
+          [
+           2,
+           36
+          ],
+          [
+           3,
+           14
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기준 0.8에서는 놓친 고장 12대와 헛경보 2대로 6,040만 원이 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합계",
+   "role": "답",
+   "title": "네 기준의 총비용을 나란히 놓습니다",
+   "body": "만 원 단위로 1. 0.5에서는 5 × 500 + 15 × 20 = 2,800입니다. 2. 0.4에서는 3 × 500 + 30 × 20 = 2,100이고 3. 0.2에서는 1 × 500 + 120 × 20 = 2,900입니다.",
+   "takeaway": "네 막대 중 가장 낮은 막대 아래의 값을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "최소"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.2"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [],
+      "sub": "비교용 하한"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "놓친 고장 수리 500만 원",
+       "헛경보 점검 20만 원",
+       "기준 · 놓침 · 헛경보",
+       "0.8 · 12 · 2",
+       "1. 0.5 · 5 · 15",
+       "2. 0.4 · 3 · 30",
+       "3. 0.2 · 1 · 120"
+      ],
+      "w": 186,
+      "rowMarked": [
+       0,
+       1
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "총비용 · 수리와 점검",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "만 원",
+        "min": 0,
+        "max": 8300,
+        "ticks": [
+         0,
+         3000,
+         6000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           6040
+          ]
+         ],
+         "tone": "sky",
+         "label": "6040"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2800
+          ]
+         ],
+         "tone": "sky",
+         "label": "2800"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           2100
+          ]
+         ],
+         "tone": "teal",
+         "label": "2100"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           2900
+          ]
+         ],
+         "tone": "sky",
+         "label": "2900"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "총비용은 순서대로 6,040만, 2,800만, 2,100만, 2,900만 원이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "답",
+   "title": "이 비용이라면 0.4를 고릅니다",
+   "body": "0.4에서 0.2로 내리면 고장 두 대를 더 찾아 1,000만 원을 아낍니다. 하지만 헛경보가 90건 늘어 1,800만 원을 더 씁니다. 네 후보 중 0.4가 가장 쌉니다.",
+   "takeaway": "판에서 선택한 한 칸과 가장 낮은 막대를 연결하세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "0.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.4"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [
+       0
+      ],
+      "sub": "이상 고장 · 최소"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "놓친 고장 수리 500만 원",
+       "헛경보 점검 20만 원",
+       "기준 · 놓침 · 헛경보",
+       "0.8 · 12 · 2",
+       "1. 0.5 · 5 · 15",
+       "2. 0.4 · 3 · 30",
+       "3. 0.2 · 1 · 120"
+      ],
+      "w": 186,
+      "rowMarked": [
+       0,
+       1
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "총비용 · 수리와 점검",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "만 원",
+        "min": 0,
+        "max": 8300,
+        "ticks": [
+         0,
+         3000,
+         6000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           6040
+          ]
+         ],
+         "tone": "sky",
+         "label": "6040"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2800
+          ]
+         ],
+         "tone": "sky",
+         "label": "2800"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           2100
+          ]
+         ],
+         "tone": "teal",
+         "label": "2100"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           2900
+          ]
+         ],
+         "tone": "sky",
+         "label": "2900"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "분류 임곗값 0.4에서 네 후보 중 가장 적은 2,100만 원을 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "효용",
+   "role": "사례",
+   "title": "한 대당 평균으로 바꿔도 선택은 같습니다",
+   "body": "탐색·추론·계획에서 본 기대 효용을 떠올려 보세요. 이 기록의 비율로 다음 결과를 예상하고 비용에 음수를 붙여 효용으로 둡니다. 0.4에서 한 대당 기대 효용은 −2.1만 원입니다. 같은 1,000대로 나누므로 총비용이 가장 작을 때 기대 효용이 가장 큽니다.",
+   "takeaway": "오른쪽 표에서 비용의 부호와 나누는 수를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "평균"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.4"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [
+       0
+      ],
+      "sub": "이상 고장 · 최소"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "탐색·추론·계획",
+       "기대 효용",
+       "효용은 비용의 음수",
+       "0.4 총비용 2,100만 원",
+       "−2,100 ÷ 1,000",
+       "한 대당 −2.1만 원",
+       "최소 비용 → 최대 효용"
+      ],
+      "w": 186,
+      "rowMarked": [
+       1,
+       6
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "총비용 · 수리와 점검",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "만 원",
+        "min": 0,
+        "max": 8300,
+        "ticks": [
+         0,
+         3000,
+         6000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           6040
+          ]
+         ],
+         "tone": "sky",
+         "label": "6040"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2800
+          ]
+         ],
+         "tone": "sky",
+         "label": "2800"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           2100
+          ]
+         ],
+         "tone": "teal",
+         "label": "2100"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           2900
+          ]
+         ],
+         "tone": "sky",
+         "label": "2900"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "비용의 음수를 효용으로 두면 최소 비용 선택은 기대 효용 최대 선택과 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요약",
+   "role": "정리",
+   "title": "찾는 수와 헛경보를 비용으로 견줍니다",
+   "body": "이 기록에서 분류 임곗값을 낮출수록 재현율은 오르고 분류 정밀도는 내렸습니다. 수리와 점검 비용을 합치면 0.4가 가장 쌉니다. 두 비용이 달라지면 선택도 달라질 수 있습니다.",
+   "takeaway": "표의 두 비율과 화면에서 가장 싼 기준을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "모터"
+    ],
+    [
+     "고장",
+     "20"
+    ],
+    [
+     "관찰",
+     "0.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "분류 임곗값",
+      "nameSide": "below",
+      "cells": [
+       "0.4"
+      ],
+      "cellW": 3.6,
+      "cellSize": 16,
+      "marked": [
+       0
+      ],
+      "sub": "이상 고장 · 최소"
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모터 1,000대",
+      "rows": [
+       "0.8 → 0.5 → 0.4 → 0.2",
+       "재현율 상승",
+       "40 → 75 → 85 → 95%",
+       "분류 정밀도 하락",
+       "80 → 50 → 36 → 14%",
+       "0.4 최소 2,100만 원",
+       "기대 효용 최대"
+      ],
+      "w": 186,
+      "rowMarked": [
+       2,
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 349,
+      "h": 212,
+      "plot": {
+       "title": "총비용 · 수리와 점검",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "0.8",
+         "1": "0.5",
+         "2": "0.4",
+         "3": "0.2"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "만 원",
+        "min": 0,
+        "max": 8300,
+        "ticks": [
+         0,
+         3000,
+         6000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           6040
+          ]
+         ],
+         "tone": "sky",
+         "label": "6040"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2800
+          ]
+         ],
+         "tone": "sky",
+         "label": "2800"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           2100
+          ]
+         ],
+         "tone": "teal",
+         "label": "2100"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           2900
+          ]
+         ],
+         "tone": "sky",
+         "label": "2900"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "relation": true
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이 기록에서는 재현율과 분류 정밀도가 반대로 움직이며 0.4에서 총비용이 가장 작다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "b": [0, 17.4], "a": [24.1, 17.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
