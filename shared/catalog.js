@@ -7321,6 +7321,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "machine-learning",
+      "title": "머신러닝",
+      "titleEn": "Machine learning",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "머신러닝과 데이터",
+          "titleEn": "ML & data",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "machine-learning/learn-from-examples"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -25254,6 +25274,28 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "machine-learning",
+      "title": "머신러닝",
+      "titleEn": "Machine learning",
+      "lessons": [
+        {
+          "id": "learn-from-examples",
+          "title": "예시로 배우기",
+          "titleEn": "Learning from examples",
+          "question": "사람이 '스팸'·'정상'으로 골라 둔 지난 메일을 100통, 1,000통, 1만 통 주고 낱말마다 스팸에 나온 비율을 세게 하면, 새 메일 200통에 섞인 스팸 50통을 각각 몇 통이나 걸러 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/ai-ml-dl",
+            "ai-intro/rules-and-examples",
+            "ai-intro/learning-kinds",
+            "computing-basics/programs",
+            "programming/conditionals"
+          ],
+          "page": "machine-learning/learn-from-examples.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -26629,6 +26671,7 @@ const courseCatalog = {
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
-    "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning"
+    "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
+    "machine-learning/learn-from-examples": "machine-learning"
   }
 };
