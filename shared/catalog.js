@@ -6970,6 +6970,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "devops/sli"
+            },
+            {
+              "id": "39",
+              "ref": "devops/slo"
             }
           ]
         },
@@ -6981,15 +6985,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "devops/throughput"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "devops/instability"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25650,6 +25654,19 @@ const courseCatalog = {
             "linux/bottlenecks"
           ],
           "page": "devops/sli.html"
+        },
+        {
+          "id": "slo",
+          "title": "서비스 수준 목표(SLO)",
+          "titleEn": "Service level objective (SLO)",
+          "question": "주문 성공률의 목표를 99.9% 로 둘까요, 99.99% 로 둘까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/sli",
+            "parallel-distributed/tail-latency",
+            "server-cloud/nines"
+          ],
+          "page": "devops/slo.html"
         }
       ]
     },
@@ -30112,6 +30129,7 @@ const courseCatalog = {
     "devops/golden-signals": "devops",
     "devops/latency-distributions": "devops",
     "devops/sli": "devops",
+    "devops/slo": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
