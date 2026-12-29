@@ -7351,6 +7351,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "ai-search-reasoning/sat-solving"
+            },
+            {
+              "id": "42",
+              "ref": "ai-search-reasoning/first-order-inference"
             }
           ]
         },
@@ -7362,7 +7366,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7375,15 +7379,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -25742,6 +25746,21 @@ const courseCatalog = {
             "algorithms/np-complete"
           ],
           "page": "ai-search-reasoning/sat-solving.html"
+        },
+        {
+          "id": "first-order-inference",
+          "title": "술어 논리 추론",
+          "titleEn": "First-order inference",
+          "question": "'모든 고양이는 동물이다'와 '토리는 고양이다'에서 '토리는 동물이다'를 끌어내려면, 술어 논리 문장의 변수를 어떻게 다뤄야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/chaining",
+            "ai-search-reasoning/predicate-encoding",
+            "math/quantifiers",
+            "math/predicates",
+            "math/inference"
+          ],
+          "page": "ai-search-reasoning/first-order-inference.html"
         }
       ]
     },
@@ -27508,6 +27527,7 @@ const courseCatalog = {
     "ai-search-reasoning/resolution": "ai-search-reasoning",
     "ai-search-reasoning/chaining": "ai-search-reasoning",
     "ai-search-reasoning/sat-solving": "ai-search-reasoning",
+    "ai-search-reasoning/first-order-inference": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
