@@ -7734,6 +7734,19 @@ const courseCatalog = {
               "ref": "nlp-language-models/morphemes"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "분류와 임베딩",
+          "titleEn": "Classify & embed",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "7",
+              "ref": "nlp-language-models/bag-of-words"
+            }
+          ]
         }
       ]
     },
@@ -26823,6 +26836,22 @@ const courseCatalog = {
             "nlp-language-models/ambiguity"
           ],
           "page": "nlp-language-models/morphemes.html"
+        },
+        {
+          "id": "bag-of-words",
+          "title": "낱말 주머니",
+          "titleEn": "Bag of words",
+          "question": "배달 앱 리뷰 '맛은 좋고 서비스는 별로'와 '서비스는 좋고 맛은 별로'를 칭찬과 불평으로 가르려면, 리뷰를 어떤 수의 줄로 바꿔 모델에 넣어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/morphemes",
+            "machine-learning/regression-classification",
+            "machine-learning/feature-vector",
+            "machine-learning/categorical-encoding",
+            "machine-learning/examples-features-labels"
+          ],
+          "page": "nlp-language-models/bag-of-words.html"
         }
       ]
     },
@@ -28465,6 +28494,7 @@ const courseCatalog = {
     "nlp-language-models/corpus-vocabulary": "nlp-language-models",
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
+    "nlp-language-models/bag-of-words": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
