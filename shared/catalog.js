@@ -7267,6 +7267,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "ai-search-reasoning/preferences-utility"
+            },
+            {
+              "id": "37",
+              "ref": "ai-search-reasoning/expected-utility"
             }
           ]
         }
@@ -25081,6 +25085,21 @@ const courseCatalog = {
             "ai-intro/performance-measure"
           ],
           "page": "ai-search-reasoning/preferences-utility.html"
+        },
+        {
+          "id": "expected-utility",
+          "title": "기대 효용",
+          "titleEn": "Expected utility",
+          "question": "100만 원을 그냥 받는 것과, 동전을 던져 앞면이면 300만 원을 받고 뒷면이면 한 푼도 못 받는 것 가운데, 돈의 기댓값이 큰 쪽을 고르는 것이 늘 합리적일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/preferences-utility",
+            "ai-search-reasoning/stochastic-opponent-expectimax",
+            "math/expectation",
+            "ai-intro/rationality",
+            "ai-intro/utility-based"
+          ],
+          "page": "ai-search-reasoning/expected-utility.html"
         }
       ]
     },
@@ -26452,6 +26471,7 @@ const courseCatalog = {
     "ai-search-reasoning/problem-structure": "ai-search-reasoning",
     "ai-search-reasoning/knowledge-base": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
-    "ai-search-reasoning/preferences-utility": "ai-search-reasoning"
+    "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
+    "ai-search-reasoning/expected-utility": "ai-search-reasoning"
   }
 };
