@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새 회사의 저장 장치를 붙일 때마다 쿠버네티스 코드를 고치지 않으려면, 볼륨 만들기·붙이기·스냅숏을 누구에게 맡기도록 나눠야 할까요?">
+<title>CSI 와 스냅숏</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=827183c6b4feac3d"></script>
+<script defer blocking="render" src="./csi-snapshots.en.js?v=bf950c526011843e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 저장 공간</p>
+    <h1>CSI 와 스냅숏</h1>
+    <p>새 회사의 저장 장치를 붙일 때마다 쿠버네티스 코드를 고치지 않으려면, 볼륨 만들기·붙이기·스냅숏을 누구에게 맡기도록 나눠야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">저장 장치 일을 맡기는 규약</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">저장 장치 일을 맡기는 규약</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/csi-snapshots.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 컨테이너 스토리지 인터페이스를 따르는 회사 프로그램을 CSI 드라이버라고 부른다. 커널 안에서 장치를 다루는 장치 드라이버와는 다른 것이다. 스냅숏 요청의 종류는 VolumeSnapshot이고, 새 영구 볼륨 요청의 원본은 dataSource 칸에 적는다. 크기는 스토리지 클래스에 allowVolumeExpansion: true가 있을 때 영구 볼륨 요청의 크기를 고쳐 늘린다. 스냅숏, 클론, 크기 늘리기는 회사 프로그램이 지원할 때만 된다. 쓰는 중에 뜬 스냅숏은 크래시 일관 스냅숏이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "새 회사의 저장 장치를 붙일 때마다 쿠버네티스 코드를 고치지 않으려면, 볼륨 만들기·붙이기·스냅숏을 누구에게 맡기도록 나눠야 할까요?",
+ "terms": [
+  {
+   "term": "컨테이너 스토리지 인터페이스(CSI)",
+   "meaning": "저장 장치 회사가 쿠버네티스 밖에서 만든 프로그램이 볼륨 만들기·붙이기·떼기·스냅숏 요청을 받는 정해진 규약",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 장치 붙이기",
+   "role": "문제",
+   "title": "새 회사의 저장 장치를 알아보지 못합니다",
+   "body": "옛 쿠버네티스는 저장 장치마다 다루는 코드를 자기 안에 두었습니다. A사 장치의 코드는 들어 있어 볼륨을 만들 수 있습니다. 그런데 새로 산 B사 장치는 다룰 코드가 없어 볼륨을 만들지 못합니다.",
+   "takeaway": "쿠버네티스 판에 적힌 코드와, 선이 끊긴 장치를 견줘 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "볼륨 만들기"
+    ],
+    [
+     "쿠버네티스 코드",
+     "A사 코드"
+    ],
+    [
+     "결과",
+     "B사 안 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "A사 코드",
+      "harmed": null
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "A사 저장 장치",
+      "nameSide": "below",
+      "tag": "쓸 수 있음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "B사 저장 장치",
+      "nameSide": "below",
+      "tag": "못 알아봄",
+      "tagTone": "red",
+      "done": null,
+      "harmed": true,
+      "reveal": null
+     }
+    },
+    "links": {
+     "a": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        0,
+        -13.6
+       ]
+      ],
+      "from": "k",
+      "to": "a"
+     },
+     "b": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데에 A사 코드라고 적힌 쿠버네티스 판이 있습니다. 왼쪽의 A사 저장 장치로 가는 선은 이어져 있고 장치는 초록이며 쓸 수 있음이라고 떠 있습니다. 오른쪽의 B사 저장 장치로 가는 선은 가위표로 끊겨 있고 장치는 붉으며 못 알아봄이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "코드 고치기",
+   "role": "해 보기",
+   "title": "안에 코드를 더하면 쿠버네티스를 다시 내야 합니다",
+   "body": "B사 장치의 코드를 쿠버네티스 안에 더하면 볼륨을 만들 수 있습니다. 그 대신 쿠버네티스의 코드를 고쳐 새 판을 내고, 쓰는 곳마다 새 판으로 바꿔야 합니다. 회사가 하나 늘 때마다 이 일을 되풀이합니다.",
+   "takeaway": "B사 장치를 쓰려고 색이 바뀐 판이 어느 것인지 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "볼륨 만들기"
+    ],
+    [
+     "쿠버네티스 코드",
+     "고침"
+    ],
+    [
+     "결과",
+     "B사 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "A사·B사 코드",
+      "harmed": true
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "A사 저장 장치",
+      "nameSide": "below",
+      "tag": "쓸 수 있음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "B사 저장 장치",
+      "nameSide": "below",
+      "tag": "쓸 수 있음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -7.55,
+      "dy": 7.55,
+      "text": "코드 고쳐 새 판",
+      "sub": null,
+      "align": "center",
+      "tone": "red"
+     }
+    },
+    "links": {
+     "a": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        0,
+        -13.6
+       ]
+      ],
+      "from": "k",
+      "to": "a"
+     },
+     "b": {
+      "carry": {
+       "value": "볼륨 만들기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "쿠버네티스 판이 붉어지고 A사 코드, B사 코드라고 적히며 위에 코드 고쳐 새 판이라고 뜹니다. 판에서 B사 저장 장치로 화살표가 이어지고 장치가 초록이 되며 쓸 수 있음이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규약 끼우기",
+   "role": "해 보기",
+   "title": "회사 코드를 밖으로 빼고 규약으로 부탁합니다",
+   "body": "이번에는 장치를 다루는 코드를 A사가 만든 프로그램으로 빼냈습니다. 쿠버네티스는 볼륨 만들기·붙이기·떼기·스냅숏을 정해진 규약으로 그 프로그램에 부탁합니다. 이 규약이 컨테이너 스토리지 인터페이스(CSI)입니다.",
+   "takeaway": "쿠버네티스에서 A사 장치까지 화살표가 무엇을 거쳐 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "볼륨 만들기"
+    ],
+    [
+     "쿠버네티스 코드",
+     "회사 코드 없음"
+    ],
+    [
+     "결과",
+     "A사 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 169,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "회사 코드 없음"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "A사 저장 장치",
+      "nameSide": "below",
+      "tag": "쓸 수 있음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "B사 저장 장치",
+      "nameSide": "below",
+      "tag": "프로그램 없음",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -20.17142857142857,
+      "dy": 20.17142857142857,
+      "text": "영구 볼륨 요청",
+      "sub": "A사 장치에 10Gi",
+      "align": "center",
+      "tone": "amber"
+     },
+     "r": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "컨테이너 스토리지 인터페이스(CSI)",
+      "nameTone": "teal"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "A사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "a": {
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "green"
+      },
+      "phase": 2,
+      "from": "p",
+      "to": "a"
+     },
+     "b": {
+      "via": [
+       [
+        13.6,
+        0
+       ]
+      ],
+      "from": "r",
+      "to": "b",
+      "cut": true
+     },
+     "kr": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "볼륨 만들기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "via": [
+       [
+        -10,
+        0,
+        169
+       ],
+       [
+        -10,
+        0,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "r"
+     },
+     "rp": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "볼륨 만들기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "r",
+      "to": "p"
+     }
+    },
+    "memo": null
+   },
+   "description": "쿠버네티스 판이 위로 올라가고 회사 코드 없음이라고 적히며, 그 위에 영구 볼륨 요청, A사 장치에 10Gi라고 뜹니다. 그 밑에 컨테이너 스토리지 인터페이스(CSI) 판이 들어갑니다. 왼쪽 아래에 A사 프로그램이 생기고, 만들기·붙이기·떼기·스냅숏이라고 적혀 있습니다. 화살표가 쿠버네티스에서 규약 판으로, 규약 판에서 A사 프로그램으로, 거기서 A사 저장 장치로 이어집니다. B사 저장 장치는 붉고 프로그램 없음이라고 떠 있으며 선이 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B사 붙이기",
+   "role": "답",
+   "title": "새 회사는 프로그램 하나만 더하면 됩니다",
+   "body": "B사는 같은 규약을 받는 프로그램을 만들어 끊긴 자리에 끼웠습니다. 쿠버네티스와 규약은 한 글자도 고치지 않았는데 B사 장치에 볼륨이 생깁니다. 볼륨 일은 저장 장치 회사의 프로그램에 맡기고, 쿠버네티스는 부탁만 합니다.",
+   "takeaway": "새로 생긴 것과 그대로인 판 둘을 견줘 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "볼륨 만들기"
+    ],
+    [
+     "쿠버네티스 코드",
+     "그대로"
+    ],
+    [
+     "결과",
+     "B사 됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 169,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "회사 코드 없음"
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "A사 저장 장치",
+      "nameSide": "below",
+      "tag": "쓸 수 있음",
+      "tagTone": "green",
+      "done": true,
+      "harmed": null,
+      "reveal": null
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "B사 저장 장치",
+      "nameSide": "below",
+      "tag": "쓸 수 있음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -20.17142857142857,
+      "dy": 20.17142857142857,
+      "text": "영구 볼륨 요청",
+      "sub": "B사 장치에 10Gi",
+      "align": "center",
+      "tone": "amber"
+     },
+     "r": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "컨테이너 스토리지 인터페이스(CSI)",
+      "nameTone": "teal"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "A사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "q": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "B사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "a": {
+      "from": "p",
+      "to": "a",
+      "reference": true
+     },
+     "kr": {
+      "carry": {
+       "value": "볼륨 만들기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -10,
+        0,
+        169
+       ],
+       [
+        -10,
+        0,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "r"
+     },
+     "rp": {
+      "reference": true,
+      "from": "r",
+      "to": "p"
+     },
+     "rq": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "볼륨 만들기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "r",
+      "to": "q"
+     },
+     "qn": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "green"
+      },
+      "phase": 2,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "q",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래 끊겼던 자리에 B사 프로그램이 생기고 만들기·붙이기·떼기·스냅숏이라고 적혀 있습니다. 화살표가 쿠버네티스에서 규약 판, B사 프로그램을 거쳐 B사 저장 장치로 이어지고 장치가 초록이 됩니다. 판 위의 글은 B사 장치에 10Gi로 바뀌고, 두 판과 A사 쪽은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스냅숏 뜨기",
+   "role": "사례",
+   "title": "스냅숏도 같은 길로 부탁합니다",
+   "body": "주문 DB의 영구 볼륨 요청을 가리켜 스냅숏 요청을 냅니다. 부탁은 규약을 지나 B사 프로그램에 닿고, B사 프로그램이 그 볼륨의 스냅숏을 뜹니다. 스냅숏은 저장 장치 안에 남고 볼륨은 그대로 쓰입니다.",
+   "takeaway": "새로 생긴 종이로 들어가는 두 화살표가 어디서 나오는지 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "스냅숏"
+    ],
+    [
+     "쿠버네티스 코드",
+     "그대로"
+    ],
+    [
+     "결과",
+     "스냅숏 생김"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 169,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "회사 코드 없음"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -20.17142857142857,
+      "dy": 20.17142857142857,
+      "text": "스냅숏 요청",
+      "sub": "주문 DB",
+      "align": "center",
+      "tone": "amber"
+     },
+     "r": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "컨테이너 스토리지 인터페이스(CSI)",
+      "nameTone": "teal"
+     },
+     "q": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "B사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "v": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false,
+      "at": "s"
+     },
+     "vn": {
+      "type": "label",
+      "at": "s",
+      "dx": -6.9,
+      "dy": 6.9,
+      "text": "주문 DB 10Gi",
+      "sub": null,
+      "align": "center"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "스냅숏",
+      "tabTone": "paper",
+      "icon": "camera",
+      "rows": [
+       "주문 DB",
+       "10Gi"
+      ],
+      "w": 88,
+      "at": "v",
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "v",
+       "vn",
+       "s"
+      ],
+      "name": "B사 저장 장치 안",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     }
+    },
+    "links": {
+     "kr": {
+      "carry": {
+       "value": "스냅숏",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -10,
+        0,
+        169
+       ],
+       [
+        -10,
+        0,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "r"
+     },
+     "rq": {
+      "carry": {
+       "value": "스냅숏",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "r",
+      "to": "q"
+     },
+     "qn": {
+      "carry": {
+       "value": "스냅숏",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "q",
+      "to": "s"
+     },
+     "src": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "v",
+      "to": "s",
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "A사 쪽이 빠지고, 쿠버네티스 판 위에 스냅숏 요청, 주문 DB라고 뜹니다. 오른쪽에는 B사 저장 장치 안이라는 점선 구역에 주문 DB 10Gi 원통이 있습니다. 화살표가 쿠버네티스에서 규약 판으로, B사 프로그램으로, 새로 생긴 스냅숏 종이로 이어지고, 주문 DB 원통에서도 스냅숏 종이로 회색 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되살리기",
+   "role": "사례",
+   "title": "스냅숏에서 새 볼륨을 만듭니다",
+   "body": "주문 DB의 볼륨이 실수로 지워졌습니다. 새 영구 볼륨 요청의 원본에 스냅숏을 적으면, B사 프로그램이 빈 볼륨이 아니라 스냅숏의 데이터가 담긴 볼륨을 만듭니다. 되살린 DB는 스냅숏을 뜬 때의 데이터에서 다시 시작합니다.",
+   "takeaway": "새 원통의 원본이 무엇인지 회색 화살표를 거슬러 찾아보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "새 볼륨"
+    ],
+    [
+     "쿠버네티스 코드",
+     "그대로"
+    ],
+    [
+     "결과",
+     "되살린 DB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 169,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "회사 코드 없음"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -20.17142857142857,
+      "dy": 20.17142857142857,
+      "text": "영구 볼륨 요청",
+      "sub": "되살린 DB · 원본: 스냅숏",
+      "align": "center",
+      "tone": "amber"
+     },
+     "r": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "컨테이너 스토리지 인터페이스(CSI)",
+      "nameTone": "teal"
+     },
+     "q": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "B사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "스냅숏",
+      "tabTone": "paper",
+      "icon": "camera",
+      "rows": [
+       "주문 DB",
+       "10Gi"
+      ],
+      "w": 88,
+      "at": "s"
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "w",
+       "wn",
+       "s"
+      ],
+      "name": "B사 저장 장치 안",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "w": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false,
+      "at": "v"
+     },
+     "wn": {
+      "type": "label",
+      "at": "v",
+      "dx": -6.9,
+      "dy": 6.9,
+      "text": "되살린 DB 10Gi",
+      "sub": null,
+      "align": "center",
+      "reveal": "w"
+     }
+    },
+    "links": {
+     "kr": {
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -10,
+        0,
+        169
+       ],
+       [
+        -10,
+        0,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "r"
+     },
+     "rq": {
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "r",
+      "to": "q"
+     },
+     "qn": {
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "q",
+      "to": "w"
+     },
+     "src": {
+      "relation": true,
+      "from": "s",
+      "to": "w"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 DB 원통이 사라지고 스냅숏 종이가 그 자리로 옮겨 갑니다. 쿠버네티스 판 위의 글이 영구 볼륨 요청, 되살린 DB · 원본: 스냅숏으로 바뀝니다. 화살표가 쿠버네티스에서 규약 판, B사 프로그램을 거쳐 새로 생긴 되살린 DB 10Gi 원통으로 이어지고, 스냅숏 종이에서도 그 원통으로 회색 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "복제하기",
+   "role": "사례",
+   "title": "다른 요청을 원본으로 적어도 됩니다",
+   "body": "스냅숏을 따로 뜨지 않고, 원본에 다른 영구 볼륨 요청을 바로 적을 수도 있습니다. 연습용 DB를 만들면서 되살린 DB의 요청을 적으면, 그 볼륨에 지금 담긴 데이터로 연습 DB가 만들어집니다. 앞에서 배운 클론입니다.",
+   "takeaway": "원본 자리에 이번에는 종이 대신 무엇이 있는지 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "새 볼륨"
+    ],
+    [
+     "쿠버네티스 코드",
+     "그대로"
+    ],
+    [
+     "결과",
+     "연습 DB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 169,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "회사 코드 없음"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -20.17142857142857,
+      "dy": 20.17142857142857,
+      "text": "영구 볼륨 요청",
+      "sub": "연습 DB · 원본: 되살린 DB",
+      "align": "center",
+      "tone": "amber"
+     },
+     "r": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "컨테이너 스토리지 인터페이스(CSI)",
+      "nameTone": "teal"
+     },
+     "q": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "B사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "w",
+       "wn",
+       "n",
+       "nn"
+      ],
+      "name": "B사 저장 장치 안",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "w": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false,
+      "at": "s"
+     },
+     "wn": {
+      "type": "label",
+      "at": "s",
+      "dx": -6.9,
+      "dy": 6.9,
+      "text": "되살린 DB 10Gi",
+      "align": "center"
+     },
+     "n": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false,
+      "at": "v"
+     },
+     "nn": {
+      "type": "label",
+      "at": "v",
+      "dx": -6.9,
+      "dy": 6.9,
+      "text": "연습 DB 10Gi",
+      "sub": null,
+      "align": "center",
+      "reveal": "n"
+     }
+    },
+    "links": {
+     "kr": {
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -10,
+        0,
+        169
+       ],
+       [
+        -10,
+        0,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "r"
+     },
+     "rq": {
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "r",
+      "to": "q"
+     },
+     "qn": {
+      "carry": {
+       "value": "새 볼륨",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "q",
+      "to": "n"
+     },
+     "src": {
+      "relation": true,
+      "from": "w",
+      "to": "n",
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "스냅숏 종이가 사라지고 되살린 DB 10Gi 원통이 그 자리로 옮겨 갑니다. 쿠버네티스 판 위의 글이 연습 DB · 원본: 되살린 DB로 바뀝니다. 화살표가 쿠버네티스에서 규약 판, B사 프로그램을 거쳐 새로 생긴 연습 DB 10Gi 원통으로 이어지고, 되살린 DB 원통에서도 그 원통으로 회색 화살표가 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기 바꾸기",
+   "role": "사례",
+   "title": "크기는 늘릴 수만 있습니다",
+   "body": "영구 볼륨 요청에서 10Gi를 20Gi로 고치면, B사 프로그램이 저장 장치에 남은 공간을 더해 쓰던 볼륨을 데이터째 늘립니다. 5Gi로 줄이려는 요청은 쿠버네티스가 받지 않습니다. 줄이면 담긴 데이터가 잘릴 수 있기 때문입니다.",
+   "takeaway": "5Gi 카드의 선과, 크기 종이에 새로 생긴 초록 줄을 견줘 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "늘리기"
+    ],
+    [
+     "쿠버네티스 코드",
+     "그대로"
+    ],
+    [
+     "결과",
+     "20Gi"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 169,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "회사 코드 없음"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -20.17142857142857,
+      "dy": 20.17142857142857,
+      "text": "영구 볼륨 요청",
+      "sub": "연습 DB · 10Gi → 20Gi",
+      "align": "center",
+      "tone": "amber"
+     },
+     "r": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "컨테이너 스토리지 인터페이스(CSI)",
+      "nameTone": "teal"
+     },
+     "q": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "B사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "n",
+       "nn",
+       "x"
+      ],
+      "name": "B사 저장 장치 안",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "n": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false,
+      "at": "v"
+     },
+     "nn": {
+      "type": "label",
+      "at": "v",
+      "dx": -6.9,
+      "dy": 6.9,
+      "text": "연습 DB 20Gi",
+      "align": "center",
+      "reveal": "n"
+     },
+     "d": {
+      "type": "card",
+      "z": 169,
+      "name": "줄이는 요청",
+      "nameSide": "right",
+      "value": "5Gi",
+      "w": 92
+     },
+     "x": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "연습 DB 크기",
+      "tabTone": "paper",
+      "rows": [
+       "10Gi",
+       "+10Gi"
+      ],
+      "rowTone": {
+       "1": "green"
+      },
+      "w": 80
+     }
+    },
+    "links": {
+     "kr": {
+      "carry": {
+       "value": "20Gi",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -10,
+        0,
+        169
+       ],
+       [
+        -10,
+        0,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "r"
+     },
+     "rq": {
+      "carry": {
+       "value": "20Gi",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "r",
+      "to": "q"
+     },
+     "qn": {
+      "carry": {
+       "value": "20Gi",
+       "tone": "green"
+      },
+      "phase": 2,
+      "from": "q",
+      "to": "n"
+     },
+     "src": {
+      "from": "n",
+      "to": "x",
+      "foot": "from",
+      "reference": true
+     },
+     "dk": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "via": null,
+      "from": "d",
+      "to": "k"
+     }
+    },
+    "memo": null
+   },
+   "description": "쿠버네티스 판 위의 글이 연습 DB · 10Gi → 20Gi로 바뀝니다. 오른쪽 위의 5Gi 카드에서 쿠버네티스로 가는 선은 가위표로 끊겨 있습니다. 화살표가 쿠버네티스에서 규약 판, B사 프로그램을 거쳐 연습 DB 원통으로 가고 원통의 이름이 연습 DB 20Gi가 됩니다. 원본이 있던 자리에는 연습 DB 크기라는 종이가 연습 DB 원통과 회색 선으로 이어져 있고, 10Gi 아래에 +10Gi가 초록으로 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "규약 하나로 부탁하고 일은 회사가 합니다",
+   "body": "쿠버네티스는 컨테이너 스토리지 인터페이스로 부탁만 하고, 볼륨 만들기·붙이기·떼기·스냅숏은 저장 장치 회사의 프로그램이 합니다. 그래서 새 회사의 장치를 붙여도 쿠버네티스 코드는 그대로입니다.",
+   "takeaway": "부탁하는 쪽과 일하는 쪽이 어디서 나뉘는지 짚어 보세요.",
+   "chips": [
+    [
+     "맡긴 일",
+     "볼륨 일 모두"
+    ],
+    [
+     "쿠버네티스 코드",
+     "그대로"
+    ],
+    [
+     "결과",
+     "회사가 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 169,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "쿠버네티스",
+      "sub": "회사 코드 없음"
+     },
+     "kn": {
+      "type": "label",
+      "at": "k",
+      "dx": -20.17142857142857,
+      "dy": 20.17142857142857,
+      "text": "영구 볼륨 요청",
+      "sub": "연습 DB · 10Gi → 20Gi",
+      "align": "center",
+      "tone": "amber"
+     },
+     "r": {
+      "type": "layer",
+      "at": "k",
+      "ground": true,
+      "z": 0,
+      "w": 8.8,
+      "d": 8.8,
+      "name": "컨테이너 스토리지 인터페이스(CSI)",
+      "nameTone": "teal"
+     },
+     "q": {
+      "type": "device",
+      "size": "part",
+      "icon": "file-code",
+      "name": "B사 프로그램",
+      "sub": "만들기·붙이기·떼기·스냅숏",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "zd": {
+      "type": "zone",
+      "around": [
+       "n",
+       "nn",
+       "x"
+      ],
+      "name": "B사 저장 장치 안",
+      "clear": "all",
+      "cut": true,
+      "room": 10
+     },
+     "n": {
+      "type": "store",
+      "icon": "hard-drive",
+      "name": false,
+      "at": "v"
+     },
+     "nn": {
+      "type": "label",
+      "at": "v",
+      "dx": -6.9,
+      "dy": 6.9,
+      "text": "연습 DB 20Gi",
+      "align": "center",
+      "reveal": "n"
+     },
+     "x": {
+      "type": "sheet",
+      "at": "s",
+      "tab": "연습 DB 크기",
+      "tabTone": "paper",
+      "rows": [
+       "10Gi",
+       "+10Gi"
+      ],
+      "rowTone": {
+       "1": "green"
+      },
+      "w": 80
+     }
+    },
+    "links": {
+     "kr": {
+      "via": [
+       [
+        -10,
+        0,
+        169
+       ],
+       [
+        -10,
+        0,
+        0
+       ]
+      ],
+      "from": "k",
+      "to": "r",
+      "reference": true
+     },
+     "rq": {
+      "from": "r",
+      "to": "q",
+      "reference": true
+     },
+     "qn": {
+      "from": "q",
+      "to": "n",
+      "reference": true
+     },
+     "src": {
+      "from": "n",
+      "to": "x",
+      "foot": "from",
+      "reference": true
+     }
+    },
+    "memo": "부탁은 규약, 일은 회사"
+   },
+   "description": "쿠버네티스에서 규약 판과 만들기·붙이기·떼기·스냅숏이라고 적힌 B사 프로그램을 거쳐 볼륨까지 선이 이어집니다. 오른쪽 아래에 부탁은 규약, 일은 회사라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "label", "layer", "sheet", "store", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"k": [0, 0], "p": [0, -13.6], "a": [-11, -13.6], "q": [13.6, 0], "b": [13.6, 11], "v": [13.6, 12], "s": [25.85, 12], "d": [0, 13.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -6652,6 +6652,10 @@ const courseCatalog = {
             },
             {
               "id": "38",
+              "ref": "kubernetes/csi-snapshots"
+            },
+            {
+              "id": "39",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6664,7 +6668,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6677,11 +6681,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6694,11 +6698,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24599,6 +24603,22 @@ const courseCatalog = {
             "storage/storage-classes"
           ],
           "page": "kubernetes/storage-classes.html"
+        },
+        {
+          "id": "csi-snapshots",
+          "title": "CSI 와 스냅숏",
+          "titleEn": "CSI, snapshots",
+          "question": "새 회사의 저장 장치를 붙일 때마다 쿠버네티스 코드를 고치지 않으려면, 볼륨 만들기·붙이기·스냅숏을 누구에게 맡기도록 나눠야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/storage-classes",
+            "kubernetes/node-agents",
+            "os/device-drivers",
+            "server-cloud/snapshots",
+            "storage/clones",
+            "storage/consistent-snapshots"
+          ],
+          "page": "kubernetes/csi-snapshots.html"
         }
       ]
     },
@@ -29015,6 +29035,7 @@ const courseCatalog = {
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/pv-pvc": "kubernetes",
     "kubernetes/storage-classes": "kubernetes",
+    "kubernetes/csi-snapshots": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
