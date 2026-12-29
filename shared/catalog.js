@@ -7574,6 +7574,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "ai-search-reasoning/kalman-filter"
+            },
+            {
+              "id": "66",
+              "ref": "ai-search-reasoning/particle-filter"
             }
           ]
         },
@@ -7585,19 +7589,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "ai-search-reasoning/decision-network"
             }
           ]
@@ -27042,6 +27046,22 @@ const courseCatalog = {
           "page": "ai-search-reasoning/kalman-filter.html"
         },
         {
+          "id": "particle-filter",
+          "title": "입자 필터",
+          "titleEn": "Particle filter",
+          "question": "갈림길에서 수레가 왼쪽 통로로 갔는지 오른쪽 통로로 갔는지 모를 때처럼 믿음이 두 곳으로 갈리면, 정규 분포 하나 대신 무엇으로 수레를 따라갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/kalman-filter",
+            "ai-search-reasoning/hmm-viterbi",
+            "ai-search-reasoning/state-estimation",
+            "ai-search-reasoning/sampling-inference",
+            "ai-search-reasoning/bayes-network-conditional-independence",
+            "programming/random"
+          ],
+          "page": "ai-search-reasoning/particle-filter.html"
+        },
+        {
           "id": "decision-network",
           "title": "결정 네트워크",
           "titleEn": "Decision network",
@@ -29691,6 +29711,7 @@ const courseCatalog = {
     "ai-search-reasoning/state-estimation": "ai-search-reasoning",
     "ai-search-reasoning/hmm-viterbi": "ai-search-reasoning",
     "ai-search-reasoning/kalman-filter": "ai-search-reasoning",
+    "ai-search-reasoning/particle-filter": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
