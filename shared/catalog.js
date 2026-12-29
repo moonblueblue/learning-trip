@@ -7638,6 +7638,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "machine-learning/fit-diagnosis"
+            },
+            {
+              "id": "25",
+              "ref": "machine-learning/bias-variance"
             }
           ]
         }
@@ -26792,6 +26796,20 @@ const courseCatalog = {
             "machine-learning/squared-error"
           ],
           "page": "machine-learning/fit-diagnosis.html"
+        },
+        {
+          "id": "bias-variance",
+          "title": "편향-분산",
+          "titleEn": "Bias-variance",
+          "question": "같은 가게의 다른 기록 10일로 모델을 다시 학습할 때마다, 직선은 늘 비슷하게 빗나가고 9차 곡선은 매번 크게 다르게 빗나간다면, 두 빗나감은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/fit-diagnosis",
+            "math/variance",
+            "math/expectation",
+            "math/point-estimation"
+          ],
+          "page": "machine-learning/bias-variance.html"
         }
       ]
     },
@@ -28724,6 +28742,7 @@ const courseCatalog = {
     "machine-learning/holdout-test": "machine-learning",
     "machine-learning/validation-set": "machine-learning",
     "machine-learning/fit-diagnosis": "machine-learning",
+    "machine-learning/bias-variance": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
