@@ -7723,6 +7723,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "machine-learning/logistic-regression"
+            },
+            {
+              "id": "33",
+              "ref": "machine-learning/logistic-log-loss"
             }
           ]
         }
@@ -27208,6 +27212,20 @@ const courseCatalog = {
             "ai-search-reasoning/restarts-annealing"
           ],
           "page": "machine-learning/logistic-regression.html"
+        },
+        {
+          "id": "logistic-log-loss",
+          "title": "로그 손실",
+          "titleEn": "Log loss",
+          "question": "실제로 고장 난 모터에 모델이 고장 확률 0.9 를 주었을 때와 0.01 을 주었을 때, 벌점은 얼마나 달라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/logistic-regression",
+            "machine-learning/least-loss",
+            "machine-learning/gradient-descent",
+            "math/maximum-likelihood"
+          ],
+          "page": "machine-learning/logistic-log-loss.html"
         }
       ]
     },
@@ -29257,6 +29275,7 @@ const courseCatalog = {
     "machine-learning/cross-validation": "machine-learning",
     "machine-learning/hyperparameter-search": "machine-learning",
     "machine-learning/logistic-regression": "machine-learning",
+    "machine-learning/logistic-log-loss": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
