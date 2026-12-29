@@ -7955,6 +7955,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "llm-agents",
+      "title": "LLM 응용·AI 에이전트",
+      "titleEn": "LLM apps & AI agents",
+      "chapters": [
+        {
+          "id": "03",
+          "title": "정보 검색",
+          "titleEn": "Retrieval",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "llm-agents/inverted-index"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -27525,6 +27545,27 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "llm-agents",
+      "title": "LLM 응용·AI 에이전트",
+      "titleEn": "LLM apps & AI agents",
+      "lessons": [
+        {
+          "id": "inverted-index",
+          "title": "역인덱스",
+          "titleEn": "Inverted index",
+          "question": "사내 문서 3만 개에서 '출장비 정산 기한'이 적힌 문서를 찾을 때, 검색어가 들어올 때마다 문서 3만 개를 처음부터 끝까지 읽어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/search-analysis",
+            "database/indexing",
+            "algorithms/hash",
+            "nlp-language-models/corpus-vocabulary"
+          ],
+          "page": "llm-agents/inverted-index.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -29012,6 +29053,7 @@ const courseCatalog = {
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
-    "robotics/friction": "robotics"
+    "robotics/friction": "robotics",
+    "llm-agents/inverted-index": "llm-agents"
   }
 };

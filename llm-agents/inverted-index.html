@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사내 문서 3만 개에서 '출장비 정산 기한'이 적힌 문서를 찾을 때, 검색어가 들어올 때마다 문서 3만 개를 처음부터 끝까지 읽어야 할까요?">
+<title>역인덱스</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=24a57d11f5585138"></script>
+<script defer blocking="render" src="./inverted-index.en.js?v=de1acd0848d2ede0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 문서 찾기 · 정보 검색</p>
+    <h1>역인덱스</h1>
+    <p>사내 문서 3만 개에서 '출장비 정산 기한'이 적힌 문서를 찾을 때, 검색어가 들어올 때마다 문서 3만 개를 처음부터 끝까지 읽어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">출장비 정산 기한</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">출장비 정산 기한</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/inverted-index.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 문서 번호에는 자릿수 구분 기호를 넣지 않습니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "사내 문서 3만 개에서 '출장비 정산 기한'이 적힌 문서를 찾을 때, 검색어가 들어올 때마다 문서 3만 개를 처음부터 끝까지 읽어야 할까요?",
+ "terms": [
+  {
+   "term": "정보 검색",
+   "meaning": "큰 모음에서 원하는 문서를 골라 순서대로 내놓는 일",
+   "step": 2
+  },
+  {
+   "term": "역인덱스",
+   "meaning": "낱말 사전과 낱말마다 그 말이 나온 문서 번호를 담은 목록",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "출장비 질문",
+   "role": "문제",
+   "title": "마감일이 적힌 문서가 필요합니다",
+   "body": "출장을 다녀와서 언제까지 비용을 정산해야 하는지 궁금합니다. 사내 문서 3만 개에서 출장비, 정산, 기한 세 낱말을 모두 담은 문서를 찾기로 합니다. 선형 탐색으로 빠짐없이 찾으려면 마지막 문서까지 읽어야 합니다.",
+   "takeaway": "가운데 검색어 세 개와 왼쪽에서 읽어야 할 마지막 문서 번호를 보세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "0 / 3"
+    ],
+    [
+     "후보 수",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "검색어",
+      "icon": "table",
+      "rows": [
+       "출장비",
+       "정산",
+       "기한"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "선형 탐색",
+      "icon": "table",
+      "rows": [
+       "문서 1",
+       "문서 2",
+       "…",
+       "문서 30000"
+      ],
+      "w": 145,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       3
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "번호순 결과",
+      "icon": "table",
+      "rows": [
+       "세 낱말 모두",
+       "작은 번호부터",
+       "?"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "사내 문서 3만 개",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "질문마다 3만 개?"
+   },
+   "description": "출장비, 정산, 기한을 찾으려면 1번부터 30000번까지 살핀다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "문서 고르기",
+   "role": "해 보기",
+   "title": "필요한 문서를 골라 차례로 내놓습니다",
+   "body": "원하는 것은 낱말이 몇 번 쓰였는지가 아닙니다. 사람이 찾는 내용에 맞는 문서를 큰 모음에서 골라 순서대로 내놓는 일을 정보 검색이라고 합니다. 여기서는 조건에 맞는 문서를 번호가 작은 것부터 보여 줍니다.",
+   "takeaway": "점선 안에서 검색어와 결과 목록의 순서를 짚어 보세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "0 / 3"
+    ],
+    [
+     "후보 수",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "검색어",
+      "icon": "table",
+      "rows": [
+       "출장비",
+       "정산",
+       "기한"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "선형 탐색",
+      "icon": "table",
+      "rows": [
+       "문서 1",
+       "문서 2",
+       "…",
+       "문서 30000"
+      ],
+      "w": 145,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       3
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "번호순 결과",
+      "icon": "table",
+      "rows": [
+       "세 낱말 모두",
+       "작은 번호부터",
+       "?"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "검색어에서 문서로"
+   },
+   "description": "정보 검색 구역은 문서 모음, 검색어, 번호순 결과를 감싼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미리 만든 표",
+   "role": "해 보기",
+   "title": "낱말에서 문서 번호를 찾습니다",
+   "body": "먼저 문서를 한 번씩 읽어 낱말 사전을 만듭니다. 각 낱말 옆에 그 말이 나온 문서 번호를 한 번씩만 적습니다. 이 사전과 목록을 합친 짜임을 역인덱스라고 합니다. 낱말 하나에 딸린 문서 번호 목록은 영어로 posting list라고 부릅니다.",
+   "takeaway": "왼쪽 표를 언제 만드는지 보고, 낱말 하나와 같은 줄의 문서 번호를 읽어 보세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "0 / 3"
+    ],
+    [
+     "후보 수",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "검색어",
+      "icon": "table",
+      "rows": [
+       "출장비",
+       "정산",
+       "기한"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "역인덱스",
+      "icon": "book-open",
+      "rows": [
+       "검색 전 작성 · 재사용",
+       "출장비  12 845 3011",
+       "정산  12 77 845",
+       "기한  12 845 2900"
+      ],
+      "w": 162,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rules": true
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "번호순 결과",
+      "icon": "table",
+      "rows": [
+       "세 낱말 모두",
+       "작은 번호부터",
+       "?"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "낱말마다 한 목록"
+   },
+   "description": "세 낱말에 각각 문서 번호 세 개가 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 목록",
+   "role": "해 보기",
+   "title": "출장비가 있는 문서부터 고릅니다",
+   "body": "출장비 줄에서 12번, 845번, 3011번을 찾습니다. 다른 문서에는 출장비가 없으므로 세 낱말이 모두 들어갈 수 없습니다. 아직 이 세 문서를 열지는 않습니다.",
+   "takeaway": "출장비 줄과 오른쪽 초록색 후보 세 칸의 번호를 맞춰 보세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "1 / 3"
+    ],
+    [
+     "후보 수",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "검색어",
+      "icon": "table",
+      "rows": [
+       "출장비",
+       "정산",
+       "기한"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "역인덱스",
+      "icon": "book-open",
+      "rows": [
+       "검색 전 작성 · 재사용",
+       "출장비  12 845 3011",
+       "정산  12 77 845",
+       "기한  12 845 2900"
+      ],
+      "w": 162,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rules": true
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "출장비 후보",
+      "icon": "table",
+      "rows": [
+       "12",
+       "845",
+       "3011"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "후보 세 개"
+   },
+   "description": "후보는 12, 845, 3011이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 목록",
+   "role": "해 보기",
+   "title": "정산 줄에서 같은 번호를 찾습니다",
+   "body": "정산 줄에는 12번, 77번, 845번이 있습니다. 출장비 줄의 3011번은 여기에 없고 77번은 출장비 줄에 없습니다. 두 줄에 함께 있는 12번과 845번만 남깁니다.",
+   "takeaway": "두 줄 중 한 곳에만 있는 3011과 77을 찾아보세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "2 / 3"
+    ],
+    [
+     "후보 수",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "검색어",
+      "icon": "table",
+      "rows": [
+       "출장비",
+       "정산",
+       "기한"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "역인덱스",
+      "icon": "book-open",
+      "rows": [
+       "검색 전 작성 · 재사용",
+       "출장비  12 845 3011",
+       "정산  12 77 845",
+       "기한  12 845 2900"
+      ],
+      "w": 162,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rules": true
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "출장비와 정산",
+      "icon": "table",
+      "rows": [
+       "12",
+       "845",
+       "제외 3011, 77"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       1
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "두 줄에 모두 있음"
+   },
+   "description": "3011과 77이 빠지고 12와 845가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 목록",
+   "role": "답",
+   "title": "12번과 845번만 열어 봅니다",
+   "body": "기한 줄의 12번과 845번은 앞에서 남긴 번호와 같습니다. 2900번은 이 줄에만 있습니다. 세 줄이 공통으로 가리키는 문서 두 개를 열어 실제 마감일을 확인하면 됩니다. 세 낱말이 있다는 사실만으로 답까지 보장되지는 않습니다.",
+   "takeaway": "왼쪽 세 줄에서 오른쪽 결과 두 번호를 각각 세 번 찾으세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "3 / 3"
+    ],
+    [
+     "후보 수",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "검색어",
+      "icon": "table",
+      "rows": [
+       "출장비",
+       "정산",
+       "기한"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "역인덱스",
+      "icon": "book-open",
+      "rows": [
+       "검색 전 작성 · 재사용",
+       "출장비  12 845 3011",
+       "정산  12 77 845",
+       "기한  12 845 2900"
+      ],
+      "w": 162,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rules": true
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "세 낱말 모두",
+      "icon": "table",
+      "rows": [
+       "제외 2900",
+       "첫 결과 12",
+       "다음 845"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "3만 개 중 두 문서"
+   },
+   "description": "세 줄에 12와 845가 있고 2900은 마지막 줄에만 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사전 찾기",
+   "role": "사례",
+   "title": "사전에서 낱말은 어떻게 찾을까요?",
+   "body": "낱말 사전이 길면 첫 줄부터 읽는 일도 부담입니다. 해시 테이블에 낱말을 키로 넣어 해당 목록을 찾을 수 있습니다. 예를 들어 기한으로 찾은 자리에서 낱말이 기한인지 확인한 뒤 그 목록을 읽습니다.",
+   "takeaway": "가운데 해시 테이블의 기한과 왼쪽 기한 줄을 비교하세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "3 / 3"
+    ],
+    [
+     "후보 수",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "해시 테이블",
+      "icon": "table",
+      "rows": [
+       "키 · 기한",
+       "목록 찾기",
+       "12 845 2900"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "teal",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "역인덱스",
+      "icon": "book-open",
+      "rows": [
+       "검색 전 작성 · 재사용",
+       "출장비  12 845 3011",
+       "정산  12 77 845",
+       "기한  12 845 2900"
+      ],
+      "w": 162,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rules": true
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "세 낱말 모두",
+      "icon": "table",
+      "rows": [
+       "제외 2900",
+       "첫 결과 12",
+       "다음 845"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "낱말이 키"
+   },
+   "description": "해시 테이블에서 기한으로 12, 845, 2900을 찾는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행과 문서",
+   "role": "사례",
+   "title": "데이터베이스의 인덱스와 닮았습니다",
+   "body": "데이터베이스에서 부서 열의 값이 영업인 행을 찾을 때 인덱스로 행 번호를 얻을 수 있습니다. 역인덱스에서는 열 값 자리에 낱말을, 행 번호 자리에 문서 번호를 놓습니다. 둘 다 찾을 값으로 원래 자료의 위치를 알아냅니다.",
+   "takeaway": "가운데 두 줄에서 출발하는 값과 찾아낸 번호의 종류를 비교하세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "3 / 3"
+    ],
+    [
+     "후보 수",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "인덱스 비교",
+      "icon": "table",
+      "rows": [
+       "열 값 → 행",
+       "영업 → 7행",
+       "낱말 → 문서",
+       "기한 → 12 등"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "역인덱스",
+      "icon": "book-open",
+      "rows": [
+       "검색 전 작성 · 재사용",
+       "출장비  12 845 3011",
+       "정산  12 77 845",
+       "기한  12 845 2900"
+      ],
+      "w": 162,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rules": true
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "세 낱말 모두",
+      "icon": "table",
+      "rows": [
+       "제외 2900",
+       "첫 결과 12",
+       "다음 845"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "열 값과 낱말"
+   },
+   "description": "열 값에서 행으로, 낱말에서 문서로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검색 비용",
+   "role": "정리",
+   "title": "미리 한 일과 질문할 때 할 일을 나눕니다",
+   "body": "처음에는 문서를 읽어 낱말별 목록을 만들고 문서가 바뀌면 목록도 고칩니다. 그 뒤에는 질문에 나온 낱말의 목록만 대조합니다. 이 예에서는 세 목록에 모두 있는 두 번호를 작은 순으로 내놓습니다. 흔한 낱말이면 읽어야 할 목록도 길어집니다.",
+   "takeaway": "낱말 세 줄과 결과 두 줄을 대조해 빠진 번호를 설명해 보세요.",
+   "chips": [
+    [
+     "문서 수",
+     "30,000"
+    ],
+    [
+     "대조한 말",
+     "3 / 3"
+    ],
+    [
+     "후보 수",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "query": {
+      "type": "sheet",
+      "tab": "인덱스 비교",
+      "icon": "table",
+      "rows": [
+       "열 값 → 행",
+       "영업 → 7행",
+       "낱말 → 문서",
+       "기한 → 12 등"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "index": {
+      "type": "sheet",
+      "tab": "역인덱스",
+      "icon": "book-open",
+      "rows": [
+       "검색 전 작성 · 재사용",
+       "출장비  12 845 3011",
+       "정산  12 77 845",
+       "기한  12 845 2900"
+      ],
+      "w": 162,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rules": true
+     },
+     "result": {
+      "type": "sheet",
+      "tab": "번호순 결과",
+      "icon": "table",
+      "rows": [
+       "문서 12",
+       "문서 845"
+      ],
+      "w": 144,
+      "rowGap": 3,
+      "tabTone": "paper",
+      "rowMarked": [
+       0,
+       1
+      ],
+      "rowMarkedLow": true,
+      "rules": false
+     },
+     "area": {
+      "type": "zone",
+      "name": "정보 검색",
+      "around": [
+       "query",
+       "index",
+       "result"
+      ],
+      "tone": "teal",
+      "room": 12,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "index": {
+      "from": "query",
+      "to": "index",
+      "relation": true
+     },
+     "result": {
+      "from": "query",
+      "to": "result",
+      "relation": true
+     }
+    },
+    "memo": "미리 만들고 다시 쓰기"
+   },
+   "description": "세 목록을 대조해 12, 845 순서로 내놓는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"query": [0, 0], "index": [-17, 0], "result": [0, 17]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>
