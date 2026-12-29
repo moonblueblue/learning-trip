@@ -6715,6 +6715,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "kubernetes/node-affinity"
+            },
+            {
+              "id": "50",
+              "ref": "kubernetes/taints-tolerations"
             }
           ]
         },
@@ -6726,11 +6730,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24854,6 +24858,19 @@ const courseCatalog = {
           "page": "kubernetes/qos-classes.html"
         },
         {
+          "id": "taints-tolerations",
+          "title": "견디는 파드만 들이는 워커 노드",
+          "titleEn": "A worker node only for pods that tolerate it",
+          "question": "비싼 GPU 워커 노드에 아무 웹 파드나 올라와 학습 파드의 자리를 차지하지 않게 하려면, 워커 노드 쪽에 무엇을 해 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/node-affinity",
+            "kubernetes/node-heartbeat",
+            "kubernetes/daemonset"
+          ],
+          "page": "kubernetes/taints-tolerations.html"
+        },
+        {
           "id": "metrics",
           "title": "메트릭",
           "titleEn": "Metric",
@@ -29637,6 +29654,7 @@ const courseCatalog = {
     "kubernetes/metrics": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
+    "kubernetes/taints-tolerations": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
