@@ -7827,6 +7827,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "machine-learning/roc-auc"
+            },
+            {
+              "id": "40",
+              "ref": "machine-learning/imbalanced-data"
             }
           ]
         }
@@ -27722,6 +27726,22 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "machine-learning/roc-auc.html"
+        },
+        {
+          "id": "imbalanced-data",
+          "title": "불균형 데이터",
+          "titleEn": "Imbalance",
+          "question": "고장 모터가 1,000대 가운데 2대뿐이라면, 32대씩 뽑은 미니배치로 학습하는 모델은 고장을 배울 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/minibatch-epoch",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/roc-auc",
+            "machine-learning/holdout-test",
+            "math/independence",
+            "math/sample-space"
+          ],
+          "page": "machine-learning/imbalanced-data.html"
         }
       ]
     },
@@ -29871,6 +29891,7 @@ const courseCatalog = {
     "machine-learning/accuracy-precision-recall": "machine-learning",
     "machine-learning/threshold-precision-recall": "machine-learning",
     "machine-learning/roc-auc": "machine-learning",
+    "machine-learning/imbalanced-data": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
